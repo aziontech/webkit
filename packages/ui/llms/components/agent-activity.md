@@ -1,0 +1,180 @@
+---
+title: "Agent Activity"
+description: "Shows what an agent is doing while it works (Cloudscape progressive steps, AI Elements Chain of Thought): the current step with a running indicator (`Searching the docs`, `Reading 3 files`) and, behind a disclosure, t…"
+import: "@aziontech/ui/agent-activity"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/agent-activity
+md_url: https://design.azion.run/components/agent-activity.md
+json_url: https://design.azion.run/components/agent-activity.json
+---
+
+# Agent Activity
+
+> Shows what an agent is doing while it works (Cloudscape progressive steps, AI Elements Chain of Thought): the current step with a running indicator (`Searching the docs`, `Reading 3 files`) and, behind a disclosure, the list of every step with its status from the shared status set. It is the display of the short progress updates an agent streams (TanStack AI `activity` parts and `role: 'activity'` messages), filled from plain props so it stays library-neutral. Screen readers hear a step only when it has been the current one for a second, and the outcome once, never every tick.
+
+- Import: `import AgentActivity from '@aziontech/ui/agent-activity'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- API as JSON: [agent-activity.json](agent-activity.json)
+
+## Usage
+
+```vue
+<script setup>
+  import AgentActivity from '@aziontech/ui/agent-activity'
+</script>
+
+<template>
+  <AgentActivity
+    :steps="[
+      { key: 'search', title: 'Searching the docs', status: 'success' },
+      { key: 'read', title: 'Reading 3 files', status: 'running', description: 'cache-settings.md' },
+      { key: 'write', title: 'Writing the answer', status: 'pending' }
+    ]"
+  />
+</template>
+```
+
+## When to use
+
+- An agent works through several steps before or while it answers, and the reader should see which step it is on (`Searching the docs`, `Reading 3 files`, `Writing the answer`).
+- A plan the agent ticks over, step by step, inside a chat message.
+
+## When not to use
+
+- Nothing to report but that an answer is coming: `response-loading`.
+- The model's free-text thinking trace: `reasoning`.
+- A call with side effects, its input and output: `tool-call`; one asking for approval: `tool-approval`.
+- A build or deploy run with log lines per step: `log-viewer-steps`.
+- Moving through the pages of a form or wizard: `stepper`.
+
+## Do
+
+- Title each step `<Verb>ing <what>` in the reader's words, no end punctuation: `Searching the docs`, never a tool identifier.
+- Keep one step `running` at a time; later steps stay `pending` until they start.
+- When a step fails, mark it `error` and the steps that will no longer run `canceled`.
+- Keep the steps collapsed in a chat once the answer arrives; the answer is the main content.
+- Key each step by something stable, such as the id of the activity message it comes from.
+- Use 3 to 7 steps; merge fine-grained ticks into one step and update its `description` instead.
+
+## Related
+
+- [response-loading](response-loading.md): the waiting state before the first step arrives.
+- [reasoning](reasoning.md): thinking, not doing.
+- [tool-call](tool-call.md): one call in detail; an activity step can summarize it.
+- [chat-message](chat-message.md): the bubble the activity sits in.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `steps` | `AgentActivityStep[]` | `[]` | The steps of the work, in order: each has a `key`, a `title`, a `status` from the shared status set and an optional `description`. The current step is the first running one, else the first failed one, else the last canceled one of a stopped run, else the last one that is not pending. |
+| `defaultOpen` | `boolean` | `false` | Initial open state of the step list when uncontrolled; collapsed shows only the current step. |
+| `ariaLabel` | `string` | `''` | Accessible name of the activity. Empty uses the locale catalog (`Agent activity`). |
+
+Two-way values (`v-model:open`) are in [v-model](#v-model).
+
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | The step list was expanded or collapsed. Unbound, the state is local and starts from `defaultOpen`. |
+
+## States
+
+- `data-status` on the root mirrors the current step's status; `data-state="open|closed"` when there is more than one step.
+- Current step (the one rule): the first `running` step, else the first `error` step, else, when the run is stopped, the last `canceled` step, else the last step that is not `pending` (between two steps, the one just finished, so the root reads `success` while the next step has not started), else the first step (a plan that has not started). Collapsed shows only it, so a failed run shows the failed step, never a trailing `canceled` one; open shows every step in order, the current one marked `aria-current="step"`. `data-status` mirrors the same step.
+- The step list `ol` (id from `useId()`) is always rendered: collapsed it holds only the current step's `li`, open it holds every step.
+- The disclosure (`{count} steps`, chevron) appears only with two or more steps.
+- Outcomes: the run is failed when a step is `error`; stopped when no step is `running`, `pending` or `error` and at least one is `canceled` (the reader or the owner stopped it; the current-step rule then picks the last `canceled` step, so `data-status` is `canceled`); finished when every step is `success` or `skipped`.
+- No steps: the root renders no rows, no list box and no `data-status`; the first step announced after an empty mount is heard through the page's one polite live region.
+- `loading`, `disabled`, `readonly` and `invalid` do not apply: progress is carried by the `running` step status, and the toggle is the only control.
+
+## Accessibility
+
+- Pattern: the toggle and the step list follow the WAI-ARIA APG Disclosure (Show/Hide) pattern; the step list is a static ordered list.
+- Keyboard map: `Tab` to the toggle, `Enter` / `Space` expands or collapses the step list. The steps are not focusable.
+- ARIA: the root is a `role="group"` named by `ariaLabel`; the steps are an ordered list (`ol`); the current step has `aria-current="step"`; each glyph is `aria-hidden` and a visually hidden status word (`Done`, `Failed`, …) follows each title; the toggle is a `button` with `aria-expanded` and `aria-controls`, which always targets the step list `ol` (rendered in both states).
+- Announcements: through the page's one polite live region (`useAnnouncer`), outside the list. It announces a running step's title once it has stayed current for one second (fast ticks are never read), then the outcome once: `Finished {count} steps` when the run becomes finished, `Stopped after {count} steps` when it becomes stopped ({count} is the number of `success` steps in both), or `Failed: {title}` when a step errors. A stopped run is never announced as finished. An outcome is announced only when it changes after mount: an instance mounted with a finished or failed run (a chat history re-render) announces nothing; a step already running at mount is live work and is announced after the same one-second dwell. The one-second timer is cleared on every step change and on unmount (`onScopeDispose`). The list itself is not live.
+- Extension points: the root carries `data-slot="agent-activity"` and the `data-testid` fallback `agent-activity` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `AgentActivityProps` is exported; the parts carry `data-slot` (`agent-activity-list`, `agent-activity-item`, `agent-activity-media`, `agent-activity-content`).
+- Reduced motion: the spinner and the chevron stop moving; the status words carry the state.
+
+## Right-to-left
+
+- Layout: logical flow only (flex rows, no physical side); the glyph column sits on the inline start. The list has no guide rule.
+- Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; the status circles are not mirrored.
+- Keyboard: none beyond the toggle.
+- User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction, and align to the inline start of the card, beside their glyph.
+
+## Responsive
+
+- Container queries: none: a single column whose rows wrap, the same at every container width.
+- Hover: only the toggle's colour changes on hover; nothing is hover-only.
+- Narrow: titles and descriptions wrap; nothing truncates.
+- Touch: the toggle is text-sized with a 32 px minimum height (44 px on coarse pointers), the same as `Reasoning`.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `agentActivity.label` | `Agent activity` | `ariaLabel` |
+| `agentActivity.steps` | `{count} step(s)` (plural) | — |
+| `agentActivity.finished` | `Finished {count} step(s)` (plural) | — |
+| `agentActivity.stopped` | `Stopped after {count} step(s)` (plural) | — |
+| `agentActivity.failed` | `Failed: {title}` | — |
+| `agentActivity.pending` | `Pending` | — |
+| `agentActivity.running` | `Running` | — |
+| `agentActivity.success` | `Done` | — |
+| `agentActivity.error` | `Failed` | — |
+| `agentActivity.canceled` | `Canceled` | — |
+| `agentActivity.skipped` | `Skipped` | — |
+
+- Formatting: plural rules through `Intl.PluralRules` and the count through `Intl.NumberFormat`, both with the provider locale (the same locale the messages resolve from); a plural form the catalog lacks falls back to `other`. Step titles and descriptions come translated from the owner.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+An agent at work, under a chat answer, named for what it does (`aria-label`): the running step shows with a spinner and the file it reads, and `4 steps` expands the two finished steps and the one still pending.
+
+File: `examples/agent-activity/default.vue`
+
+### Statuses
+
+#### Pending
+
+A run that is queued and has not started: every step is `pending`, so the collapsed line shows the first one, muted.
+
+File: `examples/agent-activity/pending.vue`
+
+#### Success
+
+A finished run, open on its list: every step is done, except one the run did not need, which is `skipped` and muted. When a live run finishes, screen readers hear how many steps were done.
+
+File: `examples/agent-activity/success.vue`
+
+#### Error
+
+A failed run: the collapsed line shows the failed step with its reason in `description`, not the canceled steps after it. When a live run fails, screen readers hear the failed step.
+
+File: `examples/agent-activity/error.vue`
+
+#### Canceled
+
+A run the person stopped, open on its list: the steps that did not run are `canceled` and muted. When a live run stops, screen readers hear it as stopped, never as finished.
+
+File: `examples/agent-activity/canceled.vue`
+
+### Behavior
+
+#### Streaming
+
+Use while the agent works live. Run the agent and the steps tick over in a list the page opens through `v-model:open`: each step runs, then turns done while the next starts; the reader can still fold the list, and screen readers hear a step only once it stays current for a second.
+
+File: `examples/agent-activity/streaming.vue`

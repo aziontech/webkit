@@ -1,0 +1,63 @@
+name: New demo flow
+description: Request a new demo flow in apps/demos (pages built from block copies). An agent builds it through the Demo flow section of the build guide.
+title: 'demo: <flow name>'
+labels: ['new-demo-flow', 'ai-flow']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is the input of the "Demo flow" section of `contributing/docs/BUILD_GUIDE.md`.
+        A demo flow is a set of routes in `apps/demos` whose pages are made only from block copies
+        (`npx @aziontech/ui add <block> --dest src/blocks`), wired to the demo's data, router and
+        store. It gets a route list in `apps/demos/flows.json` and an agent task in
+        `apps/demos/agent-tasks.json`. Describe the job a person does; the agent picks the blocks.
+        A page no block draws yet becomes a **New block** issue first.
+  - type: input
+    id: name
+    attributes:
+      label: Proposed flow name
+      description: kebab-case English, the job in one or two words (`network-lists`, `custom-pages`); it becomes the `name` in `flows.json` and `npx @aziontech/ui add flow/<name>`.
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: The flow in plain words
+      description: The job a person does, from where they start to what they leave with. One step per line.
+    validations:
+      required: true
+  - type: textarea
+    id: routes
+    attributes:
+      label: Routes and pages
+      description: Each route the flow needs (`/console/<segment>/…`) and what its page shows. Every route belongs to exactly one flow.
+    validations:
+      required: true
+  - type: textarea
+    id: blocks
+    attributes:
+      label: Blocks it is expected to use
+      description: Block ids from the catalog (MCP `search_blocks`, or `node packages/ui/src/cli/cli.js search "<words>"`), one per page, e.g. `view/view-table`, `detail/detail-resource`.
+    validations:
+      required: true
+  - type: textarea
+    id: agent-task
+    attributes:
+      label: Agent task
+      description: The task an agent must finish in the built flow, as steps by ARIA role and accessible name (the shape of `agent-tasks.json`), e.g. `click link "Create resource"`, `type textbox "Name" "shop-api"`, `expect text "shop-api was created."`.
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: Pieces no block draws yet
+      description: Anything a page needs that no block draws today. Each one becomes a New block issue first; link them here. Write "None" when every page is covered.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Benchmark links, console screenshots, seed data the flow needs, links into other flows.
+    validations:
+      required: false

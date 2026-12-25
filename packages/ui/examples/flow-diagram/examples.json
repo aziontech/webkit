@@ -1,0 +1,150 @@
+{
+  "component": "flow-diagram",
+  "title": "Components/Data/FlowDiagram",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use the data-driven default to draw a flow from data. It draws every field it is given: an icon and type over the name, a location, a status dot and text, metrics in the footer, details that open, and labelled edges with their timing. The edges also set the columns, so the two services that serve in parallel share one.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use `loading` while the data loads: it draws a row of placeholder steps in the box the empty and failed states share, so nothing moves when the diagram lands.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "Use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet) in the same box as loading and error. Fill the `empty` slot with your own copy.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "Use `error` when the diagram failed to load: it shows a danger state with the message in the box of the loading and empty states, never the empty state. Try again shows because the page listens to `retry`; here it loads the request path.",
+      "file": "error.vue"
+    },
+    {
+      "name": "NodeTypes",
+      "group": "Icons",
+      "summary": "Use it to pick a node `type`: every type with its icon, grouped by job. Any icon class, such as a brand logo, replaces it through `icon`.",
+      "file": "node-types.vue"
+    },
+    {
+      "name": "Composed",
+      "group": "Content",
+      "summary": "Use the naked root when you write the parts by hand: plain labelled steps, a group of parallel steps, and one node built from Header, Title, Description and Footer items. The connectors are drawn the same way as in the data mode.",
+      "file": "composed.vue"
+    },
+    {
+      "name": "RequestPath",
+      "group": "Layout",
+      "summary": "Use `uniform` for a short explanation such as an error page: three equal boxes, You, Azion and the Application, with the failing hop as a danger edge labelled 502. When the row does not fit its container it stacks into a vertical rail, so a phone needs no second list and no box is ever cut off. It leaves out `movable`, so the boxes stay where the layout puts them, which suits a short explanation like this.",
+      "file": "request-path.vue"
+    },
+    {
+      "name": "Arrange",
+      "group": "Behavior",
+      "summary": "Use `movable` to let people arrange the diagram: they drag a node to a new place, or focus its move handle and use the arrow keys, and the connectors follow. Most examples here set it; the request path leaves it out. `v-model:positions` holds the places, so the page can keep them; this example also saves them in the browser's localStorage and draws them again on the next visit. Reset the layout from the controls.",
+      "file": "arrange.vue"
+    },
+    {
+      "name": "Highlight",
+      "group": "Behavior",
+      "summary": "Use these to point at something: `highlightedKeys` lights one path and fades the rest, `badge` tags a node, `severity` colours a node or a connector, `dashed` marks a change not made yet, and `step` numbers the connectors of a story.",
+      "file": "highlight.vue"
+    },
+    {
+      "name": "AttackPath",
+      "group": "Behavior",
+      "summary": "Use `highlightedKeys` to light one attack path and fade the rest, next to the same path written as steps. The path runs around Azion, so it is drawn around it.",
+      "file": "attack-path.vue"
+    },
+    {
+      "name": "MultiCloud",
+      "group": "Behavior",
+      "summary": "Use `v-model:openKeys` to start some clouds closed, which keeps a large diagram short. A closed group shows how many resources it holds and its worst status.",
+      "file": "multi-cloud.vue"
+    },
+    {
+      "name": "EditArchitecture",
+      "group": "Behavior",
+      "summary": "Use the `actions` and `group-actions` slots to put a + and a remove button on nodes and groups. Here + opens a menu that adds a database, cache, storage or queue below the store or inside the cloud; a new resource carries a `badge` and a dashed outline until it is deployed.",
+      "file": "edit-architecture.vue"
+    },
+    {
+      "name": "Architecture",
+      "group": "Compositions",
+      "summary": "Use it to map a whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. `groups` frame the nodes, `type` picks each icon, and `show-controls` adds the Graph and List switch and the zoom buttons. Select a node to light everything it reaches and everything that reaches it.",
+      "file": "architecture.vue"
+    },
+    {
+      "name": "Topology",
+      "group": "Compositions",
+      "summary": "Use it for a deployment topology from domains to storage, with the FlowDiagramBind companion in the `actions` slot: the policy can be changed or removed, the unbound error page offers Bind, and every pick waits for Apply.",
+      "file": "topology.vue"
+    },
+    {
+      "name": "OriginBehindAzion",
+      "group": "Compositions",
+      "summary": "Start here for a site or store that keeps its origin in a cloud: one app in one cloud behind Azion DNS, WAF, cache and Connectors.",
+      "file": "origin-behind-azion.vue"
+    },
+    {
+      "name": "AzionNative",
+      "group": "Compositions",
+      "summary": "Start here for an app built on Azion alone: Functions with KV Store, SQL Database, Object Storage and AI Inference, and no other cloud.",
+      "file": "azion-native.vue"
+    },
+    {
+      "name": "Hybrid",
+      "group": "Compositions",
+      "summary": "Start here when part of the system still runs in your own building: a cloud and an on-premises data center reached over a VPN, both behind Azion.",
+      "file": "hybrid.vue"
+    },
+    {
+      "name": "Migration",
+      "group": "Compositions",
+      "summary": "Start here to show a move from another provider: a dashed current CDN beside Azion, both reaching the same origin while traffic moves over.",
+      "file": "migration.vue"
+    },
+    {
+      "name": "ApiPlatform",
+      "group": "Compositions",
+      "summary": "Start here for an API business: apps, partners, AI agents and API clients reach an API gateway and services through Azion, inside nested cloud, region and network groups.",
+      "file": "api-platform.vue"
+    },
+    {
+      "name": "AiApplication",
+      "group": "Compositions",
+      "summary": "Start here for a chat or agent product: people and AI agents reach AI Gateway and AI Inference, which use a vector database and an LLM provider and send logs to a SIEM.",
+      "file": "ai-application.vue"
+    },
+    {
+      "name": "IotAndStores",
+      "group": "Compositions",
+      "summary": "Start here for devices in the field: sensors, vans, payment terminals and machines send data through Azion to a stream, a data lake, a warehouse and reports.",
+      "file": "iot-and-stores.vue"
+    },
+    {
+      "name": "Observability",
+      "group": "Compositions",
+      "summary": "Start here to show where Azion data goes: Data Stream and Real-Time Metrics feed monitoring, logs, SIEM and alerting tools.",
+      "file": "observability.vue"
+    },
+    {
+      "name": "Markdown",
+      "group": "Compositions",
+      "summary": "Use it in a docs page: `DocMarkdown` turns a `<FlowDiagram nodes={[…]} edges={[…]} />` tag into a real `FlowDiagram`. The attribute values are JSON, so a docs author copies the arrays from the API or a page entry and never imports the component.",
+      "file": "markdown.vue"
+    },
+    {
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "Use it in the marketing site's page JSON: `FlowDiagram` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+      "file": "page-entry.vue",
+      "json": "page-entry.json"
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "description": "What apps/demos may hold besides pages (src/pages/**/*.vue), route tables (src/routes/*.ts) and block copies (src/blocks, recorded in azion-ui.blocks.json). Permanent: an entry here is reviewed like an API change. `check:demos` (packages/ui/scripts/check-demos.mjs) fails on any other file, on a page or route that imports anything else, and on glue that draws UI. There is no exception list: a file that does not belong here moves into a block.",
+  "entries": [
+    "src/main.ts",
+    "src/router.ts",
+    "src/app.vue",
+    "src/styles/main.css",
+    "src/azion-ui.css",
+    "src/azion-ui.sources.css"
+  ],
+  "chrome": {
+    "src/messages/en.json": "Demo chrome: the demo bar's English strings. Never ships in a flow or a starter.",
+    "src/messages/pt-BR.json": "Demo chrome: the demo bar's Portuguese strings. Never ships in a flow or a starter.",
+    "src/components/demo-bar.vue": "Demo chrome (owner decision 2026-12-10, option A): theme, direction and language switches and the Flows menu, generated from catalog/demos.json. Never ships in a flow or a starter (create.js DEMO_ONLY).",
+    "src/pages/demo-index-page.vue": "Demo chrome: the index of every demo route, read from catalog/demos.json. Served by src/routes/demo.ts, which create.js drops from starters.",
+    "src/routes/demo.ts": "Demo chrome: the index route. The short console paths redirect from the shipped route tables (app.ts, auth.ts).",
+    "src/components/domain-not-found.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the not-found screen of the domain page; the state-error-page block owns the generic screen.",
+    "src/components/domain-summary-card.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the domain page's summary card, built from the detail-resource summary parts; a candidate for a detail block.",
+    "src/components/function-not-found.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the not-found screen of the function pages.",
+    "src/components/function-summary-card.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the function overview's summary card, built from the detail-resource summary parts; a candidate for a detail block.",
+    "src/components/marketplace-header.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Marketplace page header with its Templates and Integrations tabs, shared by the view-template-browser and view-marketplace pages.",
+    "src/components/workspace-switch-dialog.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Select a workspace dialog the shell opens from the Organization menu and Cmd+O, built on the account-hierarchy table.",
+    "src/components/organization-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create organization drawer of the account menu and Manage resources.",
+    "src/components/group-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create group drawer of Manage resources.",
+    "src/components/workspace-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create workspace drawer of the account menu and Manage resources.",
+    "src/components/route-progress.vue": "App chrome: the thin Progress bar app.vue shows while the files of the next page load for more than 300 ms, so a click never looks dead on a slow connection. Ships in the starters with app.vue.",
+    "src/lib/docs-demos.ts": "Demo chrome: when the docs site serves the demos under /demos/, the index route and the demo bar's All demos link go to the docs page /product-ui/demos (one flow anchor per flow) instead of the demos' own index. Never ships in a flow or a starter."
+  },
+  "glue": {
+    "src/lib/certificates.ts": "Mock Certificate Manager store: the revocation lists and their revoked certificates, seeded from the view-revocation-lists sample; no UI.",
+    "src/lib/object-storage.ts": "Mock Object Storage store: the buckets and their folders, seeded from the view-file-browser sample; no UI.",
+    "src/lib/sql-database.ts": "Mock SQL Database store: the tables, the query history and the draft that the editor and the Schema page share, seeded from the view-query-editor sample; no UI.",
+    "src/lib/sql-engine.ts": "Runs the common SQL statements over the mock tables and answers with rows, a message or an error; no UI.",
+    "src/lib/auth.ts": "The fake auth backend: route paths, sign-in answers by account and invitations from the auth/auth-sign-in block sample; no UI.",
+    "src/lib/account.ts": "Mock account settings store: the teams, users, MFA rule, billing records, deployment settings, environment and provider keys, seeded from the block samples; no UI.",
+    "src/lib/profile.ts": "Mock store of the signed-in person: profile, notifications, preferences, MFA and personal tokens, seeded from the block samples; no UI.",
+    "src/lib/assistant-actions.ts": "The app's allow-list for agent actions and when an action settles; no UI.",
+    "src/lib/assistant-model.ts": "The fake useChat connection that stands in for the model server; no UI.",
+    "src/lib/assistant.ts": "The fake agent backend: canned answers and sources; no UI.",
+    "src/lib/assistant-views.ts": "The fake agent's script for render_ui: which question draws which tree; the trees come from the ai/ai-chat block sample; no UI.",
+    "src/lib/create.ts": "The Creation Center lookups: a template or a repository of the create/create-hub sample, by its key; no UI.",
+    "src/lib/copilot-chats.ts": "Mock chat history, projects and open folders for the agent; no UI.",
+    "src/lib/deploy-run.ts": "Wires the state-async-submit run to the router and the resource store, so a deploy keeps running across pages; no UI.",
+    "src/lib/deploy-targets.ts": "What the workload deploy drawer reaches, from the create-deploy-drawer sample: Load more appends older versions and more domains; no UI.",
+    "src/lib/docs.ts": "Docs paths, the topic lookup over the block's sample tree, search sections and release notes; no UI.",
+    "src/lib/docs-markdown.ts": "Reads the open docs article as Markdown for Copy as Markdown and View as Markdown; no UI.",
+    "src/lib/fake-model.ts": "The fake model shared by the agent demos: a TanStack AI test adapter, the render_ui tool definition and the stream connection that stand in for a model server; no UI.",
+    "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router and, when the demos are served under a base path (/demos/ on the docs site), writes that base into their href so a new tab or a copied link opens the demo, and strips that base again from a path handed to the router; no UI.",
+    "src/lib/mcp-app-model.ts": "The fake model and render_ui tool for the MCP app demo; no UI.",
+    "src/lib/data-stream.ts": "Mock data stream store: the stream the settings page saved last; no UI.",
+    "src/lib/dns-zone.ts": "Mock Edge DNS store: the zone and its records, seeded from the detail-dns-zone sample, with save and delete; no UI.",
+    "src/lib/firewall-rules.ts": "Mock firewall rules store: one useRuleEditing of the view-rule-list block, kept across pages; no UI.",
+    "src/lib/secure-rules.ts": "Mock application rules store: the rules of the view-rule-list sample with their criteria and behaviors, and create, save, reorder and delete; no UI.",
+    "src/lib/security-overview.ts": "The dashboard-security sample figures scaled to the period picked; no UI.",
+    "src/lib/waf-matches.ts": "Mock WAF matches: the view-waf-tuning sample scaled to the time range, without the rules already allowed; no UI.",
+    "src/lib/network-lists.ts": "Mock network list store seeded from the view-network-lists block sample; no UI.",
+    "src/lib/navigation.ts": "The console navigation tree of these routes; no UI.",
+    "src/lib/observe.ts": "The Observe session: the period a dashboard shows, the traffic layout, the open investigations, and the alerts, incidents and log events a link from one page filters on another; no UI.",
+    "src/lib/observe-periods.ts": "The figures of each Observe dashboard per period or quarter, scaled from the block samples; no UI.",
+    "src/lib/missing-files.ts": "Router glue: when a page's files are gone because a new version was published while the tab was open, the click opens the address with a full load, once, then says the page could not be loaded; no UI.",
+    "src/lib/pages.ts": "Router glue: page titles, the home redirect, the not-found route and focus after navigation.",
+    "src/lib/settings.ts": "Preferences store: theme, direction, language and shortcuts, restored from the URL and storage.",
+    "src/lib/site-links.ts": "Maps the azion.com URLs of the site samples to the pages this demo serves (pricing, blog, contact, the product, docs); no UI.",
+    "src/lib/store.ts": "Mock resource store seeded with sample records.",
+    "src/lib/support.ts": "Mock support store: tickets, customers and canned responses seeded from the block samples.",
+    "src/lib/products.ts": "Mock build products store: deployments, applications, domains, connectors, custom pages and marketplace integrations seeded from the block samples; no UI.",
+    "src/lib/application-tabs.ts": "The application page's state over the applications store: the active version, the topology bindings and the settings of each application; no UI.",
+    "src/lib/leave.ts": "Router glue of the leave guard: askBeforeLeaving installs the unsaved-changes question for the app (tabs that keep the draft skip it), reaches tells whether a navigation went through, and useSettledLeave leaves a page after its save without asking; no UI.",
+    "src/lib/mock-request.ts": "useMockRequest: the loading flag and timer of a mock request (refresh, save), cleared with the page, and useMockSave, whose save still lands after the page is left; no UI.",
+    "src/lib/copy-name.ts": "uniqueCopyName: the next free '<name>-copy-N' for a duplicated record; no UI.",
+    "src/lib/download.ts": "downloadFile: saves a text file the mock built (a .pem, a file's contents) through a Blob link; pdfHref: a one-page PDF of the given lines as a data URL, for an invoice; no UI.",
+    "src/lib/services.ts": "Mock service store: each service's settings, domains, topology bindings and the resource behind it, seeded from the detail-resource and edit-resource samples; no UI.",
+    "src/lib/domains.ts": "The domain page's record view over the products domain store; no UI.",
+    "src/lib/functions.ts": "Mock functions store for the function pages: records, invocation trends and save, clone and delete; no UI.",
+    "src/lib/function-page.ts": "The function pages' shared state: the open tab, the unsaved draft and its leave guard; no UI.",
+    "src/lib/people.ts": "Maps the sample owners' names to the placeholder avatars; no UI.",
+    "src/lib/workspaces.ts": "Mock account hierarchy store: the current workspace, switching and the create drawers' open state, seeded from the account-hierarchy sample; no UI.",
+    "src/lib/organization-marks.ts": "The organization mark colors by accent, from the account-onboarding-form accents; no UI.",
+    "src/lib/azion-home.ts": "The page JSON of the real azion.com home (owner decision F14-OD-7): page sections with Azion's own customers' and analysts' logos, kept inside apps/demos instead of a block sample, since example data elsewhere uses Acme and example.com; no UI.",
+    "src/lib/variables.ts": "Mock variables store: the rows seeded from the edit-variables sample, with save, clone and delete, kept for the session; no UI.",
+    "src/lib/tab-routes.ts": "Nested tab routes (owner decision F14-OD-2): the tab a detail page shows is its child route, useTabRoute reads and moves it, and tabQueryRedirect sends an old ?tab= link to the tab's path; no UI.",
+    "src/lib/demo-state.ts": "Reads the ?state= of a demo address (loading, empty, error), so a page can open in a state the mock never reaches on its own; the demo bar and the docs page of a flow link those addresses; no UI.",
+    "src/lib/home.ts": "The four panels of Home, read from the resource, application and domain stores, and the list of the resources opened last; no UI.",
+    "src/lib/resource-tabs.ts": "What the Versions, Build and Deployments tabs of a project, a resource and a workload show: the versions, the connected repository with its build settings and the deployments; no UI."
+  },
+  "seeds": {
+    "settings-team": {
+      "module": "src/lib/account.ts",
+      "find": "findTeam"
+    },
+    "resource": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "service": {
+      "module": "src/lib/services.ts",
+      "find": "findService"
+    },
+    "service-deployments": {
+      "module": "src/lib/services.ts",
+      "find": "findService"
+    },
+    "service-settings": {
+      "module": "src/lib/services.ts",
+      "find": "findService"
+    },
+    "resource-edit": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "project-settings": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-delete": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-deploy": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "network-list": {
+      "module": "src/lib/network-lists.ts",
+      "find": "findNetworkList"
+    },
+    "support-ticket": {
+      "module": "src/lib/support.ts",
+      "find": "findTicket"
+    },
+    "support-customer": {
+      "module": "src/lib/support.ts",
+      "find": "findCustomer"
+    },
+    "assistant-chat": {
+      "module": "src/lib/copilot-chats.ts",
+      "list": "copilotChats",
+      "key": "id"
+    },
+    "project": {
+      "module": "src/lib/resource-tabs.ts",
+      "find": "findProjectRecord"
+    },
+    "create-template": {
+      "module": "src/lib/create.ts",
+      "find": "findTemplate"
+    },
+    "create-import": {
+      "module": "src/lib/create.ts",
+      "find": "findRepository"
+    },
+    "auth-invite": {
+      "module": "src/lib/auth.ts",
+      "find": "findInvitation"
+    },
+    "docs-topic": {
+      "module": "src/lib/docs.ts",
+      "find": "findDocsTopic"
+    },
+    "certificate-revocation-list": {
+      "module": "src/lib/certificates.ts",
+      "find": "findRevocationList"
+    },
+    "object-storage-bucket": {
+      "module": "src/lib/object-storage.ts",
+      "find": "findBucket"
+    },
+    "deployment": {
+      "module": "src/lib/products.ts",
+      "find": "findDeployment"
+    },
+    "application": {
+      "module": "src/lib/products.ts",
+      "find": "findApplication"
+    },
+    "application-versions": {
+      "module": "src/lib/products.ts",
+      "find": "findApplication"
+    },
+    "application-build": {
+      "module": "src/lib/products.ts",
+      "find": "findApplication"
+    },
+    "application-deployments": {
+      "module": "src/lib/products.ts",
+      "find": "findApplication"
+    },
+    "application-settings": {
+      "module": "src/lib/products.ts",
+      "find": "findApplication"
+    },
+    "connector": {
+      "module": "src/lib/products.ts",
+      "find": "findConnector"
+    },
+    "custom-page": {
+      "module": "src/lib/products.ts",
+      "find": "findCustomPage"
+    },
+    "marketplace-solution": {
+      "module": "src/lib/products.ts",
+      "find": "findSolution"
+    },
+    "marketplace-configure": {
+      "module": "src/lib/products.ts",
+      "find": "findSolution"
+    },
+    "workload-detail": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "domain": {
+      "module": "src/lib/domains.ts",
+      "find": "findDomain"
+    },
+    "function": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "workload-checklist": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-deploy": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "function-code": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "function-settings": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "function-invocations": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "function-get-started": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "chat-thread": {
+      "module": "src/lib/copilot-chats.ts",
+      "list": "copilotChats",
+      "key": "id"
+    },
+    "function-source": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "secure-rule-edit": {
+      "module": "src/lib/secure-rules.ts",
+      "find": "findSecureRule"
+    },
+    "resource-versions": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-build": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-deployments": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-detail-versions": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-detail-build": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-detail-deployments": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "project-versions": {
+      "module": "src/lib/resource-tabs.ts",
+      "find": "findProjectRecord"
+    },
+    "project-build": {
+      "module": "src/lib/resource-tabs.ts",
+      "find": "findProjectRecord"
+    },
+    "project-deployments": {
+      "module": "src/lib/resource-tabs.ts",
+      "find": "findProjectRecord"
+    },
+    "support-customer-activity": {
+      "module": "src/lib/support.ts",
+      "find": "findCustomer"
+    },
+    "support-customer-notes": {
+      "module": "src/lib/support.ts",
+      "find": "findCustomer"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow label shown above the group's items."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the group when it has no visible label."
+  }
+ ]
+}

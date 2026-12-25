@@ -1,0 +1,39 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for the dirty state of a settings page: `variant=\"floating\"`, the default, overlays the bottom of the scroll region without moving the content, with the status sentence on the left and Discard and Save on the right. Command S (Control S off Apple) saves, shown on the Save button.",
+   "file": "examples/save-bar/default.vue"
+  },
+  {
+   "name": "Docked",
+   "title": "Docked",
+   "group": "Variants",
+   "summary": "Use `variant=\"docked\"` for the dirty state when nothing may be covered, in a layout whose scroller ends above the bar: the same bar on its own row at the bottom of the region. The status sentence carries a muted second clause.",
+   "file": "examples/save-bar/docked.vue"
+  },
+  {
+   "name": "Plain",
+   "title": "Plain",
+   "group": "Variants",
+   "summary": "Use `variant=\"plain\"` for the footer that closes a form saved as one unit: Cancel and Save on the right of the form column, always shown.",
+   "file": "examples/save-bar/plain.vue"
+  },
+  {
+   "name": "Fade",
+   "title": "Fade",
+   "group": "Variants",
+   "summary": "Use `variant=\"fade\"` for the footer of a full-page wizard step: Back on the left and the step's primary action on the right, with no border; the step content fades into the canvas above it.",
+   "file": "examples/save-bar/fade.vue"
+  },
+  {
+   "name": "Centered",
+   "title": "Centered",
+   "group": "Variants",
+   "summary": "Use `variant=\"centered\"` for the footer of a create page: Cancel and Create in a raised card centred at the bottom of the form, over the content. On a phone the card docks as a full-width strip at the bottom of the screen.",
+   "file": "examples/save-bar/centered.vue"
+  }
+ ]
+}

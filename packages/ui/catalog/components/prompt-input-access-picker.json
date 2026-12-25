@@ -1,0 +1,26 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "options",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The access modes, each with an icon, a label and a description of what it lets the agent do."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Heading of the panel, such as `Permissions`. Empty uses the locale catalog (`Permissions`)."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

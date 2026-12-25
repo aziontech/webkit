@@ -1,0 +1,59 @@
+{
+  "component": "date-picker",
+  "title": "Components/Input/DatePicker",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use to pick one date in a form field: the trigger shows the picked day, the panel holds the month grid (Month and Year selects between its arrows jump straight to any month), a typed date field and Apply.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole trigger scale side by side: `small` (28px), `medium` (32px, the default) and `large` (40px), the heights of the text fields beside it.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use when the date cannot change right now: `disabled` locks the trigger and keeps the committed date visible.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Use when a required date is missing or wrong: the enclosing `Field`'s `invalid` sets `aria-invalid` and the danger border on the trigger, and `Field.Error` says how to fix it.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "WithTime",
+      "group": "Content",
+      "summary": "Use when the value needs a time of day, such as a scheduled deploy: `show-time` adds a time field (type a time or pick one from the 30-minute list), and the trigger shows the time after the date.",
+      "file": "with-time.vue"
+    },
+    {
+      "name": "ClearPart",
+      "group": "Content",
+      "summary": "Use when the panel itself needs a way to empty the draft: `DatePicker.Clear` in the `footer` slot empties the draft date inside the panel. The slot sits on the date field's row, so Clear has the field's height and lines up with Apply below it.",
+      "file": "clear-part.vue"
+    },
+    {
+      "name": "Horizontal",
+      "group": "Layout",
+      "summary": "Use when the panel has room to grow sideways, such as a date with a time: `orientation=\"horizontal\"` places the date and time fields and Apply beside the month grid, with a full-height divider.",
+      "file": "horizontal.vue"
+    },
+    {
+      "name": "MinMax",
+      "group": "Behavior",
+      "summary": "Use when only a window of dates is valid: `min` and `max` disable the days outside a window two months either side of the reference day.",
+      "file": "min-max.vue"
+    },
+    {
+      "name": "Clearable",
+      "group": "Behavior",
+      "summary": "Use when the date is optional: `clearable` adds a clear control on the trigger that empties the committed date.",
+      "file": "clearable.vue"
+    }
+  ]
+}

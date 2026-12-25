@@ -1,0 +1,89 @@
+{
+  "id": "create/create-hub",
+  "name": "CreateHub",
+  "title": "Blocks/Create/CreateHub",
+  "surface": "app",
+  "keyboard": {
+    "entry": "page"
+  },
+  "summary": "The first screen of every new project. People import a repository from GitHub or start from a template, side by side, or upload a file or a folder from the heading. It is a focused page outside the console shell. Use it when the source is not chosen yet; once it is, go to `create/create-deploy-template`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "create hub",
+    "creation center",
+    "new project",
+    "start a project",
+    "import from github",
+    "import repository",
+    "start from template",
+    "template gallery",
+    "create from git",
+    "central de criação",
+    "novo projeto",
+    "importar repositório",
+    "começar de um template",
+    "create project",
+    "where to start",
+    "começar um projeto"
+  ],
+  "skills": ["azion-ui-create-surface", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "Use while no Git account is connected: the connect step sits beside the templates.",
+    "file": "create-hub.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/repository-list.vue",
+    "parts/template-gallery.vue",
+    "types.ts",
+    "hub-copy.ts",
+    "repository-search.ts"
+  ],
+  "variants": [
+    {
+      "name": "Connected",
+      "summary": "Use once an account is connected: pass `accounts` and `repositories`, newest push first.",
+      "file": "variants/connected.vue"
+    },
+    {
+      "name": "RepositoriesLoading",
+      "summary": "Use while the repositories of the chosen account load: pass `loading`.",
+      "file": "variants/repositories-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "RepositoriesEmpty",
+      "summary": "Use when the chosen account has no repository: the list says so and names the other ways to start.",
+      "file": "variants/repositories-empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a search that finds no repository: the words stay and Clear search brings the list back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "RepositoriesError",
+      "summary": "Use when the repositories could not load: pass the reason in `error`, and answer `retry`.",
+      "file": "variants/repositories-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Connecting",
+      "summary": "Use while GitHub asks for permission: pass `connecting`, and the button waits.",
+      "file": "variants/connecting.vue",
+      "visual": true
+    },
+    {
+      "name": "ConnectError",
+      "summary": "Use when the authorization did not finish: pass the reason in `connectError`; the same button tries again.",
+      "file": "variants/connect-error.vue",
+      "visual": true
+    }
+  ]
+}

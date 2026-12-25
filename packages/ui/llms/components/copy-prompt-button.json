@@ -1,0 +1,170 @@
+{
+ "name": "copy-prompt-button",
+ "binding": "CopyPromptButton",
+ "import": "@aziontech/ui/copy-prompt-button",
+ "treeShakeableImport": "@aziontech/ui/copy-prompt-button",
+ "category": "action",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The \"Copy prompt\" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the look it was first drawn with, which sets it apart from every other button (owner decision CPB-3, 2026-12-24): a blurred glow of white, brand blue and the logo orange that keeps turning behind a dark scrim, one turn every 8 seconds, so its colours travel through the chip and along its edge for as long as it is on screen. It is dark in both themes: its surface and label render under `data-theme=\"dark\"`, while the button, its frame and its focus ring stay in the page theme. A tooltip says what it does, and the copied state blurs the label out and the check with `Copied` in, in the same place. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description (\"Works with Claude, ChatGPT, Gemini, and Cursor\", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.",
+ "setup": null,
+ "useWhen": [
+  "Use CopyPromptButton to copy a ready-made agent prompt without showing its text; a visible value gets a CopyButton.",
+  "The hero of a documentation home or a product landing, beside the primary action (`Get started`), when the page hands its reader a prompt for their agent.",
+  "Inside `DocAgentCard`, the \"Your AI agent, fluent in Azion\" card of a docs home (it renders this button by default)."
+ ],
+ "avoidWhen": [
+  "To show the prompt text itself on the page: use `DocPrompt` (it renders the text with its own copy control).",
+  "To copy a value, a token or a code snippet: use `CopyButton`.",
+  "As a generic dark button: use `Button variant=\"secondary\"`."
+ ],
+ "related": [
+  "`DocPrompt`: the prompt rendered in full, with a copy control.",
+  "`DocAgentCard`: the docs-home card that places this button in its left column.",
+  "`DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.",
+  "`CopyButton`: the icon-only copy control; this button shares its clipboard fallback.",
+  "`HighlightButton`: the AI-flow action button whose glow turns once and which follows the page theme; this chip is dark in both themes, keeps moving and only copies a prompt.",
+  "`ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink."
+ ],
+ "bestPractices": [
+  "Match `size` to the row: `large` beside a large primary `Button` in a hero, `medium` inside a console card or beside other 32px controls; never mix two heights in one row.",
+  "Put it second, after the primary `Button` (`Get started`), and explain what the prompt does in one line below the row (`DocHero`'s `note` slot).",
+  "Keep the default agents unless the product supports a different set; pass `:agents=\"[]\"` to draw the label alone.",
+  "Pass the exact prompt in `value`; the button copies it as it stands.",
+  "One rule for the marks: an `icon` agent (`az-color az-claude`) keeps its brand colours; a `logo` agent (`@aziontech/ui/assets/claude-symbol-color.svg`) goes through `ThirdPartyLogo`, which flattens it to the label's ink, so pick `icon` for colour and `logo` for a single-colour mark.",
+  "Set `closable` where the chip is guidance the reader can put away (a first-use overview), not where it is part of a page's composition (a hero). Bind `v-model:open` to remember or restore the choice (`close` still fires with the click)."
+ ],
+ "props": [
+  {
+   "name": "value",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The prompt copied to the clipboard on activation."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`."
+  },
+  {
+   "name": "copiedLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible text announced after a copy; empty uses the catalog's `Copied`."
+  },
+  {
+   "name": "agents",
+   "type": "CopyPromptButtonAgent[]",
+   "default": "Claude, ChatGPT, Gemini, Cursor",
+   "required": "false",
+   "doc": "The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks."
+  },
+  {
+   "name": "size",
+   "type": "`CopyPromptButtonSize` | `'large'` | false",
+   "default": "Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. `CopyPromptButtonSize` is `'small'",
+   "required": "'medium'",
+   "doc": "'large'`."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the button; `copy` is not emitted."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title."
+  },
+  {
+   "name": "closable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a dismiss button inside the chip's end edge, on hover and focus; activating it removes the chip from the layout and emits `close`."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "copy",
+   "payload": "(event: MouseEvent, value: string)",
+   "notes": "Fires with the click and `value` after the clipboard write succeeds (the async clipboard, or the copy-command fallback of `@aziontech/ui/utils/clipboard` on an insecure origin). When both are refused, the copy fallback popover opens instead."
+  },
+  {
+   "name": "close",
+   "payload": "MouseEvent",
+   "notes": "Fires with the click on the dismiss button (`closable`), after the chip removes itself; whether it stays away is the page's decision."
+  }
+ ],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow of white, blue and orange keeps turning behind the dark surface and looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.",
+   "file": "examples/copy-prompt-button/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) in a dense row, `medium` (32px) inside a console card or beside other 32px controls, and `large` (40px, the default) beside a large primary action in a hero; the steps of `Button`.",
+   "file": "examples/copy-prompt-button/sizes.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The prompt cannot be copied yet: `disabled` drops the dark surface and takes the disabled fill and text, and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "file": "examples/copy-prompt-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why the prompt is unavailable: the chip stays focusable, carries the reason as its title and copies nothing, and the reason is also shown beside it so keyboard and touch users can read it.",
+   "file": "examples/copy-prompt-button/disabled-reason.vue"
+  },
+  {
+   "name": "Agents",
+   "title": "Agents",
+   "group": "Content",
+   "summary": "Use when the prompt works with other agents than the default four: pass your own list in `agents`. An `az-color` glyph keeps its brand colours and a `logo` file is flattened to the label's ink; the marks are decorative and their names reach screen readers as the description.",
+   "file": "examples/copy-prompt-button/agents.vue"
+  },
+  {
+   "name": "LabelOnly",
+   "title": "Label only",
+   "group": "Content",
+   "summary": "Use where agent marks would crowd the row: `:agents=\"[]\"` leaves the label alone, with no description.",
+   "file": "examples/copy-prompt-button/label-only.vue"
+  },
+  {
+   "name": "Closable",
+   "title": "Closable",
+   "group": "Behavior",
+   "summary": "Use on a page the person returns to, so they can put the chip away. `closable` puts a dismiss button inside the chip's end edge, shown on hover and focus; activating it removes the chip, moves focus to the next stop and sets `v-model:open` to false; a Show again button sets it back and focuses the chip. The agent marks are drawn from their asset files through `ThirdPartyLogo`, flattened to the label's ink.",
+   "file": "examples/copy-prompt-button/closable.vue"
+  }
+ ],
+ "docs": "components/copy-prompt-button.md"
+}

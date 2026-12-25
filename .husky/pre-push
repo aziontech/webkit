@@ -1,0 +1,9 @@
+unset $(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p')
+updates=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) updates=$((updates + 1)) ;; esac
+done
+[ "$updates" -gt 0 ] || exit 0
+[ -n "$AZION_UI_GATES_DONE" ] && exit 0
+echo "pre-push: branch profile (no full browser suite; derived files only warn). Full set: pnpm --filter @aziontech/ui run gates"
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm --filter @aziontech/ui run gates -- --profile branch --bail --full

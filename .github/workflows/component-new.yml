@@ -1,0 +1,137 @@
+name: Component new (hands-off)
+
+# Contributor model C4: runs contributing/commands/component-new.md end to end from a
+# "New component" issue to a draft pull request, with no human step, through
+# contributing/scripts/component-new.mjs. Manual and dry-run by default: a real run spends
+# API usage, so it needs dry_run=false and the agent's secret. Only the Claude Code CLI is pinned
+# here; Codex, Gemini, Cursor and Copilot run the same script locally (contributing/README.md).
+# The branch is cut from the base branch (node packages/ui/scripts/lib/base-ref.mjs prints it;
+# today feat/webkit-ai-ready, main after 6.0), the pull request targets it, and the commit holds
+# only hand-written source: derived files are settled on the base by pnpm sync:base.
+#
+# Two jobs (decision A9-CI-1): build runs the agent and the gates with read access only and hands
+# over a patch; publish has write access, runs no agent code, and applies the patch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Number of the New component issue'
+        required: true
+        type: string
+      agent:
+        description: 'Agent CLI that runs the AI steps'
+        required: false
+        default: 'claude'
+        type: choice
+        options:
+          - claude
+      dry_run:
+        description: 'Print the plan and the prompt only; no agent, no push, no pull request'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 'Build the component (issue ${{ inputs.issue }}, ${{ inputs.agent }})'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the pinned Claude Code CLI from its lockfile
+        if: ${{ !inputs.dry_run && inputs.agent == 'claude' }}
+        run: |
+          npm ci --prefix .github/tools/usage-check --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/tools/usage-check/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Run the flow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ISSUE: ${{ inputs.issue }}
+          AGENT: ${{ inputs.agent }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          HAND_OFF: ${{ runner.temp }}/component-new
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node contributing/scripts/component-new.mjs "$ISSUE" --agent "$AGENT" --dry-run
+          else
+            node contributing/scripts/component-new.mjs "$ISSUE" --agent "$AGENT" --hand-off "$HAND_OFF"
+          fi
+
+      - name: Hand the change to the publish job
+        if: ${{ !cancelled() && !inputs.dry_run }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: component-new
+          path: ${{ runner.temp }}/component-new
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    name: Open the draft pull request
+    needs: build
+    if: ${{ !cancelled() && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          package-manager-cache: false
+          node-version-file: '.nvmrc'
+
+      - name: Download the change
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: component-new
+          path: ${{ runner.temp }}/component-new
+
+      - name: Commit the change and open the draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ inputs.issue }}
+          HAND_OFF: ${{ runner.temp }}/component-new
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          node contributing/scripts/component-new.mjs "$ISSUE" --publish "$HAND_OFF"

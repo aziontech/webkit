@@ -1,0 +1,140 @@
+# DetailDeploymentLogs (`detail/detail-deployment-logs`)
+
+> The deploy logs of a build or deploy run with known steps, wherever it is shown: `LogViewer.Steps` lists the pipeline as an Accordion of steps, each with its status glyph and the status in words for assistive technology, its title and its time, with its sentence and its own LogViewer inside the open step, or every line as one continuous LogViewer in the Complete view, with a flush Progress on the bottom edge while it runs. On its own its toolbar row reports the step count and the step in flight, or the run status, the time and the Phased or Complete switch once it has settled. In a create flow (InCreateFlow) it sits in a Card titled Deployment that opens on a cloning splash (a source tile, a marching dashed connector and a large destination tile) with a Cloning StatusIndicator, and once a run fails the card header carries the view switch and its footer Edit and Redeploy. On a deployment page (DeploymentDetail, DeploymentError, DeploymentQueued) it is the Deployment logs card under a status banner and the Deployment details card. Built from `LogViewer` (`LogViewer.Steps`), `Card`, `StatusIndicator`, `ToggleGroup` and `Button`; the deployment pages add `Tag`, `Alert`, `Accordion`, `Avatar`, `KeyValueList`, `TableCellLink`, `Timestamp`, `DropdownMenu`, `IconButton` and `Tooltip`. The deployment pages are page bodies for ConsoleLayout.
+
+- Surface: app
+- Source: `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` in `@aziontech/ui`
+- MCP: `get_block("detail/detail-deployment-logs")`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), `johnSmithAvatar`, `taylorReedAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [DropdownMenu](../../components/dropdown-menu.md), [IconButton](../../components/icon-button.md), [KeyValueList](../../components/key-value-list.md), [LogViewer](../../components/log-viewer.md), [OutcomeIcon](../../components/outcome-icon.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), `TableCellLink`, [Tag](../../components/tag.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-locale`
+- Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-layout`
+
+## Asked as
+
+deployment logs; deploy logs; build logs; pipeline steps; log viewer; phased logs; logs do deploy; logs de build; etapas do pipeline; deployment progress; creation progress; deployment status; build pipeline; deploy failed; status da implantação; deploy flow; fluxo de deploy; first deploy; primeiro deploy; deployment detail; deployment failed; deployment queued; deployment page; página da implantação; implantação na fila
+
+The user started a deployment and wants to know where it is, whether it went live and, when it did not, exactly which step failed and why. This block shows the pipeline as ordered steps, each with its status, its one-line outcome, its time and its own log output, so the user can follow the run as it streams, then read the full output once it settles. It is the one deploy-log block: the same steps sit in the deploy card of a create flow and on a deployment's own page.
+
+## When to use
+
+- Use detail-deployment-logs wherever a build or deploy run with known steps is shown, in a create flow (InCreateFlow) or on a deployment page.
+- Inside the deploy card of a create flow (a template deploy, an import from Git, a provisioning run), from the moment Deploy is pressed until the run finishes or fails.
+- On a deployment's own page, under its status banner and Deployment details card (DeploymentDetail, DeploymentError, DeploymentQueued).
+- Any build or deploy pipeline with a fixed, known list of steps whose output the user needs to read.
+
+## When not to use
+
+- A run of half a minute or more the user is expected to leave and come back to: use `state/state-async-submit`, which reports the outcome where the user returns (its logs card composes the same `LogViewer.Steps`).
+- The outcome once a create flow's run has finished: hand the column to `create/create-deploy-success`; do not keep the finished card as the last screen.
+- A dropped folder being uploaded before anything is built: use the Initializing overlay in `state/state-project-intake`.
+- The overview of the resource the deployment belongs to: use `detail/detail-resource`.
+- One function run with its request path and trace: use `detail/detail-invocations`.
+- Events or logs explored over time with filters and a chart: use `view/view-events-explorer`.
+
+## Building blocks
+
+- A. Steps — `LogViewer.Steps` (required)
+- B. Toolbar row — `LogViewer.Steps` header slot, `StatusIndicator` (required)
+- C. Load states — `Skeleton`, `Alert` (required)
+
+What each part takes: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#building-blocks).
+
+## Create-flow card (InCreateFlow, InCreateFlowError)
+
+`Card :padded="false"` at the full width of the flow's column, titled Deployment (Provisioning when the flow provisions rather than deploys). Its header carries the run status opposite the title: a loading `StatusIndicator` with `severity="info"`, Cloning during the splash, then Building (or Creating). The content opens on the cloning splash, which fades in: a small source tile (the Git provider glyph), a dashed connector whose dashes march toward the destination (`animate-flow-dash`, still under `motion-reduce`) and a large destination tile, with one polite live line naming the repository and the scope. Once the first step starts, the content becomes the steps with their controls moved up to the card header: after a failure the header swaps the indicator for the Phased or Complete `ToggleGroup` bound to `v-model:view` (`:view-switch="false"` on the steps) and the footer holds Edit (outlined, back to the form with the values kept) and Redeploy (secondary, never primary on a failure, with its loading state and a Redeploying indicator). Every deploy surface ends a failure with the same two actions (`create/create-deploy-drawer`, `create/create-deploy-progress-dialog`, `state/state-async-submit`, `create/create-release-impact`).
+
+Both create-flow variants compose `parts/create-flow-card.vue`, which reads the phase from the steps and makes each piece optional:
+
+| Prop / model / slot | Type | What it does |
+| --- | --- | --- |
+| `steps` | `LogViewerStep[]` | The run's steps. Until one leaves `pending`, the card shows the clone splash, or the pending steps when `cloneStep` is false. |
+| `cloneStep` | `boolean` | The flow clones a repository first. Defaults to true; false skips the splash and the Cloning status for flows with no clone. |
+| `repository` | `string` | The repository on the splash line, as owner and name. |
+| `destination` | `string` | The account the repository is cloned into. |
+| `title` | `string` | Deployment by default; Provisioning when the flow provisions. |
+| `runningLabel` | `string` | The header status while steps run. Building by default, or Creating. |
+| `footerActions` | `boolean` | A failed run ends with Edit and Redeploy. Defaults to true; false leaves the footer out when the page owns those actions. |
+| `editHref` | `string` | Where Edit goes. Empty makes Edit a button that emits `edit`. |
+| `redeploying` | `boolean` | Redeploy loads and the header reads Redeploying. |
+| `v-model:view` | `LogViewerStepsView` | Phased or Complete, switched from the header once the run settles. |
+| `v-model:open-step` | `string` | Key of the open step; unbound, the running step, else the failed one. |
+| `#footer` | `{ failed }` | Replaces the Edit and Redeploy footer. |
+| `@edit` | `(event)` | Edit was pressed with no `editHref`. |
+| `@redeploy` | `(event)` | Redeploy was pressed. |
+
+## Deployment page (DeploymentDetail, DeploymentError, DeploymentQueued)
+
+A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and keep the progress bar while a step runs. Visit stays disabled until the deployment is live. The facts of the details card are one `KeyValueList` (three columns), never a hand-made label and value grid. The Created fact is a relative `Timestamp` (`createdOn`, ISO) that opens the exact local and UTC time. Every value that opens a record is a `TableCellLink` led by its resource glyph (Service `az-server`, Resource `az-box`, Storage `az-inbox`, Domains `az-globe` with `copyable`): `--text-default` with no underline at rest, underlined on hover only, never the link colour. The storage version (`storageVersion`, a label and the route to the bucket at that version) follows the bucket as a neutral `Tag` with `az-tag` and `href`, so the version itself opens the bucket at that version. With no steps the card shows a borderless `LogViewer` in its own states, never a hand-made `EmptyState`: `queued` shows its loading state (Waiting for a runner…), otherwise its empty state (No log lines yet.); there is no switch.
+
+The page composes `parts/deployment-page.vue`. Its `target` prop (`DeploymentTarget`, exported from `parts/deployment-details-card.vue`) holds where the run went and what it was built from: the domain Visit opens, the service, resource and bucket links (`to`, an in-app route), the preset and the deployment settings with their fields (a value, or `enabled` for an on or off capability) and the other workloads that share them. The Deployment Settings band is `parts/deployment-settings-band.vue`: the setting name after the deploy glyph (`az az-deploy-pillar`), a Shared Tag and a warning Alert naming the other workloads when it is shared, and every field in a `KeyValueList`, a capability as a small `OutcomeIcon` (success for Enabled, neutral for Disabled) beside the word; reuse it wherever a deployment setting is summarised, so the band reads the same on every screen. It emits `redeploy` `(event)` from the banner's Redeploy and `select` `(event, value)` from the Deployment actions menu (`logs`, `requests`, `redeploy`); the app routes or toasts from there.
+
+The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, and left out they read `sampleDeploymentTarget` and `sampleStorageVersion` from `sample.ts`, console routes (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`) so a copied page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
+
+## Data
+
+The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
+
+Prop / model: `steps`, `duration`, `v-model:view`, `v-model:open-step`, `loading`, `error`.
+
+Every prop, event and type, with the go-live code: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#data).
+
+## Do
+
+- Show a step's time only once it has run (done, running, failed); a pending or skipped step shows none.
+- Open the failed step automatically and mark every step after it Skipped.
+- Show copy buttons only once the run has settled.
+- In a create flow, open on the cloning splash the moment Deploy is pressed, so the column never goes blank between the form and the first log line, and hand over to `create/create-deploy-success` a beat after the last line prints.
+- Inside a card, move the toolbar controls up to the card header.
+
+## Don't
+
+- Don't hand-build the step list from `Accordion`, `LogViewer` and status glyphs; compose `LogViewer.Steps`.
+- Don't open several steps at once or auto-expand every step after a success.
+- Don't print lines for steps that never ran in the Complete view.
+- Don't summarize the error in a vague sentence; the failed step shows the reason in full.
+- Don't put the run status in a toast while the user watches it; it belongs in the toolbar row or the card header.
+- Don't auto-advance to the success screen after a failure, or add a Cancel to the card while the run goes.
+
+## Copy
+
+In full on the API page: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#copy).
+
+## Accessibility
+
+- Each step is an accordion trigger, a button that announces expanded or collapsed and is reachable by keyboard in run order; opening a step does not move focus.
+- Status glyphs are `aria-hidden`; `LogViewer.Steps` gives each step trigger its status as screen-reader text, and the run's `StatusIndicator` gives it in words, so it never depends on color.
+- While the run goes, the step count and step in flight sit in one `role="status"` region, so a screen reader hears each step as it starts; new log lines do not announce one by one.
+- When the run settles, the same region announces Completed or Failed: <step> (with the run time) as it replaces the count; the region stays in place, only its content changes.
+- The progress bar and the view switch carry the accessible names `LogViewer.Steps` gives them; copy buttons announce what they copy.
+- The splash tiles and connector are one `aria-hidden` group; its meaning is the visually hidden live line.
+- Shimmer, spinner and connector animations stop under `prefers-reduced-motion`.
+
+## States
+
+- Loading: `loading`; the heading over skeleton lines, no sample.
+- LoadError: `error`; the heading over a danger `Alert` with Try again, which emits `retry`.
+- Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
+- Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
+- Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.
+- ContinuousLog: a finished run in the Complete view (`view` is `complete`), every line as one `LogViewer` with its copy button.
+- ContinuousLogError: the failed run in the Complete view (`view` is `complete`), the lines up to the error and nothing from the skipped steps.
+- InCreateFlow: Deploy was just pressed in a create flow; the Deployment card with a Cloning indicator on the cloning splash.
+- InCreateFlowError: the create-flow card after a failure, the switch in the header, the failed step open and Edit and Redeploy in the footer.
+- DeploymentDetail: a deployment that went live, the success banner, the Deployment details card and the Deployment logs card.
+- DeploymentError: a deployment the rules rejected, the danger banner with Redeploy, Visit disabled and the logs open on the failed step.
+- DeploymentQueued: a deployment waiting for a runner, the info banner, Visit disabled, Queued in the details and the logs header, and the log's own loading state (Waiting for a runner…) in the logs card.
+
+## Related
+
+- `create/create-deploy-template`: the template flow that streams the create-flow card after Deploy.
+- `create/create-deploy-success`: where a create flow lands once the run goes live.
+- `state/state-async-submit`: a long run the user leaves and comes back to, with the same steps in its logs card.
+- `detail/detail-resource`: the overview of the resource a deployment belongs to; its Deployments tab links here.
+- `LogViewer`: `LogViewer.Steps` draws the steps; see `skills/azion-ui-states` for the running and failed states.
+
+## Variants
+
+`Running` (primary) · `Success` · `Error` · `ContinuousLog` · `ContinuousLogError` · `InCreateFlow` · `InCreateFlowError` · `DeploymentDetail` · `DeploymentError` · `DeploymentQueued` · `Loading` · `LoadError`. What each one shows: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#variants).
+
+## Files
+
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-deployment-logs`, or read every file on [detail-deployment-logs/code.md](detail-deployment-logs/code.md).

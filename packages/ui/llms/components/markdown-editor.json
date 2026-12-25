@@ -1,0 +1,171 @@
+{
+ "name": "markdown-editor",
+ "binding": "MarkdownEditor",
+ "import": "@aziontech/ui/markdown-editor",
+ "treeShakeableImport": "@aziontech/ui/markdown-editor",
+ "category": "input",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern (decision SUP-02): plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.",
+ "setup": null,
+ "useWhen": [
+  "Write a reply to a support ticket, a customer or a teammate.",
+  "Add an internal note or a comment that can carry bold text, links, lists, quotes and code.",
+  "Let the writer mention a teammate with `@` so the app can notify them.",
+  "Any long free-text field whose content is shown later as formatted Markdown (a release note, an incident update)."
+ ],
+ "avoidWhen": [
+  "Plain text that is never formatted (a description, a reason): use `textarea`.",
+  "A question to an AI assistant, with send, model picker and attachments: use `prompt-input`.",
+  "Code that people edit with highlighting and line numbers: use `code-editor`.",
+  "Showing Markdown that nobody edits: use `streaming-response` (or `doc-markdown` on a docs page)."
+ ],
+ "related": [
+  "`textarea`: the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.",
+  "`prompt-input`: the AI prompt box; this component reuses its pure `findQuery` and `filterOptions` for the `@` token, and its `@` menu list (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components), filling the list's `leading` slot with an `Avatar` per person (the person's icon when the option has one and no avatar).",
+  "`streaming-response`: the Markdown renderer a `readonly` editor uses; render the sent message with it so the note and the posted message match.",
+  "`avatar`: each mention option shows the person's avatar (`size=\"small\"`, `variant=\"circle\"`), the image from `avatar` or the initials of `label`.",
+  "`prompt-input/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating.",
+  "`streaming-response/streaming-response.vue` merges the consumer `class` with `cn`.",
+  "`field`: wraps the editor with its label, description and error."
+ ],
+ "bestPractices": [
+  "Wrap it in a `Field` with a visible label (\"Reply\", \"Internal note\"); without one, the field is named by the built-in \"Message\" label.",
+  "Pass `mentions` only with the people who can be mentioned in this ticket; the menu shows the first eight matches, so a long list is filtered by typing.",
+  "Listen to `mention-select` to record who was mentioned; the inserted text is `@` plus the person's `value`, so `value` is a handle with no spaces (`jane.doe`).",
+  "Put the send button and the attachment control in the `footer` slot: it renders on the toolbar row inside the box, after the formatting buttons; push the send group to the end with `ms-auto`.",
+  "When Enter sends, listen to `keydown` on the editor (it reaches the field), skip it while `data-mention-state=\"open\"` on the root, and say \"Shift + Enter to add a new line\" in a `Field.Description`.",
+  "Give each mention an `avatar` image URL so the menu shows faces; without one it shows initials.",
+  "Render the posted message with `StreamingResponse`.",
+  "Keep `maxRows` so a long reply scrolls inside the field instead of pushing the page down.",
+  "The preview and the posted message read `[1]` or `[2, 3]` as a citation chip (the `StreamingResponse` rule); write a bracketed number as `\\[1]` when it is plain text."
+ ],
+ "props": [
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder shown in the empty field."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the field, the toolbar and the mention menu."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Applies the invalid border to the editor box and sets aria-invalid on the field."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field as required and sets aria-required."
+  },
+  {
+   "name": "mentions",
+   "type": "MarkdownEditorMention[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "People the menu offers after `@`; each is `{ value, label, description?, icon?, avatar? }` and inserts `@` plus its `value`. Empty turns the menu off."
+  },
+  {
+   "name": "minRows",
+   "type": "number",
+   "default": "4",
+   "required": "false",
+   "doc": "Lines the empty field shows; the field grows with its content from here."
+  },
+  {
+   "name": "maxRows",
+   "type": "number",
+   "default": "12",
+   "required": "false",
+   "doc": "Lines the field grows to before it scrolls; `0` sets no limit."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "mention-select",
+   "payload": "(event: MouseEvent | KeyboardEvent, mention: MarkdownEditorMention)",
+   "notes": "Fires when a person is picked from the `@` menu (click, Enter or Tab), after `@value` is inserted into the text."
+  }
+ ],
+ "slots": [
+  {
+   "name": "footer",
+   "scope": "—",
+   "notes": "Attachments and actions on the toolbar row under the field, after the formatting buttons (an attach button, a Send button); omitted when empty."
+  }
+ ],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it for a reply or a note that people write in Markdown. One box holds the text and the toolbar: people format the selection from the buttons or with Ctrl/⌘+B, I and K, hide the buttons with Show formatting, and type @ to mention a teammate from `mentions`, each with an avatar. The `footer` slot holds attach, a reaction added through `insert()`, schedule and send; Enter sends and Shift+Enter adds a new line.",
+   "file": "examples/markdown-editor/default.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` when the note cannot be written right now. It turns off the field, the toolbar, the Expand button and the mention menu.",
+   "file": "examples/markdown-editor/disabled.vue"
+  },
+  {
+   "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use `readonly` to show a note someone wrote. It renders the Markdown in place of the field and hides the toolbar, so a reader sees the formatted note. This note uses every format.",
+   "file": "examples/markdown-editor/readonly.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use it inside a `Field` with an error when the text breaks a rule, such as an empty required reply. `invalid` draws the danger border on the editor box.",
+   "file": "examples/markdown-editor/invalid.vue"
+  },
+  {
+   "name": "WithFooter",
+   "title": "With footer",
+   "group": "Compositions",
+   "summary": "Use the `footer` slot for what the writer must know or do beside the formatting buttons. It renders on the toolbar row inside the box; here a line of muted text says who reads an internal note.",
+   "file": "examples/markdown-editor/with-footer.vue"
+  }
+ ],
+ "docs": "components/markdown-editor.md"
+}

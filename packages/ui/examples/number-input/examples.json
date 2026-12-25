@@ -1,0 +1,35 @@
+{
+  "component": "number-input",
+  "title": "Components/Input/NumberInput",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it for a whole number with known bounds, such as a quantity. It sits in a `Field` at the default `medium` size, with `min`, `max` and `step`, and the description names the range.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "Match the height of the fields around it: `small`, `medium` (the default) and `large`, stacked. Each input has its own `ref`, its own bounds (`min`/`max`) and its own step.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Use it inside a `Field` when the value breaks a rule, such as a plan limit. It shows the danger border and a `Field.Error` naming the limit. Interaction still works.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` when the value cannot change right now. Typing, the spinner and the arrow keys are all blocked.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Optional",
+      "group": "Behavior",
+      "summary": "Use `nullable` for an optional number, such as an origin port. Clearing the field emits `null` and shows the placeholder; the spinner starts at `min` from an empty value.",
+      "file": "optional.vue"
+    }
+  ]
+}

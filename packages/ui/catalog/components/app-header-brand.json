@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the brand renders as an anchor link to this URL."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the brand link. Empty uses the locale catalog (`Azion home`) when href is set."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Product name drawn beside the mark as an uppercase outlined label. Empty draws no label."
+  }
+ ]
+}

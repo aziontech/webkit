@@ -1,0 +1,28 @@
+{
+  "id": "page/page-home",
+  "name": "PageHome",
+  "title": "Blocks/Page/PageHome",
+  "surface": "site",
+  "summary": "The site home page as data: `SitePage` renders the page JSON `{ hero, sections }` in `sample.ts`, each entry `{ _id, props }` seeded from its section's site JSON. The opening is the centred screen hero with the client marquee; the column runs the platform grid, the solutions stack, the console showcase, the reach figures, the client quotes and the primary closing band. Compose it inside the `shell/shell-site` layout; the block takes the page JSON through `page`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "home page",
+    "site home",
+    "marketing home page",
+    "landing home",
+    "página inicial",
+    "home do site",
+    "azion.com home",
+    "homepage"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-home.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

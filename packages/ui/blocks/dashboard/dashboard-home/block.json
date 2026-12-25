@@ -1,0 +1,76 @@
+{
+  "id": "dashboard/dashboard-home",
+  "name": "DashboardHome",
+  "title": "Blocks/Dashboard/DashboardHome",
+  "surface": "app",
+  "summary": "The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, under it a usage band with four chartless StatTiles (five when `tiles` passes five) joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag), and under the band a five-column resources grid with the Workloads, Applications, Domains and Recents panels, every row a whole-row `Item` link to the resource led by its product icon (the history icon in Recents), each panel heading a `Link` to its list, and an empty panel the empty state of a `ListState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, the two doors (ship something new, add a domain with its availability check). The coding agent setup card is not on Home: it lives in the console sidebar (`shell/shell-console`). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `ListState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration` and `Button`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill. Its default slot holds one page section under the panels (the traffic dashboard of dashboard/dashboard-configurable with `headingLevel` 2); filled, Home scrolls as one page instead of fitting the screen.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "home",
+    "home page",
+    "home dashboard",
+    "console home",
+    "usage overview",
+    "página inicial",
+    "início do console",
+    "first access",
+    "home empty state",
+    "new account home",
+    "welcome screen",
+    "first run",
+    "brand-new account",
+    "getting started home",
+    "primeiro acesso",
+    "tela de boas-vindas",
+    "home vazia",
+    "classic overview",
+    "overview dashboard",
+    "account summary",
+    "recent activity",
+    "monthly usage",
+    "visão geral",
+    "account landing overview"
+  ],
+  "skills": ["azion-ui-layout", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "file": "dashboard-home.vue"
+  },
+  "files": [
+    "sample.ts",
+    "home-copy.ts",
+    "home-metrics.ts",
+    "parts/home-domain-check.vue",
+    "parts/home-first-access.vue",
+    "parts/home-panels.vue",
+    "parts/home-usage-band.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Home's first load: the usage tiles and the other panels hold a skeleton of their content at their loaded size while Recents, which is local, keeps its rows, so nothing moves when the data lands.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Home for a brand-new account: the first-access screen. Inside ConsoleLayout, clicking the prompt (or pressing Enter on it) opens the layout's command palette; type a domain such as example.com (taken) or acme.example.com (available) into the second door to run the availability check.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Populated Home whose data could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every other card keeps its header over a quiet gray band with no words, while Recents keeps its rows.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Summary",
+      "summary": "The classic overview: four metric StatTiles with a Hint on each label and the window they cover in a caption, a resources DataTable card and a Recent activity DataTable card, each with a View all footer Link, beside an aside of a Monthly usage list card and a Marketplace trends card that pages through featured templates with Previous and Next.",
+      "file": "variants/summary.vue"
+    }
+  ]
+}

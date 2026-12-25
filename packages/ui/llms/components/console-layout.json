@@ -1,0 +1,285 @@
+{
+ "name": "console-layout",
+ "binding": "ConsoleLayout",
+ "import": "@aziontech/ui/console-layout",
+ "treeShakeableImport": "@aziontech/ui/console-layout-root",
+ "category": "layout",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/console-layout-breadcrumb",
+  "@aziontech/ui/console-layout-tools-trigger"
+ ],
+ "purpose": "The console chrome, composed once in the app: `AppLayout` with the navigation rail (`Sidebar` + `SidebarMenu`, the brand on top and the account at the foot), the global header (breadcrumbs, `SearchTrigger` and the app's own actions; never the account, SHELL-AC-1) and the `Command` search palette wired to the trigger and to ⌘K / Ctrl K. The navigation is data (`navigation`), the active row follows the current route, and the page body is the default slot inside the layout's `<main>`. Platform blocks are only page bodies in this slot, never the chrome.",
+ "setup": null,
+ "useWhen": [
+  "A product area needing the console navigation, breadcrumbs, ⌘K palette and account menu without hand-composing its parts."
+ ],
+ "avoidWhen": [
+  "A focused flow with no rail (a creation wizard, sign-in): the page alone or with the flow's own header.",
+  "Public marketing pages: `SiteLayout`. Documentation: `DocLayout`.",
+  "The split panel: compose `AppLayout` directly (`ConsoleLayout` covers the navigation, header, notifications, tools and content regions)."
+ ],
+ "related": [
+  "`AppLayout`: the frame this layout fills, owning the compact drawers and the scrolling content region.",
+  "`Sidebar`, `SidebarMenu`: the rail and the data-driven navigation tree (`navigation` maps onto its groups).",
+  "`SearchTrigger`, `Command`: the header search and its palette, which lists every navigation page.",
+  "`Breadcrumb`: the header trail (`breadcrumbs`), given the header start's free width.",
+  "`shell/shell-console`: the block showing this layout with sample navigation."
+ ],
+ "bestPractices": [
+  "Compose once in the console app's root, around `RouterView`, for every signed-in page; a route renders only its page body (no chrome, `<main>` or `AppLayout`; the layout owns the landmark), framed with `layout-boundary` + `layout-column` (list, form) or flush, `PageTabs` first (detail).",
+  "Rows: an `id` and an `href`, never `to`, `path` or `route` (lint `azion-ui/prefer-href-in-menu-node`); in-app paths (`/workloads`) use the app's router when installed (a named route via `router.resolve(...).href`), external URLs load, no `href` goes to `navigate`. Leave `activeKey` empty to follow the route; set it only when no row matches.",
+  "Other in-app links (`Button`, `IconButton`, `Link` with `href`, `<a href=\"/…\">`) go through `useRouterLinks` (`@aziontech/ui/use-router-links`): no reload, the leave guard runs; modified clicks, `target=\"_blank\"`, `download`, external URLs and `data-native` anchors stay native.",
+  "Trail: static in `breadcrumbs` (from the route meta), none on first-level pages; a page owning its trail (a loaded name, a control crumb) renders `ConsoleLayout.Breadcrumb`, never `App.vue`'s `breadcrumbs` slot: `items` are the crumbs, the default slot the trailing controls (`Select` `variant=\"ghost\"` `size=\"small\"` with an `aria-label`, no `w-full`); it replaces the layout's trail while mounted, rendering nothing in place.",
+  "Slots: `actions` for header actions (`Create`, `Agent`); `account-menu` for `DropdownMenu.Group`s; `sidebar-header` for an account switcher, `header-leading` for it while `compact`; `notifications` for page flash messages; `tools` for help or notifications, toggled by a bell in `actions` with `toggleTools`. No account in the header (no `Avatar`, `AppHeaderAccount` or profile menu in `actions` or `header-leading`), except a focused flow without navigation (`top-bar/top-bar-creation`).",
+  "Page help (level D of the in-product help standard): one `HelpPanel` per page in `tools`, opened by `ConsoleLayout.ToolsTrigger` first in `PageHeader`'s `meta` (`Info` right after the page title, on the same line); never a boxed `IconButton`, a typed `?`, a `Tooltip` or a `useConsoleLayout()` + `Button` toggle. Sections (`Subheader`, `SettingsGroup`, a `Card` header) take a `description` (level A) or a `Hint` (level C), never `Info`. It shares the region with that bell: set the topic in the trigger's `click` handler (run before the toggle); to switch topic while open, `event.preventDefault()` then `useConsoleLayout().openTools()`.",
+  "Workspace pages (editor, pinned panes) put `data-layout-fill` on their root, never `100dvh` or `calc(100dvh - var(--layout-header-height))` (lint `azion-ui/no-viewport-height-calc`, also in the authoring ratchet over blocks and examples).",
+  "Bind (and persist) `v-model:navigation-open` when rail state must survive a reload or be driven elsewhere (a `Collapse sidebar` / `Expand sidebar` command in `search`); the rail's controls work either way.",
+  "Open the palette with `useConsoleLayout().openSearch()` (`@aziontech/ui/use-console-layout`), never a second `Command`. It throws outside a `ConsoleLayout`; a body also rendered alone (block preview, docs example, test) uses `useConsoleLayout({ optional: true })` (`null` there) and `layout?.openSearch()`, never `try` / `catch`.",
+  "Route tabs: children of one nested route (`/resources/:id` with `''` and `edit`) keep breadcrumb, heading and `PageTabs` while the page's `RouterView` swaps under its `Transition` (`animate-content-enter`); sibling routes that each render the tab bar replay `animate-page-enter` on every tab, tab bar included. State outliving a path change (a filter, a draft) lives in the route query or the app's store; `KeepAlive` goes inside a page body (tabbed views), never around `RouterView`.",
+  "One destination per screen (rule `azion-ui-navigation-levels`): a page body has `PageTabs`, never a `SidebarMenu`. Two rail levels at most: 3 or fewer resources on level 1, more as a drill row with its own level, no nested drill. In development (`import.meta.env.DEV`) the layout scans the `<main>`'s `SidebarMenu`s after mount, route changes and mutations, and `console.warn`s once per route (both labels, the route) when a row `href` path (query and hash ignored) matches an on-screen `navigation` row (top level, inline children, open drill level; never a closed one)."
+ ],
+ "props": [
+  {
+   "name": "navigation",
+   "type": "ConsoleLayoutNavGroup[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The navigation tree: groups (`{ id?, label?, icon?, pinned?, items, groups? }`, where `groups` are labelled groups inside the group: the activity bar opens them under its button, the plain rail lists them in its place; `pinned` puts the group's button at the foot of the activity bar, apart from the product groups) of rows, each `{ id, label, lang?, icon?, href?, tagValue?, disabled?, kind?, children?, groups? }` (`lang` marks a label in another language than the page, on the row and its rail tooltip); an in-app `href` is followed with the app's router."
+  },
+  {
+   "name": "activeKey",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Id of the current row. Empty matches the current route against each row's `href`."
+  },
+  {
+   "name": "breadcrumbs",
+   "type": "BreadcrumbItemData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The trail shown in the header (while compact, hidden below a 28rem header); each is `{ label, href? }` and the last one is the current page."
+  },
+  {
+   "name": "home",
+   "type": "string",
+   "default": "'/'",
+   "required": "false",
+   "doc": "Where the brand mark links."
+  },
+  {
+   "name": "account",
+   "type": "ConsoleLayoutAccount",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The signed-in account, `{ name, email?, src? }`, shown at the foot of the rail (the foot of the icon bar with `activityBar`) and never in the header; nothing is rendered when absent."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the navigation landmark. Empty uses the locale catalog (`Main navigation`)."
+  },
+  {
+   "name": "searchPlaceholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder of the palette's input. Empty uses the locale catalog (`Search pages and commands`)."
+  },
+  {
+   "name": "toolsLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title of the tools region (help, notifications). Empty uses `AppLayout`'s catalog (`Help`)."
+  },
+  {
+   "name": "activityBar",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the navigation as two bars, both at the layout's full height beside the content: an icon bar that never collapses, with the symbol, one button per group (its `id`, `label` and `icon`) and the account, and the sidebar with the open group's labelled groups (its own rows, then its `groups`), which collapses."
+  },
+  {
+   "name": "navigationCollapsible",
+   "type": "SidebarCollapsible",
+   "default": "'offcanvas'",
+   "required": "false",
+   "doc": "How the rail collapses on wide layouts: `'offcanvas'` takes it out of the layout (with the edge affordance that brings it back), `'icon'` keeps it as an icon rail (the Sidebar's `collapsible`). It has no effect while compact, where the rail is a drawer."
+  },
+  {
+   "name": "searchOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:searchOpen`)."
+  },
+  {
+   "name": "toolsOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:toolsOpen`)."
+  },
+  {
+   "name": "navigationOpen",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Two-way value (`v-model:navigationOpen`)."
+  },
+  {
+   "name": "activityKey",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model:activityKey`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "navigate",
+   "payload": "(event: MouseEvent | KeyboardEvent, item: ConsoleLayoutNavItem)",
+   "notes": "Fired when a navigation row or a palette page is chosen; the layout then follows its `href` (an in-app path with the app's router). A row without `href` is left to this handler. Event first."
+  },
+  {
+   "name": "search-select",
+   "payload": "(event: MouseEvent | KeyboardEvent, value: string | number)",
+   "notes": "Fired when a palette item from the `search` slot is chosen; `value` is that item's value. Event first."
+  },
+  {
+   "name": "account-select",
+   "payload": "(event: MouseEvent | KeyboardEvent, value: string | number)",
+   "notes": "Fired when an option of the `account-menu` slot is chosen, by click or by keyboard (`Enter` / `Space`), from the account row or avatar at the foot of the navigation; `value` is the option's `value`. Event first."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The page body, rendered inside the layout's `<main>`; a body whose root carries `data-layout-fill` fills a fixed-height, non-scrolling main."
+  },
+  {
+   "name": "actions",
+   "scope": "{ compact: boolean, toggleTools: () => void }",
+   "notes": "The app's header actions, after the search trigger, at the end of the header; render them icon-only while `compact`; `toggleTools` opens and closes the tools region (a notifications bell)."
+  },
+  {
+   "name": "header-leading",
+   "scope": "{ compact: boolean }",
+   "notes": "Content at the start of the header, before the breadcrumbs (an account or organization switcher)."
+  },
+  {
+   "name": "sidebar-header",
+   "scope": "{ compact: boolean }",
+   "notes": "Content in the rail under the wordmark, above the navigation (a full-width account or organization switcher); `compact` is true when the rail is the compact drawer (render nothing there to keep the switcher in `header-leading`). Rendered only when given; a region whose slot renders nothing (a false `v-if`) is a spacer of the page boundary."
+  },
+  {
+   "name": "activity-panel",
+   "scope": "{ id: string; compact: boolean; closeNavigation: () => void }",
+   "notes": "With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer; `closeNavigation` closes that drawer, for an action in the panel that opens a page (New chat). A group with rows shows them instead."
+  },
+  {
+   "name": "sidebar-secondary",
+   "scope": "{ rail: boolean, compact: boolean }",
+   "notes": "Pinned content in the rail between the navigation and the account row (plan usage, announcements); it does not scroll with the navigation. `rail` is true while the rail is collapsed to its icon rail (swap the content for one compact control), `compact` when the rail is the compact drawer. Rendered only when given. The content is the app's: the layout only places it (the Sidebar's `secondary` slot)."
+  },
+  {
+   "name": "breadcrumbs",
+   "scope": "—",
+   "notes": "An app-wide composed trail that replaces the one built from `breadcrumbs`; a page's `ConsoleLayout.Breadcrumb` replaces both; while compact, hidden below a 28rem header."
+  },
+  {
+   "name": "notifications",
+   "scope": "—",
+   "notes": "Flash messages (`Alert`) above the page, kept in view while the page scrolls."
+  },
+  {
+   "name": "tools",
+   "scope": "—",
+   "notes": "The tools region's body (a `HelpPanel` or the notifications list), opened with `v-model:tools-open`."
+  },
+  {
+   "name": "search",
+   "scope": "{ query: string }",
+   "notes": "Extra `Command.Group`s (recent resources, commands) listed before the navigation pages in the palette."
+  },
+  {
+   "name": "account-menu",
+   "scope": "—",
+   "notes": "`DropdownMenu.Group`s of the account menu, opened from the account row or avatar at the foot of the navigation (never from the header); a chosen option is reported by `account-select`."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Start every console screen from this: the chrome around a list page. Navigation comes as data with a drill level and a Preview badge, the breadcrumb sits in the header, Create and Agent go in the actions slot (icon-only while compact), recent resources show in the ⌘K palette and the account menu, whose choice (pointer or keyboard) arrives through `@account-select`. The page body is only the slot content.",
+   "file": "examples/console-layout/default.vue"
+  },
+  {
+   "name": "PageBreadcrumbs",
+   "title": "Page breadcrumbs",
+   "group": "Content",
+   "summary": "Use when a detail page needs its own trail. The page body sets it with `ConsoleLayout.Breadcrumb`: Applications and the application as crumbs, then the environment as a control crumb, a `Select` with `variant=\"ghost\"` and `size=\"small\"`. While the page is mounted its trail replaces the layout's `breadcrumbs`; it is cleared when the page unmounts.",
+   "file": "examples/console-layout/page-breadcrumbs.vue"
+  },
+  {
+   "name": "SidebarHeader",
+   "title": "Sidebar header",
+   "group": "Content",
+   "summary": "Use for an account or organization switcher at the top of the rail. In the `sidebar-header` slot it is full width under the wordmark, with the organization's generated mark and name; while the layout is compact the slot renders nothing and the same switcher, mark and chevron only, moves to `header-leading`.",
+   "file": "examples/console-layout/sidebar-header.vue"
+  },
+  {
+   "name": "FillPage",
+   "title": "Fill page",
+   "group": "Layout",
+   "summary": "Use for a workspace page whose panes scroll on their own, such as an editor. The page body's root carries `data-layout-fill`: the layout's main becomes a fixed-height region under the header that does not scroll, the body fills it, and its own panes scroll. Below 768px the panes stack (`orientation=\"vertical\"`), because two side-by-side panes on a phone leave neither readable.",
+   "file": "examples/console-layout/fill-page.vue"
+  },
+  {
+   "name": "SidebarSecondary",
+   "title": "Sidebar secondary",
+   "group": "Layout",
+   "summary": "Use to keep an icon rail when the navigation collapses and to pin a card, such as usage, in the rail. `navigation-collapsible=\"icon\"` turns a collapsed rail into an icon rail (the wordmark becomes the symbol, the account row becomes the avatar that opens the account menu), and the `sidebar-secondary` slot pins the card between the navigation and the account row. The slot receives `{ rail, compact }`: in the icon rail the card gives way to one button with the same figure in its tooltip, and in the compact drawer it renders nothing.",
+   "file": "examples/console-layout/sidebar-secondary.vue"
+  },
+  {
+   "name": "ActivityBar",
+   "title": "Activity bar",
+   "group": "Layout",
+   "summary": "Use when the navigation has several large groups, such as a console with an AI area. `activity-bar` splits it into two bars: an icon bar that never collapses, with the symbol, one button per group (`id`, `label`, `icon`) and the account, and, beside it at the layout's full height, the sidebar with the open group's rows under the group's name, bound with `v-model:activity-key` and opened on the group of the current row. Only the sidebar collapses, from the button at the start of the header, the open group's button or a drag of its edge; any button opens it again. A group with no rows (AI) gets its body from the `activity-panel` slot.",
+   "file": "examples/console-layout/activity-bar.vue"
+  },
+  {
+   "name": "PageOpensSearch",
+   "title": "Page opens search",
+   "group": "Behavior",
+   "summary": "Use when a page needs its own search button. It opens the shared ⌘K palette with `useConsoleLayout().openSearch()` and never mounts a second palette.",
+   "file": "examples/console-layout/page-opens-search.vue"
+  },
+  {
+   "name": "NavigationOpen",
+   "title": "Navigation open",
+   "group": "Behavior",
+   "summary": "Use when the app saves whether the rail is folded. `v-model:navigation-open` binds the rail, and a `Collapse sidebar` / `Expand sidebar` command in the palette's `search` slot folds and restores it. Press ⌘K (Ctrl K off Apple) and choose Collapse sidebar to fold the rail.",
+   "file": "examples/console-layout/navigation-open.vue"
+  },
+  {
+   "name": "HelpInfo",
+   "title": "Help info",
+   "group": "Compositions",
+   "summary": "Use to offer page help beside the title. `ConsoleLayout.ToolsTrigger` first in `PageHeader`'s `meta` slot puts the `Info` link right after the title, and opens and closes the layout's tools region (`v-model:tools-open`), whose `tools` slot holds the page's `HelpPanel` topic. The trigger carries `aria-expanded` and `aria-controls`; the region's close button and the link both close it.",
+   "file": "examples/console-layout/help-info.vue"
+  }
+ ],
+ "docs": "components/console-layout.md"
+}

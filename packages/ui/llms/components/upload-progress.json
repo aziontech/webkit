@@ -1,0 +1,142 @@
+{
+ "name": "upload-progress",
+ "binding": "UploadProgress",
+ "import": "@aziontech/ui/upload-progress",
+ "treeShakeableImport": "@aziontech/ui/upload-progress",
+ "category": "feedback",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress. A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them. Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Try again button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Try failed again) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.",
+ "setup": null,
+ "useWhen": [
+  "A bucket upload that keeps running after the upload dialog closes.",
+  "A move or delete of many objects that takes more than a second or two.",
+  "Any batch of file transfers where the person should be able to cancel one file, or retry the ones that failed."
+ ],
+ "avoidWhen": [
+  "The files picked in a form before it is submitted: use `file-token-group`.",
+  "A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).",
+  "Progress of a page load or a determinate step inside a form: use `progress`."
+ ],
+ "related": [
+  "`file-token-group`: the files picked for upload, before the transfer starts.",
+  "`progress`: the bar used for the overall and per-file progress.",
+  "`toast`: reports the outcome of a single async action."
+ ],
+ "bestPractices": [
+  "Keep the card until the person closes it when anything failed; close it yourself a few seconds after a clean finish if you like.",
+  "Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code; without it the row reads `Failed`.",
+  "Update `progress` no more than a few times a second; the bars animate between values.",
+  "Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page)."
+ ],
+ "props": [
+  {
+   "name": "items",
+   "type": "UploadProgressItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The files in the transfer, in order, with their state and progress."
+  },
+  {
+   "name": "operation",
+   "type": "'upload' | 'move' | 'delete'",
+   "default": "'upload'",
+   "required": "false",
+   "doc": "What the transfer does; picks the header wording and the glyph."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Overrides the header text. Empty builds it from the operation and the counts."
+  },
+  {
+   "name": "floating",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow."
+  },
+  {
+   "name": "cancelable",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows Cancel on running and waiting files and Cancel all in the footer."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "cancel",
+   "payload": "(event: MouseEvent, id?: string)",
+   "notes": "Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent, id?: string)",
+   "notes": "Try again on one failed file (its `id`) or Try failed again (no `id`)."
+  },
+  {
+   "name": "close",
+   "payload": "(event: MouseEvent)",
+   "notes": "Close was pressed; offered only once every file has finished."
+  }
+ ],
+ "slots": [
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Buttons for the finished transfer beside Close (for example `Open folder`). Shown when done."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Types",
+   "summary": "An upload into a bucket, the default `operation`. Use it while files transfer: the header counts finished files over one overall bar, each file has its size, state and bar, and Cancel stops one file or, in the footer, all of them. Start upload replays the transfer. By default the panel floats at the bottom end of the screen; these examples set `floating` to `false` to draw it in the page.",
+   "file": "examples/upload-progress/default.vue"
+  },
+  {
+   "name": "Move",
+   "title": "Move",
+   "group": "Types",
+   "summary": "`operation=\"move\"` for files moving between folders: the header says Moving and the glyph is a pair of arrows.",
+   "file": "examples/upload-progress/move.vue"
+  },
+  {
+   "name": "Delete",
+   "title": "Delete",
+   "group": "Types",
+   "summary": "`operation=\"delete\"` for files being deleted: the header says Deleting and the glyph is a trash can.",
+   "file": "examples/upload-progress/delete.vue"
+  },
+  {
+   "name": "Finished",
+   "title": "Finished",
+   "group": "States",
+   "summary": "Use it once every file has finished and one failed: the header states the outcome beside a danger mark, the failed row says why and offers Try again, Try failed again retries them all, and the `actions` slot adds Open folder beside Close.",
+   "file": "examples/upload-progress/finished.vue"
+  },
+  {
+   "name": "Collapsed",
+   "title": "Collapsed",
+   "group": "States",
+   "summary": "`v-model:open` set to `false` hides the file list so only the header and the overall bar show. Use it to keep a long transfer out of the way; the toggle opens the list again.",
+   "file": "examples/upload-progress/collapsed.vue"
+  }
+ ],
+ "docs": "components/upload-progress.md"
+}

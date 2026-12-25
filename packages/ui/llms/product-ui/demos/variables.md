@@ -1,0 +1,83 @@
+---
+title: "Variables"
+description: "The environment variables of an account."
+install: "npx @aziontech/ui add flow/variables"
+url: "https://design.azion.run/product-ui/demos/variables"
+md_url: "https://design.azion.run/product-ui/demos/variables.md"
+demo_url: "https://design.azion.run/demos/console/variables"
+---
+
+# Variables
+
+> The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
+
+- Install: `npx @aziontech/ui add flow/variables` (123 files)
+- Open: https://design.azion.run/demos/console/variables
+- MCP: `search_demos("variables")`
+
+## When to use
+
+- Your app stores pairs of a name and a value that services read at runtime.
+- People often bring several variables at once, from a `.env` file or as JSON.
+- Some values are secrets and have to stay hidden after they are saved.
+
+## When not to use
+
+- Each item has many settings and needs its own page: start from `flow/connectors`.
+- The keys are access tokens for your API: start from `flow/settings`.
+
+## Steps
+
+1. **Variables**, `/console/variables`. Filter the list, or press Create variable and add one or more pairs by hand, with Upload or in the JSON view. The row menu edits, clones or deletes a variable, and Delete asks you to type its key. Page: `src/pages/variables-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-variables`](../../blocks/edit/edit-variables.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+
+## States
+
+- [Loading](https://design.azion.run/demos/console/variables?state=loading): The table shows its loading state and Refresh spins until the variables land.
+- [No variables yet](https://design.azion.run/demos/console/variables?state=empty): An empty account, with a button to create the first variable.
+- [Failed](https://design.azion.run/demos/console/variables?state=error): A message takes the place of the table. Try again brings the variables back.
+
+## Adapt it
+
+- `src/lib/variables.ts` keeps the rows in memory for the session, seeded from `src/blocks/edit-variables.sample.ts`. Load `variables` from your API there and send each `save`, `clone` and `delete` to it.
+- Set `saving` and `deleting` from those requests. Pass `saveError` or `deleteError` when one fails: the drawer or the dialog stays open and shows the reason.
+- A saved secret that is edited with an empty value arrives in `save` with `value` undefined. Keep the stored secret in that case.
+- Drop the `now` prop, which fixes the clock for the sample dates. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines, which only open the states above.
+
+## Blocks
+
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
+- [`edit/edit-variables`](../../blocks/edit/edit-variables.md): A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+
+## Files
+
+The command writes 123 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+
+### Pages
+
+- `src/pages/ai-chat-name-dialog.vue`
+- `src/pages/console-shell-page.vue`
+- `src/pages/not-found-page.vue`
+- `src/pages/variables-page.vue`
+
+### Shared files
+
+- `src/components/group-create-drawer.vue`
+- `src/components/organization-create-drawer.vue`
+- `src/components/workspace-create-drawer.vue`
+- `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
+- `src/lib/copilot-chats.ts`
+- `src/lib/copy-name.ts`
+- `src/lib/demo-state.ts`
+- `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
+- `src/lib/mock-request.ts`
+- `src/lib/navigation.ts`
+- `src/lib/organization-marks.ts`
+- `src/lib/settings.ts`
+- `src/lib/store.ts`
+- `src/lib/variables.ts`
+- `src/lib/workspaces.ts`
+

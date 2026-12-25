@@ -1,0 +1,285 @@
+{
+ "name": "select",
+ "binding": "Select",
+ "import": "@aziontech/ui/select",
+ "treeShakeableImport": "@aziontech/ui/select-root",
+ "category": "input",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/select-trigger",
+  "@aziontech/ui/select-content",
+  "@aziontech/ui/select-group",
+  "@aziontech/ui/select-item"
+ ],
+ "purpose": "Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger. A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and \"Create new\" footer are exposed as slots on `<SelectContent>`. The options come either as `Select.Item` children or as an `options` data list the content renders through its own `Select.Item` and `Select.Group` parts; the content also owns the list states (loading, failed, no data, no match, load more) through the shared `ListState` part. **Positioning.** The panel is placed by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning it is shown in the top layer (`popover=\"manual\"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.",
+ "setup": null,
+ "useWhen": [
+  "Use Select to pick exactly one value from a list of more than about seven options. For several values use MultiSelect; when the person may type a value that is not in the list use Combobox; for two to seven options shown at once use RadioGroup.",
+  "One value from a list too long to show inline (regions, runtimes, plans).",
+  "Options grouped under headings, with icons or trailing tags.",
+  "A list that needs a search box or a \"Create new\" action inside the panel."
+ ],
+ "avoidWhen": [
+  "A select with a visible label and helper/error text in a form: put it inside a `field`; the trigger picks up the field's id, description and state.",
+  "The field is always multi-pick: use `multi-select`.",
+  "Two to seven options that fit on screen: use `radio-group` (`variant=\"card\"` for cards).",
+  "The list triggers actions or navigation instead of holding a value: use `dropdown-menu`."
+ ],
+ "related": [
+  "`field`: label, this select, and description/error, with the wiring done.",
+  "`multi-select`: multi-only variant with checkbox rows and an array model.",
+  "`dropdown-menu`: action menu that reports the chosen option as an event and holds no form value.",
+  "`input-group`: joins a select to an input, such as currency plus amount."
+ ],
+ "bestPractices": [
+  "Render `Select.Trigger` and `Select.Content` inside the root; the parts read the root's context and throw outside it.",
+  "Give each `Select.Item` a stable `value`; pass `displayValue` to control how the trigger renders the selection.",
+  "Pass a plain list as `:options` (typed `SelectOptionItem<string>[]`, with `group` for headed sections) and leave `Select.Content` empty, but keep both parts: `<Select :options>` (or `SelectRoot`) with no `Select.Trigger` and `Select.Content` renders no control at all; write `Select.Item` children by hand only when a row needs the `#leading` or `#tag` slot. Bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.",
+  "Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.",
+  "Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.",
+  "A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant=\"ghost\"` with `size=\"small\"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never restyle the trigger with `!` overrides.",
+  "An outline Select draws the one border of every box (`--border-input`, the same colour as `--border-default`), so it sits beside outline `Button`s and `IconButton`s in a toolbar or a header with no prop (styling \"One border for every box\").",
+  "Keep `variant=\"ghost\"` out of forms: it draws no border, so it cannot show the `invalid` border; a form field is the default `outline` inside a `Field`."
+ ],
+ "props": [
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Trigger placeholder shown when no option is selected."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; affects trigger height (small=28px, medium=32px, large=40px) matching `Input`."
+  },
+  {
+   "name": "variant",
+   "type": "'outline' | 'ghost'",
+   "default": "'outline'",
+   "required": "false",
+   "doc": "Trigger look: `outline` is the bordered field; `ghost` has no border or fill until hover, sized to its value, for a switcher inside a line of text such as the environment at the end of a breadcrumb."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the trigger and prevents opening; applies disabled tokens."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field read-only; the current selection is visible but the dropdown cannot open."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field as required and sets `aria-required` on the trigger, matching `Input`; it draws no border of its own. The label's Required tag is owned by the wrapping form-field, not by this component."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger."
+  },
+  {
+   "name": "displayValue",
+   "type": "(value: TValue) => string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Custom formatter used by the trigger to render the selection; receives the current `modelValue`, typed as the bound model. Unset, the trigger shows the selected options' labels."
+  },
+  {
+   "name": "options",
+   "type": "SelectOptionItem<TValue>[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Options as data, rendered by `Select.Content` through `Select.Item` (and `Select.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Form field name. Set, the root renders one hidden input per selected value (`String(value)`, objects as JSON) so a native `form` and `FormData` submit the selection; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the value out, as a native control does."
+  },
+  {
+   "name": "modelValue",
+   "type": "TValue",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Composition slot; receives `<SelectTrigger>` and `<SelectContent>` (and the option tree inside it)."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use to pick exactly one value from a list, such as a region: `variant=\"outline\"` (the default) with four flat options, here at `size=\"large\"`. Each option shows a check when selected, choosing one closes the panel, and `modelValue` is one value. To pick several values use MultiSelect.",
+   "file": "examples/select/default.vue"
+  },
+  {
+   "name": "Ghost",
+   "title": "Ghost",
+   "group": "Variants",
+   "summary": "Use for a switcher inside a line of text, such as the environment that ends a resource's breadcrumb: `variant=\"ghost\"` has no border or fill until hover, is sized to its value and set like a breadcrumb crumb. The panel keeps a readable minimum width instead of the trigger's.",
+   "file": "examples/select/ghost.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side, sharing one bound value: `size` small (28px), medium (32px, the default) and large (40px), matching `Input`. Match it to the fields around it.",
+   "file": "examples/select/sizes.vue"
+  },
+  {
+   "name": "Filled",
+   "title": "Filled",
+   "group": "States",
+   "summary": "Use when the form opens with a saved value: a pre-selected value shows the filled trigger treatment.",
+   "file": "examples/select/filled.vue"
+  },
+  {
+   "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use when the person may see the value but cannot change it: `readonly` shows the selection, sets `aria-readonly`, and the list cannot open. The description says why.",
+   "file": "examples/select/readonly.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use when the choice is unavailable right now: the trigger is disabled and the list cannot open.",
+   "file": "examples/select/disabled.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use when the value fails a check inside a `Field`: the danger border and a `Field.Error` saying what to choose; both clear once a region is selected.",
+   "file": "examples/select/invalid.vue"
+  },
+  {
+   "name": "Required",
+   "title": "Required",
+   "group": "States",
+   "summary": "Use for a choice a form cannot submit without: inside a `Field`, the label carries the Required marker from the start and the border stays neutral. Press Submit with nothing selected: the field turns invalid with a `Field.Error`, which clears once a region is chosen.",
+   "file": "examples/select/required.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the options load: `loading` on `Select.Content` shows the loading state in place of the options.",
+   "file": "examples/select/loading.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use when the options failed to load: `error` on `Select.Content` shows the message, and Try again emits `retry` so the app loads again.",
+   "file": "examples/select/error.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use when there is nothing to pick yet: `empty-title` and `empty-description` on `Select.Content` say what is missing and how to add it.",
+   "file": "examples/select/empty.vue"
+  },
+  {
+   "name": "LoadMore",
+   "title": "Load more",
+   "group": "States",
+   "summary": "Use when the options come in pages: `more-rows` on `Select.Content` adds Load more after the options, which emits `load-more`; `more-count` makes it read Load 3 more.",
+   "file": "examples/select/load-more.vue"
+  },
+  {
+   "name": "WithIcon",
+   "title": "With icon",
+   "group": "Icons",
+   "summary": "Use when a glyph helps tell the options apart, such as origin types: the `icon` prop on `Select.Item` takes an Azion icon class. Every option of the list then shares one leading column.",
+   "file": "examples/select/with-icon.vue"
+  },
+  {
+   "name": "WithLeading",
+   "title": "With leading",
+   "group": "Icons",
+   "summary": "Use when an option needs a picture rather than a glyph, such as a person: the `#leading` slot on `Select.Item` holds an `Avatar` in the leading column.",
+   "file": "examples/select/with-leading.vue"
+  },
+  {
+   "name": "WithTag",
+   "title": "With tag",
+   "group": "Content",
+   "summary": "Use to flag a few options, such as a recommended or new region: the trailing `#tag` slot on `Select.Item` holds a `Tag` after the label.",
+   "file": "examples/select/with-tag.vue"
+  },
+  {
+   "name": "Groups",
+   "title": "Groups",
+   "group": "Content",
+   "summary": "Use when the options fall into named sets: `<Select.Group label=\"…\">` renders an uppercase heading above each set of options.",
+   "file": "examples/select/groups.vue"
+  },
+  {
+   "name": "WithOptions",
+   "title": "With options",
+   "group": "Content",
+   "summary": "Use when the options come as data: pass them through `options`; entries that share a `group` render under one heading, and `Select.Content` needs no item children.",
+   "file": "examples/select/with-options.vue"
+  },
+  {
+   "name": "LongList",
+   "title": "Long list",
+   "group": "Layout",
+   "summary": "Use for a long option list: the panel caps its height and scrolls internally.",
+   "file": "examples/select/long-list.vue"
+  },
+  {
+   "name": "WithSearchAndFooter",
+   "title": "With search and footer",
+   "group": "Compositions",
+   "summary": "Use when the person may need to find or add an option: the `#search` slot and the footer action of `Select.Content` host a filter input and an Add region row (`action-label`, `@action`, start aligned with the options) that adds the searched name and selects it, unavailable through `action-disabled-reason`, with its reason, while the search is empty; the option list scrolls between them.",
+   "file": "examples/select/with-search-and-footer.vue"
+  }
+ ],
+ "docs": "components/select.md"
+}

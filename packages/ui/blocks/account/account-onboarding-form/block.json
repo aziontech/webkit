@@ -1,0 +1,65 @@
+{
+  "id": "account/account-onboarding-form",
+  "name": "AccountOnboardingForm",
+  "title": "Blocks/Account/AccountOnboardingForm",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field"
+  },
+  "summary": "The /signup/onboarding screen, frame included: the signed-out `AppHeader`, whose Cancel setup at the start clears the answers and emits `cancel`, over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant=\"card\"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "onboarding",
+    "onboarding form",
+    "signup onboarding",
+    "create organization",
+    "organization setup",
+    "choose plan step",
+    "multi-step onboarding",
+    "onboarding wizard",
+    "welcome flow",
+    "first access setup",
+    "cadastro da organização",
+    "criar organização",
+    "onboarding da conta",
+    "onboarding stepper",
+    "card entry at sign-up",
+    "onboarding progress bar"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-microcopy"],
+  "steps": ["organization", "plan", "profile"],
+  "primary": {
+    "name": "Organization",
+    "file": "account-onboarding-form.vue"
+  },
+  "files": [
+    "sample.ts",
+    "onboarding-form-copy.ts",
+    "onboarding-form-data.ts",
+    "parts/onboarding-header.vue",
+    "parts/organization-preview.vue",
+    "parts/organization-step.vue",
+    "parts/plan-step.vue",
+    "parts/profile-step.vue",
+    "parts/upgrade-address-card.vue",
+    "parts/upgrade-charge-card.vue",
+    "parts/upgrade-drawer.vue",
+    "parts/upgrade-payment-card.vue",
+    "composables/use-create-outcome.ts"
+  ],
+  "variants": [
+    {
+      "name": "Plan",
+      "summary": "Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.",
+      "file": "variants/plan.vue"
+    },
+    {
+      "name": "Profile",
+      "summary": "Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.",
+      "file": "variants/profile.vue"
+    }
+  ]
+}

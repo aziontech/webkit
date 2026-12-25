@@ -1,0 +1,269 @@
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import { computed, nextTick, ref, watch } from 'vue'
+
+  import { HOME_COPY, type HomeCopy } from './home-copy'
+  import { homeMetricTiles, MAX_HOME_TILES } from './home-metrics'
+  import HomeFirstAccess from './parts/home-first-access.vue'
+  import HomePanels from './parts/home-panels.vue'
+  import HomeUsageBand from './parts/home-usage-band.vue'
+  import {
+    sampleApplications,
+    sampleDomains,
+    sampleMetrics,
+    sampleRecents,
+    sampleUserName,
+    sampleWorkloads
+  } from './sample'
+
+  /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
+  export type HomeDashboardMetricId =
+    | 'data-transferred'
+    | 'requests-per-second'
+    | 'bandwidth-saving'
+    | 'data-offload'
+    | (string & {})
+
+  /** The fixed part of one usage tile: what it measures, not its figure. */
+  export interface HomeDashboardTile {
+    /** The key its figure goes under in metrics. */
+    id: HomeDashboardMetricId
+    /** The tile label, in sentence case. */
+    label: string
+    /** The unit after the figure. */
+    unit: string
+    /** One sentence that defines the figure, shown in the tile's Hint. */
+    hint: string
+    /** A rise is bad for this metric, such as an error rate: an up delta reads as danger. */
+    inverse?: boolean
+  }
+
+  /** The measured part of one usage tile. */
+  export interface HomeDashboardMetric {
+    /** The figure in the tile's unit; null reads as a dash. */
+    value: number | null
+    /** Change against the previous window, in percent; null hides the delta. */
+    delta: number | null
+  }
+
+  /** The usage figures by tile; a tile left out reads as a dash. */
+  export type HomeDashboardMetrics = Partial<Record<HomeDashboardMetricId, HomeDashboardMetric>>
+
+  /** One row of a resource panel. */
+  export interface HomeDashboardResource {
+    /** Stable key. */
+    id: string
+    /** Display name. */
+    name: string
+    /** The resource page the whole row links to. */
+    href: string
+    /** The kind of resource, shown before the name in Recents. */
+    typeLabel?: string
+    /** Icon class of the resource's product, shown before the name. Left out, the panel's product icon renders. The Recents panel always shows its history icon. */
+    icon?: string
+  }
+
+  /** The availability answer for a domain the reader typed. */
+  export interface HomeDashboardDomainAvailability {
+    /** The domain the answer is for. */
+    name: string
+    /** True when the domain is taken. */
+    registered: boolean
+    /** Why the check failed; the popover shows it with Try again in place of the verdict. */
+    error?: string
+  }
+
+  /** Home's copy (greeting, tiles, panels, first access, the load error); any key replaces the English default. */
+  export type HomeDashboardLabels = Partial<HomeCopy>
+
+  export interface HomeDashboardProps {
+    /** First name in the greeting. Left out, the sample name renders. */
+    userName?: string
+    /** Time-of-day greeting before the name. */
+    greeting?: string
+    /** The usage band tiles, in order: four or five. Left out, Data transferred, Requests per second, Bandwidth saving and Data offload; tiles past the fifth are not drawn. */
+    tiles?: HomeDashboardTile[]
+    /** The usage band figures. Left out, the sample renders. */
+    metrics?: HomeDashboardMetrics
+    /** What every usage delta compares against, read beside it. */
+    comparison?: string
+    /** Rows of the Workloads panel; null hides the panel when the app has no source for it. */
+    workloads?: HomeDashboardResource[] | null
+    /** Rows of the Applications panel; null hides the panel when the app has no source for it. */
+    applications?: HomeDashboardResource[] | null
+    /** Rows of the Domains panel; null hides the panel when the app has no source for it. */
+    domains?: HomeDashboardResource[] | null
+    /** Rows of the Recents panel, most recent first; null hides the panel when the app has no source for it. */
+    recents?: HomeDashboardResource[] | null
+    /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
+    domainAvailability?: HomeDashboardDomainAvailability
+    /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
+    checkingDomain?: boolean
+    /** Home's data is loading; the tiles and the panels hold a skeleton. */
+    loading?: boolean
+    /** Why Home's data could not load; one danger alert under the heading shows it with Try again and every panel shows a quiet band. */
+    error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: HomeDashboardLabels
+  }
+
+  const props = withDefaults(defineProps<HomeDashboardProps>(), {
+    userName: undefined,
+    greeting: '',
+    tiles: undefined,
+    metrics: undefined,
+    comparison: '',
+    workloads: undefined,
+    applications: undefined,
+    domains: undefined,
+    recents: undefined,
+    domainAvailability: undefined,
+    checkingDomain: false,
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+    'create-project': [event: MouseEvent]
+    'check-domain': [event: Event, name: string]
+    'register-domain': [event: MouseEvent, name: string]
+  }>()
+
+  defineSlots<{
+    /** A page section under the resource panels, such as a traffic dashboard. Filled, Home scrolls as one page instead of fitting the viewport. */
+    default(): unknown
+  }>()
+
+  type PanelKey = 'workloads' | 'applications' | 'domains' | 'recents'
+
+  const panelDefinitions: { key: PanelKey; path: string; recent: boolean; icon: string }[] = [
+    { key: 'workloads', path: '/workloads', recent: false, icon: 'az az-workloads' },
+    { key: 'applications', path: '/applications', recent: false, icon: 'az az-applications' },
+    { key: 'domains', path: '', recent: false, icon: 'az az-domains' },
+    { key: 'recents', path: '', recent: true, icon: 'az az-history' }
+  ]
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
+
+  const failed = computed(() => props.error !== '')
+  const blank = computed(() => props.loading || failed.value)
+  const fallback = <T>(value: T | undefined, sample: T, empty: T): T =>
+    value ?? (blank.value ? empty : sample)
+
+  const name = computed(() => props.userName ?? sampleUserName)
+  const greetingText = computed(() => props.greeting || copy.value.greeting)
+  const comparisonText = computed(() => props.comparison || copy.value.comparison)
+  const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
+  const tiles = computed(() =>
+    (props.tiles ?? homeMetricTiles(copy.value)).slice(0, MAX_HOME_TILES).map((definition) => ({
+      ...definition,
+      ...(metricValues.value[definition.id] ?? { value: null, delta: null })
+    }))
+  )
+
+  const listOf = (
+    value: HomeDashboardResource[] | null | undefined,
+    sample: HomeDashboardResource[]
+  ) => (value === undefined ? fallback(value, sample, []) : value)
+
+  const lists = computed<Record<PanelKey, HomeDashboardResource[] | null>>(() => ({
+    workloads: listOf(props.workloads, sampleWorkloads),
+    applications: listOf(props.applications, sampleApplications),
+    domains: listOf(props.domains, sampleDomains),
+    recents: listOf(props.recents, sampleRecents)
+  }))
+  const panels = computed(() =>
+    panelDefinitions.flatMap((definition) => {
+      const resources = lists.value[definition.key]
+      const label = copy.value[definition.key]
+      const noun = copy.value[`${definition.key}Noun`]
+      return resources ? [{ ...definition, label, noun, resources }] : []
+    })
+  )
+  const firstAccess = computed(
+    () =>
+      !blank.value &&
+      panels.value.length > 0 &&
+      panels.value.every((panel) => panel.resources.length === 0)
+  )
+
+  const headingEl = ref<HTMLHeadingElement | null>(null)
+  const alertEl = ref<InstanceType<typeof Alert> | null>(null)
+  watch(failed, async (now) => {
+    const root: unknown = alertEl.value?.$el
+    if (now || !(root instanceof Element) || !root.contains(document.activeElement)) return
+    await nextTick()
+    headingEl.value?.focus()
+  })
+</script>
+
+<template>
+  <div
+    data-block="dashboard/dashboard-home"
+    v-if="!firstAccess"
+    data-layout-fill
+    class="@container/dashboard layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
+  >
+    <header class="flex items-center">
+      <h1
+        ref="headingEl"
+        tabindex="-1"
+        class="text-title-md text-(--text-muted) focus-visible:outline-none"
+      >
+        {{ greetingText }},
+        <span class="text-(--text-default)">{{ name }}</span>
+      </h1>
+    </header>
+    <Alert
+      v-if="error"
+      ref="alertEl"
+      severity="danger"
+      :label="copy.loadError(error)"
+      :action-label="copy.retry"
+      data-testid="dashboard-home__error"
+      class="mt-(--layout-group-gap) shrink-0"
+      @action="(event: MouseEvent) => emit('retry', event)"
+    />
+
+    <div
+      :data-fit="$slots['default'] ? null : ''"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) data-[fit]:flex-1 @min-[80rem]/dashboard:data-[fit]:min-h-0"
+    >
+      <HomeUsageBand
+        :tiles="tiles"
+        :comparison="comparisonText"
+        :loading="loading"
+        :error="error"
+        :labels="labels"
+      />
+      <HomePanels
+        :panels="panels"
+        :loading="loading"
+        :error="error"
+        :labels="labels"
+      />
+    </div>
+    <div
+      v-if="$slots['default']"
+      data-testid="dashboard-home__section"
+      class="layout-section-start min-w-0 shrink-0"
+    >
+      <slot />
+    </div>
+  </div>
+
+  <HomeFirstAccess
+    data-block="dashboard/dashboard-home"
+    v-else
+    :greeting="greetingText"
+    :name="name"
+    :labels="labels"
+    :domain-availability="domainAvailability"
+    :checking-domain="checkingDomain"
+    @create-project="(event) => emit('create-project', event)"
+    @check-domain="(event, value) => emit('check-domain', event, value)"
+    @register-domain="(event, value) => emit('register-domain', event, value)"
+  />
+</template>

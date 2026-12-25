@@ -1,0 +1,103 @@
+<script setup lang="ts">
+  import { computed, nextTick, ref, watch } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { samplePolicy, samplePolicyModules, samplePolicyTabs } from './edit-resource.sample'
+  import { useSettingsDraft } from './edit-resource.use-settings-draft'
+  import PolicyGroups, { type PolicySettingsRecord } from './edit-resource-policy-groups.vue'
+  import SettingsTabPage from './edit-resource-settings-tab-page.vue'
+
+  export interface PolicySettingsPageProps {
+    /** The saved policy the form opens on. Left out, the sample renders. */
+    record?: PolicySettingsRecord
+    /** Unsaved edits the form opens with, so the save bar is up. */
+    defaultDraft?: Partial<PolicySettingsRecord>
+    /** The save is in flight: the fields turn read-only, Discard locks and Save spins. */
+    loading?: boolean
+    /** Why the save failed; the edits are kept for a retry. */
+    error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<PolicySettingsPageProps>(), {
+    record: undefined,
+    defaultDraft: () => ({}),
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** A valid policy to save. */
+    submit: [event: Event, values: PolicySettingsRecord]
+  }>()
+
+  const record = computed(() => props.record ?? samplePolicy)
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const activeTab = ref('main-settings')
+  const groupsEl = ref<InstanceType<typeof PolicyGroups> | null>(null)
+  const nameError = ref(false)
+
+  const validate = () => {
+    if (form.name.trim()) return true
+    nameError.value = true
+    nextTick(() => groupsEl.value?.focusName())
+    return false
+  }
+
+  const { form, saving, dirty, save, discard, leave } = useSettingsDraft(record, {
+    draft: props.defaultDraft,
+    loading: () => props.loading,
+    error: () => props.error,
+    submit: (event, values) => emit('submit', event, values),
+    validate,
+    failure: () => ({ title: copy.value.settingsSaveFailed, retry: copy.value.retry }),
+    onReset: () => {
+      nameError.value = false
+    }
+  })
+
+  watch(
+    () => form.name,
+    () => {
+      nameError.value = false
+    }
+  )
+</script>
+
+<template>
+  <SettingsTabPage
+    data-block="edit/edit-resource"
+    v-model:tab="activeTab"
+    :tabs="samplePolicyTabs"
+    :name="record.name"
+    :title="copy.settingsTitle"
+    :description="copy.policyDescription"
+    docs-href="https://example.com/docs/security-policies"
+    :dirty="dirty"
+    :saving="saving"
+    :guard="leave"
+    :labels="labels"
+    @save="save"
+    @discard="discard"
+  >
+    <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
+      <legend class="sr-only">{{ copy.settingsTitle }}</legend>
+      <PolicyGroups
+        ref="groupsEl"
+        v-model:name="form.name"
+        v-model:active="form.active"
+        v-model:debug-rules="form.debugRules"
+        v-model:selected-keys="form.modules"
+        :modules="samplePolicyModules"
+        :name-invalid="nameError"
+        :readonly="saving"
+        :labels="labels"
+      />
+    </fieldset>
+    <template #message> {{ copy.unsavedChanges }} </template>
+  </SettingsTabPage>
+</template>

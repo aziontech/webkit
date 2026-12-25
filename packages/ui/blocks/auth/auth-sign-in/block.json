@@ -1,0 +1,292 @@
+{
+  "id": "auth/auth-sign-in",
+  "name": "AuthSignIn",
+  "title": "Blocks/Auth/AuthSignIn",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field"
+  },
+  "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). A person who follows an invite link lands on the Invite screen (`accept-invite.vue`): who invited which address to which account and role, the address read-only with a description that says why, a full name and a new password checked by `PasswordRequirements`, and an `accept` event the app answers with `loading` and `error`; an expired invitation swaps the form for a warning that names who to ask and Return to sign in. An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput`, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event answered with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Try again when nobody can fix it (503, 500, timeout, 429); a locked account says how to unlock it, with no Try again; and on sign-up a 409 (address already registered) answers like a new address, so the screen never reveals who has an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`.  The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), like Azion UI's own strings.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "login",
+    "log in",
+    "sign in",
+    "signin",
+    "login page",
+    "authentication",
+    "auth",
+    "forgot password",
+    "reset password",
+    "new password",
+    "entrar",
+    "tela de login",
+    "acessar conta",
+    "esqueci a senha",
+    "redefinir senha",
+    "signup",
+    "sign up",
+    "register",
+    "registration",
+    "create account",
+    "new account",
+    "free account",
+    "cadastro",
+    "cadastrar",
+    "criar conta",
+    "tela de cadastro",
+    "registrar",
+    "check inbox",
+    "check your email",
+    "verify email",
+    "email verification",
+    "confirm email",
+    "verification sent",
+    "resend email",
+    "verificar e-mail",
+    "confirmar e-mail",
+    "confira seu e-mail",
+    "session expired",
+    "auth errors",
+    "sessão expirada",
+    "erro de login",
+    "mfa",
+    "authenticator app",
+    "one-time code",
+    "verification code",
+    "totp",
+    "recovery code",
+    "autenticação em dois fatores",
+    "código de verificação",
+    "código de autenticação",
+    "loading sign-in providers",
+    "providers loading",
+    "carregando provedores de login",
+    "oauth consent",
+    "authorize app",
+    "authorize application",
+    "app authorization",
+    "consent screen",
+    "allow access",
+    "grant access",
+    "scopes",
+    "permissions requested",
+    "third-party app access",
+    "device authorization",
+    "device code",
+    "cli login",
+    "connect cli",
+    "device flow",
+    "autorizar aplicativo",
+    "tela de consentimento",
+    "conceder acesso",
+    "autorizar dispositivo",
+    "login pela cli",
+    "token sign in",
+    "api token sign in",
+    "personal token",
+    "personal token sign in",
+    "sign in with token",
+    "sign in with api key",
+    "api key login",
+    "paste token",
+    "access token login",
+    "token login",
+    "entrar com token",
+    "login com token",
+    "token pessoal",
+    "accept invite",
+    "accept invitation",
+    "invitation",
+    "invite link",
+    "join organization",
+    "join team",
+    "team invite",
+    "aceitar convite",
+    "convite",
+    "entrar na organização",
+    "aceptar invitación",
+    "account locked",
+    "too many attempts",
+    "rate limited",
+    "conta bloqueada",
+    "muitas tentativas"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-microcopy"],
+  "steps": ["email", "password", "reset", "sent", "new-password"],
+  "primary": {
+    "name": "Login",
+    "file": "auth-sign-in.vue"
+  },
+  "files": [
+    "sample.ts",
+    "token-sign-in.vue",
+    "accept-invite.vue",
+    "messages/en.json",
+    "messages/pt-BR.json",
+    "messages/es.json",
+    "lib/sign-in-copy.ts",
+    "lib/token-sign-in-copy.ts",
+    "lib/invite-copy.ts",
+    "lib/sign-in-rules.ts",
+    "composables/use-code-check.ts",
+    "composables/use-request-notice.ts",
+    "composables/use-sign-in-copy.ts",
+    "parts/sign-in-frame.vue",
+    "parts/auth-card.vue",
+    "parts/email-field.vue",
+    "parts/password-field.vue",
+    "parts/last-used-tag.vue",
+    "parts/sign-in-providers.vue",
+    "parts/step-back.vue",
+    "lib/sign-in-step.ts",
+    "parts/sign-in-card.vue",
+    "parts/sign-in-notice.vue",
+    "parts/password-step.vue",
+    "parts/reset-step.vue",
+    "parts/new-password-step.vue",
+    "parts/sent-step.vue",
+    "parts/sign-in-footer.vue",
+    "parts/signed-in-as.vue",
+    "parts/scope-list.vue",
+    "parts/sign-up-card.vue",
+    "parts/mfa-code-card.vue",
+    "parts/mfa-setup-card.vue",
+    "parts/oauth-consent-card.vue",
+    "parts/device-authorization-card.vue",
+    "parts/accept-invite-card.vue"
+  ],
+  "variants": [
+    {
+      "name": "SignUp",
+      "summary": "The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`, then `error` when the request failed (a notice with Try again).",
+      "file": "variants/sign-up.vue"
+    },
+    {
+      "name": "SessionExpired",
+      "summary": "The /login screen after a session expires: it opens on the password step for the same email, with an info Alert that clears on the next action.",
+      "file": "variants/session-expired.vue",
+      "visual": true
+    },
+    {
+      "name": "ProvidersLoading",
+      "summary": "The /login screen while the identity providers load: two `Skeleton` bars in a `role=\"status\"` region named Preparing sign-in providers take the place of the Google and GitHub buttons; email sign-in works meanwhile.",
+      "file": "variants/providers-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Submitting",
+      "summary": "Sign in in flight: the password step with the primary Button loading, the fieldset disabled and the form marked busy until the request answers.",
+      "file": "variants/submitting.vue"
+    },
+    {
+      "name": "CheckInbox",
+      "summary": "The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`, then `error` when it failed), and a secondary Return to sign in action (`signInHref`).",
+      "file": "variants/check-inbox.vue"
+    },
+    {
+      "name": "IncorrectCredentials",
+      "summary": "401 on Sign in, on the password step of the same two-step card: the message on the password field (`invalid`, `Field.Error`, neutral words that never say which half was wrong), the password cleared and focused, and no notice.",
+      "file": "variants/incorrect-credentials.vue",
+      "visual": true
+    },
+    {
+      "name": "ServiceUnavailable",
+      "summary": "503 on Sign in, on the password step: a warning message that keeps the credentials and carries Try again, the only move left.",
+      "file": "variants/service-unavailable.vue",
+      "visual": true
+    },
+    {
+      "name": "ServerError",
+      "summary": "500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Try again.",
+      "file": "variants/server-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Timeout",
+      "summary": "No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Try again.",
+      "file": "variants/timeout.vue",
+      "visual": true
+    },
+    {
+      "name": "Locked",
+      "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Try again, because retrying cannot work.",
+      "file": "variants/locked.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "RateLimited",
+      "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Try again.",
+      "file": "variants/rate-limited.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "LinkExpired",
+      "summary": "A password reset link that expired or was already used (`notice=\"link-expired\"`): the reset step, Reset your password, with a warning notice under the heading asking for the email so a new link goes out; the email field starts empty and Send reset link emits `reset-request`.",
+      "file": "variants/link-expired.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "EmailAlreadyRegistered",
+      "summary": "409 on Sign up (the address already has an account): the card answers exactly as for a new address, Check your inbox, so nobody can test which addresses are registered; the email to the owner explains how to sign in.",
+      "file": "variants/email-already-registered.vue"
+    },
+    {
+      "name": "MfaSetup",
+      "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Try again) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.",
+      "file": "variants/mfa-setup.vue"
+    },
+    {
+      "name": "MfaCode",
+      "summary": "The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that emits `verify` `(event, { code, type })` when full, a recovery-code mode (8 characters, grouped), and Sign in with another account (`otherAccountHref`). The app answers with `loading`, then `error` (`rejected`, `unreachable` or a message) or `verified`.",
+      "file": "variants/mfa-code.vue"
+    },
+    {
+      "name": "OauthConsent",
+      "summary": "The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Try again.",
+      "file": "variants/oauth-consent.vue"
+    },
+    {
+      "name": "DeviceAuthorization",
+      "summary": "Device or CLI authorization: the code the terminal printed (`request`), shown large to compare, the request details (application, device, IP address, time), the account and scopes, Cancel / Confirm (`cancel`, `confirm` `(event, code)`), and a typed code entry (8 characters, grouped by 4) that emits `verify` when the codes do not match. The app answers with `loading`, then `result` (`connected` or `canceled`) or `error`.",
+      "file": "variants/device-authorization.vue"
+    },
+    {
+      "name": "PersonalToken",
+      "summary": "Sign in with an Azion personal token, for an app with no accounts of its own. The card is `token-sign-in.vue`, driven by props: one masked, monospace `PasswordInput` with show and hide, a link to how tokens are created, required and no-spaces checks on the field, a Remember for this tab `Checkbox` (`v-model:remember`, off by default; the block stores nothing), and a `sign-in` event `(event, token)`. The app checks the token and answers with `loading`, then `error` (`rejected`, `no-access`, `rate-limited`, `unreachable` or a message).",
+      "file": "variants/personal-token.vue",
+      "visual": true
+    },
+    {
+      "name": "RejectedToken",
+      "summary": "`error=\"rejected\"` (a 401 on the personal token): the same card with the reason on the token field (`invalid`, `Field.Error`), the field cleared and focused for another paste, and no notice.",
+      "file": "variants/rejected-token.vue"
+    },
+    {
+      "name": "NoAccessToken",
+      "summary": "`error=\"no-access\"` (a 403: the token is valid but lacks the permissions the app reads): the reason on the token field says to create a token with access, the field cleared and focused, and no notice.",
+      "file": "variants/no-access-token.vue",
+      "visual": true
+    },
+    {
+      "name": "Invite",
+      "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Try again) or its own redirect.",
+      "file": "variants/invite.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "InviteExpired",
+      "summary": "`invitation.expired`: the same screen with no form. A warning message names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the one action.",
+      "file": "variants/invite-expired.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

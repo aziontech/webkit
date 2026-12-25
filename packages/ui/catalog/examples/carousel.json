@@ -1,0 +1,46 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant=\"strip\"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control shows only while there is more on its side, so at rest only Next is visible and a reader is never offered a step that does nothing.",
+   "file": "examples/carousel/default.vue"
+  },
+  {
+   "name": "Cards",
+   "title": "Cards",
+   "group": "Variants",
+   "summary": "Use when each card stands on its own, such as a set of quotes in a band: `variant=\"cards\"` separates the cards with a gutter and rounds each one.",
+   "file": "examples/carousel/cards.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole `size` scale of `Carousel.Item` side by side: `small` for short quotes and links, `medium` (the default) for use cases and feature cards, `large` for full customer quotes. Size each card with `size`, never with a width class.",
+   "file": "examples/carousel/sizes.vue"
+  },
+  {
+   "name": "TitledCards",
+   "title": "Titled cards",
+   "group": "Content",
+   "summary": "Use to give the row a title, such as See how to use above use-case cards: the `header` slot puts the band's title on the row the step controls sit in, with the controls at its end. The cards use `variant=\"cards\"` and keep the default medium width. For the whole band of eyebrow, title, text and link cards, reach for `card-carousel-section` instead of composing one.",
+   "file": "examples/carousel/titled-cards.vue"
+  },
+  {
+   "name": "Peek",
+   "title": "Peek",
+   "group": "Behavior",
+   "summary": "Use to tell a reader the track continues before they touch a control: small cards, so one lands part-way across the trailing edge under the fade. Narrow the viewport and the peek stays. The card width is fixed, so the row simply shows fewer of them.",
+   "file": "examples/carousel/peek.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use to put a carousel in a docs page: `DocMarkdown` turns a `<Carousel>` tag into a real `Carousel`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component. Each slide is a `<CarouselItem>` tag holding other tags (here `<Quote />`), and `DocMarkdown` adds the previous and next controls.",
+   "file": "examples/carousel/markdown.vue"
+  }
+ ]
+}

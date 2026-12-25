@@ -1,0 +1,191 @@
+{
+ "name": "chat-message",
+ "binding": "ChatMessage",
+ "import": "@aziontech/ui/chat-message",
+ "treeShakeableImport": "@aziontech/ui/chat-message-root",
+ "category": "ai",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/chat-message-actions",
+  "@aziontech/ui/chat-message-feedback"
+ ],
+ "purpose": "One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and (once the response is complete) the action row a reader uses on it (copy, a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat; the sources sit above it, under the answer), and on the reader's own prompt Copy and Edit. It owns the message lifecycle: `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and `error` (an error line with Try again). Assistant messages are plain text across the reading column at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a filled bubble with a muted border at the inline end, at most 70 % wide; system messages a muted centered line. A user message opens for editing (`v-model:editing`) in the same `PromptInput` the chat uses, text only, and Submit emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on hover over the user's bubble). Alignment comes from the enclosing `Conversation`.",
+ "setup": null,
+ "useWhen": [
+  "Every turn of a chat with the generative AI assistant: the person's prompt, the assistant's response, a system note (\"Conversation restarted\").",
+  "A response that must show its lifecycle (loading, streaming, failure) and its actions."
+ ],
+ "avoidWhen": [
+  "A generated block outside a conversation (a summary on a page): `StreamingResponse` alone.",
+  "A notification or toast about the product: `alert` / `toast`.",
+  "A comment thread between people: not this component; it carries AI semantics (feedback thumbs, regenerate)."
+ ],
+ "related": [
+  "`conversation`: the log that holds messages, sets alignment and announces finished ones.",
+  "`streaming-response`: the safe Markdown renderer for assistant content.",
+  "`reasoning`, `sources`, `tool-call`, `artifact-preview`: parts that stack inside an assistant message.",
+  "`copy-button`, `icon-button`: the actions composed into `ChatMessage.Actions`.",
+  "`response-loading`: what `pending` renders."
+ ],
+ "bestPractices": [
+  "Pass `status` from your request: `pending` until the first token, `streaming` while tokens arrive, then `success` or `error`.",
+  "Turn on the built-in actions with props instead of composing buttons: `copyable`, `show-feedback`, `show-read-aloud`, `shareable`, `retryable`, `branchable` on a response; `copyable`, `editable` on a prompt. The row keeps one order and moves Good response, Bad response and Try again into More when it is narrow.",
+  "Put a `ResponseBranches` pager in `#leading` once a response or prompt has versions.",
+  "Put `Sources` in the message content, under the answer and above the action row, never in the row: opened, its list would stretch the row and squeeze beside the actions.",
+  "Raise a toast after a rating, and open `FeedbackReasonDialog` after Bad response; the row itself shows no confirmation text.",
+  "Use `grouped` for a second message by the same author so stacked messages read as one turn.",
+  "Never put the feedback thumbs on non-AI content."
+ ],
+ "props": [
+  {
+   "name": "from",
+   "type": "'user' | 'assistant' | 'system'",
+   "default": "'assistant'",
+   "required": "false",
+   "doc": "Who wrote the message: the person (`user`), the generative AI assistant, or the product (`system`)."
+  },
+  {
+   "name": "author",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Author name read in the message's accessible name; it is not shown. Empty uses the locale catalog (`You`, `AI assistant`, `System`)."
+  },
+  {
+   "name": "timestamp",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Time the message was sent, already formatted for display (`10:42`). Added to the accessible name; a user message shows it at the start of its action row."
+  },
+  {
+   "name": "status",
+   "type": "'pending' | 'streaming' | 'success' | 'error'",
+   "default": "'success'",
+   "required": "false",
+   "doc": "Lifecycle: `pending` shows the loading text, `streaming` marks the content busy, `success` shows the actions, `error` shows the error line with Try again."
+  },
+  {
+   "name": "grouped",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Follows a message by the same author: tightens the gap above it so stacked messages read as one turn."
+  },
+  {
+   "name": "errorMessage",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Error text shown while `status` is `error`. Empty uses the locale catalog."
+  },
+  {
+   "name": "loadingLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Loading text shown while `status` is `pending`. Empty uses `ResponseLoading`'s own (`Generating a response`)."
+  },
+  {
+   "name": "editing",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:editing`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  },
+  {
+   "name": "edit",
+   "payload": "(event: MouseEvent | KeyboardEvent, text: string)",
+   "notes": ""
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The content: text, `StreamingResponse`, `Reasoning`, `Sources`, artifacts. Not rendered while `pending`."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "The action row, usually `ChatMessage.Actions`; shown only when `status` is `success`."
+  }
+ ],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it for one turn of a chat. The reader's question in a filled bubble at the inline end, and the AI assistant's response as plain text across the column. No avatar or name is drawn; both stay in each message's accessible name, and the time shows on hover over the bubble.",
+   "file": "examples/chat-message/default.vue"
+  },
+  {
+   "name": "Pending",
+   "title": "Pending",
+   "group": "Statuses",
+   "summary": "Use `status=\"pending\"` before the first token arrives: the message shows the loading text (Generating a response) and is busy.",
+   "file": "examples/chat-message/pending.vue"
+  },
+  {
+   "name": "Streaming",
+   "title": "Streaming",
+   "group": "Statuses",
+   "summary": "Use `status=\"streaming\"` while the response is written: the message is busy, the text ends in a caret and no actions show.",
+   "file": "examples/chat-message/streaming.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "Statuses",
+   "summary": "Use `status=\"error\"` for a response that failed after streaming part of its text: the partial text stays, followed by the error line and Try again, which restarts the response.",
+   "file": "examples/chat-message/error.vue"
+  },
+  {
+   "name": "Actions",
+   "title": "Actions",
+   "group": "Content",
+   "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share (it says the link is copied), Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat (it says the new chat is open). The Sources list sits under the answer, above the row. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
+   "file": "examples/chat-message/actions.vue"
+  },
+  {
+   "name": "WithAppActions",
+   "title": "With app actions",
+   "group": "Content",
+   "summary": "Use the default slot of `ChatMessage.Actions` for the app's own controls. Copy and Read aloud (reading `read-aloud-text`), then the app's controls: a standalone `ChatMessage.Feedback` that shows its spinner while the choice is sent and a Save answer toggle. The Sources list sits under the answer, above the row. The group is named `Response actions`.",
+   "file": "examples/chat-message/with-app-actions.vue"
+  },
+  {
+   "name": "Thread",
+   "title": "Thread",
+   "group": "Layout",
+   "summary": "Use `from=\"system\"` for a product line in the thread and `grouped` for a message that follows one by the same author. The system line is centered; the gap above the grouped message tightens so the two assistant messages read as one turn.",
+   "file": "examples/chat-message/thread.vue"
+  },
+  {
+   "name": "Edit",
+   "title": "Edit",
+   "group": "Behavior",
+   "summary": "Use it when the reader may rewrite a prompt they sent. Copy and Edit sit under the bubble (shown on hover or focus, always on touch screens). Edit reopens the prompt in the same `PromptInput` the chat uses, text only, with Cancel before Submit: Enter or Submit emits `edit` with the new text, Escape or Cancel closes it, and `v-model:editing` follows the state. Each sent edit is kept as a version paged by `ResponseBranches`, and the response under it regenerates (`Generating a new response`).",
+   "file": "examples/chat-message/edit.vue"
+  },
+  {
+   "name": "Lifecycle",
+   "title": "Lifecycle",
+   "group": "Behavior",
+   "summary": "Use it as the model for driving `status` from a stream. The same response moves through pending (Generating a response), streaming (busy, caret, no actions) and success (actions appear). Replay restarts it.",
+   "file": "examples/chat-message/lifecycle.vue"
+  }
+ ],
+ "docs": "components/chat-message.md"
+}

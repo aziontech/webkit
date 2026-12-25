@@ -1,0 +1,121 @@
+{
+  "component": "code-block",
+  "title": "Components/Code/CodeBlock",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Types",
+      "summary": "Code a reader runs or reads, in more than one language, such as one function in JavaScript and TypeScript: two tabs over a filename bar, with syntax highlighting, line numbers and copy. `type=\"code\"` is the default.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Output",
+      "group": "Types",
+      "summary": "What a command prints, on its own: `type=\"output\"` draws the block flat and muted under an \"Output\" label, with no copy control unless `copyable` turns it on.",
+      "file": "output.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `size=\"small\"` (12 px code on 20 px rows, the default) for docs pages, and `size=\"medium\"` (14 px on 22 px rows) for a chat answer.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "WithTabIcons",
+      "group": "Icons",
+      "summary": "One tab per coding agent, each opening its own config file with the agent mark beside its name. The `tab-icon` slot receives the tab, so the mark is chosen from `tab.value`; the marks are drawn as a mask, so they take the tab text colour in both themes.",
+      "file": "with-tab-icons.vue"
+    },
+    {
+      "name": "WithFileName",
+      "group": "Content",
+      "summary": "One snippet that lives in a known file: a raised filename bar names it, with no tab header.",
+      "file": "with-file-name.vue"
+    },
+    {
+      "name": "WithDiff",
+      "group": "Content",
+      "summary": "A change you describe line by line: the active tab’s `lineChanges` draws added and removed markers per line.",
+      "file": "with-diff.vue"
+    },
+    {
+      "name": "ComputedDiff",
+      "group": "Content",
+      "summary": "Two versions of one file, such as a cache configuration before and after an edit: pass them as `original` and `code` and the block computes the line diff itself. The unified view, the default, lists the removed lines before the added ones, each numbered on its own side.",
+      "file": "computed-diff.vue"
+    },
+    {
+      "name": "SplitDiff",
+      "group": "Content",
+      "summary": "The same computed diff with `diff-view=\"split\"`, for a wide review pane: the original and the modified file side by side, each change paired line for line. Below 640 px of content it draws unified.",
+      "file": "split-diff.vue"
+    },
+    {
+      "name": "WithHighlightedLine",
+      "group": "Content",
+      "summary": "A walkthrough that points at one line: `highlightedLine` gives it an info background and a leading bar.",
+      "file": "with-highlighted-line.vue"
+    },
+    {
+      "name": "Shell",
+      "group": "Content",
+      "summary": "A CLI snippet, under `language: \"bash\"`; `sh`, `shell`, `zsh` and `console` resolve here too. A command line is read as one: the first word is the program being run, flags modify it, an operator hands off to the next program, and the rest is data. It uses the same code-syntax palette as JavaScript, with no new syntax token.",
+      "file": "shell.vue"
+    },
+    {
+      "name": "WithoutLineNumbers",
+      "group": "Layout",
+      "summary": "A short snippet where line numbers add nothing: the same language switcher with the gutter hidden.",
+      "file": "without-line-numbers.vue"
+    },
+    {
+      "name": "Borderless",
+      "group": "Layout",
+      "summary": "A block inside a surface that already frames it: `:bordered=\"false\"` drops the outer card border. Internal dividers stay. A flush block with one snippet also has no language bar, because its host names it.",
+      "file": "borderless.vue"
+    },
+    {
+      "name": "SingleLine",
+      "group": "Layout",
+      "summary": "One command to copy. The bar names it Shell and holds the copy control, and the command sits under it with no line number. Every command looks like this one: do not hide the bar or draw the command in a row of your own.",
+      "file": "single-line.vue"
+    },
+    {
+      "name": "Fill",
+      "group": "Layout",
+      "summary": "A block inside a pane of fixed height, here 384 px: `fill` with `:bordered=\"false\"` takes the pane’s height instead of stopping at 320 px. The CSS grammar colours the stylesheet’s selectors, properties, at-rules and values.",
+      "file": "fill.vue"
+    },
+    {
+      "name": "WithoutCopy",
+      "group": "Behavior",
+      "summary": "A decorative block nobody copies from: `:copyable=\"false\"` removes the copy control from the language switcher.",
+      "file": "without-copy.vue"
+    },
+    {
+      "name": "WithAnimatedLines",
+      "group": "Behavior",
+      "summary": "A website layout where the code enters line by line: `animateLines` staggers the entrance.",
+      "file": "with-animated-lines.vue"
+    },
+    {
+      "name": "UnevenTabs",
+      "group": "Behavior",
+      "summary": "Tabs that hold a different number of lines, the only case where the block changes height on a swap. The block takes the new height in one step while the new snippet enters line by line; give the tabs snippets of similar length when the page under it must not move.",
+      "file": "uneven-tabs.vue"
+    },
+    {
+      "name": "CommandAndOutput",
+      "group": "Compositions",
+      "summary": "A docs command and what it prints, as two blocks. The command block is titled \"Shell\" by its label header and copies only the command (the `$ ` prompt is drawn, not copied); the printout sits in a second, muted block with `type=\"output\"`, labelled \"Output\" and without a copy control.",
+      "file": "command-and-output.vue"
+    },
+    {
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "A code sample on a marketing page, with no code: `CodeBlock` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry.",
+      "file": "page-entry.vue",
+      "json": "page-entry.json"
+    }
+  ]
+}

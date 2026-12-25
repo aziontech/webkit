@@ -1,0 +1,90 @@
+---
+title: "Connectors"
+description: "The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint."
+install: "npx @aziontech/ui add flow/connectors"
+url: "https://design.azion.run/product-ui/demos/connectors"
+md_url: "https://design.azion.run/product-ui/demos/connectors.md"
+demo_url: "https://design.azion.run/demos/console/connectors"
+---
+
+# Connectors
+
+> The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.
+
+- Install: `npx @aziontech/ui add flow/connectors` (196 files)
+- Open: https://design.azion.run/demos/console/connectors
+- MCP: `search_demos("connectors")`
+
+## When to use
+
+- A resource has enough settings to need its own page, not a drawer.
+- The fields change with the type picked, such as an origin, a bucket or a stream.
+- Other resources point at this one by name, so a delete has to say what stops working.
+
+## When not to use
+
+- Each item is only a name and a value: start from `flow/variables`.
+- The resource has versions and deployments to follow: start from `flow/applications`.
+
+## Steps
+
+1. **Connectors**, `/console/connectors`. Filter the connectors and open one by its name. The row menu edits, clones or deletes it: a clone starts inactive, and Delete asks you to type the name. Page: `src/pages/connectors-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-connectors`](../../blocks/view/view-connectors.md).
+2. **Create connector**, `/console/connectors/new`. Name the connector, pick its type and fill in the origin that type needs. Create connector checks the fields, then opens the settings page of the new connector. Page: `src/pages/connector-form-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-connectors`](../../blocks/view/view-connectors.md).
+3. **Connector settings**, `/console/connectors/:id`. Change its name, its origin or its connection settings. The type is locked, and your changes wait in a save bar until you press Save or Discard. Page: `src/pages/connector-form-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-connectors`](../../blocks/view/view-connectors.md).
+
+## States
+
+- [Loading](https://design.azion.run/demos/console/connectors?state=loading): The table shows its loading state, and the filter is off until the connectors land.
+- [No connectors yet](https://design.azion.run/demos/console/connectors?state=empty): An empty account, with a button to create the first connector.
+- [Failed](https://design.azion.run/demos/console/connectors?state=error): A message takes the place of the table. Try again brings the connectors back.
+- [Not found](https://design.azion.run/demos/console/connectors/unknown): A connector id that does not exist, with a link back to the overview.
+
+## Adapt it
+
+- Replace the connector functions in `src/lib/products.ts` with your API. They keep the connectors in memory, so a reload brings the sample back.
+- In `src/pages/connectors-page.vue`, set `loading`, `error` and `deleting` from your requests, and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.
+- For a long list, pass `fetch` in place of `connectors` to filter, sort and page on the server.
+- `src/pages/connector-form-page.vue` offers the `buckets` of `src/lib/object-storage.ts`. Fill them from your API, and pass `saveError` when a save fails.
+
+## Blocks
+
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`view/view-connectors`](../../blocks/view/view-connectors.md): The Connectors screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`).
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
+
+## Files
+
+The command writes 196 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+
+### Pages
+
+- `src/pages/ai-chat-name-dialog.vue`
+- `src/pages/connector-form-page.vue`
+- `src/pages/connectors-page.vue`
+- `src/pages/console-shell-page.vue`
+- `src/pages/not-found-page.vue`
+
+### Shared files
+
+- `src/components/group-create-drawer.vue`
+- `src/components/organization-create-drawer.vue`
+- `src/components/workspace-create-drawer.vue`
+- `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
+- `src/lib/copilot-chats.ts`
+- `src/lib/copy-name.ts`
+- `src/lib/demo-state.ts`
+- `src/lib/download.ts`
+- `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
+- `src/lib/mock-request.ts`
+- `src/lib/navigation.ts`
+- `src/lib/object-storage.ts`
+- `src/lib/organization-marks.ts`
+- `src/lib/products.ts`
+- `src/lib/settings.ts`
+- `src/lib/store.ts`
+- `src/lib/workspaces.ts`
+

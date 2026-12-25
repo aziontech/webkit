@@ -1,0 +1,52 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow of white, blue and orange keeps turning behind the dark surface and looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.",
+   "file": "examples/copy-prompt-button/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) in a dense row, `medium` (32px) inside a console card or beside other 32px controls, and `large` (40px, the default) beside a large primary action in a hero; the steps of `Button`.",
+   "file": "examples/copy-prompt-button/sizes.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The prompt cannot be copied yet: `disabled` drops the dark surface and takes the disabled fill and text, and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "file": "examples/copy-prompt-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why the prompt is unavailable: the chip stays focusable, carries the reason as its title and copies nothing, and the reason is also shown beside it so keyboard and touch users can read it.",
+   "file": "examples/copy-prompt-button/disabled-reason.vue"
+  },
+  {
+   "name": "Agents",
+   "title": "Agents",
+   "group": "Content",
+   "summary": "Use when the prompt works with other agents than the default four: pass your own list in `agents`. An `az-color` glyph keeps its brand colours and a `logo` file is flattened to the label's ink; the marks are decorative and their names reach screen readers as the description.",
+   "file": "examples/copy-prompt-button/agents.vue"
+  },
+  {
+   "name": "LabelOnly",
+   "title": "Label only",
+   "group": "Content",
+   "summary": "Use where agent marks would crowd the row: `:agents=\"[]\"` leaves the label alone, with no description.",
+   "file": "examples/copy-prompt-button/label-only.vue"
+  },
+  {
+   "name": "Closable",
+   "title": "Closable",
+   "group": "Behavior",
+   "summary": "Use on a page the person returns to, so they can put the chip away. `closable` puts a dismiss button inside the chip's end edge, shown on hover and focus; activating it removes the chip, moves focus to the next stop and sets `v-model:open` to false; a Show again button sets it back and focuses the chip. The agent marks are drawn from their asset files through `ThirdPartyLogo`, flattened to the label's ink.",
+   "file": "examples/copy-prompt-button/closable.vue"
+  }
+ ]
+}

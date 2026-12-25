@@ -1,0 +1,83 @@
+<script setup lang="ts">
+  import PromptInput from '@aziontech/ui/prompt-input'
+  import { computed, ref } from 'vue'
+
+  import { sampleModels, sampleModes, sampleProviders } from '../sample'
+  import { SHELL_AI_CHAT_COPY, type ShellAiChatCopy } from '../shell-ai-chat-copy'
+
+  export interface ShellAiChatWelcomeProps {
+    /** Name the greeting addresses. */
+    name?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ShellAiChatCopy>
+  }
+
+  const props = withDefaults(defineProps<ShellAiChatWelcomeProps>(), {
+    name: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    send: [event: MouseEvent | KeyboardEvent, prompt: string]
+  }>()
+
+  const copy = computed<ShellAiChatCopy>(() => ({ ...SHELL_AI_CHAT_COPY, ...props.labels }))
+
+  const prompt = ref('')
+  const model = ref('gemini-4')
+  const mode = ref('medium')
+  const favorites = ref<string[]>(['gemini-4', 'claude-opus'])
+  const settings = ref<string[]>([])
+  const toggles = computed(() => [
+    {
+      value: 'ultracode',
+      label: copy.value.ultracode,
+      description: copy.value.ultracodeDescription
+    }
+  ])
+
+  function onSubmit(event: MouseEvent | KeyboardEvent, payload: { value: string }) {
+    emit('send', event, payload.value)
+    prompt.value = ''
+  }
+</script>
+
+<template>
+  <div
+    data-testid="shell-ai-chat-welcome"
+    class="mx-auto flex min-h-full w-full max-w-(--container-3xl) flex-col justify-center gap-(--spacing-lg) px-(--spacing-md) py-(--spacing-xl)"
+  >
+    <h1 class="text-center text-heading-lg text-(--text-default)">
+      {{ copy.greeting(name) }}
+    </h1>
+    <PromptInput
+      v-model="prompt"
+      :aria-label="copy.messageAssistant"
+      :placeholder="copy.askAnything"
+      voice
+      @submit="onSubmit"
+    >
+      <template #actions>
+        <PromptInput.AttachButton />
+      </template>
+      <template #end>
+        <PromptInput.DictateButton />
+      </template>
+      <template #footer>
+        <PromptInput.ModelPicker
+          v-model="model"
+          v-model:mode="mode"
+          v-model:favorite-keys="favorites"
+          v-model:toggle-keys="settings"
+          :providers="sampleProviders"
+          :models="sampleModels"
+          :modes="sampleModes"
+          :toggles="toggles"
+          :mode-label="copy.effort"
+          :mode-description="copy.effortDescription"
+        />
+      </template>
+      <template #hint>{{ copy.disclaimer }}</template>
+    </PromptInput>
+  </div>
+</template>

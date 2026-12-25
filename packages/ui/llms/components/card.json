@@ -1,0 +1,141 @@
+{
+ "name": "card",
+ "binding": "Card",
+ "import": "@aziontech/ui/card",
+ "treeShakeableImport": "@aziontech/ui/card",
+ "category": "content",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use Card for one bordered box of related content in product UI; for a collection of records shown as cards use CardList, for a catalog tile use IntegrationCard, and for the frame of a dashboard chart use ChartCard. A bordered surface that groups related content under a title, with a header, a body and an optional footer the consumer composes. It holds a settings block, a summary or a form section.",
+ "setup": null,
+ "useWhen": [
+  "Group related console content into one bordered surface with a title header, a body and an optional footer, such as a settings block, a summary or a form section.",
+  "Host a divided list edge to edge: set `:padded=\"false\"` and put an `Item` list in the body.",
+  "A centered single-card screen (sign-up, onboarding, a success page) that needs header, body and footer regions."
+ ],
+ "avoidWhen": [
+  "The surface sits above the page as a modal or a side sheet: use `dialog` or `drawer`.",
+  "It is one tier of a pricing comparison: use `pricing-card`.",
+  "It is a framed cell or band of a marketing page: use `registration-frame` or `card-grid`.",
+  "It is a single row of title, description, media and actions: use `item`.",
+  "It is one record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).",
+  "It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state): use `integration-card`."
+ ],
+ "related": [
+  "`item`: rows inside the card; with `padded` set to false, an `Item` list runs its dividers to the card edges.",
+  "`integration-card`: the catalog tile, split out of Card in 6.0.",
+  "`pricing-card`: pricing tier card with its own price hierarchy and action.",
+  "`card-grid`: responsive grid of cells for marketing pages.",
+  "`panel`: the layered shell behind overlays, not an in-page card.",
+  "`empty-state`: goes in the default slot when the card has no data yet."
+ ],
+ "bestPractices": [
+  "Put the body in the default slot.",
+  "Use `title` for a plain heading (rendered as an `h2`; set `heading-level` to `3` or deeper when the card sits under a section's `h2` or inside another card, so the page outline stays in order). Use the `header` slot only when the header needs another layout: it replaces both the title and `header-actions`.",
+  "`header-actions` content stays hidden until the header is hovered or focused, so keep it to secondary actions and never make it the only way to reach a control.",
+  "Set `:padded=\"false\"` only when the content draws its own inset or needs flush dividers.",
+  "The footer renders only when the `footer` slot has content; don't pass an empty template to reserve space.",
+  "To make the whole card one link (a template or a destination tile), set `href` instead of wrapping the card in an anchor or stretching a hand-made link over it. Keep buttons and other links out of a linked card: its content is the link's name."
+ ],
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Heading rendered in the header when the `header` slot is empty."
+  },
+  {
+   "name": "headingLevel",
+   "type": "2 | 3 | 4 | 5 | 6",
+   "default": "2",
+   "required": "false",
+   "doc": "Heading level of the title, so a card under a section heading keeps the page outline."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "header",
+   "scope": "—",
+   "notes": "Replaces the default header layout (title + header-actions)."
+  },
+  {
+   "name": "header-actions",
+   "scope": "—",
+   "notes": "Actions aligned to the end of the default header; visible on header hover."
+  },
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Main card body: children passed without a slot name."
+  },
+  {
+   "name": "footer",
+   "scope": "—",
+   "notes": "Footer actions or metadata, at the inline end; omitted when empty."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use to frame one short summary, such as the status of a workload: a title header and the body in the default slot.",
+   "file": "examples/card/default.vue"
+  },
+  {
+   "name": "Header",
+   "title": "Header",
+   "group": "Content",
+   "summary": "Use when the header needs its own layout, such as a title with an action that opens the record. An action rendered through the `header` slot stays visible, aligned to the end of the header; the custom title keeps the card title style (`text-title-sm`).",
+   "file": "examples/card/header.vue"
+  },
+  {
+   "name": "Footer",
+   "title": "Footer",
+   "group": "Content",
+   "summary": "Use to give the card actions or metadata, such as Save and Cancel under a settings form. Filling the `footer` slot renders the footer bar.",
+   "file": "examples/card/footer.vue"
+  },
+  {
+   "name": "Flush",
+   "title": "Flush",
+   "group": "Layout",
+   "summary": "Use for edge-to-edge content, such as a list of domains: set `padded=false`, so the rows of an `Item.List` bring their own padding and their dividers run to the card edges.",
+   "file": "examples/card/flush.vue"
+  },
+  {
+   "name": "Link",
+   "title": "Link",
+   "group": "Behavior",
+   "summary": "Use when the whole card opens one page, such as a template in a gallery. Set `href` and the root renders as an anchor with its own focus ring, and the card's text, title first, is the link's name. Keep buttons and other links out of a linked card.",
+   "file": "examples/card/link.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "Use to put a card on a marketing page with no code. `Card` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry. The card body is a text child of the scene.",
+   "file": "examples/card/page-entry.vue"
+  }
+ ],
+ "docs": "components/card.md"
+}

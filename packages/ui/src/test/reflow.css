@@ -1,0 +1,6 @@
+@import '../../../theme/dist/globals.css';
+@import '../../../theme/dist/fonts.css';
+@source '../components';
+@source '../../blocks';
+@source '../../examples';
+@source not '../../test';

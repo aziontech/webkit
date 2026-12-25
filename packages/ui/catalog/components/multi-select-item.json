@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "unknown",
+   "default": "—",
+   "required": "true",
+   "doc": "Stable value that identifies this option in the selection."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the leading decorative icon."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables this single option; does not affect the parent multi-select."
+  }
+ ]
+}

@@ -4,8 +4,8 @@
   // expressions: with the configured default ('never'), spaces inside a
   // template literal's ${ } are an error. (Mustache {{ }} spacing is a
   // different rule — vue/mustache-interpolation-spacing — not enabled here.)
-  // NOTE: prettier would collapse `${ label }` to `${label}` and kill this
-  // canary — that is why lint-canaries/ is in the root .prettierignore.
+  // NOTE: oxfmt would collapse `${ label }` to `${label}` and kill this
+  // canary — that is why lint-canaries/ is in the root .oxfmtrc.json ignorePatterns.
   const label = 'Deploy'
 </script>
 

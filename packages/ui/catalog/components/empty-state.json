@@ -1,0 +1,71 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Primary heading announcing the empty resource."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting body copy below the title."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background."
+  },
+  {
+   "name": "severity",
+   "type": "EmptyStateSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert."
+  },
+  {
+   "name": "headingLevel",
+   "type": "EmptyStateHeadingLevel",
+   "default": "2",
+   "required": "false",
+   "doc": "Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2."
+  }
+ ],
+ "slots": [
+  {
+   "name": "icon",
+   "scope": "—",
+   "notes": "Custom adornment centered above the title, rendered inside an `aria-hidden` container. Overrides the `icon` prop's featured-icon tile. When neither this slot nor the `icon` prop is provided, no adornment renders."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Action area below the description; consumer composes buttons and the documentation link."
+  }
+ ],
+ "purpose": "Centered placeholder shown when a page, section or region has no content yet. It is the visual block only: the states of a list (loading, failed, empty, no match) go through `ListState`, which draws this block. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.",
+ "useWhen": ["A page or region with nothing in it yet and a first action that fills it (\"No domains yet\", Create domain).","A page that cannot show what was asked for (a resource that was not found or was deleted).","A region that is not a list and has nothing to show: a chart box, a chat before its first message, a panel waiting for a selection.","The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to action."],
+ "avoidWhen": ["The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar of chats), or a search or filter over a list that matched nothing: use `list-state`. ListState decides which state to show from the list's values, draws this block for you and announces the change; an EmptyState placed by hand around a list does neither.","A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList, ConversationHistory…): pass it `loading`, `error`, `emptyTitle` or `noMatch`; it renders ListState itself.","The data is still loading: use `skeleton` (inside a list, ListState's `loading` slot).","An inline warning or error about content that is present: use `alert`."],
+ "related": ["`list-state`: the loading, failed, empty and no-match states of a list; it renders this block at its `medium` size.","`skeleton`: the loading placeholder shown before the empty state is known.","`alert`: inline severity banner, not a zero-data block.","`table`: renders its list states through ListState; its `empty` slot takes this block for a first-run call to action.","`button`: the usual content of the `actions` slot."],
+ "bestPractices": ["`title` is required. Say what is missing (\"No domains yet\"), not that something went wrong.","Keep the `actions` slot to one primary action, plus an optional documentation link.","Leave the actions at their own width, centred, on every screen size (the design sample's look). Do not add `w-full` to a button in the slot to make it span a phone screen.","Use the `icon` prop for the standard featured-icon tile. Use the `icon` slot only for custom art, and omit both when the context already explains the state.","Use `bordered` when the block sits directly on the page. Leave it off inside a card or panel that already has a border, and use `size=\"small\"` there."],
+ "channels": ["app","chat"]
+}

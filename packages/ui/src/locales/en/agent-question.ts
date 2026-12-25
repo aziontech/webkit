@@ -1,0 +1,21 @@
+export const agentQuestion = {
+  untitled: 'The agent needs an answer to continue.',
+  submit: 'Submit',
+  yes: 'Yes',
+  no: 'No',
+  skip: 'Skip',
+  answered: 'Answered: {answer}',
+  answeredWithoutValue: 'Answered',
+  skipped: 'Skipped',
+  canceled: 'Question canceled',
+  error: 'The answer could not be sent. Try again.',
+  pickAnswer: 'Select an answer.',
+  enterAnswer: 'Enter an answer.',
+  previous: 'Back',
+  progress: 'Question {index} of {count}',
+  answers: 'Your answers',
+  previousAnswer: 'Previous answer',
+  nextAnswer: 'Next answer',
+  position: '{index} of {count}',
+  reviewed: 'Question {index} of {count}: {title} {outcome}'
+} as const

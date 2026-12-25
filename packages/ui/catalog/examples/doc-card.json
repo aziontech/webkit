@@ -1,0 +1,38 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use a linked card to send the reader to another page of the docs: a glyph, a title, copy, and the call-to-action row it closes on.",
+   "file": "examples/doc-card/default.vue"
+  },
+  {
+   "name": "WithEyebrow",
+   "title": "With eyebrow",
+   "group": "Content",
+   "summary": "Use `eyebrow` when the title does not say who makes the thing or when: the overline sits above the title.",
+   "file": "examples/doc-card/with-eyebrow.vue"
+  },
+  {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Content",
+   "summary": "Use the `actions` slot when the card also offers something to do, such as copying a prompt: the controls sit inside the card, and the title becomes the link that covers the rest of it.",
+   "file": "examples/doc-card/with-actions.vue"
+  },
+  {
+   "name": "External",
+   "title": "External",
+   "group": "Behavior",
+   "summary": "Use `target=\"_blank\"` for a card that leaves the documentation: it trades the chevron for a diagonal arrow and says it opens in a new tab.",
+   "file": "examples/doc-card/external.vue"
+  },
+  {
+   "name": "WithoutLink",
+   "title": "Without link",
+   "group": "Behavior",
+   "summary": "Leave `href` out when the card is not a destination: the root element is a block rather than an anchor, so it is neither focusable nor announced as a link.",
+   "file": "examples/doc-card/without-link.vue"
+  }
+ ]
+}

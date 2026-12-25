@@ -1,0 +1,48 @@
+{
+  "component": "tool-approval",
+  "title": "Components/AI/ToolApproval",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use when the agent must ask before it runs a command, here a deployment: `variant=\"primary\"` and `status=\"pending\"`, the defaults. The header holds the shield in its box, the question with the command in code, a short description and `Needs approval`; Details opens what will run, here a `KeyValueList` in a framed box whose values wrap, so a phone shows the whole command; Deny and Deploy sit in the footer under one divider. Deciding replaces the footer with the outcome in the header and folds the details.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Irreversible",
+      "group": "Variants",
+      "summary": "Use `variant=\"danger\"` for a request that cannot be undone, such as deleting a domain: the frame, the icon box and the Delete button turn danger, Delete stays disabled until the reader types the domain name (`confirmation-phrase`), and the deny button says what refusing keeps, `Keep domain`.",
+      "file": "irreversible.vue"
+    },
+    {
+      "name": "Approved",
+      "group": "Statuses",
+      "summary": "Use `status=\"approved\"` for a request the reader allowed; the outcome reads Approved. After a decision the outcome stays in the thread, in the header with its status dot, with no footer and the details folded.",
+      "file": "approved.vue"
+    },
+    {
+      "name": "Denied",
+      "group": "Statuses",
+      "summary": "Use `status=\"denied\"` for a request the reader refused; the outcome reads Denied, in the header with its status dot and no footer.",
+      "file": "denied.vue"
+    },
+    {
+      "name": "Expired",
+      "group": "Statuses",
+      "summary": "Use `status=\"expired\"` for a request nobody answered in time, so it never stays pending; the outcome reads Request expired, in the header with its status dot and no footer.",
+      "file": "expired.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use `loading` while the decision is being sent: Update shows its spinner and both buttons are inert until the parent sets the outcome.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Editable",
+      "group": "Behavior",
+      "summary": "Use when the reader may correct the arguments before approving, here a list of URLs to purge: the arguments open in a code field under Details, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
+      "file": "editable.vue"
+    }
+  ]
+}

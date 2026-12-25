@@ -1,0 +1,11 @@
+{
+  "component": "shortcuts-dialog",
+  "title": "Components/Overlay/ShortcutsDialog",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it on any page with keyboard shortcuts, so a person can find them: a button opens the dialog, which lists every shortcut the page registers with `useShortcuts`, in their groups; `?` opens it too.",
+      "file": "default.vue"
+    }
+  ]
+}

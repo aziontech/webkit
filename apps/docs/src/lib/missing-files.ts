@@ -1,0 +1,21 @@
+import type { Router } from 'vue-router'
+
+const KEY = 'azion-ui-docs:reloaded'
+const MISSING =
+  /dynamically imported module|importing a module script failed|unable to preload css|module script/i
+
+export const isMissingFile = (error: unknown): boolean =>
+  error instanceof Error && MISSING.test(error.message)
+
+export function openWithFullLoad(router: Pick<Router, 'onError' | 'afterEach' | 'resolve'>) {
+  router.onError((error, to) => {
+    if (!isMissingFile(error)) return
+    const { href } = router.resolve(to.fullPath)
+    if (sessionStorage.getItem(KEY) === href) return
+    sessionStorage.setItem(KEY, href)
+    globalThis.location.assign(href)
+  })
+  router.afterEach((_to, _from, failure) => {
+    if (!failure) sessionStorage.removeItem(KEY)
+  })
+}

@@ -1,0 +1,74 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Headline of the page, rendered as the page's `h1`."
+  },
+  {
+   "name": "titleHighlight",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Opening phrase of the headline, painted in the brand accent; reads as one sentence with `title`."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting sentence under the headline; overridden by the default slot."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Short uppercase overline rendered above the headline."
+  },
+  {
+   "name": "eyebrowPrefix",
+   "type": "HeroTitleEyebrowPrefix",
+   "default": "''",
+   "required": "false",
+   "doc": "Mark set before the eyebrow label; empty renders the label alone."
+  },
+  {
+   "name": "align",
+   "type": "HeroTitleAlign",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Where the whole block — copy, headline and actions — aligns, at every width."
+  },
+  {
+   "name": "mobileAlign",
+   "type": "HeroTitleAlign",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Where the whole block aligns below the medium breakpoint only, where a band with media stacks the copy above it; unset, it follows align."
+  },
+  {
+   "name": "size",
+   "type": "HeroTitleSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Headline scale; medium steps one rung below large."
+  },
+  {
+   "name": "maxWidth",
+   "type": "HeroTitleWidth",
+   "default": "'4xl'",
+   "required": "false",
+   "doc": "Width the copy block — headline, paragraph and actions — is capped at."
+  },
+  {
+   "name": "sticky",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Keep the block pinned beneath the fixed chrome while the column beside it scrolls, from the large breakpoint up."
+  }
+ ]
+}

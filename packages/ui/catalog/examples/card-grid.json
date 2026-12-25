@@ -1,0 +1,53 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for a row of features on a framed marketing band: three cells in the `frame` register, where each CardGrid.Cell is a real frame box that draws its own rules and corner marks, and neighbours share one hairline.",
+   "file": "examples/card-grid/default.vue"
+  },
+  {
+   "name": "Gap",
+   "title": "Gap",
+   "group": "Variants",
+   "summary": "Use to lay out self-contained cards that draw their own frame: `variant=\"gap\"`, the default, leaves gutters between them and draws no rules.",
+   "file": "examples/card-grid/gap.vue"
+  },
+  {
+   "name": "Divider",
+   "title": "Divider",
+   "group": "Variants",
+   "summary": "Use for plain cells separated by hairlines: in `divider` the seams are the grid's own 1px gaps, so every cell must fill its own background.",
+   "file": "examples/card-grid/divider.vue"
+  },
+  {
+   "name": "DividerColor",
+   "title": "Divider color",
+   "group": "Variants",
+   "summary": "Use when the rules of a `divider` grid should sit one step back: `divider-color=\"muted\"` draws the muted hairline weight.",
+   "file": "examples/card-grid/divider-color.vue"
+  },
+  {
+   "name": "Frame",
+   "title": "Frame",
+   "group": "Content",
+   "summary": "Use to mix fills and a call to action in the framed register, with everything its cell carries: the two fills, and an unpadded `variant=\"none\"` cell whose sign-up `Button` (a link, `href`) fills it, with its own hover and focus ring. Each cell draws only its right and bottom rules; the grid draws the matching top and left ones, so every edge is one hairline.",
+   "file": "examples/card-grid/frame.vue"
+  },
+  {
+   "name": "Columns",
+   "title": "Columns",
+   "group": "Layout",
+   "summary": "Two column counts in one view, 2 and 4, since a count only reads against another. Pick the count that fits the number of cells and the width of the band.",
+   "file": "examples/card-grid/columns.vue"
+  },
+  {
+   "name": "Balanced",
+   "title": "Balanced",
+   "group": "Layout",
+   "summary": "Use when the cell count may not divide by the columns: two, four, five and seven cells under `columns: 3`. A count that splits evenly fills every row: two split in halves, four make a 2 × 2. A short last row keeps the column width and leaves its trailing tracks empty, as azion.com does: five make 3 + 2, seven make 3 + 3 + 1. Pass `layout=\"fixed\"` only for tiles whose width must not change from row to row.",
+   "file": "examples/card-grid/balanced.vue"
+  }
+ ]
+}

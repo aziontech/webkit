@@ -1,0 +1,157 @@
+name: Sync the base branch
+
+# After a merge, the base branch settles its derived files (catalog, llms, demo copies,
+# baselines, budgets) once, with pnpm sync:base. This workflow checks that the base is in sync.
+# Out of sync, it opens or updates one issue with the patch attached; when the sync-base GitHub
+# App secrets exist, it opens a pull request with a signed commit and turns on auto-merge.
+
+on:
+  push:
+    branches: [main, feat/webkit-ai-ready]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Check the base is in sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Regenerate the derived files and compare
+        id: check
+        env:
+          PATCH_FILE: ${{ runner.temp }}/sync-base.patch
+        run: |
+          set +e
+          pnpm sync:base -- --check --keep --patch "$PATCH_FILE" --no-gates
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif [ -s "$PATCH_FILE" ]; then
+            git status --porcelain --untracked-files=all > "$RUNNER_TEMP/changed-files.txt"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            exit "$code"
+          fi
+
+      - name: Upload the patch
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sync-base-patch
+          path: |
+            ${{ runner.temp }}/sync-base.patch
+            ${{ runner.temp }}/changed-files.txt
+          retention-days: 14
+
+      - name: Read whether the sync-base App is configured
+        id: app
+        env:
+          APP_ID: ${{ secrets.SYNC_BASE_APP_ID }}
+          APP_KEY: ${{ secrets.SYNC_BASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the issue
+        if: steps.check.outputs.changed == 'true' && steps.app.outputs.enabled != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Base branch needs pnpm sync:base
+          REF_NAME: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "\`${REF_NAME}\` at ${GITHUB_SHA} is out of sync with its derived files."
+            echo ""
+            echo "Run: ${RUN_URL} (the \`sync-base-patch\` artifact holds the patch)."
+            echo ""
+            echo "On \`${REF_NAME}\`, run \`pnpm sync:base -- --commit\` and push, or apply the patch."
+            echo ""
+            echo "Changed files:"
+            echo ""
+            echo '```'
+            cat "$RUNNER_TEMP/changed-files.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Close the issue once the base is in sync
+        if: steps.check.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Base branch needs pnpm sync:base
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "\`${REF_NAME}\` is in sync at ${GITHUB_SHA}."
+          fi
+
+      - name: Mint the sync-base App token
+        id: token
+        if: steps.check.outputs.changed == 'true' && steps.app.outputs.enabled == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.SYNC_BASE_APP_ID }}
+          private-key: ${{ secrets.SYNC_BASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Push a signed commit and open the pull request with auto-merge
+        if: steps.check.outputs.changed == 'true' && steps.app.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          short="${GITHUB_SHA:0:9}"
+          branch="chore/sync-base-${REF_NAME//\//-}"
+          title="chore(ui): sync the base after ${short}"
+          node contributing/scripts/push-signed-commit.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --branch "$branch" \
+            --base "$GITHUB_SHA" \
+            --message "$title"
+          body="Regenerated by \`pnpm sync:base\` on \`${REF_NAME}\` at ${GITHUB_SHA}. Run: ${RUN_URL}"
+          if gh pr view "$branch" --repo "$GITHUB_REPOSITORY" --json state --jq '.state' 2>/dev/null | grep -qx OPEN; then
+            gh pr edit "$branch" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base "$REF_NAME" --head "$branch" --title "$title" --body "$body"
+          fi
+          gh pr merge "$branch" --repo "$GITHUB_REPOSITORY" --auto --squash

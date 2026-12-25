@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client", "@vitest/browser-playwright"]
+  },
+  "include": [
+    "src/**/*.test.ts",
+    "src/test/**/*.ts",
+    "test/demos/**/*.ts",
+    "vitest.config.ts",
+    "vitest.matrix.config.ts",
+    "vitest.zones.config.ts"
+  ],
+  "exclude": ["node_modules", "**/__screenshots__/**", ".vitest-attachments/**"]
+}

@@ -1,0 +1,26 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "tools",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The tools the reader can turn on for the next prompt, such as web search."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label of the menu control, such as `Plugins`. Empty uses the locale catalog (`Tools`)."
+  },
+  {
+   "name": "modelValue",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

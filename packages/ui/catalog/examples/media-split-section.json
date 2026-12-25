@@ -1,0 +1,38 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use the band when a page makes one point beside one picture, like the Careers values band: a large, centred copy cell (`size=\"large\"`) with no actions beside the turning brand globe. Give it one action and the whole band becomes a link, two and it stays unlinked.",
+   "file": "examples/media-split-section/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The two steps of `size` side by side. Use `medium` (the default) when the copy runs long or carries actions: it sits at the top of the media. Use `large` for a band that carries only its headline and description: the headline steps up to heading-xl and the copy centres beside the media.",
+   "file": "examples/media-split-section/sizes.vue"
+  },
+  {
+   "name": "ProductMedia",
+   "title": "Product media",
+   "group": "Content",
+   "summary": "Use a ConsoleMockup console screen (`widget`) as the picture when the claim is about a product screen. It is inset in the media cell and plays its beat while the pointer is over the band. The lone action closes with the chevron and makes the whole band a link.",
+   "file": "examples/media-split-section/product-media.vue"
+  },
+  {
+   "name": "Illustration",
+   "title": "Illustration",
+   "group": "Content",
+   "summary": "Use a registry `illustration` of the product's metrics when a still picture tells the claim, with `illustrationAriaLabel` naming what it shows. It is inset in the media cell like a widget. With no action the band is not a link.",
+   "file": "examples/media-split-section/illustration.vue"
+  },
+  {
+   "name": "Vertical",
+   "title": "Vertical",
+   "group": "Layout",
+   "summary": "Use `orientation=\"vertical\"` for a wide console scene: it stacks under the copy, here on a dots texture. The lone action is an outlined button closed by the chevron, and `linked` is off so the band itself stays unlinked while the scene plays.",
+   "file": "examples/media-split-section/vertical.vue"
+  }
+ ]
+}

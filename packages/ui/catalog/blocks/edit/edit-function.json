@@ -1,0 +1,52 @@
+{
+ "variants": [
+  {
+   "name": "Arguments",
+   "summary": "The Arguments document of image-optimizer: its default arguments, `defaultFormat` and `quality`, as a JSON object in a `CodeEditor` filling the pane. Save refuses text that is not a JSON object with a `FieldError` under the editor.",
+   "file": "blocks/edit/edit-function/variants/arguments.vue"
+  },
+  {
+   "name": "NoArguments",
+   "summary": "The Arguments document of auth-handler, a service whose instances start with no arguments: the editor holds `{}`.",
+   "file": "blocks/edit/edit-function/variants/no-arguments.vue"
+  },
+  {
+   "name": "Settings",
+   "summary": "The Settings tab of image-optimizer: the General, Runtime, Execution environment and Status sections in the form column, the runtime locked; editing anything raises the unsaved-changes bar.",
+   "file": "blocks/edit/edit-function/variants/settings.vue"
+  },
+  {
+   "name": "TestRun",
+   "summary": "The Code document after a test run of image-optimizer: Run test in the editor toolbar, and under the editor a resizable Test run pane with the run status and ID, the request and its outcome, the run details, the `Trace` waterfall with the origin fetch selected, and the run logs in a `LogViewer`. Run test again shows the running state until the run finishes.",
+   "file": "blocks/edit/edit-function/variants/test-run.vue"
+  },
+  {
+   "name": "Saving",
+   "summary": "The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only until the request ends.",
+   "file": "blocks/edit/edit-function/variants/saving.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.",
+   "file": "blocks/edit/edit-function/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "The service failed to load for a reason other than access: a danger Alert titled Couldn't load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.",
+   "file": "blocks/edit/edit-function/variants/load-error.vue"
+  },
+  {
+   "name": "Forbidden",
+   "summary": "The service answered 403: an `EmptyState` with a lock glyph, You can't edit this function, and who to ask for access, holds the open tab; no Try again, no editor and no save bar.",
+   "file": "blocks/edit/edit-function/variants/forbidden.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "The service answered 404: an `EmptyState` with a search glyph, This function no longer exists, and where to open it again, holds the open tab; no Try again, no editor and no save bar.",
+   "file": "blocks/edit/edit-function/variants/not-found.vue"
+  }
+ ],
+ "sfcFile": "blocks/edit/edit-function/edit-function.vue",
+ "guidelinesFile": "blocks/edit/edit-function/guidelines.md",
+ "fileSources": ["sample.ts","lib/function-editor.ts","lib/function-copy.ts","composables/use-function-test-run.ts","parts/function-arguments.vue","parts/function-save-bar.vue","parts/function-settings-tab.vue","parts/function-test-run-pane.vue","parts/function-leave-dialog.vue","parts/function-load-state.vue"]
+}

@@ -1,0 +1,352 @@
+{
+ "name": "multi-select",
+ "binding": "MultiSelect",
+ "import": "@aziontech/ui/multi-select",
+ "treeShakeableImport": "@aziontech/ui/multi-select-root",
+ "category": "input",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/multi-select-trigger",
+  "@aziontech/ui/multi-select-content",
+  "@aziontech/ui/multi-select-group",
+  "@aziontech/ui/multi-select-item"
+ ],
+ "purpose": "Select control specialised for choosing many options from a list. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a MultiSelect sits next to other form fields without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger. Every option row carries a checkbox indicator (the `Checkbox` Azion UI component), optionally a leading slot/icon and a trailing tag. Search and \"Create new\" footer are exposed as slots on `<MultiSelectContent>`. Since spec v4 the trigger can also show the selection as removable chips (`variant=\"chips\"`, capped by `chipLimit` with a `+N more` chip), take typed text to filter the options in place (`searchable`), offer an `Add \"…\"` row for a typed value that matches no option (`allowCustom`, emits `create`), and render its own loading, error and empty list states (`loading`, `error`, `emptyTitle`): the same vocabulary as `combobox`. MultiSelect is the one multi-pick field (`Select` picks exactly one): `modelValue` is always an array and the indicator is always a checkbox. The trigger reuses the `Input`/`Select` trigger visuals. **Positioning.** The panel is placed by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning it is shown in the top layer (`popover=\"manual\"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.",
+ "setup": null,
+ "useWhen": [
+  "Use MultiSelect whenever the person picks several values from a list in a form field; the chosen ones show as a count or chips in the trigger. For two to five options that fit on screen use a Checkbox per option; to build a large subset with both sides visible use TransferList.",
+  "Choosing several values from a long list (regions, tags, permissions) in a compact field.",
+  "A filter whose selected values stay editable from the same dropdown.",
+  "Grouped options with icons or trailing tags, optionally with search.",
+  "Tagging a record with labels people pick or type (`variant=\"chips\"` + `searchable` + `allowCustom`).",
+  "Options fetched from a server as the person types (`searchable`, `:filter=\"false\"`, `@search`, and `loading`, `error`, `moreRows` on `MultiSelect.Content`)."
+ ],
+ "avoidWhen": [
+  "Only one value may be chosen: use `select`.",
+  "A labelled form field with helper/error text: put it inside a `field`.",
+  "A handful of options that fit on screen: use a horizontal `field` with a `checkbox` for each.",
+  "The user builds a subset and needs the chosen and remaining items side by side: use `transfer-list`.",
+  "Free-form tags with no list of options to pick from: use `tag-editor`."
+ ],
+ "related": [
+  "`select`: single-choice counterpart.",
+  "`field`: wraps this control with its label, description and error; it hands the trigger its id and state.",
+  "`transfer-list`: dual-list transfer for building larger subsets.",
+  "`checkbox`: the indicator every option row renders.",
+  "`combobox`: single-value field with typed text; `searchable`, `allowCustom` and `filter` share its meaning, and its list states follow the same contract.",
+  "`list-state`: the shared part that renders the panel's loading, failed, no-data, no-match and load-more states.",
+  "`chip`: each selected value in `variant=\"chips\"`."
+ ],
+ "bestPractices": [
+  "`modelValue` is always an array; start it as `[]`, never `null`.",
+  "Pass `displayValue` to summarise long selections (e.g. \"3 regions\") instead of a list that overflows the trigger.",
+  "Keep each option's `value` stable and unique; selection is matched by value.",
+  "Put a search input in the `search` slot and a create action as `actionLabel` with `@action` on `MultiSelect.Content`, or set `searchable` (and `allowCustom`) to type in the trigger itself; do not combine the two.",
+  "With `variant=\"chips\"`, set `chipLimit` when the field sits in a dense row: the chips stay on one line and fold into `+N more`. Leave it `0` in a form so every chip wraps and stays removable; past three lines the chips scroll inside the field.",
+  "For a Select all control, compose a `Checkbox` (with `indeterminate` while some options are selected) in the `#search` slot of `MultiSelect.Content`; to create a missing option from the panel, set `actionLabel` and open a drawer from `@action` (a nested drawer when the field already sits in one) and select the new value when it is saved.",
+  "`create` only reports the typed value: add the new option to your list and its value to the model in the handler.",
+  "For a server-side search, set `:filter=\"false\"`, fetch on `search`, and drive `loading`, `error`, `moreRows` and `loadingMore` on `MultiSelect.Content` from the request; fetch again on `retry` and `load-more`.",
+  "Pass a plain list as `:options` (with `group` for headed sections) and leave `MultiSelect.Content` empty; write `MultiSelect.Item` children by hand only when a row needs the `#leading` or `#tag` slot."
+ ],
+ "props": [
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Trigger placeholder shown when no option is selected."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; affects trigger height (small=28px, medium=32px, large=40px) matching `Input`."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the trigger and prevents opening; applies disabled tokens."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field read-only; the current selection is visible but the dropdown cannot open."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field as required; sets `aria-required` on the trigger. Visual indicator (asterisk) is owned by the wrapping form-field, not by this component."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger."
+  },
+  {
+   "name": "displayValue",
+   "type": "(value: TValue[]) => string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Custom formatter used by the trigger to render the selected labels; receives the current `modelValue` array."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Form field name. Set, the root renders one hidden input per selected value so a native `form` and `FormData` submit every selection under that name; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the values out."
+  },
+  {
+   "name": "variant",
+   "type": "'summary' | 'chips'",
+   "default": "'summary'",
+   "required": "false",
+   "doc": "How the trigger shows the selection: `summary` joins the labels (or `displayValue`), `chips` renders one removable chip per value."
+  },
+  {
+   "name": "chipLimit",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "With `variant=\"chips\"`, the most chips shown on one line before a `+N more` chip; fewer show when the width does not fit them; `0` shows every chip and wraps. A ceiling with a width fit below it joins Ant Design's `maxTagCount` number and `'responsive'` modes (shadcn-style `maxCount`, MUI `limitTags`), so a dense row never wraps or clips."
+  },
+  {
+   "name": "searchable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Types in the trigger: the text filters the options, `Backspace` in an empty field removes the last value."
+  },
+  {
+   "name": "filter",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "With `searchable`, hides the options whose label does not contain the typed text. Turn off when the server filters on `search`."
+  },
+  {
+   "name": "allowCustom",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "With `searchable`, offers typed text that matches no option as an `Add \"…\"` row that emits `create`."
+  },
+  {
+   "name": "options",
+   "type": "MultiSelectOptionItem<TValue>[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
+  },
+  {
+   "name": "modelValue",
+   "type": "TValue[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "search",
+   "payload": "string",
+   "notes": "The typed text, on each keystroke (`searchable`), and `''` when the panel closes and the text is cleared. Value event: no DOM event."
+  },
+  {
+   "name": "create",
+   "payload": "(event: MouseEvent | KeyboardEvent, value: string)",
+   "notes": "The `Add \"…\"` row was activated (`allowCustom`), by click or by `Enter` in the field or on the row; `value` is the trimmed typed text. The typed text is cleared; the consumer adds the option and the value."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Composition slot; receives `<MultiSelectTrigger>` and `<MultiSelectContent>` (and the option tree inside it)."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use it when people pick several values from a short, flat list, such as the regions of a deployment. The default `summary` trigger joins the picked labels; here one option is pre-selected through `v-model`.",
+   "file": "examples/multi-select/default.vue"
+  },
+  {
+   "name": "Chips",
+   "title": "Chips",
+   "group": "Variants",
+   "summary": "Use `variant=\"chips\"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip. With `chip-limit` the chips stay on one line and the ones that do not fit fold into a `+N more` chip, for a field in a dense row.",
+   "file": "examples/multi-select/chips.vue"
+  },
+  {
+   "name": "WithAvatars",
+   "title": "With avatars",
+   "group": "Variants",
+   "summary": "Use it for a chips field of people: each option leads with an `Avatar`, and the trigger's `chip` slot puts the same `Avatar` before each chip's label.",
+   "file": "examples/multi-select/with-avatars.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Match the height of the fields around it: the three trigger sizes, `small` (28px), `medium` (32px, the default) and `large` (40px), stacked, matching `Input`.",
+   "file": "examples/multi-select/sizes.vue"
+  },
+  {
+   "name": "Filled",
+   "title": "Filled",
+   "group": "States",
+   "summary": "Use it for a form that edits a saved selection. A pre-populated `v-model` array shows the filled trigger label and the checked indicators of the picked rows.",
+   "file": "examples/multi-select/filled.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use it inside a `Field` when the form needs at least one value. It shows the danger border and a `Field.Error`, which clear once a region is picked.",
+   "file": "examples/multi-select/invalid.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` when the selection cannot change right now. The trigger is disabled and the list cannot open.",
+   "file": "examples/multi-select/disabled.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` on `MultiSelect.Content` while the options load. The loading row replaces the options.",
+   "file": "examples/multi-select/loading.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use `error` on `MultiSelect.Content` when the options fail to load. The message replaces the options, and Try again emits `retry`; this example then shows the loading row.",
+   "file": "examples/multi-select/error.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use `empty-title` and `empty-description` on `MultiSelect.Content` to say what to do when there is nothing to pick yet.",
+   "file": "examples/multi-select/empty.vue"
+  },
+  {
+   "name": "LoadMore",
+   "title": "Load more",
+   "group": "States",
+   "summary": "Use `more-rows` on `MultiSelect.Content` when the list loads page by page. Load more emits `load-more`, and the example appends the next domains; `more-count` makes the button read Load 3 more.",
+   "file": "examples/multi-select/load-more.vue"
+  },
+  {
+   "name": "WithIcon",
+   "title": "With icon",
+   "group": "Icons",
+   "summary": "Use `icon` on `MultiSelect.Item` when a leading icon helps people tell the options apart, such as alert channels.",
+   "file": "examples/multi-select/with-icon.vue"
+  },
+  {
+   "name": "WithLeading",
+   "title": "With leading",
+   "group": "Icons",
+   "summary": "Use the `leading` slot of `MultiSelect.Item` when the mark before the label is not an icon, such as the avatar of each reviewer.",
+   "file": "examples/multi-select/with-leading.vue"
+  },
+  {
+   "name": "WithTag",
+   "title": "With tag",
+   "group": "Content",
+   "summary": "Use the `tag` slot of `MultiSelect.Item` for a short trailing note on some options, such as a recommended or new region.",
+   "file": "examples/multi-select/with-tag.vue"
+  },
+  {
+   "name": "Groups",
+   "title": "Groups",
+   "group": "Content",
+   "summary": "Use `MultiSelect.Group` when the options fall into labelled sections, such as regions by continent.",
+   "file": "examples/multi-select/groups.vue"
+  },
+  {
+   "name": "WithOptions",
+   "title": "With options",
+   "group": "Content",
+   "summary": "Use `options` when the list comes as data. Entries that share a `group` render under one heading, an entry can be `disabled`, and `MultiSelect.Content` needs no item children.",
+   "file": "examples/multi-select/with-options.vue"
+  },
+  {
+   "name": "WrappedChips",
+   "title": "Wrapped chips",
+   "group": "Layout",
+   "summary": "Use chips without `chip-limit` in a form, where every picked value stays visible and removable. The chips wrap onto new lines, and past three lines they scroll inside the field.",
+   "file": "examples/multi-select/wrapped-chips.vue"
+  },
+  {
+   "name": "Searchable",
+   "title": "Searchable",
+   "group": "Behavior",
+   "summary": "Use `searchable` for a list of labels people type rather than scroll. Typing in the trigger filters the options, Backspace removes the last chip, and `allow-custom` offers an Add row that emits `create`.",
+   "file": "examples/multi-select/searchable.vue"
+  },
+  {
+   "name": "LongList",
+   "title": "Long list",
+   "group": "Behavior",
+   "summary": "Use it as is for a long option list: the panel scrolls internally once it exceeds its max height.",
+   "file": "examples/multi-select/long-list.vue"
+  },
+  {
+   "name": "WithSearchAndFooter",
+   "title": "With search and footer",
+   "group": "Compositions",
+   "summary": "Use the `search` slot and the footer action of `MultiSelect.Content` when people may need to create a missing option. Inside a drawer, the Create domain row (`action-label`, `@action`, its icon in the checkbox column) opens a nested drawer, and the domain it creates is added to the list and selected.",
+   "file": "examples/multi-select/with-search-and-footer.vue"
+  },
+  {
+   "name": "SelectAll",
+   "title": "Select all",
+   "group": "Compositions",
+   "summary": "Use a Select all checkbox composed in the `search` slot of `MultiSelect.Content` when people often pick every option: it shows the indeterminate bar while some options are selected, and selects or clears them all.",
+   "file": "examples/multi-select/select-all.vue"
+  },
+  {
+   "name": "FooterItem",
+   "title": "Footer item",
+   "group": "Compositions",
+   "summary": "Use a `MultiSelect.Item` in the `#footer` slot for a filter the person toggles apart from the options: it stays pinned under the scrolling list, above the Add region action row, reads as a button with `aria-pressed`, and is reached with the arrow keys after the last option.",
+   "file": "examples/multi-select/footer-item.vue"
+  }
+ ],
+ "docs": "components/multi-select.md"
+}

@@ -1,0 +1,67 @@
+name: Starter apps end to end
+
+# The toolkit the way an app uses it, outside the monorepo (ROADMAP 116; DECISIONS F12-SE-4).
+# `test:starter-e2e` packs the theme, the icons and Azion UI, scaffolds a create-vite app, a
+# create-nuxt app and a create-vue app on ESLint 9 from the npm registry, and runs each through
+# `init`, `add`, `diff`, `doctor`, `check`, ESLint, Stylelint, the pre-commit hook, `build` and a
+# render checked by `check --url` in Chromium. It needs the registry, git and Chromium, and takes
+# about ten minutes, so it runs every night (nightly.yml) and by hand, in the Playwright image (git and the
+# pinned Chromium are already in it). Not a required check.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starter-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  starter-e2e:
+    name: Starter apps on Vite, Nuxt and create-vue
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --ipc=host
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the three starter apps
+        shell: bash
+        run: |
+          mkdir -p /tmp/starter-e2e
+          pnpm --filter @aziontech/ui test:starter-e2e --workdir /tmp/starter-e2e 2>&1 | tee /tmp/starter-e2e/starter-e2e.log
+
+      - name: Upload the log and the apps on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: starter-e2e
+          path: |
+            /tmp/starter-e2e/
+            !/tmp/starter-e2e/**/node_modules/
+            !/tmp/starter-e2e/**/.nuxt/
+            !/tmp/starter-e2e/**/.output/
+            !/tmp/starter-e2e/tarballs/
+          retention-days: 7
+          if-no-files-found: ignore

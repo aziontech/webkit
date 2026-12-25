@@ -7,17 +7,17 @@ Every fixture in this directory **violates exactly one configured lint rule on p
 | still fails its lint rule | ✅ pass                                 |
 | lints clean               | ❌ **fail — someone weakened the lint** |
 
-If a fixture stops failing, a rule in [`eslint.config.js`](../eslint.config.js), [`.stylelintrc.json`](../.stylelintrc.json), [`.prettierrc.json`](../.prettierrc.json) or [`commitlint.config.js`](../commitlint.config.js) was relaxed/removed — or a dependency bump changed the rule's behavior. Either way CI stops so a human decides.
+If a fixture stops failing, a rule in [`eslint.config.js`](../eslint.config.js), [`.stylelintrc.json`](../.stylelintrc.json), [`.oxfmtrc.json`](../.oxfmtrc.json) or [`commitlint.config.js`](../commitlint.config.js) was relaxed/removed — or a dependency bump changed the rule's behavior. Either way CI stops so a human decides.
 
 The check is **per rule id**, not per exit code: each fixture must be flagged by the exact rule it guards, so a parse error or an unrelated finding cannot fake a pass.
 
-The wrong/correct code pairs these fixtures are drawn from are documented in [`packages/webkit/docs/DOC_LINTS.md`](../packages/webkit/docs/DOC_LINTS.md).
+The wrong/correct code pairs these fixtures are drawn from are documented in [`contributing/docs/DOC_LINTS.md`](../contributing/docs/DOC_LINTS.md).
 
 ## Where it runs
 
-**CI only** — the `lint-canary` job in [`.github/workflows/governance.yml`](../.github/workflows/governance.yml), side by side with the Security Scans (audit) job. It feeds the Governance Gate, so a weakened lint blocks the pipeline. It is deliberately **not** part of `pnpm governance`, husky, or lint-staged.
+**CI only** — the `lint-canaries` job in [`.github/workflows/governance.yml`](../.github/workflows/governance.yml), side by side with the Security scans (audit) job. It feeds the Governance Gate, so a weakened lint blocks the pipeline. It is deliberately **not** part of `pnpm gates`, husky, or lint-staged.
 
-The job triggers when anything that can change lint behavior moves: the four config files, `packages/webkit/eslint.config.js`, this directory, root `package.json`, `pnpm-lock.yaml`, or the workflow itself.
+The job triggers when anything that can change lint behavior moves: the four config files, `packages/ui/eslint.config.js`, this directory, root `package.json`, `pnpm-lock.yaml`, or the workflow itself.
 
 Run locally when touching lint configs:
 
@@ -36,21 +36,23 @@ lint-canaries/
     typescript/           # §4 — @typescript-eslint/*, unused-imports/no-unused-vars
     import-hygiene/       # §5 — simple-import-sort/*, import/*, unused-imports/no-unused-imports
     clean-code/           # §6 — no-console, no-debugger, prefer-const
+    Azion UI/               # azion-ui/* rules from the package ESLint plugin (no-physical-direction, its gradient case, prefer-table-cell-category, require-input-group-field)
+    blocks/               # blocks/no-literal-copy, the repo rule over packages/ui/blocks (F12-LB-1)
   stylelint/              # §7 — one .css per rule
-  prettier/               # §8 — files that must stay "unformatted"
+  oxfmt/                  # §8 — files that must stay "unformatted"
   commitlint/             # §10 — one wrong commit message per .txt
 ```
 
-56 canaries: 39 ESLint · 8 Stylelint · 2 Prettier · 7 commitlint.
+62 canaries: 44 ESLint · 9 Stylelint · 2 Oxfmt · 7 commitlint.
 
 ## Why these files never break the normal pipeline
 
-- The repo lint scripts and CI lint job are scoped to `packages/webkit/src` (ESLint) and `packages/webkit/**` globs (Stylelint, Prettier, lint-staged). This directory lives at the repo root, outside all of them.
-- `packages/webkit/tsconfig.json` only includes `src/**`, so `vue-tsc` / `type-coverage` never see these files.
-- The root [`.prettierignore`](../.prettierignore) excludes `lint-canaries/`, so **repo-wide `prettier --write` sweeps can never "fix" the fixtures** (a sweep once reformatted the two Prettier fixtures and collapsed `${ label }` in the `template-curly-spacing` one, silently killing 3 canaries). The runner is the one place that must still see them, so it calls prettier with `--ignore-path=/dev/null`.
+- The repo lint scripts and CI lint job are scoped to `packages/ui/src` (ESLint) and `packages/ui/**` globs (Stylelint, lint-staged). The repo-wide Oxfmt scripts (`pnpm format`, `pnpm check:format`) and the CI `format` job skip this directory through the ignore list below.
+- `packages/ui/tsconfig.json` only includes `src/**`, so `vue-tsc` / `type-coverage` never see these files.
+- The `ignorePatterns` of the root [`.oxfmtrc.json`](../.oxfmtrc.json) exclude `lint-canaries/`, so **repo-wide `oxfmt --write` sweeps can never "fix" the fixtures** (a sweep once reformatted the two formatter fixtures and collapsed `${ label }` in the `template-curly-spacing` one, silently killing 3 canaries). The runner is the one place that must still see them: it writes a temporary copy of `.oxfmtrc.json` without `ignorePatterns` and runs `oxfmt --list-different` with that copy and `--ignore-path /dev/null`.
 - Only the canary runner ever lints them — expecting failure.
 
-Do **not** add `lint-canaries/` to any lint script's target, do not remove it from `.prettierignore`, and do not "fix" these files — not even with `prettier --write` or `eslint --fix`: red squiggles in your editor here are the whole point.
+Do **not** add `lint-canaries/` to any lint script's target, do not remove it from the `ignorePatterns` of `.oxfmtrc.json`, and do not "fix" these files — not even with `oxfmt --write` or `eslint --fix`: red squiggles in your editor here are the whole point.
 
 ## Adding / removing a canary
 

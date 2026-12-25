@@ -1,0 +1,85 @@
+{
+  "id": "account/account-team-permissions",
+  "name": "AccountTeamPermissions",
+  "title": "Blocks/Account/AccountTeamPermissions",
+  "surface": "app",
+  "summary": "Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table `CollectionControls` row (its filter, Refresh, Download CSV and the preferences) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list, its states and EditTeam are page bodies for ConsoleLayout, rendered in its default slot (EditTeam sets the trail Teams and permissions › the team with `ConsoleLayout.Breadcrumb`); CreateTeam is a full page in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail). Both forms register with the app-wide leave guard (`useLeaveGuard`).",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "teams",
+    "teams and permissions",
+    "roles",
+    "roles and permissions",
+    "permission matrix",
+    "access control",
+    "rbac",
+    "create team",
+    "user groups",
+    "times e permissões",
+    "papéis e permissões",
+    "matriz de permissões",
+    "controle de acesso",
+    "criar time",
+    "edit team",
+    "team members",
+    "editar time",
+    "membros do time"
+  ],
+  "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "file": "account-team-permissions.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/create-team-page.vue",
+    "parts/edit-team-page.vue",
+    "parts/team-form-header.vue",
+    "parts/team-leave-dialog.vue",
+    "parts/team-permissions-field.vue",
+    "parts/team-status-group.vue",
+    "lib/team-form.ts",
+    "parts/teams-load-error.vue",
+    "lib/team-permissions-copy.ts",
+    "parts/team-members-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "CreateTeam",
+      "summary": "The Create team page in the creation frame (a `AppHeader` with Back to Teams and permissions, the brand and a breadcrumb; no rail): name and description, the View and Edit permission matrix as a `Table` grouped by area with group checkboxes (a `ListState` no-match state with Clear filter when the filter matches nothing), filter, Select all and Clear, a status Switch, and Cancel and Create in a centered SaveBar floating over the bottom of the form; errors on the name field and above the matrix.",
+      "file": "variants/create-team.vue"
+    },
+    {
+      "name": "EditTeam",
+      "summary": "The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, its bands as flush `Card`s of `SettingsRow` and member `Item` rows, and a floating `SaveBar` with Discard and Save that appears only once something changed.",
+      "file": "variants/edit-team.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "No team yet: the heading and a flush EmptyState with Create team replace the controls row and the table.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "The first load: the controls row and the table's loading rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "The teams did not load: a danger Alert with Try again replaces the table; Try again loads them.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

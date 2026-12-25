@@ -1,0 +1,157 @@
+{
+ "name": "doc-frame",
+ "binding": "DocFrame",
+ "import": "@aziontech/ui/doc-frame",
+ "treeShakeableImport": "@aziontech/ui/doc-frame",
+ "category": "docs",
+ "surface": "docs",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The bordered surface every screenshot, diagram and clip in a documentation page sits on, so no media floats loose on the canvas and all of it shares one border, radius and inset. Pass `src` and the frame decides from the extension whether it holds a still or a clip; compose the default slot when the framed thing is markup. A still opens full screen out of its own frame (the picture is the button) while a clip keeps its player controls (or, when it plays on its own, a pause control) and composed content has no source to open. The caption reads under the frame, centered, as part of the picture; the hint reads above it on the text's own left edge, as part of the sentence that led the reader here; each is a string prop for the plain case with a slot of the same name for rich content.",
+ "setup": null,
+ "useWhen": [
+  "Use DocFrame for a screenshot or clip inside documentation; to run live components use BrowserFrame, for third-party iframe content use Embed.",
+  "Any screenshot, diagram or screen recording inside documentation prose: every one of them, so the page's media all shares one border, radius and inset.",
+  "A composed panel or mock the page wants presented as a figure rather than as live UI: fill the default slot.",
+  "A clip that decorates a step (`autoplay`) or one the reader chooses to play (default, with controls)."
+ ],
+ "avoidWhen": [
+  "For an application-screen media block outside documentation prose: use `RegistrationFrame` or compose the layout directly.",
+  "For an image that is itself a link or a card: a frame is a figure, not a navigation target.",
+  "For a gallery or carousel; the frame holds one piece of media at a time."
+ ],
+ "related": [
+  "`DocProse`: the page contract around it. The frame marks itself `data-doc-block`, so it takes the block rung of the prose ladder, and the page's own link, bold and code rules win in its caption and hint; outside a page the frame styles them itself (a link, a bold run in `--text-default` with no added weight, a code chip).",
+  "`DocCallout`: the other block-level interruption; a callout carries words, a frame carries media."
+ ],
+ "bestPractices": [
+  "Always pass `alt` for a still or a clip: it labels the media, names the zoom trigger, and titles the full-screen dialog.",
+  "Keep the caption to one line that belongs to the picture; a paragraph of context belongs in the prose above, or in `hint` when it leads directly into the frame.",
+  "Use the `caption` / `hint` slots only when the sentence needs markup (a link, a bold run, a code chip); the string props cover the plain case in one attribute.",
+  "Pass `width` and `height` (the file's own pixel size) with every still or clip, so the page reserves its space and nothing below it moves when it loads.",
+  "Reach for `autoplay` only when the clip is decoration: it mutes, inlines and loops the clip and swaps its player controls for one pause control, on the prop path and for a clip written by hand in the slot alike. Under a reduced-motion preference it does not play until the reader presses play."
+ ],
+ "props": [
+  {
+   "name": "caption",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Caption under the frame, centered; plain-text fallback for the caption slot."
+  },
+  {
+   "name": "hint",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Lead-in above the frame, left aligned; plain-text fallback for the hint slot."
+  },
+  {
+   "name": "src",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Media source; omit to frame slot content instead."
+  },
+  {
+   "name": "alt",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Alternative text for the framed media."
+  },
+  {
+   "name": "fetchPriority",
+   "type": "DocFrameFetchPriority",
+   "default": "'auto'",
+   "required": "false",
+   "doc": "Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected."
+  },
+  {
+   "name": "autoplay",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion."
+  },
+  {
+   "name": "width",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset."
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Framed content when no `src` is given."
+  },
+  {
+   "name": "caption",
+   "scope": "—",
+   "notes": "Rich caption content; the `caption` prop is its plain-text fallback inside the slot."
+  },
+  {
+   "name": "hint",
+   "scope": "—",
+   "notes": "Rich lead-in content; the `hint` prop is its plain-text fallback inside the slot."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use the default slot when the thing being framed is not a file: a frame around composed markup, with a caption under it.",
+   "file": "examples/doc-frame/default.vue"
+  },
+  {
+   "name": "Image",
+   "title": "Image",
+   "group": "Content",
+   "summary": "A still image: pass a `src` and its `alt`. `width` and `height` (the file's pixel size) reserve the box before the image loads, so nothing below it moves. When the still is the top of the page, set `fetchPriority` to `high`: it loads at once instead of lazily, ahead of the rest. Azion UI ships no screenshots, so the source here is the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own.",
+   "file": "examples/doc-frame/image.vue"
+  },
+  {
+   "name": "Clip",
+   "title": "Clip",
+   "group": "Content",
+   "summary": "A recording the reader chooses to play. The same `src` prop covers it: a source ending in a clip extension (`.mp4`, `.webm`, `.mov`, …) renders as a player with controls, labelled from the same `alt`, and `width` and `height` reserve its box. Azion UI ships no recordings, so the source here is the neutral `@aziontech/ui/assets/placeholder-clip.webm`; pass your own.",
+   "file": "examples/doc-frame/clip.vue"
+  },
+  {
+   "name": "WithHint",
+   "title": "With hint",
+   "group": "Content",
+   "summary": "Use `hint` when the sentence above leads into the picture. The hint precedes the frame and stays on the start edge of the text, because it is read in the flow of the sentence above it; the caption belongs to the picture, so it centers under it.",
+   "file": "examples/doc-frame/with-hint.vue"
+  },
+  {
+   "name": "WithRichCaption",
+   "title": "With rich caption",
+   "group": "Content",
+   "summary": "Use the `caption` slot when the caption carries a bold run, a link or a code chip. The plain case is the `caption` string prop, which stays as the slot's fallback.",
+   "file": "examples/doc-frame/with-rich-caption.vue"
+  },
+  {
+   "name": "Autoplay",
+   "title": "Autoplay",
+   "group": "Behavior",
+   "summary": "Use `autoplay` for a clip that loops as decoration. It must not seize the reader's speakers or take over an iOS viewport, and with nobody there to replay it, it loops: `autoplay` implies muted, inline and looping, and swaps the player controls for one pause control the keyboard reaches. Under a reduced-motion preference the clip waits on its first frame until the reader presses play. The frame applies the rule on both authoring paths: to the `autoplay` prop, and to a clip written by hand in the slot. Azion UI ships no recordings, so the clip here is the neutral `@aziontech/ui/assets/placeholder-clip.webm`; pass your own.",
+   "file": "examples/doc-frame/autoplay.vue"
+  }
+ ],
+ "docs": "components/doc-frame.md"
+}

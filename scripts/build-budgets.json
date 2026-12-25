@@ -1,0 +1,70 @@
+{
+  "note": "Build time and build size budgets (decision BB-1). goal is what was measured on the shared development host on 2026-12-16 (idle, median of the runs); limit is at most headroom x goal, so nothing gets more than 20% slower or larger unnoticed. Times are seconds and relative to the machine: each check first times a fixed reference workload (scripts/lib/build-budgets.mjs, calibration.hostMs on the host) and multiplies the limit by that time over hostMs, never by less than 1 and never by more than calibration.maxFactor, so a slow or busy machine moves the limit with it. A limit only goes up with a Budget-raise line in the PR that names what grew, and a DECISIONS row; when something gets faster or smaller, lower its goal and limit in the same PR.",
+  "headroom": 1.2,
+  "calibration": { "hostMs": 82, "maxFactor": 4 },
+  "times": {
+    "docs-build": { "goal": 38.4, "limit": 46, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-bundles": { "goal": 27.7, "limit": 33.2, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-pages": {
+      "goal": 10.2,
+      "limit": 12.2,
+      "measuredOn": "the slower of the two GitHub runner kinds, 2026-12-22, with the header, sidebar and page controls in every page (BB-28)",
+      "checkedBy": "apps/docs/scripts/build.mjs"
+    },
+    "demos-build": {
+      "goal": 13.7,
+      "limit": 16.4,
+      "checkedBy": "scripts/timed.mjs (apps/demos build)"
+    },
+    "gates-total": {
+      "goal": 192,
+      "limit": 230,
+      "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run of the gates side by side; the browser gate runs alone after them and is not counted"
+    },
+    "docs-deploy": {
+      "goal": 528,
+      "limit": 633,
+      "checkedBy": "apps/docs/scripts/deploy.mjs (reported: the network sets it)"
+    }
+  },
+  "sizes": {
+    "docs-dist-mb": {
+      "goal": 379.4,
+      "limit": 455.2,
+      "measuredOn": "the shared host and the GitHub runner, 2026-12-22, with the sidebar in every page (decision BB-29)",
+      "unit": "MB",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-dist-files": {
+      "goal": 9105,
+      "limit": 10926,
+      "measuredOn": "the shared host, 2026-12-19, after one source chunk per example folder and block and woff2-only KaTeX fonts, with the split Markdown pages of LEAN-14",
+      "unit": "files",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-pages": {
+      "goal": 502,
+      "limit": 602,
+      "unit": "pages",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-first-paint-css-kb": {
+      "goal": 57.1,
+      "limit": 60,
+      "unit": "KB gzip",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-full-css-kb": {
+      "goal": 188.6,
+      "limit": 226.3,
+      "unit": "KB gzip",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-largest-script-kb": {
+      "goal": 1462,
+      "limit": 1754.4,
+      "unit": "KB gzip",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    }
+  }
+}

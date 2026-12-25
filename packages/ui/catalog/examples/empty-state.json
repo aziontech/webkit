@@ -1,0 +1,45 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it when a list or a page has nothing to show yet: the standardized featured-icon tile from the `icon` prop, a title, a description, and the actions that create the first item.",
+   "file": "examples/empty-state/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size, so the actions of a small block are small buttons too.",
+   "file": "examples/empty-state/sizes.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "A region that is not a list failed to load, never shown as an empty one: `severity=\"danger\"` marks the icon and title and announces the block as an alert; the cause is the description and Try again is the action. A list that failed to load uses ListState's `error` instead.",
+   "file": "examples/empty-state/error.vue"
+  },
+  {
+   "name": "Icon",
+   "title": "Icon",
+   "group": "Icons",
+   "summary": "The standardized featured-icon tile adornment, driven by the `icon` prop. Use it for every empty state that has an icon; it scales with `size`.",
+   "file": "examples/empty-state/icon.vue"
+  },
+  {
+   "name": "NoAdornment",
+   "title": "No adornment",
+   "group": "Icons",
+   "summary": "Leave out both the `icon` prop and the `icon` slot when a mark would add nothing; the adornment container does not render.",
+   "file": "examples/empty-state/no-adornment.vue"
+  },
+  {
+   "name": "Bordered",
+   "title": "Bordered",
+   "group": "Layout",
+   "summary": "Use `bordered` when the block sits directly on the page: it wraps the content in a dashed surface card. Leave it off inside a card or a panel that already has a border.",
+   "file": "examples/empty-state/bordered.vue"
+  }
+ ]
+}

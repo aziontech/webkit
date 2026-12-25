@@ -1,0 +1,7 @@
+# EditResource code (`edit/edit-resource`)
+
+> Every file of [EditResource](../edit-resource.md), on 3 pages; each page holds whole files.
+
+- [Page 1](code-1.md): `edit-resource.vue` (`ProjectSettings`), `sample.ts`, `use-settings-draft.ts`, `use-save-failure.ts`, `use-deploy-on-save.ts`, `parts/settings-save-bar.vue`, `parts/settings-tab-page.vue`, `parts/policy-groups.vue`, `parts/policy-settings-page.vue`, `parts/project-subscription-group.vue`, `lib/data-stream-checks.ts`, `lib/resource-copy.ts`, `lib/option-label.ts`, `lib/ttl-duration.ts`
+- [Page 2](code-2.md): `parts/cache-key-group.vue`, `parts/cache-settings-page.vue`, `parts/data-stream-destination-group.vue`, `parts/data-stream-input-row.vue`, `parts/data-stream-page.vue`, `parts/data-stream-sampling-group.vue`, `parts/data-stream-source-group.vue`, `parts/data-stream-template-group.vue`, `parts/deployable-add-domain-drawer.vue`, `parts/deployable-advanced-group.vue`, `parts/deployable-domains-group.vue`, `parts/deployable-environment-switcher.vue`, `parts/deployable-mtls-group.vue`, `parts/deployable-protocol-group.vue`, `parts/deployable-settings-page.vue`
+- [Page 3](code-3.md): `parts/protocols-mtls-group.vue`, `parts/protocols-page.vue`, `parts/protocols-upload-drawer.vue`, `parts/resource-settings-page.vue`, `parts/waf-settings-page.vue`, `use-cache-settings.ts`, `use-data-stream.ts`, `azion-data-stream.ts`, `use-deployable-settings.ts`, `use-protocols-settings.ts`, `parts/settings-leave-dialog.vue`

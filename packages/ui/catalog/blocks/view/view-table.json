@@ -1,0 +1,43 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.",
+   "file": "blocks/view/view-table/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no resources: pass `[]`. The list keeps its heading and offers the one Create.",
+   "file": "blocks/view/view-table/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every row: the filter stays and Clear filters brings the rows back.",
+   "file": "blocks/view/view-table/variants/no-match.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the list could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-table/variants/error.vue"
+  },
+  {
+   "name": "Forbidden",
+   "summary": "Use when the API answers 401 or 403: pass the typed error, and the page says who can give access.",
+   "file": "blocks/view/view-table/variants/forbidden.vue"
+  },
+  {
+   "name": "Server",
+   "summary": "Use for a list too large for the browser: pass `fetch`, and the server filters, sorts and pages.",
+   "file": "blocks/view/view-table/variants/server.vue"
+  },
+  {
+   "name": "Deployments",
+   "summary": "Use for the deployments of a project: the same list with run status, Redeploy and Promote to production.",
+   "products": ["Deployments"],
+   "file": "blocks/view/view-table/variants/deployments.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-table/view-table.vue",
+ "guidelinesFile": "blocks/view/view-table/guidelines.md",
+ "fileSources": ["composables/use-row-delete.ts","composables/use-sample.ts","lib/deployments.ts","lib/resource-table.ts","lib/sample-fetch.ts","lib/table-copy.ts","parts/deployments-page.vue","parts/deployments-table.vue","parts/resource-delete-dialog.vue","parts/resource-row-actions.vue","parts/table-view-error.vue","parts/table-view-state.vue","sample.ts"]
+}

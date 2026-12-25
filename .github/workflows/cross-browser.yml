@@ -1,0 +1,234 @@
+name: Cross-browser
+
+# Every component and block on every browser engine Playwright runs on a GitHub-hosted runner
+# (ROADMAP "Plan to launch" 1.8, phase A; DECISIONS R1-GXB-1 to R1-GXB-6). The component suite
+# (Vitest browser mode) runs on Firefox and WebKit; the Chromium run stays in governance.yml. The
+# page suite (apps/visual/tests/engines.spec.ts) opens every example and every block state of the
+# built docs site on Chromium, Edge, Firefox and WebKit at 1280 px, and on a phone and a tablet of
+# each mobile engine with touch, and fails on a script error, a hydration warning, a failed
+# request, an empty page or sideways scrolling; it also drives the touch paths. No screenshots:
+# the baselines stay Chromium only.
+#
+# Testing structure (contributing/docs/CI.md, decision TST-1): the night run (nightly.yml) covers
+# everything. A pull request runs Firefox and WebKit only on what it changed, planned by
+# apps/visual/scripts/engine-plan.mjs; the pull request that integrates into main compares with the
+# commit it was pushed over. Not a required check.
+
+on:
+  pull_request:
+    branches: [main, feat/webkit-ai-ready]
+    paths:
+      - 'packages/ui/**'
+      - 'packages/theme/**'
+      - 'packages/icons/**'
+      - 'apps/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/cross-browser.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan the browsers and shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      browsers: ${{ steps.plan.outputs.browsers }}
+      component-shards: ${{ steps.plan.outputs.component-shards }}
+      component-total: ${{ steps.plan.outputs.component-total }}
+      tests: ${{ steps.plan.outputs.tests }}
+      projects: ${{ steps.plan.outputs.projects }}
+      page-shards: ${{ steps.plan.outputs.page-shards }}
+      page-total: ${{ steps.plan.outputs.page-total }}
+      scope: ${{ steps.plan.outputs.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Plan everything at night, only what changed on a pull request
+        id: plan
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && (github.head_ref == 'feat/webkit-ai-ready' && github.event.before || 'HEAD^1') || '' }}
+          HEAD_SHA: ${{ github.head_ref == 'feat/webkit-ai-ready' && github.event.pull_request.head.sha || 'HEAD' }}
+        run: node apps/visual/scripts/engine-plan.mjs --base "$BASE" --head "$HEAD_SHA"
+
+  components:
+    name: Component suite on ${{ matrix.browser }} (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.component-shards != '[]'
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --ipc=host
+    env:
+      HOME: /root
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(needs.plan.outputs.browsers) }}
+        shard: ${{ fromJSON(needs.plan.outputs.component-shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the icon font
+        run: pnpm build:icons
+
+      - name: Run the component suite (shard ${{ matrix.shard }})
+        run: |
+          read -ra tests <<< "$TESTS"
+          pnpm exec vitest run --config vitest.matrix.config.ts --passWithNoTests --shard="$SHARD/$SHARDS" "${tests[@]}"
+        shell: bash
+        working-directory: packages/ui
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.component-total }}
+          TESTS: ${{ needs.plan.outputs.tests }}
+          VITEST_SKIP_LOAD_SENSITIVE: '1'
+
+      - name: Run the load-sensitive styled suites one file at a time
+        if: ${{ matrix.shard == 1 && needs.plan.outputs.tests == '' }}
+        run: pnpm run test:load-sensitive --config vitest.matrix.config.ts
+        working-directory: packages/ui
+        env:
+          BROWSER: ${{ matrix.browser }}
+
+      - name: Upload the failure screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vitest-failures-${{ matrix.browser }}-shard-${{ matrix.shard }}
+          path: packages/ui/.vitest/attachments/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  site:
+    name: Build the docs site
+    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.page-shards != '[]'
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the demos the docs pages show in their stage (copied into dist/demos)
+        run: pnpm build:demos:docs
+
+      - name: Build the docs site (every route prerendered)
+        run: pnpm build:docs
+
+      - name: Upload the built site for the page shards
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cross-browser-docs
+          path: apps/docs/dist/
+          retention-days: 3
+
+  pages:
+    name: Page suite on ${{ matrix.project }} (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    needs: [plan, site]
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --ipc=host
+    env:
+      HOME: /root
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.plan.outputs.projects) }}
+        shard: ${{ fromJSON(needs.plan.outputs.page-shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the msedge browser channel
+        if: ${{ matrix.project == 'desktop-edge' }}
+        run: pnpm --filter @aziontech/ui-visual exec playwright install --with-deps msedge
+
+      - name: Download the built site
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: cross-browser-docs
+          path: apps/docs/dist
+
+      - name: Write the scope the plan chose
+        env:
+          SCOPE: ${{ needs.plan.outputs.scope }}
+        run: printf '%s' "$SCOPE" > "$RUNNER_TEMP/scope.json"
+
+      - name: Run the page suite (shard ${{ matrix.shard }})
+        run: pnpm --filter @aziontech/ui-visual exec playwright test -c playwright.engines.config.ts --project="$PROJECT" --shard="$SHARD/$SHARDS"
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.page-total }}
+          VISUAL_PROBE_SCOPE: ${{ runner.temp }}/scope.json
+
+      - name: Upload the report on failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cross-browser-report-${{ matrix.project }}-${{ matrix.shard }}
+          path: |
+            apps/visual/playwright-report-engines/
+            apps/visual/test-results-engines/
+          retention-days: 7
+          if-no-files-found: ignore

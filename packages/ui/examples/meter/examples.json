@@ -1,0 +1,41 @@
+{
+  "component": "meter",
+  "title": "Components/Chart/Meter",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "A reading against a limit with no bands, such as the storage a bucket uses against the account limit, with the value formatted as bytes.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Warning",
+      "group": "Severities",
+      "summary": "A plan quota near its limit: with bands from 75% warning and from 90% danger, a reading of 81% takes the warning fill. Below the first band, under 75%, the fill keeps the default blue.",
+      "file": "warning.vue"
+    },
+    {
+      "name": "Danger",
+      "group": "Severities",
+      "summary": "A plan quota at its limit: with the same bands, a reading of 96% takes the danger fill.",
+      "file": "danger.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "All bar heights stacked: `small` (4 pixels) for a table row, `medium` (8, the default) and `large` (12).",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "OverLimit",
+      "group": "States",
+      "summary": "A reading over its limit: the fill takes the whole track, the value keeps its real number (112%) in the danger text color.",
+      "file": "over-limit.vue"
+    },
+    {
+      "name": "InTable",
+      "group": "Compositions",
+      "summary": "A small meter with no visible label in each row of a bucket list, named by `aria-label`, with the used amount beside it in the same column, so the two columns fit a phone.",
+      "file": "in-table.vue"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+ "models": ["open"],
+ "props": [
+  {
+   "name": "collapsible",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Folds the FieldGroup of the set behind a disclosure button in its FieldLegend; a FieldDescription stays visible as the summary of the values in effect."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state of a collapsible set when `v-model:open` is unbound."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ]
+}

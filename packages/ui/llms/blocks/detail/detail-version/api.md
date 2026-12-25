@@ -1,0 +1,245 @@
+# DetailVersion API (`detail/detail-version`)
+
+> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Live on API v6, Copy, Variants.
+
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão; read-only version; read-only settings; versão somente leitura; live version unknown; which version is deployed; no deployed version; versão em produção desconhecida; versión desplegada desconocida; building version; cancel build
+
+## Building blocks
+
+### A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `StatusIndicator`, `Tag`, `IconButton`, `Tooltip` (required)
+
+The page sets the trail with `ConsoleLayout.Breadcrumb`: `items` are the `breadcrumbs` prop (Resources and the resource when it is left out), and the slot ends on the version switcher, a `Select` with `variant="ghost"`, `size="small"` and `aria-label="Switch version"`, no `w-full`. The version is part of the route, so picking one navigates: the block emits `open-version` (cancelable, the same contract as a history link) and then `version-change` with `(event, versionId)` and the app routes to `/<product>/:id/versions/:versionId` (`router.push`, so Back returns to the version before). The event is cancelable; unless the app calls `event.preventDefault()`, the block also moves `v-model:version-id`. A dirty draft asks first (see Leaving a dirty draft). Its content has a small search `Input`, a Versions group where each option carries its state `StatusIndicator` (Draft, Deployed, Ready), a no-match line, and a footer option that creates a new version. The version is never a page title.
+
+The layout hides its breadcrumbs while compact, so the body opens on a row (`md:hidden`, its own `nav` named Breadcrumb) that carries a Back `IconButton` to the resource's Versions tab and the same `Select` crumbs, full width: the version, and in EnvironmentCrumb the environment before it. A phone keeps every switch the desktop breadcrumb offers.
+
+### B. Workspace — `Resizable` (required)
+
+A horizontal `Resizable` named "Version workspace": the version settings pane, a handle named "Resize the version history", and the collapsible Version history pane. History is closed by default.
+
+### C. Version tab bar — `PageTabs`, `Tabs`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
+
+`PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `StatusIndicator` (Building and Deploying show its spinner) and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is a child route of the version page (`/applications/<id>/versions/<versionId>` for Settings, `/<versionId>/<tab>` for the others, as `detail/detail-resource` addresses its tabs, so focus stays on the tab list): the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
+
+### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Tag` (required)
+
+The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact says Upgrade to Pro beside its title (an `accent` `small` `Tag` in the row's `title` slot) and keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. A version that is not editable (anything but a draft or a failed build) is read-only, and its controls are removed, not disabled (a tab of disabled switches reads as broken): a Read-only `Tag` with a lock beside the heading, an info `Alert` with the reason (`readonlyReason`, or a line for its state), the name as text and each switch as a `StatusIndicator` (Active or Inactive, On or Off); no form or fieldset remains. While `creating`, `Skeleton` wires take the sections' place.
+
+### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner`, `ConfirmDialog` (required)
+
+A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence, and its actions come from one state machine, `versionActions(state, options)` in `lib/version-actions.ts` (exported with the `VersionState` type), so the bar never decides an action on its own:
+
+| State | Editable | Primary | Menu |
+| --- | --- | --- | --- |
+| `draft` | yes | Save and build (Build and deploy under `latest`) | Save, Delete version |
+| `failed` | yes | Save and build (Build and deploy under `latest`) | Save, Delete version |
+| `building` | no | Cancel build | — |
+| `ready` | no | Revert to <id>; Deploy when it is newer than the deployed version or `revertable` is false | New version, Archive, Delete version |
+| `deploying` | no | — | — |
+| `deployed` | no | Redeploy | New version |
+| `archived` | no | New version | Delete version |
+
+With a menu, the primary is a medium `SplitButton`; without one, a `Button`. A menu item runs its action at once: it never relabels the primary. The draft's save actions come from the `actions` prop, primary first; left out, they follow `deploys-on-build`: **Save and build**, with Save in the menu (a save never deploys). Only when the deployment policy is `latest` (`deploys-on-build`), where every build deploys, does the primary read **Build and deploy**, and the bar's line says so. The `building` prop turns a draft into `building`: read-only, a `Spinner`, Building <id>… and "The draft is read-only until the build ends.". `failed` keeps the draft editable and says the last build failed. Each action emits exactly one event: Save, Save and build and Build and deploy emit `save`; Cancel build `cancel-build`; New version `add-version`; Redeploy `redeploy`; Revert `revert` after its dialog; Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`, and the app confirms Delete version itself before it deletes. Deploying a Ready version usually opens `create/create-deploy-drawer`.
+
+### F. Version history — `Timeline`, `IconButton`, `StatusIndicator`, `Tag`, `Link`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
+
+The side pane titled "Version history", closed with an `IconButton`. The history is a `Timeline` with `size="small"` and `time-format="relative"`: each version is a `Timeline.Item` with the version id as its title, the author and the `Timestamp` as its meta, its description, and the author `Avatar` in the `marker` slot. It starts on the current version with its state `StatusIndicator`, a Current version `Tag`, its description and a pencil that edits the description in place through a `Field` with a `Textarea` and Cancel and Save `Button`s. Then the changes entry, empty until something is saved, then the five newest earlier versions and Show older for the rest. Each earlier version's title is an inline `Link` to `<resource.href>/versions/<id>` (the item's `title` slot), with its state `StatusIndicator` and, on the one being viewed, a Viewing `Tag` under the description; never a button; the one being viewed carries `aria-current="page"`. A plain click does not reload the page: the block emits `open-version` with `(event, versionId)`. The app routes there and calls `event.preventDefault()`; left alone, the block keeps the click in place and switches the version through the leave guard and `version-change`. A modified click (new tab) is left to the browser.
+
+### G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version; `revertable`)
+
+A ready version listed before the deployed one is a new build, not an earlier version: the bar reads Viewing a built version and offers Deploy behind its confirm, and the history starts on it with the deployed version below. An earlier version opened from Version history keeps the page read-only and says Viewing an earlier version, with the entry in history marked by a Viewing `Tag` and `aria-current="page"`. The version bar's primary action is Revert to <id>, the trigger of a `ConfirmDialog` with `variant="primary"` and `size="medium"`. Its body is the diff against the deployed version: a bordered list of the settings that change, each with its old and new value in words, a line with the rules added and removed, and a description saying that reverting deploys <id> to Production and that the deployed version stays in history. Confirm closes the dialog and emits `revert`. The page then runs the state-async-submit pattern: it sets `reverting` (Revert loads, the bar reads "Reverting to <id>…") and raises one toast id that turns from a loading toast ("Reverting to <id>…", "It keeps running if you leave.") into the outcome, which stays until closed and carries **Edit** and **Redeploy**, never View deployments. On success it passes the version back with `state: 'deployed'`, so its `StatusIndicator` reads Deployed in the breadcrumb, the tab row and the history, and the bar offers Redeploy.
+
+### H. Clock — `ConfigProvider` (required)
+
+A `ConfigProvider` under the page root passes `now` to every relative time on the page (the version bar, the tab bar's Created line and the history), so the server and the browser render the same text.
+
+## Data
+
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, the list records (`DeviceGroup`, `FunctionInstance`, `FunctionOption`) and `VersionDetailLists` from `detail-version-lists.ts`, `CacheSetting` from `detail-version-cache.ts`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` (`VersionState`: `draft`, `building`, `failed`, `ready`, `deploying`, `deployed`, `archived`, `unknown`) decides the page through the state machine in the Version bar section: `draft` and `failed` are editable, every other state is read-only, and `unknown` (a state the app's mapping does not know) reads Unknown state with no action. Leave `environments` out and the page has no environment pieces; set `revertable` to false and a ready version offers Deploy in place of Revert and its diff dialog.
+
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `resource` | `VersionDetailResource` | The resource name and link, used in the trail, the Back link and the page links. |
+| `versions` | `VersionDetailVersion[]` | Every version, newest first; the trail lists them and the history shows the ones older than the current one. |
+| `savedSettings` | `VersionDetailSettings` | The settings as last saved: the leave guard's baseline. Left out, a save commits the edited settings as the baseline. |
+| `revertDiff` | `VersionDetailRevertDiff` | What the revert dialog lists against the deployed version. |
+| `environments` | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live. |
+| `revertable` | `boolean` | A ready version offers Revert to <id> and its diff dialog; `false` offers Deploy, emitted as `action`. `true` by default. |
+| `creating` | `boolean` | A new version is being copied from the viewed one: wires in the workspace, the version bar busy. |
+| `reverting` | `boolean` | The revert is running: Revert loads and the bar reads Reverting to the version. |
+| `building` | `boolean` | The draft is building: read-only, a `Spinner`, Building <id>… and Cancel build in the bar. |
+| `deploysOnBuild` | `boolean` | The deployment policy is `latest`: the default primary action reads Build and deploy and the bar says every build deploys. `false` by default. |
+| `actions` | `VersionDetailAction[]` | The split button's actions (`{ value: 'save' \| 'build' \| 'deploy', label }`), primary first; left out, they follow `deploysOnBuild`. |
+| `tabs` | `VersionDetailTabItem[]` | The workspace tabs (`{ value, label }`); left out, the six default tabs. |
+| `breadcrumbs` | `VersionDetailCrumb[]` | The crumbs (`{ label, href? }`) before the version switcher; left out, Resources and the resource. |
+| `lists` | `VersionDetailLists` | Records and `loading`, `saving`, `error` of the built-in list tabs; a list left out renders its sample. |
+| `now` | `string \| number \| Date` | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `loading` | `boolean` | True while the versions load: with no `versions` yet, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the workspace, never the sample. |
+| `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the version, with the request ID; 404: not found; anything else: the error with Try again. |
+| `labels` | `VersionDetailLabels` | Copy that replaces the English defaults of `version-copy.ts`, key by key; every part reads it. |
+| `readonlyReason` | `string` | Why the viewed version cannot change, in the read-only Settings notice; empty uses a line for its state. |
+| `liveUnknownReason` | `string` | Why the page cannot tell which version serves; a built version reads Viewing a built version with the reason and offers Deploy, behind a confirm, in place of Revert. |
+| `v-model:settings` | `VersionDetailSettings` | The Settings tab values; the form edits the model and emits `update:settings` on each change. Left out, the sample settings render. |
+| `v-model:version-id` | `string` | The viewed version; picking one in the trail emits `version-change`, then updates it unless prevented. Empty shows the first version. |
+| `v-model:tab` | `VersionDetailTab` | The open tab, `main-settings` by default. |
+| `v-model:history-open` | `boolean` | Whether the Version history pane is open. |
+| `v-model:environment` | `string` | The environment crumb; picking one moves the version crumb to the version live there, and updates once the page is on it. |
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event, { action, settings })` | The split button on a draft; `action` is the picked action's `value` (`build`, `save`, or `deploy`). |
+| `cancel-build` | `(event)` | Cancel build in the bar while `building`. |
+| `item-submit` | `(event, { list, record })` | A valid list drawer submit; `list` is the tab (`device-groups`, `cache-settings`, `functions-instances`). |
+| `item-remove` | `(event, { list, record })` | Remove in a list edit drawer. |
+| `open-version` | `(event, versionId)` | A history link or a version option was picked; cancelable: route and `preventDefault()` to own it. |
+| `action` | `(event, { action, versionId })` | Deploy (after its confirm on a ready version), Archive or Delete version from the bar. |
+| `refresh` | `(event, list)` | Refresh in a built-in list tab's controls row (`source` for the Source tab). |
+| `columns` | `(event, list)` | Columns in a built-in list tab's controls row (`source` for the Source tab). |
+| `version-change` | `(event, versionId)` | A version (or an environment serving another version) was picked; route to it. |
+| `save-description` | `(event, description)` | Save under the description editor in the history, or `⌘ Enter` in its field. |
+| `upload` | `(event)` | Upload files in the built-in Source tab; cancelable: `preventDefault()` replaces its note. |
+| `retry` | `(event)` | Try again in the error state. |
+| `add-version` | `(event)` | New version in the bar or in the version picker footer. |
+| `add-environment` | `(event)` | Add environment in the environment picker footer. |
+| `redeploy` | `(event)` | Redeploy on a deployed version. |
+| `revert` | `(event, version)` | The revert dialog was confirmed. |
+
+To go live, render the block from the version route and pass what the API returns:
+
+```vue
+<script setup lang="ts">
+  import DetailVersion from './detail-version.vue'
+  import type { VersionDetailTab } from './types'
+
+  import { computed } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+
+  const route = useRoute()
+  const router = useRouter()
+  const versionPath = computed(
+    () => `/applications/${route.params.id}/versions/${route.params.versionId}`
+  )
+  const tab = computed({
+    get: () => (route.meta.tab ?? 'main-settings') as VersionDetailTab,
+    set: (next) => router.push(next === 'main-settings' ? versionPath.value : `${versionPath.value}/${next}`)
+  })
+  const {
+    versions,
+    settings,
+    savedSettings,
+    lists,
+    saveVersion,
+    cancelBuild,
+    saveItem,
+    removeItem,
+    revertTo,
+    building,
+    reverting,
+    deploysOnBuild,
+    pending,
+    error,
+    refresh
+  } = useVersion()
+</script>
+
+<template>
+  <DetailVersion
+    v-model:settings="settings"
+    v-model:tab="tab"
+    :version-id="String(route.params.versionId)"
+    :versions="versions"
+    :saved-settings="savedSettings"
+    :lists="lists"
+    :building="building"
+    :reverting="reverting"
+    :deploys-on-build="deploysOnBuild"
+    :loading="pending && !versions"
+    :error="error"
+    @retry="refresh"
+    @version-change="(event, id) => router.push(`/applications/${route.params.id}/versions/${id}`)"
+    @save="(event, { action, settings }) => saveVersion(action, settings)"
+    @cancel-build="cancelBuild"
+    @item-submit="(event, { list, record }) => saveItem(list, record)"
+    @item-remove="(event, { list, record }) => removeItem(list, record)"
+    @revert="(event, version) => revertTo(version.id)"
+  />
+</template>
+```
+
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
+
+Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| `versions` | the resource's versions list, paged on the server | `GET`, path not pinned yet |
+| `settings` | the viewed version's settings | `GET`, path not pinned yet |
+| `environments` | the environments the resource deploys to | `GET`, path not pinned yet |
+| `save` | the draft version, then its build or deploy | write methods and paths not pinned yet |
+| `save-description` | the version's description | not pinned yet |
+| `add-version` | a new version copied from the viewed one | `POST`, path not pinned yet |
+| `redeploy`, `revert` | a deploy of the version | not pinned yet |
+| `revertDiff` | No v6 source: v6 has no version diff | see below |
+
+API v6 versions have ten states, none of them named `deployed`, under three lifecycle models. The block keeps its four states and `azion-version.ts` maps onto them:
+
+| Block state | v6 (per the review) | What the page shows |
+| --- | --- | --- |
+| `draft` | a state the app lists in `states.editable` | the editable page and the Save split button |
+| `deployed` | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy |
+| `ready` | a built state the environment does not serve | read-only, Revert |
+| `unknown` | any state the app has not listed | read-only, a neutral Unknown state tag, no action |
+
+The ten state names and which lifecycle model a resource follows are not pinned yet, so the app passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`). When the app cannot tell which version is live, it passes no `liveVersionId` and every built version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
+
+| Block field (`VersionDetailVersion`) | v6 field | When v6 has no such field |
+| --- | --- | --- |
+| `id` | `id` | always present |
+| `state` | `state`, through the adapter | `unknown` |
+| `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
+
+**No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote` that says the changes cannot be listed; Revert still asks for confirmation.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `version-copy.ts`; pass `labels` with any key (`{ newVersion: 'Nova versão' }`) to replace it.
+- **Version states:** short, in a `StatusIndicator`, e.g. "Draft", "Building", "Build failed", "Ready", "Deploying", "Deployed", "Archived". The version bar's tag reads "Editable" or "Read-only".
+- **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
+- **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
+- **Built version actions:** "New version", "Redeploy", "Deploy", "Archive", "Delete version"; on an earlier version "Revert to <id>"; with no known live version "Deploy" behind a confirm.
+- **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; the drawer submit reads Add (Save when editing), so it never repeats the tab's Add trigger, and Remove sits in an edit drawer; the app's success toasts read "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **Building:** "Building <id>…", "The draft is read-only until the build ends.", "Cancel build".
+- **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
+- **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "New version".
+- **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
+- **History:** "Current version", an empty changes line, e.g. "No changes yet. Each change you save shows up here.", description placeholder "What changed in this version?".
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Variants
+
+- `Draft` — primary (the files of the block page)
+- `Deployed` — The deployed version, read-only: the creation date beside the Deployed StatusIndicator, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.
+- `UnknownState` — A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the StatusIndicator reads Unknown state, and the version bar offers no action.
+- `VersionHistory` — The draft with Version history open beside it: the current version with its description, author and the pencil that edits it in place, the empty changes entry, and the five newest earlier versions with Show older for the rest.
+- `Revert` — An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers New version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.
+- `EnvironmentCrumb` — The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `StatusIndicator`.
+- `Creating` — A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with New version loading and Redeploy disabled.
+- `Building` — The draft while its build runs (`building`): the Settings tab read-only with the build notice, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.
+- `NotFound` — A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.
+- `Loading` — The first paint of a version page (`loading` with no `versions`): the trail keeps Resources and the resource, and the resource page wire (`Skeleton` tabs, a heading and a card of rows) stands in for the workspace while the announcer reads Loading version.; the sample never shows.
+- `Error` — A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Try again, which emits `retry`.
+- `Source` — The draft on its Source tab: a small Source heading with Upload files, the controls row (a `PropertyFilter` over the folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.
+- `DeviceGroups` — The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.
+- `CacheSettings` — The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.
+- `FunctionsInstances` — The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.
+- `LiveUnknown` — The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a `ConfirmDialog`, never Revert or a Deployed StatusIndicator.
+
+Each variant is the same screen in another state: `get_block("detail/detail-version", { variant })`, or the file under `blocks/detail/detail-version/variants/`.

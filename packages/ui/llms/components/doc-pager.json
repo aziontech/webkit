@@ -1,0 +1,110 @@
+{
+ "name": "doc-pager",
+ "binding": "DocPager",
+ "import": "@aziontech/ui/doc-pager",
+ "treeShakeableImport": "@aziontech/ui/doc-pager",
+ "category": "docs",
+ "surface": "docs",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The compact previous / next pair for the header of a documentation page: two outline arrow buttons that sit on the title's line, each a link to the neighbouring page, each with a tooltip naming the destination. A side with no neighbour stays in place as a disabled arrow that says why, so the arrows never shift between pages. It is the header companion of `DocPreviousNext`, which closes the page with the destination titles written out (decision OD-1217-9).",
+ "setup": null,
+ "useWhen": [
+  "In the `actions` slot of `DocPageHeader`, to step to the previous or next page of a docs section without scrolling to the foot of the page.",
+  "On a component, block or reference page that sits in an ordered list (a sidebar group), where the neighbours are known.",
+  "Next to a page title in any docs header that must keep the title and the arrows on one line, phone included."
+ ],
+ "avoidWhen": [
+  "At the foot of a page, where the reader has finished and wants to see the next title: use `DocPreviousNext`.",
+  "To page through rows of a data set: use `Pagination`, which owns a page number and a total.",
+  "To move between the steps of a task or a form: use `Stepper` or `Wizard`.",
+  "On a page with no reading order (a landing page, a search result): leave the header without arrows."
+ ],
+ "related": [
+  "`DocPreviousNext`: the pair at the foot of the page, with eyebrows and the destination titles shown; DocPager is its compact companion for the header and takes the same `DocPreviousNextLink` objects.",
+  "`DocPageHeader`: the header whose `actions` slot holds DocPager on the title's line.",
+  "`IconButton`: each arrow; DocPager fixes it to `variant=\"outline\"`, `size=\"medium\"`.",
+  "`Tooltip`: names the destination of each enabled arrow on hover and focus.",
+  "`Pagination`: the data counterpart, numbered pages over a collection."
+ ],
+ "bestPractices": [
+  "Pass the same `previous` and `next` objects to DocPager in the header and to `DocPreviousNext` at the foot, so both point at the same pages.",
+  "Pass the destination's real title in `label`; it fills the accessible name and the tooltip (`Previous: <title>` / `Next: <title>`).",
+  "To reword the arrows' names, pass `previousAriaLabel` / `nextAriaLabel` with a `{title}` placeholder; `previousLabel` / `nextLabel` on `DocPreviousNext` are its visible eyebrows, a different concept.",
+  "Leave a side `null` at the ends of a list rather than looping around; the arrow stays in place, disabled, with its reason.",
+  "Handle `navigate` when the app routes client-side; the `href` keeps the link real for everyone else.",
+  "Do not add `rtl:rotate-180` or a mirror class to the arrows: the stylesheet already mirrors them in right-to-left."
+ ],
+ "props": [
+  {
+   "name": "previous",
+   "type": "DocPreviousNextLink | null",
+   "default": "null",
+   "required": "false",
+   "doc": "The page before this one; `null` renders the previous arrow disabled."
+  },
+  {
+   "name": "next",
+   "type": "DocPreviousNextLink | null",
+   "default": "null",
+   "required": "false",
+   "doc": "The page after this one; `null` renders the next arrow disabled."
+  },
+  {
+   "name": "previousAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name and tooltip of the previous arrow; `{title}` is filled with the destination title. Empty uses the catalog (`Previous: {title}`)."
+  },
+  {
+   "name": "nextAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name and tooltip of the next arrow; `{title}` is filled with the destination title. Empty uses the catalog (`Next: {title}`)."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the `nav` landmark; write it as the aria-label attribute. Empty uses the catalog (`Previous and next pages`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "navigate",
+   "payload": "(event: MouseEvent, page: DocPreviousNextLink)",
+   "notes": "Fired when an enabled arrow is activated; `page` is the side that was clicked. Event first, per `event-payloads.md`. Never fired by a disabled arrow."
+  }
+ ],
+ "slots": [],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it in the `actions` slot of `DocPageHeader` on a page in the middle of a list. Each arrow links to its neighbour and names it in a tooltip. An app that routes in-page listens to `navigate`, which carries the click and the page.",
+   "file": "examples/doc-pager/default.vue"
+  },
+  {
+   "name": "FirstPage",
+   "title": "First page",
+   "group": "States",
+   "summary": "The first page of a list passes only `next`. The previous arrow stays in place, disabled, and says why (No previous page), so the arrows never shift between pages.",
+   "file": "examples/doc-pager/first-page.vue"
+  },
+  {
+   "name": "LastPage",
+   "title": "Last page",
+   "group": "States",
+   "summary": "The last page of a list passes only `previous`. The next arrow at the end of the pair is the disabled one, with No next page as its reason.",
+   "file": "examples/doc-pager/last-page.vue"
+  }
+ ],
+ "docs": "components/doc-pager.md"
+}

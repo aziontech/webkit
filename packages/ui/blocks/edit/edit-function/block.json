@@ -1,0 +1,116 @@
+{
+  "id": "edit/edit-function",
+  "name": "EditFunction",
+  "title": "Blocks/Edit/EditFunction",
+  "surface": "app",
+  "summary": "The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Source document and the Arguments document, each a `CodeEditor` filling the pane with zero-padded line numbers and the Monaco loader from the code-editor spec. Arguments holds the service's default arguments as a JSON object (the API's `default_args`); text that is not a JSON object shows a `FieldError` on Save. On Settings the tab holds the General, Runtime, Execution environment and Status sections. One unsaved-changes bar commits everything: Save shows its loading state while Discard and the fields wait, a saved change raises a success toast (`notify` false leaves it to the page), and a failed save keeps the bar with a danger `Alert`; the `save-bar` slot swaps it for a version lifecycle bar. Unsaved edits register with the app-wide leave guard (`useLeaveGuard`), so a route change asks first. While the service loads, skeletons hold the open tab; a failed load fails by status: no access or gone show an `EmptyState`, anything else a danger `Alert` with Try again. Every string comes from `lib/function-copy.ts` and `labels` replaces any of them. Its page-level parts are `PageTabs`, `SettingsGroup`, `SettingsRow` and `SaveBar`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "code editor",
+    "code editor page",
+    "function code editor",
+    "editor page",
+    "code and arguments editor",
+    "split editor",
+    "monaco editor",
+    "editor de código",
+    "página do editor",
+    "editar código",
+    "function editor",
+    "function detail",
+    "function arguments",
+    "function settings",
+    "editor de função",
+    "argumentos da função",
+    "detalhe da função",
+    "test run",
+    "function test",
+    "run trace",
+    "span waterfall",
+    "invocation trace",
+    "testar função",
+    "execução de teste",
+    "rastreamento da execução",
+    "function code page",
+    "edit function code",
+    "function arguments page",
+    "default arguments json"
+  ],
+  "products": ["Functions"],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-form"],
+  "primary": {
+    "name": "Code",
+    "file": "edit-function.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/function-editor.ts",
+    "lib/function-copy.ts",
+    "composables/use-function-test-run.ts",
+    "parts/function-arguments.vue",
+    "parts/function-save-bar.vue",
+    "parts/function-settings-tab.vue",
+    "parts/function-test-run-pane.vue",
+    "parts/function-leave-dialog.vue",
+    "parts/function-load-state.vue"
+  ],
+  "variants": [
+    {
+      "name": "Arguments",
+      "summary": "The Arguments document of image-optimizer: its default arguments, `defaultFormat` and `quality`, as a JSON object in a `CodeEditor` filling the pane. Save refuses text that is not a JSON object with a `FieldError` under the editor.",
+      "file": "variants/arguments.vue"
+    },
+    {
+      "name": "NoArguments",
+      "summary": "The Arguments document of auth-handler, a service whose instances start with no arguments: the editor holds `{}`.",
+      "file": "variants/no-arguments.vue",
+      "visual": true
+    },
+    {
+      "name": "Settings",
+      "summary": "The Settings tab of image-optimizer: the General, Runtime, Execution environment and Status sections in the form column, the runtime locked; editing anything raises the unsaved-changes bar.",
+      "file": "variants/settings.vue"
+    },
+    {
+      "name": "TestRun",
+      "summary": "The Code document after a test run of image-optimizer: Run test in the editor toolbar, and under the editor a resizable Test run pane with the run status and ID, the request and its outcome, the run details, the `Trace` waterfall with the origin fetch selected, and the run logs in a `LogViewer`. Run test again shows the running state until the run finishes.",
+      "file": "variants/test-run.vue"
+    },
+    {
+      "name": "Saving",
+      "summary": "The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only until the request ends.",
+      "file": "variants/saving.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "LoadError",
+      "summary": "The service failed to load for a reason other than access: a danger Alert titled Couldn't load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.",
+      "file": "variants/load-error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Forbidden",
+      "summary": "The service answered 403: an `EmptyState` with a lock glyph, You can't edit this function, and who to ask for access, holds the open tab; no Try again, no editor and no save bar.",
+      "file": "variants/forbidden.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "NotFound",
+      "summary": "The service answered 404: an `EmptyState` with a search glyph, This function no longer exists, and where to open it again, holds the open tab; no Try again, no editor and no save bar.",
+      "file": "variants/not-found.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

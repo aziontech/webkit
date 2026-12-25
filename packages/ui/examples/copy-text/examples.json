@@ -1,0 +1,29 @@
+{
+  "component": "copy-text",
+  "title": "Components/Content/CopyText",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use for a value a person copies, such as a design token: the value in monospace with an always-visible copy button. Activating it copies the value and briefly confirms.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` for dense tables and lists, `medium` (the default) for prose and cards.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "LongValue",
+      "group": "Layout",
+      "summary": "Use for a long value in a narrow container, such as a CNAME in a details panel: the value stays on one line and truncates in the middle, so its end stays visible. Name the copy button with `aria-label` when the value has a label of its own; without one the button is named `Copy` and the full value.",
+      "file": "long-value.vue"
+    },
+    {
+      "name": "WrapLines",
+      "group": "Layout",
+      "summary": "Use `wrap-lines` when the person must read the whole value, such as a CNAME they type into a DNS provider: the value breaks onto more lines instead of truncating, and the copy button sits at the top of the first line.",
+      "file": "wrap-lines.vue"
+    }
+  ]
+}

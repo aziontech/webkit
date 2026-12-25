@@ -1,0 +1,74 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "The main icon-only action of a view, such as Add: `variant=\"primary\"` at `size=\"large\"`, the defaults. Every IconButton needs an `aria-label`, its accessible name.",
+   "file": "examples/icon-button/default.vue"
+  },
+  {
+   "name": "Secondary",
+   "title": "Secondary",
+   "group": "Variants",
+   "summary": "A second icon action beside the primary one, such as Edit.",
+   "file": "examples/icon-button/secondary.vue"
+  },
+  {
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "A neutral icon action in a toolbar or a card header, beside other outlined controls, such as Refresh.",
+   "file": "examples/icon-button/outline.vue"
+  },
+  {
+   "name": "Ghost",
+   "title": "Ghost",
+   "group": "Variants",
+   "summary": "A low-emphasis icon action inside a row or a panel, such as a More actions menu trigger.",
+   "file": "examples/icon-button/ghost.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Variants",
+   "summary": "An icon action that destroys data, such as Delete; pair it with a confirmation.",
+   "file": "examples/icon-button/danger.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) for dense rows, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a view.",
+   "file": "examples/icon-button/sizes.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the action runs. Loading adopts the disabled visual treatment for clarity: a spinner replaces the icon and activation is blocked while the async action runs.",
+   "file": "examples/icon-button/loading.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The action is unavailable. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "file": "examples/icon-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.",
+   "file": "examples/icon-button/disabled-reason.vue"
+  },
+  {
+   "name": "IconTransition",
+   "title": "Icon transition",
+   "group": "Behavior",
+   "summary": "Use for a toggle whose glyph changes, such as show and hide. `icon-transition` animates the swap when `icon` changes at runtime; the name stays \"Show token\" and `aria-pressed` carries the state. With a static icon it adds nothing.",
+   "file": "examples/icon-button/icon-transition.vue"
+  }
+ ]
+}

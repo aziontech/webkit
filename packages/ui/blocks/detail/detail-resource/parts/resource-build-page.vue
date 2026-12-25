@@ -1,0 +1,70 @@
+<script setup lang="ts">
+  import { computed, ref } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
+  import { sampleResource } from '../sample'
+  import ResourceBuildTab, { type ResourceBuildEmits } from './resource-build-tab.vue'
+  import ResourceTabBar from './resource-tab-bar.vue'
+  import TabRouteEmpty from './tab-route-empty.vue'
+
+  export interface ResourceBuildPageProps {
+    /** A repository is connected: the Git repository band lists it with its branches instead of the connect card. */
+    connected?: boolean
+    /** A save is in flight; the parent sets it while it stores the settings, and the settings count as saved when it turns false. */
+    saving?: boolean
+    /** Where Manage connected providers leads; empty hides the link. */
+    providersHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ResourceBuildPageProps>(), {
+    connected: false,
+    saving: false,
+    providersHref: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<ResourceBuildEmits>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const activeTab = ref('build')
+  const tabs = computed(() => resourceTabsOf(copy.value))
+  const tabLabel = computed(
+    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
+  )
+</script>
+
+<template>
+  <div
+    data-block="detail/detail-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <ResourceTabBar
+      v-model="activeTab"
+      :heading="sampleResource.name"
+      :tabs="tabs"
+    />
+
+    <div class="relative flex min-h-0 flex-1 flex-col">
+      <ResourceBuildTab
+        v-if="activeTab === 'build'"
+        :connected="connected"
+        :saving="saving"
+        :providers-href="providersHref"
+        :labels="labels"
+        @disconnect="(event) => emit('disconnect', event)"
+        @connect="(event) => emit('connect', event)"
+        @deploy="(event) => emit('deploy', event)"
+        @save="(event, settings) => emit('save', event, settings)"
+      />
+      <TabRouteEmpty
+        v-else
+        :label="tabLabel"
+        :href="`/resources/analytics-app/${activeTab}`"
+        :labels="labels"
+      />
+    </div>
+  </div>
+</template>

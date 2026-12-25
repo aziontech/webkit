@@ -1,0 +1,39 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Identity of the node; the diagram's edges name it in from and to."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Dims the node and the connectors that touch it."
+  },
+  {
+   "name": "unstyled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Drops the default box so the slot content is the whole node."
+  },
+  {
+   "name": "terminal",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Ends its branch: the node receives a connector and sends none."
+  },
+  {
+   "name": "dashed",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Dashed outline, for a staged change or an unbound slot."
+  }
+ ]
+}

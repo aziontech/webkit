@@ -1,0 +1,26 @@
+/* @aziontech/ui design-system styles. Import this once from your app entry. */
+@import '@aziontech/theme';
+@import '@aziontech/theme/fonts.css';
+
+/* The base rules Azion UI components share. */
+@import '@aziontech/ui/styles';
+
+/* The Azion UI files the demos import, so Tailwind compiles only the classes they use. The
+   Vite plugin (@aziontech/ui/vite-plugin) rewrites it when the imports change. */
+@import './azion-ui.sources.css';
+@source './';
+
+/* The AI guidance files are full of example classes that are not your UI: keep them out of the scan. */
+@source not '../.agents';
+@source not '../AGENTS.md';
+@source not '../.claude';
+@source not '../CLAUDE.md';
+
+/* Text rendering. The type ladder is drawn at these settings, so they are the design
+   system's default — and they live here, in your file, so you can change them. */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

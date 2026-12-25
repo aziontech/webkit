@@ -1,0 +1,74 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "A determinate bar at 60% in the default `flat` variant, with square corners. Use it for a task whose share done is known, such as an upload, inside a table, a card or a panel.",
+   "file": "examples/progress/default.vue"
+  },
+  {
+   "name": "Rounded",
+   "title": "Rounded",
+   "group": "Variants",
+   "summary": "`variant=\"rounded\"` rounds the track and the fill. Use it, with a larger `size`, only when the bar stands alone; keep the default `flat` inside a row or a card. The two variants differ only in corner radius.",
+   "file": "examples/progress/rounded.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "`severity=\"neutral\"` for a measure that is neither good nor bad, such as storage used. Without a severity the fill is the brand orange, which is not a status colour.",
+   "file": "examples/progress/neutral.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "`severity=\"info\"` for a task the person only needs to know about, such as a migration running in the background.",
+   "file": "examples/progress/info.vue"
+  },
+  {
+   "name": "Success",
+   "title": "Success",
+   "group": "Severities",
+   "summary": "`severity=\"success\"` for a goal that is on track, so the fill agrees with the status tag next to it.",
+   "file": "examples/progress/success.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`severity=\"warning\"` for a goal or a quota that is at risk.",
+   "file": "examples/progress/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`severity=\"danger\"` for a goal that is off track or a quota that is nearly used up.",
+   "file": "examples/progress/danger.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The four bar heights stacked: `tiny`, `small`, `medium` (the default) and `large`. Use `tiny` for a 4px hairline beside a status line, `small` for a thin inline strip in a table row, an upload row or the top of a region, and `large` only for a bar that stands alone.",
+   "file": "examples/progress/sizes.vue"
+  },
+  {
+   "name": "Indeterminate",
+   "title": "Indeterminate",
+   "group": "States",
+   "summary": "Use `indeterminate` when progress cannot be measured: it animates a sliding segment and ignores `value`.",
+   "file": "examples/progress/indeterminate.vue"
+  },
+  {
+   "name": "Simulation",
+   "title": "Simulation",
+   "group": "Behavior",
+   "summary": "Shows how the bar follows a changing `value`: click **Next** to raise it by 20% each step, and the reset icon button returns it to 0%. The fill slides to each new value, and jumps to it when the person prefers reduced motion.",
+   "file": "examples/progress/simulation.vue"
+  }
+ ]
+}

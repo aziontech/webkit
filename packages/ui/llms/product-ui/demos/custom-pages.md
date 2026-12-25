@@ -1,0 +1,87 @@
+---
+title: "Custom Pages"
+description: "The error pages an account serves in place of the default ones."
+install: "npx @aziontech/ui add flow/custom-pages"
+url: "https://design.azion.run/product-ui/demos/custom-pages"
+md_url: "https://design.azion.run/product-ui/demos/custom-pages.md"
+demo_url: "https://design.azion.run/demos/console/custom-pages"
+---
+
+# Custom Pages
+
+> The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
+
+- Install: `npx @aziontech/ui add flow/custom-pages` (171 files)
+- Open: https://design.azion.run/demos/console/custom-pages
+- MCP: `search_demos("custom pages")`
+
+## When to use
+
+- A resource is a named set of rows that people edit together and save once.
+- Each row points at another resource, here the connector that serves the file.
+- The list has to show what each set covers without opening it.
+
+## When not to use
+
+- You need the error screens themselves, not the page that manages them: start from `flow/states`.
+- You are setting up the origin or bucket that holds the files: start from `flow/connectors`.
+
+## Steps
+
+1. **Custom Pages**, `/console/custom-pages`. See which status codes each custom page covers, and open one by its name. The row menu edits, clones or deletes it: a clone starts inactive, and Delete asks you to type the name. Page: `src/pages/custom-pages-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-custom-pages`](../../blocks/view/view-custom-pages.md).
+2. **Create custom page**, `/console/custom-pages/new`. Name the set, then give each status code a connector and the path of its file. Create custom page checks the rows, then opens the settings page of the new set. Page: `src/pages/custom-page-form-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-custom-pages`](../../blocks/view/view-custom-pages.md).
+3. **Custom page settings**, `/console/custom-pages/:id`. Add or remove pages, and change their paths, cache time or response code. Your changes wait in a save bar until you press Save or Discard. Page: `src/pages/custom-page-form-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-custom-pages`](../../blocks/view/view-custom-pages.md).
+
+## States
+
+- [Loading](https://design.azion.run/demos/console/custom-pages?state=loading): The table shows its loading state, and the filter is off until the custom pages land.
+- [No custom pages yet](https://design.azion.run/demos/console/custom-pages?state=empty): An empty account, with a button to create the first custom page.
+- [Failed](https://design.azion.run/demos/console/custom-pages?state=error): A message takes the place of the table. Try again brings the custom pages back.
+- [Not found](https://design.azion.run/demos/console/custom-pages/unknown): A custom page id that does not exist, with a link back to the overview.
+
+## Adapt it
+
+- Replace the custom page functions in `src/lib/products.ts` with your API. They keep the custom pages in memory, so a reload brings the sample back.
+- In `src/pages/custom-pages-page.vue`, set `loading`, `error` and `deleting` from your requests, and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.
+- `src/pages/custom-page-form-page.vue` reads `connectors` from the same store, so the choices match the connectors list. Fill it from your API, and pass `saveError` when a save fails.
+
+## Blocks
+
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`view/view-custom-pages`](../../blocks/view/view-custom-pages.md): The Custom Pages screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`).
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
+
+## Files
+
+The command writes 171 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+
+### Pages
+
+- `src/pages/ai-chat-name-dialog.vue`
+- `src/pages/console-shell-page.vue`
+- `src/pages/custom-page-form-page.vue`
+- `src/pages/custom-pages-page.vue`
+- `src/pages/not-found-page.vue`
+
+### Shared files
+
+- `src/components/group-create-drawer.vue`
+- `src/components/organization-create-drawer.vue`
+- `src/components/workspace-create-drawer.vue`
+- `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
+- `src/lib/copilot-chats.ts`
+- `src/lib/copy-name.ts`
+- `src/lib/demo-state.ts`
+- `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
+- `src/lib/mock-request.ts`
+- `src/lib/navigation.ts`
+- `src/lib/organization-marks.ts`
+- `src/lib/products.ts`
+- `src/lib/settings.ts`
+- `src/lib/store.ts`
+- `src/lib/workspaces.ts`
+

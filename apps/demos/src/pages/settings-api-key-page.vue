@@ -1,0 +1,64 @@
+<script setup lang="ts">
+  import { ref, watch } from 'vue'
+  import { useRoute } from 'vue-router'
+
+  import SettingsApiKey, {
+    type SettingsApiKeySaveValue,
+    type SettingsApiKeyStatus
+  } from '../blocks/settings-api-key.vue'
+  import { providerKeys } from '../lib/account'
+
+  const route = useRoute()
+  const queryProvider = () => (typeof route.query.provider === 'string' ? route.query.provider : '')
+  const editingKey = ref(queryProvider())
+  watch(queryProvider, (next) => {
+    if (next) editingKey.value = next
+  })
+  const saving = ref(false)
+
+  const setStatus = (provider: string, status: SettingsApiKeyStatus) => {
+    providerKeys.value = providerKeys.value.map((entry) =>
+      entry.provider === provider ? { ...entry, status } : entry
+    )
+  }
+
+  const runTest = (provider: string) => {
+    setStatus(provider, 'running')
+    setTimeout(() => setStatus(provider, 'success'), 1100)
+  }
+
+  const onSave = (_event: Event, value: SettingsApiKeySaveValue) => {
+    saving.value = true
+    setTimeout(() => {
+      providerKeys.value = [
+        ...providerKeys.value.filter((entry) => entry.provider !== value.provider),
+        {
+          provider: value.provider,
+          masked: `••••${value.key.slice(-4)}`,
+          addedAt: new Date().toISOString(),
+          status: 'pending'
+        }
+      ]
+      saving.value = false
+      runTest(value.provider)
+    }, 700)
+  }
+
+  const onTest = (_event: MouseEvent | KeyboardEvent, provider: string) => runTest(provider)
+
+  const onRemove = (_event: MouseEvent, provider: string) => {
+    providerKeys.value = providerKeys.value.filter((entry) => entry.provider !== provider)
+  }
+</script>
+
+<template>
+  <SettingsApiKey
+    v-model:editing-key="editingKey"
+    title="Credentials"
+    :saved-keys="providerKeys"
+    :loading="saving"
+    @save="onSave"
+    @test="onTest"
+    @remove="onRemove"
+  />
+</template>

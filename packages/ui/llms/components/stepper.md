@@ -1,0 +1,200 @@
+---
+title: Stepper
+description: "A vertical rail that names the steps of one task, says which step the reader is on, and carries the progress between them on the line that joins the dots."
+import: "@aziontech/ui/stepper"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/stepper
+md_url: https://design.azion.run/components/stepper.md
+json_url: https://design.azion.run/components/stepper.json
+---
+
+# Stepper
+
+> A vertical rail that names the steps of one task, says which step the reader is on, and carries the progress between them on the line that joins the dots. It is the left column of a multi-step surface: a create wizard, a guided setup, while the content of the current step fills the column beside it. It is **vertical only**, by design. The rail runs the full height of the surface so the connector between two dots is the thing that measures progress; a horizontal variant would be a different component with a different job (a compact progress ribbon), not a prop on this one.
+
+- Import (dot notation): `import Stepper from '@aziontech/ui/stepper'`
+- Root only (tree-shakeable): `import StepperRoot from '@aziontech/ui/stepper-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [stepper.json](stepper.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Stepper from '@aziontech/ui/stepper'
+  import { ref } from 'vue'
+
+  const step = ref('host')
+</script>
+
+<template>
+  <Stepper
+    v-model="step"
+    aria-label="Create network list"
+  >
+    <Stepper.Step
+      value="host"
+      title="Where it runs"
+      description="The firewall that reads this list."
+      status="success"
+    />
+    <Stepper.Step
+      value="configure"
+      title="Configure"
+      description="Name it and add the addresses."
+    />
+    <Stepper.Step
+      value="review"
+      title="Review"
+      disabled
+    />
+  </Stepper>
+</template>
+```
+
+## When to use
+
+- Use Stepper for the step rail of a multi-step task in the app; for an ordered create with its Cancel/Previous/Next footer use Wizard, and for a guided tutorial use TutorialPanel.
+- A task is split into ordered steps and only one is on screen at a time (a create wizard, a guided setup).
+- The reader needs to see how many steps are left and go back to one they already answered.
+- A step can fail validation, or sit in flight, and the rail has to say so without leaving the step.
+
+## When not to use
+
+- Numbered instructions inside a document, where every step is read at once: use `doc-steps` (`DocSteps.Step`).
+- Progress with no discrete, nameable steps (a percentage, an upload): use `progress`.
+- Switching between peer views that are not ordered and have no completion: use `tabs`.
+- A provisioning log that reports what a server is doing, rather than what the reader must answer: use `flow-diagram`.
+
+## Do
+
+- Give every step a title that names the decision (`Where it runs`), not the control (`Select`).
+- Keep steps reachable backwards and closed forwards: mark a step `disabled` until the one before it is answered.
+- Set `status="error"` only after the reader tried to advance: a step is not wrong while it is unanswered.
+- One `Stepper` per surface. Two rails on one screen ask the reader which task they are in.
+- The rail is navigation, not the form. Put the fields in the content column, never inside a step's slot.
+
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- On `Stepper.Step`: `state` is now `status`; values: `upcoming` → `pending`, `complete` → `success`, `loading` → `running`.
+
+## Related
+
+- [doc-steps](doc-steps.md): the same numbered-dot shape for prose; static, never current, never navigable.
+- [tabs](tabs.md): peer views with no order and no completion.
+- [progress](progress.md): continuous progress with no named steps.
+- [flow-diagram](flow-diagram.md): a machine's stages, reported rather than navigated.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name for the step rail. Empty uses the locale catalog (`Steps`). |
+
+Two-way values (`v-model`) are in [v-model](#v-model).
+
+### Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | The `Stepper.Step` children, in the order they are numbered. |
+
+The root ships a **compound API**: an `index.ts` (beside `stepper.vue`) attaches the sub-component to the root so `<Stepper.Step>` resolves from one import; the standalone imports remain the tree-shaking path. The rail has no open/closed state, so there is no `Trigger` / `Content`: the anatomy name is `Step`, which is what the thing is. Numbering and the current step flow through `provide`/`inject` (`injection-key.ts`), so the consumer wires nothing: a step reads its own ordinal from its registration order and whether it is `active` from the root's `v-model`.
+
+`./stepper` and `./stepper-step` export the type `StepperStepStatus` (`'pending' | 'running' | 'success' | 'error'`), the type of `Stepper.Step`'s `status` prop, so an owner can type the status it derives.
+
+`./stepper` also exports `useStepperContext` and the `StepperContext` and `StepperStepHandle` types; the composable throws outside `<Stepper>`.
+
+### Stepper.Step
+
+Import: `import StepperStep from '@aziontech/ui/stepper-step'`
+
+One dot, its title and description, and the connector down to the step below it. Registers itself with the root on mount and reads back both its ordinal and whether it is the last step (the last renders no connector). Renders an `<li>` holding a `<button type="button">` that sets the root's `v-model` to its own `value`.
+- Props: `value?: string` (default `''`: identity of this step; matches the root's `v-model` when it is the active one), `title?: string` (default `''`, what this step asks, in the reader's words), `description?: string` (default `''`, one line under the title saying what the step decides), `status?: 'pending' | 'running' | 'success' | 'error'` (default `'pending'`: what the owner knows about this step; the active step is derived from the root and is never set here), `disabled?: boolean` (default `false`: the step cannot be reached yet; not focusable and not clickable).
+- Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Try again button) is never nested inside the button.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | `''` | Identity of this step; matches the root's v-model when it is the active one. |
+| `title` | `string` | `''` | What this step asks, in the reader's words. |
+| `description` | `string` | `''` | One line under the title saying what the step decides. |
+| `status` | `'pending' \| 'running' \| 'success' \| 'error'` | `'pending'` | What the owner knows about this step. |
+| `disabled` | `boolean` | `false` | The step cannot be reached yet: not focusable and not clickable. |
+
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string` | `''` | `update:modelValue` | The `value` of the step the reader is on, two-way through `defineModel`. A step whose `value` matches it derives `data-active` and carries `aria-current="step"`; activating an enabled step writes its own `value` back. |
+
+## States
+
+- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- `data-status` on `Stepper.Step` mirrors `status`: `pending` | `running` | `success` | `error`
+- `data-active` on the step the reader is on (unless it is `error` or `running`); `data-completed` on a `success` step that is not active
+- `data-active` on the root mirrors `modelValue`
+- Part markers: `data-slot="step-dot"`, `step-disc`, `step-description`, `step-connector`, `step-body`
+- `data-disabled` mirrors the `disabled` prop
+- `data-orientation`: `vertical`
+
+The five dot looks, and what each one renders:
+
+| Look | When | Dot | Connector below |
+| --- | --- | --- | --- |
+| `data-status="pending"` | not reached, nothing known | outlined, muted, shows its number | muted track |
+| `data-active` | `value` equals the root's `v-model` | outlined in `--secondary` with a filled inner disc and a soft `--primary` ring that radiates out and fades, one pulse every 2.4s | muted track |
+| `data-completed` | the owner set `status="success"` | filled `--secondary`, `az az-check` glyph | filled `--secondary` |
+| `data-status="error"` | the owner set `status="error"` | filled `--danger`, `az az-x` glyph | muted track |
+| `data-status="running"` | the owner set `status="running"` | outlined in `--border-default`, `Spinner` in place of the number | muted track |
+
+`error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong. That covers the look and the state word only: `aria-current="step"` follows the `v-model` whatever the status. Active outranks `success`, so returning to an answered step shows where the reader is rather than what they already did.
+
+The dot is 28px (`size-7`) and every glyph in it is 16px (`text-label-lg`, the `Spinner` `size-4`), so the glyph keeps 6px of air on every side. Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step with no description reads as centred against its dot rather than hanging above it; and the connector keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both dots: it starts that far under its own dot and runs to the bottom of its step, which is that far above the next dot.
+
+## Accessibility
+
+- Keyboard map: `Tab` moves to each enabled step in order; `Enter` / `Space` activates the focused step and updates `v-model`. A `disabled` step is skipped by `Tab`. No roving tabindex: the rail is a list of links to steps, not a tablist.
+- ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`, also while the step is `error` or `running`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use it for the step rail of a create wizard: the first step is complete, the reader is on the second, and the last two are upcoming (`status="pending"`, the default). Selecting an earlier step moves the reader back to it.
+
+File: `examples/stepper/default.vue`
+
+### Statuses
+
+#### Success
+
+Use `status="success"` on a step the owner marked as answered: it fills and shows a check. On the step the reader is on, the active look wins over success.
+
+File: `examples/stepper/success.vue`
+
+#### Running
+
+Use `status="running"` while the owner checks a step's answers, such as validating the addresses: a spinner replaces the number and the step is `aria-busy`. Running outranks active, so the step on screen still says it is loading.
+
+File: `examples/stepper/running.vue`
+
+#### Error
+
+Use `status="error"` only after the reader tried to advance and a step's answer failed, such as two addresses that are not valid IPv4 ranges. Error outranks active, so a step on screen that failed still says it failed.
+
+File: `examples/stepper/error.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` on the steps after the current one until the reader answers it, which is how a create wizard renders the rail.
+
+File: `examples/stepper/disabled.vue`

@@ -1,0 +1,11 @@
+<script setup lang="ts">
+  import EditFunction from '../edit-function.vue'
+  import { sampleServiceWithoutArguments } from '../sample'
+</script>
+
+<template>
+  <EditFunction
+    :service="sampleServiceWithoutArguments"
+    document="arguments"
+  />
+</template>

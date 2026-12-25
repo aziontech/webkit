@@ -1,0 +1,53 @@
+{
+ "props": [
+  {
+   "name": "layout",
+   "type": "NavigationMenuItemLayout",
+   "default": "'root'",
+   "required": "false",
+   "doc": "Root submenu item vs panel entry row."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Entry link URL when `layout=\"entry\"`."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Muted secondary line for entry rows."
+  },
+  {
+   "name": "featured",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Brand link styling for featured entries."
+  },
+  {
+   "name": "closeOnClick",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Closes the menu when the entry is clicked."
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the entry as the current page."
+  },
+  {
+   "name": "value",
+   "type": "string | number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Item key: the submenu it opens, and the page it links to when it matches the root `activeKey` (auto-generated when omitted)."
+  }
+ ]
+}

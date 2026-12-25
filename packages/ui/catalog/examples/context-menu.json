@@ -1,0 +1,24 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it to give each row of a list its own actions without a visible button. Wrap the list in `ContextMenu.Trigger`, then right-click a row, press `Shift+F10` or the context-menu key on a focused row, or long-press it on touch: the menu opens at the pointer (or under the row) and focus returns to the row on close. Read which row was targeted from a native `@contextmenu` on the row.",
+   "file": "examples/context-menu/default.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` when the area should keep the browser's own menu, for example while it is read only: right-click shows the native context menu and the panel never opens.",
+   "file": "examples/context-menu/disabled.vue"
+  },
+  {
+   "name": "WithSubMenu",
+   "title": "With sub menu",
+   "group": "Compositions",
+   "summary": "Use it for the file actions of a resource. Right-click the area, or press `Shift+F10` on it, to see the anatomy it shares with `DropdownMenu`: groups, a `command` hint, a `Sub` that opens with the panel (`default-open`), `type=\"checkbox\"` items that keep the panel open, and a `severity=\"danger\"` Delete in its own group.",
+   "file": "examples/context-menu/with-sub-menu.vue"
+  }
+ ]
+}

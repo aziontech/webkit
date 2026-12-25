@@ -1,0 +1,368 @@
+{
+ "name": "flow-diagram",
+ "binding": "FlowDiagram",
+ "import": "@aziontech/ui/flow-diagram",
+ "treeShakeableImport": "@aziontech/ui/flow-diagram-root",
+ "category": "data",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/flow-diagram-node",
+  "@aziontech/ui/flow-diagram-group",
+  "@aziontech/ui/flow-diagram-anchor",
+  "@aziontech/ui/flow-diagram-header",
+  "@aziontech/ui/flow-diagram-title",
+  "@aziontech/ui/flow-diagram-description",
+  "@aziontech/ui/flow-diagram-footer",
+  "@aziontech/ui/flow-diagram-item",
+  "@aziontech/ui/flow-diagram-bind"
+ ],
+ "purpose": "The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot.",
+ "setup": null,
+ "useWhen": [
+  "A request path or pipeline: steps in order joined by connectors.",
+  "A deployment or service topology with status, metrics, details and bind controls.",
+  "A whole customer architecture: users, devices and attackers, Azion, then clouds, runtimes and data (pattern `azion-ui-architecture-maps`).",
+  "An attack path or a request path lit inside a larger architecture (`highlightedKeys`, `step`).",
+  "A screen where people add or remove resources on it (`actions`, `group-actions` slots)."
+ ],
+ "avoidWhen": [
+  "A marketing architecture drawing from the official library: use `diagram`.",
+  "A numbered set of instructions: use `doc-steps`."
+ ],
+ "related": [
+  "`diagram`: the marketing figure (closed drawing library).",
+  "`status-indicator`: the status dot and text in a node header."
+ ],
+ "bestPractices": [
+  "Prefer data mode; compose by hand only for markup the card cannot express.",
+  "Join adjacent columns; an edge that skips a column can cross it.",
+  "Put timing or failure on the edge (`label`, `severity`) when the hop failed, on the node when the resource did.",
+  "Use `orientation=\"horizontal\"` for fixed-size scenes and mock-ups.",
+  "Set `:show-ports=\"false\"` on a view-only diagram (a request path on an error page): no editor-style port squares.",
+  "A one-resource slot puts `flow-diagram-bind` in the `actions` slot."
+ ],
+ "props": [
+  {
+   "name": "nodes",
+   "type": "FlowDiagramNodeData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand."
+  },
+  {
+   "name": "groups",
+   "type": "FlowDiagramGroupData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`."
+  },
+  {
+   "name": "edges",
+   "type": "FlowDiagramEdgeData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next."
+  },
+  {
+   "name": "highlightedKeys",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades."
+  },
+  {
+   "name": "showControls",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups."
+  },
+  {
+   "name": "align",
+   "type": "'start' | 'center'",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Vertical alignment of the steps in a row."
+  },
+  {
+   "name": "uniform",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Gives every step the width and height of the largest one."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows placeholder steps while the diagram loads."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state."
+  },
+  {
+   "name": "movable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`."
+  },
+  {
+   "name": "showPorts",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the diagram. Empty uses the locale catalog (`Diagram`)."
+  },
+  {
+   "name": "openKeys",
+   "type": "string[]",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:openKeys`)."
+  },
+  {
+   "name": "selectedKey",
+   "type": "string | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:selectedKey`)."
+  },
+  {
+   "name": "orientation",
+   "type": "FlowDiagramOrientation",
+   "default": "'responsive'",
+   "required": "false",
+   "doc": "Two-way value (`v-model:orientation`)."
+  },
+  {
+   "name": "positions",
+   "type": "Record<string, FlowDiagramNodePosition>",
+   "default": "—",
+   "required": "false",
+   "doc": "Two-way value (`v-model:positions`)."
+  },
+  {
+   "name": "zoom",
+   "type": "number | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:zoom`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Composed mode: nodes and groups, in flow order."
+  },
+  {
+   "name": "actions",
+   "scope": "{ node: FlowDiagramNodeData }",
+   "notes": "Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, joined in one bordered group, while the node is selected, and never take room from the title (AM-9, AM-11)."
+  },
+  {
+   "name": "group-actions",
+   "scope": "{ group: FlowDiagramGroupData }",
+   "notes": "Data mode: controls in a group header, such as a button that adds a resource inside it."
+  },
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the `EmptyState` shown when there are no nodes."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use the data-driven default to draw a flow from data. It draws every field it is given: an icon and type over the name, a location, a status dot and text, metrics in the footer, details that open, and labelled edges with their timing. The edges also set the columns, so the two services that serve in parallel share one.",
+   "file": "examples/flow-diagram/default.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while the data loads: it draws a row of placeholder steps in the box the empty and failed states share, so nothing moves when the diagram lands.",
+   "file": "examples/flow-diagram/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet) in the same box as loading and error. Fill the `empty` slot with your own copy.",
+   "file": "examples/flow-diagram/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use `error` when the diagram failed to load: it shows a danger state with the message in the box of the loading and empty states, never the empty state. Try again shows because the page listens to `retry`; here it loads the request path.",
+   "file": "examples/flow-diagram/error.vue"
+  },
+  {
+   "name": "NodeTypes",
+   "title": "Node types",
+   "group": "Icons",
+   "summary": "Use it to pick a node `type`: every type with its icon, grouped by job. Any icon class, such as a brand logo, replaces it through `icon`.",
+   "file": "examples/flow-diagram/node-types.vue"
+  },
+  {
+   "name": "Composed",
+   "title": "Composed",
+   "group": "Content",
+   "summary": "Use the naked root when you write the parts by hand: plain labelled steps, a group of parallel steps, and one node built from Header, Title, Description and Footer items. The connectors are drawn the same way as in the data mode.",
+   "file": "examples/flow-diagram/composed.vue"
+  },
+  {
+   "name": "RequestPath",
+   "title": "Request path",
+   "group": "Layout",
+   "summary": "Use `uniform` for a short explanation such as an error page: three equal boxes, You, Azion and the Application, with the failing hop as a danger edge labelled 502. When the row does not fit its container it stacks into a vertical rail, so a phone needs no second list and no box is ever cut off. It leaves out `movable`, so the boxes stay where the layout puts them, which suits a short explanation like this.",
+   "file": "examples/flow-diagram/request-path.vue"
+  },
+  {
+   "name": "Arrange",
+   "title": "Arrange",
+   "group": "Behavior",
+   "summary": "Use `movable` to let people arrange the diagram: they drag a node to a new place, or focus its move handle and use the arrow keys, and the connectors follow. Most examples here set it; the request path leaves it out. `v-model:positions` holds the places, so the page can keep them; this example also saves them in the browser's localStorage and draws them again on the next visit. Reset the layout from the controls.",
+   "file": "examples/flow-diagram/arrange.vue"
+  },
+  {
+   "name": "Highlight",
+   "title": "Highlight",
+   "group": "Behavior",
+   "summary": "Use these to point at something: `highlightedKeys` lights one path and fades the rest, `badge` tags a node, `severity` colours a node or a connector, `dashed` marks a change not made yet, and `step` numbers the connectors of a story.",
+   "file": "examples/flow-diagram/highlight.vue"
+  },
+  {
+   "name": "AttackPath",
+   "title": "Attack path",
+   "group": "Behavior",
+   "summary": "Use `highlightedKeys` to light one attack path and fade the rest, next to the same path written as steps. The path runs around Azion, so it is drawn around it.",
+   "file": "examples/flow-diagram/attack-path.vue"
+  },
+  {
+   "name": "MultiCloud",
+   "title": "Multi cloud",
+   "group": "Behavior",
+   "summary": "Use `v-model:openKeys` to start some clouds closed, which keeps a large diagram short. A closed group shows how many resources it holds and its worst status.",
+   "file": "examples/flow-diagram/multi-cloud.vue"
+  },
+  {
+   "name": "EditArchitecture",
+   "title": "Edit architecture",
+   "group": "Behavior",
+   "summary": "Use the `actions` and `group-actions` slots to put a + and a remove button on nodes and groups. Here + opens a menu that adds a database, cache, storage or queue below the store or inside the cloud; a new resource carries a `badge` and a dashed outline until it is deployed.",
+   "file": "examples/flow-diagram/edit-architecture.vue"
+  },
+  {
+   "name": "Architecture",
+   "title": "Architecture",
+   "group": "Compositions",
+   "summary": "Use it to map a whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. `groups` frame the nodes, `type` picks each icon, and `show-controls` adds the Graph and List switch and the zoom buttons. Select a node to light everything it reaches and everything that reaches it.",
+   "file": "examples/flow-diagram/architecture.vue"
+  },
+  {
+   "name": "Topology",
+   "title": "Topology",
+   "group": "Compositions",
+   "summary": "Use it for a deployment topology from domains to storage, with the FlowDiagramBind companion in the `actions` slot: the policy can be changed or removed, the unbound error page offers Bind, and every pick waits for Apply.",
+   "file": "examples/flow-diagram/topology.vue"
+  },
+  {
+   "name": "OriginBehindAzion",
+   "title": "Origin behind azion",
+   "group": "Compositions",
+   "summary": "Start here for a site or store that keeps its origin in a cloud: one app in one cloud behind Azion DNS, WAF, cache and Connectors.",
+   "file": "examples/flow-diagram/origin-behind-azion.vue"
+  },
+  {
+   "name": "AzionNative",
+   "title": "Azion native",
+   "group": "Compositions",
+   "summary": "Start here for an app built on Azion alone: Functions with KV Store, SQL Database, Object Storage and AI Inference, and no other cloud.",
+   "file": "examples/flow-diagram/azion-native.vue"
+  },
+  {
+   "name": "Hybrid",
+   "title": "Hybrid",
+   "group": "Compositions",
+   "summary": "Start here when part of the system still runs in your own building: a cloud and an on-premises data center reached over a VPN, both behind Azion.",
+   "file": "examples/flow-diagram/hybrid.vue"
+  },
+  {
+   "name": "Migration",
+   "title": "Migration",
+   "group": "Compositions",
+   "summary": "Start here to show a move from another provider: a dashed current CDN beside Azion, both reaching the same origin while traffic moves over.",
+   "file": "examples/flow-diagram/migration.vue"
+  },
+  {
+   "name": "ApiPlatform",
+   "title": "API platform",
+   "group": "Compositions",
+   "summary": "Start here for an API business: apps, partners, AI agents and API clients reach an API gateway and services through Azion, inside nested cloud, region and network groups.",
+   "file": "examples/flow-diagram/api-platform.vue"
+  },
+  {
+   "name": "AiApplication",
+   "title": "AI application",
+   "group": "Compositions",
+   "summary": "Start here for a chat or agent product: people and AI agents reach AI Gateway and AI Inference, which use a vector database and an LLM provider and send logs to a SIEM.",
+   "file": "examples/flow-diagram/ai-application.vue"
+  },
+  {
+   "name": "IotAndStores",
+   "title": "Iot and stores",
+   "group": "Compositions",
+   "summary": "Start here for devices in the field: sensors, vans, payment terminals and machines send data through Azion to a stream, a data lake, a warehouse and reports.",
+   "file": "examples/flow-diagram/iot-and-stores.vue"
+  },
+  {
+   "name": "Observability",
+   "title": "Observability",
+   "group": "Compositions",
+   "summary": "Start here to show where Azion data goes: Data Stream and Real-Time Metrics feed monitoring, logs, SIEM and alerting tools.",
+   "file": "examples/flow-diagram/observability.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use it in a docs page: `DocMarkdown` turns a `<FlowDiagram nodes={[…]} edges={[…]} />` tag into a real `FlowDiagram`. The attribute values are JSON, so a docs author copies the arrays from the API or a page entry and never imports the component.",
+   "file": "examples/flow-diagram/markdown.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "Use it in the marketing site's page JSON: `FlowDiagram` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+   "file": "examples/flow-diagram/page-entry.vue"
+  }
+ ],
+ "docs": "components/flow-diagram.md"
+}

@@ -1,0 +1,211 @@
+{
+ "name": "icon-button",
+ "binding": "IconButton",
+ "import": "@aziontech/ui/icon-button",
+ "treeShakeableImport": "@aziontech/ui/icon-button",
+ "category": "action",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "A square control that triggers an action with a glyph and no visible text: close, refresh, delete, more. It shares the variants, sizes and loading state of `Button`, takes its accessible name from `aria-label`, can swap between two icons in place, and renders as an anchor when `href` is set.",
+ "setup": null,
+ "useWhen": [
+  "Compact actions in toolbars, table rows, card headers and overlay close controls where the glyph is widely understood (close, refresh, delete, more).",
+  "Swapping between two icons in place (copy to check, show to hide), with `iconTransition` animating the change.",
+  "An icon-only link: set `href` and it renders as an anchor."
+ ],
+ "avoidWhen": [
+  "The action needs a visible label: use `button`.",
+  "Copying a value to the clipboard: use `copy-button`, which already wires the icon swap, the tooltip and the `copy` event.",
+  "Choosing one of a few mutually exclusive options: use `toggle-group`."
+ ],
+ "related": [
+  "`button`: labelled counterpart; sizes line up and its `ghost` variant matches this one.",
+  "`copy-button`: IconButton plus Tooltip with the clipboard write built in.",
+  "`tooltip`: wrap an IconButton to show its name on hover and focus.",
+  "`split-button`: uses an IconButton as its chevron menu toggle."
+ ],
+ "bestPractices": [
+  "Always name it with the kebab attribute `aria-label=\"Delete domain\"` (`:aria-label` when the name changes, `aria-labelledby` when visible text already names it). Describe the action (\"Delete domain\"), not the glyph (\"Trash\"). Write `aria-label`, never the camelCase `ariaLabel` attribute: Vue maps the kebab attribute onto the `ariaLabel` prop, and it is the form every other attribute takes in a template.",
+  "The `ariaLabel` prop is optional in the types on purpose: vue-tsc does not camelize `aria-*` attributes onto props, so a required `ariaLabel` made the obvious `aria-label=\"…\"` fail to type-check in a fresh create-vue app. The lint rule `azion-ui/require-accessible-name` keeps the name required instead: it flags an `IconButton` with neither `aria-label` nor `aria-labelledby`.",
+  "Wrap it in `tooltip` when the glyph is not self-evident, so pointer users see the name screen readers hear.",
+  "Use `variant=\"ghost\"` in dense rows and toolbars; keep `primary` for a lone emphasized action.",
+  "Set `iconTransition` only when `icon` changes at runtime; with a static icon it adds nothing.",
+  "Use `iconClass` for glyph-level tweaks instead of styling the root."
+ ],
+ "props": [
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Azion icon class for the glyph."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the icon-only control, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the button; then no `aria-label` renders."
+  },
+  {
+   "name": "variant",
+   "type": "'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'",
+   "default": "'primary'",
+   "required": "false",
+   "doc": "Visual variant."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'large'",
+   "required": "false",
+   "doc": "Size token; affects height and typography."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows loading state and disables activation."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept."
+  },
+  {
+   "name": "target",
+   "type": "'_blank' | '_self'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Link target when `href` is set."
+  },
+  {
+   "name": "iconTransition",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Animates icon swaps with enter/leave transitions."
+  },
+  {
+   "name": "iconClass",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Extra classes applied to the icon glyph."
+  },
+  {
+   "name": "type",
+   "type": "'button' | 'submit' | 'reset'",
+   "default": "'button'",
+   "required": "false",
+   "doc": "Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "MouseEvent",
+   "notes": "—"
+  }
+ ],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [
+  {
+   "kind": "icons",
+   "page": "foundations/icons.md"
+  }
+ ],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "The main icon-only action of a view, such as Add: `variant=\"primary\"` at `size=\"large\"`, the defaults. Every IconButton needs an `aria-label`, its accessible name.",
+   "file": "examples/icon-button/default.vue"
+  },
+  {
+   "name": "Secondary",
+   "title": "Secondary",
+   "group": "Variants",
+   "summary": "A second icon action beside the primary one, such as Edit.",
+   "file": "examples/icon-button/secondary.vue"
+  },
+  {
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "A neutral icon action in a toolbar or a card header, beside other outlined controls, such as Refresh.",
+   "file": "examples/icon-button/outline.vue"
+  },
+  {
+   "name": "Ghost",
+   "title": "Ghost",
+   "group": "Variants",
+   "summary": "A low-emphasis icon action inside a row or a panel, such as a More actions menu trigger.",
+   "file": "examples/icon-button/ghost.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Variants",
+   "summary": "An icon action that destroys data, such as Delete; pair it with a confirmation.",
+   "file": "examples/icon-button/danger.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) for dense rows, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a view.",
+   "file": "examples/icon-button/sizes.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the action runs. Loading adopts the disabled visual treatment for clarity: a spinner replaces the icon and activation is blocked while the async action runs.",
+   "file": "examples/icon-button/loading.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The action is unavailable. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "file": "examples/icon-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.",
+   "file": "examples/icon-button/disabled-reason.vue"
+  },
+  {
+   "name": "IconTransition",
+   "title": "Icon transition",
+   "group": "Behavior",
+   "summary": "Use for a toggle whose glyph changes, such as show and hide. `icon-transition` animates the swap when `icon` changes at runtime; the name stays \"Show token\" and `aria-pressed` carries the state. With a static icon it adds nothing.",
+   "file": "examples/icon-button/icon-transition.vue"
+  }
+ ],
+ "docs": "components/icon-button.md"
+}

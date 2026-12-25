@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of the signed-in account; the avatar draws the first letters of its first and last words as initials."
+  },
+  {
+   "name": "src",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Photo URL of the account; replaces the initials."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the account control. Empty uses the locale catalog (`Account menu`). While the avatar draws initials, the name starts with them and the account name (`JD, Jane Doe, Account menu`)."
+  }
+ ]
+}
