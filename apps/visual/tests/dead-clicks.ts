@@ -142,7 +142,8 @@ export async function findDeadClicks(
   open: () => Promise<void>,
   area: Area = 'page'
 ): Promise<{ clicked: string[]; dead: DeadClick[] }> {
-  const relist = () => page.evaluate(list, { mark: MARK, shell: SHELL, area }).catch(() => [])
+  const relist = () =>
+    page.evaluate(list, { mark: MARK, shell: SHELL, area }).catch((): string[] => [])
   await open()
   const address = page.url()
   const controls = await relist()

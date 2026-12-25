@@ -23,6 +23,7 @@
     "src/components/organization-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create organization drawer of the account menu and Manage resources.",
     "src/components/group-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create group drawer of Manage resources.",
     "src/components/workspace-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create workspace drawer of the account menu and Manage resources.",
+    "src/components/route-progress.vue": "App chrome: the thin Progress bar app.vue shows while the files of the next page load for more than 300 ms, so a click never looks dead on a slow connection. Ships in the starters with app.vue.",
     "src/lib/docs-demos.ts": "Demo chrome: when the docs site serves the demos under /demos/, the index route and the demo bar's All demos link go to the docs page /product-ui/demos (one flow anchor per flow) instead of the demos' own index. Never ships in a flow or a starter."
   },
   "glue": {
@@ -56,6 +57,7 @@
     "src/lib/navigation.ts": "The console navigation tree of these routes; no UI.",
     "src/lib/observe.ts": "The Observe session: the period a dashboard shows, the traffic layout, the open investigations, and the alerts, incidents and log events a link from one page filters on another; no UI.",
     "src/lib/observe-periods.ts": "The figures of each Observe dashboard per period or quarter, scaled from the block samples; no UI.",
+    "src/lib/missing-files.ts": "Router glue: when a page's files are gone because a new version was published while the tab was open, the click opens the address with a full load, once, then says the page could not be loaded; no UI.",
     "src/lib/pages.ts": "Router glue: page titles, the home redirect, the not-found route and focus after navigation.",
     "src/lib/settings.ts": "Preferences store: theme, direction, language and shortcuts, restored from the URL and storage.",
     "src/lib/site-links.ts": "Maps the azion.com URLs of the site samples to the pages this demo serves (pricing, blog, contact, the product, docs); no UI.",

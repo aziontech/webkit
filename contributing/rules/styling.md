@@ -489,7 +489,7 @@ A box is anything drawn with a border or a fill **in any state the reader sees a
 
 <!-- ✅ the boxes start on the page inset, and the full-width strip leaves the padded page -->
 <div class="layout-boundary-inline"><Tabs.List>…</Tabs.List></div>
-<div class="layout-boundary"><PageTabs class="-mx-(--layout-boundary-inline)">…</PageTabs></div>
+<div class="layout-boundary"><div class="-mx-(--layout-boundary-inline)"><PageTabs>…</PageTabs></div></div>
 ```
 
 - **Every bar of one pane takes one inset.** A toolbar, its filter row and its results bar pad by the same step (`px-(--spacing-md)`), never `-xs` on one and `-sm` on the next.

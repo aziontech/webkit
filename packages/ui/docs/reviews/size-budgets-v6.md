@@ -9089,3 +9089,4 @@ Budget-raise: contact-hub-section 10.6 KB → 10.65 KB (measured just over 10.6 
 Budget-raise: table-cell-id 6.35 KB → 6.4 KB (measured just over 6.35 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
 Budget-raise: donut-chart 14.4 KB → 14.45 KB (measured just over 14.4 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
 Budget-raise: sidebar-root 35.25 KB → 35.3 KB (measured just over 35.25 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
+Budget-raise: console-application-scene 139.05 KB → 139.1 KB (measured just over 139.05 KB): the SaveBar it draws turns its own transition off, so the room it reserves is measured at once under reduced motion (A10-EDGE-1).

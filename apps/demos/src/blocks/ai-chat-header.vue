@@ -58,8 +58,8 @@
   }
 
   const HEADER_CLASS =
-    'pointer-events-none absolute inset-x-0 top-0 z-2 flex items-center justify-between gap-(--spacing-sm) p-(--spacing-sm) ' +
-    'bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
+    'pointer-events-none absolute inset-x-0 top-0 z-2 flex items-center justify-between gap-(--spacing-sm) px-(--spacing-md) py-(--spacing-sm) ' +
+    'bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)]'
 
   const FLOATING_CLASS =
     'pointer-events-auto inline-flex h-(--height-control-lg) items-center overflow-hidden rounded-(--shape-button) border border-(--border-default) ' +

@@ -3,8 +3,8 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 4e5c221f726eb7077c48fcda6cc8c6fab0e582cde2c2ce1832b31bc24d307891
-spec_version: 9
+checksum: 991299797ece437518fdae4e4726bae5fd987befa4c9f0ae10fbc4cc4ae334b7
+spec_version: 10
 template: 2
 created: 2026-11-10
 last_updated: 2026-12-25
@@ -40,7 +40,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 - Keep the labels to one word where possible.
 - Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
 - Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
-- Place it at the full width of the page. Inside a padded page wrapper, pull it out with `class="-mx-(--layout-boundary-inline)"`, or its row is inset twice.
+- Place it at the full width of the page. Inside a padded page wrapper, wrap it in a `<div class="-mx-(--layout-boundary-inline)">` that pulls it out, or its row is inset twice.
 
 ## Usage
 

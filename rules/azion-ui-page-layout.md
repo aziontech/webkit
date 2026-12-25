@@ -59,7 +59,7 @@ follows the nearest container.
 - Start every visible box of a page on one line, the page inset: the tab row, the filter bar, the
   cards, the tables and the headings. A picked tab is a visible box, so a tab row is never pulled
   out to line up its text. `PageTabs` brings its own inset: place it at the full page width, or
-  with `class="-mx-(--layout-boundary-inline)"` inside a padded page.
+  in a `<div class="-mx-(--layout-boundary-inline)">` inside a padded page.
 - Space sections with `gap-(--layout-section-gap)` and the parts inside one section with
   `gap-(--layout-group-gap)`. Where the parent cannot carry a `gap`, use `.layout-section-start` /
   `.layout-group-start`.
