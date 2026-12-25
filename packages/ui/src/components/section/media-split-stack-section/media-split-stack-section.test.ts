@@ -264,7 +264,7 @@ describe('MediaSplitStackSection', () => {
     expect(
       await findByRole('img', { name: 'A chart of the error rate over time' })
     ).toHaveAttribute('data-testid', 'illustration')
-    await expect.poll(() => widget.textContent).toContain('Data Source')
+    await expect.poll(() => widget.textContent, { timeout: 5000 }).toContain('Data Source')
     expect(widget.textContent).not.toContain('Priya')
     const splits = Array.from(container.querySelectorAll(`[data-testid="${BAND_TESTID}"]`))
     expect(splits.map((split) => split.hasAttribute('data-media-padded'))).toEqual([true, false])

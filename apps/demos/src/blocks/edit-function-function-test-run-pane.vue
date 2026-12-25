@@ -44,7 +44,7 @@
   >
     <section
       aria-labelledby="test-run-title"
-      class="flex min-h-0 w-full flex-1 flex-col gap-(--spacing-md) overflow-auto border-t border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
+      class="flex min-h-0 w-full flex-1 flex-col gap-(--spacing-md) overflow-auto border-t border-(--border-default) bg-(--bg-surface) px-(--layout-boundary-inline) py-(--spacing-md)"
     >
       <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
         <h2

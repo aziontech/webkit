@@ -5413,7 +5413,7 @@
             "../edit-function.vue": "./edit-function.vue",
             "../lib/function-copy": "./edit-function.function-copy"
           },
-          "checksum": "sha256:c76070f0044788339ab0c6b808fee57c61425851ba833e913a7541eb5837ce3d"
+          "checksum": "sha256:9d08331a96fe7c63f351c7dd7417ce3ac58eab89da9a4740106d03b352ec27cf"
         },
         {
           "path": "src/blocks/edit-function-function-save-bar.vue",
@@ -5442,7 +5442,7 @@
             "../lib/function-copy": "./edit-function.function-copy",
             "../sample": "./edit-function.sample"
           },
-          "checksum": "sha256:32d2f0d2c56d8dec663d03796fa3fe25b11492b46a2cf509df7d356e7306c9e2"
+          "checksum": "sha256:b858c198319ae3c224025245ef55d752bc100870d3dccb2eac5e83663d70e735"
         },
         {
           "path": "src/blocks/edit-function.function-copy.ts",
@@ -5490,7 +5490,7 @@
             "./parts/function-settings-tab.vue": "./edit-function-function-settings-tab.vue",
             "./sample": "./edit-function.sample"
           },
-          "checksum": "sha256:dd70adc449922289252d438409c31c63e26d182b73ed21b3257d8e968fb392b1"
+          "checksum": "sha256:63be3c927c71e8b4cde8687c2101db468fbf240316b49560cb617befaa526065"
         }
       ]
     },
