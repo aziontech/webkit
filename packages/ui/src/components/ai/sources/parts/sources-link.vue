@@ -60,7 +60,7 @@
       <span
         v-if="line"
         :data-testid="`${testId}__line`"
-        class="truncate text-body-xs text-(--text-muted)"
+        class="line-clamp-2 text-body-xs text-(--text-muted)"
         >{{ line }}</span
       >
     </span>

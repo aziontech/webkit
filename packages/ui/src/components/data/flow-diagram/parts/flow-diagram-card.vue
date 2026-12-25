@@ -129,9 +129,10 @@
     'bg-(--bg-surface) group-data-[faded]/node:border-(--border-muted)'
 
   const TITLE_CLASS =
-    'inline-flex min-h-6 min-w-6 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
+    'relative inline-flex min-h-6 min-w-6 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
     'text-(--text-default) outline-none group-data-[faded]/node:text-(--text-muted) ' +
-    'focus-ring'
+    "before:absolute before:content-[''] before:inset-[min(0rem,calc(50%-12px/var(--flow-diagram-tap-zoom,1)))] " +
+    'pointer-coarse:before:inset-[min(0rem,calc(50%-22px/var(--flow-diagram-tap-zoom,1)))] focus-ring'
 
   const SELECT_CLASS = `${TITLE_CLASS} cursor-pointer hover:underline underline-offset-2`
 
@@ -140,7 +141,7 @@
     'group-data-[row]/flow-diagram:sr-only'
 
   const NODE_TOGGLE_CLASS =
-    'group/toggle flex w-full items-center pointer-coarse:min-h-11 gap-(--spacing-2xs) rounded-b-(--shape-card) ' +
+    'group/toggle relative flex w-full items-center pointer-coarse:min-h-11 gap-(--spacing-2xs) rounded-b-(--shape-card) ' +
     'border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
     'text-label-sm text-(--text-muted) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring-inset ' +

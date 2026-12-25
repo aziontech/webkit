@@ -83,6 +83,7 @@
     'group/radio-item relative inline-flex w-fit max-w-full cursor-pointer items-start gap-(--spacing-xs) text-label-sm text-(--text-default) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[readonly]:cursor-default ' +
     'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:text-(--text-disabled) ' +
+    'not-data-[variant=card]:tap-label ' +
     'data-[variant=card]:flex data-[variant=card]:w-full data-[variant=card]:min-w-0 data-[variant=card]:rounded-(--shape-button) data-[variant=card]:border ' +
     'data-[variant=card]:border-(--border-default) data-[variant=card]:bg-(--bg-surface) data-[variant=card]:p-(--spacing-sm) data-[variant=card]:transition-colors ' +
     'data-[variant=card]:duration-fast-02 data-[variant=card]:ease-productive-entrance ' +

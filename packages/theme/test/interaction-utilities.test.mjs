@@ -55,7 +55,7 @@ const declarations = async (candidates) => {
       out.push(`${stack.slice(1).sort().join(' > ')} :: ${text.slice(0, -1).trim()}`)
     }
   }
-  return out.sort()
+  return [...new Set(out.map((line) => line.replace('& > &::', '&::')))].sort()
 }
 
 test('every interaction utility is emitted as an @utility in dist/globals.css', () => {

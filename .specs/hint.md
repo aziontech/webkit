@@ -3,10 +3,10 @@ name: hint
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: 26431ee547cd4cc7b3e620507f7272aa8c726e3dbaaba0488b05e0f67f9bca02
+spec_version: 11
+checksum: 5cb8eb8af5dd628f3e90101e85f9917c56643aa22220a61b35ac52fd8b6c8415
 created: 2026-08-10
-last_updated: 2026-12-11
+last_updated: 2026-12-25
 ---
 
 # Hint — Component Spec
@@ -131,7 +131,7 @@ The panel's open/close motion belongs to `popover` and is specified there.
 - Keyboard map: `Tab` focuses the glyph; `Enter` or `Space` opens and closes the note; opening moves focus to the docs link when there is one; `Esc` closes and returns focus to the glyph. A second click or an outside click also closes it.
 - The click default is prevented, so a Hint that ends up inside a `<label>` never toggles or focuses the labelled control. It still belongs beside the label: inside it, the glyph's name joins the labelled control's accessible name.
 - The glyph is decorative (`aria-hidden="true"`); the focus ring uses `var(--ring-color)`.
-- Touch target: a `[data-slot=touch-target]` span extends the 20 px glyph's hit area to 24 px, and to 44 px on a coarse pointer.
+- Touch target: a `[data-slot=touch-target]` span extends the 20 px glyph's hit area to 24 px, and to 44 × 44 px on a coarse pointer, where it reaches further up than down (16 px above, 8 px below) and sits above its neighbours, so the field under the label never covers it and it never covers the field.
 
 ## Internationalization
 

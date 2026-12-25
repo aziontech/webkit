@@ -105,6 +105,7 @@
   const ROOT_CLASS =
     'group/radio-group flex ' +
     'data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-(--spacing-sm) data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap ' +
+    'pointer-coarse:not-data-[variant=card]:data-[orientation=vertical]:gap-6 pointer-coarse:not-data-[variant=card]:data-[orientation=horizontal]:gap-y-6 ' +
     'data-[orientation=horizontal]:gap-x-(--spacing-md) data-[orientation=horizontal]:gap-y-(--spacing-sm) ' +
     'data-[variant=card]:data-[orientation=vertical]:gap-(--spacing-xs) data-[variant=card]:data-[orientation=horizontal]:gap-x-(--spacing-xs) ' +
     'data-[variant=card]:data-[orientation=horizontal]:gap-y-(--spacing-xs) data-[variant=card]:data-[orientation=horizontal]:items-stretch ' +

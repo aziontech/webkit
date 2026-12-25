@@ -595,7 +595,7 @@
   {
     "name": "hero-form-section",
     "path": "src/components/section/hero-form-section/hero-form-section.vue",
-    "limit": "67.55 KB",
+    "limit": "67.6 KB",
     "entryOnly": true
   },
   {
@@ -1127,7 +1127,7 @@
   {
     "name": "field",
     "path": "src/components/input/field/index.ts",
-    "limit": "5.85 KB",
+    "limit": "5.9 KB",
     "entryOnly": true
   },
   {
@@ -1154,7 +1154,7 @@
   {
     "name": "field-group",
     "path": "src/components/input/field/field-group/field-group.vue",
-    "limit": "0.95 KB"
+    "limit": "1 KB"
   },
   {
     "name": "field-set",
@@ -1254,7 +1254,7 @@
   {
     "name": "payment-card-form",
     "path": "src/components/input/payment-card-form/payment-card-form.vue",
-    "limit": "57.45 KB",
+    "limit": "57.5 KB",
     "entryOnly": true
   },
   {
@@ -1313,7 +1313,7 @@
   {
     "name": "agent-question",
     "path": "src/components/ai/agent-question/agent-question.vue",
-    "limit": "24.6 KB",
+    "limit": "24.65 KB",
     "entryOnly": true
   },
   {
@@ -1445,7 +1445,7 @@
   {
     "name": "streaming-response",
     "path": "src/components/ai/streaming-response/streaming-response.vue",
-    "limit": "38.85 KB",
+    "limit": "38.9 KB",
     "entryOnly": true
   },
   {
@@ -1463,7 +1463,7 @@
   {
     "name": "feedback-reason-dialog",
     "path": "src/components/ai/feedback-reason-dialog/feedback-reason-dialog.vue",
-    "limit": "38.4 KB",
+    "limit": "38.45 KB",
     "entryOnly": true
   },
   {
@@ -1535,7 +1535,7 @@
   {
     "name": "schema-form",
     "path": "src/components/input/schema-form/schema-form.vue",
-    "limit": "83.75 KB",
+    "limit": "83.8 KB",
     "entryOnly": true
   },
   {
@@ -1586,7 +1586,7 @@
   {
     "name": "image-gallery",
     "path": "src/components/content/image-gallery/image-gallery.vue",
-    "limit": "30.8 KB"
+    "limit": "30.85 KB"
   },
   {
     "name": "overflow-count",
@@ -2194,7 +2194,7 @@
   {
     "name": "radio-group-root",
     "path": "src/components/input/radio-group/radio-group.vue",
-    "limit": "3.85 KB"
+    "limit": "3.9 KB"
   },
   {
     "name": "radio-group",
@@ -2753,7 +2753,7 @@
   {
     "name": "dialog-header",
     "path": "src/components/overlay/panel/panel-header.vue",
-    "limit": "11.45 KB"
+    "limit": "11.5 KB"
   },
   {
     "name": "dialog-body",
@@ -2803,7 +2803,7 @@
   {
     "name": "drawer-header",
     "path": "src/components/overlay/panel/panel-header.vue",
-    "limit": "11.45 KB"
+    "limit": "11.5 KB"
   },
   {
     "name": "drawer-body",
@@ -2838,7 +2838,7 @@
   {
     "name": "panel-header",
     "path": "src/components/overlay/panel/panel-header.vue",
-    "limit": "11.45 KB"
+    "limit": "11.5 KB"
   },
   {
     "name": "hover-card",
@@ -3004,7 +3004,7 @@
   {
     "name": "color-swatch-picker",
     "path": "src/components/input/color-swatch-picker/color-swatch-picker.vue",
-    "limit": "4.55 KB"
+    "limit": "4.6 KB"
   },
   {
     "name": "theme-picker",

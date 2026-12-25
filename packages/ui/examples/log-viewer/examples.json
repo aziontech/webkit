@@ -58,7 +58,7 @@
     {
       "name": "StepLogs",
       "group": "Compositions",
-      "summary": "A deploy log split into its steps, the way GitHub Actions, Vercel and Netlify show a run. Still `LogViewer`, not a separate component: `LogViewer.Steps` makes each step a collapsible row with its status and its own log (Phased), or shows every line in one log (Complete). The `header` slot holds the title, the outcome and the time; `open-step` opens Build. For a wizard’s progress use `Stepper`, for request spans use `Trace`.",
+      "summary": "A deploy log split into its steps, the way GitHub Actions, Vercel and Netlify show a run. Still `LogViewer`, not a separate component: `LogViewer.Steps` makes each step a collapsible row with its status, title and time, and holds its description and its own log inside (Phased), or shows every line in one log (Complete). The `header` slot holds the title, the outcome and the time; `open-step` opens Build. For a wizard’s progress use `Stepper`, for request spans use `Trace`.",
       "file": "step-logs.vue"
     },
     {
@@ -70,7 +70,7 @@
     {
       "name": "StepLogsError",
       "group": "Compositions",
-      "summary": "The same step logs after a failure: the failed step opens on its own with the reason in danger text, and the step after it is skipped. `#step-meta` adds a Skipped `Tag`, and `#step-empty` says why it never ran.",
+      "summary": "The same step logs after a failure: the failed step opens on its own with the reason in danger text, and the step after it is skipped. `#step-meta` adds a Skipped mark inside the skipped step, and `#step-empty` says why it never ran.",
       "file": "step-logs-error.vue"
     }
   ]

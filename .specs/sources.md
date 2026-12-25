@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 11
-checksum: b766eaa89eb7f8c74730104a8376af4e0986313faaa1181b05132556e9a86270
+spec_version: 12
+checksum: 6b3ef1860df4ceeef54eed1067b6985c12d60f267f06bbe59f525f400fd8a8e5
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 ---
 
 # Sources — Component Spec
@@ -112,7 +112,7 @@ _No slots._
 - The root is a full-width column: the toggle, then the list.
 - Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron in a 16 px box that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
 - List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
-- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and one muted line under it: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). Both lines cut with an ellipsis. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
+- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and a muted line under it, up to two lines tall: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). The title is cut with an ellipsis after one line, the text under it after two. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
 - Mark: favicon (`image`, a safe URL), else `icon`, else the first letter of the site on one of seven `--chart-series-*` colours picked by a stable hash of the host; a favicon that fails to load falls back to the letter.
 
 ## Motion & Animations

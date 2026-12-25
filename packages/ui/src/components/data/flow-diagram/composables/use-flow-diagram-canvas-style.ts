@@ -9,6 +9,8 @@ export interface UseFlowDiagramCanvasStyleReturn {
   canvasStyle: ComputedRef<CSSProperties | undefined>
 }
 
+const MIN_TAP_ZOOM = 0.6
+
 export const useFlowDiagramCanvasStyle = ({
   ready,
   stacked,
@@ -30,6 +32,7 @@ export const useFlowDiagramCanvasStyle = ({
     if (stacked.value) return undefined
     const { shiftX, shiftY } = extent.value
     return {
+      '--flow-diagram-tap-zoom': String(Math.max(zoom.value, MIN_TAP_ZOOM)),
       scale: zoom.value === 1 ? undefined : String(zoom.value),
       marginInlineStart: shiftX ? `${shiftX * zoom.value}px` : undefined,
       marginBlockStart: shiftY ? `${shiftY * zoom.value}px` : undefined

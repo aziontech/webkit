@@ -39,7 +39,7 @@
   const ROOT_CLASS =
     'inline-flex items-start text-label-sm ' +
     'data-[type=helper]:text-(--text-muted) data-[type=disabled]:text-(--text-muted) data-[type=readonly]:text-(--text-muted) data-[type=invalid]:text-(--text-danger) ' +
-    'data-[type=readonly]:gap-(--spacing-2xs)'
+    '[&_a]:relative data-[type=readonly]:gap-(--spacing-2xs)'
 </script>
 
 <template>

@@ -3,10 +3,10 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 17
-checksum: 38f719e695f90b57be6afb49ae874c1626725c7a7f888febb147a853bd0b8a59
+spec_version: 18
+checksum: a1e16600b39bc8906a591b8d5d417c81a3fb40c3eb1b4cc5c83d2ccb188d5f2b
 created: 2026-11-10
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 ---
 
 # Field — Component Spec
@@ -204,6 +204,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 - `data-slot` identifies every part (`field`, `field-label`, `field-description`, `field-error`, `field-group`, `field-set`, `field-set-panel`, `field-legend`, `field-content`, `field-title`, `field-separator`)
 - A collapsible `Field.Set`: `data-collapsible`, `data-state="open|closed"`
 - Responsive: `orientation="responsive"` queries the nearest container (`@md:`), not only `Field.Group`: inside a Card, a drawer or dialog body (`@container/panel`), a settings section or a `Field.Group` it stacks the label above the control in a narrow box and puts them side by side from `@md`, where the label keeps its own width up to half the row and the control takes the rest (give the labels of a stack of rows one basis, `class="@md:basis-32"`, to start their controls on one edge). With no container ancestor it stays vertical.
+- Hit area: in a horizontal field the label answers across at least 24 px of height with a mouse and 44 px on a coarse pointer, through an invisible layer behind its text (a link in the label or the description stays clickable). On a coarse pointer the rows of a nested `Field.Group` sit 24 px apart, so two labels never overlap.
 
 ## Motion & Animations
 
@@ -229,7 +230,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | muted text            | `var(--text-muted)`                                                                                          |
 | required marker       | the label's colour: `var(--text-default)`, `var(--text-muted)` when disabled                                 |
 | error text            | `var(--text-danger)`                                                                                         |
-| card border           | `var(--border-default)`                                                                                        |
+| card border           | `var(--border-default)`                                                                                      |
 | card selected border  | `var(--border-selected)`                                                                                     |
 | card selected surface | `var(--primary-selected)` (the RadioGroup card's selected fill)                                              |
 | card surface          | `var(--bg-surface)`                                                                                          |

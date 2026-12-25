@@ -47,7 +47,7 @@
   const slots = defineSlots<{
     /** Start of the toolbar row: the run's title, outcome and time. */
     header(): unknown
-    /** Beside a step's title, such as an outcome Tag. */
+    /** Beside the description of the open step, such as an outcome Tag. */
     'step-meta'(props: { step: LogViewerStep }): unknown
     /** Replaces the empty state of a step with no line. */
     'step-empty'(props: { step: LogViewerStep }): unknown
@@ -104,13 +104,8 @@
     expanded.value = typeof next === 'string' ? next : ''
   }
 
-  const STEP_TRIGGER_CLASS =
-    'data-[status=error]:items-start data-[status=error]:py-3.5 data-[status=error]:[&>i]:flex data-[status=error]:[&>i]:h-5 ' +
-    'data-[status=error]:[&>i]:items-center data-[status=error]:[&>i]:justify-center'
-
   const STEP_DESCRIPTION_CLASS =
-    'min-w-0 truncate text-body-sm text-(--text-muted) ' +
-    'data-[status=error]:whitespace-normal data-[status=error]:text-pretty data-[status=error]:text-(--text-danger) ' +
+    'm-0 min-w-0 text-body-sm text-pretty text-(--text-muted) data-[status=error]:text-(--text-danger) ' +
     'data-[status=running]:motion-safe:bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text-default)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] ' +
     'data-[status=running]:motion-safe:bg-[length:200%_100%] data-[status=running]:motion-safe:bg-clip-text data-[status=running]:motion-safe:text-transparent ' +
     'data-[status=running]:motion-safe:animate-shimmer ' +
@@ -158,14 +153,8 @@
         :data-testid="`${testId}__step`"
         :data-status="step.status"
       >
-        <Accordion.Trigger
-          :data-status="step.status"
-          :class="STEP_TRIGGER_CLASS"
-        >
-          <span
-            :data-status="step.status"
-            class="flex min-h-(--height-bar-sm) min-w-0 flex-1 items-center gap-(--spacing-sm) data-[status=error]:min-h-0 data-[status=error]:items-start"
-          >
+        <Accordion.Trigger>
+          <span class="flex min-h-(--height-bar-sm) min-w-0 flex-1 items-center gap-(--spacing-sm)">
             <span
               class="flex size-5 shrink-0 items-center justify-center"
               aria-hidden="true"
@@ -191,31 +180,9 @@
             <span class="sr-only">{{ statusLabels[step.status] }}</span>
             <span
               :data-status="step.status"
-              class="flex min-w-0 flex-1 items-baseline gap-(--spacing-xs) text-start data-[status=error]:flex-wrap"
+              class="min-w-0 flex-1 text-start text-label-md wrap-break-word text-(--text-default) data-[status=pending]:text-(--text-muted) data-[status=skipped]:text-(--text-muted)"
             >
-              <span
-                :data-status="step.status"
-                class="shrink-0 text-label-md text-(--text-default) data-[status=pending]:text-(--text-muted) data-[status=skipped]:text-(--text-muted)"
-              >
-                {{ step.title }}
-              </span>
-              <span
-                v-if="slots['step-meta']"
-                class="inline-flex shrink-0 empty:hidden"
-              >
-                <slot
-                  name="step-meta"
-                  :step="step"
-                />
-              </span>
-              <span
-                v-if="step.description"
-                :data-status="step.status"
-                dir="auto"
-                :class="STEP_DESCRIPTION_CLASS"
-              >
-                {{ step.description }}
-              </span>
+              {{ step.title }}
             </span>
             <span
               v-if="step.duration"
@@ -226,6 +193,23 @@
           </span>
         </Accordion.Trigger>
         <Accordion.Content :padded="false">
+          <div
+            :data-testid="`${testId}__step-summary`"
+            class="flex flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs) empty:hidden px-(--spacing-md) pt-(--spacing-2xs) pb-(--spacing-xs)"
+          >
+            <p
+              v-if="step.description"
+              :data-status="step.status"
+              dir="auto"
+              :class="STEP_DESCRIPTION_CLASS"
+            >
+              {{ step.description }}
+            </p>
+            <slot
+              name="step-meta"
+              :step="step"
+            />
+          </div>
           <LogViewer
             :lines="step.lines"
             :bordered="false"

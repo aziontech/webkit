@@ -1821,6 +1821,10 @@
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset;
 }
 
+@utility tap-label {
+  @apply relative isolate before:content-[''] before:absolute before:-z-1 before:inset-x-0 before:inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:before:inset-y-[min(0rem,calc(50%-22px))];
+}
+
 @utility popup-enter {
   @apply animate-popup-scale-in motion-reduce:animate-none;
 }

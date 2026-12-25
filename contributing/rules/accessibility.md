@@ -41,7 +41,12 @@ A component in this package is accessible **by construction**, not by the consum
 - **A long tap still clicks**: on a coarse pointer the theme's base layer turns text selection off on
   every pressed control (buttons, tabs, options, menu items), because Safari on iPhone and iPad
   otherwise selects the label and drops the click (`text-selection.test.mjs`, `touch-long-tap.test.ts`).
-- Two hit areas never overlap: a spacing gap, not a bigger drawn control, keeps neighbours apart.
+- Two hit areas never overlap: a spacing gap, not a bigger drawn control, keeps neighbours apart. On a
+  coarse pointer two 32 px controls side by side take 12 px between them (`PanelHeader` does), and rows of
+  20 px choices take 24 px (`RadioGroup` and a nested `Field.Group` do).
+- **The words beside a checkbox or a radio are part of the control**: the label answers across the same
+  24 and 44 px, through the `tap-label` layer behind its text, so a link inside it still works.
+- **A control drawn scaled down grows its hit area by the scale** (`FlowDiagram` titles).
 
 ### Motion
 

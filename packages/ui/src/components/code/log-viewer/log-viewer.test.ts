@@ -1189,21 +1189,26 @@ describe('LogViewer', () => {
         expect(middle(chevron)).toBeCloseTo(middle(getByText('4s')), 0)
       })
 
-      it('takes no room for a step-meta slot that renders nothing', () => {
-        const { getByText } = render(LogViewerSteps, {
-          props: {
-            steps: [
-              { id: 'a', title: 'Build', status: 'success', description: 'Bundled', lines: [] }
-            ]
-          },
+      it('shows only the status, title and time on a step, and the sentence and step-meta inside it', () => {
+        const { getAllByTestId } = render(LogViewerSteps, {
+          props: { steps: STEPS },
+          slots: { 'step-meta': '<span>meta-tag</span>' }
+        })
+        const step = getAllByTestId('log-viewer-steps__step')[0]!
+        const trigger = within(step).getByTestId('accordion-trigger')
+        expect(trigger.textContent?.replace(/\s+/g, '')).toBe('DoneBuild9s')
+        const summary = within(step).getByTestId('log-viewer-steps__step-summary')
+        expect(within(summary).getByText('Assets bundled')).toBeTruthy()
+        expect(within(summary).getByText('meta-tag')).toBeTruthy()
+        expect(within(step).getByTestId('accordion-content').contains(summary)).toBe(true)
+      })
+
+      it('draws no summary row when a step has no description and step-meta renders nothing', () => {
+        const { getByTestId } = render(LogViewerSteps, {
+          props: { steps: [{ id: 'a', title: 'Build', status: 'success', lines: [] }] },
           slots: { 'step-meta': () => [createCommentVNode('v-if')] }
         })
-        const title = getByText('Build')
-        const gap =
-          getByText('Bundled').getBoundingClientRect().left - title.getBoundingClientRect().right
-        const step = parseFloat(getComputedStyle(title.parentElement!).columnGap)
-        expect(step).toBeGreaterThan(0)
-        expect(gap).toBeCloseTo(step, 0)
+        expect(getComputedStyle(getByTestId('log-viewer-steps__step-summary')).display).toBe('none')
       })
 
       it('lets a consumer data-testid win and derives the parts from it', () => {
@@ -1383,7 +1388,7 @@ describe('LogViewer', () => {
             h('div', { dir, style: { width: '300px' } }, [
               h(
                 LogViewerSteps,
-                { steps: STEPS, viewSwitch: false },
+                { steps: STEPS, viewSwitch: false, openStep: 'install' },
                 {
                   'step-meta': () => h(Tag, { label: 'Skipped', 'data-testid': 'meta' })
                 }
@@ -1401,6 +1406,8 @@ describe('LogViewer', () => {
         expect(meta.textContent?.trim()).toBe('Skipped')
         const summary = view.getByText(/478 packages installed/)
         expect(summary.getAttribute('dir')).toBe('auto')
+        expect(summary.scrollWidth).toBeLessThanOrEqual(summary.clientWidth + 0.5)
+        expect(summary.getBoundingClientRect().height).toBeGreaterThan(20)
       }
     )
   })

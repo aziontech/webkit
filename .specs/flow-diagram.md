@@ -3,11 +3,11 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
-checksum: 5e0223426359d68a52e825c3c48a37d16533a7925a04d0065eb4228617f36c0e
+checksum: 7c34ffc303cb29d60ee4af4b5a86e3ab6bfc4ed8f952154e59d9158ef3f2c6da
 created: 2026-06-25
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 ---
 
 # FlowDiagram — Component Spec
@@ -258,6 +258,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 - **RV-Y1 (decided 2026-11-18, owner)**: one diagram named `flow-diagram` replaces the old `flow-diagram` and `topology-diagram` (removed in 6.0; `Parallel` is now `Group`, `levels` became `nodes` + `edges`, see MIGRATION_V6.md). The bind control is the `flow-diagram-bind` companion, status is a dot and text, and `responsive` stacks on phones by default.
 - **RV-F2-1 (decided 2026-11-18, owner)**: usable from Vue, Markdown and page JSON: `<FlowDiagram nodes edges />` in `DocMarkdown`, and the `FlowDiagram` scene in `SitePage` (no `flow-diagram-section`: only page sections take an `_id`).
+- **A10-TAP-1 (decided 2026-12-25, owner)**: a node title keeps its 24 px hit area (44 px on touch) when the diagram is drawn smaller: the area grows by the zoom, down to 60% (`--flow-diagram-tap-zoom`).
 - Rows with controls get `--spacing-sm` below the buttons (owner, 2026-11-18: the + button nearly touched the divider).
 - **2026-11-20 (audit round 4, R3)**: `responsive` no longer switches at a fixed 36rem container: it measures and keeps the row only when it fits (the default example at 768 and the topology at 1280 hid nodes off-screen). Overflowing rows fade their inline edges like the tables.
 

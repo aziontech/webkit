@@ -3,13 +3,13 @@ name: app-header
 category: layout
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4310-19617
   node_id: 4310:19617
-checksum: c6b3dbd4d55dbc2305f2df0d2ececb250c248752437e368242cd8e5901ca9803
+checksum: 6cce77f6380002ec687d705c584ba6f12fdd3507330ac332221f17278c8f4a90
 created: 2026-05-23
-last_updated: 2026-12-11
+last_updated: 2026-12-25
 ---
 
 # Global Header — Component Spec
@@ -162,7 +162,7 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 | shell height                          | `h-(--layout-header-height)` (56px, the token `SiteHeaderSection`, `HeroSection` and the sticky bands offset by)           |
 | shell padding-x (`variant="content"`) | `var(--layout-boundary-inline)`                                                                                            |
 | shell padding-x (`variant="site"`)    | `max(var(--layout-boundary-inline), calc((100% - var(--layout-measure-site-header)) / 2 + var(--layout-boundary-inline)))` |
-| shell region gap                      | `var(--spacing-md)`                                                                                                        |
+| shell region gap                      | `var(--spacing-md)`, `--spacing-sm` below `sm`                                                                             |
 | start cluster (container) gap         | `var(--spacing-md)`                                                                                                        |
 | start region gap                      | `var(--spacing-xs)`                                                                                                        |
 | end region gap                        | `var(--spacing-sm)`                                                                                                        |
@@ -174,7 +174,7 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 | brand link corner                     | `var(--shape-control)`                                                                                                     |
 | brand label type                      | `.text-overline-sm`                                                                                                        |
 | brand label text                      | `var(--text-muted)`                                                                                                        |
-| brand label border                    | `var(--border-default)`                                                                                                      |
+| brand label border                    | `var(--border-default)`                                                                                                    |
 | brand label corner                    | `var(--shape-control)`                                                                                                     |
 | brand label padding-inline            | `var(--spacing-2xs)`                                                                                                       |
 | brand mark-to-label gap               | `var(--spacing-xs)`                                                                                                        |

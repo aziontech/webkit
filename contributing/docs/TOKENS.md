@@ -560,13 +560,14 @@ hover:before:opacity-100 active:after:opacity-100 focus-ring focus-visible:ring-
 focus-visible:ring-offset-(--bg-canvas) disabled:before:hidden disabled:after:hidden
 ```
 
-**Focus ring and popup utilities**: the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
+**Focus ring, hit area and popup utilities**: the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
 
 | Utility             | Stands for                                                                           | Use on                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | `focus-ring`        | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)`  | Any focusable control; add `focus-visible:ring-offset-*` for another offset |
 | `focus-ring-offset` | `focus-ring` + `focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` | A control on the canvas whose ring stands 2px clear (buttons, cards, links) |
 | `focus-ring-inset`  | `focus-ring` + `focus-visible:ring-inset`                                            | Rows, cells and items inside a scroll container that would clip the ring    |
+| `tap-label`         | an invisible `before:` layer behind the text, 24px tall, 44px on touch               | The words beside a checkbox or a radio (`Field.Label`, `RadioGroup`)        |
 | `popup-enter`       | `animate-popup-scale-in motion-reduce:animate-none`                                  | `enter-active-class` of a popup panel's `<Transition>`                      |
 | `popup-leave`       | `animate-popup-scale-out motion-reduce:animate-none`                                 | `leave-active-class` of a popup panel's `<Transition>`                      |
 

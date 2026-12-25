@@ -97,7 +97,7 @@
           </div>
           <div
             v-if="hasReference"
-            class="flex flex-col items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md) text-body-xs text-(--text-muted)"
+            class="flex flex-col items-center gap-(--spacing-2xs) pointer-coarse:gap-6 text-body-xs text-(--text-muted)"
           >
             <p
               v-if="errorCode || requestId"

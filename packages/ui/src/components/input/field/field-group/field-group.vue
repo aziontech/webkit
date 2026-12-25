@@ -44,7 +44,7 @@
             v-bind="$attrs"
             data-slot="field-group"
             :data-testid="testId"
-            class="@container/field-group flex w-full flex-col gap-(--spacing-lg) [&>[data-slot=field-group]]:gap-(--spacing-sm)"
+            class="@container/field-group flex w-full flex-col gap-(--spacing-lg) [&>[data-slot=field-group]]:gap-(--spacing-sm) pointer-coarse:[&>[data-slot=field-group]]:gap-6"
           >
             <slot />
           </div>
@@ -57,7 +57,7 @@
     v-bind="$attrs"
     data-slot="field-group"
     :data-testid="testId"
-    class="@container/field-group flex w-full flex-col gap-(--spacing-lg) [&>[data-slot=field-group]]:gap-(--spacing-sm)"
+    class="@container/field-group flex w-full flex-col gap-(--spacing-lg) [&>[data-slot=field-group]]:gap-(--spacing-sm) pointer-coarse:[&>[data-slot=field-group]]:gap-6"
   >
     <slot />
   </div>

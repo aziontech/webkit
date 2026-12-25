@@ -3,13 +3,13 @@ name: number-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: cce97dceb42d425be8af4a3ff5a5846155cbc9e2a97bd59e7a7485c9da5fd0d8
+checksum: a64fd78537c22dcac54a59d5b1dbf5c8ff90d8978515b3af7ecbd56f235b786d
 created: 2026-06-22
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 ---
 
 # Input Number — Component Spec
@@ -161,7 +161,7 @@ An optional field binds a `number | null` model and sets `nullable`:
 - ARIA: `role="spinbutton"` on the input (native `<input type="number">` provides this); `aria-valuenow`, `aria-valuemin`, `aria-valuemax` mirror the props; `aria-invalid` mirrors `invalid`; `aria-required` mirrors `required`; spinner buttons have `aria-label` ("Increment" / "Decrement") and `tabindex="-1"` so keyboard users use arrow keys.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none` on animated state changes.
-- Touch target: on a coarse pointer the two steppers sit side by side in an 80 px column (about 40 px each), and each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). On a fine pointer the steppers stay stacked at the drawn size; arrow keys are the primary interaction. The input fills the field's height, and the field also has `Input`'s touch target; a press on the frame focuses the input.
+- Hit area: the two steppers sit side by side at the end of the field, decrement first, on every device: a 64 px column with a mouse (about 32 px each, at least 24 × 24 px at every size) and an 80 px column on a coarse pointer (about 40 px each), where each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). Arrow keys are the primary keyboard interaction. The input fills the field's height, and the field also has `Input`'s touch target; a press on the frame focuses the input.
 - WAI-ARIA patterns: `spinbutton`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left

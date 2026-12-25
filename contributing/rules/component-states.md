@@ -121,6 +121,13 @@ loading or failed state, draw their no-match state with EmptyState at the site's
 ListState's largest size draws the console's `small` EmptyState, which reads undersized in a site band
 of display headings. Any other page section with a list uses ListState.
 
+## A closed row shows its name, never a cut sentence
+
+A row that opens (a log step, an accordion item) shows its status glyph, its title and its time on one
+line. The sentence about it, and any mark beside that sentence, sit inside the open part and wrap in
+full; a closed row never shows a sentence cut with an ellipsis (owner decision A10-TAP-1, 2026-12-25).
+`LogViewer.Steps` works this way.
+
 ## Hard prohibitions
 
 - Do not ship an interactive component whose spec omits its state matrix.

@@ -206,8 +206,8 @@
     'disabled:placeholder:text-(--text-disabled) read-only:cursor-default [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
 
   const INCREMENT_CLASS =
-    'relative flex flex-1 items-center justify-center border-b border-(--border-input) ' +
-    'pointer-coarse:border-b-0 pointer-coarse:border-s text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'relative flex flex-1 items-center justify-center border-s border-(--border-input) ' +
+    'text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:bg-(--bg-hover) disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 
   const DECREMENT_CLASS =
@@ -271,7 +271,7 @@
 
       <span
         v-if="showButtons"
-        class="relative z-(--z-control) flex h-full w-12 shrink-0 flex-col self-stretch border-s border-(--border-input) pointer-coarse:w-20 pointer-coarse:flex-row-reverse"
+        class="relative z-(--z-control) flex h-full w-16 shrink-0 flex-row-reverse self-stretch border-s border-(--border-input) pointer-coarse:w-20"
       >
         <button
           type="button"

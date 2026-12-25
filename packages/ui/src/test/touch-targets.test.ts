@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commands, page, server } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
+import AiChatDrawer from '../../blocks/ai/ai-chat-drawer/variants/long-thread.vue'
+import StateErrorPage from '../../blocks/state/state-error-page/variants/server-error.vue'
 import AccordionDefault from '../../examples/accordion/default.vue'
 import AppHeaderWithAccount from '../../examples/app-header/with-account.vue'
 import AppLayoutDefault from '../../examples/app-layout/default.vue'
@@ -27,9 +29,12 @@ import DatePickerDefault from '../../examples/date-picker/default.vue'
 import DocTableOfContentsDefault from '../../examples/doc-table-of-contents/default.vue'
 import DonutChartDefault from '../../examples/donut-chart/default.vue'
 import DropdownMenuSelected from '../../examples/dropdown-menu/selected.vue'
+import FieldHorizontal from '../../examples/field/horizontal.vue'
 import FileDropzoneDefault from '../../examples/file-dropzone/default.vue'
+import FlowDiagramArchitecture from '../../examples/flow-diagram/architecture.vue'
 import FooterDefault from '../../examples/footer/default.vue'
 import HighlightButtonSizes from '../../examples/highlight-button/sizes.vue'
+import HintDefault from '../../examples/hint/default.vue'
 import HoverCardDefault from '../../examples/hover-card/default.vue'
 import InputDefault from '../../examples/input/default.vue'
 import MarkdownEditorDefault from '../../examples/markdown-editor/default.vue'
@@ -38,9 +43,11 @@ import MultiSelectSearchable from '../../examples/multi-select/searchable.vue'
 import MultiSelectWrappedChips from '../../examples/multi-select/wrapped-chips.vue'
 import NavigationMenuDefault from '../../examples/navigation-menu/default.vue'
 import NumberInputDefault from '../../examples/number-input/default.vue'
+import NumberInputSizes from '../../examples/number-input/sizes.vue'
 import OverflowCountDefault from '../../examples/overflow-count/default.vue'
 import PasswordInputDefault from '../../examples/password-input/default.vue'
 import PromptInputShortcutMenus from '../../examples/prompt-input/shortcut-menus.vue'
+import RadioGroupDefault from '../../examples/radio-group/default.vue'
 import RatingDefault from '../../examples/rating/default.vue'
 import ReasoningDefault from '../../examples/reasoning/default.vue'
 import SelectDefault from '../../examples/select/default.vue'
@@ -57,6 +64,10 @@ import ConversationHistory from '../components/ai/conversation-history/conversat
 import Pagination from '../components/data/pagination'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
 import DocHeading from '../components/docs/doc-heading/doc-heading.vue'
+import Checkbox from '../components/input/checkbox/checkbox.vue'
+import Field from '../components/input/field/field.vue'
+import FieldGroup from '../components/input/field/field-group/field-group.vue'
+import FieldLabel from '../components/input/field/field-label/field-label.vue'
 import ThemeSwitcher from '../components/input/theme-switcher/theme-switcher.vue'
 import Tabs from '../components/navigation/tabs'
 
@@ -177,6 +188,67 @@ describe('tap targets on a coarse pointer (styled)', () => {
     expect(input.getBoundingClientRect().height).toBe(field.clientHeight)
   })
 
+  it('NumberInput steppers sit side by side and answer across 24 x 24 at every size', async () => {
+    const view = await mount(NumberInputSizes)
+    const steppers = Array.from(
+      view.container.querySelectorAll<HTMLElement>('button[tabindex="-1"]')
+    )
+    expect(steppers).toHaveLength(6)
+    for (const stepper of steppers) {
+      expect(hitSpan(stepper, 'x')).toBeGreaterThanOrEqual(24)
+      expect(hitSpan(stepper, 'y')).toBeGreaterThanOrEqual(24)
+      expect(stepper.getBoundingClientRect().top).toBe(
+        stepper.parentElement!.getBoundingClientRect().top
+      )
+    }
+  })
+
+  it('the words beside a checkbox and a radio answer across 24px without growing', async () => {
+    const field = await mount(FieldHorizontal)
+    const radios = await mount(RadioGroupDefault)
+    const labels = [
+      ...byTestId(field.container as HTMLElement, 'field-label'),
+      ...byTestId(radios.container as HTMLElement, 'radio-group-item')
+    ]
+    expect(labels.length).toBeGreaterThan(3)
+    for (const label of labels) {
+      expect(label.getBoundingClientRect().height).toBeLessThan(24)
+      expect(hitSpan(label, 'y')).toBeGreaterThanOrEqual(24)
+    }
+  })
+
+  it('a link in the label of a checkbox stays above the hit area of the label', async () => {
+    const view = await mount({
+      render: () =>
+        h(Field, { orientation: 'horizontal' }, () => [
+          h(Checkbox),
+          h(FieldLabel, null, () => ['I accept the ', h('a', { href: '#terms' }, 'Terms')])
+        ])
+    })
+    const link = view.container.querySelector<HTMLElement>('a')!
+    expect(hitSpan(link, 'x')).toBeGreaterThanOrEqual(
+      Math.floor(link.getBoundingClientRect().width) - 1
+    )
+  })
+
+  it('a FlowDiagram title keeps 24px on screen when the diagram is scaled down', async () => {
+    await page.viewport(1280, 900)
+    const view = render(FlowDiagramArchitecture)
+    await settle()
+    const zoomOut = await view.findByRole('button', { name: 'Zoom out' })
+    await fireEvent.click(zoomOut)
+    await fireEvent.click(zoomOut)
+    const titles = byTestId(view.container as HTMLElement, 'flow-diagram__select')
+    await waitFor(() =>
+      expect(titles.some((title) => title.getBoundingClientRect().height < 24)).toBe(true)
+    )
+    for (const title of titles) {
+      title.scrollIntoView({ block: 'center' })
+      expect(hitSpan(title, 'x')).toBeGreaterThanOrEqual(24)
+      expect(hitSpan(title, 'y')).toBeGreaterThanOrEqual(24)
+    }
+  })
+
   it('a Citation chip answers across 24px on a fine pointer without growing', async () => {
     const view = await mount(CitationDefault)
     const chips = byTestId(view.container as HTMLElement, 'citation__chip')
@@ -281,6 +353,63 @@ describe('tap targets on a coarse pointer (styled)', () => {
         expect(stepper.getBoundingClientRect().width).toBeGreaterThanOrEqual(39)
         expect(hitSpan(stepper, 'y')).toBeGreaterThanOrEqual(44)
       }
+    })
+
+    it('the options of a RadioGroup and the labels of a checkbox list answer across 44px that no neighbour takes', async () => {
+      await touch()
+      const radios = await mount(RadioGroupDefault)
+      const list = await mount({
+        render: () =>
+          h(FieldGroup, null, () => [
+            h(FieldGroup, null, () =>
+              ['Email', 'Slack', 'Webhook'].map((label) =>
+                h(Field, { orientation: 'horizontal' }, () => [
+                  h(Checkbox),
+                  h(FieldLabel, null, () => label)
+                ])
+              )
+            )
+          ])
+      })
+      const labels = [
+        ...byTestId(radios.container as HTMLElement, 'radio-group-item'),
+        ...byTestId(list.container as HTMLElement, 'field-label')
+      ]
+      for (const label of labels) expect(hitSpan(label, 'y')).toBeGreaterThanOrEqual(42)
+    })
+
+    it('a Hint above a field answers across 44 x 44', async () => {
+      await touch()
+      const view = await mount(HintDefault)
+      const trigger = await waitFor(() => view.getByTestId('hint__trigger'))
+      expect(hitSpan(trigger, 'x')).toBeGreaterThanOrEqual(43)
+      expect(hitSpan(trigger, 'y')).toBeGreaterThanOrEqual(43)
+    })
+
+    it('the copy button of an error page answers across 44 x 44 above the time', async () => {
+      await touch()
+      const view = await mount(StateErrorPage)
+      const copy = view.getByTestId('state-error-page__reference').querySelector('button')!
+      copy.scrollIntoView({ block: 'center' })
+      expect(hitSpan(copy, 'x')).toBeGreaterThanOrEqual(43)
+      expect(hitSpan(copy, 'y')).toBeGreaterThanOrEqual(43)
+    })
+
+    it('New chat and Close of the chat drawer answer across 40px side by side', async () => {
+      await touch()
+      render(AiChatDrawer)
+      const chat = await waitFor(() =>
+        document.body.querySelector<HTMLElement>('button[aria-label="New chat"]')!
+      )
+      const close = await waitFor(() =>
+        document.body.querySelector<HTMLElement>('[data-testid="drawer__close"]')!
+      )
+      await waitFor(() => {
+        for (const control of [chat, close]) {
+          expect(hitSpan(control, 'x')).toBeGreaterThanOrEqual(40)
+          expect(hitSpan(control, 'y')).toBeGreaterThanOrEqual(43)
+        }
+      })
     })
 
     it('a selectable Chip answers a tap across 44px of height', async () => {

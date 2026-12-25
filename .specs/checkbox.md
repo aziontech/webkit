@@ -3,10 +3,10 @@ name: checkbox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: b2ee07ee53bd6e6e67ea454d0ed11fe07ec5f6861547cd8e6112a03646af1128
+spec_version: 11
+checksum: bb117198777bed2f56c8fec3a2f5369d32769631e502f121521bd7a040e4bf9e
 created: 2026-05-22
-last_updated: 2026-12-18
+last_updated: 2026-12-25
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-7311
   node_id: 2027:7311
@@ -102,7 +102,7 @@ The checkbox is a leaf primitive: no slots. Label/description live in the enclos
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
 - `data-readonly` mirrors the `readonly` prop. Read-only looks like Switch and RadioGroup read-only: the box keeps its colours and stays focusable and hoverable (a tooltip or `title` on it is reachable), the cursor is `cursor-default` (never `cursor-not-allowed`, which is the disabled cue) and the hover and press washes are dropped; the click is cancelled in code, not with `pointer-events-none`.
-- Touch: the native input that receives the click extends past the 18 px box to 24 × 24 px, and to 44 × 44 px on a coarse pointer; the drawn box does not change.
+- Touch: the native input that receives the click extends past the 18 px box to 24 × 24 px, and to 44 × 44 px on a coarse pointer; the drawn box does not change. The words beside it are a `Field.Label`, which reaches the same heights.
 
 ## Motion & Animations
 

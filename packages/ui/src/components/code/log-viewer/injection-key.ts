@@ -29,7 +29,7 @@ export interface LogViewerStep {
   id: string
   /** Step name. */
   title: string
-  /** One-line summary, or the reason a failed step stopped. */
+  /** Short summary, or the reason a failed step stopped, shown inside the open step. */
   description?: string
   /** How the step ended, or where it stands. */
   status: LogViewerStepStatus

@@ -69,7 +69,7 @@
     :data-testid="testId"
     :side="side"
     align="start"
-    class="inline-flex shrink-0"
+    class="inline-flex shrink-0 pointer-coarse:relative pointer-coarse:z-3"
   >
     <PopoverTrigger>
       <button
@@ -83,7 +83,7 @@
         <span
           aria-hidden="true"
           data-slot="touch-target"
-          class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
+          class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:-inset-x-3 pointer-coarse:-top-4 pointer-coarse:-bottom-2"
         />
         <i
           class="az az-circle-info text-body-xs"

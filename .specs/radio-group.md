@@ -3,11 +3,11 @@ name: radio-group
 category: input
 structure: composition
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 0c58d9ee62734e9d6c5bd6116fde3e97b0d31a04889557c7c60ba1d9f8eb3dbe
+checksum: aded08a9fcdfdada3cc152408bc812a4b382af79f0a57fd1fe85eab2f2f1a70e
 created: 2026-11-14
-last_updated: 2026-12-18
+last_updated: 2026-12-25
 ---
 
 # Radio Group — Component Spec
@@ -188,10 +188,10 @@ The root and the item add no motion of their own.
 | item label color              | `var(--text-default)`                                               |
 | item label color (disabled)   | `var(--text-disabled)`                                              |
 | gap between circle and label  | `var(--spacing-xs)`                                                 |
-| gap between options (stacked) | `var(--spacing-sm)`                                                 |
+| gap between options (stacked) | `var(--spacing-sm)`; `gap-6` on touch                               |
 | gap between options (row)     | `var(--spacing-md)`                                                 |
 | gap between cards             | `var(--spacing-xs)`                                                 |
-| card border / selected        | `var(--border-default)` / `var(--border-selected)`                    |
+| card border / selected        | `var(--border-default)` / `var(--border-selected)`                  |
 | card fill / hover / selected  | `var(--bg-surface)` / `var(--bg-hover)` / `var(--primary-selected)` |
 | card radius / padding         | `var(--shape-button)` / `var(--spacing-sm)`                         |
 | card label / description      | `.text-body-sm` / `.text-body-xs` `var(--text-muted)`               |
@@ -208,7 +208,7 @@ The root and the item add no motion of their own.
 - Keyboard map (APG radio group, native radios sharing one `name`): `Tab` enters the group on the checked radio, or the first one when none is checked, and the next `Tab` leaves it; `ArrowDown` / `ArrowRight` select the next enabled option and `ArrowUp` / `ArrowLeft` the previous one, wrapping at the ends and skipping disabled options; `Space` selects the focused option. When `readonly`, `Tab` still enters the group and the arrow keys and `Space` change nothing.
 - ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field.Title` ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each option is a native `type="radio"` input named by its wrapping `label`. No `aria-checked` on the native radios: the checked state is native.
 - Contrast ≥4.5:1 for the label text, ≥3:1 for the circle, including the disabled state.
-- Touch target: the whole label is clickable, and the native input extends to 44 × 44 px on a coarse pointer.
+- Hit area: the whole label is clickable and answers across at least 24 px of height with a mouse and 44 px on a coarse pointer, through an invisible layer behind its text; the native input extends the same way. On a coarse pointer the options of the default variant sit 24 px apart, so two hit areas never overlap.
 - WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
@@ -228,7 +228,7 @@ No built-in strings: every visible text comes from the item slots, the `options`
 
 - Container queries: none.
 - Narrow (≤ 640 px or a narrow container): a horizontal group wraps onto more rows; labels wrap within their option.
-- Touch: the label is the target; the input grows to 44 px on `pointer: coarse`.
+- Touch: the label is the target, 44 px tall on `pointer: coarse`, with 24 px between options.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance

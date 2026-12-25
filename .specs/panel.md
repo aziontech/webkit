@@ -3,10 +3,10 @@ name: panel
 category: overlay
 structure: composition
 status: implemented
-spec_version: 12
-checksum: c93c1d10927d72af4cfeca53ac2e423277520a5eb87bb287b4e83d5e150e4ca5
+spec_version: 13
+checksum: 159574e67c0f856a324bc1eadfdef32307ca3f92f198796bb106c237bf2247f7
 created: 2026-05-22
-last_updated: 2026-12-23
+last_updated: 2026-12-25
 ---
 
 # Panel — Component Spec
@@ -126,6 +126,7 @@ _none_
 | body minimum height             | `min-h-24`                                           |
 | header and footer block padding | `var(--spacing-md)`                                  |
 | header and footer inline pad    | `var(--spacing-lg)` (header end `var(--spacing-md)`) |
+| header gap                      | `var(--spacing-xs)`, `var(--spacing-sm)` on touch    |
 | ring (scrollable body)          | `var(--ring-color)`                                  |
 
 ## Theme gaps
