@@ -194,7 +194,14 @@
     toast.success(`Switched to ${target.name}.`)
   }
 
-  const mounted = reactive({ switch: false, organization: false, group: false, workspace: false })
+  const mounted = reactive({
+    project: false,
+    switch: false,
+    organization: false,
+    group: false,
+    workspace: false
+  })
+  watch(projectOpen, (open) => open && (mounted.project = true))
   watch(workspaceSwitchOpen, (open) => open && (mounted.switch = true))
   watch(organizationCreateOpen, (open) => open && (mounted.organization = true))
   watch(groupCreateOpen, (open) => open && (mounted.group = true))
@@ -314,7 +321,7 @@
     <RouterView />
     <RouterView name="dialog" />
     <AiChatNameDialog
-      v-if="copilot"
+      v-if="copilot || projectOpen || mounted.project"
       v-model:open="projectOpen"
       :title="project ? 'Project settings' : 'New project'"
       label="Project name"

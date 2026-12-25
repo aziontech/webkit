@@ -4,6 +4,7 @@ import { createApp, createSSRApp } from 'vue'
 import { createMemoryHistory, createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 
 import App from './app.vue'
+import { openWithFullLoad } from './lib/missing-files'
 import { preloadRoute } from './lib/route-data'
 import { routeViewTransitions } from './lib/route-view-transition'
 import { routes } from './router'
@@ -24,6 +25,7 @@ export function createDocsApp(prerendered: boolean) {
     await preloadRoute(to)
   })
   routeViewTransitions(router)
+  if (!import.meta.env.SSR) openWithFullLoad(router)
   app.use(head)
   app.use(router)
   return { app, head, router }

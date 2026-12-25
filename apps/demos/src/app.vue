@@ -6,6 +6,7 @@
   import { useRoute } from 'vue-router'
 
   import DemoBar from './components/demo-bar.vue'
+  import RouteProgress from './components/route-progress.vue'
   import { catalogs, settings } from './lib/settings'
 
   const route = useRoute()
@@ -20,6 +21,7 @@
     :keyboard-shortcuts="settings.shortcuts"
     class="min-h-dvh"
   >
+    <RouteProgress />
     <RouterView />
     <ShortcutsDialog v-if="focused" />
     <DemoBar />

@@ -7,6 +7,7 @@ import {
 
 import { acceptBasePaths } from './lib/in-app-links'
 import { askBeforeLeaving } from './lib/leave'
+import { openWithFullLoad } from './lib/missing-files'
 import { watchPages, withHome } from './lib/pages'
 import app from './routes/app'
 import auth from './routes/auth'
@@ -43,5 +44,6 @@ const router = createRouter({
 acceptBasePaths(router)
 askBeforeLeaving(router)
 watchPages(router)
+openWithFullLoad(router)
 
 export default router
