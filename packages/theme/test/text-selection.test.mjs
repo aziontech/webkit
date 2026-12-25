@@ -41,7 +41,7 @@ test('a control a finger presses never selects its label, so a long tap still cl
     /@media \(pointer: ?coarse\) \{\s*:where\(([^{]*)\) \{\s*-webkit-user-select: none;\s*user-select: none;/
   )
   assert.ok(rule, 'the base layer turns text selection off on pressed controls')
-  for (const control of ['button', 'summary', 'role="button"', 'role="tab"', 'role="menuitem"'])
+  for (const control of ['button', 'summary', 'role="button"', 'role="tab"', 'role^="menuitem"'])
     assert.ok(rule[1].includes(control), control)
 })
 

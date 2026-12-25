@@ -1989,7 +1989,7 @@
   }
 
   @media (pointer: coarse) {
-    :where(button, summary, [role="button"], [role="tab"], [role="switch"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+    :where(button, summary, [role="button"], [role="tab"], [role="option"], [role^="menuitem"]) {
       -webkit-user-select: none;
       user-select: none;
     }

@@ -204,11 +204,8 @@ const PRESSED_CONTROLS = [
   'summary',
   '[role="button"]',
   '[role="tab"]',
-  '[role="switch"]',
   '[role="option"]',
-  '[role="menuitem"]',
-  '[role="menuitemradio"]',
-  '[role="menuitemcheckbox"]'
+  '[role^="menuitem"]'
 ]
 
 const emitBaseLayer = () =>
