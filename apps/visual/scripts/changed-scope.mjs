@@ -143,7 +143,11 @@ export function changedScope(changed, root = ROOT, graph = importGraph(root)) {
 }
 
 function changedFiles(base) {
-  return execFileSync('git', ['diff', '--name-only', base, 'HEAD'], { cwd: ROOT, encoding: 'utf8' })
+  return execFileSync('git', ['diff', '--name-only', base, 'HEAD'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 1 << 28
+  })
     .split('\n')
     .filter(Boolean)
 }

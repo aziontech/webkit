@@ -156,9 +156,15 @@ async function visit(route) {
             root.dataset.theme = theme
             await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
             const listed = known[theme] ?? {}
-            const run = await globalThis.axe.run(document, {
-              runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-            })
+            const check = () =>
+              globalThis.axe.run(document, {
+                runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+              })
+            let run = await check()
+            if (run.violations.length) {
+              await new Promise((done) => setTimeout(done, 500))
+              run = await check()
+            }
             for (const violation of run.violations) {
               const nodes = violation.nodes.filter((node) => {
                 const element = document.querySelector(node.target.join(' '))

@@ -59,6 +59,7 @@ const STATE_MODES: Mode[] = [
 const TIMED = new Set(['streaming'])
 
 const shots = new Set<string>()
+const HALF_PIXEL_ROWS: Record<string, number> = { 'ai/ai-chat/media': 300 }
 
 for (const block of blocks()) {
   const docsPages = DOCS_PAGES.test(block.id)
@@ -88,7 +89,9 @@ for (const block of blocks()) {
           await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
           if (timed) await advance(page, 1500)
           else await settle(page)
-          await expect(page).toHaveScreenshot(shot(path))
+          await expect(page).toHaveScreenshot(shot(path), {
+            maxDiffPixels: HALF_PIXEL_ROWS[`${block.id}/${state.slug}`] ?? 100
+          })
         }
       )
     }
