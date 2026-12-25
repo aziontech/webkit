@@ -183,6 +183,7 @@ one option: a `label` that wraps a native radio and the option text from its def
 
 - Keyboard map (APG radio group, native radios sharing one `name`): `Tab` enters the group on the checked radio, or the first one when none is checked, and the next `Tab` leaves it; `ArrowDown` / `ArrowRight` select the next enabled option and `ArrowUp` / `ArrowLeft` the previous one, wrapping at the ends and skipping disabled options; `Space` selects the focused option. When `readonly`, `Tab` still enters the group and the arrow keys and `Space` change nothing.
 - ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field.Title` ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each option is a native `type="radio"` input named by its wrapping `label`. No `aria-checked` on the native radios: the checked state is native.
+- Hit area: the whole label is clickable and answers across at least 24 px of height with a mouse and 44 px on a coarse pointer, through an invisible layer behind its text; the native input extends the same way. On a coarse pointer the options of the default variant sit 24 px apart, so two hit areas never overlap.
 - WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -195,7 +196,7 @@ one option: a `label` that wraps a native radio and the option text from its def
 
 - Container queries: none.
 - Narrow (≤ 640 px or a narrow container): a horizontal group wraps onto more rows; labels wrap within their option.
-- Touch: the label is the target; the input grows to 44 px on `pointer: coarse`.
+- Touch: the label is the target, 44 px tall on `pointer: coarse`, with 24 px between options.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples

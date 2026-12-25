@@ -2,7 +2,7 @@
 
 > Part of [Design tokens](../tokens.md).
 
-223 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+224 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ## Colours (light and dark)
 
@@ -199,5 +199,6 @@ Theme utility classes that stand for a repeated class list. Write the utility, n
 | `focus-ring` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)` | The keyboard focus ring: 2px in --ring-color on :focus-visible, outline off. |
 | `focus-ring-offset` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` | The focus ring 2px clear of the control, the gap filled with --bg-canvas. |
 | `focus-ring-inset` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` | The focus ring drawn inside the edge, for rows and cells a container would clip. |
+| `tap-label` | `relative isolate before:content-[''] before:absolute before:-z-1 before:inset-x-0 before:inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:before:inset-y-[min(0rem,calc(50%-22px))]` | The hit area of the words beside a checkbox or a radio: 24px tall, 44px on touch, behind the text. |
 | `popup-enter` | `animate-popup-scale-in motion-reduce:animate-none` | The open motion of a popup panel (enter-active-class), off under reduced motion. |
 | `popup-leave` | `animate-popup-scale-out motion-reduce:animate-none` | The close motion of a popup panel (leave-active-class), off under reduced motion. |

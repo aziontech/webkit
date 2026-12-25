@@ -136,6 +136,6 @@ One page per group:
 
 ## Semantic tokens
 
-223 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+224 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 On its own page: [tokens/semantic-tokens.md](tokens/semantic-tokens.md). It covers: Colours (light and dark); Spacing, layout, shape and layers; Utilities.

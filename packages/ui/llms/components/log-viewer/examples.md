@@ -68,7 +68,7 @@ File: `examples/log-viewer/levels.vue`
 
 ### Step logs
 
-A deploy log split into its steps, the way GitHub Actions, Vercel and Netlify show a run. Still `LogViewer`, not a separate component: `LogViewer.Steps` makes each step a collapsible row with its status and its own log (Phased), or shows every line in one log (Complete). The `header` slot holds the title, the outcome and the time; `open-step` opens Build. For a wizard’s progress use `Stepper`, for request spans use `Trace`.
+A deploy log split into its steps, the way GitHub Actions, Vercel and Netlify show a run. Still `LogViewer`, not a separate component: `LogViewer.Steps` makes each step a collapsible row with its status, title and time, and holds its description and its own log inside (Phased), or shows every line in one log (Complete). The `header` slot holds the title, the outcome and the time; `open-step` opens Build. For a wizard’s progress use `Stepper`, for request spans use `Trace`.
 
 File: `examples/log-viewer/step-logs.vue`
 
@@ -80,6 +80,6 @@ File: `examples/log-viewer/step-logs-running.vue`
 
 ### Step logs error
 
-The same step logs after a failure: the failed step opens on its own with the reason in danger text, and the step after it is skipped. `#step-meta` adds a Skipped `Tag`, and `#step-empty` says why it never ran.
+The same step logs after a failure: the failed step opens on its own with the reason in danger text, and the step after it is skipped. `#step-meta` adds a Skipped mark inside the skipped step, and `#step-empty` says why it never ran.
 
 File: `examples/log-viewer/step-logs-error.vue`
