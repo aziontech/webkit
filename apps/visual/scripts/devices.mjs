@@ -118,8 +118,11 @@ function withRecorder(html, status) {
   return html.replace(/<head\b[^>]*>/i, (head) => `${head}<script>${RECORDER}${missing}</script>`)
 }
 
+const KEEP_ALIVE = 120_000
+
 async function recordingServer() {
   const inner = await serve(0)
+  inner.keepAliveTimeout = KEEP_ALIVE
   const upstream = `http://localhost:${inner.address().port}`
   const outer = createServer(async (request, response) => {
     try {
@@ -135,6 +138,7 @@ async function recordingServer() {
       response.writeHead(502).end(String(error))
     }
   })
+  outer.keepAliveTimeout = KEEP_ALIVE
   await new Promise((done) => outer.listen(PORT, done))
   return () => {
     outer.close()

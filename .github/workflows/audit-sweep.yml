@@ -59,10 +59,10 @@ jobs:
         shell: bash
         run: |
           node ../docs/scripts/serve.mjs &
-          (cd ../demos && node node_modules/vite/bin/vite.js preview --port 4174 --strictPort) &
-          node --input-type=module -e "const up = async (u) => { for (let i = 0; i < 120; i++) { try { if ((await fetch(u)).ok) return } catch {} await new Promise((r) => setTimeout(r, 500)) } throw new Error(u) }; await Promise.all(['http://localhost:4173/', 'http://localhost:4174/'].map(up))"
+          (cd ../demos && node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4174 --strictPort) &
+          node --input-type=module -e "const up = async (u) => { for (let i = 0; i < 120; i++) { try { if ((await fetch(u)).ok) return } catch {} await new Promise((r) => setTimeout(r, 500)) } throw new Error(u) }; await Promise.all(['http://localhost:4173/', 'http://127.0.0.1:4174/'].map(up))"
           set -o pipefail
-          node scripts/audit-probe.mjs --all --workers 4 --json "$RUNNER_TEMP/audit-sweep.json" | tee "$RUNNER_TEMP/audit-sweep.txt"
+          node scripts/audit-probe.mjs --all --demos http://127.0.0.1:4174 --workers 4 --json "$RUNNER_TEMP/audit-sweep.json" | tee "$RUNNER_TEMP/audit-sweep.txt"
         working-directory: apps/visual
         env:
           PORT: '4173'
