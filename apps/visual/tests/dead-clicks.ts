@@ -190,6 +190,7 @@ export async function findDeadClicks(
       if (!(await land(page, name, relist))) continue
       await page.evaluate(watch, MARK)
       refused = await hit(page)
+      if (refused && !(await relist()).includes(name)) continue
     }
     clicked.push(name)
     const works = await page
