@@ -52,18 +52,20 @@
 </script>
 
 <template>
-  <TopBarCreation
-    :account="account"
-    back-href=""
-    home-href="/console"
-    :breadcrumb="[]"
-    @navigate="onNavigate"
-    @account-select="onAccountSelect"
-  />
-  <CreateDeploySuccess
-    :deployment="deployment"
-    :next-steps="nextSteps"
-    @manage="router.push('/console/workloads/storefront')"
-    @next-step="onNextStep"
-  />
+  <div class="h-(--demo-viewport-height) overflow-auto">
+    <TopBarCreation
+      :account="account"
+      back-href=""
+      home-href="/console"
+      :breadcrumb="[]"
+      @navigate="onNavigate"
+      @account-select="onAccountSelect"
+    />
+    <CreateDeploySuccess
+      :deployment="deployment"
+      :next-steps="nextSteps"
+      @manage="router.push('/console/workloads/storefront')"
+      @next-step="onNextStep"
+    />
+  </div>
 </template>

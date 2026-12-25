@@ -4,15 +4,16 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, type Page } from '@playwright/test'
 
+import { findOffScaleHeights } from './box-heights'
 import { findDoubledLines } from './doubled-lines'
 import { findShortEmptyStates } from './empty-fill'
-import { findLowercaseTags } from './tag-case'
+import { findStrayEdges } from './left-edges'
 import { findTightRegions } from './region-gaps'
 import { findMixedRowOutlines } from './row-outlines'
 import { findIdleScrollArrows } from './scroll-arrows'
+import { findLowercaseTags } from './tag-case'
 import { findTextOnLines } from './text-on-line'
 import { findGraphicsOnTexture } from './texture-backdrop'
-import { findOffScaleHeights } from './box-heights'
 import { findMixedToolbarHeights } from './toolbar-heights'
 
 type Assert = typeof expect
@@ -43,6 +44,23 @@ export async function expectRegionGap(page: Page, assert: Assert = expect) {
     ),
     'two page regions sit closer than the group gap: put them in a stack that carries --layout-section-gap or --layout-group-gap'
   ).toEqual([])
+}
+
+export async function expectAlignedStarts(page: Page, assert: Assert = expect) {
+  await assert
+    .poll(
+      async () =>
+        (await page.evaluate(findStrayEdges)).map(
+          (stray) =>
+            `${stray.box} starts at ${stray.edge}px, the content at ${stray.content}px (${stray.aligned})`
+        ),
+      {
+        message:
+          'a box starts a few pixels off the line the page content starts on: every visible box of a page column starts on the same line (contributing/rules/styling.md, One start line per page)',
+        timeout: 10_000
+      }
+    )
+    .toEqual([])
 }
 
 export async function expectTextOffLines(page: Page, assert: Assert = expect) {

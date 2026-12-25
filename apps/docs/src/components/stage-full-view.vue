@@ -41,9 +41,9 @@
           v-if="moves.length"
           :items="moves"
           variant="outline"
-          size="small"
+          size="medium"
           :aria-label="label"
-          class="shrink-0"
+          class="shrink-0 self-start"
           @click="(event, id) => emit('move', event, id)"
         />
       </Drawer.Header>

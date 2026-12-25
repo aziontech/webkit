@@ -3,11 +3,11 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 943ba79f1d6ff4afedab1bf17c9ac336aef88138bbf8e4fa5fcf9f1e4ba689ce
-spec_version: 8
+checksum: 4e5c221f726eb7077c48fcda6cc8c6fab0e582cde2c2ce1832b31bc24d307891
+spec_version: 9
 template: 2
 created: 2026-11-10
-last_updated: 2026-11-27
+last_updated: 2026-12-25
 ---
 
 # PageTabs — Component Spec
@@ -40,6 +40,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 - Keep the labels to one word where possible.
 - Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
 - Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
+- Place it at the full width of the page. Inside a padded page wrapper, pull it out with `class="-mx-(--layout-boundary-inline)"`, or its row is inset twice.
 
 ## Usage
 
@@ -100,7 +101,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 ## States
 
 - Visual states: `default`; the tab states are owned by `tabs`
-- `data-column` mirrors the `column` prop on the root. The strip and its rule stay full bleed; with `data`, `form` or `focused` the tab row inside is capped at the same measure as the page column it sits over (`layout-column`, `layout-column-form`, `layout-column-focused`) and centred, so the first tab lines up with the content below. `full` leaves the row at the page boundary inset.
+- `data-column` mirrors the `column` prop on the root. The strip and its rule stay full bleed; with `data`, `form` or `focused` the tab row inside is capped at the same measure as the page column it sits over (`layout-column`, `layout-column-form`, `layout-column-focused`) and centred, so the box of the first tab, the one drawn while it is active, starts on the same line as the cards and headings below. `full` leaves the row at the page boundary inset.
 
 ## Motion & Animations
 
@@ -112,7 +113,6 @@ _none_: the active-tab indicator motion is owned by `tabs`.
 | ------------- | ----------------------- |
 | bottom rule   | `var(--border-default)` |
 | strip padding | `var(--spacing-sm)`     |
-| tab inset     | `var(--spacing-xs)`     |
 | actions gap   | `var(--spacing-xs)`     |
 
 ## Theme gaps
@@ -135,7 +135,7 @@ No built-in strings: the tab labels and the actions come from the consumer's slo
 
 ## Right-to-left
 
-- Layout: logical utilities only (`-ms-`, `margin-inline` from the column utilities); the tabs start at the inline start and the actions sit at the inline end.
+- Layout: logical utilities only (`margin-inline` from the column utilities); the tabs start at the inline start and the actions sit at the inline end.
 - Icons: none of its own.
 - Keyboard: owned by `tabs` (the arrow keys follow the reading direction).
 - User data: none.

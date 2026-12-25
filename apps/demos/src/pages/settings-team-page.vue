@@ -46,17 +46,20 @@
 </script>
 
 <template>
-  <EditTeamPage
+  <div
     v-if="team"
-    class="max-h-(--demo-viewport-height)"
-    :key="id"
-    :team="team"
-    :users="teamUsers"
-    :saving="saving"
-    :deleting="deleting"
-    @submit="onSubmit"
-    @delete="onDelete"
-  />
+    class="h-(--demo-viewport-height) overflow-auto"
+  >
+    <EditTeamPage
+      :key="id"
+      :team="team"
+      :users="teamUsers"
+      :saving="saving"
+      :deleting="deleting"
+      @submit="onSubmit"
+      @delete="onDelete"
+    />
+  </div>
   <StateErrorPage
     v-else
     :code="404"

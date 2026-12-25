@@ -514,6 +514,28 @@ describe('SaveBar', () => {
       host.remove()
     })
 
+    it('reserves scroll room under reduced motion too', async () => {
+      document.documentElement.dataset.motion = 'reduce'
+      const host = document.createElement('div')
+      host.style.cssText = 'height: 200px; overflow-y: auto'
+      document.body.appendChild(host)
+      const view = render(
+        {
+          components: { SaveBar },
+          template:
+            '<div><div style="height: 600px">Form</div><SaveBar>You have unsaved changes.</SaveBar></div>'
+        },
+        { container: host }
+      )
+      const root = view.getByTestId('save-bar')
+
+      await vi.waitFor(() => expect(root.style.height).toMatch(/^[1-9]\d*px$/))
+      expect(root.offsetHeight).toBeGreaterThan(0)
+      view.unmount()
+      host.remove()
+      delete document.documentElement.dataset.motion
+    })
+
     it('reserves scroll room once the content grows past the bar after it mounted', async () => {
       const rows = ref(1)
       const host = document.createElement('div')

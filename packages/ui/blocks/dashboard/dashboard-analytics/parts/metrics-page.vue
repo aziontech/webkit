@@ -240,6 +240,7 @@
       />
 
       <PageTabs
+        class="-mx-(--layout-boundary-inline)"
         :model-value="currentProduct.id"
         @update:model-value="selectProduct"
       >

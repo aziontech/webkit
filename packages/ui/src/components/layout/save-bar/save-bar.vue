@@ -183,7 +183,7 @@
   })
 
   const ROOT_CLASS =
-    'group/save-bar @container/save-bar sticky bottom-0 z-10 shrink-0 ' +
+    'group/save-bar @container/save-bar sticky bottom-0 z-10 shrink-0 transition-none ' +
     'data-[variant=floating]:h-0 data-[variant=plain]:border-t-(length:--border-width-default) data-[variant=plain]:border-(--border-muted) data-[variant=plain]:bg-(--bg-surface) ' +
     'data-[variant=fade]:bg-linear-to-b data-[variant=fade]:from-transparent data-[variant=fade]:to-(--bg-canvas) data-[variant=centered]:pointer-events-none'
 
@@ -265,7 +265,7 @@
           <div
             v-if="$slots['leading'] || $slots['default']"
             :data-testid="`${testId}__message`"
-            class="flex min-w-0 items-center gap-(--spacing-xs) ps-(--spacing-xs) text-body-sm text-(--text-default)"
+            class="flex min-w-0 items-center gap-(--spacing-xs) ps-(--spacing-xs) @max-md/save-bar:ps-0 text-body-sm text-(--text-default)"
           >
             <slot name="leading"><slot /></slot>
           </div>

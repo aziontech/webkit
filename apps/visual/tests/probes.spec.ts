@@ -13,6 +13,7 @@ import {
 } from './lib'
 import {
   composesTexture,
+  expectAlignedStarts,
   expectFilledEmptyStates,
   expectHeightScale,
   expectNoGraphicOnTexture,
@@ -44,6 +45,7 @@ const SHARED: Check[] = [
 ]
 
 const LAST: Check[] = [
+  { name: 'one start line', run: (page) => expectAlignedStarts(page, soft) },
   { name: 'region gap', run: (page) => expectRegionGap(page, soft) },
   { name: 'text on line', run: (page) => expectTextOffLines(page, soft) }
 ]

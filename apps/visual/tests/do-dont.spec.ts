@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -20,7 +20,16 @@ function routes(dir = DIST, out: string[] = []): string[] {
   return out
 }
 
-const pages = routes().filter((route) => !route.startsWith('/frame') && route !== '/404')
+const PAIR =
+  /data-slot="do-dont"|<(h[1-6]|dt|th|strong|b|summary|legend)\b[^>]*>(?:\s|<[^>]*>)*(?:do|don(?:['’]|&#39;)t|do not|never|avoid|recommended|when to use|when not to use|correct|incorrect|wrong|good|bad)[:.]?(?:\s|<[^>]*>)*<\/\1>/i
+
+const pages = routes().filter(
+  (route) =>
+    !route.startsWith('/frame') &&
+    !route.startsWith('/demos') &&
+    route !== '/404' &&
+    PAIR.test(readFileSync(join(DIST, route, 'index.html'), 'utf8'))
+)
 
 for (const path of pages) {
   test(`do and don't side by side ${path}`, async ({ page }) => {

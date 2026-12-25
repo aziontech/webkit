@@ -56,6 +56,10 @@ follows the nearest container.
   sticky action bar.
 - Add `.layout-boundary` (all insets) or `.layout-boundary-inline` (sides only, for a sticky bar) on
   the same block for the page inset. The boundary widens the cap by exactly the inset.
+- Start every visible box of a page on one line, the page inset: the tab row, the filter bar, the
+  cards, the tables and the headings. A picked tab is a visible box, so a tab row is never pulled
+  out to line up its text. `PageTabs` brings its own inset: place it at the full page width, or
+  with `class="-mx-(--layout-boundary-inline)"` inside a padded page.
 - Space sections with `gap-(--layout-section-gap)` and the parts inside one section with
   `gap-(--layout-group-gap)`. Where the parent cannot carry a `gap`, use `.layout-section-start` /
   `.layout-group-start`.
@@ -94,6 +98,8 @@ follows the nearest container.
   changes the metrics above it, a filter at the bottom of a card that narrows the list over it. The
   eye reads a filter as acting on what follows it; content above it that changes anyway looks
   unrelated, or unexplained.
+- Never start a visible box a few pixels off that line: no negative start margin on a tab row or a
+  card, and no second page inset inside a padded page.
 - Never write a literal length (`px`, `rem`) for a layout width; every measure is a token.
 - Never make the create action taller than the actions beside it (`size="large"` in a
   `PageHeader`): emphasis comes from `variant="primary"`, not from height.

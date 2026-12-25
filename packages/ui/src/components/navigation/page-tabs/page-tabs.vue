@@ -55,7 +55,7 @@
       :data-testid="`${testId}__row`"
       :class="ROW_CLASS"
     >
-      <div class="flex -ms-(--spacing-xs) min-w-0 flex-1 @max-xl/page-tabs:basis-full">
+      <div class="flex min-w-0 flex-1 @max-xl/page-tabs:basis-full">
         <TabsRoot
           v-model="value"
           :data-testid="`${testId}__tabs`"
