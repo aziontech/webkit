@@ -90,7 +90,7 @@
       data-testid="edit-function__loading"
     >
       <div
-        class="flex shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-md"
+        class="flex shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--layout-boundary-inline) bar-md"
       >
         <Skeleton
           width="var(--size-40)"

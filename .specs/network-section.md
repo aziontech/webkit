@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 8
+spec_version: 9
 created: 2026-11-04
-last_updated: 2026-12-07
-checksum: 3fe7568f001bfc67d31e15fd663ab970477a879d10e1c0e63bfce1d525e25cdb
+last_updated: 2026-12-25
+checksum: be37b21cb95a2c979676860009899408b6d2c6aabf2027c020565ed0603e2a30
 ---
 
 # NetworkSection — Component Spec
@@ -150,7 +150,7 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 | anchor scroll offset              | `var(--spacing-2xl)`                                                                             |
 | copy rhythm                       | `var(--spacing-md)`                                                                              |
 | band rhythm                       | `var(--spacing-xl)`                                                                              |
-| band inset                        | `var(--spacing-2xl)`                                                                             |
+| band inset                        | `var(--spacing-2xl)`, sides `var(--spacing-xl)` under `md` |
 | claims width                      | `var(--container-sm)`                                                                            |
 | headline width                    | `var(--container-lg)`                                                                            |
 | globe land dots                   | `var(--text-default)`                                                                            |

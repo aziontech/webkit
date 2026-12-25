@@ -8,9 +8,10 @@ export type StrayEdge = {
 export function findStrayEdges(): StrayEdge[] {
   type Edge = { element: Element; at: number; box: boolean; top: number; bottom: number }
 
-  const REGIONS = 'main, [role="main"], [role="dialog"], [role="alertdialog"]'
+  const REGIONS =
+    'main, [role="main"], [role="dialog"], [role="alertdialog"], [data-slot$="-section"]'
   const FLOATING =
-    '[role="listbox"], [role="menu"], [role="tooltip"], [popover], [data-demo-bar], [aria-hidden="true"]:not([data-testid$="__indicator"]), [inert], [data-slot="flow-diagram"], svg, canvas, pre'
+    '[role="listbox"], [role="menu"], [role="tooltip"], [popover], [data-demo-bar], [aria-hidden="true"]:not([data-testid$="__indicator"]), [inert], [data-slot="flow-diagram"], [data-slot="console-mockup"], [data-slot="pagination"], svg, canvas, pre'
   const MIN_SIZE = 16
   const NEAR = 2
   const FAR = 15
@@ -56,16 +57,18 @@ export function findStrayEdges(): StrayEdge[] {
   const start = (rect: DOMRect) => (rtl ? innerWidth - rect.right : rect.left)
 
   const centred = (element: Element, width: number) => {
+    const row = (parent: Element) => {
+      const style = getComputedStyle(parent)
+      return (
+        style.display.includes('flex') &&
+        style.flexDirection.startsWith('row') &&
+        style.justifyContent.includes('center') &&
+        parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) >
+          width + 2
+      )
+    }
     const parent = element.parentElement
-    if (!parent) return false
-    const style = getComputedStyle(parent)
-    return (
-      style.display.includes('flex') &&
-      style.flexDirection.startsWith('row') &&
-      style.justifyContent.includes('center') &&
-      parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) >
-        width + 2
-    )
+    return Boolean(parent && (row(parent) || (parent.parentElement && row(parent.parentElement))))
   }
 
   const textStart = (element: Element) => {
@@ -84,8 +87,9 @@ export function findStrayEdges(): StrayEdge[] {
       const style = getComputedStyle(element)
       if (style.position === 'fixed' || style.display === 'inline') return
       const rect = element.getBoundingClientRect()
-      const spans = rect.width >= column.width - 1
-      if (element !== region && !spans && painted(element)) {
+      const group = element.matches('[data-slot="toggle-group"]')
+      const spans = !group && rect.width >= column.width - 1
+      if (element !== region && !spans && (group || painted(element))) {
         if (rect.width >= MIN_SIZE && rect.height >= MIN_SIZE && !centred(element, rect.width))
           edges.push({ element, at: start(rect), box: true, top: rect.top, bottom: rect.bottom })
         return

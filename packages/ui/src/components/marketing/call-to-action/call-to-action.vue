@@ -238,7 +238,7 @@
         class="flex flex-col md:flex-row"
       >
         <div
-          class="flex flex-col justify-between gap-(--spacing-xl) bg-(--bg-surface) p-(--spacing-2xl) md:basis-2/3 md:grow"
+          class="flex flex-col justify-between gap-(--spacing-xl) bg-(--bg-surface) p-(--spacing-2xl) max-md:px-(--spacing-xl) md:basis-2/3 md:grow"
         >
           <ModuleHeader
             :framed="false"
@@ -257,7 +257,7 @@
 
         <div
           v-if="hasDescription()"
-          class="bg-(--bg-surface-raised) p-(--spacing-2xl) md:basis-1/3 md:shrink-0"
+          class="bg-(--bg-surface-raised) p-(--spacing-2xl) max-md:px-(--spacing-xl) md:basis-1/3 md:shrink-0"
         >
           <p class="m-0 text-pretty text-heading-sm text-(--text-muted)">
             <slot>{{ description }}</slot>
@@ -267,7 +267,7 @@
 
       <div
         v-else
-        class="flex flex-col gap-(--spacing-xl) bg-(--bg-surface) p-(--spacing-2xl) md:flex-row md:items-center md:justify-start md:gap-(--spacing-2xl)"
+        class="flex flex-col gap-(--spacing-xl) bg-(--bg-surface) p-(--spacing-2xl) max-md:px-(--spacing-xl) md:flex-row md:items-center md:justify-start md:gap-(--spacing-2xl)"
       >
         <ModuleHeader
           :framed="false"

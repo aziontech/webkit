@@ -3,10 +3,10 @@ name: media-split
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 12
-checksum: bb1dbbd53555e1710e395a86644ba96c471c201c0485d5c408b755f98628e09c
+spec_version: 13
+checksum: cd2437e9a0e397afec2cc06e3fda00f0220b9296442f0dcfc3acf3e6fc9ce7e6
 created: 2026-09-22
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 ---
 
 # Media Split — Component Spec
@@ -162,7 +162,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 - The media half is grounded on a `texture` the band paints itself: `texture` picks the material, `textureSize` its pitch and `textureFade` how it reaches zero before the cell's edges, so a transparent scene has something to sit on and the seam stays the only hard line. `texture="none"` leaves the cell bare; no media, no layer
 - `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges, by the same padding token as the copy cell (`--spacing-xl`, `--spacing-2xl` at `size="large"`): off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice. The ground fills the cell either way, so the texture reaches the seam even when the media does not
 - `data-media-fill` mirrors the `mediaFill` prop. `surface` paints the media cell `var(--bg-surface)`, so the asset sits on its own plate one step off the page; `canvas` paints it `var(--bg-canvas)` and, with `divided` off, the whole band sits on the page
-- `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band whose copy cell holds only a headline and its actions. While a horizontal band is split but narrower than 72rem, its halves are too narrow for that padding, so the large copy cell pads `var(--spacing-xl)` there and the `heading-xl` headline keeps its width (a two-line headline stays two lines from the split up). The padding follows the type, so a call site never re-spaces a large band by hand
+- `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band whose copy cell holds only a headline and its actions. While a horizontal band is split but narrower than 72rem, its halves are too narrow for that padding, so the large copy cell pads `var(--spacing-xl)` there and the `heading-xl` headline keeps its width (a two-line headline stays two lines from the split up). The padding follows the type, so a call site never re-spaces a large band by hand. Under 40rem the large copy cell keeps its block padding and pads `var(--spacing-xl)` on its sides, so on a phone the band starts on the same line as the bands and cards around it (decision A10-EDGE-1)
 - `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` sets the stack on the cell's vertical middle and floors the actions all the same. The text stays flush with the leading edge either way
 - `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is covered by a single `<a>` (`__media-link`) named by the band's `title`, and a chevron affordance sits at its closing lower corner, inset by the copy cell's own padding (`var(--spacing-2xl)` when `size` is `large`) so it shares the floor of the actions, and grown to the large button's height and type (`text-button-lg`) on a `large` band so it reads as the same control: `opacity-0` at rest, revealed on `hover` anywhere on the band and on the cell's own `focus-visible`, so the keyboard reaches the same affordance the pointer does. The cell also takes the shared linked-cell fill (roadmap 2.13): one `var(--bg-hover)` layer behind its content rises on hover of the band and on the cell's own `focus-visible`, under the inset ring. The affordance is `aria-hidden` decoration, never a nested control: the cell is the link
 - An unsafe `mediaHref` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: no `data-media-href`, no link, and a click on the band follows nothing. So does a `mediaHref` on a band with no media (no `src` and no `media` slot): the link lives in the media cell, so give such a band its link in `actions`.
@@ -191,7 +191,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 | media affordance               | `var(--secondary)` on `var(--secondary-foreground)`, `var(--shape-button)`                                                                  |
 | band rules, marks and the seam | `var(--border-default)`                                                                                                                     |
 | spacing (cell padding)         | `var(--spacing-xl)`                                                                                                                         |
-| spacing (copy cell, `large`)   | `var(--spacing-2xl)`                                                                                                                        |
+| spacing (copy cell, `large`)   | `var(--spacing-2xl)`, sides `var(--spacing-xl)` under 40rem                                                                                                                        |
 | media ground ink               | `var(--text-default)`, mixed down by `texture`                                                                                              |
 | spacing (copy stack)           | `var(--spacing-lg)`                                                                                                                         |
 | spacing (copy to actions)      | `var(--spacing-2xl)`                                                                                                                        |

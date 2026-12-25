@@ -3,10 +3,10 @@ name: call-to-action
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 8
-checksum: f3ff782e247ad6fe90383c5c2b6b80c6e24d8aa2c9820ad66b0ecc48dadbe070
+spec_version: 9
+checksum: d2607dc20da1a7c8d000234204a57c4786f5a4a72c81e6412c432c81df7d611f
 created: 2026-09-22
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 ---
 
 # Call To Action — Component Spec
@@ -206,7 +206,7 @@ _none_
 | panel surface (`panel`)                                       | `var(--bg-surface)`                       |
 | lead cell surface (`split`, `lead`)                           | `var(--bg-surface-raised)`                |
 | panel rules and marks                                         | `var(--border-default)`                   |
-| spacing (panel padding, `panel`)                              | `var(--spacing-2xl)`                      |
+| spacing (panel padding, `panel`)                              | `var(--spacing-2xl)`, sides `var(--spacing-xl)` under `md` |
 | spacing (cell padding, `split`, `lead`)                       | `var(--spacing-xl)`                       |
 | copy measure (`lead`)                                         | `var(--container-2xl)`                    |
 | headline measure (`split`)                                    | `var(--container-xl)`                     |
