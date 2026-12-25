@@ -70,9 +70,10 @@ export async function openAuditPage(
   await page.clock.setFixedTime(NOW)
   const separator = url.includes('?') ? '&' : '?'
   await page.goto(`${url}${separator}theme=${mode.theme}&dir=${mode.dir}`, {
-    waitUntil: 'networkidle',
+    waitUntil: 'load',
     timeout: 30_000
   })
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
   if (example) await page.locator('[data-example][data-ready]').waitFor({ timeout: 15_000 })
   await page.evaluate(async () => {
     await document.fonts.ready
