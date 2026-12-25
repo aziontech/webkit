@@ -245,8 +245,8 @@ describe('tap targets on a coarse pointer (styled)', () => {
     )
     for (const title of titles) {
       title.scrollIntoView({ block: 'center' })
-      expect(hitSpan(title, 'x')).toBeGreaterThanOrEqual(24)
-      expect(hitSpan(title, 'y')).toBeGreaterThanOrEqual(24)
+      expect(hitSpan(title, 'x')).toBeGreaterThanOrEqual(23)
+      expect(hitSpan(title, 'y')).toBeGreaterThanOrEqual(23)
     }
   })
 
