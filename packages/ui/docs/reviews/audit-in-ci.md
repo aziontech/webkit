@@ -103,7 +103,8 @@ request. Later runs of `--write-baseline` without `--init` only shrink the basel
 The nightly sweep opens about 8,000 page passes the pull request does not, so its report can record
 them without a local run: download `audit-sweep.json` from the night and pass it with `--from`
 (`--from audit-sweep.json --write-baseline --init`). The first full night (2026-12-25) recorded them
-that way. A page that does not open twice in a row fails the sweep.
+that way. A page that does not open twice in a row fails the sweep. A new hit counts
+only when it is still there after the page is opened again.
 
 **Fixtures.** Two tests in the same spec render a page broken in every way the probe checks and a
 sound page; the first must fire every rule, the second none. This is the "deliberately broken

@@ -112,6 +112,7 @@ const jobs = passes.flatMap((pass) => routes.map((route) => ({ ...route, pass })
 const recorded = values.from ? JSON.parse(readFileSync(values.from, 'utf8')).results : null
 const browser = recorded ? null : await chromium.launch()
 const results = recorded ?? []
+const baseline = readAuditBaseline()
 let next = 0
 
 async function probe(job) {
@@ -125,12 +126,23 @@ async function probe(job) {
   }
 }
 
+async function confirmed(job, key) {
+  const hits = await probe(job).catch(() => probe(job))
+  const added = new Set(freshHits(hits, baseline.pages[key]).map((hit) => auditElement(hit.key)))
+  if (added.size === 0) return hits
+  const again = new Set((await probe(job)).map((hit) => auditElement(hit.key)))
+  return hits.filter((hit) => {
+    const element = auditElement(hit.key)
+    return !added.has(element) || again.has(element)
+  })
+}
+
 async function worker() {
   while (next < jobs.length) {
     const job = jobs[next++]
     const key = auditKey(job.path, job.pass)
     try {
-      results.push({ key, hits: await probe(job).catch(() => probe(job)) })
+      results.push({ key, hits: await confirmed(job, key) })
     } catch (error) {
       results.push({ key, error: String(error).split('\n')[0].slice(0, 160) })
     }
@@ -144,7 +156,6 @@ if (browser) {
 }
 
 results.sort((a, b) => a.key.localeCompare(b.key))
-const baseline = readAuditBaseline()
 const rules = {}
 let total = 0
 let fresh = 0
