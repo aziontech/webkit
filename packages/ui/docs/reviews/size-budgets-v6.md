@@ -9084,3 +9084,6 @@ Budget-raise: command 37.55 KB → 37.7 KB (measured 37.64 KB): a popover, menu 
 Budget-raise: command-root 30.15 KB → 30.3 KB (measured 30.24 KB): a popover, menu or list that opens on a touch screen leaves its text field alone, so the on-screen keyboard stays closed (A9-TCH-1).
 Budget-raise: popover 15.4 KB → 15.55 KB (measured 15.50 KB): a popover, menu or list that opens on a touch screen leaves its text field alone, so the on-screen keyboard stays closed (A9-TCH-1).
 Budget-raise: popover-root 9.05 KB → 9.2 KB (measured 9.18 KB): a popover, menu or list that opens on a touch screen leaves its text field alone, so the on-screen keyboard stays closed (A9-TCH-1).
+Budget-raise: console-layout-tools-trigger 4.95 KB → 5 KB (measured just over 4.95 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
+Budget-raise: contact-hub-section 10.6 KB → 10.65 KB (measured just over 10.6 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
+Budget-raise: table-cell-id 6.35 KB → 6.4 KB (measured just over 6.35 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).

@@ -137,7 +137,7 @@ const TOKEN_CHECKS = [
     id: 'rtl-double-flip',
     wide: true,
     regex:
-      /(["'`])(?=[^"'`]*(?<![\w-])az-(?:(?:(?:circle-)?(?:chevron|arrow)|chevrons|arrow-(?:down|up)|caret)-(?:left|right)|arrow-(?:left|right)-to-line|panel-left(?:-close|-open)?|delete-left|forward|log-in|log-out|reply|send|undo)(?![\w-]))[^"'`]*?(?<![^\s"'`])(?:[^\s"'`]*:)?rtl:-?rotate-180(?![^\s"'`])/g,
+      /(["'`])(?=[^"'`]*(?<![\w-])az-(?:(?:circle-(?:chevron|arrow)|chevrons?|arrow(?:-down|-up)?|caret)-(?:left|right)(?:-to-line)?|panel-left(?:-close|-open)?|delete-left|forward|log-(?:in|out)|reply|send|undo)(?![\w-]))[^"'`]*?(?<![^\s"'`])(?:[^\s"'`]*:)?rtl:-?rotate-180(?![^\s"'`])/g,
     message:
       'rtl:rotate-180 on a directional icon. `@aziontech/ui/styles` already mirrors every ' +
       'directional `az-*` glyph under RTL with `scale: -1 1`; adding a rotation composes with ' +

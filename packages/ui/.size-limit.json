@@ -18,7 +18,7 @@
   {
     "name": "console-layout-tools-trigger",
     "path": "src/components/layout/console-layout/console-layout-tools-trigger/console-layout-tools-trigger.vue",
-    "limit": "4.95 KB"
+    "limit": "5 KB"
   },
   {
     "name": "site-layout",
@@ -774,7 +774,7 @@
   {
     "name": "contact-hub-section",
     "path": "src/components/section/contact-hub-section/contact-hub-section.vue",
-    "limit": "10.6 KB"
+    "limit": "10.65 KB"
   },
   {
     "name": "listing-table-section",
@@ -1627,7 +1627,7 @@
   {
     "name": "table-cell-id",
     "path": "src/components/data/table/table-cell-id/table-cell-id.vue",
-    "limit": "6.35 KB",
+    "limit": "6.4 KB",
     "entryOnly": true
   },
   {
