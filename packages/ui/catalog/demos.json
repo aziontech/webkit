@@ -322,9 +322,11 @@
     {"kind":"agent-task","id":"resource-delete"},
     {"kind":"agent-task","id":"assistant-chat"},
     {"kind":"visual","id":"audit-probe"},
+    {"kind":"visual","id":"dead-clicks"},
     {"kind":"visual","id":"demos"},
     {"kind":"visual","id":"empty-fill"},
-    {"kind":"visual","id":"keyboard"}
+    {"kind":"visual","id":"keyboard"},
+    {"kind":"visual","id":"menu-navigation"}
    ],
    "flow": "resources"
   },

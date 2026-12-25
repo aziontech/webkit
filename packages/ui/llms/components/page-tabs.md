@@ -69,6 +69,7 @@ json_url: https://design.azion.run/components/page-tabs.json
 - Keep the labels to one word where possible.
 - Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
 - Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
+- Place it at the full width of the page. Inside a padded page wrapper, pull it out with `class="-mx-(--layout-boundary-inline)"`, or its row is inset twice.
 
 ## Related
 
@@ -101,7 +102,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 ## States
 
 - Visual states: `default`; the tab states are owned by `tabs`
-- `data-column` mirrors the `column` prop on the root. The strip and its rule stay full bleed; with `data`, `form` or `focused` the tab row inside is capped at the same measure as the page column it sits over (`layout-column`, `layout-column-form`, `layout-column-focused`) and centred, so the first tab lines up with the content below. `full` leaves the row at the page boundary inset.
+- `data-column` mirrors the `column` prop on the root. The strip and its rule stay full bleed; with `data`, `form` or `focused` the tab row inside is capped at the same measure as the page column it sits over (`layout-column`, `layout-column-form`, `layout-column-focused`) and centred, so the box of the first tab, the one drawn while it is active, starts on the same line as the cards and headings below. `full` leaves the row at the page boundary inset.
 
 ## Accessibility
 
