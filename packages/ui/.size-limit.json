@@ -152,7 +152,7 @@
   {
     "name": "collection-preferences",
     "path": "src/components/data/collection-preferences/collection-preferences.vue",
-    "limit": "37.2 KB"
+    "limit": "37.25 KB"
   },
   {
     "name": "card",
@@ -2818,7 +2818,7 @@
   {
     "name": "panel",
     "path": "src/components/overlay/panel/index.ts",
-    "limit": "15.65 KB"
+    "limit": "15.7 KB"
   },
   {
     "name": "panel-root",

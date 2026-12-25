@@ -9112,3 +9112,5 @@ Budget-raise: css-console 30.35 KB → 30.55 KB (measured 30.50 KB): the theme a
 Budget-raise: console-layout-root 114.4 KB → 114.45 KB (measured just over 114.4 KB): a trail that would show less than half of the current page moves the parent into the menu (A10-TAP-1).
 Budget-raise: article-body-section 62.25 KB → 62.3 KB (measured just over 62.25 KB): a trail that would show less than half of the current page moves the parent into the menu (A10-TAP-1).
 Budget-raise: chart-card-header 0.53 KB → 0.55 KB (measured just over 0.53 KB): on touch the header keeps room between a Hint and the buttons beside it, so their tap areas do not overlap (A10-TAP-1).
+Budget-raise: collection-preferences 37.2 KB → 37.25 KB (measured just over 37.2 KB in CI): the controls of a panel header keep 12px between them on touch, so their tap areas do not overlap (A10-TAP-1).
+Budget-raise: panel 15.65 KB → 15.7 KB (measured just over 15.65 KB in CI): the controls of a panel header keep 12px between them on touch, so their tap areas do not overlap (A10-TAP-1).
