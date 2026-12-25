@@ -834,8 +834,11 @@ jobs:
           name: sites
           path: apps
 
+      - name: Let git read the checkout inside the container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Scope the probes to the changed components and blocks
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"
+        run: node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"
 
       - name: Run visual tests (shard ${{ matrix.shard }}/8)
         run: pnpm --filter @aziontech/ui-visual exec playwright test --grep-invert "answers a (click|tap)" --shard=${{ matrix.shard }}/8

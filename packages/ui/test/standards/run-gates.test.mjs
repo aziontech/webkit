@@ -95,7 +95,9 @@ const CI_ONLY = {
     'the styled visual suite, needs the built sites',
   'pnpm --filter @aziontech/ui-visual exec playwright test --grep "answers a (click|tap)" --shard=${{ matrix.shard }}/8 --output=test-results/clicks':
     'the styled visual suite, needs the built sites',
-  'git config --global --add safe.directory "$GITHUB_WORKSPACE" && node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"':
+  'git config --global --add safe.directory "$GITHUB_WORKSPACE"':
+    'the visual job runs in a container that does not own the checkout',
+  'node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"':
     'scopes the visual probes to the pull request merge commit; needs its first parent',
   'printf \'%s\\n\' "$PR_TITLE" | pnpm exec commitlint --verbose': 'needs the PR title'
 }
