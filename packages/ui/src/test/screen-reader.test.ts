@@ -368,6 +368,7 @@ describe('screen-reader smoke · console blocks', () => {
     expect(await commands.ariaSnapshot('[data-testid="console-layout__header"]'))
       .toMatchInlineSnapshot(`
         "- banner "Global header":
+          - button "Collapse sidebar" [expanded]
           - button "Search"
           - link "Create":
             - /url: /create
