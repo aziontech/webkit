@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -10,6 +10,7 @@ import { chromium } from '@playwright/test'
 import {
   AUDIT_BASELINE,
   AUDIT_PASSES,
+  auditElement,
   auditKey,
   auditPage,
   freshHits,
@@ -31,6 +32,7 @@ const { values } = parseArgs({
     'write-baseline': { type: 'boolean', default: false },
     init: { type: 'boolean', default: false },
     arm: { type: 'boolean', default: false },
+    from: { type: 'string', default: '' },
     json: { type: 'string', default: '' }
   }
 })
@@ -67,6 +69,16 @@ function docsPages() {
   return out.sort()
 }
 
+function demoPages() {
+  if (!values.all) return DEMO_ROUTES.map((route) => route.path)
+  const index = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../../packages/ui/catalog/demos.json'
+  )
+  const every = JSON.parse(readFileSync(index, 'utf8')).routes.flatMap((route) => route.url ?? [])
+  return [...new Set([...DEMO_ROUTES.map((route) => route.path), ...every])]
+}
+
 const only = new Set(values.only.split(','))
 const routes = [
   ...(only.has('pages') ? docsPages().map((path) => ({ path, url: `${values.base}${path}` })) : []),
@@ -87,9 +99,9 @@ const routes = [
       )
     : []),
   ...(only.has('demos')
-    ? DEMO_ROUTES.map((route) => ({
-        path: `demos${route.path}`,
-        url: `${values.demos}${route.path}`
+    ? demoPages().map((path) => ({
+        path: `demos${path}`,
+        url: `${values.demos}${path}`
       }))
     : [])
 ].filter((route) => new RegExp(values.filter).test(route.path))
@@ -97,23 +109,28 @@ const routes = [
 const passes = values.passes.split(',').filter((pass) => pass in AUDIT_PASSES)
 const jobs = passes.flatMap((pass) => routes.map((route) => ({ ...route, pass })))
 
-const browser = await chromium.launch()
-const results = []
+const recorded = values.from ? JSON.parse(readFileSync(values.from, 'utf8')).results : null
+const browser = recorded ? null : await chromium.launch()
+const results = recorded ?? []
 let next = 0
+
+async function probe(job) {
+  const { page, close } = await openAuditPage(browser, job.url, job.pass, {
+    example: !!job.example
+  })
+  try {
+    return await auditPage(page, job.pass)
+  } finally {
+    await close()
+  }
+}
 
 async function worker() {
   while (next < jobs.length) {
     const job = jobs[next++]
     const key = auditKey(job.path, job.pass)
     try {
-      const { page, close } = await openAuditPage(browser, job.url, job.pass, {
-        example: !!job.example
-      })
-      try {
-        results.push({ key, hits: await auditPage(page, job.pass) })
-      } finally {
-        await close()
-      }
+      results.push({ key, hits: await probe(job).catch(() => probe(job)) })
     } catch (error) {
       results.push({ key, error: String(error).split('\n')[0].slice(0, 160) })
     }
@@ -121,16 +138,20 @@ async function worker() {
   }
 }
 
-await Promise.all(Array.from({ length: Number(values.workers) }, worker))
-await browser.close()
+if (browser) {
+  await Promise.all(Array.from({ length: Number(values.workers) }, worker))
+  await browser.close()
+}
 
 results.sort((a, b) => a.key.localeCompare(b.key))
 const baseline = readAuditBaseline()
 const rules = {}
 let total = 0
 let fresh = 0
+let failed = 0
 for (const result of results) {
   if (result.error) {
+    failed++
     console.log(`${result.key}\n  error ${result.error}`)
     continue
   }
@@ -146,7 +167,9 @@ for (const result of results) {
 }
 
 console.log(
-  `\n${results.length} page passes, ${total} hits, ${fresh} not in the baseline\n${Object.entries(
+  `\n${
+    results.length
+  } page passes, ${total} hits, ${fresh} not in the baseline, ${failed} pages that did not open\n${Object.entries(
     rules
   )
     .sort(([, a], [, b]) => b - a)
@@ -167,10 +190,10 @@ if (values['write-baseline']) {
       if (baseline.pages[result.key]) pages[result.key] = baseline.pages[result.key]
       continue
     }
-    const found = [...new Set(result.hits.map((hit) => hit.key))]
+    const found = [...new Set(result.hits.map((hit) => auditElement(hit.key)))]
     const kept = values.init
       ? found
-      : (baseline.pages[result.key] ?? []).filter((known) => found.includes(known))
+      : (baseline.pages[result.key] ?? []).filter((known) => found.includes(auditElement(known)))
     if (kept.length > 0) pages[result.key] = kept.sort()
   }
   for (const [key, list] of Object.entries(baseline.pages))
@@ -179,9 +202,12 @@ if (values['write-baseline']) {
   const armed = baseline.armed || values.arm
   writeFileSync(AUDIT_BASELINE, `${JSON.stringify({ armed, pages: sorted }, null, 2)}\n`)
   console.log(
-    `${relative(process.cwd(), AUDIT_BASELINE)} written: ${Object.keys(sorted).length} page passes, ${armed ? 'armed' : 'not armed'}${values.init ? '' : ' (only shrinks; pass --init to record new hits)'}`
+    `${relative(process.cwd(), AUDIT_BASELINE)} written: ${
+      Object.keys(sorted).length
+    } page passes, ${armed ? 'armed' : 'not armed'}${
+      values.init ? '' : ' (only shrinks; pass --init to record new hits)'
+    }`
   )
 }
 
-if (values['write-baseline']) process.exit(0)
-process.exit(fresh > 0 && baseline.armed ? 1 : 0)
+if (!values['write-baseline'] && baseline.armed && (fresh > 0 || failed > 0)) process.exitCode = 1

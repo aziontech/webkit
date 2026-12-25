@@ -50,7 +50,7 @@ export async function openAuditPage(
     deviceScaleFactor: 1
   })
   await context.route(
-    (target) => target.hostname !== 'localhost',
+    (target) => !['localhost', '127.0.0.1'].includes(target.hostname),
     (route) => route.abort()
   )
   await context.addInitScript(
@@ -107,7 +107,13 @@ export type AuditHit = { rule: AuditRule; key: string; detail: string }
 
 export const AUDIT_PASSES: Record<
   AuditPass,
-  { width: number; theme: 'light' | 'dark'; dir: 'ltr' | 'rtl'; touch: boolean; rules: AuditRule[] }
+  {
+    width: number
+    theme: 'light' | 'dark'
+    dir: 'ltr' | 'rtl'
+    touch: boolean
+    rules: AuditRule[]
+  }
 > = {
   phone: {
     width: 390,
@@ -211,7 +217,11 @@ export function probeAudit(rules: string[]): AuditHit[] {
     ].join('')
   }
   const add = (rule: AuditRule, el: Element | null, detail: string, key?: string) =>
-    out.push({ rule, key: `${rule}|${key ?? (el ? describe(el) : '')}`, detail })
+    out.push({
+      rule,
+      key: `${rule}|${key ?? (el ? describe(el) : '')}`,
+      detail
+    })
   const clipped = (el: Element) => {
     for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
       if (/auto|scroll|hidden|clip/.test(getComputedStyle(node).overflowX)) return true
@@ -284,7 +294,11 @@ export function probeAudit(rules: string[]): AuditHit[] {
       if (!box || box.width < 3) continue
       if (Math.min(box.width, box.height) >= floor) continue
       if (box.top < 0 || box.bottom > vh || box.left < 0 || box.right > vw)
-        target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+        target.scrollIntoView({
+          block: 'center',
+          inline: 'center',
+          behavior: 'instant'
+        })
       const width = hitSpan(target, 'x')
       const height = hitSpan(target, 'y')
       if (width === null || height === null) continue
@@ -293,7 +307,11 @@ export function probeAudit(rules: string[]): AuditHit[] {
     window.scrollTo({ left: start.x, top: start.y, behavior: 'instant' })
     recheck = () => {
       for (const { el, target, size } of short) {
-        target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+        target.scrollIntoView({
+          block: 'center',
+          inline: 'center',
+          behavior: 'instant'
+        })
         const width = hitSpan(target, 'x')
         const height = hitSpan(target, 'y')
         if (width === null || height === null || Math.min(width, height) < floor)
@@ -412,7 +430,9 @@ export function probeAudit(rules: string[]): AuditHit[] {
         .filter(Boolean)
         .map((id) => document.getElementById(id)?.textContent ?? '')
         .join(' ')
-      const said = `${el.getAttribute('aria-label') ?? ''} ${el.textContent ?? ''} ${el.getAttribute('title') ?? ''} ${described}`
+      const said = `${el.getAttribute('aria-label') ?? ''} ${
+        el.textContent ?? ''
+      } ${el.getAttribute('title') ?? ''} ${described}`
       if (!NOTICE.test(said)) add('new-tab-unannounced', el, el.getAttribute('href') ?? '')
     }
   }
@@ -467,7 +487,12 @@ export function probeAudit(rules: string[]): AuditHit[] {
     })
     const rects: { rect: DOMRect; owner: Element }[] = []
     const clipOf = (owner: Element) => {
-      const clip = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity }
+      const clip = {
+        left: -Infinity,
+        top: -Infinity,
+        right: Infinity,
+        bottom: Infinity
+      }
       for (
         let node = owner.parentElement;
         node && node !== document.body;
@@ -498,7 +523,10 @@ export function probeAudit(rules: string[]): AuditHit[] {
           const right = Math.min(rect.right, clip.right)
           const bottom = Math.min(rect.bottom, clip.bottom)
           if (right - left > 2 && bottom - top > 2)
-            rects.push({ rect: new DOMRect(left, top, right - left, bottom - top), owner })
+            rects.push({
+              rect: new DOMRect(left, top, right - left, bottom - top),
+              owner
+            })
         }
       }
     const barOver = (el: Element, owner: Element, x: number, y: number) => {
