@@ -220,7 +220,7 @@ flowchart LR
 ### 4.2 Visual suite — `governance.yml` → `site` + `visual` jobs (+ `visual-baselines.yml` for baselines)
 
 - The `site` job builds the docs site and the demos once and uploads both `dist/` folders. The `site-pages` jobs (smoke, shell, lighthouse) check the docs pages beside the visual shards.
-- The `visual` job runs **in the Playwright image** (`mcr.microsoft.com/playwright:v1.66.0-noble`), sharded ×8 (`playwright test --shard=<i>/8`), as soon as the `site` job uploads its build; it downloads the built sites instead of rebuilding them.
+- The `visual` job runs **in the Playwright image** (`mcr.microsoft.com/playwright:v1.66.0-noble`), sharded ×8 (`playwright test --shard=<i>/8`; the tests that click every demo control are sharded on their own, so no shard gets them all), as soon as the `site` job uploads its build; it downloads the built sites instead of rebuilding them.
 - On failure it uploads the Playwright HTML report and `test-results/` (expected / actual / diff images).
 - Baseline regeneration is dispatch-only via `.github/workflows/visual-baselines.yml`: `update_baselines=true` runs `--update-snapshots=all` in the same image and uploads `visual-baselines` to review and commit; the optional `grep` input narrows it.
 

@@ -838,9 +838,15 @@ jobs:
         run: node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"
 
       - name: Run visual tests (shard ${{ matrix.shard }}/8)
-        run: pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/8
+        run: pnpm --filter @aziontech/ui-visual exec playwright test --grep-invert "answers a (click|tap)" --shard=${{ matrix.shard }}/8
         env:
           VISUAL_PROBE_SCOPE: ${{ runner.temp }}/probe-scope.json
+
+      - name: Click every control of the demos (shard ${{ matrix.shard }}/8)
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @aziontech/ui-visual exec playwright test --grep "answers a (click|tap)" --shard=${{ matrix.shard }}/8 --output=test-results/clicks
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/clicks
 
       - name: Upload the report on failure or when baselines change
         id: report

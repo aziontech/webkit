@@ -91,7 +91,9 @@ const CI_ONLY = {
   'pnpm --filter @aziontech/ui run check:consumer-types': 'packs and builds a consumer app',
   'pnpm exec vitest run --shard=${{ matrix.shard }}/4':
     'the browser suite in four shards; locally the browser gate runs it whole',
-  'pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/8':
+  'pnpm --filter @aziontech/ui-visual exec playwright test --grep-invert "answers a (click|tap)" --shard=${{ matrix.shard }}/8':
+    'the styled visual suite, needs the built sites',
+  'pnpm --filter @aziontech/ui-visual exec playwright test --grep "answers a (click|tap)" --shard=${{ matrix.shard }}/8 --output=test-results/clicks':
     'the styled visual suite, needs the built sites',
   'node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"':
     'scopes the visual probes to the pull request merge commit; needs its first parent',
