@@ -1987,6 +1987,13 @@
   summary {
     cursor: pointer;
   }
+
+  @media (pointer: coarse) {
+    :where(button, summary, [role="button"], [role="tab"], [role="switch"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
 }
 
 @media (forced-colors: active) {

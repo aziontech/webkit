@@ -199,6 +199,18 @@ const emitInteractionUtilities = () =>
     .map(([name, { apply }]) => `@utility ${name} {\n  @apply ${apply.join(' ')};\n}`)
     .join('\n\n')
 
+const PRESSED_CONTROLS = [
+  'button',
+  'summary',
+  '[role="button"]',
+  '[role="tab"]',
+  '[role="switch"]',
+  '[role="option"]',
+  '[role="menuitem"]',
+  '[role="menuitemradio"]',
+  '[role="menuitemcheckbox"]'
+]
+
 const emitBaseLayer = () =>
   [
     '@layer base {',
@@ -233,6 +245,13 @@ const emitBaseLayer = () =>
     '  [role="button"]:not([aria-disabled="true"]),',
     '  summary {',
     '    cursor: pointer;',
+    '  }',
+    '',
+    '  @media (pointer: coarse) {',
+    `    :where(${PRESSED_CONTROLS.join(', ')}) {`,
+    '      -webkit-user-select: none;',
+    '      user-select: none;',
+    '    }',
     '  }',
     '}'
   ].join('\n')

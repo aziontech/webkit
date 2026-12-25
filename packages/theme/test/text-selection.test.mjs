@@ -36,6 +36,15 @@ test('the base layer paints text selection with the brand tint and the default t
   )
 })
 
+test('a control a finger presses never selects its label, so a long tap still clicks', () => {
+  const rule = css.match(
+    /@media \(pointer: ?coarse\) \{\s*:where\(([^{]*)\) \{\s*-webkit-user-select: none;\s*user-select: none;/
+  )
+  assert.ok(rule, 'the base layer turns text selection off on pressed controls')
+  for (const control of ['button', 'summary', 'role="button"', 'role="tab"', 'role="menuitem"'])
+    assert.ok(rule[1].includes(control), control)
+})
+
 for (const variant of ['light', 'dark']) {
   test(`${variant}: selected text keeps WCAG AA 4.5:1 on every surface`, () => {
     const theme = vars[variant]

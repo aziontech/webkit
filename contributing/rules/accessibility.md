@@ -38,6 +38,9 @@ A component in this package is accessible **by construction**, not by the consum
   segments keep their height, answer across 44 px and grow `pointer-coarse:min-w-11` wide.
 - **No minimum** for a link inside a sentence (WCAG inline exception), a native browser control, a
   control hidden on a coarse pointer (the column grip), and anything that is not a control.
+- **A long tap still clicks**: on a coarse pointer the theme's base layer turns text selection off on
+  every pressed control (buttons, tabs, options, menu items), because Safari on iPhone and iPad
+  otherwise selects the label and drops the click (`text-selection.test.mjs`, `touch-long-tap.test.ts`).
 - Two hit areas never overlap: a spacing gap, not a bigger drawn control, keeps neighbours apart.
 
 ### Motion
