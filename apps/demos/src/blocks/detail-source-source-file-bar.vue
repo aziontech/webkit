@@ -62,7 +62,7 @@
 
 <template>
   <div
-    class="flex bar-md flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) pointer-coarse:gap-x-(--spacing-xl)"
+    class="flex bar-md flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) pointer-coarse:gap-x-(--spacing-xl) pointer-coarse:gap-y-4"
   >
     <IconButton
       icon="az az-folder-open"
