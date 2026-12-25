@@ -3324,7 +3324,7 @@
             "./series-chart.vue": "./dashboard-analytics-series-chart.vue",
             "./tile-list.vue": "./dashboard-analytics-tile-list.vue"
           },
-          "checksum": "sha256:fbf788c93649045496881d60cd6ead8026974a8c1346765ed8235cb7e827f6b1"
+          "checksum": "sha256:b7da26da1fafe02921346e0fe44a5cb1a25b4593c596811ec397334a6c8e4d3d"
         },
         {
           "path": "src/blocks/dashboard-analytics-metrics.vue",

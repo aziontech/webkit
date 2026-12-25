@@ -239,18 +239,19 @@
         @action="(event: MouseEvent) => emit('retry', event)"
       />
 
-      <PageTabs
-        class="-mx-(--layout-boundary-inline)"
-        :model-value="currentProduct.id"
-        @update:model-value="selectProduct"
-      >
-        <Tabs.Trigger
-          v-for="entry in productList"
-          :key="entry.id"
-          :value="entry.id"
-          :label="entry.label"
-        />
-      </PageTabs>
+      <div class="-mx-(--layout-boundary-inline)">
+        <PageTabs
+          :model-value="currentProduct.id"
+          @update:model-value="selectProduct"
+        >
+          <Tabs.Trigger
+            v-for="entry in productList"
+            :key="entry.id"
+            :value="entry.id"
+            :label="entry.label"
+          />
+        </PageTabs>
+      </div>
 
       <div
         class="flex min-w-0 flex-wrap items-start gap-(--spacing-sm)"

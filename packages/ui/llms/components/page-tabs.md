@@ -69,7 +69,7 @@ json_url: https://design.azion.run/components/page-tabs.json
 - Keep the labels to one word where possible.
 - Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
 - Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
-- Place it at the full width of the page. Inside a padded page wrapper, pull it out with `class="-mx-(--layout-boundary-inline)"`, or its row is inset twice.
+- Place it at the full width of the page. Inside a padded page wrapper, wrap it in a `<div class="-mx-(--layout-boundary-inline)">` that pulls it out, or its row is inset twice.
 
 ## Related
 
