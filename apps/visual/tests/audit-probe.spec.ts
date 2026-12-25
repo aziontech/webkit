@@ -141,7 +141,7 @@ test('audit probe fires on a page broken in every way it checks', async ({ brows
   const page = await context.newPage()
   await page.setContent(BROKEN)
   await page.waitForFunction(() => [...document.images].every((img) => img.complete))
-  const hits = await page.evaluate(probeAudit, EVERY_RULE)
+  const hits = (await page.evaluate(probeAudit, EVERY_RULE)) ?? []
   const rules = new Set(hits.map((hit) => hit.rule))
   for (const rule of EVERY_RULE.filter((rule) => rule !== 'tap-target'))
     expect(rules, `${rule} should fire on the broken fixture`).toContain(rule)
@@ -150,7 +150,7 @@ test('audit probe fires on a page broken in every way it checks', async ({ brows
   expect(clippedKeys).toContain('clipped-text|span "john.smith@example.com"')
   expect(clippedKeys).toContain('clipped-text|p "Region two"')
   expect(hits.map((hit) => hit.key)).toContain('tap-target-touch|a "John"')
-  const desktop = await page.evaluate(probeAudit, ['tap-target'])
+  const desktop = (await page.evaluate(probeAudit, ['tap-target'])) ?? []
   const keys = desktop.map((hit) => hit.key)
   expect(keys).toContain('tap-target|button "x"')
   expect(keys).not.toContain('tap-target|button "y"')

@@ -83,7 +83,12 @@ export async function openAuditPage(
 }
 
 export async function auditPage(page: Page, pass: AuditPass): Promise<AuditHit[]> {
-  return page.evaluate(probeAudit, AUDIT_PASSES[pass].rules)
+  for (let tries = 0; tries < 100; tries++) {
+    const hits = await page.evaluate(probeAudit, AUDIT_PASSES[pass].rules)
+    if (hits) return hits
+    await page.waitForTimeout(100)
+  }
+  throw new Error('an example card never took its final size')
 }
 
 export type AuditRule =
@@ -181,7 +186,9 @@ export const AUDIT_RULE_HELP: Record<AuditRule, string> = {
     'text is cut mid-word by a box that hides its overflow, with no ellipsis and no scroll: let it wrap, truncate it with an ellipsis, or let the box scroll'
 }
 
-export function probeAudit(rules: string[]): AuditHit[] {
+export function probeAudit(rules: string[]): AuditHit[] | null {
+  if (document.querySelector('[data-gallery-example] [data-example] > :not([data-centered]) > *'))
+    return null
   const want = new Set(rules)
   const out: AuditHit[] = []
   const vw = document.documentElement.clientWidth
