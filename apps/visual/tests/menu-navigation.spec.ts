@@ -38,7 +38,7 @@ for (const phone of [false, true]) {
       .click()
     await expect(page).toHaveURL(/\/console\/assistant$/)
     await (await openChats(page, phone)).getByRole('button', { name: 'New project' }).click()
-    await expect(page.getByRole('dialog', { name: 'New project' })).toBeVisible()
+    await expect(page.getByRole('alertdialog', { name: 'New project' })).toBeVisible()
   })
 }
 
@@ -58,13 +58,10 @@ test('the docs open a page whose files a new version replaced', async ({ page })
   await prepare(page, DESKTOP)
   await page.goto(`${DOCS}/components`)
   await settle(page)
-  let gone = true
-  page.on('request', (request) => {
-    if (request.isNavigationRequest()) gone = false
-  })
-  await page.route(/\/_app\/.*\.js$/, (route) => (gone ? route.abort() : route.continue()))
+  await page.evaluate(() => document.body.setAttribute('data-old-page', ''))
+  await page.route(/\/_app\/.*\.js$/, (route) => route.abort())
   await page.locator('main a[href="/components/accordion"]').first().click()
   await expect(page).toHaveURL(/\/components\/accordion$/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Accordion')
-  expect(gone, 'the browser loaded the page again').toBe(false)
+  await expect(page.locator('[data-old-page]'), 'the browser loads the page again').toHaveCount(0)
 })

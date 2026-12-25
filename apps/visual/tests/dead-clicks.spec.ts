@@ -14,7 +14,7 @@ const index = JSON.parse(readFileSync(join(ROOT, 'packages/ui/catalog/demos.json
 }
 const PAGES = index.routes.flatMap((route) => (route.url ? [route.url] : []))
 const WIDTHS = [390, 1280]
-const LEVELS = ['AI', 'Projects']
+const LEVELS = ['AI', 'Build']
 
 test.describe.configure({ timeout: 180_000 })
 
