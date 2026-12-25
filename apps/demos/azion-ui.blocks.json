@@ -5155,7 +5155,7 @@
             "../detail-source.vue": "./detail-source.vue",
             "../lib/source-copy": "./detail-source.source-copy"
           },
-          "checksum": "sha256:5864a3de401dce598ffc33d0bf1a7b884c8b1a722192afe77223e021e05dfc21"
+          "checksum": "sha256:40d883445deb40f85604576ef9855fe754a926843607c167484e384a00c9d037"
         },
         {
           "path": "src/blocks/detail-source-source-files-pane.vue",
