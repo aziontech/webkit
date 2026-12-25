@@ -263,8 +263,8 @@
 
 <template>
   <div
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     :data-testid="testId"
     data-slot="hero-form-section"
     :data-loading="loading || null"

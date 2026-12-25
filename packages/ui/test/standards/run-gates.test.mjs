@@ -63,6 +63,8 @@ const CI_ONLY = {
   'pnpm install --frozen-lockfile': 'setup',
   'pnpm exec playwright install --with-deps chromium': 'setup',
   'pnpm run check:audit': 'needs the npm advisory service; run pnpm gates at the root',
+  'pnpm run test:time-zones':
+    'the date components in three more time zones, about 30 s; the browser gate runs them in UTC',
   'pnpm check:pack': 'about 35 s of npm pack',
   'pnpm build:icons':
     'builds the icon font the styled browser tests load; build:docs builds it too',

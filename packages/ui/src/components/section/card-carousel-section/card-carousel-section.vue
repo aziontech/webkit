@@ -75,8 +75,8 @@
 <template>
   <div
     v-if="items.length"
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     :data-testid="testId"
     data-slot="card-carousel-section"
     class="scroll-mt-(--spacing-2xl) p-(--spacing-lg)"

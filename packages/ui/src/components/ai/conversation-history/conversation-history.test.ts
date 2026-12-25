@@ -41,8 +41,9 @@ const items = [
 ]
 
 describe('ConversationHistory', () => {
-  it('groups by calendar day, newest first, inside a named nav', () => {
+  it('groups by calendar day, newest first, inside a named nav', async () => {
     const view = render(ConversationHistory, { props: { items, now } })
+    await nextTick()
     const nav = view.getByRole('navigation', { name: 'Conversation history' })
     const lists = within(nav).getAllByRole('list')
     expect(
@@ -103,11 +104,12 @@ describe('ConversationHistory', () => {
     ).toBeTruthy()
   })
 
-  it('reads its strings from the locale catalog', () => {
+  it('reads its strings from the locale catalog', async () => {
     const view = render(ConfigProvider, {
       props: { locale: 'pt-BR', catalogs: LOCALES },
       slots: { default: () => h(ConversationHistory, { items, now, removable: true }) }
     })
+    await nextTick()
     expect(view.getByRole('navigation', { name: 'Histórico de conversas' })).toBeTruthy()
     expect(view.getByText('Ontem')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Excluir Older one' })).toBeTruthy()
@@ -143,6 +145,7 @@ describe('ConversationHistory', () => {
       },
       container: host
     })
+    await nextTick()
     const tooltip = () => document.querySelector('[role="tooltip"]')
     const short = view.getByRole('button', { name: 'Short' })
     const cut = view.getByRole('button', { name: long })
@@ -366,6 +369,7 @@ describe('ConversationHistory', () => {
           view.rerender({ items: items.filter((item) => item.id !== id), now, removable: true })
       }
     })
+    await nextTick()
     const remove = view.getByRole('button', { name: 'Delete Later today' })
     remove.focus()
     await userEvent.keyboard('{Enter}')
@@ -380,11 +384,12 @@ describe('ConversationHistory', () => {
           document.getElementById(list.getAttribute('aria-labelledby')!)!.textContent!.trim()
         )
 
-    it('groups against the provider now when the now prop is unset', () => {
+    it('groups against the provider now when the now prop is unset', async () => {
       const view = render(ConfigProvider, {
         props: { catalogs: LOCALES, now },
         slots: { default: () => h(ConversationHistory, { items }) }
       })
+      await nextTick()
       expect(groupNames(view)).toEqual([
         'Today',
         'Yesterday',
@@ -394,11 +399,12 @@ describe('ConversationHistory', () => {
       ])
     })
 
-    it('lets the now prop override the provider', () => {
+    it('lets the now prop override the provider', async () => {
       const view = render(ConfigProvider, {
         props: { catalogs: LOCALES, now: '2027-06-01T12:00:00' },
         slots: { default: () => h(ConversationHistory, { items, now }) }
       })
+      await nextTick()
       expect(groupNames(view)[0]).toBe('Today')
     })
   })
@@ -499,10 +505,11 @@ describe('ConversationHistory', () => {
     const projectNames = (view: ReturnType<typeof render>) =>
       view.getAllByTestId('conversation-history__project').map((b) => b.textContent!.trim())
 
-    it('lists projects above Recents and keeps project chats out of the date groups', () => {
+    it('lists projects above Recents and keeps project chats out of the date groups', async () => {
       const view = render(ConversationHistory, {
         props: { items: filed, projects, now, openKeys: ['p1', 'p3'] }
       })
+      await nextTick()
       const header = view.getByRole('button', { name: 'Projects' })
       expect(header).toHaveAttribute('aria-expanded', 'true')
       const list = view.getByRole('list', { name: 'Projects' })
@@ -702,8 +709,9 @@ describe('ConversationHistory', () => {
       )
     })
 
-    it('puts pinned chats in a Pinned group on top and hides archived ones by date', () => {
+    it('puts pinned chats in a Pinned group on top and hides archived ones by date', async () => {
       const view = render(ConversationHistory, { props: { items: chats, now } })
+      await nextTick()
       const pinned = view.getByRole('list', { name: 'Pinned' })
       expect(within(pinned).getByRole('button')).toMatchTextContent('Bravo')
       expect(within(view.getByRole('list', { name: 'Today' })).getAllByRole('button')).toHaveLength(

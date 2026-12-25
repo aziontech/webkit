@@ -131,8 +131,8 @@
 
 <template>
   <div
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     :data-testid="testId"
     data-slot="faq-section"
     class="scroll-mt-(--spacing-2xl)"

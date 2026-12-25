@@ -121,8 +121,8 @@
 
 <template>
   <section
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     :data-testid="testId"
     data-slot="pricing-plans-section"
     class="scroll-mt-(--spacing-2xl)"

@@ -233,8 +233,8 @@
 
 <template>
   <div
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     class="scroll-mt-(--spacing-2xl)"
     :data-testid="testId"
     data-slot="article-body-section"

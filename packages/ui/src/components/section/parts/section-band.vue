@@ -71,8 +71,8 @@
 
 <template>
   <section
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     :aria-label="(filled && label) || undefined"
     class="scroll-mt-(--spacing-2xl)"
   >

@@ -140,8 +140,8 @@
 <template>
   <div
     v-if="title && steps.length"
-    v-bind="$attrs"
     :id="anchor || undefined"
+    v-bind="$attrs"
     ref="runwayEl"
     :data-testid="testId"
     data-slot="process-scroll-section"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatTimezoneLabel, formatValueLabel } from './format'
+import { formatTimezoneLabel, formatValueLabel, localTimezone } from './format'
 
 describe('format', () => {
   const range = { start: new Date(2026, 9, 3), end: new Date(2026, 9, 9, 23, 59) }
@@ -14,7 +14,8 @@ describe('format', () => {
   })
 
   it('labels a zone the same way when the local zone is passed in (A7-R1-9)', () => {
-    expect(formatTimezoneLabel('UTC', 'Local', 'UTC')).toBe(formatTimezoneLabel('UTC', 'Local'))
+    const local = localTimezone()
+    expect(formatTimezoneLabel(local, 'Local', local)).toBe(formatTimezoneLabel(local, 'Local'))
     expect(formatTimezoneLabel('Asia/Tokyo', 'Local', 'UTC')).toBe('Tokyo (UTC +09:00)')
   })
 })

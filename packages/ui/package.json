@@ -93,6 +93,7 @@
     "test:load-sensitive": "node scripts/test-load-sensitive.mjs",
     "test:browser-firefox": "BROWSER=firefox vitest run --config vitest.matrix.config.ts",
     "test:browser-webkit": "BROWSER=webkit vitest run --config vitest.matrix.config.ts",
+    "test:time-zones": "vitest run --config vitest.zones.config.ts",
     "test:ui": "vitest --ui --browser.headless=false",
     "test:watch": "vitest",
     "check:figma": "figma connect parse",

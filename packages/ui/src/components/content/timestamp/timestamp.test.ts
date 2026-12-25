@@ -166,7 +166,9 @@ describe('Timestamp', () => {
     expect(armed).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByTestId('timestamp')).toHaveAttribute('data-state', 'open')
 
-    const rows = [...dialog.querySelectorAll<HTMLElement>('[data-testid="timestamp__row"]')]
+    const rows = [...dialog.querySelectorAll<HTMLElement>('[data-testid="timestamp__row"]')].filter(
+      (row) => row.dataset['row'] !== 'browser'
+    )
     expect(rows.map((row) => row.dataset['row'])).toEqual(['utc', 'local', 'relative', 'raw'])
     expect(rows[0]).toMatchTextContent(ISO)
     expect(rows[1]).toMatchTextContent('UTC')

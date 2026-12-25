@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId } from 'vue'
+  import { computed, onMounted, ref, useAttrs, useId } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTranslate } from '../../../composables/use-translate'
@@ -167,23 +167,28 @@
   const panel = ref<DateRangePanel>(emptyPanel())
   const nowWall = (): Date => toWallClock(bounds.now(), panel.value.zone)
 
+  const seedPanel = (): void =>
+    resetPanel(panel.value, {
+      value: model.value,
+      available: availableOptions.value,
+      offersRelative: offersRelative.value,
+      offersAbsolute: offersAbsolute.value,
+      zone: zone.value,
+      refresh: refreshInterval.value,
+      now: bounds.now(),
+      options: resolveOptions.value
+    })
+
   const { isOpen, triggerEl, setOpen, close, onPopoverClose } = useDateRangeOpen(
     openModel,
     props,
     isDisabled,
     controlEl,
-    () =>
-      resetPanel(panel.value, {
-        value: model.value,
-        available: availableOptions.value,
-        offersRelative: offersRelative.value,
-        offersAbsolute: offersAbsolute.value,
-        zone: zone.value,
-        refresh: refreshInterval.value,
-        now: bounds.now(),
-        options: resolveOptions.value
-      })
+    seedPanel
   )
+  onMounted(() => {
+    if (isOpen.value && panel.value.zone !== zone.value) seedPanel()
+  })
 
   const { panel: calendar, panelOpen: calendarOpen } = useDatePickerPanel(isOpen)
 

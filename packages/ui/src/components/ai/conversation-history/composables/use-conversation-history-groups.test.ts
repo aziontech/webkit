@@ -55,7 +55,10 @@ describe('useConversationHistoryGroups', () => {
           { id: 'b', title: 'B', updatedAt: '2026-11-11T12:00:00' },
           { id: 'c', title: 'C', updatedAt: '2026-01-01T10:00:00' }
         ],
-        '2026-11-11T15:00:00'
+        '2026-11-11T15:00:00',
+        'date',
+        [],
+        Intl.DateTimeFormat().resolvedOptions().timeZone
       )
     )!
     expect(groups.value.map((group) => group.key)).toEqual(['today', 'older'])
