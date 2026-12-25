@@ -898,7 +898,7 @@
   {
     "name": "donut-chart",
     "path": "src/components/chart/donut-chart/donut-chart.vue",
-    "limit": "14.4 KB"
+    "limit": "14.45 KB"
   },
   {
     "name": "stat-tile",
@@ -2457,7 +2457,7 @@
   {
     "name": "sidebar-root",
     "path": "src/components/layout/sidebar/sidebar.vue",
-    "limit": "35.25 KB"
+    "limit": "35.3 KB"
   },
   {
     "name": "sidebar-header",

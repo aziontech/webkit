@@ -9087,3 +9087,5 @@ Budget-raise: popover-root 9.05 KB → 9.2 KB (measured 9.18 KB): a popover, men
 Budget-raise: console-layout-tools-trigger 4.95 KB → 5 KB (measured just over 4.95 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
 Budget-raise: contact-hub-section 10.6 KB → 10.65 KB (measured just over 10.6 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
 Budget-raise: table-cell-id 6.35 KB → 6.4 KB (measured just over 6.35 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
+Budget-raise: donut-chart 14.4 KB → 14.45 KB (measured just over 14.4 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
+Budget-raise: sidebar-root 35.25 KB → 35.3 KB (measured just over 35.25 KB): the side panel icon of the console sidebar toggle joins the icons that mirror in right-to-left (NAV-AB-5).
