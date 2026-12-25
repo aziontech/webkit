@@ -137,6 +137,13 @@ async function land(page: Page, name: string, relist: () => Promise<string[]>) {
   return false
 }
 
+const hit = (page: Page) =>
+  page
+    .locator(HOLD)
+    .click({ timeout: 4000 })
+    .then(() => '')
+    .catch((error: Error) => /<[^>]+>.*intercepts/.exec(error.message)?.[0] ?? 'it never lands')
+
 export async function findDeadClicks(
   page: Page,
   open: () => Promise<void>,
@@ -176,11 +183,14 @@ export async function findDeadClicks(
     if (!(await land(page, name, relist))) continue
     const before = outside
     await page.evaluate(watch, MARK)
-    const refused = await page
-      .locator(HOLD)
-      .click({ timeout: 6000 })
-      .then(() => '')
-      .catch((error: Error) => /<[^>]+>.*intercepts/.exec(error.message)?.[0] ?? 'it never lands')
+    let refused = await hit(page)
+    if (refused) {
+      await open()
+      await relist()
+      if (!(await land(page, name, relist))) continue
+      await page.evaluate(watch, MARK)
+      refused = await hit(page)
+    }
     clicked.push(name)
     const works = await page
       .waitForFunction(

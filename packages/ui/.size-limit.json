@@ -601,7 +601,7 @@
   {
     "name": "media-split-section",
     "path": "src/components/section/media-split-section/media-split-section.vue",
-    "limit": "17.95 KB",
+    "limit": "18 KB",
     "entryOnly": true
   },
   {

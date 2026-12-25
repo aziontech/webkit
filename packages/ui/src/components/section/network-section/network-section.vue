@@ -145,6 +145,10 @@
   const CLAIM_CHIP_CLASS =
     'inline-flex h-6 items-center rounded-(--shape-control) border border-(--primary) bg-[color-mix(in_srgb,var(--primary)_10%,var(--bg-canvas))] px-(--spacing-xs) text-label-sm ' +
     'text-(--text-default) max-md:data-[mobile=hidden]:hidden sm:h-7 sm:px-(--spacing-sm) sm:text-label-md'
+
+  const PANEL_CLASS =
+    'relative flex min-h-[38rem] flex-col justify-between gap-(--spacing-xl) p-(--spacing-2xl) max-md:px-(--spacing-xl) ' +
+    'md:min-h-[clamp(36rem,60vh,40rem)] lg:min-h-[clamp(340px,52vh,620px)]'
 </script>
 
 <template>
@@ -195,9 +199,7 @@
       />
 
       <div class="relative flex h-full flex-col">
-        <div
-          class="relative flex min-h-[38rem] flex-col justify-between gap-(--spacing-xl) p-(--spacing-2xl) max-md:px-(--spacing-xl) md:min-h-[clamp(36rem,60vh,40rem)] lg:min-h-[clamp(340px,52vh,620px)]"
-        >
+        <div :class="PANEL_CLASS">
           <ModuleHeader
             :framed="false"
             align="start"
