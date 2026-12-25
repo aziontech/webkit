@@ -28,6 +28,8 @@ const levelsFor = (count: number): BreadcrumbCollapseLevel[] => {
 
 const truncated = (el: globalThis.Element) => el.scrollWidth > el.clientWidth + 0.5
 
+const halfShown = (el: globalThis.Element) => el.clientWidth * 2 >= el.scrollWidth
+
 export function useBreadcrumbCollapse(
   target: MaybeRefOrGetter<globalThis.HTMLElement | null>,
   count: MaybeRefOrGetter<number>,
@@ -46,7 +48,7 @@ export function useBreadcrumbCollapse(
       (label) =>
         label.clientWidth > 0 &&
         truncated(label) &&
-        !(onlyParentLeft && label.closest('[aria-current="page"]'))
+        !(onlyParentLeft && halfShown(label) && label.closest('[aria-current="page"]'))
     )
   }
 

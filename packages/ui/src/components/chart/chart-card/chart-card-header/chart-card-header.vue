@@ -21,7 +21,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     data-slot="chart-card-header"
-    class="flex min-h-(--height-bar-md) shrink-0 flex-wrap items-center gap-(--spacing-xs) px-(--spacing-md) pt-(--spacing-sm)"
+    class="flex min-h-(--height-bar-md) shrink-0 flex-wrap items-center gap-(--spacing-xs) pointer-coarse:gap-x-5 pointer-coarse:gap-y-4 px-(--spacing-md) pt-(--spacing-sm)"
   >
     <slot />
   </div>

@@ -13,6 +13,7 @@ import AppLayoutDefault from '../../examples/app-layout/default.vue'
 import ArticleHighlightAutoplay from '../../examples/article-highlight-section/autoplay.vue'
 import ButtonGroupDefault from '../../examples/button-group/default.vue'
 import ChartTooltipTotal from '../../examples/chart/tooltip-total.vue'
+import ChartCardWithControls from '../../examples/chart-card/with-controls.vue'
 import ChipSelectable from '../../examples/chip/selectable.vue'
 import CitationDefault from '../../examples/citation/default.vue'
 import CliTerminalDefault from '../../examples/cli-terminal-section/default.vue'
@@ -384,6 +385,18 @@ describe('tap targets on a coarse pointer (styled)', () => {
       const trigger = await waitFor(() => view.getByTestId('hint__trigger'))
       expect(hitSpan(trigger, 'x')).toBeGreaterThanOrEqual(43)
       expect(hitSpan(trigger, 'y')).toBeGreaterThanOrEqual(43)
+    })
+
+    it('a Hint and the buttons beside it in a chart card header all answer across 40px', async () => {
+      await touch()
+      const view = await mount(ChartCardWithControls)
+      const header = await waitFor(() => view.getByTestId('chart-card-header'))
+      const controls = [...header.querySelectorAll<HTMLElement>('button')]
+      expect(controls.length).toBeGreaterThan(1)
+      for (const control of controls) {
+        expect(hitSpan(control, 'x')).toBeGreaterThanOrEqual(40)
+        expect(hitSpan(control, 'y')).toBeGreaterThanOrEqual(40)
+      }
     })
 
     it('the copy button of an error page answers across 44 x 44 above the time', async () => {

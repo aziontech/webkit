@@ -235,6 +235,13 @@ describe('Breadcrumb', () => {
         expect(option.getAttribute('href')).toBe('/domains')
       })
 
+      it('moves the parent into the menu when less than half of the current page would show', async () => {
+        const items = [{ label: 'Services', href: '/services' }, { label: 'web-app-production' }]
+        const view = await renderMounted(inBox(150, { items }))
+        expect(view.getByTestId(`${TESTID}__overflow-menu`)).toBeTruthy()
+        expect(shown(view.container)).toEqual(['web-app-production'])
+      })
+
       it('unfolds again when its box grows (A6-066)', async () => {
         const width = ref(220)
         const view = await renderMounted(
