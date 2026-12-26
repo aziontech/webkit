@@ -9150,3 +9150,4 @@ Budget-raise: console-layout 115.05 KB → 115.1 KB (measured 115.07 KB): a tag 
 Budget-raise: sidebar-menu 25.85 KB → 25.9 KB (measured 25.86 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
 Budget-raise: sidebar-menu-root 24.2 KB → 24.25 KB (measured 24.23 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
 Budget-raise: sidebar-menu-item 14.8 KB → 14.85 KB (measured 14.81 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: console-layout-root 114.45 KB → 114.5 KB (measured just over 114.45 KB on the GitHub runner): a tag that is a link answers across 44px on touch (A10-FACT-1).
