@@ -33,6 +33,13 @@ export function freshHits(hits: AuditHit[], allowed: string[] = []): AuditHit[] 
 
 const NOW = new Date('2026-11-10T12:00:00Z')
 
+export async function renderAll(page: Page) {
+  await page.addStyleTag({ content: ':not([hidden]) { content-visibility: visible !important }' })
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  )
+}
+
 export async function openAuditPage(
   browser: Browser,
   url: string,
@@ -75,6 +82,7 @@ export async function openAuditPage(
   })
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
   if (example) await page.locator('[data-example][data-ready]').waitFor({ timeout: 15_000 })
+  await renderAll(page)
   await page.evaluate(async () => {
     await document.fonts.ready
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))

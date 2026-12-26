@@ -36,7 +36,7 @@
 }
 
 @layer base {
-  :root:has([data-slot='drawer-content'] [data-slot='panel-footer']) {
+  :root:has([data-slot='drawer-content'] [data-slot='panel-footer']) [data-toast-region] {
     --bottom-bar-height: 4rem;
   }
 

@@ -1,5 +1,6 @@
 import { test } from '@playwright/test'
 
+import { renderAll } from './audit-probe'
 import { DOCS, foundationPages, label, type Mode, prepare, query, settle } from './lib'
 import { expectOneHeight } from './probe-checks'
 
@@ -27,6 +28,7 @@ for (const { name, path, modes } of pages) {
       await prepare(page, mode)
       await page.goto(`${DOCS}${path}${query(mode)}`)
       await settle(page)
+      await renderAll(page)
       await expectOneHeight(page)
     })
   }

@@ -43,38 +43,42 @@
 </script>
 
 <template>
-  <DataTable
-    :data="data"
-    :columns="columns"
-    bordered
-    wrap-lines
-    stackable
-    :aria-label="caption || undefined"
+  <div
     data-doc-chrome
-    class="my-(--spacing-md)"
+    :style="{ '--doc-table-row-count': rows.length }"
+    class="my-(--spacing-md) [content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--doc-table-row-count)*7rem)] md:[contain-intrinsic-block-size:auto_calc(var(--doc-table-row-count)*3.5rem)]"
   >
-    <template
-      v-for="(column, position) in columns"
-      :key="column.id"
-      #[`cell-${column.id}`]="{ value }"
+    <DataTable
+      :data="data"
+      :columns="columns"
+      bordered
+      wrap-lines
+      stackable
+      :aria-label="caption || undefined"
     >
-      <span
-        :data-lead="position === 0 || null"
-        :data-plain="(position > 0 && column.stackedLabel === 'hidden') || null"
-        :data-code="isCodeCell(text(value)) || null"
-        :data-union="unionCell(text(value)).length > 0 || null"
-        class="group/value min-w-0 text-body-sm wrap-anywhere @max-lg/table:data-plain:text-(--text-muted) @max-lg/table:data-union:sr-only"
+      <template
+        v-for="(column, position) in columns"
+        :key="column.id"
+        #[`cell-${column.id}`]="{ value }"
       >
-        <RawHtml
-          tag="span"
-          class="text-body-sm [&_code]:rounded-(--shape-control) [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-sm [&_code]:text-(--text-default) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) [&_code]:box-decoration-clone [&_code]:forced-colors:border @max-lg/table:[&_code]:bg-transparent @max-lg/table:[&_code]:px-0 @max-lg/table:[&_code]:inset-ring-0 @max-lg/table:[&_code]:forced-colors:border-0 @max-lg/table:group-data-lead/value:[&_code]:text-label-code-md @max-lg/table:group-data-code/value:group-data-plain/value:[&_code]:text-(--text-muted)"
-          :html="text(value)"
+        <span
+          :data-lead="position === 0 || null"
+          :data-plain="(position > 0 && column.stackedLabel === 'hidden') || null"
+          :data-code="isCodeCell(text(value)) || null"
+          :data-union="unionCell(text(value)).length > 0 || null"
+          class="group/value min-w-0 text-body-sm wrap-anywhere @max-lg/table:data-plain:text-(--text-muted) @max-lg/table:data-union:sr-only"
+        >
+          <RawHtml
+            tag="span"
+            class="text-body-sm [&_code]:rounded-(--shape-control) [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-sm [&_code]:text-(--text-default) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) [&_code]:box-decoration-clone [&_code]:forced-colors:border @max-lg/table:[&_code]:bg-transparent @max-lg/table:[&_code]:px-0 @max-lg/table:[&_code]:inset-ring-0 @max-lg/table:[&_code]:forced-colors:border-0 @max-lg/table:group-data-lead/value:[&_code]:text-label-code-md @max-lg/table:group-data-code/value:group-data-plain/value:[&_code]:text-(--text-muted)"
+            :html="text(value)"
+          />
+        </span>
+        <UnionValues
+          v-if="unionCell(text(value)).length"
+          :values="unionCell(text(value))"
         />
-      </span>
-      <UnionValues
-        v-if="unionCell(text(value)).length"
-        :values="unionCell(text(value))"
-      />
-    </template>
-  </DataTable>
+      </template>
+    </DataTable>
+  </div>
 </template>
