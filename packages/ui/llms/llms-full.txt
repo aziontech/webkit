@@ -22243,7 +22243,7 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 - Empty value: the Item's `<dd>` shows `—` (`aria-hidden`) plus a visually hidden "Not set"
 - Responsive columns follow the list's own box, not the viewport (container `facts`): one column under 18rem (288 px), two up to 51rem, then three, and four from 68.5rem, never more than `columns`.
 - `data-columns` on each Item and Group is the count it sizes itself for: `group` inside a Group, and 1 in `split` unless a `split` list asks for 3 or 4.
-- `data-expanded` on an `expandable` value while its whole text shows.
+- `data-state="open|closed"` on an `expandable` value: `open` while its whole text shows.
 
 - No `disabled`, `invalid`, `readonly`, `error`, `open` states: the component is read-only and fetches nothing.
 
