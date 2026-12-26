@@ -73,7 +73,7 @@
           data-testid="deployment-version"
           class="shrink-0 tabular-nums text-body-sm text-(--text-default)"
         >
-          {{ row.version }}
+          <bdi>{{ row.version }}</bdi>
         </span>
         <Tag
           v-if="row.current"

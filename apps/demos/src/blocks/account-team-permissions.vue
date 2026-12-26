@@ -317,7 +317,7 @@
                   />
                 </template>
                 <template #cell-members="{ value }">
-                  <span class="tabular-nums">{{ value }}</span>
+                  <span class="tabular-nums"><bdi>{{ value }}</bdi></span>
                 </template>
                 <template #cell-status="{ value }">
                   <TableCellStatus

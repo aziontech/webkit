@@ -45,7 +45,7 @@
     </template>
 
     <template #cell-requests="{ row }">
-      <span class="tabular-nums">{{ requestsCell(row, formatCount) }}</span>
+      <span class="tabular-nums"><bdi>{{ requestsCell(row, formatCount) }}</bdi></span>
     </template>
     <template #cell-dataTransferred="{ row }">
       <bdi class="tabular-nums">{{ transferredCell(row, formatBytes) }}</bdi>

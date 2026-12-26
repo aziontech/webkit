@@ -214,7 +214,7 @@
             :aria-label="copy.invoicesTableAriaLabel"
           >
             <template #cell-number="{ value }">
-              <span class="tabular-nums text-(--text-muted)">{{ value }}</span>
+              <span class="tabular-nums text-(--text-muted)"><bdi>{{ value }}</bdi></span>
             </template>
             <template #cell-id="{ row, value }">
               <div class="flex min-w-0 flex-col">
@@ -240,10 +240,10 @@
               {{ cycleLabel(copy, value) }}
             </template>
             <template #cell-seats="{ value }">
-              <span class="tabular-nums">{{ value }}</span>
+              <span class="tabular-nums"><bdi>{{ value }}</bdi></span>
             </template>
             <template #cell-billedAt="{ value }">
-              <span class="tabular-nums">{{ formatDate(value) }}</span>
+              <span class="tabular-nums"><bdi>{{ formatDate(value) }}</bdi></span>
             </template>
             <template #cell-amount="{ value }">
               <CurrencyAmount

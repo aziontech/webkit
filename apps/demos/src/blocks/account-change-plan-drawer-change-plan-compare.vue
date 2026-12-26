@@ -103,9 +103,11 @@
                       data-slot="plan-price"
                       class="m-0 flex flex-wrap items-baseline gap-x-(--spacing-2xs)"
                     >
-                      <span class="text-heading-md text-(--text-default) tabular-nums">{{
-                        plan.showPrefix ? `${plan.prefix}${plan.value}` : plan.value
-                      }}</span>
+                      <span class="text-heading-md text-(--text-default) tabular-nums"
+                        ><bdi>{{
+                          plan.showPrefix ? `${plan.prefix}${plan.value}` : plan.value
+                        }}</bdi></span
+                      >
                       <span
                         v-if="plan.showSuffix && plan.suffix"
                         class="text-body-sm text-(--text-muted)"

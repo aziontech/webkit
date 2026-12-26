@@ -63,7 +63,7 @@
             <Item.Description>
               {{ incident.scope }}, {{ copy.incidentImpact(incident.devices, incident.share) }}.
               {{ copy.opened }}
-              <time :datetime="incident.opened">{{ incident.openedLabel }}</time>
+              <time :datetime="incident.opened"><bdi>{{ incident.openedLabel }}</bdi></time>
             </Item.Description>
           </Item.Content>
           <Item.Actions>

@@ -201,7 +201,7 @@
               <span
                 class="truncate"
                 :class="duration ? '' : 'text-(--text-muted)'"
-                >{{ duration || copy.notStarted }}</span
+                ><bdi>{{ duration || copy.notStarted }}</bdi></span
               >
             </span>
           </KeyValueList.Item>

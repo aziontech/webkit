@@ -137,7 +137,7 @@
 
         <template #cell-time="{ row }">
           <span class="min-w-0 truncate text-body-code-sm tabular-nums text-(--text-muted)">
-            {{ row.time }}
+            <bdi>{{ row.time }}</bdi>
           </span>
         </template>
 
@@ -163,9 +163,9 @@
                 size="small"
                 class="shrink-0"
               />
-              <span class="shrink-0 text-label-code-sm tabular-nums text-(--text-muted)">{{
-                formatClock(row.at)
-              }}</span>
+              <span class="shrink-0 text-label-code-sm tabular-nums text-(--text-muted)"
+                ><bdi>{{ formatClock(row.at) }}</bdi></span
+              >
               <span class="min-w-0 truncate text-body-xs text-(--text-muted)">{{
                 row.sourceLabel
               }}</span>
@@ -189,7 +189,7 @@
             :class="STATUS_CELL_CLASS"
             :data-severity="statusSeverity(value)"
           >
-            {{ formatFieldValue(statusField, value, formatNumber) }}
+            <bdi>{{ formatFieldValue(statusField, value, formatNumber) }}</bdi>
           </span>
         </template>
 

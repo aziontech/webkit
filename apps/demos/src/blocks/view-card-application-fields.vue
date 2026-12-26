@@ -47,7 +47,7 @@
         <span
           v-else-if="field.id === 'requests'"
           class="tabular-nums"
-          >{{ requestsFormat(item.requests) }}</span
+          ><bdi>{{ requestsFormat(item.requests) }}</bdi></span
         >
         <template v-else>{{ item[field.id] }}</template>
       </dd>

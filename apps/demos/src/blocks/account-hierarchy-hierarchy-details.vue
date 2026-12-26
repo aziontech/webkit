@@ -169,9 +169,9 @@
                     : copy.noValue
                 }}</KeyValueList.Item>
                 <KeyValueList.Item :label="copy.monthToDate">
-                  <span class="tabular-nums">{{
-                    focused.charges ? money(focused.charges) : copy.noValue
-                  }}</span>
+                  <span class="tabular-nums"
+                    ><bdi>{{ focused.charges ? money(focused.charges) : copy.noValue }}</bdi></span
+                  >
                 </KeyValueList.Item>
               </template>
               <template v-else>
@@ -179,9 +179,9 @@
                   totals.workspaces
                 }}</KeyValueList.Item>
                 <KeyValueList.Item :label="copy.monthToDate">
-                  <span class="tabular-nums">{{
-                    totals.charges ? money(totals.charges) : copy.noValue
-                  }}</span>
+                  <span class="tabular-nums"
+                    ><bdi>{{ totals.charges ? money(totals.charges) : copy.noValue }}</bdi></span
+                  >
                 </KeyValueList.Item>
               </template>
               <KeyValueList.Item :label="copy.labels">

@@ -250,7 +250,7 @@
 
         <SummaryFact :label="copy.serviceId">
           <span class="truncate text-body-sm tabular-nums text-(--text-default)">
-            {{ service.id }}
+            <bdi>{{ service.id }}</bdi>
           </span>
           <CopyButton
             variant="outline"

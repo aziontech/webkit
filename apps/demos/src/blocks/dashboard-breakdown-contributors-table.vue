@@ -102,7 +102,7 @@
     </template>
 
     <template #cell-rank="{ row }">
-      <span class="tabular-nums text-(--text-muted)">{{ row.rank }}</span>
+      <span class="tabular-nums text-(--text-muted)"><bdi>{{ row.rank }}</bdi></span>
     </template>
 
     <template #cell-name="{ row }">
@@ -121,7 +121,7 @@
     </template>
 
     <template #cell-amount="{ row }">
-      <span class="tabular-nums">{{ formatters.amount(row.amount) }}</span>
+      <span class="tabular-nums"><bdi>{{ formatters.amount(row.amount) }}</bdi></span>
     </template>
 
     <template #cell-share="{ row }">
@@ -133,7 +133,7 @@
             :aria-label="copy.shareOfTotal(row.name)"
           />
         </div>
-        <span class="tabular-nums">{{ formatters.share(row.share) }}</span>
+        <span class="tabular-nums"><bdi>{{ formatters.share(row.share) }}</bdi></span>
       </div>
     </template>
 

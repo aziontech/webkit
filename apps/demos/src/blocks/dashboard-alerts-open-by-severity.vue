@@ -51,9 +51,9 @@
           >
             <SeverityTag :severity="level.id" />
             <span class="flex items-baseline gap-(--spacing-xs) tabular-nums">
-              <span class="text-body-md text-(--text-default)">{{ level.count }}</span>
+              <span class="text-body-md text-(--text-default)"><bdi>{{ level.count }}</bdi></span>
               <span class="w-10 text-end text-body-sm text-(--text-muted)"
-                >{{ Math.round((level.count / openTotal) * 100) }}%</span
+                ><bdi>{{ Math.round((level.count / openTotal) * 100) }}%</bdi></span
               >
             </span>
           </li>

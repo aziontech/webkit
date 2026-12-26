@@ -149,7 +149,7 @@
                 <bdi>{{ formatFieldValue(field, entry.value, formatNumber) }}</bdi>
               </span>
               <span class="shrink-0 text-label-code-sm tabular-nums text-(--text-muted)">
-                {{ formatNumber(entry.count) }}
+                <bdi>{{ formatNumber(entry.count) }}</bdi>
               </span>
               <i
                 v-if="isValueApplied(entry.value)"
@@ -175,7 +175,7 @@
       :data-empty="count ? null : true"
       :aria-label="copy.distinctValues(count, formatNumber(count))"
     >
-      {{ formatNumber(count) }}
+      <bdi>{{ formatNumber(count) }}</bdi>
     </span>
   </div>
 </template>

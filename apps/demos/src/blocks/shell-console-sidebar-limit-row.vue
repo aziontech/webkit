@@ -34,12 +34,12 @@
     />
     <span class="min-w-0 flex-1 truncate text-label-sm text-(--text-default)">{{ label }}</span>
     <span class="shrink-0 text-label-sm whitespace-nowrap text-(--text-default) tabular-nums">
-      {{ used
-      }}<span
+      <bdi>{{ used }}</bdi
+      ><span
         class="px-(--spacing-2xs) text-(--text-muted)"
         aria-hidden="true"
         >/</span
-      ><span class="sr-only">{{ copy.limitOf }}</span>{{ included }}
+      ><span class="sr-only">{{ copy.limitOf }}</span><bdi>{{ included }}</bdi>
     </span>
     <span class="sr-only">{{ copy.limitUsed(percent, near) }}</span>
   </li>

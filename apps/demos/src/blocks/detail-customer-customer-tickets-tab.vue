@@ -75,7 +75,7 @@
   >
     <template #cell-subject="{ row }">
       <span class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
-        <span class="shrink-0 text-body-sm text-(--text-muted)">#{{ row.id }}</span>
+        <span class="shrink-0 text-body-sm text-(--text-muted)"><bdi>#{{ row.id }}</bdi></span>
         <TableCellLink
           class="min-w-0 flex-1"
           :label="row.subject"
