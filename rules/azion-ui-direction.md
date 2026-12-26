@@ -28,6 +28,10 @@ code, URLs, domains, IDs, keyboard shortcuts: stays left-to-right inside it.
 - Read the direction in script with `useDirection` (`@aziontech/ui/use-direction`) whenever an
   arrow key or a pointer delta means "next" or "previous": under `rtl`, ArrowLeft moves forward.
   `logicalArrowKey(event.key, dir.value)` does the swap.
+- Wrap a number with its sign, unit or dash in one `<bdi>`: `<bdi>{{ share }}%</bdi>`,
+  `<bdi>110 GB</bdi>`, `<bdi>50–70%</bdi>`, `<bdi>09:10 AM</bdi>`. Loose in right-to-left text they
+  read "GB 110" and "70%–50". Keep `<bdi>` inside the cell or label, so the value still aligns with
+  its column.
 - Isolate user and system values printed inside sentences: `<bdi>{{ name }}</bdi>`, or
   `dir="ltr"` on values that are always left-to-right (code, URLs, domains, IDs, hashes, file
   paths). Azion UI's `Input`, `Textarea`, `NumberInput` and `PasswordInput` already use

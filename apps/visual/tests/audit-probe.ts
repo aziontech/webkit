@@ -474,6 +474,8 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
         continue
       seen.add(parent)
       if (getComputedStyle(parent).direction !== 'rtl' || !visible(parent)) continue
+      const sentence = parent.closest('[data-slot="doc-prose"] :is(p, li)')
+      if (sentence && /[A-Za-z]{3}/.test((sentence.textContent ?? '').replace(value, ''))) continue
       add(
         'unisolated-value',
         parent,

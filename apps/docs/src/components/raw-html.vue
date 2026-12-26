@@ -3,7 +3,10 @@
 
   const props = withDefaults(defineProps<{ html: string; tag?: string }>(), { tag: 'div' })
 
-  const RawElement = () => h(props.tag, { class: 'docs-html', innerHTML: props.html })
+  const RawElement = () =>
+    props.tag === 'span'
+      ? h('span', { class: 'docs-html' }, [h('bdi', { innerHTML: props.html })])
+      : h(props.tag, { class: 'docs-html', innerHTML: props.html })
 </script>
 
 <template>

@@ -21,7 +21,7 @@
         unit="%"
       />
       <Field.Description>
-        <span class="tabular-nums">{{ sampling }}%</span> of requests
+        <span class="tabular-nums"><bdi>{{ sampling }}%</bdi></span> of requests
       </Field.Description>
     </Field>
     <Field class="max-w-max">

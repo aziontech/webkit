@@ -66,7 +66,7 @@ describe('ProcessScrollSection', () => {
 
   it('hides the decorative stage numbers from assistive technology', () => {
     const { getByText } = render(Default)
-    expect(getByText('01')).toHaveAttribute('aria-hidden', 'true')
+    expect(getByText('01').parentElement).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('makes an overflowing row a focusable region named by the title', async () => {

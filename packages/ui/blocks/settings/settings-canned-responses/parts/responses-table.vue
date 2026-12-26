@@ -172,9 +172,9 @@
           >
         </template>
         <template #cell-usageCount="{ row }">
-          <span class="text-body-sm text-(--text-default) tabular-nums">{{
-            formatNumber(row.usageCount)
-          }}</span>
+          <span class="text-body-sm text-(--text-default) tabular-nums"
+            ><bdi>{{ formatNumber(row.usageCount) }}</bdi></span
+          >
         </template>
         <template #header-actions>
           <span class="sr-only">{{ copy.columnActions }}</span>

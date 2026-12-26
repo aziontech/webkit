@@ -284,7 +284,7 @@
             v-if="resizing || focused"
             aria-hidden="true"
             class="shrink-0 whitespace-nowrap tabular-nums text-label-sm text-(--text-muted)"
-            >{{ widthNow }} × {{ heightNow }}</span
+            ><bdi>{{ widthNow }} × {{ heightNow }}</bdi></span
           >
         </span>
       </div>

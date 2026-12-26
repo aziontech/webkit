@@ -370,7 +370,7 @@
           :style="{ '--slider-mark': reference.fraction }"
           :class="REFERENCE_CLASS"
         >
-          {{ reference.label }}
+          <bdi>{{ reference.label }}</bdi>
         </span>
       </div>
     </div>

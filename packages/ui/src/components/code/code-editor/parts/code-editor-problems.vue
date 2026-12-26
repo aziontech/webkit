@@ -86,9 +86,9 @@
             aria-hidden="true"
           />
           <span class="sr-only">{{ `${severityLabel(marker.severity)}: ` }}</span>
-          <span class="shrink-0 text-(--text-muted) tabular-nums">{{
-            `${t('codeEditor.line', { line: marker.line })} `
-          }}</span>
+          <span class="shrink-0 text-(--text-muted) tabular-nums"
+            ><bdi>{{ `${t('codeEditor.line', { line: marker.line })} ` }}</bdi></span
+          >
           <span
             :data-testid="`${testId}__problem-message`"
             class="min-w-0 flex-1 break-words"

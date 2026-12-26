@@ -207,7 +207,7 @@
                     aria-hidden="true"
                     class="relative self-start pb-(--spacing-2xl) text-big-number-lg text-(--text-default) tabular-nums lg:pb-(--spacing-lg)"
                   >
-                    {{ stepNumber(index) }}
+                    <bdi>{{ stepNumber(index) }}</bdi>
                   </span>
                   <h3 class="relative m-0 text-heading-sm text-balance text-(--text-default)">
                     {{ step.title }}

@@ -188,7 +188,7 @@
               v-if="step.duration"
               class="ms-auto flex h-5 shrink-0 items-center text-label-code-md text-(--text-muted)"
             >
-              {{ step.duration }}
+              <bdi>{{ step.duration }}</bdi>
             </span>
           </span>
         </Accordion.Trigger>

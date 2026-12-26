@@ -77,7 +77,7 @@
           <span
             v-else
             class="text-label-sm text-(--text-muted)"
-            >{{ duration }}</span
+            ><bdi>{{ duration }}</bdi></span
           >
           <ToggleGroup
             v-model="logViewer"

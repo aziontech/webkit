@@ -374,10 +374,10 @@
                 :loading="loading"
               >
                 <template #cell-ruleId="{ value }">
-                  <span class="min-w-0 truncate tabular-nums">{{ value }}</span>
+                  <span class="min-w-0 truncate tabular-nums"><bdi>{{ value }}</bdi></span>
                 </template>
                 <template #cell-hits="{ value }">
-                  <span class="tabular-nums">{{ formatNumber(value) }}</span>
+                  <span class="tabular-nums"><bdi>{{ formatNumber(value) }}</bdi></span>
                 </template>
                 <template #cell-ips="{ value }">
                   <TableCellTags

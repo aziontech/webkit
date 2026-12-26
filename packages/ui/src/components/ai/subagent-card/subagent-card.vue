@@ -251,7 +251,7 @@
             :data-testid="`${testId}__elapsed`"
             class="shrink-0 text-label-sm tabular-nums text-(--text-muted)"
           >
-            {{ elapsed }}
+            <bdi>{{ elapsed }}</bdi>
           </span>
           <span
             role="status"

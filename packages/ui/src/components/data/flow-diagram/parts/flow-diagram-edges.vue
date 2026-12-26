@@ -106,7 +106,7 @@
       <span
         v-if="path.step"
         :class="STEP_CLASS"
-        >{{ path.step }}</span
+        ><bdi>{{ path.step }}</bdi></span
       >
       <bdi
         v-if="path.label"

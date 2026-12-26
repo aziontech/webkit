@@ -17,7 +17,7 @@
       <Item.Description>Neon Dreams · Electric Nights</Item.Description>
     </Item.Content>
     <Item.Content>
-      <Item.Description>3:45</Item.Description>
+      <Item.Description><bdi>3:45</bdi></Item.Description>
     </Item.Content>
   </Item>
 </template>

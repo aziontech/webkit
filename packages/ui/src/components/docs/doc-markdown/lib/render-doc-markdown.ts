@@ -281,7 +281,9 @@ function renderNode(ctx: Ctx, node: DocMarkdownNode, key: number, inBody: boolea
               h(TableRow, { key: rowIndex }, () =>
                 row.map((cell, index) =>
                   h(TableCell, { key: index, align: node.align[index] }, () =>
-                    partInline(ctx, cell)
+                    /\d/.test(cell) && parseDocInline(cell).every((token) => token.type === 'text')
+                      ? h('bdi', partInline(ctx, cell))
+                      : partInline(ctx, cell)
                   )
                 )
               )

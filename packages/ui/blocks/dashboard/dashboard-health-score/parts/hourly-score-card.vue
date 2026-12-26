@@ -103,8 +103,8 @@
         >
           <span class="hidden @min-[48rem]/dashboard:block" />
           <span class="flex justify-between text-label-sm text-(--text-muted) tabular-nums">
-            <span>{{ firstHour }}</span>
-            <span>{{ lastHour }}</span>
+            <span><bdi>{{ firstHour }}</bdi></span>
+            <span><bdi>{{ lastHour }}</bdi></span>
           </span>
         </li>
       </ul>

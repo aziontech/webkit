@@ -39,7 +39,7 @@
         aria-hidden="true"
         :style="{ '--slider-tooltip-position': bubble.position }"
         :class="TOOLTIP_CLASS"
-        >${{ bubble.value }}</span
+        ><bdi>${{ bubble.value }}</bdi></span
       >
     </div>
     <Field.Description>Hover, drag or focus a thumb to see both ends.</Field.Description>

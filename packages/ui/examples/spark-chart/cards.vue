@@ -22,7 +22,7 @@
         />
       </div>
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
-        >3.4M</span
+        ><bdi>3.4M</bdi></span
       >
       <div class="flex w-14 shrink-0 justify-end">
         <Tag
@@ -47,7 +47,7 @@
         />
       </div>
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
-        >48.2K</span
+        ><bdi>48.2K</bdi></span
       >
       <div class="flex w-14 shrink-0 justify-end">
         <Tag
@@ -72,7 +72,7 @@
         />
       </div>
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
-        >96.2%</span
+        ><bdi>96.2%</bdi></span
       >
       <div class="flex w-14 shrink-0 justify-end">
         <Tag

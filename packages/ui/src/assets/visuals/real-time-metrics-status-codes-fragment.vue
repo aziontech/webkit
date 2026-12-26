@@ -183,7 +183,7 @@
               </template>
 
               <template #cell-requests="{ value }">
-                <span class="tabular-nums">{{ formatNumber(Number(value)) }}</span>
+                <span class="tabular-nums"><bdi>{{ formatNumber(Number(value)) }}</bdi></span>
               </template>
             </DataTable>
           </div>

@@ -166,7 +166,7 @@
             data-slot="steps-list-section-number"
             class="text-big-number-md text-(--text-muted) tabular-nums"
           >
-            {{ stepNumber(index) }}
+            <bdi>{{ stepNumber(index) }}</bdi>
           </span>
           <span
             v-if="index < steps.length - 1"
@@ -213,7 +213,7 @@
             data-slot="steps-list-section-number"
             class="text-big-number-md text-(--text-muted) tabular-nums"
           >
-            {{ stepNumber(index) }}
+            <bdi>{{ stepNumber(index) }}</bdi>
           </span>
           <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
             <h3 class="m-0 text-heading-xs text-balance text-(--text-default) lg:text-heading-sm">

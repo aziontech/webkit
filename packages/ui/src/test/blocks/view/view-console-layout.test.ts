@@ -1,7 +1,7 @@
 import '../../reflow.css'
 
 import { cleanup, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import ConnectorsSettings from '../../../../blocks/view/view-connectors/variants/settings.vue'
@@ -137,8 +137,11 @@ describe('view blocks — column widths', () => {
     await page.viewport(390, 844)
     const view = render(ViewEventsExplorer)
     await settle()
-    const sources = [...view.container.querySelectorAll<HTMLElement>('td .text-body-xs')]
-    expect(sources.length).toBeGreaterThan(0)
+    const sources = await vi.waitFor(() => {
+      const found = [...view.container.querySelectorAll<HTMLElement>('td .text-body-xs')]
+      expect(found.length).toBeGreaterThan(0)
+      return found
+    })
     for (const source of sources)
       expect(source.scrollWidth).toBeLessThanOrEqual(source.clientWidth + 1)
   })

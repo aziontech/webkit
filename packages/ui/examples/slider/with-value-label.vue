@@ -22,7 +22,7 @@
       <span
         class="text-body-sm text-(--text-muted) tabular-nums"
         aria-hidden="true"
-        >{{ value }}% · {{ level }}</span
+        ><bdi>{{ value }}% · {{ level }}</bdi></span
       >
     </div>
     <Slider

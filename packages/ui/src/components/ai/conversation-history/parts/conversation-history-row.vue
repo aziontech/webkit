@@ -284,7 +284,7 @@
             :id="`${uid}-age`"
             :datetime="datetime"
             class="tabular-nums"
-            >{{ age }}</time
+            ><bdi>{{ age }}</bdi></time
           >
         </template>
         <span

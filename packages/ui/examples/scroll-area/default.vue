@@ -31,7 +31,7 @@
           :key="line.time + line.text"
           class="flex gap-(--spacing-sm)"
         >
-          <span class="shrink-0 text-(--text-muted)">{{ line.time }}</span>
+          <span class="shrink-0 text-(--text-muted)"><bdi>{{ line.time }}</bdi></span>
           <span class="min-w-0 text-(--text-default)">{{ line.text }}</span>
         </li>
       </ol>

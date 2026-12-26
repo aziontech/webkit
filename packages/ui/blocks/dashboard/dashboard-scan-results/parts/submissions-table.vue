@@ -117,7 +117,7 @@
         />
       </template>
       <template #cell-score="{ row }">
-        <span class="tabular-nums">{{ formatScanScore(row.score) }}</span>
+        <span class="tabular-nums"><bdi>{{ formatScanScore(row.score) }}</bdi></span>
       </template>
       <template #cell-size="{ row }">
         <FileSize :bytes="row.size" />

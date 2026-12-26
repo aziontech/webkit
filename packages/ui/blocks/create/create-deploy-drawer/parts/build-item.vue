@@ -59,7 +59,7 @@
       <span
         class="whitespace-nowrap text-label-code-sm tabular-nums text-(--text-muted)"
         data-testid="build-item__elapsed"
-        >{{ seconds(build.elapsed) }}</span
+        ><bdi>{{ seconds(build.elapsed) }}</bdi></span
       >
       <span class="flex size-4 shrink-0 text-(--text-default)">
         <Spinner class="w-full" />

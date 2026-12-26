@@ -207,9 +207,9 @@
                       t('consoleMockup.workloadId')
                     }}</span>
                     <div class="flex min-h-7 items-center gap-(--spacing-xs)">
-                      <span class="text-body-sm tabular-nums text-(--text-default)">{{
-                        WORKLOAD_OVERVIEW_FACTS.id
-                      }}</span>
+                      <span class="text-body-sm tabular-nums text-(--text-default)"
+                        ><bdi>{{ WORKLOAD_OVERVIEW_FACTS.id }}</bdi></span
+                      >
                       <CopyButton
                         variant="outline"
                         :value="WORKLOAD_OVERVIEW_FACTS.id"

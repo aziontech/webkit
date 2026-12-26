@@ -384,7 +384,7 @@
                   />
                 </template>
                 <template #cell-revokedCount="{ value }">
-                  <span class="tabular-nums">{{ formatNumber(value) }}</span>
+                  <span class="tabular-nums"><bdi>{{ formatNumber(value) }}</bdi></span>
                 </template>
                 <template #cell-usedBy="{ row }">
                   <span v-if="row.usedBy.length">{{

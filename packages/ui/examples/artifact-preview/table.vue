@@ -38,9 +38,11 @@
           >
             <Table.Cell principal>{{ row.country }}</Table.Cell>
             <Table.Cell align="end"
-              ><span class="tabular-nums">{{ row.requests }}</span></Table.Cell
+              ><span class="tabular-nums"><bdi>{{ row.requests }}</bdi></span></Table.Cell
             >
-            <Table.Cell align="end"><span class="tabular-nums">{{ row.hit }}</span></Table.Cell>
+            <Table.Cell align="end"
+              ><span class="tabular-nums"><bdi>{{ row.hit }}</bdi></span></Table.Cell
+            >
           </Table.Row>
         </Table.Body>
       </Table>

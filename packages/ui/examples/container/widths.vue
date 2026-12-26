@@ -8,14 +8,14 @@
     <Container max-width="4xl">
       <RegistrationFrame borders="y"
         ><div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          4xl
+          <bdi>4xl</bdi>
         </div></RegistrationFrame
       >
     </Container>
     <Container max-width="6xl">
       <RegistrationFrame borders="y"
         ><div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          6xl
+          <bdi>6xl</bdi>
         </div></RegistrationFrame
       >
     </Container>

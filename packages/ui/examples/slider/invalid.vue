@@ -16,7 +16,7 @@
       <span
         class="text-body-sm text-(--text-default) tabular-nums"
         aria-hidden="true"
-        >{{ value }}%</span
+        ><bdi>{{ value }}%</bdi></span
       >
     </div>
     <Slider

@@ -57,7 +57,7 @@
         @focus="ctx.setEmphasized(entry.hidden ? null : entry.id)"
         @blur="ctx.setEmphasized(null)"
       >
-        <span>{{ entry.name }}</span>
+        <span><bdi>{{ entry.name }}</bdi></span>
         <span
           v-if="total"
           class="tabular-nums text-(--text-muted)"

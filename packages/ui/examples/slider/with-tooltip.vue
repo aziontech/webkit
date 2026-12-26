@@ -31,7 +31,7 @@
         aria-hidden="true"
         :style="{ '--slider-tooltip-position': position }"
         :class="TOOLTIP_CLASS"
-        >{{ value }}%</span
+        ><bdi>{{ value }}%</bdi></span
       >
     </div>
     <Field.Description>Hover, drag or focus the slider to see the value.</Field.Description>

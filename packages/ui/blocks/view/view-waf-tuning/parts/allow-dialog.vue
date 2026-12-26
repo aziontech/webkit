@@ -129,7 +129,9 @@
                 :key="row.ruleId"
                 class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
               >
-                <span class="shrink-0 tabular-nums text-(--text-default)">{{ row.ruleId }}</span>
+                <span class="shrink-0 tabular-nums text-(--text-default)"
+                  ><bdi>{{ row.ruleId }}</bdi></span
+                >
                 <span class="min-w-0 truncate">{{
                   copy.ruleOnPaths(row.threat, row.paths.length)
                 }}</span>

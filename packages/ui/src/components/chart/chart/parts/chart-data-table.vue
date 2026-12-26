@@ -35,7 +35,7 @@
           scope="col"
           class="border-b border-(--border-default) px-(--spacing-xs) py-(--spacing-2xs) text-end text-label-sm text-(--text-muted) first:text-start"
         >
-          {{ column }}
+          <bdi>{{ column }}</bdi>
         </th>
       </tr>
     </thead>
@@ -48,14 +48,14 @@
           scope="row"
           class="border-b border-(--border-muted) px-(--spacing-xs) py-(--spacing-2xs) text-start text-body-sm"
         >
-          {{ row.header }}
+          <bdi>{{ row.header }}</bdi>
         </th>
         <td
           v-for="(cell, index) in row.cells"
           :key="index"
           class="border-b border-(--border-muted) px-(--spacing-xs) py-(--spacing-2xs) text-end tabular-nums"
         >
-          {{ cell }}
+          <bdi>{{ cell }}</bdi>
         </td>
       </tr>
     </tbody>

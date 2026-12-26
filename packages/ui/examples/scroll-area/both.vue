@@ -82,9 +82,9 @@
           :key="request.time + request.path"
           class="flex gap-(--spacing-sm) whitespace-nowrap"
         >
-          <span class="text-(--text-muted)">{{ request.time }}</span>
+          <span class="text-(--text-muted)"><bdi>{{ request.time }}</bdi></span>
           <span class="text-(--text-default)">{{ request.method }} {{ request.path }}</span>
-          <span class="text-(--text-muted)">{{ request.status }}</span>
+          <span class="text-(--text-muted)"><bdi>{{ request.status }}</bdi></span>
         </li>
       </ol>
     </ScrollArea>

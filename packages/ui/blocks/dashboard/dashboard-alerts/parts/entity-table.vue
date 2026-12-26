@@ -80,7 +80,7 @@
     </template>
     <template #cell-score="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-sm)">
-        <span class="w-8 shrink-0 text-end tabular-nums">{{ row.score }}</span>
+        <span class="w-8 shrink-0 text-end tabular-nums"><bdi>{{ row.score }}</bdi></span>
         <SeverityTag
           :severity="row.level"
           size="small"
@@ -88,7 +88,7 @@
       </div>
     </template>
     <template #cell-alerts="{ row }">
-      <span class="tabular-nums">{{ row.alerts }}</span>
+      <span class="tabular-nums"><bdi>{{ row.alerts }}</bdi></span>
     </template>
     <template #empty>
       <DataTableEmpty

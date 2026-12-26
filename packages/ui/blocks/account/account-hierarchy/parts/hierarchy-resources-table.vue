@@ -157,7 +157,7 @@
           <span
             class="tabular-nums text-(--text-default) data-[empty]:text-(--text-muted)"
             :data-empty="!value || null"
-            >{{ value ? money(value) : copy.noValue }}</span
+            ><bdi>{{ value ? money(value) : copy.noValue }}</bdi></span
           >
         </template>
         <template #header-charges>

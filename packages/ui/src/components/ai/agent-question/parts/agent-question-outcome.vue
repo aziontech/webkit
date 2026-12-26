@@ -61,7 +61,7 @@
       <span
         :data-testid="`${testId}__position`"
         class="text-body-sm whitespace-nowrap text-(--text-muted) tabular-nums"
-        >{{ position }}</span
+        ><bdi>{{ position }}</bdi></span
       >
       <ButtonGroup
         :items="items"

@@ -8,14 +8,14 @@
       <p
         class="m-0 w-full rounded-(--shape-card) border border-dashed border-(--border-default) p-(--spacing-md) text-center text-body-md text-(--text-muted)"
       >
-        4xl
+        <bdi>4xl</bdi>
       </p>
     </HeroRoot>
     <HeroRoot max-width="7xl">
       <p
         class="m-0 w-full rounded-(--shape-card) border border-dashed border-(--border-default) p-(--spacing-md) text-center text-body-md text-(--text-muted)"
       >
-        7xl
+        <bdi>7xl</bdi>
       </p>
     </HeroRoot>
     <HeroRoot max-width="full">

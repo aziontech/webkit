@@ -35,7 +35,7 @@
         variant="outline"
         @click="reset"
       />
-      <span class="ms-auto">{{ value }}%</span>
+      <span class="ms-auto"><bdi>{{ value }}%</bdi></span>
     </div>
   </div>
 </template>

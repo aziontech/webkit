@@ -253,7 +253,7 @@
           aria-hidden="true"
           :data-testid="`${testId}__time`"
           class="px-(--spacing-xs) text-body-xs whitespace-nowrap text-(--text-muted) tabular-nums"
-          >{{ timestamp }}</span
+          ><bdi>{{ timestamp }}</bdi></span
         >
         <slot name="actions" />
       </div>

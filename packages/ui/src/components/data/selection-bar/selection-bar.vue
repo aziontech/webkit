@@ -88,7 +88,7 @@
         data-slot="selection-bar-count"
         :data-testid="`${testId}__count`"
         class="pe-(--spacing-2xs) text-label-md whitespace-nowrap tabular-nums"
-        >{{ countLabel }}</span
+        ><bdi>{{ countLabel }}</bdi></span
       >
       <slot name="start" />
       <Button

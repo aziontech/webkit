@@ -341,7 +341,7 @@
         v-if="totalCount !== undefined && showClear"
         :data-testid="`${testId}__count`"
         class="ms-auto text-label-sm text-(--text-muted) tabular-nums"
-        >{{ t('propertyFilter.matches', { count: totalCount }) }}</span
+        ><bdi>{{ t('propertyFilter.matches', { count: totalCount }) }}</bdi></span
       >
     </div>
     <PropertyFilterTokens

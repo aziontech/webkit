@@ -403,7 +403,7 @@
       :data-testid="`${testId}__legend`"
       class="flex items-center gap-(--spacing-xs) text-label-sm tabular-nums text-(--text-muted)"
     >
-      <span aria-hidden="true">{{ legend.min }}</span>
+      <span aria-hidden="true"><bdi>{{ legend.min }}</bdi></span>
       <span
         aria-hidden="true"
         class="flex overflow-hidden rounded-(--shape-control)"
@@ -415,7 +415,7 @@
           class="h-2.5 w-6 bg-(--map-chart-key)"
         />
       </span>
-      <span aria-hidden="true">{{ legend.max }}</span>
+      <span aria-hidden="true"><bdi>{{ legend.max }}</bdi></span>
       <span class="sr-only">{{ t('mapChart.legend', { min: legend.min, max: legend.max }) }}</span>
     </div>
     <template #twin>

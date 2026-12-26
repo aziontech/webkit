@@ -143,7 +143,7 @@
               {{ row.name }}
             </span>
             <span class="shrink-0 ps-(--spacing-sm) text-label-code-md tabular-nums">
-              {{ row.value }}
+              <bdi>{{ row.value }}</bdi>
             </span>
           </span>
         </span>
@@ -154,7 +154,7 @@
         >
           <span class="min-w-0 flex-1 truncate text-label-md">{{ t('chart.total') }}</span>
           <span class="shrink-0 ps-(--spacing-sm) text-label-code-md tabular-nums">
-            {{ readout.total }}
+            <bdi>{{ readout.total }}</bdi>
           </span>
         </span>
         <span

@@ -192,7 +192,7 @@
           class="data-[active]:bg-(--bg-hover)"
           @mousemove="setActive(index)"
         >
-          <span class="whitespace-nowrap tabular-nums">{{ entry.label }}</span>
+          <span class="whitespace-nowrap tabular-nums"><bdi>{{ entry.label }}</bdi></span>
           <template
             v-if="entry.zone === localZone"
             #tag

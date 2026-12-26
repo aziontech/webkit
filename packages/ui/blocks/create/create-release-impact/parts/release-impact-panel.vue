@@ -168,7 +168,7 @@
                   </span>
                 </span>
                 <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                  {{ copy.domainsCount(settings.domainsCount) }}
+                  <bdi>{{ copy.domainsCount(settings.domainsCount) }}</bdi>
                 </span>
               </span>
               <p
@@ -199,7 +199,7 @@
                       </span>
                     </span>
                     <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                      {{ copy.projectsCount(environment.projects.length) }}
+                      <bdi>{{ copy.projectsCount(environment.projects.length) }}</bdi>
                     </span>
                   </span>
                   <ul class="m-0 flex min-w-0 list-none flex-col p-0 ps-(--tree-indent)">
@@ -221,7 +221,7 @@
                           </span>
                         </span>
                         <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                          {{ copy.domainsCount(project.domainsCount) }}
+                          <bdi>{{ copy.domainsCount(project.domainsCount) }}</bdi>
                         </span>
                       </span>
                     </li>
@@ -252,7 +252,7 @@
                   </span>
                 </span>
                 <span class="text-body-xs tabular-nums text-(--text-muted)">
-                  {{ copy.domainsCount(settings.domainsCount) }}
+                  <bdi>{{ copy.domainsCount(settings.domainsCount) }}</bdi>
                 </span>
               </span>
               <i

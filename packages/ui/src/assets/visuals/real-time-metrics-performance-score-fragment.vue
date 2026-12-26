@@ -143,13 +143,13 @@
                 <div class="flex min-w-0 flex-col">
                   <dt class="truncate text-label-sm text-(--text-muted)">LCP</dt>
                   <dd class="m-0 text-label-code-sm tabular-nums text-(--text-default)">
-                    {{ seconds(frame.paint) }}
+                    <bdi>{{ seconds(frame.paint) }}</bdi>
                   </dd>
                 </div>
                 <div class="flex min-w-0 flex-col">
                   <dt class="truncate text-label-sm text-(--text-muted)">TTFB</dt>
                   <dd class="m-0 text-label-code-sm tabular-nums text-(--text-default)">
-                    {{ milliseconds(frame.firstByte) }}
+                    <bdi>{{ milliseconds(frame.firstByte) }}</bdi>
                   </dd>
                 </div>
               </dl>

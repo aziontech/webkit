@@ -58,7 +58,7 @@
         </div>
         <p class="text-body-md text-(--text-default)">{{ event.message }}</p>
         <p class="text-label-code-sm tabular-nums text-(--text-muted)">
-          {{ event.time }}
+          <bdi>{{ event.time }}</bdi>
         </p>
       </div>
 
@@ -76,7 +76,7 @@
           >
             <dt class="min-w-0 text-label-sm text-(--text-muted)">{{ row.label }}</dt>
             <dd class="m-0 min-w-0 break-words text-body-code-sm text-(--text-default)">
-              {{ row.value }}
+              <bdi>{{ row.value }}</bdi>
             </dd>
           </template>
         </dl>

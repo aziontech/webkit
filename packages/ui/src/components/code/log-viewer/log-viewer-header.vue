@@ -142,7 +142,7 @@
             <span
               :data-testid="`${testId}__level-count`"
               class="tabular-nums text-(--text-default)"
-              >{{ ctx.levelCounts.value[name] }}</span
+              ><bdi>{{ ctx.levelCounts.value[name] }}</bdi></span
             >
           </button>
         </div>

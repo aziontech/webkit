@@ -33,7 +33,7 @@
             {{ item.label }}
           </dt>
           <dd class="m-0 shrink-0 text-label-sm tabular-nums text-(--text-default)">
-            {{ item.value }}
+            <bdi>{{ item.value }}</bdi>
           </dd>
         </div>
       </dl>

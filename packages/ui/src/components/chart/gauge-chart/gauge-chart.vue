@@ -342,12 +342,15 @@
           :text="text"
           :status="status"
         >
-          <span class="flex items-baseline gap-(--spacing-2xs)">
+          <span
+            dir="ltr"
+            class="flex items-baseline gap-(--spacing-2xs)"
+          >
             <span
               :data-size="size"
               :data-testid="`${testId}__figure`"
               class="tabular-nums text-(--text-default) data-[size=large]:text-big-number-md data-[size=medium]:text-big-number-sm data-[size=small]:text-heading-sm"
-              >{{ textParts.figure }}</span
+              ><bdi>{{ textParts.figure }}</bdi></span
             >
             <span
               v-if="textParts.unit"

@@ -110,12 +110,12 @@
     v-else-if="sample === 'font'"
     class="block min-w-0 text-heading-lg text-(--text-default)"
     :style="{ fontFamily: `var(${name})` }"
-    >{{ text }}</span
+    ><bdi>{{ text }}</bdi></span
   >
   <span
     v-else-if="sample === 'weight'"
     class="block min-w-0 text-heading-lg text-(--text-default)"
     :style="{ fontWeight: `var(${name})` }"
-    >{{ text }}</span
+    ><bdi>{{ text }}</bdi></span
   >
 </template>

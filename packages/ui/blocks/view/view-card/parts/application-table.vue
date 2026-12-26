@@ -75,9 +75,9 @@
           <bdi class="truncate">{{ row.domain }}</bdi>
         </template>
         <template #cell-requests="{ row }">
-          <span class="tabular-nums">{{
-            formatNumber(row.requests, { notation: 'compact' })
-          }}</span>
+          <span class="tabular-nums"
+            ><bdi>{{ formatNumber(row.requests, { notation: 'compact' }) }}</bdi></span
+          >
         </template>
         <template #empty>
           <slot name="empty" />

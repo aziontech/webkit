@@ -125,7 +125,7 @@
           class="min-w-(--size-14) tabular-nums"
           @click="emit('zoom', 1)"
         >
-          {{ level }}
+          <bdi>{{ level }}</bdi>
         </Button>
         <IconButton
           icon="az az-zoom-in"

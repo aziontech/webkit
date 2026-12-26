@@ -56,7 +56,7 @@
               width="4rem"
               height="1.5rem"
             />
-            <template v-else>{{ formatNumber(summary.total) }}</template>
+            <template v-else><bdi>{{ formatNumber(summary.total) }}</bdi></template>
           </dd>
         </div>
         <div class="flex flex-col">
@@ -71,7 +71,7 @@
               height="1.5rem"
             />
             <template v-else>
-              <span aria-hidden="true">{{ formatNumber(summary.errors) }}</span>
+              <span aria-hidden="true"><bdi>{{ formatNumber(summary.errors) }}</bdi></span>
               <span class="sr-only">{{
                 copy.errorsAriaLabel(summary.errors, errorShareLabel, formatNumber(summary.errors))
               }}</span>

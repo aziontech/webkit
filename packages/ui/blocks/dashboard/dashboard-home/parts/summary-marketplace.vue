@@ -69,7 +69,9 @@
           </span>
           <span>
             {{ copy.templateVersion }}
-            <span class="tabular-nums text-(--text-default)">{{ featured.version }}</span>
+            <span class="tabular-nums text-(--text-default)"
+              ><bdi>{{ featured.version }}</bdi></span
+            >
           </span>
         </p>
       </article>

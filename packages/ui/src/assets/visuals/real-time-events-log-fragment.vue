@@ -217,7 +217,9 @@
           </span>
         </template>
         <template #cell-time="{ value }">
-          <span class="text-label-code-sm tabular-nums text-(--text-muted)">{{ value }}</span>
+          <span class="text-label-code-sm tabular-nums text-(--text-muted)"
+            ><bdi>{{ value }}</bdi></span
+          >
         </template>
         <template #cell-level="{ row }">
           <Tag

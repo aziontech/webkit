@@ -34,7 +34,7 @@
     :data-testid="testId"
     class="flex min-w-0 items-baseline gap-(--spacing-2xs)"
   >
-    <dt class="text-body-xs text-(--text-muted)">{{ label }}</dt>
+    <dt class="text-body-xs text-(--text-muted)"><bdi>{{ label }}</bdi></dt>
     <dd
       dir="auto"
       class="m-0 text-label-sm text-(--text-default) tabular-nums [text-align:-webkit-match-parent] [text-align:match-parent]"

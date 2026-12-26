@@ -323,7 +323,7 @@
             :data-size="size"
             :data-testid="`${testId}__center-value`"
             class="text-big-number-sm tabular-nums text-(--text-default) data-[size=small]:text-label-code-md"
-            >{{ centerValue }}</span
+            ><bdi>{{ centerValue }}</bdi></span
           >
           <span
             :data-size="size"
@@ -349,13 +349,13 @@
           class="w-full text-start"
           @click="toggle($event, entry.id)"
         >
-          <span class="min-w-0 flex-1 truncate">{{ entry.name }}</span>
+          <span class="min-w-0 flex-1 truncate"><bdi>{{ entry.name }}</bdi></span>
           <span class="text-label-code-md tabular-nums text-(--text-muted)"
             ><bdi>{{ entry.value }}</bdi></span
           >
-          <span class="w-10 text-end text-label-code-md tabular-nums text-(--text-muted)">{{
-            entry.share
-          }}</span>
+          <span class="w-10 text-end text-label-code-md tabular-nums text-(--text-muted)"
+            ><bdi>{{ entry.share }}</bdi></span
+          >
         </ChartLegendButton>
       </li>
     </ul>

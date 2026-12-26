@@ -109,7 +109,7 @@ describe('create blocks, styled', () => {
     const dialog = await screen.findByRole('dialog')
     const elapsed = await waitFor(() => within(dialog).getByTestId('build-item__elapsed'))
     const range = document.createRange()
-    range.selectNodeContents(elapsed)
+    range.selectNodeContents(elapsed.firstElementChild ?? elapsed)
     expect(range.getClientRects()).toHaveLength(1)
   })
 

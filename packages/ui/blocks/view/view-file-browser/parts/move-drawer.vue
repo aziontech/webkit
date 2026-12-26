@@ -138,7 +138,7 @@
                 class="az az-file shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="min-w-0 truncate">{{ item.name }}</span>
+              <span class="min-w-0 truncate"><bdi>{{ item.name }}</bdi></span>
               <span class="ms-auto shrink-0 text-(--text-muted)">
                 <FileSize :bytes="item.bytes" />
               </span>

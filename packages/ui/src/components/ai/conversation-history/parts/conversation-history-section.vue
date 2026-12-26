@@ -72,7 +72,7 @@
           v-if="count >= 0"
           class="shrink-0 tabular-nums"
           :data-testid="`${testId}__count`"
-          >{{ count }}</span
+          ><bdi>{{ count }}</bdi></span
         >
         <i
           :class="open ? 'az az-chevron-down' : 'az az-chevron-right'"

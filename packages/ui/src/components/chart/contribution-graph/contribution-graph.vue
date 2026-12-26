@@ -384,7 +384,7 @@
           :data-testid="`${testId}__readout`"
           class="tabular-nums text-(--text-default)"
         >
-          <template v-if="readoutText">{{ readoutText }}</template>
+          <template v-if="readoutText"><bdi>{{ readoutText }}</bdi></template>
           <template v-else>
             <span class="pointer-coarse:hidden">{{ t('contributionGraph.hint') }}</span>
             <span class="hidden pointer-coarse:inline">{{ t('contributionGraph.hintTouch') }}</span>

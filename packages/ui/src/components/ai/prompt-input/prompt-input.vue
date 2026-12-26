@@ -382,7 +382,7 @@
               :data-testid="`${testId}__counter`"
               class="px-(--spacing-2xs) text-body-xs text-(--text-muted) tabular-nums data-[invalid]:text-(--text-danger)"
             >
-              {{ t('promptInput.count', { count: model.length, max: maxLength }) }}
+              <bdi>{{ t('promptInput.count', { count: model.length, max: maxLength }) }}</bdi>
             </span>
             <PromptInputSend
               :busy="busy"

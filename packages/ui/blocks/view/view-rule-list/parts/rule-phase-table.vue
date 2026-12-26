@@ -105,7 +105,7 @@
       />
     </template>
     <template #cell-position="{ row }">
-      <span class="text-body-sm tabular-nums">{{ position(group.value, row) + 1 }}</span>
+      <span class="text-body-sm tabular-nums"><bdi>{{ position(group.value, row) + 1 }}</bdi></span>
     </template>
     <template #cell-name="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">

@@ -107,7 +107,7 @@
               />
             </template>
             <template #cell-requests="{ row }">
-              <span class="tabular-nums">{{ formatCount(row.requests) }}</span>
+              <span class="tabular-nums"><bdi>{{ formatCount(row.requests) }}</bdi></span>
             </template>
             <template #pagination>
               <DataTablePagination :page-size="10" />

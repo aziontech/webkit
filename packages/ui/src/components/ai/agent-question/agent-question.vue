@@ -244,7 +244,7 @@
           v-if="counter && !reviewable"
           :data-testid="`${testId}__counter`"
           class="flex h-lh shrink-0 items-center text-body-sm whitespace-nowrap text-(--text-muted) tabular-nums"
-          >{{ counter }}</span
+          ><bdi>{{ counter }}</bdi></span
         >
       </header>
       <div

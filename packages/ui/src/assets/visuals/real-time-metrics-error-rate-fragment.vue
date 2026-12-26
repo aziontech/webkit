@@ -119,7 +119,7 @@
                 <span
                   :data-alert="peak >= ALERT || null"
                   :class="PEAK_CLASS"
-                  >{{ percent(peak) }}</span
+                  ><bdi>{{ percent(peak) }}</bdi></span
                 >
               </p>
 

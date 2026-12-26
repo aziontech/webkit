@@ -84,7 +84,7 @@
       <time
         class="shrink-0 text-label-xs text-(--text-muted) tabular-nums"
         :class="UNDER_ACTIONS_CLASS"
-        >{{ thread.age }}</time
+        ><bdi>{{ thread.age }}</bdi></time
       >
     </span>
 
@@ -117,7 +117,7 @@
                 v-if="badge"
                 :data-version="thread.version ? '' : null"
                 class="data-[version]:font-mono"
-                >{{ badge }}</span
+                ><bdi>{{ badge }}</bdi></span
               >
             </span>
             <i
@@ -226,7 +226,9 @@
         :class="[lead.icon, 'text-body-xs leading-none text-(--text-muted)']"
         aria-hidden="true"
       />
-      <time class="text-label-xs text-(--text-muted) tabular-nums">{{ thread.age }}</time>
+      <time class="text-label-xs text-(--text-muted) tabular-nums"
+        ><bdi>{{ thread.age }}</bdi></time
+      >
     </span>
     <span class="sr-only">{{ summary }}</span>
   </span>

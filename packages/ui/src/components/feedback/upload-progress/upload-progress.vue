@@ -211,7 +211,7 @@
       <span
         v-if="status === 'running'"
         class="shrink-0 text-label-sm text-(--text-muted)"
-        >{{ percentText }}</span
+        ><bdi>{{ percentText }}</bdi></span
       >
       <IconButton
         ref="toggleEl"

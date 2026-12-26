@@ -49,9 +49,9 @@
           <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-md) py-(--spacing-md)">
             <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm)">
               <span class="text-label-md text-(--text-default)">{{ copy.dueToday }}</span>
-              <span class="text-label-md text-(--text-default)">{{
-                chargeCards[upgradePeriod].dueToday
-              }}</span>
+              <span class="text-label-md text-(--text-default)"
+                ><bdi>{{ chargeCards[upgradePeriod].dueToday }}</bdi></span
+              >
             </div>
             <p class="text-body-xs text-(--text-muted)">
               {{ copy.renewalNote(upgradePeriod === 'yearly') }}
@@ -67,7 +67,7 @@
           >
             <span class="text-body-sm text-(--text-muted)">{{ row.label }}</span>
             <span class="flex items-baseline gap-(--spacing-xs)">
-              <span class="text-label-md text-(--text-default)">{{ row.value }}</span>
+              <span class="text-label-md text-(--text-default)"><bdi>{{ row.value }}</bdi></span>
               <span
                 v-if="row.suffix"
                 class="text-body-sm text-(--text-muted)"
@@ -82,9 +82,9 @@
         >
           <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">
-            <span class="text-heading-xs text-(--text-default)">{{
-              chargeCards[upgradePeriod].total.value
-            }}</span>
+            <span class="text-heading-xs text-(--text-default)"
+              ><bdi>{{ chargeCards[upgradePeriod].total.value }}</bdi></span
+            >
             <span class="text-body-sm text-(--text-muted)">{{
               chargeCards[upgradePeriod].total.suffix
             }}</span>

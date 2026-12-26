@@ -125,7 +125,7 @@
                   {{ phase.label }}
                 </span>
                 <span class="shrink-0 text-body-xs text-(--text-muted) tabular-nums">
-                  {{ t('consoleMockup.ruleCount', { count: phase.rules.length }) }}
+                  <bdi>{{ t('consoleMockup.ruleCount', { count: phase.rules.length }) }}</bdi>
                 </span>
               </span>
             </Accordion.Trigger>

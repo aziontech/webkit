@@ -39,7 +39,7 @@
           <bdi>{{ item.domain }}</bdi>
         </dd>
         <dt class="text-(--text-muted)">Requests</dt>
-        <dd class="tabular-nums">{{ item.requests }}</dd>
+        <dd class="tabular-nums"><bdi>{{ item.requests }}</bdi></dd>
       </dl>
     </template>
   </CardList>

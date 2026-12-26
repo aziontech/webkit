@@ -224,7 +224,7 @@
           v-if="progress !== undefined && shownStatus === 'running'"
           class="text-label-sm text-(--text-muted)"
         >
-          {{ progressText }}
+          <bdi>{{ progressText }}</bdi>
         </p>
       </div>
     </div>
