@@ -35,7 +35,7 @@
           />
         </dd>
         <dt class="text-(--text-muted)">Domain</dt>
-        <dd class="truncate">
+        <dd class="min-w-0 wrap-anywhere">
           <bdi>{{ item.domain }}</bdi>
         </dd>
         <dt class="text-(--text-muted)">Requests</dt>

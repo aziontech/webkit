@@ -128,7 +128,45 @@ line. The sentence about it, and any mark beside that sentence, sit inside the o
 full; a closed row never shows a sentence cut with an ellipsis (owner decision A10-TAP-1, 2026-12-25).
 `LogViewer.Steps` works this way.
 
+## A fact shows its whole value
+
+A fact is a label and its value: `KeyValueList`, a summary card's facts, any `<dl>`. Facts sit two to a
+row on a phone, in a drawer and in a card, and one value never shows as "acme-store-custo…" (owner
+decision A10-FACT-1, 2026-12-26). The same rule for every value, on every screen:
+
+| The value                                                         | What it does                                                                            |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| fits half a row                                                   | shares the row with the next fact                                                       |
+| does not fit half a row                                           | takes the whole row                                                                     |
+| a name longer than the row (service, resource, domain, storage…)  | breaks onto the next line, in full                                                      |
+| a name with a glyph, an external mark or a copy button            | the glyph stays on the first line, the mark follows the last letter, the button is always there and copies the whole name |
+| a name with a tag (a bucket and its version)                      | the tag moves under the name when both do not fit                                       |
+| several names                                                     | the first and `+N` (`TableCellLink` `more`)                                             |
+| a sentence or longer                                              | three lines and Show more (`expandable` on the Item)                                    |
+| a key, a token, a hash                                            | `CopyText`: the middle is shortened, the copy is whole                                  |
+
+`KeyValueList` and `TableCellLink` do the first five by themselves, so a block only leaves `columns` at
+its default (2; ask for 3 or 4 when the list spans a page) and never puts `truncate` on a value. In 3 or 4
+columns the columns stay aligned and a long name wraps inside its own. A table cell is not a fact: its
+row keeps one line. `examples/key-value-list/long-values.vue` shows every case.
+
+### Do
+
+```html
+<KeyValueList.Item label="Domain"><TableCellLink :label="domain" :href="url" icon="az az-globe" copyable /></KeyValueList.Item>
+<KeyValueList.Item label="Notes" expandable>{{ notes }}</KeyValueList.Item>
+```
+
+### Don't
+
+```html
+<!-- the end of the name is lost, and touch has no hover to read it -->
+<KeyValueList.Item label="Domain"><span class="truncate">{{ domain }}</span></KeyValueList.Item>
+```
+
 ## Hard prohibitions
+
+- Do not cut the value of a fact: no `truncate`, `line-clamp-*` or `text-ellipsis` inside a `KeyValueList.Item` or a `<dd>`.
 
 - Do not ship an interactive component whose spec omits its state matrix.
 - Do not render a state with a `:class` ternary: use `data-*` + a Tailwind variant.
@@ -145,6 +183,7 @@ full; a closed row never shows a sentence cut with an ellipsis (owner decision A
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** checks the props/events behind each state against the spec; the state-matrix section becomes a required part of the spec (see [`.specs/_template.md`](../../.specs/_template.md)).
 - **[`validate-tokens.mjs`](../hooks/validate-tokens.mjs)** + `azion-ui/no-style-override` keep state styling on `data-*` + tokens.
 - **`disabled-pointer-events`** (the shared token-checks engine, so the write-time hook and the `check-authoring` CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks `pointer-events-none` under a disabled variant (`disabled:`, `data-[disabled]:`, `aria-disabled:`, `group-data-[disabled]/…:`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs). A disabled part that lacks `cursor-not-allowed` is held in review (`ui-craft`): no static check can tell which element a pointer reaches.
+- **A fact shows its whole value**: [`fact-values.test.mjs`](../../packages/ui/test/standards/fact-values.test.mjs) (the toolkit tests) fails `truncate`, `line-clamp-*` or `text-ellipsis` on the value of a `KeyValueList.Item`, a `SummaryFact` or a `<dd>` in components, blocks, examples and the docs and demos apps, pinned both ways; `key-value-list.test.ts` measures the long-values example at a phone, a drawer and a desktop width.
 - **ListState for every list** is held in review (`ui-craft`) and by `check:contracts` for the nine list components above; a hand-placed `EmptyState` around a list in an app is a review finding.
 - **`idle-scroll-arrow`** in the styled visual suite: [`apps/visual/tests/scroll-arrows.ts`](../../apps/visual/tests/scroll-arrows.ts) fails a visible, disabled previous or next arrow on the row of a sideways scroller or inside a carousel. [`probes.spec.ts`](../../apps/visual/tests/probes.spec.ts) runs it on the first example of every component and the primary state of every block at 390 and 1280, [`demos.spec.ts`](../../apps/visual/tests/demos.spec.ts) on every demo route, and [`scroll-arrows-detector.spec.ts`](../../apps/visual/tests/scroll-arrows-detector.spec.ts) pins it both ways. `tabs.test.ts` and `carousel.test.ts` hold the two components.
 - Examples: each mutually-exclusive state is shown in an example (`examples/<name>/`, Loading / Disabled / Empty / Invalid), so the docs page and the visual suite show it.

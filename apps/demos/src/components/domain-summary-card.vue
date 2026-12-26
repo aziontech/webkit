@@ -98,7 +98,7 @@
               size="small"
               aria-label="Verified"
             />
-            <span class="truncate text-body-sm text-(--text-default)">
+            <span class="min-w-0 text-body-sm text-(--text-default)">
               {{ record.certificate }}
             </span>
           </template>
@@ -108,7 +108,7 @@
           label="Domain ID"
           class="lg:col-span-2"
         >
-          <span class="truncate text-body-sm text-(--text-default)">{{ record.id }}</span>
+          <span class="min-w-0 text-body-sm text-(--text-default)">{{ record.id }}</span>
           <CopyButton
             :value="record.id"
             aria-label="Copy domain ID"
@@ -134,7 +134,7 @@
             />
             <span
               dir="auto"
-              class="truncate text-(--text-default)"
+              class="min-w-0 text-(--text-default)"
               >{{ record.owner }}</span
             >
             <span class="shrink-0 text-(--text-muted)">
@@ -150,7 +150,7 @@
           label="Last modified"
           class="lg:col-span-2"
         >
-          <span class="truncate text-body-sm text-(--text-default)">
+          <span class="min-w-0 text-body-sm text-(--text-default)">
             {{ formatRelativeTime(record.modifiedAt) }}
           </span>
         </SummaryFact>
@@ -162,7 +162,7 @@
         >
           <span
             v-if="record.name"
-            class="truncate text-body-sm text-(--text-default)"
+            class="min-w-0 text-body-sm text-(--text-default)"
             >{{ record.name }}</span
           >
         </SummaryFact>
@@ -181,7 +181,7 @@
         >
           <span
             v-if="record.tags.length"
-            class="truncate text-body-sm text-(--text-default)"
+            class="min-w-0 text-body-sm text-(--text-default)"
             >{{ record.tags.join(', ') }}</span
           >
         </SummaryFact>

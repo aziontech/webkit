@@ -108,7 +108,7 @@
         class="flex min-w-0 flex-col gap-(--spacing-2xs)"
       >
         <dt class="text-label-sm text-(--text-muted)">{{ fact.label }}</dt>
-        <dd class="m-0 truncate text-body-sm text-(--text-default) tabular-nums">
+        <dd class="m-0 text-body-sm wrap-anywhere text-(--text-default) tabular-nums">
           <bdi>{{ fact.value }}</bdi>
         </dd>
       </div>

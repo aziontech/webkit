@@ -120,7 +120,8 @@
   const LINK_CLASS =
     'group/link relative inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-button) text-start text-body-sm text-(--text-default) no-underline outline-none ' +
     'data-[link]:cursor-pointer ' +
-    'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas)'
+    'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas) ' +
+    'in-[dd]:block'
 </script>
 
 <template>
@@ -128,13 +129,13 @@
     data-slot="table-cell-link"
     v-bind="$attrs"
     :data-testid="testId"
-    class="flex max-w-full min-w-0 items-center gap-(--spacing-xs)"
+    class="flex max-w-full min-w-0 items-center gap-(--spacing-xs) in-[dd]:items-start"
   >
     <i
       v-if="icon"
       :class="icon"
       :data-testid="`${testId}__icon`"
-      class="shrink-0 text-body-lg leading-none text-(--text-muted)"
+      class="shrink-0 text-body-lg leading-none text-(--text-muted) in-[dd]:flex in-[dd]:h-(--size-5) in-[dd]:items-center"
       aria-hidden="true"
     />
     <div
@@ -159,7 +160,7 @@
             dir="auto"
             :data-link="isLink || null"
             :data-wrap="wrapLines || null"
-            class="truncate underline-offset-2 data-[link]:group-hover/link:underline data-[wrap]:line-clamp-2 data-[wrap]:whitespace-normal data-[wrap]:break-words"
+            class="truncate underline-offset-2 data-[link]:group-hover/link:underline data-[wrap]:line-clamp-2 data-[wrap]:whitespace-normal data-[wrap]:break-words in-[dd]:inline! in-[dd]:whitespace-normal in-[dd]:wrap-anywhere"
             >{{ label }}</span
           >
           <span
@@ -169,7 +170,7 @@
           >
           <i
             v-if="external"
-            class="az az-external-link shrink-0 text-body-xs leading-none"
+            class="az az-external-link shrink-0 text-body-xs leading-none in-[dd]:ms-(--spacing-2xs) in-[dd]:inline-block in-[dd]:align-middle"
             aria-hidden="true"
           />
           <span

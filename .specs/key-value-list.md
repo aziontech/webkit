@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 4279d799c681b567e3f9a59ba1c9a733254d3f954470156d7b6e44f5af731e7b
-spec_version: 9
+checksum: 62c47c3e0136c3f5db7dc1e75301cfbc995b73553a29685366ca56eef45fefbb
+spec_version: 10
 created: 2026-11-10
-last_updated: 2026-12-22
+last_updated: 2026-12-26
 ---
 
 # KeyValueList — Component Spec
@@ -48,12 +48,29 @@ A grid of labelled facts about one subject: each pair is a key (the term) and it
 - Keep keys short nouns in sentence case ("Created", "Region"), never sentences or trailing colons.
 - Order pairs by what the reader looks for first: identity, status, then the rest.
 - Pick `variant` by the box: `stacked` (label over value) for a facts band that spans a page; `split` (label at the start, value at the end of one row) for a narrow summary card where each row reads as a line of a receipt. Do not hand-write a `<dl>` with `justify-between` for it.
+- Leave `columns` at its default of 2 in a card, a drawer or a side panel; ask for 3 or 4 only when the list spans a page.
+- Do not shorten a name in the value: no `truncate`, no "…". The list decides where a long value goes (§ Long values).
 - Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.
 - Do not mix bare Items and Groups at the same level; pick one shape per instance.
 - Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible "Not set". Do not type your own "-", "N/A" or "None".
 - Put a `CopyButton` after an ID or key, never in place of the visible value.
 - Use the `info` slot for a short `Hint` that explains the key; long explanations belong in the page, not in a tooltip.
 - Drive `loading` from the data request so the labels stay in place and only the values shimmer.
+
+## Long values
+
+One rule for every value (owner decision A10-FACT-1, 2026-12-26). It holds for every `<dd>` of a detail page, a card or a drawer, in this component or in a block's own facts. The list applies 1 to 5 by itself; 6 to 8 are the author's choice of component.
+
+1. **Fits half a row:** two facts share the row.
+2. **Does not fit half a row:** the fact takes the whole row.
+3. **A name longer than the row** (service, resource, domain, storage, email, ID) breaks onto the next line and shows in full, never cut with "…": the end is often the only part that tells two names apart, and touch has no hover to read the rest.
+4. **Icon and buttons:** the leading glyph stays on the first line; the copy button stays beside the name and copies all of it.
+5. **A name with a mark** (a bucket and its version `Tag`): the mark moves to the next line when both do not fit.
+6. **Several values:** the first one and `+N` (`TableCellLink` `more`).
+7. **A sentence or longer text:** `expandable` on the Item, three lines and Show more.
+8. **A key, token or hash:** `CopyText`, which shortens the middle and copies the whole value.
+
+In 3 or 4 columns the columns stay aligned, so a long value wraps inside its own column.
 
 ## Usage
 
@@ -145,18 +162,18 @@ A value composed of other components (a `CopyButton`) and the `info` slot stay V
 
 ## Sub-components
 
-The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a context (`injection-key.ts` + `composables/use-key-value-list-context.ts`) holding the root test id and the `loading` state, read-only. Every part throws a clear error when used outside `<KeyValueList>`.
+The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a context (`injection-key.ts` + `composables/use-key-value-list-context.ts`) holding the root test id and the `loading` state, read-only. `columns` is in the context too, so each Item sizes itself; a Group hands its Items `group`: one column beside other Groups, two facts to a row while the Group has the whole row. Every part throws a clear error when used outside `<KeyValueList>`.
 
 Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` and one `<dd>` (allowed as a direct child of `<dl>`). A Group is also a `<div>` child of the root `<dl>`: its title is the `<dt>`, and its `<dd>` holds a nested `<dl>` with the group's Items, a term whose description is a list of pairs. A heading element is not used for the group title because `<dt>` does not allow heading content.
 
-- `key-value-list.vue`: the root: the `<dl>` grid, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type (`CODE_QUALITY.md` § 3.5).
+- `key-value-list.vue`: the root: the `<dl>`, a container of wrapping rows, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type (`CODE_QUALITY.md` § 3.5).
 - `key-value-list-item/key-value-list-item.vue`: one pair: `<div>` > `<dt>` (label + `info`) + `<dd>` (value).
-  - Props: `label: string` (required: the key, rendered in the `<dt>`).
+  - Props: `label: string` (required: the key, rendered in the `<dt>`); `expandable?: boolean` (default `false`: holds a long text to three lines with a Show more button, shown only when the text is longer).
   - Events: _none_.
   - Slots: `default`: the value (text or composed components); fallback is the empty-value marker (`<span aria-hidden="true">—</span><span class="sr-only">Not set</span>`), shown when the slot is omitted or renders nothing. `info`: optional affordance after the label text inside the `<dt>`, such as a `Hint`.
   - While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `4rem` wide instead of the full cell, narrow enough to stay beside a long label.
   - `data-testid` fallback `key-value-list-item`; a consumer `data-testid` on the Item wins.
-- `key-value-list-group/key-value-list-group.vue`: a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its Items in one column.
+- `key-value-list-group/key-value-list-group.vue`: a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its Items in one column (two facts to a row while the Group has the whole row, on a phone or in a drawer).
   - Props: `label: string` (required: the group's term, shown above its Items).
   - Events: _none_.
   - Slots: `default`: the group's `KeyValueList.Item` children.
@@ -182,7 +199,7 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 | Prop        | Type                   | Default     | Required | JSDoc                                                                                                                                        |
 | ----------- | ---------------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `variant`   | `'stacked' \| 'split'` | `'stacked'` | false    | How each pair is laid out: `stacked` puts the label over the value, `split` puts the label at the start and the value at the end of one row. |
-| `columns`   | `1 \| 2 \| 3 \| 4`     | `1`         | false    | Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`.                                                  |
+| `columns`   | `1 \| 2 \| 3 \| 4`     | `2`         | false    | Most columns the list shows: two from 288 px, three from 816 px, four from 1,096 px, one below.                                              |
 | `loading`   | `boolean`              | `false`     | false    | Replaces every value with a skeleton while the data loads; labels stay visible.                                                              |
 | `ariaLabel` | `string`               | `''`        | false    | Accessible name of the list when no visible heading names it.                                                                                |
 
@@ -202,10 +219,12 @@ Read-only display; interactive values (links, copy buttons) emit their own event
 
 - Visual states: `default`, `loading`, empty value (per Item)
 - `data-variant` on the root and on each Item mirrors `variant`; `split` turns each Item into one row (label start, value end, wrapping under the label only when the value does not fit)
-- `data-columns` on the root mirrors `columns` and drives the grid template through `data-[columns=n]:` variants
+- `data-columns` on the root mirrors `columns` and drives the width of each Item
 - `data-loading` on the root mirrors `loading`; `aria-busy="true"` while loading
 - Empty value: the Item's `<dd>` shows `—` (`aria-hidden`) plus a visually hidden "Not set"
-- Responsive columns follow the list's own box, not the viewport: the grid is `repeat(auto-fill, minmax(min(100%, max(--container-3xs, share)), 1fr))`, where the share is the box divided by `columns`. It shows `columns` columns when every cell gets at least `--container-3xs` (256 px), fewer otherwise, and one column in a narrow box; a list in a drawer or split view lays out for that box.
+- Responsive columns follow the list's own box, not the viewport (container `facts`): one column under 18rem (288 px), two up to 51rem, then three, and four from 68.5rem, never more than `columns`. In two columns an Item is at least half the row and grows with its value up to the whole row, so a long value moves to its own row. In three and four columns every Item keeps the width of its column. Groups need `--container-3xs` each, so two of them sit side by side from 33.5rem.
+- `data-columns` on each Item and Group is the count it sizes itself for: `group` inside a Group, and 1 in `split` unless a `split` list asks for 3 or 4.
+- `data-expanded` on an `expandable` value while its whole text shows.
 
 - No `disabled`, `invalid`, `readonly`, `error`, `open` states: the component is read-only and fetches nothing. An error loading the facts is the page's surface (e.g. `message`), not this component's.
 
@@ -230,7 +249,7 @@ The loading shimmer belongs to the composed `Skeleton`, which already suppresses
 | info slot gap after label                     | `var(--spacing-2xs)`                       |
 | `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`   |
 
-Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. On a fine pointer a `CopyButton` placed directly in the value keeps its 28px box but takes a 20px line (a `--spacing-2xs` negative block margin), so its row lines up with its neighbours. No surface, border or shape tokens: the container (`card`, a page band) supplies them.
+Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. A `TableCellLink` inside the value drops its one-line cut and wraps. On a fine pointer a `CopyButton` placed directly in the value keeps its 28px box but takes a 20px line (a `--spacing-2xs` negative block margin), so its row lines up with its neighbours. No surface, border or shape tokens: the container (`card`, a page band) supplies them.
 
 ## Theme gaps
 
@@ -248,7 +267,7 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 - Reading order follows source order: row by row across the grid, top to bottom inside a group.
 - Contrast: `var(--text-muted)` keys and `var(--text-default)` values at ≥4.5:1 on `var(--bg-surface)` and `var(--bg-canvas)` in both themes.
 - No motion of its own; the composed `Skeleton` carries `motion-reduce:animate-none`.
-- Touch targets belong to the composed interactive values; the component adds none, but on a coarse pointer a value that holds a link, button or field grows to 44 px (`--height-touch`), so the 44 px hit areas of neighbouring values never overlap (F13-RF-S-1).
+- Touch targets belong to the composed interactive values; a `stacked` row is at least 52 px from the next, so their 44 px hit areas never overlap and the row does not grow; a `split` value that holds a link, button or field grows to 44 px (`--height-touch`) on a coarse pointer (F13-RF-S-1). Show more answers across 44 px and carries `aria-expanded`.
 
 ## Right-to-left
 
@@ -257,12 +276,13 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 
 ## Examples
 
-- Default: a resource details list: Workload ID with a `CopyButton`, Status with a `StatusIndicator`, Created at, Region, and Domain as a `TableCellLink` (default text, underlined on hover only, with the globe glyph and the external-link glyph), at `columns: 1` with controls driving `columns` and `loading`.
+- Default: a resource details list: Workload ID with a `CopyButton`, Status with a `StatusIndicator`, Created at, Region, and Domain as a `TableCellLink` (default text, underlined on hover only, with the globe glyph and the external-link glyph), at the default `columns` with controls driving `columns` and `loading`.
 - Columns: composite: the same facts at `columns` 2, 3 and 4 stacked in one frame (the `Types` equivalent for the `columns` axis).
 - Groups: two to three `KeyValueList.Group` columns (General, Networking, Source) with an `info` `Hint` on one key and one empty value.
 - Loading: `loading: true` on the Default facts.
 - EmptyValue: a domain setting with two unset items showing the empty-value marker; the per-Item empty state.
 - WithHint: one key with an `info` `Hint`; the `info` slot on its own.
+- LongValues: a service, a resource, a bucket with its version, a domain and a note with names far longer than the row, showing § Long values. Justified: it is the rule every facts list follows.
 - Split: a subscription plan card with `variant="split"` (Plan price, Billing period, Next invoice, Payment method); justified because `variant` changes the layout of every pair.
 - Markdown: the workload facts as `<KeyValueList>` with `<KeyValueListItem>` tags rendered by `DocMarkdown`, values with a `StatusIndicator` tag and a link, and one empty value. Justified: the docs channel (RV-K2-1).
 - PageJson: the same facts as a `KeyValueList` scene with item `children`, text values and a `StatusIndicator` status in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).

@@ -34,7 +34,7 @@
           aria-label="Verified"
         />
         <span
-          class="truncate text-(--text-default)"
+          class="text-(--text-default)"
           dir="ltr"
           >*.example.com</span
         >

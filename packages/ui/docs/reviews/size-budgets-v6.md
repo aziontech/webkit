@@ -9114,3 +9114,13 @@ Budget-raise: article-body-section 62.25 KB → 62.3 KB (measured just over 62.2
 Budget-raise: chart-card-header 0.53 KB → 0.55 KB (measured just over 0.53 KB): on touch the header keeps room between a Hint and the buttons beside it, so their tap areas do not overlap (A10-TAP-1).
 Budget-raise: collection-preferences 37.2 KB → 37.25 KB (measured just over 37.2 KB in CI): the controls of a panel header keep 12px between them on touch, so their tap areas do not overlap (A10-TAP-1).
 Budget-raise: panel 15.65 KB → 15.7 KB (measured just over 15.65 KB in CI): the controls of a panel header keep 12px between them on touch, so their tap areas do not overlap (A10-TAP-1).
+Budget-raise: doc-markdown 45.6 KB → 45.7 KB (measured 45.64 KB): values keep their sign and unit in order in right-to-left (A10-BDI-1).
+Budget-raise: media-split-section 18 KB → 18.05 KB (measured 18.01 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: feature-scroll-section 25.45 KB → 25.5 KB (measured 25.47 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: cli-terminal-section 48.1 KB → 48.35 KB (measured 48.28 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: chart 28.85 KB → 28.9 KB (measured 28.85 KB): values keep their sign and unit in order in right-to-left (A10-BDI-1).
+Budget-raise: flow-diagram-item 0.55 KB → 0.56 KB (measured 0.55 KB): values keep their sign and unit in order in right-to-left (A10-BDI-1).
+Budget-raise: key-value-list 3.05 KB → 4.1 KB (measured 4.06 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: key-value-list-item 2.55 KB → 3.6 KB (measured 3.56 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: key-value-list-group 0.62 KB → 0.8 KB (measured 0.78 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: table-cell-link 25.3 KB → 25.35 KB (measured 25.31 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).

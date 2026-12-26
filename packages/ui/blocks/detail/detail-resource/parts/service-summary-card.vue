@@ -228,12 +228,12 @@
           </template>
           <span
             v-if="service.customDomains.length"
-            class="truncate text-body-sm text-(--text-default)"
+            class="min-w-0 text-body-sm text-(--text-default)"
             >{{ service.customDomains.join(', ') }}</span
           >
           <span
             v-else
-            class="truncate text-body-sm text-(--text-muted)"
+            class="min-w-0 text-body-sm text-(--text-muted)"
             >{{ copy.none }}</span
           >
         </SummaryFact>
@@ -249,7 +249,7 @@
         </SummaryFact>
 
         <SummaryFact :label="copy.serviceId">
-          <span class="truncate text-body-sm tabular-nums text-(--text-default)">
+          <span class="min-w-0 text-body-sm tabular-nums text-(--text-default)">
             <bdi>{{ service.id }}</bdi>
           </span>
           <CopyButton

@@ -75,7 +75,7 @@
             value-class=""
             class="lg:col-span-2"
           >
-            <span class="truncate text-body-sm text-(--text-default)">{{ APP.host }}</span>
+            <span class="min-w-0 text-body-sm text-(--text-default)">{{ APP.host }}</span>
           </SummaryFact>
           <SummaryFact
             :label="copy.status"
@@ -107,14 +107,14 @@
                 class="az az-github shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="truncate text-body-sm text-(--text-default)">{{ APP.repository }}</span>
+              <span class="min-w-0 text-body-sm text-(--text-default)">{{ APP.repository }}</span>
             </span>
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
                 class="az az-git-branch shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="truncate text-body-sm text-(--text-default)">{{ branch }}</span>
+              <span class="min-w-0 text-body-sm text-(--text-default)">{{ branch }}</span>
             </span>
           </SummaryFact>
           <SummaryFact
@@ -125,7 +125,7 @@
               class="az-color az-vue shrink-0 text-body-lg"
               aria-hidden="true"
             />
-            <span class="truncate text-body-sm text-(--text-default)">{{ APP.framework }}</span>
+            <span class="min-w-0 text-body-sm text-(--text-default)">{{ APP.framework }}</span>
           </SummaryFact>
         </SummaryFacts>
 

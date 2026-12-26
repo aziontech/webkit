@@ -1,22 +1,23 @@
 <script setup lang="ts">
   import { computed, provide, useAttrs } from 'vue'
 
-  import { KeyValueListInjectionKey, type KeyValueListVariant } from './injection-key'
+  import {
+    type KeyValueListColumns,
+    KeyValueListInjectionKey,
+    type KeyValueListVariant
+  } from './injection-key'
 
   defineOptions({
     name: 'KeyValueList',
     inheritAttrs: false
   })
 
-  export type { KeyValueListVariant }
-
-  /** Number of columns at full width. */
-  export type KeyValueListColumns = 1 | 2 | 3 | 4
+  export type { KeyValueListColumns, KeyValueListVariant }
 
   export interface KeyValueListProps {
     /** How each pair is laid out: `stacked` puts the label over the value, `split` puts the label at the start and the value at the end of one row. */
     variant?: KeyValueListVariant
-    /** Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`. */
+    /** Most columns the list shows: two from 288 px, three from 816 px, four from 1,096 px, one below. */
     columns?: KeyValueListColumns
     /** Replaces every value with a skeleton while the data loads; labels stay visible. */
     loading?: boolean
@@ -26,7 +27,7 @@
 
   const props = withDefaults(defineProps<KeyValueListProps>(), {
     variant: 'stacked',
-    columns: 1,
+    columns: 2,
     loading: false,
     ariaLabel: ''
   })
@@ -45,15 +46,12 @@
   provide(KeyValueListInjectionKey, {
     testId,
     loading: computed(() => props.loading),
-    variant: computed(() => props.variant)
+    variant: computed(() => props.variant),
+    columns: computed(() => props.columns)
   })
 
   const ROOT_CLASS =
-    'grid w-full grid-cols-1 gap-x-(--spacing-lg) gap-y-(--spacing-md) ' +
-    'data-[variant=split]:gap-y-(--spacing-sm) ' +
-    'data-[columns=2]:grid-cols-[repeat(auto-fill,minmax(min(100%,max(var(--container-3xs),calc((100%_-_var(--spacing-lg))/2))),1fr))] ' +
-    'data-[columns=3]:grid-cols-[repeat(auto-fill,minmax(min(100%,max(var(--container-3xs),calc((100%_-_2*var(--spacing-lg))/3))),1fr))] ' +
-    'data-[columns=4]:grid-cols-[repeat(auto-fill,minmax(min(100%,max(var(--container-3xs),calc((100%_-_3*var(--spacing-lg))/4))),1fr))]'
+    '@container/facts flex w-full flex-wrap gap-x-(--spacing-lg) gap-y-(--spacing-md) data-[variant=split]:gap-y-(--spacing-sm)'
 </script>
 
 <template>

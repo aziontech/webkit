@@ -82,7 +82,7 @@
         </SummaryFact>
 
         <SummaryFact :label="copy.serviceId">
-          <span class="truncate text-body-sm tabular-nums text-(--text-default)"
+          <span class="min-w-0 text-body-sm tabular-nums text-(--text-default)"
             ><bdi>{{ service.id }}</bdi></span
           >
           <CopyButton

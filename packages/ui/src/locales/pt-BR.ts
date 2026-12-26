@@ -1025,7 +1025,9 @@ export const ptBR: Messages = {
     noMatch: 'Nenhum resultado encontrado.'
   },
   keyValueList: {
-    notSet: 'Não definido'
+    notSet: 'Não definido',
+    showMore: 'Mostrar mais',
+    showLess: 'Mostrar menos'
   },
   kbd: {
     ctrl: 'Ctrl',

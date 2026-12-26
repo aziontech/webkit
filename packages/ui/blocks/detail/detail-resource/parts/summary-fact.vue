@@ -21,16 +21,18 @@
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+  <div
+    class="flex max-w-full min-w-[calc((100%-var(--spacing-lg))/2)] flex-col sm:min-w-0 gap-(--spacing-2xs)"
+  >
     <dt class="min-w-0 text-label-sm text-(--text-muted)">
       <slot name="label">{{ label }}</slot>
     </dt>
     <dd
-      class="m-0 flex min-h-(--height-control-sm) min-w-0 items-center"
+      class="m-0 flex min-h-(--height-control-sm) min-w-0 items-center wrap-anywhere"
       :class="valueClass"
     >
       <slot>
-        <span class="truncate text-body-sm text-(--text-muted)">{{ empty }}</span>
+        <span class="text-body-sm text-(--text-muted)">{{ empty }}</span>
       </slot>
     </dd>
   </div>

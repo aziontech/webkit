@@ -92,9 +92,9 @@ describe('detail blocks layout', () => {
     expect(facts.length).toBe(6)
     const widths = facts.map((fact) => Math.round(box(fact).width))
     expect(new Set(widths).size).toBe(1)
-    for (const value of facts.map((fact) => fact.querySelector('dd span.truncate'))) {
-      if (value) expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth + 1)
-    }
+    for (const fact of facts)
+      for (const part of fact.querySelectorAll<HTMLElement>('dd span'))
+        expect(box(part).right).toBeLessThanOrEqual(box(fact).right + 1)
   })
 
   it('lines every service fact label and value up on one row', async () => {

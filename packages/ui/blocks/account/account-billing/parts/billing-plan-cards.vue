@@ -176,7 +176,7 @@
                     size="small"
                     decorative
                   />
-                  <span class="truncate">{{ methodLabel(defaultMethod) }}</span>
+                  <span>{{ methodLabel(defaultMethod) }}</span>
                 </span>
               </KeyValueList.Item>
             </KeyValueList>

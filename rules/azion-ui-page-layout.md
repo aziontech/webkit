@@ -34,7 +34,7 @@ These components are box-aware and need nothing from the page: `Table` (scrolls 
 inside its viewport, opt-in `stackable` rows, toolbar), `PageHeader`, `Subheader`, `SettingsRow`, `SettingsGroup`,
 `SaveBar`, `Card` (its content is `@container/card`), `Alert`, `EmptyState`, `Pagination`,
 `Wizard`, `HelpPanel`, `ChartCard`, `StatTile`, and the dialog and drawer body (`PanelBody`,
-`@container/panel`). `KeyValueList` and `Item` reflow by themselves; `Field orientation="responsive"`
+`@container/panel`). `KeyValueList` (two facts per row from 288 px of its own width) and `Item` reflow by themselves; `Field orientation="responsive"`
 follows the nearest container.
 
 - Write `@md:` (container) for a layout inside a band; write `md:` (viewport) only for the shell.
@@ -50,6 +50,11 @@ follows the nearest container.
 
 ## Do
 
+- Show the facts of a resource (label and value) with `KeyValueList` and leave `columns` at its
+  default: two short facts share a row on a phone and in a drawer, a long one takes the whole row.
+  Ask for 3 or 4 columns only when the list spans the page.
+- Let a long name (service, resource, domain, bucket) wrap in full: `TableCellLink` inside the
+  item does it. A long text takes `expandable`, a key or a token `CopyText`.
 - Put one container class on each band. A tab with a table is `.layout-column` even when the tab
   next to it is a form.
 - Use the same class on everything in a band that must line up: the scrolling body **and** its
@@ -87,6 +92,8 @@ follows the nearest container.
 
 ## Don't
 
+- Never cut the value of a fact: no `truncate` or `line-clamp-*` inside a `KeyValueList.Item` or a
+  `<dd>`. The end of a name is often what tells two apart, and touch has no hover.
 - Never hand-roll a page cap: no `mx-auto max-w-[1200px]` or `max-w-7xl` on a page root.
 - Never use `w-full` to mean full-bleed. Full-bleed is the absence of a container class.
 - Never add a third rhythm step (`gap-12`, `mt-16`) between sections or groups.

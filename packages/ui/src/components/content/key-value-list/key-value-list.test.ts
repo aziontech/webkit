@@ -1,6 +1,6 @@
 import '../../../test/reflow.css'
 
-import { render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
@@ -9,9 +9,11 @@ import Default from '../../../../examples/key-value-list/default.vue'
 import EmptyValue from '../../../../examples/key-value-list/empty-value.vue'
 import Groups from '../../../../examples/key-value-list/groups.vue'
 import Loading from '../../../../examples/key-value-list/loading.vue'
+import LongValues from '../../../../examples/key-value-list/long-values.vue'
 import Split from '../../../../examples/key-value-list/split.vue'
 import WithHint from '../../../../examples/key-value-list/with-hint.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import CopyButton from '../../action/copy-button/copy-button.vue'
 import { useKeyValueListContext } from './composables/use-key-value-list-context'
 import KeyValueList, {
   type KeyValueListColumns,
@@ -155,17 +157,6 @@ describe('KeyValueList', () => {
 
       expect(items[0].querySelector('dt')?.textContent).toContain('Workload ID')
       expect(items[0].querySelector('dd')?.textContent).toContain('1752167890')
-    })
-
-    it('grows a value that holds a control to 44 px on a coarse pointer', () => {
-      const view = render(Default)
-      const values = view
-        .getAllByTestId('key-value-list-item')
-        .map((item) => item.querySelector('dd') as HTMLElement)
-      for (const value of values)
-        expect(
-          value.classList.contains('pointer-coarse:has-[a,button,input]:min-h-(--height-touch)')
-        ).toBe(true)
     })
 
     it('renders the info slot inside the term after the label', () => {
@@ -372,22 +363,152 @@ describe('KeyValueList', () => {
         },
         container: boxOf(width)
       })
-      return getComputedStyle(view.getByTestId('key-value-list'))
-        .gridTemplateColumns.split(' ')
-        .filter(Boolean).length
+      const tops = itemsOf(view).map((item) => Math.round(item.getBoundingClientRect().top))
+      return tops.filter((top) => top === tops[0]).length
     }
 
-    it('lays out one column in a narrow box', () => {
-      expect(columnsIn(320, 3)).toBe(1)
+    it('shows two facts to a row on a phone and in a drawer, whatever count was asked', () => {
+      for (const columns of [2, 3, 4] as const) {
+        expect(columnsIn(324, columns)).toBe(2)
+        expect(columnsIn(468, columns)).toBe(2)
+      }
+    })
+
+    it('keeps one column when one is asked, and in a very narrow box', () => {
+      expect(columnsIn(1200, 1)).toBe(1)
+      expect(columnsIn(260, 4)).toBe(1)
     })
 
     it('caps the columns at the requested count in a wide box', () => {
-      expect(columnsIn(1200, 3)).toBe(3)
       expect(columnsIn(1200, 2)).toBe(2)
+      expect(columnsIn(1200, 3)).toBe(3)
+      expect(columnsIn(1200, 4)).toBe(4)
     })
 
-    it('drops to fewer columns before a cell gets narrower than --container-3xs', () => {
-      expect(columnsIn(700, 4)).toBe(2)
+    it('shows three of four columns before the box holds the fourth', () => {
+      expect(columnsIn(900, 4)).toBe(3)
+    })
+
+    it('puts two groups side by side only when each gets --container-3xs', () => {
+      const groupsIn = (width: number) => {
+        const view = render(Groups, { container: boxOf(width) })
+        const tops = view
+          .getAllByTestId('key-value-list-group')
+          .map((group) => Math.round(group.getBoundingClientRect().top))
+        return tops.filter((top) => top === tops[0]).length
+      }
+      expect(groupsIn(480)).toBe(1)
+      expect(groupsIn(560)).toBe(2)
+      expect(groupsIn(1000)).toBe(3)
+    })
+  })
+
+  it('shares a row between two facts of a Group on a phone, and stacks them beside other Groups', () => {
+    const pairIn = (width: number) => {
+      const view = render(Groups, { container: boxOf(width) })
+      const [first, second] = itemsOf(view)
+      return first!.getBoundingClientRect().top === second!.getBoundingClientRect().top
+    }
+    expect(pairIn(324)).toBe(true)
+    expect(pairIn(900)).toBe(false)
+  })
+
+  describe('long values', () => {
+    const factOf = (view: ReturnType<typeof render>, label: string) =>
+      itemsOf(view).find((item) => item.querySelector('dt')?.textContent?.trim() === label)!
+    const lineOf = (el: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getClientRects()[0]!
+    }
+
+    it.each([324, 468, 1198])('shows every name in full in a %i px box', (width) => {
+      const view = render(LongValues, { container: boxOf(width) })
+      const list = view.getByTestId('key-value-list').getBoundingClientRect()
+      const [status, duration] = itemsOf(view)
+      expect(status!.getBoundingClientRect().top).toBe(duration!.getBoundingClientRect().top)
+
+      for (const label of ['Service', 'Resource', 'Storage', 'Domain']) {
+        const fact = factOf(view, label)
+        for (const part of fact.querySelectorAll('dd *')) {
+          if (part.closest('[data-slot="touch-target"], .sr-only')) continue
+          const box = part.getBoundingClientRect()
+          expect(box.right).toBeLessThanOrEqual(list.right + 1)
+          if (getComputedStyle(part).overflowX !== 'visible')
+            expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth + 1)
+        }
+        expect(fact.querySelector('a')!.textContent).toContain('production')
+      }
+    })
+
+    it('gives a value that does not fit half a row the whole row', () => {
+      const view = render(LongValues, { container: boxOf(468) })
+      const service = factOf(view, 'Service').getBoundingClientRect()
+      const resource = factOf(view, 'Resource').getBoundingClientRect()
+      expect(resource.top).toBeGreaterThan(service.bottom)
+    })
+
+    it('keeps the glyph on the first line and the copy button beside a wrapped name', () => {
+      const view = render(LongValues, { container: boxOf(324) })
+      const domain = factOf(view, 'Domain')
+      const label = domain.querySelector('a [dir="auto"]')!
+      const first = lineOf(label)
+      const glyph = domain.querySelector('i.az-globe')!.getBoundingClientRect()
+      const copy = domain.querySelector('[data-slot="copy-button"]')!.getBoundingClientRect()
+      expect(label.getBoundingClientRect().height).toBeGreaterThan(first.height * 1.5)
+      expect(Math.abs(glyph.top + glyph.height / 2 - first.top - first.height / 2)).toBeLessThan(3)
+      expect(copy.left).toBeGreaterThan(glyph.right)
+      expect(copy.top).toBeLessThan(first.bottom)
+    })
+
+    it('keeps a copy button beside a plain value that wraps', () => {
+      const view = render(
+        {
+          components: { KeyValueList, KeyValueListItem, CopyButton },
+          template: `
+            <KeyValueList aria-label="Contact">
+              <KeyValueListItem label="Email">
+                <bdi>jane.doe.accounts-payable.north-america@customer-portal.example.com</bdi>
+                <CopyButton value="x" aria-label="Copy email" size="small" />
+              </KeyValueListItem>
+            </KeyValueList>`
+        },
+        { container: boxOf(300) }
+      )
+      const value = lineOf(view.container.querySelector('dd bdi bdi')!)
+      const copy = view.getByRole('button', { name: 'Copy email' }).getBoundingClientRect()
+      expect(copy.top).toBeLessThan(value.bottom)
+      expect(copy.right).toBeLessThanOrEqual(
+        view.getByTestId('key-value-list').getBoundingClientRect().right + 1
+      )
+    })
+
+    it('holds an expandable text to three lines until Show more is pressed', async () => {
+      const view = render(LongValues, { container: boxOf(324) })
+      const more = await view.findByRole('button', { name: 'Show more' })
+      const text = view.getAllByTestId('key-value-list-item__value').at(-1)!
+      const closed = text.getBoundingClientRect().height
+      expect(more.getAttribute('aria-expanded')).toBe('false')
+      expect(text.scrollHeight).toBeGreaterThan(text.clientHeight)
+
+      await fireEvent.click(more)
+      const less = view.getByRole('button', { name: 'Show less' })
+      expect(less.getAttribute('aria-expanded')).toBe('true')
+      expect(text.hasAttribute('data-expanded')).toBe(true)
+      expect(text.getBoundingClientRect().height).toBeGreaterThan(closed)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('shows no button when an expandable text fits in three lines', async () => {
+      const view = render(
+        {
+          components: { KeyValueList, KeyValueListItem },
+          template: `<KeyValueList aria-label="Notes"><KeyValueListItem label="Notes" expandable>Short.</KeyValueListItem></KeyValueList>`
+        },
+        { container: boxOf(324) }
+      )
+      await waitFor(() => expect(view.getByText('Short.')).toBeVisible())
+      expect(view.queryByRole('button')).toBeNull()
     })
   })
   describe('right-to-left', () => {

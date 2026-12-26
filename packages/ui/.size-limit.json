@@ -35,7 +35,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "45.6 KB",
+    "limit": "45.7 KB",
     "entryOnly": true
   },
   {
@@ -601,7 +601,7 @@
   {
     "name": "media-split-section",
     "path": "src/components/section/media-split-section/media-split-section.vue",
-    "limit": "18 KB",
+    "limit": "18.05 KB",
     "entryOnly": true
   },
   {
@@ -630,7 +630,7 @@
   {
     "name": "feature-scroll-section",
     "path": "src/components/section/feature-scroll-section/feature-scroll-section.vue",
-    "limit": "25.45 KB",
+    "limit": "25.5 KB",
     "entryOnly": true
   },
   {
@@ -751,7 +751,7 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "48.1 KB",
+    "limit": "48.35 KB",
     "entryOnly": true
   },
   {
@@ -817,7 +817,7 @@
   {
     "name": "chart",
     "path": "src/components/chart/chart/index.ts",
-    "limit": "28.85 KB"
+    "limit": "28.9 KB"
   },
   {
     "name": "chart-root",
@@ -1049,7 +1049,8 @@
   {
     "name": "key-value-list",
     "path": "src/components/content/key-value-list/index.ts",
-    "limit": "3.05 KB"
+    "limit": "4.1 KB",
+    "entryOnly": true
   },
   {
     "name": "key-value-list-root",
@@ -1059,12 +1060,13 @@
   {
     "name": "key-value-list-item",
     "path": "src/components/content/key-value-list/key-value-list-item/key-value-list-item.vue",
-    "limit": "2.55 KB"
+    "limit": "3.6 KB",
+    "entryOnly": true
   },
   {
     "name": "key-value-list-group",
     "path": "src/components/content/key-value-list/key-value-list-group/key-value-list-group.vue",
-    "limit": "0.62 KB"
+    "limit": "0.8 KB"
   },
   {
     "name": "message-thread",
@@ -1621,7 +1623,7 @@
   {
     "name": "table-cell-link",
     "path": "src/components/data/table/table-cell-link/table-cell-link.vue",
-    "limit": "25.3 KB",
+    "limit": "25.35 KB",
     "entryOnly": true
   },
   {
@@ -1858,7 +1860,7 @@
   {
     "name": "currency-amount",
     "path": "src/components/content/currency-amount/currency-amount.vue",
-    "limit": "0.77 KB"
+    "limit": "0.8 KB"
   },
   {
     "name": "kbd",
@@ -2048,7 +2050,7 @@
   {
     "name": "flow-diagram-item",
     "path": "src/components/data/flow-diagram/flow-diagram-item/flow-diagram-item.vue",
-    "limit": "0.55 KB"
+    "limit": "0.56 KB"
   },
   {
     "name": "flow-diagram-bind",

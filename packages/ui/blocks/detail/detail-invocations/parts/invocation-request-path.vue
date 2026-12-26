@@ -124,7 +124,7 @@
                 class="flex min-w-0 flex-col gap-(--spacing-2xs)"
               >
                 <dt class="text-label-sm text-(--text-muted)">{{ field.label }}</dt>
-                <dd class="m-0 truncate text-body-xs text-(--text-default)">
+                <dd class="m-0 text-body-xs wrap-anywhere text-(--text-default)">
                   <bdi>{{ field.value }}</bdi>
                 </dd>
               </div>

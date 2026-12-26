@@ -275,7 +275,9 @@
       </template>
       <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-(--spacing-md) gap-y-(--spacing-xs)">
         <dt class="text-label-sm text-(--text-muted)">{{ copy.source }}</dt>
-        <dd class="m-0 truncate text-body-sm text-(--text-default)">{{ deploySource }}</dd>
+        <dd class="m-0 min-w-0 text-body-sm wrap-anywhere text-(--text-default)">
+          {{ deploySource }}
+        </dd>
         <dt class="text-label-sm text-(--text-muted)">{{ copy.environment }}</dt>
         <dd class="m-0">
           <Tag

@@ -55,7 +55,7 @@
         <KeyValueList.Item :label="copy.userId">
           <span
             dir="ltr"
-            class="min-w-0 truncate font-mono"
+            class="min-w-0 font-mono"
             >{{ profile.id }}</span
           >
           <CopyButton
@@ -67,7 +67,7 @@
         <KeyValueList.Item :label="copy.email">
           <bdi
             dir="ltr"
-            class="min-w-0 truncate"
+            class="min-w-0"
             >{{ profile.email }}</bdi
           >
           <CopyButton

@@ -1026,7 +1026,9 @@ export const es: Messages = {
     noMatch: 'No se encontraron resultados.'
   },
   keyValueList: {
-    notSet: 'Sin definir'
+    notSet: 'Sin definir',
+    showMore: 'Mostrar más',
+    showLess: 'Mostrar menos'
   },
   kbd: {
     ctrl: 'Ctrl',

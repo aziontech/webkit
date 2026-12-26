@@ -371,7 +371,9 @@ under its copy on a phone, the description wraps in full; `stackable` stacks it 
 `Card` (its content is `@container/card`), `Alert` (the action takes its own line), `EmptyState`,
 `Pagination` (the strip and page-size control wrap under the info text; the page list stays whole), `Wizard` (the rail hides when the
 wizard is narrow), `HelpPanel`, `ChartCard`, `StatTile`, and the body of every dialog and drawer
-(`@container/panel`). `KeyValueList` picks its column count from its own width, and
+(`@container/panel`). `KeyValueList` picks its column count from its own width: two
+facts share a row from 288 px, so a phone and a drawer show columns and not a long list; a value that
+does not fit half a row takes the whole row, and a name longer than the row wraps in full.
 `Field orientation="responsive"` follows whichever container encloses it.
 
 The window still owns the shell:
@@ -411,9 +413,12 @@ truncating text `min-w-0`.
 - Pick the measure from the payload, never from the route, and only ever narrower than
   `layout-column`.
 - Reflow at 320 px with no horizontal page scroll.
+- Lay facts out with `KeyValueList` at its default `columns`; 3 or 4 only when it spans the page.
 
 ### Don't
 
+- Cut the value of a fact with `truncate` or `line-clamp-*`: a long name wraps, a long text takes
+  `expandable`, a key takes `CopyText`.
 - Hand-roll a page cap: no `mx-auto max-w-(--container-*)`, no `max-w-[…]`, no `max-w-5xl`
   on a page root. Carry a column class.
 - Use `w-full` to mean full-bleed. Full-bleed is the absence of a column class.

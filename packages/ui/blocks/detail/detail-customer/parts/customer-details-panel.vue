@@ -78,7 +78,7 @@
       >
         <KeyValueList.Item :label="copy.email">
           <template v-if="customer">
-            <bdi class="min-w-0 truncate">{{ customer.email }}</bdi>
+            <bdi class="min-w-0">{{ customer.email }}</bdi>
             <CopyButton
               :value="customer.email"
               :aria-label="copy.copyEmail"

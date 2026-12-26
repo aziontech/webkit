@@ -48,7 +48,7 @@
           @select="(event, value) => emit('resource-action', event, value)"
         >
           <template #subject>
-            <span class="truncate text-body-sm text-(--text-muted)">Not deployed yet</span>
+            <span class="min-w-0 text-body-sm text-(--text-muted)">Not deployed yet</span>
           </template>
         </SummarySubjectBand>
 
@@ -77,7 +77,7 @@
                 class="az az-cloud-upload shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="truncate text-body-sm text-(--text-default)">Project upload</span>
+              <span class="min-w-0 text-body-sm text-(--text-default)">Project upload</span>
             </div>
           </SummaryFact>
 
@@ -89,7 +89,7 @@
               class="az-color az-nuxt shrink-0 text-body-lg"
               aria-hidden="true"
             />
-            <span class="truncate text-body-sm text-(--text-default)">Nuxt</span>
+            <span class="min-w-0 text-body-sm text-(--text-default)">Nuxt</span>
           </SummaryFact>
         </SummaryFacts>
 

@@ -655,7 +655,8 @@ detail panel alike. It carries three rules, and each is a real bug when a hand-m
   its resource type in `icon`, the same glyph the resource carries in the topology and the menu:
   `az az-server` for a service, `az az-box` for a resource, `az az-inbox` for a storage bucket,
   `az az-globe` for a domain, `az az-github` for a repository. A domain there keeps its external
-  mark and takes `copyable` instead of a hand-placed `CopyButton`.
+  mark and takes `copyable` instead of a hand-placed `CopyButton`. A name too long for the row wraps
+  in full there (a fact is never cut), while in a table cell it stays on one line.
 - **A version of a resource is a tag that opens it** (LNK-2): the version a deployment uploaded to
   (a storage version, a function version) sits after the resource name as a neutral `Tag` with
   `az az-tag` and `href` set to the resource at that version (the Tag renders as the link), an
