@@ -187,7 +187,7 @@
             "../billing-copy": "./account-billing.billing-copy",
             "../billing-format": "./account-billing.billing-format"
           },
-          "checksum": "sha256:2ce2fd3c4cfb053611ca26dcdbd508e08c7a3365cae7e2f6183d949edbe96104"
+          "checksum": "sha256:5bd8e069e7d9e749113d762fc18470d446377482fef9ab94b496fd08655325c1"
         },
         {
           "path": "src/blocks/account-billing-billing-plan-upgrade.vue",
@@ -1162,7 +1162,7 @@
             "../user-profile-copy": "./account-user-profile.user-profile-copy",
             "../user-profile-model": "./account-user-profile.user-profile-model"
           },
-          "checksum": "sha256:c210c2ef978cc12f4814c270484c8b9ffd0b5f04279f5845599c8d75edda26cd"
+          "checksum": "sha256:60ca1df1bfd0497754a31e6c3f32740b4b3abaa39eac44f8a104a2cb2af65eda"
         },
         {
           "path": "src/blocks/account-user-profile-profile-bio-tab.vue",
@@ -4074,7 +4074,7 @@
             "../customer-copy": "./detail-customer.customer-copy",
             "../detail-customer.vue": "./detail-customer.vue"
           },
-          "checksum": "sha256:eda151e2f7128bd35ec912fbf57638360e905032f4a4cebd0421fbb1de425464"
+          "checksum": "sha256:8b69bec91456e356f7e631f34c404dabca87b52e52433dcffd89f195b9a356cf"
         },
         {
           "path": "src/blocks/detail-customer-customer-notes-tab.vue",
@@ -4165,7 +4165,7 @@
             "../deployment-logs-copy": "./detail-deployment-logs.deployment-logs-copy",
             "./deployment-settings-band.vue": "./detail-deployment-logs-deployment-settings-band.vue"
           },
-          "checksum": "sha256:e9f74d1cc55b5bf59d0f6706c7d5a910bf3c8794f04bd42bc842c0831624bc33"
+          "checksum": "sha256:7d649368e39927a522457a16ab947d2161ef99d665c60a26afd4e8fef488fe1c"
         },
         {
           "path": "src/blocks/detail-deployment-logs-deployment-logs-card.vue",
@@ -4516,7 +4516,7 @@
           "imports": {
             "../invocations-copy": "./detail-invocations.invocations-copy"
           },
-          "checksum": "sha256:07bb7367c37aee41acbeb3c19797f210edea8243c515752ade5e4e50728a4b53"
+          "checksum": "sha256:05f7e854092dffc142672d9d307fd09b466be8081c1ecc53c48a438584fe75cf"
         },
         {
           "path": "src/blocks/detail-invocations-invocation-summary-card.vue",
@@ -4630,7 +4630,7 @@
             "./summary-state-band.vue": "./detail-resource-summary-state-band.vue",
             "./summary-subject-band.vue": "./detail-resource-summary-subject-band.vue"
           },
-          "checksum": "sha256:68955b981afdbd5f9bf75322b0ea47103b98874a42f5219059b32db003096a21"
+          "checksum": "sha256:7ee008aa68e685acfe3850d35c2e28df73c9762174c51fe6d4f35686cd7ab306"
         },
         {
           "path": "src/blocks/detail-resource-application-build-page.vue",
@@ -4648,7 +4648,7 @@
             "./resource-tab-bar.vue": "./detail-resource-resource-tab-bar.vue",
             "./tab-route-empty.vue": "./detail-resource-tab-route-empty.vue"
           },
-          "checksum": "sha256:ff3e5bfa3c790a445c60882ccc3f7a3107d7231e600d959d8c16331673223e18"
+          "checksum": "sha256:47c2a8fc2bf8689e0f458a5e282ac42f51a2248dcf670998f1fbf0796b0aa86a"
         },
         {
           "path": "src/blocks/detail-resource-application-deployments-tab.vue",
@@ -4671,7 +4671,7 @@
             "./summary-facts.vue": "./detail-resource-summary-facts.vue",
             "./summary-subject-band.vue": "./detail-resource-summary-subject-band.vue"
           },
-          "checksum": "sha256:5ae593108bface54d2c73b9e9ee6e5c60460836144c24868188724d3af85ffdc"
+          "checksum": "sha256:5c0b3961d6d3684a0e5cb4f0dca376e0537d320bbddcf37a1244edb41b76a9c7"
         },
         {
           "path": "src/blocks/detail-resource-application-tab-panels.vue",
@@ -4780,7 +4780,7 @@
             "./summary-facts.vue": "./detail-resource-summary-facts.vue",
             "./summary-subject-band.vue": "./detail-resource-summary-subject-band.vue"
           },
-          "checksum": "sha256:66008cfdaf00b657aca1b2573a93fa0abc1dc4c1f270e6787ae91338f305aa2b"
+          "checksum": "sha256:112c17835f68f381ddb4ebf445b34f8099169f3836811b0443944f92f596414d"
         },
         {
           "path": "src/blocks/detail-resource-production-checklist-card.vue",
@@ -4913,7 +4913,7 @@
             "./summary-state-band.vue": "./detail-resource-summary-state-band.vue",
             "./summary-subject-band.vue": "./detail-resource-summary-subject-band.vue"
           },
-          "checksum": "sha256:6c022c97c5a71f82ecdb50550f31f9cf16741dbc6bbfb1cef5c3657e026f05fc"
+          "checksum": "sha256:404647082507217e0e43f9a23fed042b97ecee14f47fca6598332f2c2ab6833b"
         },
         {
           "path": "src/blocks/detail-resource-resource-tab-bar.vue",
@@ -5017,7 +5017,7 @@
             "./summary-facts.vue": "./detail-resource-summary-facts.vue",
             "./summary-subject-band.vue": "./detail-resource-summary-subject-band.vue"
           },
-          "checksum": "sha256:22a3118c79e65546722ceaaa7ca8247542d4908845708337103bfe502fa39c10"
+          "checksum": "sha256:110db58f88138afa37802ff724bc61bae51f7c1c31ffbb21dc3eaa3e36c29612"
         },
         {
           "path": "src/blocks/detail-resource-summary-created.vue",
@@ -5029,13 +5029,13 @@
           "path": "src/blocks/detail-resource-summary-fact.vue",
           "source": "blocks/detail/detail-resource/parts/summary-fact.vue",
           "variant": "Data",
-          "checksum": "sha256:e9262d67c6d54b78ee8af4495d6e33764bfc3f928438fc908ae60286ca54c165"
+          "checksum": "sha256:163921ea0c8a52460085df780c0972dd9b6376546c00d021704520cead69e01e"
         },
         {
           "path": "src/blocks/detail-resource-summary-facts.vue",
           "source": "blocks/detail/detail-resource/parts/summary-facts.vue",
           "variant": "Data",
-          "checksum": "sha256:ba2669d1bce5334d76deac5f0814926a1922ff2577fd18162ff79d240ef1f8f9"
+          "checksum": "sha256:92d0654dfdb4050a1790fb7f0155686d3b24e6f2630169f92ab3c53fda2439ff"
         },
         {
           "path": "src/blocks/detail-resource-summary-modified.vue",
@@ -7443,7 +7443,7 @@
             "../use-view-card": "./view-card.use-view-card",
             "../view-card.vue": "./view-card.vue"
           },
-          "checksum": "sha256:055fffa9efa0b4017ed52b640fa395d7018ea79ec072076dae76e9547409e1a3"
+          "checksum": "sha256:e6ad9c1169eb8cea56414e168328ce16b52da2e69bb6705f69970407f50c5c7e"
         },
         {
           "path": "src/blocks/view-card-application-name.vue",

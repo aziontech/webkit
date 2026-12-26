@@ -40,6 +40,8 @@
   "Keep keys short nouns in sentence case (\"Created\", \"Region\"), never sentences or trailing colons.",
   "Order pairs by what the reader looks for first: identity, status, then the rest.",
   "Pick `variant` by the box: `stacked` (label over value) for a facts band that spans a page; `split` (label at the start, value at the end of one row) for a narrow summary card where each row reads as a line of a receipt. Do not hand-write a `<dl>` with `justify-between` for it.",
+  "Leave `columns` at its default of 2 in a card, a drawer or a side panel; ask for 3 or 4 only when the list spans a page.",
+  "Do not shorten a name in the value: no `truncate`, no \"…\". The list decides where a long value goes (§ Long values).",
   "Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.",
   "Do not mix bare Items and Groups at the same level; pick one shape per instance.",
   "Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible \"Not set\". Do not type your own \"-\", \"N/A\" or \"None\".",
@@ -58,9 +60,9 @@
   {
    "name": "columns",
    "type": "1 | 2 | 3 | 4",
-   "default": "1",
+   "default": "2",
    "required": "false",
-   "doc": "Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`."
+   "doc": "Most columns the list shows: two from 288 px, three from 816 px, four from 1,096 px, one below."
   },
   {
    "name": "loading",
@@ -92,7 +94,7 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, in one column, each label over its value.",
+   "summary": "Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, each label over its value. Short facts share a row, and a list in a very narrow box shows one per row.",
    "file": "examples/key-value-list/default.vue"
   },
   {
@@ -124,10 +126,17 @@
    "file": "examples/key-value-list/with-hint.vue"
   },
   {
+   "name": "LongValues",
+   "title": "Long values",
+   "group": "Content",
+   "summary": "Use this as the pattern for long names: a value that does not fit half a row takes the whole row, and a name longer than the row breaks onto the next line in full, never cut. The version tag moves under the bucket when both do not fit, and `expandable` holds the note to three lines with Show more.",
+   "file": "examples/key-value-list/long-values.vue"
+  },
+  {
    "name": "Columns",
    "title": "Columns",
    "group": "Layout",
-   "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: it shows fewer when a cell would get narrower than 256px, and one in a narrow box.",
+   "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: one under 288px, two on a phone and in a drawer, three from 816px and four from 1,096px.",
    "file": "examples/key-value-list/columns.vue"
   },
   {

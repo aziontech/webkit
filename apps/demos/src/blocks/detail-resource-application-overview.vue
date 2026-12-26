@@ -117,7 +117,7 @@
             />
             <span
               v-else
-              class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
+              class="min-w-0 text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
               :data-code="fact.code || null"
               >{{ fact.value }}</span
             >

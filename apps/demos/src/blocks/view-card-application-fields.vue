@@ -37,7 +37,7 @@
       :key="field.id"
     >
       <dt class="truncate text-label-sm text-(--text-muted)">{{ field.header }}</dt>
-      <dd class="min-w-0 truncate">
+      <dd class="min-w-0 wrap-anywhere">
         <StatusIndicator
           v-if="field.id === 'status'"
           :label="copy.statusLabel(item.status)"

@@ -4,7 +4,7 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, in one column, each label over its value.",
+   "summary": "Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, each label over its value. Short facts share a row, and a list in a very narrow box shows one per row.",
    "file": "examples/key-value-list/default.vue"
   },
   {
@@ -36,10 +36,17 @@
    "file": "examples/key-value-list/with-hint.vue"
   },
   {
+   "name": "LongValues",
+   "title": "Long values",
+   "group": "Content",
+   "summary": "Use this as the pattern for long names: a value that does not fit half a row takes the whole row, and a name longer than the row breaks onto the next line in full, never cut. The version tag moves under the bucket when both do not fit, and `expandable` holds the note to three lines with Show more.",
+   "file": "examples/key-value-list/long-values.vue"
+  },
+  {
    "name": "Columns",
    "title": "Columns",
    "group": "Layout",
-   "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: it shows fewer when a cell would get narrower than 256px, and one in a narrow box.",
+   "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: one under 288px, two on a phone and in a drawer, three from 816px and four from 1,096px.",
    "file": "examples/key-value-list/columns.vue"
   },
   {

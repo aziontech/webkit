@@ -2508,6 +2508,7 @@
       ]
     },
     "key-value-list-item": {
+      "expandable": null,
       "label": null
     },
     "key-value-list-group": {

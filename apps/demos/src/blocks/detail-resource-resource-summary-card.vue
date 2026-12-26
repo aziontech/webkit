@@ -171,7 +171,7 @@
             class="shrink-0 text-body-lg"
             aria-hidden="true"
           />
-          <span class="truncate text-body-sm text-(--text-default)">
+          <span class="min-w-0 text-body-sm text-(--text-default)">
             {{ resource.framework }}
           </span>
         </SummaryFact>

@@ -128,6 +128,8 @@ A value composed of other components (a `CopyButton`) and the `info` slot stay V
 - Keep keys short nouns in sentence case ("Created", "Region"), never sentences or trailing colons.
 - Order pairs by what the reader looks for first: identity, status, then the rest.
 - Pick `variant` by the box: `stacked` (label over value) for a facts band that spans a page; `split` (label at the start, value at the end of one row) for a narrow summary card where each row reads as a line of a receipt. Do not hand-write a `<dl>` with `justify-between` for it.
+- Leave `columns` at its default of 2 in a card, a drawer or a side panel; ask for 3 or 4 only when the list spans a page.
+- Do not shorten a name in the value: no `truncate`, no "…". The list decides where a long value goes (§ Long values).
 - Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.
 - Do not mix bare Items and Groups at the same level; pick one shape per instance.
 - Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible "Not set". Do not type your own "-", "N/A" or "None".
@@ -159,7 +161,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `'stacked' \| 'split'` | `'stacked'` | How each pair is laid out: `stacked` puts the label over the value, `split` puts the label at the start and the value at the end of one row. |
-| `columns` | `1 \| 2 \| 3 \| 4` | `1` | Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`. |
+| `columns` | `1 \| 2 \| 3 \| 4` | `2` | Most columns the list shows: two from 288 px, three from 816 px, four from 1,096 px, one below. |
 | `loading` | `boolean` | `false` | Replaces every value with a skeleton while the data loads; labels stay visible. |
 | `ariaLabel` | `string` | `''` | Accessible name of the list when no visible heading names it. |
 
@@ -169,18 +171,18 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | --- | --- | --- |
 | `default` | — | `KeyValueList.Item` children, or `KeyValueList.Group` children — one shape per instance. |
 
-The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a context (`injection-key.ts` + `composables/use-key-value-list-context.ts`) holding the root test id and the `loading` state, read-only. Every part throws a clear error when used outside `<KeyValueList>`.
+The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a context (`injection-key.ts` + `composables/use-key-value-list-context.ts`) holding the root test id and the `loading` state, read-only. `columns` is in the context too, so each Item sizes itself; a Group hands its Items `group`: one column beside other Groups, two facts to a row while the Group has the whole row. Every part throws a clear error when used outside `<KeyValueList>`.
 
 Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` and one `<dd>` (allowed as a direct child of `<dl>`). A Group is also a `<div>` child of the root `<dl>`: its title is the `<dt>`, and its `<dd>` holds a nested `<dl>` with the group's Items, a term whose description is a list of pairs. A heading element is not used for the group title because `<dt>` does not allow heading content.
 
-- `key-value-list.vue`: the root: the `<dl>` grid, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type.
+- `key-value-list.vue`: the root: the `<dl>`, a container of wrapping rows, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type.
 
 ### KeyValueList.Item
 
 Import: `import KeyValueListItem from '@aziontech/ui/key-value-list-item'`
 
 one pair: `<div>` > `<dt>` (label + `info`) + `<dd>` (value).
-- Props: `label: string` (required: the key, rendered in the `<dt>`).
+- Props: `label: string` (required: the key, rendered in the `<dt>`); `expandable?: boolean` (default `false`: holds a long text to three lines with a Show more button, shown only when the text is longer).
 - Events: _none_.
 - Slots: `default`: the value (text or composed components); fallback is the empty-value marker (`<span aria-hidden="true">—</span><span class="sr-only">Not set</span>`), shown when the slot is omitted or renders nothing. `info`: optional affordance after the label text inside the `<dt>`, such as a `Hint`.
 - While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `4rem` wide instead of the full cell, narrow enough to stay beside a long label.
@@ -189,12 +191,13 @@ one pair: `<div>` > `<dt>` (label + `info`) + `<dd>` (value).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` |  | **Required.** The key, rendered in the term. |
+| `expandable` | `boolean` | `false` | Holds a long text to three lines with a Show more button, shown only when the text is longer. |
 
 ### KeyValueList.Group
 
 Import: `import KeyValueListGroup from '@aziontech/ui/key-value-list-group'`
 
-a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its Items in one column.
+a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its Items in one column (two facts to a row while the Group has the whole row, on a phone or in a drawer).
 - Props: `label: string` (required: the group's term, shown above its Items).
 - Events: _none_.
 - Slots: `default`: the group's `KeyValueList.Item` children.
@@ -209,9 +212,12 @@ a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its 
 
 - Visual states: `default`, `loading`, empty value (per Item)
 - `data-variant` on the root and on each Item mirrors `variant`; `split` turns each Item into one row (label start, value end, wrapping under the label only when the value does not fit)
-- `data-columns` on the root mirrors `columns` and drives the grid template through `data-[columns=n]:` variants
+- `data-columns` on the root mirrors `columns` and drives the width of each Item
 - `data-loading` on the root mirrors `loading`; `aria-busy="true"` while loading
 - Empty value: the Item's `<dd>` shows `—` (`aria-hidden`) plus a visually hidden "Not set"
+- Responsive columns follow the list's own box, not the viewport (container `facts`): one column under 18rem (288 px), two up to 51rem, then three, and four from 68.5rem, never more than `columns`. In two columns an Item is at least half the row and grows with its value up to the whole row, so a long value moves to its own row. In three and four columns every Item keeps the width of its column. Groups need `--container-3xs` each, so two of them sit side by side from 33.5rem.
+- `data-columns` on each Item and Group is the count it sizes itself for: `group` inside a Group, and 1 in `split` unless a `split` list asks for 3 or 4.
+- `data-expanded` on an `expandable` value while its whole text shows.
 
 - No `disabled`, `invalid`, `readonly`, `error`, `open` states: the component is read-only and fetches nothing. An error loading the facts is the page's surface (e.g. `message`), not this component's.
 
@@ -238,7 +244,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 #### Default
 
-Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, in one column, each label over its value.
+Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, each label over its value. Short facts share a row, and a list in a very narrow box shows one per row.
 
 File: `examples/key-value-list/default.vue`
 
@@ -270,11 +276,17 @@ Use the `info` slot with a `Hint` when a key needs a short explanation, such as 
 
 File: `examples/key-value-list/with-hint.vue`
 
+#### Long values
+
+Use this as the pattern for long names: a value that does not fit half a row takes the whole row, and a name longer than the row breaks onto the next line in full, never cut. The version tag moves under the bucket when both do not fit, and `expandable` holds the note to three lines with Show more.
+
+File: `examples/key-value-list/long-values.vue`
+
 ### Layout
 
 #### Columns
 
-Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: it shows fewer when a cell would get narrower than 256px, and one in a narrow box.
+Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: one under 288px, two on a phone and in a drawer, three from 816px and four from 1,096px.
 
 File: `examples/key-value-list/columns.vue`
 

@@ -172,7 +172,7 @@
           :aria-label="copy.detailsTitle"
         >
           <KeyValueList.Item :label="copy.created">
-            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+            <span class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
               <Avatar
                 :src="authorAvatar"
                 :alt="author"
@@ -180,7 +180,7 @@
                 size="small"
                 variant="square"
               />
-              <span class="truncate">{{ author }}</span>
+              <span>{{ author }}</span>
               <span class="shrink-0 text-(--text-muted)">
                 <Timestamp
                   :value="createdOn"
@@ -198,9 +198,7 @@
                 class="az az-clock shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span
-                class="truncate"
-                :class="duration ? '' : 'text-(--text-muted)'"
+              <span :class="duration ? '' : 'text-(--text-muted)'"
                 ><bdi>{{ duration || copy.notStarted }}</bdi></span
               >
             </span>
