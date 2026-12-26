@@ -9120,7 +9120,33 @@ Budget-raise: feature-scroll-section 25.45 KB → 25.5 KB (measured 25.47 KB): f
 Budget-raise: cli-terminal-section 48.1 KB → 48.35 KB (measured 48.28 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
 Budget-raise: chart 28.85 KB → 28.9 KB (measured 28.85 KB): values keep their sign and unit in order in right-to-left (A10-BDI-1).
 Budget-raise: flow-diagram-item 0.55 KB → 0.56 KB (measured 0.55 KB): values keep their sign and unit in order in right-to-left (A10-BDI-1).
-Budget-raise: key-value-list 3.05 KB → 4.1 KB (measured 4.06 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
-Budget-raise: key-value-list-item 2.55 KB → 3.6 KB (measured 3.56 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: key-value-list 3.05 KB → 4.15 KB (measured 4.12 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: key-value-list-item 2.55 KB → 3.65 KB (measured 3.61 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
 Budget-raise: key-value-list-group 0.62 KB → 0.8 KB (measured 0.78 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
-Budget-raise: table-cell-link 25.3 KB → 25.35 KB (measured 25.31 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: table-cell-link 25.3 KB → 25.4 KB (measured 25.35 KB): facts show whole values two to a row, with an expandable text (A10-FACT-1).
+Budget-raise: css-console 30.55 KB → 30.75 KB (measured 30.67 KB): facts lay out two to a row and show long names in full, and a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: currency-amount 0.77 KB → 0.8 KB (measured 0.78 KB): values keep their sign and unit in order in right-to-left (A10-BDI-1).
+Budget-raise: site-layout 109.35 KB → 109.4 KB (measured 109.38 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: doc-layout 96.7 KB → 96.75 KB (measured 96.72 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: diagram 7.4 KB → 7.45 KB (measured 7.43 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: integration-card 14.8 KB → 14.85 KB (measured 14.82 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: console-application-scene 139.1 KB → 139.15 KB (measured 139.14 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: console-trace-scene 83.25 KB → 83.3 KB (measured 83.26 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: site-header-section 73.65 KB → 73.7 KB (measured 73.68 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: plan-comparison-section 49.5 KB → 49.55 KB (measured 49.52 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: pricing-plans-section 23.95 KB → 24 KB (measured 23.97 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: architecture-tabs-section 20.3 KB → 20.35 KB (measured 20.34 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: stat-tile 10.45 KB → 10.5 KB (measured 10.45 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: status-code 1.8 KB → 1.9 KB (measured 1.85 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: tutorial-panel 12.3 KB → 12.35 KB (measured 12.31 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: tutorial-panel-root 11.4 KB → 11.5 KB (measured 11.46 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: trace 39 KB → 39.05 KB (measured 39.01 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: conversation-history 23.3 KB → 23.35 KB (measured 23.34 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: overflow-count 20.6 KB → 20.65 KB (measured 20.61 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: table-cell-category 1.65 KB → 1.7 KB (measured 1.69 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: tag 1.4 KB → 1.45 KB (measured 1.43 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: pricing-card 6.75 KB → 6.8 KB (measured 6.78 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: console-layout 115.05 KB → 115.1 KB (measured 115.07 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: sidebar-menu 25.85 KB → 25.9 KB (measured 25.86 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: sidebar-menu-root 24.2 KB → 24.25 KB (measured 24.23 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: sidebar-menu-item 14.8 KB → 14.85 KB (measured 14.81 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).

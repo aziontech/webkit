@@ -122,6 +122,11 @@
     'data-[link]:cursor-pointer ' +
     'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas) ' +
     'in-[dd]:block'
+
+  const LABEL_CLASS =
+    'truncate underline-offset-2 data-[link]:group-hover/link:underline ' +
+    'data-[wrap]:line-clamp-2 data-[wrap]:whitespace-normal data-[wrap]:break-words ' +
+    'in-[dd]:inline! in-[dd]:whitespace-normal in-[dd]:wrap-anywhere'
 </script>
 
 <template>
@@ -160,7 +165,7 @@
             dir="auto"
             :data-link="isLink || null"
             :data-wrap="wrapLines || null"
-            class="truncate underline-offset-2 data-[link]:group-hover/link:underline data-[wrap]:line-clamp-2 data-[wrap]:whitespace-normal data-[wrap]:break-words in-[dd]:inline! in-[dd]:whitespace-normal in-[dd]:wrap-anywhere"
+            :class="LABEL_CLASS"
             >{{ label }}</span
           >
           <span

@@ -79,7 +79,7 @@
     '[&_[data-slot=copy-button]]:-my-(--spacing-2xs)'
 
   const TEXT_CLASS =
-    'block min-w-0 text-pretty wrap-anywhere [text-align:-webkit-match-parent] [text-align:match-parent] not-data-expanded:line-clamp-3'
+    'block min-w-0 text-pretty wrap-anywhere [text-align:-webkit-match-parent] [text-align:match-parent] data-[state=closed]:line-clamp-3'
 </script>
 
 <template>
@@ -112,7 +112,7 @@
         <bdi
           ref="valueEl"
           dir="auto"
-          :data-expanded="expanded || null"
+          :data-state="expanded ? 'open' : 'closed'"
           :data-testid="`${testId}__value`"
           :class="TEXT_CLASS"
           ><slot

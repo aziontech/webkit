@@ -494,7 +494,7 @@ describe('KeyValueList', () => {
       await fireEvent.click(more)
       const less = view.getByRole('button', { name: 'Show less' })
       expect(less.getAttribute('aria-expanded')).toBe('true')
-      expect(text.hasAttribute('data-expanded')).toBe(true)
+      expect(text.getAttribute('data-state')).toBe('open')
       expect(text.getBoundingClientRect().height).toBeGreaterThan(closed)
       await expectNoA11yViolations(view.container)
     })

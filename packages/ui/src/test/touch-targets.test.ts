@@ -62,6 +62,7 @@ import ToggleGroupSizes from '../../examples/toggle-group/sizes.vue'
 import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
+import Tag from '../components/content/tag/tag.vue'
 import Pagination from '../components/data/pagination'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
 import DocHeading from '../components/docs/doc-heading/doc-heading.vue'
@@ -837,6 +838,29 @@ describe('tap targets on a coarse pointer (styled)', () => {
       await settle()
       const option = document.body.querySelector<HTMLElement>('[role="option"]')!
       expect(option.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    })
+
+    it('a Tag that is a link answers across 44px and leaves the name above it alone', async () => {
+      await touch()
+      const view = await mount({
+        render: () =>
+          h('div', { style: 'padding: 60px; width: 300px' }, [
+            h(TableCellLink, { label: 'web-app-assets', to: '/storage/web-app-assets' }),
+            h(Tag, {
+              label: '20260722112530',
+              href: '/storage?version=1',
+              style: 'margin-top: 8px'
+            })
+          ])
+      })
+      const tag = view.getByTestId('tag')
+      const name = view.getByTestId('table-cell-link__link')
+      const box = tag.getBoundingClientRect()
+      const at = (y: number) => document.elementFromPoint(box.left + box.width / 2, y)
+      expect(box.height).toBeLessThan(40)
+      expect(tag.contains(at(box.top + 1))).toBe(true)
+      expect(tag.contains(at(box.top + 42))).toBe(true)
+      expect(name.contains(at(box.top - 6))).toBe(true)
     })
   })
 })

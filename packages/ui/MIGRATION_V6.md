@@ -972,6 +972,13 @@ From 6.0 the four packages (`@aziontech/ui`, `@aziontech/theme`, `@aziontech/ico
 `@aziontech/ui-mcp`) share one version and release together: theme and icons jump to 6.0.0 with
 Azion UI, and every later release (`6.1.0`, `6.1.1`, …) carries the same number on all four.
 
+### KeyValueList: two facts share a row by default
+
+`KeyValueList` (`@aziontech/ui/key-value-list`) and `KeyValueListRoot` (`@aziontech/ui/key-value-list-root`)
+now default `columns` to 2 (it was 1). Short facts sit two to a row from 288 px of the list's own width, a
+value that does not fit takes the whole row, and a long name wraps in full instead of ending in "…". Set
+`:columns="1"` where every fact must have its own row.
+
 ### Theme: dark mode follows the device, fonts are a separate import, unused variables are gone
 
 The theme that ships with Azion UI 6 changes three things your app can see:

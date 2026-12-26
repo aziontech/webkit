@@ -3,8 +3,8 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 62c47c3e0136c3f5db7dc1e75301cfbc995b73553a29685366ca56eef45fefbb
-spec_version: 10
+checksum: 047771ec71505c1667535e6754036c2e602c6234aa40a55510a9a04add37ab1e
+spec_version: 11
 created: 2026-11-10
 last_updated: 2026-12-26
 ---
@@ -224,7 +224,7 @@ Read-only display; interactive values (links, copy buttons) emit their own event
 - Empty value: the Item's `<dd>` shows `—` (`aria-hidden`) plus a visually hidden "Not set"
 - Responsive columns follow the list's own box, not the viewport (container `facts`): one column under 18rem (288 px), two up to 51rem, then three, and four from 68.5rem, never more than `columns`. In two columns an Item is at least half the row and grows with its value up to the whole row, so a long value moves to its own row. In three and four columns every Item keeps the width of its column. Groups need `--container-3xs` each, so two of them sit side by side from 33.5rem.
 - `data-columns` on each Item and Group is the count it sizes itself for: `group` inside a Group, and 1 in `split` unless a `split` list asks for 3 or 4.
-- `data-expanded` on an `expandable` value while its whole text shows.
+- `data-state="open|closed"` on an `expandable` value: `open` while its whole text shows.
 
 - No `disabled`, `invalid`, `readonly`, `error`, `open` states: the component is read-only and fetches nothing. An error loading the facts is the page's surface (e.g. `message`), not this component's.
 

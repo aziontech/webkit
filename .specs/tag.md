@@ -3,13 +3,13 @@ name: tag
 category: content
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-940&vars=1
   node_id: 476:940
-checksum: 98730fa338525097e57b329d5c3b5cd6cec8ea1e0914310a2d2273e17654ff4a
+checksum: 391d5b0c97ad24085d646b6dfe3cbea29062f9239439acd81363923763fd4c2c
 created: 2026-05-22
-last_updated: 2026-12-23
+last_updated: 2026-12-26
 ---
 
 # Tag — Component Spec
@@ -130,7 +130,7 @@ _none_
 - ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state; the `primary` label is `--primary-foreground` on the logo orange fill (6.7:1).
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: with `href` the link is the size of the tag, with no coarse-pointer extension; otherwise the tag is not interactive.
+- Touch target: with `href` the link answers across 44 px on a coarse pointer, through an `after` layer that grows downwards only, so it never covers the name it follows when it wraps under it; otherwise the tag is not interactive.
 
 ## Right-to-left
 
