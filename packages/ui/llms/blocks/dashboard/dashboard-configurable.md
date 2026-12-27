@@ -69,7 +69,7 @@ Bars, area or line over time. All time series share one `active-index`, so hover
 
 ### J. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### K. Move up and Move down — `IconButton` (required in edit mode on one column)
 

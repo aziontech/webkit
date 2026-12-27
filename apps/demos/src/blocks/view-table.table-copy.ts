@@ -8,7 +8,7 @@ export const TABLE_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   create: (noun: TableViewNoun) => `Create ${noun.singular}`,
   filter: (noun: TableViewNoun) => `Filter ${noun.plural}`,
-  errorTitle: (noun: TableViewNoun) => `Couldn't load the ${noun.plural}`,
+  errorTitle: (noun: TableViewNoun) => `Could not load the ${noun.plural}`,
   loadError: 'Check your connection and try again.',
   requestId: (message: string, id: string) => `${message} Request ID ${id}.`,
   permissionTitle: (noun: TableViewNoun) => `You can't view these ${noun.plural}`,
@@ -56,7 +56,7 @@ export const TABLE_COPY = {
   deploymentsTitle: 'Deployments',
   deploymentsDescription: 'Every deployment of your projects, newest first.',
   filterDeployments: 'Filter deployments',
-  deploymentsErrorTitle: "Couldn't load the deployments",
+  deploymentsErrorTitle: 'Could not load the deployments',
   deploymentsEmptyTitle: 'No deployments yet',
   deploymentsEmptyDescription:
     'Deploy a project and every run shows up here, with its version, status and environment.',

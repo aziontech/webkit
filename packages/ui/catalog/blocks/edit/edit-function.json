@@ -32,7 +32,7 @@
   },
   {
    "name": "LoadError",
-   "summary": "The service failed to load for a reason other than access: a danger Alert titled Couldn't load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.",
+   "summary": "The service failed to load for a reason other than access: a danger Alert titled Could not load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.",
    "file": "blocks/edit/edit-function/variants/load-error.vue"
   },
   {

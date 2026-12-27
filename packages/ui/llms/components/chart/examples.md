@@ -88,7 +88,7 @@ File: `examples/chart/no-match.vue`
 
 ### Error state
 
-Use when the request failed. The gray placeholder of the plot carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; it is never drawn as an empty chart. The card around it keeps its title and controls.
+Use when the request failed. The gray placeholder of the plot carries a danger Could not load label with the cause, and Try again shows because the page listens to `retry`; it is never drawn as an empty chart. The card around it keeps its title and controls.
 
 File: `examples/chart/error-state.vue`
 

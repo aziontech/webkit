@@ -50,7 +50,7 @@ When `status` is `no-match`, the table's `#empty` slot holds a medium `ListState
 
 ### K. Failed and empty listing — `ListState`, `Card`, `EmptyState`, `Button` (required)
 
-The card that holds the table also holds one `ListState` (`parts/table-view-state.vue`) that draws nothing while there are rows, so a failure or an emptied list is announced when it happens. When the load fails, it takes the table's place and the heading and the controls row stay: "Couldn't load the <plural>" (or the title of a `ResourceError` that also has a `detail`), the message, the request ID when the error carries one, and Try again, which emits `retry` and, in server mode, calls the collection's `refresh`.
+The card that holds the table also holds one `ListState` (`parts/table-view-state.vue`) that draws nothing while there are rows, so a failure or an emptied list is announced when it happens. When the load fails, it takes the table's place and the heading and the controls row stay: "Could not load the <plural>" (or the title of a `ResourceError` that also has a `detail`), the message, the request ID when the error carries one, and Try again, which emits `retry` and, in server mode, calls the collection's `refresh`.
 
 Two failures that Try again cannot fix show a flush `Card` with a medium `EmptyState` instead (`parts/table-view-error.vue`): a 401 or 403 (`error` as a `ResourceError` with that status) shows the lock glyph, "You can't view these <plural>" and who can give access; a 404 or 410 shows "<title> not found".
 
@@ -66,7 +66,7 @@ A click on the row opens the deployment. The row menu holds View details, Redepl
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` and `fetch` are left out (and never while `loading` or `error` is set). The page never imports it statically: only when there is nothing else to show does it load the file with `import('../sample')` (`composables/use-sample.ts`) and hold its loading state until the rows arrive, so an app that passes `resources` or `fetch` never downloads the sample. With the sample, a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the rows the preview passes. With `resources` and `fetch` left out the list is empty, never a sample. After a confirmed delete, the row stays until the app passes the list without it. The filter row is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ To go live, render the block from a page that owns the request and pass what it 
 
 `toResourceError` keeps the status, the title, the message and the request ID of what the request threw, so a 403 reads as the permission state and a 404 as the not-found state. Pass a sentence of your own instead when the API's messages are not written for people.
 
-Then you may delete `sample.ts`, `composables/use-sample.ts`, `lib/sample-fetch.ts` and their use in `view-table.vue`. `parts/deployments-page.vue` uses `useSample` too: delete that part with `parts/deployments-table.vue` and `lib/deployments.ts` when the app has no deployments list, or pass it your own runs and remove `useSample` there as well. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
+Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neither. Delete `parts/deployments-page.vue`, `parts/deployments-table.vue` and `lib/deployments.ts` too when the app has no deployments list. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
 ## Live on API v6
 

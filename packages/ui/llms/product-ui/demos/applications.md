@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 > The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.
 
-- Install: `npx @aziontech/ui add flow/applications` (202 files)
+- Install: `npx @aziontech/ui add flow/applications` (200 files)
 - Open: https://design.azion.run/demos/console/applications
 - MCP: `search_demos("applications")`
 
@@ -59,7 +59,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 ## Files
 
-The command writes 202 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 200 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 

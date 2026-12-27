@@ -2,7 +2,7 @@ export const SECURITY_COPY = {
   title: 'Security',
   description: 'Requests your rules blocked and inspected, and the settings that need a decision.',
   period: 'Period',
-  loadError: (error: string) => `Couldn't load security data. ${error}`,
+  loadError: (error: string) => `Could not load security data. ${error}`,
   retry: 'Try again',
 
   lastHour: 'Last hour',

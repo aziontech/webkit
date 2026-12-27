@@ -338,7 +338,7 @@
   {
     "name": "doc-page-header",
     "path": "src/components/docs/doc-page-header/doc-page-header.vue",
-    "limit": "45.75 KB",
+    "limit": "45.95 KB",
     "entryOnly": true
   },
   {
@@ -540,7 +540,7 @@
   {
     "name": "article-body-section",
     "path": "src/components/section/article-body-section/article-body-section.vue",
-    "limit": "62.3 KB",
+    "limit": "62.45 KB",
     "entryOnly": true
   },
   {
@@ -2519,19 +2519,19 @@
   {
     "name": "breadcrumb",
     "path": "src/components/navigation/breadcrumb/index.ts",
-    "limit": "37.1 KB",
+    "limit": "37.3 KB",
     "entryOnly": true
   },
   {
     "name": "breadcrumb-root",
     "path": "src/components/navigation/breadcrumb/breadcrumb.vue",
-    "limit": "37.1 KB",
+    "limit": "37.3 KB",
     "entryOnly": true
   },
   {
     "name": "breadcrumb-item",
     "path": "src/components/navigation/breadcrumb/breadcrumb-item/breadcrumb-item.vue",
-    "limit": "12.45 KB"
+    "limit": "12.6 KB"
   },
   {
     "name": "breadcrumb-list",

@@ -9,21 +9,15 @@
   import { computed, ref } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
-  import {
-    sampleAgentChats,
-    sampleAgentHistoryNow,
-    sampleAgentOpenKeys,
-    sampleAgentProjects
-  } from './shell-console.sample'
 
   const props = withDefaults(
     defineProps<{
-      /** The instant the history's relative times count from, as an ISO 8601 string. */
+      /** The instant the history's relative times count from, as an ISO 8601 string. Empty uses the nearest ConfigProvider now, then the current time. */
       now?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ConsoleCopy>
     }>(),
-    { now: sampleAgentHistoryNow, labels: () => ({}) }
+    { now: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -37,13 +31,9 @@
   }>()
 
   const selected = defineModel<string | null>({ default: null })
-  const items = defineModel<ConversationHistoryItem[]>('items', {
-    default: () => sampleAgentChats.map((item) => ({ ...item }))
-  })
-  const projects = defineModel<ConversationHistoryProject[]>('projects', {
-    default: () => sampleAgentProjects.map((project) => ({ ...project }))
-  })
-  const openKeys = defineModel<string[]>('openKeys', { default: () => [...sampleAgentOpenKeys] })
+  const items = defineModel<ConversationHistoryItem[]>('items', { default: () => [] })
+  const projects = defineModel<ConversationHistoryProject[]>('projects', { default: () => [] })
+  const openKeys = defineModel<string[]>('openKeys', { default: () => [] })
   const openSectionKeys = defineModel<string[]>('openSectionKeys', {
     default: () => ['recents', 'working']
   })

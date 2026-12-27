@@ -26,7 +26,7 @@
  ],
  "bestPractices": [
   "Set `active` on the last segment only; it renders a `span` with `aria-current=\"page\"`, drops out of the tab order and ignores `href`.",
-  "Always pass a real `href` on ancestors: an empty `href` (the default) renders `#`, and the segment renders an `a`.",
+  "Pass a real `href` on every ancestor that has a page. An ancestor with no page of its own (a menu group) takes no `href`: the segment renders as plain text, outside the tab order, and emits no `click`.",
   "Use `show-icon` together with `icon` (an Azion icon class; empty shows `az az-box`); `icon` alone renders nothing.",
   "`disabled` suppresses the `click` emit and removes the segment from the tab order; prefer omitting an unreachable ancestor over disabling it."
  ],
@@ -43,7 +43,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Destination when the segment is a link (ignored when `active` is true); empty renders `#`."
+   "doc": "Destination when the segment is a link (ignored when `active` is true); empty renders the segment as plain text."
   },
   {
    "name": "active",
@@ -78,7 +78,7 @@
   {
    "name": "click",
    "payload": "(event: MouseEvent, item: { label: string; href: string })",
-   "notes": "Fires when the segment's link is activated (the `active` segment renders a non-interactive `span`). `item` carries the segment's `label` and `href`."
+   "notes": "Fires when the segment's link is activated (the `active` segment and one with no `href` render a non-interactive `span`). `item` carries the segment's `label` and `href`."
   }
  ],
  "slots": [],

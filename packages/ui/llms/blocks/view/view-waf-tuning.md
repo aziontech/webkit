@@ -91,7 +91,7 @@ To go live, render the block from a page that owns the requests and pass what th
     v-model:range="range"
     :matches="data ?? []"
     :loading="pending"
-    :error="error ? 'Couldn\'t load the matched requests. Check your connection and retry.' : ''"
+    :error="error ? 'Could not load the matched requests. Check your connection and retry.' : ''"
     :allowing="allowing"
     :allow-error="
       allowFailed

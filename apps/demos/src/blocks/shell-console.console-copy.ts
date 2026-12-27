@@ -76,6 +76,8 @@ export const CONSOLE_COPY = {
   expandAccount: (name: string) => `Expand ${name}`,
   collapseAccount: (name: string) => `Collapse ${name}`,
   currentTag: 'Current',
+  emptyAccountsTitle: 'No other accounts',
+  emptyAccountsDescription: 'The accounts you can switch to appear here.',
   noAccountsTitle: 'No accounts match your search',
   noAccountsDescription: (query: string) => `Nothing in this tree matches “${query}”.`,
   clearSearch: 'Clear search',

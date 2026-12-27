@@ -140,6 +140,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Responsive
 
+- Height: the log fills the height its host gives it. In a host with no height it stops at the screen height (`max-h-dvh`) and scrolls inside itself, so a long chat never stretches the page.
 - Container queries: none; the thread and the composer centre at `--container-2xl` and fill narrower hosts with the `--spacing-md` gutter.
 - Narrow (≤ 640 px or a drawer): full width; the owner should pass `layout="start"`.
 - Touch: the scroll button and the Load earlier messages button meet 44 px on coarse pointers (both through their own `pointer-coarse` hit area).

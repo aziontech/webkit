@@ -10,7 +10,7 @@ export const ALERTS_COPY = {
   last90DaysNoun: 'last 90 days',
   thisPeriod: 'this period',
   comparison: 'vs previous period',
-  loadError: (error: string) => `Couldn't load the alerts. ${error}`,
+  loadError: (error: string) => `Could not load the alerts. ${error}`,
   retry: 'Try again',
 
   summary: 'Summary',

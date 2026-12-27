@@ -52,7 +52,7 @@ What each part takes: [view-table/api.md](view-table/api.md#building-blocks).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` and `fetch` are left out (and never while `loading` or `error` is set). The page never imports it statically: only when there is nothing else to show does it load the file with `import('../sample')` (`composables/use-sample.ts`) and hold its loading state until the rows arrive, so an app that passes `resources` or `fetch` never downloads the sample. With the sample, a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the rows the preview passes. With `resources` and `fetch` left out the list is empty, never a sample. After a confirmed delete, the row stays until the app passes the list without it. The filter row is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu.
 
 Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
@@ -62,7 +62,7 @@ Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
 `toResourceError` keeps the status, the title, the message and the request ID of what the request threw, so a 403 reads as the permission state and a 404 as the not-found state. Pass a sentence of your own instead when the API's messages are not written for people.
 
-Then you may delete `sample.ts`, `composables/use-sample.ts`, `lib/sample-fetch.ts` and their use in `view-table.vue`. `parts/deployments-page.vue` uses `useSample` too: delete that part with `parts/deployments-table.vue` and `lib/deployments.ts` when the app has no deployments list, or pass it your own runs and remove `useSample` there as well. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
+Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neither. Delete `parts/deployments-page.vue`, `parts/deployments-table.vue` and `lib/deployments.ts` too when the app has no deployments list. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
 Every prop, event and type, with the go-live code: [view-table/api.md](view-table/api.md#data).
 
@@ -103,7 +103,7 @@ In full on the API page: [view-table/api.md](view-table/api.md#live-on-api-v6).
 - **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
 - **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create your first resource to get started." When the rows carry domains it reads "Create your first resource to start serving traffic on your domains."
 - **Deployments:** the status names (Ready, Building, Failed, Queued, Canceled) and the reasons that disable Promote come from the same catalog, so `labels` replaces them too.
-- **Failed load:** the title names the list, e.g. "Couldn't load the resources"; the message says what to do, e.g. "Check your connection and try again." `ListState` draws "Try again" from the locale catalog.
+- **Failed load:** the title names the list, e.g. "Could not load the resources"; the message says what to do, e.g. "Check your connection and try again." `ListState` draws "Try again" from the locale catalog.
 - **Copy buttons:** name what they copy, e.g. "Copy resource ID", "Copy domain name".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -169,7 +169,6 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 
 - `blocks/view/view-table/view-table.vue` (`Default`)
 - `blocks/view/view-table/composables/use-row-delete.ts`
-- `blocks/view/view-table/composables/use-sample.ts`
 - `blocks/view/view-table/lib/deployments.ts`
 - `blocks/view/view-table/lib/resource-table.ts`
 - `blocks/view/view-table/lib/sample-fetch.ts`

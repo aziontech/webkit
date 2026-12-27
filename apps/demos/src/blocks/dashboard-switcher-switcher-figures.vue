@@ -21,7 +21,7 @@
     deltaLabel: string
     /** The first load is in flight; the tiles show their loading state. */
     loading: boolean
-    /** Why the dashboard could not load; each tile shows a dash over a Couldn't load band. */
+    /** Why the dashboard could not load; each tile shows a dash over a Could not load band. */
     error: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<SwitcherCopy>

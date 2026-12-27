@@ -556,37 +556,37 @@ describe('Conversation', () => {
       await expectNoA11yViolations(container)
     })
   })
-})
 
-describe('Conversation in a host with no height', () => {
-  it('stops at the screen height and scrolls inside itself', async () => {
-    const view = render(
-      defineComponent({
-        setup: () => () =>
-          h('div', { style: 'display: flex; flex-direction: column' }, [
-            h(Conversation, null, {
-              default: () =>
-                many(60).map((turn) =>
-                  h(
-                    ChatMessage,
-                    { key: turn.id, from: turn.from, status: turn.status },
-                    () => turn.text
+  describe('in a host with no height', () => {
+    it('stops at the screen height and scrolls inside itself', async () => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h('div', { style: 'display: flex; flex-direction: column' }, [
+              h(Conversation, null, {
+                default: () =>
+                  many(60).map((turn) =>
+                    h(
+                      ChatMessage,
+                      { key: turn.id, from: turn.from, status: turn.status },
+                      () => turn.text
+                    )
                   )
-                )
-            })
-          ])
-      })
-    )
-    await frame()
-    const root = view.getByTestId('conversation')
-    const viewport = view.getByTestId('conversation__viewport')
-    expect(root.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight + 1)
-    expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
-  })
+              })
+            ])
+        })
+      )
+      await frame()
+      const root = view.getByTestId('conversation')
+      const viewport = view.getByTestId('conversation__viewport')
+      expect(root.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight + 1)
+      expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
+    })
 
-  it('keeps its own height when the thread is short', async () => {
-    const view = render(Conversation, { slots: { default: () => 'One message' } })
-    await frame()
-    expect(view.getByTestId('conversation').getBoundingClientRect().height).toBeLessThan(200)
+    it('keeps its own height when the thread is short', async () => {
+      const view = render(Conversation, { slots: { default: () => 'One message' } })
+      await frame()
+      expect(view.getByTestId('conversation').getBoundingClientRect().height).toBeLessThan(200)
+    })
   })
 })

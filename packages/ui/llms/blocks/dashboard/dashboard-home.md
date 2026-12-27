@@ -42,7 +42,7 @@ The `Workloads`, `Applications`, `Domains` and `Recents` panels in a region labe
 
 ### C. Failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### D. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
@@ -108,7 +108,7 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
-- **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Try again.
+- **Failure:** `Could not load <thing>. Check your connection and retry.` with Try again.
 - **Prompt label:** `Search resources, pages and commands`.
 - **Summary:** section headings `Metrics`, `Resources`, `Recent activity`; card titles `Monthly usage`, `Marketplace trends`; footer links `View all <thing>` in sentence case (`View all DNS zones`).
 

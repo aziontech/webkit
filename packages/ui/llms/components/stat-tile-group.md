@@ -155,7 +155,7 @@ File: `examples/stat-tile-group/default.vue`
 
 #### Missing data
 
-A row where some cells have no history. A cell with no trend draws the same gray placeholder curve as soon as a sibling draws a sparkline, so every label and figure stays on one line: Not enough data when the value is there, No data when it is missing, Couldn't load when the request failed.
+A row where some cells have no history. A cell with no trend draws the same gray placeholder curve as soon as a sibling draws a sparkline, so every label and figure stays on one line: Not enough data when the value is there, No data when it is missing, Could not load when the request failed.
 
 File: `examples/stat-tile-group/missing-data.vue`
 

@@ -20,6 +20,8 @@ export const RESOURCE_COPY = {
   edit: 'Edit',
 
   projectFormLabel: 'Main settings',
+  noProjectTitle: 'No project to edit',
+  noProjectDescription: 'Open a project to see and change its settings here.',
   projectDescription: 'Core configuration for this project.',
   staleTitle: 'Changed elsewhere.',
   staleBody:

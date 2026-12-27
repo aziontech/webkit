@@ -241,7 +241,7 @@ export const DRAWER_COPY = {
   instanceFallbackName: 'the instance',
   instanceNotLoaded: 'The instance did not load. Try again to edit it.',
   instanceStillLoading: 'The instance is still loading.',
-  instanceLoadFailed: (name: string) => `Couldn't load ${name}`,
+  instanceLoadFailed: (name: string) => `Could not load ${name}`,
   instanceLoading: (name: string) => `Loading ${name}`,
   instanceNoAccess: (name: string) => `You can't edit ${name}`,
   instanceNoAccessDescription: 'Ask an account owner for access to this resource.',

@@ -187,7 +187,7 @@
    "name": "Error",
    "title": "Error",
    "group": "States",
-   "summary": "The value failed to load: a dash, announced as Couldn't load with the reason. A tile with no `trend` keeps the height of a chartless tile; a tile with a trend keeps its band as a neutral gray curve marked Couldn't load, never No data, so a failed request never reads as an empty range.",
+   "summary": "The value failed to load: a dash, announced as Could not load with the reason. A tile with no `trend` keeps the height of a chartless tile; a tile with a trend keeps its band as a neutral gray curve marked Could not load, never No data, so a failed request never reads as an empty range.",
    "file": "examples/stat-tile/error.vue"
   },
   {

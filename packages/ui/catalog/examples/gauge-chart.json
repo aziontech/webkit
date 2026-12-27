@@ -31,7 +31,7 @@
    "name": "Error",
    "title": "Error",
    "group": "States",
-   "summary": "When the reading failed to load: the same gray ring with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the reading again.",
+   "summary": "When the reading failed to load: the same gray ring with a danger Could not load label and the cause. Listen to `retry` to show Try again, which loads the reading again.",
    "file": "examples/gauge-chart/error.vue"
   },
   {

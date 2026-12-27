@@ -8,7 +8,7 @@ export const CONNECTORS_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createConnector: 'Create connector',
   filterConnectors: 'Filter connectors',
-  loadError: "Couldn't load the connectors. Check your connection and retry.",
+  loadError: 'Could not load the connectors. Check your connection and retry.',
   retry: 'Try again',
 
   propertyName: 'Name',

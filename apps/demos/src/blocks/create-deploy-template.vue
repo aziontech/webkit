@@ -123,10 +123,18 @@
           :href="homeHref"
           :aria-label="copy.home"
         >
-          <Brand
-            variant="default"
-            size="small"
-          />
+          <span class="flex max-sm:hidden">
+            <Brand
+              variant="default"
+              size="small"
+            />
+          </span>
+          <span class="flex sm:hidden">
+            <Brand
+              variant="reduced"
+              size="small"
+            />
+          </span>
         </AppHeader.Brand>
         <div class="flex min-w-0 [&_[data-slot=label]]:[unicode-bidi:plaintext]">
           <Breadcrumb :items="breadcrumb" />

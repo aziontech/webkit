@@ -1,10 +1,8 @@
 import { computed, type Ref, ref, shallowRef, watch, type WritableComputedRef } from 'vue'
 
 export interface UseRowDeleteOptions<Row extends { id: string }> {
-  items: Ref<Row[]>
   deleting: () => boolean
   deleteError: () => string
-  controlled: () => boolean
   onDelete: (event: Event, row: Row) => void
   onDeleted: () => void
 }
@@ -37,9 +35,6 @@ export function useRowDelete<Row extends { id: string }>(
     const row = pending.value
     if (!row || options.deleting()) return
     options.onDelete(event, row)
-    if (options.controlled()) return
-    options.items.value = options.items.value.filter((item) => item.id !== row.id)
-    open.value = false
   }
 
   watch(options.deleting, (now, before) => {

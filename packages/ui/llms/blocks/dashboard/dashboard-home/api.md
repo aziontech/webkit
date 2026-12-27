@@ -54,7 +54,7 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
     try {
       answer = { name, registered: await isRegistered(name) }
     } catch {
-      answer = { name, registered: false, error: `Couldn't check ${name}. Check your connection.` }
+      answer = { name, registered: false, error: `Could not check ${name}. Check your connection.` }
     }
     if (latest !== name) return
     availability.value = answer

@@ -71,7 +71,7 @@ json_url: https://design.azion.run/components/breadcrumb.json
 ## Do
 
 - Prefer `items`; only `items` mode folds segments into an overflow menu when they do not fit its own box. The default slot renders only when `items` is empty, and a hand-composed trail never collapses.
-- Let the last entry be the current page: it is treated as current unless its `active` is set to `false`; give every ancestor an `href`.
+- Let the last entry be the current page: it is treated as current unless its `active` is set to `false`; give every ancestor that has a page an `href`. An ancestor without one is plain text in the trail and a disabled row in the overflow menu, and never emits `navigate`.
 - Handle routing in `@navigate`, which receives `(event, href)` for ancestor segments; call `event.preventDefault()` when a client-side router takes over.
 - **Vue Router:** a segment has no `to`; put the route's path in `href` (for a named route, `router.resolve(to).href`) and write `@navigate="(event, href) => { event.preventDefault(); router.push(href) }"`. The segment stays a real link, so open-in-new-tab keeps working; leave a modified click (Ctrl, ⌘, Shift, middle button) to the browser.
 - In slot mode, wrap each `Breadcrumb.Item` in an `li`: `Breadcrumb.List` is an `ol` and the item renders an `a` / `span`, while `Breadcrumb.Separator` is already an `li`.
@@ -102,7 +102,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `navigate` | `(event: MouseEvent, href: string)` | Fires when an ancestor segment is activated. `event` is the activation event; `href` is the segment's destination. |
+| `navigate` | `(event: MouseEvent, href: string)` | Fires when an ancestor segment with an `href` is activated. `event` is the activation event; `href` is the segment's destination. |
 
 ### Slots
 

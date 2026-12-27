@@ -73,12 +73,12 @@
   },
   {
    "name": "Error",
-   "summary": "A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Try again that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.",
+   "summary": "A resource that failed to load (`error` with a 503 status): the page shows Could not load with the reason, a Try again that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Could not find with View resources.",
    "file": "blocks/detail/detail-resource/variants/error.vue"
   },
   {
    "name": "NotFound",
-   "summary": "A resource link that points nowhere: the trail ends on the missing name and the body is the 404 error state, Couldn't find, saying it may have been deleted or the link may be out of date, with View resources back to the list.",
+   "summary": "A resource link that points nowhere: the trail ends on the missing name and the body is the 404 error state, Could not find, saying it may have been deleted or the link may be out of date, with View resources back to the list.",
    "file": "blocks/detail/detail-resource/variants/not-found.vue"
   }
  ],

@@ -5,7 +5,6 @@
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
   import { directionalIconClass } from '../../../utils/directional-icons'
-  import { safeHref } from '../../../utils/safe-href'
   import DropdownMenu from '../dropdown-menu'
   import BreadcrumbItem from './breadcrumb-item/breadcrumb-item.vue'
   import BreadcrumbList from './breadcrumb-list.vue'
@@ -65,7 +64,7 @@
       return {
         ...item,
         active,
-        href: safeHref(item.href) ?? ''
+        href: item.href ?? ''
       }
     })
   )

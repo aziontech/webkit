@@ -29,7 +29,7 @@ export const HUB_COPY = {
   repositoriesIn: (scope: string) => `Repositories in ${scope}`,
   import: 'Import',
   importRepository: (name: string) => `Import ${name}`,
-  repositoriesError: "Couldn't load the repositories",
+  repositoriesError: 'Could not load the repositories',
   emptyRepositories: 'No repositories yet',
   emptyRepositoriesDescription: (scope: string) =>
     `${scope} has no repositories to import. Select another account, start from a template, or upload a file or a folder.`,

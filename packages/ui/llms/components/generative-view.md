@@ -130,7 +130,7 @@ The view checks every node against the catalog's JSON Schema with the shared eng
 - **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries. It never shows while `catalog` is set: passing one after the failure draws the view.
 - **Invalid node**: an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
 - **Unknown component**: the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
-- **Load failure**: a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.
+- **Load failure**: a loader that rejects: titled `{component} could not be loaded`, text `generativeView.loadErrorIssue`.
 - **Render failure**: a component that throws: its node's boundary shows `{component} can't be shown` with `generativeView.renderErrorIssue`; the error does not propagate.
 - **Held media**: a valid node with a media source shows the held `Alert` (`severity="info"`, `size="small"`, `role="status"`) titled `generativeView.remoteTitle` with `generativeView.remoteIssue` and the `generativeView.remoteLoad` action, until the reader loads it. Nothing is fetched while it is held.
 - **Too large**: one notice for the view, `This view is too large to show`, no node drawn.
@@ -170,11 +170,11 @@ The view checks every node against the catalog's JSON Schema with the shared eng
 | `generativeView.invalidIssue` | `Check {path}.` | — |
 | `generativeView.unknownTitle` | `{component} isn't available here` | — |
 | `generativeView.unknownIssue` | `This view can only show components from its catalog.` | — |
-| `generativeView.loadErrorTitle` | `{component} couldn't be loaded` | — |
+| `generativeView.loadErrorTitle` | `{component} could not be loaded` | — |
 | `generativeView.loadErrorIssue` | `Try again later.` | — |
-| `generativeView.renderErrorIssue` | `Its data couldn't be drawn.` | — |
+| `generativeView.renderErrorIssue` | `Its data could not be drawn.` | — |
 | `generativeView.tooLargeTitle` | `This view is too large to show` | — |
-| `generativeView.catalogErrorTitle` | `This view couldn't be loaded` | — |
+| `generativeView.catalogErrorTitle` | `This view could not be loaded` | — |
 | `generativeView.catalogErrorIssue` | `Try again later.` | — |
 | `generativeView.remoteTitle` | `{component} loads from {hosts}` | — |
 | `generativeView.remoteIssue` | `Loading it sends a request there. Load it only if you trust the source.` | — |

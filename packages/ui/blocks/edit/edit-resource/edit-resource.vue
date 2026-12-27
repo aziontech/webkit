@@ -1,6 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -19,6 +17,7 @@
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
+  import ProjectStaleNotice from './parts/project-stale-notice.vue'
   import ProjectSubscriptionGroup from './parts/project-subscription-group.vue'
   import SettingsSaveBar from './parts/settings-save-bar.vue'
   import { sampleProjectModules } from './sample'
@@ -107,7 +106,7 @@
 
   const freshness = ref<'conflict' | 'reloaded' | null>(props.stale ? 'conflict' : null)
   const overwriteOpen = ref(false)
-  const noticeEl = ref<{ $el?: HTMLElement } | null>(null)
+  const noticeEl = ref<InstanceType<typeof ProjectStaleNotice> | null>(null)
   let editsBeforeReload: EditResourceProject | null = null
 
   const { announce, prepare } = useAnnouncer()
@@ -131,7 +130,7 @@
     baseline.value = JSON.stringify(props.stale)
     Object.assign(form, copyOf(props.stale))
     freshness.value = 'reloaded'
-    nextTick(() => noticeEl.value?.$el?.focus?.())
+    nextTick(() => noticeEl.value?.focus())
   }
 
   const undoReload = () => {
@@ -281,51 +280,15 @@
                 :heading-level="2"
               />
 
-              <div
+              <ProjectStaleNotice
                 v-if="stale"
-                class="layout-section-start"
-              >
-                <Alert
-                  v-if="freshness === 'conflict'"
-                  key="conflict"
-                  ref="noticeEl"
-                  severity="warning"
-                  data-testid="stale-record-notice"
-                >
-                  <strong class="[font-weight:inherit]">{{ copy.staleTitle }}</strong>
-                  {{ copy.staleBody }}
-                  <template #actions>
-                    <Button
-                      type="button"
-                      :label="copy.reload"
-                      variant="secondary"
-                      size="medium"
-                      icon="az az-refresh"
-                      :disabled="saving"
-                      @click="reload"
-                    />
-                  </template>
-                </Alert>
-                <Alert
-                  v-else-if="freshness === 'reloaded'"
-                  key="reloaded"
-                  ref="noticeEl"
-                  severity="info"
-                  data-testid="stale-record-reloaded"
-                >
-                  <strong class="[font-weight:inherit]">{{ copy.reloadedTitle }}</strong>
-                  {{ copy.reloadedBody }}
-                  <template #actions>
-                    <Button
-                      type="button"
-                      :label="copy.undo"
-                      variant="secondary"
-                      size="medium"
-                      @click="undoReload"
-                    />
-                  </template>
-                </Alert>
-              </div>
+                ref="noticeEl"
+                :freshness="freshness"
+                :saving="saving"
+                :labels="labels"
+                @reload="reload"
+                @undo="undoReload"
+              />
 
               <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
                 <legend class="sr-only">{{ copy.projectFormLabel }}</legend>

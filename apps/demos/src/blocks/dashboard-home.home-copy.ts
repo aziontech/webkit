@@ -27,7 +27,7 @@ export const HOME_COPY = {
   panelEmptyDescription: (panel: string) => `${panel} you create show up here.`,
   recentsEmptyTitle: 'Nothing opened yet',
   recentsEmptyDescription: 'Resources you open show up here.',
-  loadError: (error: string) => `Couldn't load your usage and resources. ${error}`,
+  loadError: (error: string) => `Could not load your usage and resources. ${error}`,
   retry: 'Try again',
 
   firstAccessTitle: "Let's build something new.",

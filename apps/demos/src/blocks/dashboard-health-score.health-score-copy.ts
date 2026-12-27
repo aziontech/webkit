@@ -10,7 +10,7 @@ export const HEALTH_SCORE_COPY = {
   lastHourPhrase: 'the last hour',
   last24HoursPhrase: 'the last 24 hours',
   last7DaysPhrase: 'the last 7 days',
-  loadError: (error: string) => `Couldn't load the experience score. ${error}`,
+  loadError: (error: string) => `Could not load the experience score. ${error}`,
   retry: 'Try again',
 
   overallScore: 'Overall score',

@@ -84,7 +84,7 @@ Every prop, event and type, with the go-live code: [edit-function/api.md](edit-f
 - **Buttons:** verb first, three words or fewer, e.g. "Discard", "Save".
 - **Errors:** short and specific, e.g. "This field is required.", "Enter a JSON object, such as { "quality": 80 }, or {} for none."
 - **Save bar:** "You have unsaved changes."
-- **Load failures:** the title states the fact ("You can't edit this function", "This function no longer exists", "Couldn't load the function"); the description says what to do.
+- **Load failures:** the title states the fact ("You can't edit this function", "This function no longer exists", "Could not load the function"); the description says what to do.
 - **Test run:** status as one word ("Completed", "Running", "Failed"); the outcome as the status code and what happened, e.g. "200, served from the transform and written to cache."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -130,7 +130,7 @@ Every prop, event and type, with the go-live code: [edit-function/api.md](edit-f
 - `TestRun` — The Code document after a test run of image-optimizer: Run test in the editor toolbar, and under the editor a resizable Test run pane with the run status and ID, the request and its outcome, the run details, the `Trace` waterfall with the origin fetch selected, and the run logs in a `LogViewer`. Run test again shows the running state until the run finishes.
 - `Saving` — The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only until the request ends.
 - `Loading` — The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.
-- `LoadError` — The service failed to load for a reason other than access: a danger Alert titled Couldn't load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.
+- `LoadError` — The service failed to load for a reason other than access: a danger Alert titled Could not load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.
 - `Forbidden` — The service answered 403: an `EmptyState` with a lock glyph, You can't edit this function, and who to ask for access, holds the open tab; no Try again, no editor and no save bar.
 - `NotFound` — The service answered 404: an `EmptyState` with a search glyph, This function no longer exists, and where to open it again, holds the open tab; no Try again, no editor and no save bar.
 

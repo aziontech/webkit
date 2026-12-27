@@ -153,7 +153,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 | `mcpAppFrame.loading` | `Loading {title}` | — |
 | `mcpAppFrame.loadingLabel` | `Loading app` | — |
 | `mcpAppFrame.errorTitle` | `{title} can't be shown` | — |
-| `mcpAppFrame.errorDescription` | `The app was blocked or couldn't be loaded here.` | — |
+| `mcpAppFrame.errorDescription` | `The app was blocked or could not be loaded here.` | — |
 
 - Formatting: none. The widget's own text is the widget's.
 

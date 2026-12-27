@@ -30,7 +30,7 @@
   export interface AccountSwitchProps {
     /** The account tree the switch lists; empty shows that there is no account to switch to. */
     accounts?: Account[]
-    /** The console around the switch: the props of `ShellConsole` (its navigation, the signed-in account, the limits). */
+    /** The console around the switch: the props of the console shell (its navigation, the signed-in account, the limits). */
     shell?: ShellConsoleProps
     /** The account list is loading: the table shows its loading rows. Load it when `open` turns true. */
     loading?: boolean

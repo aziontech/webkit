@@ -100,7 +100,7 @@ To go live, render the block from a page that owns the request and pass what it 
   import ViewTemplateBrowser from './view-template-browser.vue'
 
   const { data, pending, error, refresh } = useTemplates()
-  const loadError = "Couldn't load templates. Check your connection and retry."
+  const loadError = "Could not load templates. Check your connection and retry."
 </script>
 
 <template>
@@ -147,7 +147,7 @@ To go live, render the block from a page that owns the request and pass what it 
 - **Tile:** the template name as its owner writes it, e.g. "Next.js Starter"; a description of one sentence, under two lines.
 - **Drawer actions:** "View repository", "Deploy".
 - **No match:** "No matching templates", then "No template matches this search. Remove a filter to widen the results.", and "Clear filters".
-- **Failure:** "Couldn't load templates. Check your connection and retry." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
+- **Failure:** "Could not load templates. Check your connection and retry." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -167,7 +167,7 @@ To go live, render the block from a page that owns the request and pass what it 
 - Preview: `defaultPreview="next-starter"`; the drawer is open on Next.js Starter with its details, the README, View repository and Deploy.
 - NoMatch: `defaultText="kubernetes"`; the search "kubernetes" matches nothing; the token stays and the empty state offers Clear filters.
 - Loading: `loading`; the filter is disabled and two sections of `Skeleton` tiles (mark, name, two lines, tag) hold the layout in a band that is `aria-busy` and named Loading templates.
-- Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Couldn't load templates with Try again, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Could not load templates with Try again, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 
 ## Related
 

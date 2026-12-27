@@ -9151,3 +9151,8 @@ Budget-raise: sidebar-menu 25.85 KB → 25.9 KB (measured 25.86 KB): a tag that 
 Budget-raise: sidebar-menu-root 24.2 KB → 24.25 KB (measured 24.23 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
 Budget-raise: sidebar-menu-item 14.8 KB → 14.85 KB (measured 14.81 KB): a tag that is a link answers across 44px on touch (A10-FACT-1).
 Budget-raise: console-layout-root 114.45 KB → 114.5 KB (measured just over 114.45 KB on the GitHub runner): a tag that is a link answers across 44px on touch (A10-FACT-1).
+Budget-raise: doc-page-header 45.75 KB → 45.95 KB (measured 45.82 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
+Budget-raise: article-body-section 62.3 KB → 62.45 KB (measured 62.30 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
+Budget-raise: breadcrumb 37.1 KB → 37.3 KB (measured 37.17 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
+Budget-raise: breadcrumb-root 37.1 KB → 37.3 KB (measured 37.15 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
+Budget-raise: breadcrumb-item 12.45 KB → 12.6 KB (measured 12.51 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
