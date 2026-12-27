@@ -59,6 +59,7 @@ const consoleMockupFragments = {
   'edge-dns-dnssec': () => import('../../../assets/visuals/edge-dns-dnssec-fragment.vue'),
   'edge-dns-nameserver': () => import('../../../assets/visuals/edge-dns-nameserver-fragment.vue'),
   'edge-dns-record': () => import('../../../assets/visuals/edge-dns-record-fragment.vue'),
+  'environment-summary': () => import('../../../assets/visuals/environment-summary-fragment.vue'),
   'firewall-function': () => import('../../../assets/visuals/firewall-function-fragment.vue'),
   'firewall-modules': () => import('../../../assets/visuals/firewall-modules-fragment.vue'),
   'firewall-rules-order': () => import('../../../assets/visuals/firewall-rules-order-fragment.vue'),
@@ -88,6 +89,7 @@ const consoleMockupFragments = {
     import('../../../assets/visuals/object-storage-browser-fragment.vue'),
   'object-storage-buckets': () =>
     import('../../../assets/visuals/object-storage-buckets-fragment.vue'),
+  'personal-tokens-list': () => import('../../../assets/visuals/personal-tokens-list-fragment.vue'),
   'real-time-events-filter': () =>
     import('../../../assets/visuals/real-time-events-filter-fragment.vue'),
   'real-time-events-log': () => import('../../../assets/visuals/real-time-events-log-fragment.vue'),
@@ -108,6 +110,9 @@ const consoleMockupFragments = {
   'sql-database-query': () => import('../../../assets/visuals/sql-database-query-fragment.vue'),
   'sql-database-row': () => import('../../../assets/visuals/sql-database-row-fragment.vue'),
   'sql-database-table': () => import('../../../assets/visuals/sql-database-table-fragment.vue'),
+  'sso-sign-in': () => import('../../../assets/visuals/sso-sign-in-fragment.vue'),
+  'team-permissions': () => import('../../../assets/visuals/team-permissions-fragment.vue'),
+  'variables-list': () => import('../../../assets/visuals/variables-list-fragment.vue'),
   'waf-allowed-rule': () => import('../../../assets/visuals/waf-allowed-rule-fragment.vue'),
   'waf-firewall-rule': () => import('../../../assets/visuals/waf-firewall-rule-fragment.vue'),
   'waf-threat': () => import('../../../assets/visuals/waf-threat-fragment.vue'),

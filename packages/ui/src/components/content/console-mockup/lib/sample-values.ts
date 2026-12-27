@@ -56,3 +56,15 @@ export const SAMPLE_FRAMEWORKS = {
   nuxt: 'Nuxt',
   react: 'React'
 }
+
+export const SAMPLE_ENVIRONMENT = 'staging'
+export const SAMPLE_SERVICE = 'acme-store'
+export const SAMPLE_SSO_PROVIDER = 'Okta'
+
+export const SAMPLE_TOKENS = {
+  release: 'Release bot',
+  local: 'Local CLI',
+  deploy: 'Deploy pipeline',
+  infrastructure: 'Infrastructure as code',
+  nightly: 'Nightly export'
+}

@@ -26,6 +26,13 @@ const plateProducts = [
   )
 ]
 
+const platformScreens = new Set([
+  'Environment',
+  'Personal tokens',
+  'Security and access',
+  'Teams and permissions'
+])
+
 const diagramNames = [
   ...read('../../src/assets/diagrams/registry.ts').matchAll(
     /^\s+'?([a-z0-9-]+)'?: \(\) => import/gm
@@ -80,7 +87,9 @@ test('no icon names a deprecated product name', () => {
 
 test('every product the console mock-ups show has a product icon', () => {
   assert.ok(plateProducts.length > 0, 'no plate titles found in console-mockup/plates.ts')
-  const missing = plateProducts.filter((product) => !productIcons.has(product))
+  const missing = plateProducts.filter(
+    (product) => !productIcons.has(product) && !platformScreens.has(product)
+  )
   assert.deepEqual(missing, [], `no az-* product icon for: ${missing.join(', ')}`)
 })
 
