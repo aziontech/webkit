@@ -269,6 +269,29 @@ describe('Breadcrumb', () => {
         expect(option.getAttribute('href')).toBe('/domains')
       })
 
+      it('gives the parent its whole width while the current page is shortened', async () => {
+        const items = [
+          { label: 'Start from a template', href: '/templates' },
+          { label: 'Nuxt E-commerce storefront' }
+        ]
+        const view = await renderMounted(inBox(310, { items }))
+        const labels = Array.from(
+          view.container.querySelectorAll<HTMLElement>('[data-slot="label"]')
+        )
+        expect(labels).toHaveLength(2)
+        const widths = labels.map((label) => {
+          const text = document.createElement('span')
+          text.style.cssText = 'position: absolute; white-space: nowrap'
+          text.textContent = label.textContent?.trim() ?? ''
+          label.parentElement!.append(text)
+          const whole = text.getBoundingClientRect().width
+          text.remove()
+          return whole - label.getBoundingClientRect().width
+        })
+        expect(widths[1]).toBeGreaterThan(10)
+        expect(widths[0]).toBeLessThan(0.02)
+      })
+
       it('moves the parent into the menu when less than half of the current page would show', async () => {
         const items = [{ label: 'Services', href: '/services' }, { label: 'web-app-production' }]
         const view = await renderMounted(inBox(150, { items }))

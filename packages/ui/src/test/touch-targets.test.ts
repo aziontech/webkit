@@ -62,6 +62,7 @@ import ToggleGroupSizes from '../../examples/toggle-group/sizes.vue'
 import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
+import Brand from '../components/content/brand/brand.vue'
 import Tag from '../components/content/tag/tag.vue'
 import Pagination from '../components/data/pagination'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
@@ -71,6 +72,7 @@ import Field from '../components/input/field/field.vue'
 import FieldGroup from '../components/input/field/field-group/field-group.vue'
 import FieldLabel from '../components/input/field/field-label/field-label.vue'
 import ThemeSwitcher from '../components/input/theme-switcher/theme-switcher.vue'
+import AppHeader from '../components/layout/app-header'
 import Tabs from '../components/navigation/tabs'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
@@ -689,6 +691,19 @@ describe('tap targets on a coarse pointer (styled)', () => {
       const control = view.container.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
       expect(hitSpan(control, 'y')).toBeGreaterThanOrEqual(44)
       expect(hitSpan(control, 'x')).toBeGreaterThanOrEqual(44)
+    })
+
+    it('the header brand link answers across 44 x 44 with the symbol alone', async () => {
+      await touch()
+      const view = await mount({
+        render: () =>
+          h(AppHeader, () =>
+            h(AppHeader.Brand, { href: '/' }, () => h(Brand, { variant: 'reduced' }))
+          )
+      })
+      const link = view.container.querySelector<HTMLElement>('[data-testid="app-header-brand"]')!
+      expect(hitSpan(link, 'x')).toBeGreaterThanOrEqual(44)
+      expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(44)
     })
 
     it('the CodeBlock file tab of a scaled-down function-code mockup answers across 44px and never takes the taps of its neighbour', async () => {

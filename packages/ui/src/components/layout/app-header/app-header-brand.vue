@@ -54,7 +54,8 @@
     'data-[link]:ease-productive-entrance ' +
     'data-[link]:hover:opacity-80 data-[link]:focus-ring ' +
     'data-[link]:focus-visible:ring-offset-2 data-[link]:focus-visible:ring-offset-(--bg-surface) ' +
-    'motion-reduce:transition-none pointer-coarse:data-[link]:min-h-(--height-touch)'
+    'motion-reduce:transition-none pointer-coarse:data-[link]:min-h-(--height-touch) ' +
+    'pointer-coarse:data-[link]:min-w-(--height-touch) pointer-coarse:data-[link]:justify-center'
 </script>
 
 <template>
