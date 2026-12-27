@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import AccountPaymentMethodCard from '../account-payment-method-card.vue'
+  import { sampleCard } from '../sample'
 </script>
 
 <template>
-  <AccountPaymentMethodCard disabled />
+  <AccountPaymentMethodCard
+    :card="sampleCard"
+    disabled
+  />
 </template>

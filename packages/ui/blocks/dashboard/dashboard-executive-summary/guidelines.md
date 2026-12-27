@@ -1,4 +1,4 @@
-# Executive summary dashboard
+# DashboardExecutiveSummary
 
 The one page a lead reads to see how the quarter went: the headline results against last quarter, the
 twelve-month trend behind each one, progress on the quarter's goals and the notes the leads wrote when
@@ -98,24 +98,24 @@ The author's initials beside each note.
 
 ### O. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
-The block takes its figures and records through props and emits every action; it fetches nothing. `ExecutiveSummaryDashboardProps` and the record types (`ExecutiveSummaryDashboardKpis`, `ExecutiveSummaryDashboardGoal`, `ExecutiveSummaryDashboardTrends`, `ExecutiveSummaryDashboardNote`) are exported from `dashboard-executive-summary.vue`, and `sample.ts` holds the sample quarter the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its figures and records through props and emits every action; it fetches nothing. `ExecutiveSummaryDashboardProps` and the record types (`ExecutiveSummaryDashboardKpis`, `ExecutiveSummaryDashboardGoal`, `ExecutiveSummaryDashboardTrends`, `ExecutiveSummaryDashboardNote`) are exported from `dashboard-executive-summary.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
-| Prop              | Type                                 | What it does                                                                                                                                                              |
-| ----------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kpis`            | `ExecutiveSummaryDashboardKpis`      | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash.   |
-| `goals`           | `ExecutiveSummaryDashboardGoal[]`    | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                               |
-| `periods`         | `string[]`                           | The month periods on the x axis of the trend charts.                                                                                                                      |
-| `trends`          | `ExecutiveSummaryDashboardTrends`    | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                               |
-| `notes`           | `ExecutiveSummaryDashboardNote[]`    | The notes from the leads, newest first. `[]` shows No notes.                                                                                                              |
-| `loading`         | `boolean`                            | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                   |
-| `error`           | `string`                             | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                       |
-| `labels`          | `ExecutiveSummaryDashboardLabels`    | Copy that replaces the English defaults, key by key (see Copy).                                                                                                           |
-| `v-model:quarter` | `string`                             | The key of the selected quarter (`2026-q3` down to `2025-q3`); default `2026-q3`. Refetch when it changes.                                                                |
-| `quarters`        | `ExecutiveSummaryDashboardQuarter[]` | The quarters the picker offers, newest first, each a `value` key and a translated `label`; the empty state offers the next later one. Left out, the sample quarters show. |
+| Prop              | Type                                 | What it does                                                                                                                                                                    |
+| ----------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kpis`            | `ExecutiveSummaryDashboardKpis`      | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash.         |
+| `goals`           | `ExecutiveSummaryDashboardGoal[]`    | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                                     |
+| `periods`         | `string[]`                           | The month periods on the x axis of the trend charts.                                                                                                                            |
+| `trends`          | `ExecutiveSummaryDashboardTrends`    | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                                     |
+| `notes`           | `ExecutiveSummaryDashboardNote[]`    | The notes from the leads, newest first. `[]` shows No notes.                                                                                                                    |
+| `loading`         | `boolean`                            | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                         |
+| `error`           | `string`                             | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                             |
+| `labels`          | `ExecutiveSummaryDashboardLabels`    | Copy that replaces the English defaults, key by key (see Copy).                                                                                                                 |
+| `v-model:quarter` | `string`                             | The key of the selected quarter (`2026-q3`). Left out, the first entry of `quarters`. Refetch when it changes.                                                                  |
+| `quarters`        | `ExecutiveSummaryDashboardQuarter[]` | The quarters the picker offers, newest first, each a `value` key and a translated `label`; the empty state offers the next later one. Left out or `[]`, the page has no picker. |
 
 | Event            | Payload   | When                                                                      |
 | ---------------- | --------- | ------------------------------------------------------------------------- |
@@ -127,6 +127,8 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useExecutiveSummary } from '@/api'
   import DashboardExecutiveSummary from './dashboard-executive-summary.vue'
 
   const quarter = ref('2026-q3')
@@ -148,7 +150,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 

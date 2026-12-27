@@ -7,7 +7,7 @@
   "keyboard": {
     "entry": "page"
   },
-  "summary": "The admin page for the saved replies support agents insert into a ticket (macros, canned responses, saved replies): a `PageHeader` with New response, a `PropertyFilter` that searches title and body and filters by folder and visibility, and a `DataTable` of responses (title with the first line of the reply, folder `Tag`, visibility Personal / Team / Everyone, last used with `TableCellTime`, usage count) with Edit, Duplicate and Delete in `TableCellActions`. A row opens a `Drawer` to edit: title, folder `Combobox` that takes a new folder, visibility `RadioGroup`, the reply in a `MarkdownEditor` with an Insert placeholder `DropdownMenu` that writes `{{ticket.requester.first_name}}` at the caret, and an optional ticket status `Select` applied when the reply is sent. Delete asks in a `ConfirmDialog`. The page owns loading, first-use empty, no match, a load error with Try again, saving and a save error that keeps the values. A page body for ConsoleLayout.",
+  "summary": "The admin page for the saved replies agents insert into a ticket (macros, canned responses): a searchable table filtered by folder and visibility, and a drawer that edits a reply with placeholders and the status it sets. For replies a rule sends on its own use `edit/edit-rule-builder`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -37,7 +37,9 @@
   ],
   "primary": {
     "name": "Default",
-    "file": "settings-canned-responses.vue"
+    "summary": "Use as the starting page: responses in folders sorted by use, with search, filters, row menus, the editor drawer and delete.",
+    "file": "settings-canned-responses.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -48,41 +50,41 @@
   "variants": [
     {
       "name": "Empty",
-      "summary": "First use: no response yet. A flush card explains what canned responses are and offers New response in place of the search and the table.",
+      "summary": "Use before the first response exists: a card says what canned responses are and offers New response.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "The first load: the search row and the table's loading rows, before the empty state can be decided.",
+      "summary": "Use on the first load: the search row and the table's loading rows.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The list could not load: a danger Alert with Try again replaces the search and the table.",
+      "summary": "Use when the list could not load: an alert with Try again replaces the search and the table.",
       "file": "variants/error.vue",
       "visual": true
     },
     {
       "name": "NoMatch",
-      "summary": "Filters that match nothing (folder Billing and visibility Personal): the table shows No matching responses with Clear filters.",
+      "summary": "Use when the filters match nothing: the table says No matching responses and offers Clear filters.",
       "file": "variants/no-match.vue",
       "visual": true
     },
     {
       "name": "Editing",
-      "summary": "The edit drawer open on Ask for the request ID: title, folder, visibility, the reply with Insert placeholder, and the status it sets.",
+      "summary": "Use while one response is open in the drawer: title, folder, visibility, the reply with Insert placeholder and the status it sets.",
       "file": "variants/editing.vue"
     },
     {
       "name": "Saving",
-      "summary": "Save response in flight: the drawer's fields lock and the submit button spins; the drawer closes when the save ends without an error.",
+      "summary": "Use while the drawer saves: its fields lock and its submit button spins.",
       "file": "variants/saving.vue"
     },
     {
       "name": "SaveError",
-      "summary": "The save failed: a danger Alert at the top of the drawer says the previous version still applies, and every value stays as typed.",
+      "summary": "Use when the save failed: an alert at the top of the drawer gives the reason and every value stays as typed.",
       "file": "variants/save-error.vue",
       "visual": true
     }

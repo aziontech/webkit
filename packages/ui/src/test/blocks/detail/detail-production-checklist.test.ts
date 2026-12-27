@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DetailProductionChecklist from '../../../../blocks/detail/detail-production-checklist/detail-production-checklist.vue'
+import { sampleSteps } from '../../../../blocks/detail/detail-production-checklist/sample'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -14,7 +15,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLElement
 describe('detail/detail-production-checklist', () => {
   it('opens the drawer from a step row and from the expand button', async () => {
-    const view = render(DetailProductionChecklist)
+    const view = render(DetailProductionChecklist, { props: { steps: sampleSteps } })
     await fireEvent.click(view.getByRole('button', { name: /Enable a security policy/ }))
     const drawer = await waitFor(() => view.getByRole('dialog', { name: /Ship to production/ }))
     expect(drawer.textContent).toContain('Attach policy')
@@ -24,6 +25,14 @@ describe('detail/detail-production-checklist', () => {
     await waitFor(() =>
       expect(view.getByRole('dialog', { name: /Ship to production/ })).toBeTruthy()
     )
+  })
+
+  it('shows the empty state and no sample when no steps are given', () => {
+    const view = render(DetailProductionChecklist)
+    expect(view.container.textContent).toContain('No steps yet')
+    expect(view.container.textContent).not.toContain('Enable a security policy')
+    expect(view.container.textContent).not.toContain('0 of 0')
+    expect(view.queryByRole('button', { name: 'Expand the production checklist' })).toBeNull()
   })
 
   it('holds skeleton rows while loading and never shows the sample', () => {
@@ -43,7 +52,7 @@ describe('detail/detail-production-checklist', () => {
   })
 
   it('lets the page open and close the drawer through v-model:open', async () => {
-    const view = render(DetailProductionChecklist, { props: { open: false } })
+    const view = render(DetailProductionChecklist, { props: { steps: sampleSteps, open: false } })
     expect(view.queryByRole('dialog')).toBeNull()
     await view.rerender({ open: true })
     await waitFor(() =>
@@ -78,7 +87,7 @@ describe('detail/detail-production-checklist', () => {
   })
 
   it('marks the first open step as next and leaves the done ones plain', () => {
-    const view = render(DetailProductionChecklist)
+    const view = render(DetailProductionChecklist, { props: { steps: sampleSteps } })
     const rows = Array.from(view.container.querySelectorAll('.group\\/step'))
     const done = rows.filter((row) => row.hasAttribute('data-done'))
     const next = rows.filter((row) => row.hasAttribute('data-next'))
@@ -94,6 +103,7 @@ describe('detail/detail-production-checklist', () => {
   it('rewords its title and progress through labels', () => {
     const view = render(DetailProductionChecklist, {
       props: {
+        steps: sampleSteps,
         labels: {
           title: 'Levar para produção',
           progress: (done: number, total: number) => `${done} de ${total}`

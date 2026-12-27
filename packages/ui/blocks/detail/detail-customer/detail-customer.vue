@@ -3,6 +3,7 @@
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import { type PriorityTagPriority } from '@aziontech/ui/priority-tag'
@@ -17,14 +18,6 @@
   import CustomerDetailsPanel from './parts/customer-details-panel.vue'
   import CustomerNotesTab from './parts/customer-notes-tab.vue'
   import CustomerTicketsTab from './parts/customer-tickets-tab.vue'
-  import {
-    sampleActivity,
-    sampleCustomer,
-    sampleNotes,
-    sampleNow,
-    sampleSatisfaction,
-    sampleTickets
-  } from './sample'
 
   /** A tab of the customer page. */
   export type DetailCustomerTab = 'tickets' | 'activity' | 'notes'
@@ -122,17 +115,17 @@
   export type DetailCustomerLabels = Partial<CustomerCopy>
 
   export interface DetailCustomerProps {
-    /** The customer the page shows. Left out, the sample renders. */
+    /** The customer the page shows. Left out with no request in flight, the page says the customer was not found. */
     customer?: DetailCustomerCustomer
-    /** Their satisfaction surveys. Left out, the sample renders. */
+    /** Their satisfaction surveys. Left out, No ratings yet. */
     satisfaction?: DetailCustomerSatisfaction
-    /** Their tickets, open ones first; [] shows the empty state. Left out, the sample renders. */
+    /** Their tickets, open ones first; left out or empty, the empty state. */
     tickets?: DetailCustomerTicket[]
-    /** Their account activity, newest first. Left out, the sample renders. */
+    /** Their account activity, newest first; left out or empty, the empty state. */
     activity?: DetailCustomerEvent[]
-    /** Internal notes, oldest first. Left out, the sample renders. */
+    /** Internal notes, oldest first. */
     notes?: DetailCustomerNote[]
-    /** A fixed reference time for the countdowns and relative times; left out, the real clock reads (the sample brings its own). */
+    /** A fixed reference time for the countdowns and relative times; left out, the real clock reads. */
     now?: string | number | Date
     /** The customer is loading; skeletons stand in for the data. */
     loading?: boolean
@@ -153,9 +146,9 @@
   const props = withDefaults(defineProps<DetailCustomerProps>(), {
     customer: undefined,
     satisfaction: undefined,
-    tickets: undefined,
-    activity: undefined,
-    notes: undefined,
+    tickets: () => [],
+    activity: () => [],
+    notes: () => [],
     now: undefined,
     loading: false,
     error: '',
@@ -183,24 +176,14 @@
 
   const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
-  const blocked = computed(() => props.loading || props.error !== '')
-  const customer = computed(() => props.customer ?? (blocked.value ? undefined : sampleCustomer))
-  const satisfaction = computed(
-    () => props.satisfaction ?? (blocked.value ? undefined : sampleSatisfaction)
-  )
-  const tickets = computed(() => props.tickets ?? (blocked.value ? [] : sampleTickets))
-  const activity = computed(() => props.activity ?? (blocked.value ? [] : sampleActivity))
-  const notes = computed(() => props.notes ?? (blocked.value ? [] : sampleNotes))
-  const clock = computed(
-    () => props.now ?? (props.customer === undefined && !blocked.value ? sampleNow : undefined)
-  )
-  const name = computed(() => customer.value?.name ?? '')
+  const missing = computed(() => !props.customer && !props.loading && !props.error)
+  const name = computed(() => props.customer?.name ?? '')
 </script>
 
 <template>
   <CustomerClock
     data-block="detail/detail-customer"
-    :now="clock"
+    :now="now"
   >
     <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader :title="customer?.name ?? copy.titleFallback">
@@ -227,7 +210,7 @@
           <bdi>{{ customer.organization }}</bdi>
         </template>
         <template
-          v-if="!error"
+          v-if="!error && !missing"
           #actions
         >
           <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
@@ -321,6 +304,14 @@
           :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
+        <EmptyState
+          v-else-if="missing"
+          bordered
+          icon="az az-user"
+          :title="copy.notFoundTitle"
+          :description="copy.notFoundDescription"
+          data-testid="detail-customer__not-found"
+        />
         <div
           v-else
           class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[var(--container-xs)_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr]"
@@ -328,7 +319,7 @@
           <CustomerDetailsPanel
             :customer="customer"
             :satisfaction="satisfaction"
-            :now="clock"
+            :now="now"
             :loading="loading"
             :labels="labels"
           />
@@ -365,7 +356,7 @@
                 :activity="activity"
                 :name="name"
                 :loading="loading"
-                :now="clock"
+                :now="now"
                 :labels="labels"
               />
             </Tabs.Content>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import { computed } from 'vue'
@@ -53,7 +54,18 @@
         @click="(event: MouseEvent) => emit('add', event)"
       />
     </div>
-    <Card :padded="false">
+    <EmptyState
+      v-if="!instances.length"
+      bordered
+      size="small"
+      :heading-level="3"
+      :title="copy.noInstances"
+      :description="copy.noInstancesDescription"
+    />
+    <Card
+      v-else
+      :padded="false"
+    >
       <template #default>
         <Item.List :aria-label="copy.functionInstances">
           <Item

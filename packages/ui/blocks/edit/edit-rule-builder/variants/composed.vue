@@ -1,8 +1,11 @@
 <script setup lang="ts">
   import EditRuleBuilder from '../edit-rule-builder.vue'
-  import { sampleRule } from '../sample'
+  import { sampleRule, sampleRuleSources } from '../sample'
 </script>
 
 <template>
-  <EditRuleBuilder :rule="sampleRule" />
+  <EditRuleBuilder
+    :rule="sampleRule"
+    :sources="sampleRuleSources"
+  />
 </template>

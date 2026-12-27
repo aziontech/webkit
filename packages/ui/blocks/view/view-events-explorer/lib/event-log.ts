@@ -50,6 +50,13 @@ export const eventSourcesOf = (copy: EventsExplorerCopy): Record<string, string>
 export const eventSourceOptionsOf = (copy: EventsExplorerCopy) =>
   Object.entries(eventSourcesOf(copy)).map(([value, label]) => ({ value, label }))
 
+export const eventCoreFieldsOf = (copy: EventsExplorerCopy): EventsExplorerField[] => [
+  { id: 'time', label: copy.timeField, core: true, minWidth: 152, mono: true },
+  { id: 'level', label: copy.levelField, core: true, minWidth: 96 },
+  { id: 'sourceLabel', label: copy.sourceField, core: true, minWidth: 128 },
+  { id: 'message', label: copy.eventField, core: true, principal: true, grow: 3 }
+]
+
 const eventLevels: Record<EventsExplorerEventLevel, TagSeverity> = {
   Error: 'danger',
   Warning: 'warning',

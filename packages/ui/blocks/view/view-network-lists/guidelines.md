@@ -1,4 +1,4 @@
-# Network Lists
+# ViewNetworkLists
 
 The network lists an account keeps for its firewall rules, and the page of one list. A list holds IP addresses and CIDR ranges, autonomous system numbers or country codes, and a rule allows or blocks the traffic that matches it, so the person here has two jobs: find the list a rule uses and check what it holds. The list page answers the first with a filterable table that shows each list's type, status and entries at a glance; the detail page answers the second with every entry in its own table.
 
@@ -63,7 +63,26 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## Data
 
-`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the sample in `sample.ts` renders and Delete removes a sample row. With records passed the block only emits: `create`, `delete`, `refresh`, `retry` and `row-action` (`view`, `duplicate`). The detail part takes one record as `list` and emits `delete` and `retry`. Both read `loading` and `error`; Delete reads `deleting` and `deleteError`. `createDisabledReason` disables Create network list (heading and empty state) with its text as the reason, still focusable, for an app where creating is not available.
+`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the page says No network lists yet. The block only emits; the app removes the row and ends `deleting`, which closes the dialog. `sample.ts` holds the lists the preview and the variants pass. The detail part takes one record as `list` and emits `delete` and `retry`. With no `list` and nothing loading or failed, it says Network list not found. It reads `loading`, `error`, `deleting` and `deleteError` as the page does.
+
+| Prop                   | Type                     | What it does                                                                                                                    |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `networkLists`         | `NetworkList[]`          | The lists; filtered, sorted and paged in the browser. Left out, the list is empty.                                              |
+| `loading`              | `boolean`                | A request is in flight: with no rows it is the first load, with rows a refresh.                                                 |
+| `error`                | `string`                 | Why the lists could not load; a danger alert with Try again replaces the table.                                                 |
+| `defaultText`          | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                 |
+| `deleting`             | `boolean`                | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError`          | `string`                 | Why the delete was refused, shown in the dialog in place of the warning.                                                        |
+| `createDisabledReason` | `string`                 | Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason.           |
+| `labels`               | `ViewNetworkListsLabels` | Copy that replaces the English defaults, key by key.                                                                            |
+
+| Event        | Payload                    | When                                                    |
+| ------------ | -------------------------- | ------------------------------------------------------- |
+| `create`     | `(event)`                  | Create network list, in the heading or the empty state. |
+| `delete`     | `(event, list)`            | The delete dialog was confirmed.                        |
+| `refresh`    | `(event)`                  | Refresh.                                                |
+| `retry`      | `(event)`                  | Try again in the alert of a failed load.                |
+| `row-action` | `(event, { value, list })` | An entry of the row menu (`view` or `duplicate`).       |
 
 ## Do
 
@@ -96,7 +115,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## States
 
-- Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
+- Default: `networkLists` with lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete emits after the confirmation; the preview then removes the row.
 - Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
 - Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
@@ -104,6 +123,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 - Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
 - DetailLoading: the facts and the entries show skeletons.
 - DetailError: a danger `Alert` with Try again in place of the body.
+- DetailNotFound: no `list`; the heading reads Network list and the body says Network list not found.
 
 ## Related
 

@@ -6,16 +6,23 @@ import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-5.jpg'
 import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
 import womanAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
 import manAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
-import type { FlowDiagramEdgeData, FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
-import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
+import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
 
 import type { ResourceDetailResource } from './detail-resource.vue'
 import type { ApplicationDeploymentRow } from './parts/application-deployments-tab.vue'
 import type { ApplicationVersionRow } from './parts/application-versions-tab.vue'
 import type { ProductionStep } from './parts/production-progress-tag.vue'
 import type { ServiceSummary } from './parts/service-summary-card.vue'
+import type { BuildApplication, FirstDeployService, ResourceVersionRow } from './resource-types'
 import type { TopologyTarget } from './use-topology-staging'
+
+export {
+  APPLICATION_EDGES as applicationEdges,
+  BUILD_COMMAND_DEFAULTS as buildCommandDefaults,
+  BUILD_SETTINGS_DEFAULTS as buildSettingsSample,
+  SERVICE_EDGES as serviceEdges
+} from './resource-defaults'
+export type { FirstDeployService, ResourceVersionRow } from './resource-types'
 
 const referenceTime = Date.UTC(2026, 10, 10, 12)
 
@@ -71,22 +78,6 @@ export const buildRepository = 'acme/analytics-app'
 
 export const ethanBrooks = { name: 'Ethan Brooks', avatar: ethanBrooksAvatar }
 
-export const buildCommandDefaults = {
-  buildCommand: 'platform build',
-  deployCommand: 'platform deploy --local'
-}
-
-export const buildSettingsSample = {
-  productionBranch: 'main',
-  productionBranchMatch: 'is' as const,
-  previewBranch: 'develop',
-  previewBranchMatch: 'is' as const,
-  buildCommand: '',
-  buildCommandOverride: false,
-  deployCommand: '',
-  deployCommandOverride: false
-}
-
 export const policyModules = [
   'Rate Limiting',
   'Request Inspection',
@@ -128,24 +119,6 @@ export const serviceEnvironments = [
   { name: 'Production', policy: 'Single' },
   { name: 'Preview', policy: 'Versioned' }
 ]
-
-/** A service card of the first deploy. */
-export interface FirstDeployService {
-  /** The service ID. */
-  id: string
-  /** The generated domain. */
-  domain: string
-  /** The deploy step in flight; empty when none runs. */
-  deployStep: string
-  /** The service serves traffic. */
-  live: boolean
-  /** Who created it. */
-  createdBy: string
-  /** The creator's photo URL; empty shows the initials. */
-  createdByAvatar?: string
-  /** When it was created, as an ISO 8601 string. */
-  createdAt: string
-}
 
 export const firstDeployServices: FirstDeployService[] = [
   {
@@ -314,33 +287,29 @@ export const serviceTopology = {
   }
 } satisfies Record<string, FlowDiagramNodeData>
 
-export const serviceEdges: FlowDiagramEdgeData[] = [
-  { from: 'domains', to: 'service' },
-  { from: 'service', to: 'policy' },
-  { from: 'policy', to: 'resource' },
-  { from: 'policy', to: 'errorPage' },
-  { from: 'resource', to: 'origin' },
-  { from: 'origin', to: 'storage' }
-]
-
 export const application = {
   name: 'storefront-app',
   host: 'storefront-app-k3m9.example.com',
   deployment: '4182093317',
   deploymentHref: '/deployments/4182093317',
-  version: 'BX7Q2LMA'
+  version: 'BX7Q2LMA',
+  framework: 'Vite',
+  source: 'acme/storefront (main)',
+  createdAt: '2026-10-27T12:00:00Z',
+  createdBy: 'Mara Lin',
+  createdByAvatar: womanAvatar
 }
 
 export const applicationFacts = [
   { label: 'Active version', value: application.version, code: true },
-  { label: 'Framework', value: 'Vite' },
-  { label: 'Source', value: 'acme/storefront (main)' },
+  { label: 'Framework', value: application.framework },
+  { label: 'Source', value: application.source },
   {
     label: 'Created',
     value: '',
-    createdAt: '2026-10-27T12:00:00Z',
-    author: 'Mara Lin',
-    authorAvatar: womanAvatar
+    createdAt: application.createdAt,
+    author: application.createdBy,
+    authorAvatar: application.createdByAvatar
   }
 ]
 
@@ -392,12 +361,6 @@ export const applicationDeployments: ApplicationDeploymentRow[] = [
   }
 ]
 
-export const applicationDeploymentSeverity: Record<string, StatusIndicatorSeverity> = {
-  Live: 'success',
-  Failed: 'danger',
-  Building: 'info'
-}
-
 export const applicationTargets: Record<string, TopologyTarget> = {
   firewall: {
     kind: 'Firewall',
@@ -448,14 +411,7 @@ export const applicationTopology = {
   }
 } satisfies Record<string, FlowDiagramNodeData>
 
-export const applicationEdges: FlowDiagramEdgeData[] = [
-  { from: 'domain', to: 'workload' },
-  { from: 'workload', to: 'firewall' },
-  { from: 'firewall', to: 'application' },
-  { from: 'application', to: 'function' }
-]
-
-export const buildApplication = {
+export const buildApplication: BuildApplication = {
   name: 'storefront-app',
   host: 'storefront-app-k3m9.example.com',
   deployment: '4182093317',
@@ -463,6 +419,7 @@ export const buildApplication = {
   version: 'BX7Q2LMA',
   repository: 'acme/storefront',
   framework: 'Vue',
+  frameworkIcon: 'az-color az-vue',
   createdBy: 'Priya Patel',
   createdByAvatar: priyaPatelAvatar,
   createdAt: '2026-11-10T09:00:00Z'
@@ -515,30 +472,6 @@ export const buildApplicationDeployments: ApplicationDeploymentRow[] = [
     createdAt: '2026-11-09T12:00:00Z'
   }
 ]
-
-export const buildDeploymentSeverity: Record<string, StatusIndicatorSeverity> = {
-  Ready: 'success',
-  Error: 'danger',
-  Building: 'info'
-}
-
-/** One row of the resource Versions tab. */
-export interface ResourceVersionRow {
-  /** Stable key. */
-  id: string
-  /** The code-set name. */
-  name: string
-  /** A key of the version states. */
-  state: string
-  /** What the version changed. */
-  description: string
-  /** Who built it. */
-  author: string
-  /** The author's photo URL; empty shows the initials. */
-  authorAvatar?: string
-  /** When it was built, as ISO 8601. */
-  createdAt: string
-}
 
 export const resourceVersions: ResourceVersionRow[] = [
   {
@@ -659,12 +592,3 @@ export const resourceVersions: ResourceVersionRow[] = [
     createdAt: '2026-10-22T14:37:18.145Z'
   }
 ]
-
-export const resourceVersionStates: Record<
-  string,
-  { label: string; severity?: TagSeverity; variant?: TagVariant }
-> = {
-  active: { label: 'Deployed', variant: 'primary' },
-  ready: { label: 'Ready', severity: 'success' },
-  archived: { label: 'Archived', severity: 'neutral' }
-}

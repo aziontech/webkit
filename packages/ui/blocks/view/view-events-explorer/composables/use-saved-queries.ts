@@ -10,7 +10,6 @@ import {
 
 import type { QueryEntry, SavedQuery } from '../lib/event-query'
 import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
-import { sampleSavedQueries } from '../sample'
 import type { UseEventQueryReturn } from './use-event-query'
 
 /** The saved and recent queries popovers of the Query variant. */
@@ -81,10 +80,11 @@ const clearWithUndo = (recent: { value: QueryEntry[] }, copy: EventsExplorerCopy
 
 export function useSavedQueries(
   eventQuery: UseEventQueryReturn,
+  saved: SavedQuery[] = [],
   copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
 ): UseSavedQueriesReturn {
-  const savedQueries = ref<SavedQuery[]>(sampleSavedQueries())
-  let savedSeed = 2
+  const savedQueries = ref<SavedQuery[]>(saved)
+  let savedSeed = saved.length
   const savedOpen = ref(false)
   const recentOpen = ref(false)
   const saveName = ref('')

@@ -19,7 +19,6 @@
     connectorLabel
   } from '../lib/connector-resource'
   import { CONNECTORS_COPY, type ConnectorsCopy } from '../lib/connectors-copy'
-  import { sampleBuckets, sampleConnector } from '../sample'
   import type { ViewConnectorsType } from '../view-connectors.vue'
   import ConnectorConnectionGroup from './connector-connection-group.vue'
   import ConnectorGeneralGroup from './connector-general-group.vue'
@@ -85,11 +84,11 @@
   export interface ViewConnectorsFormProps {
     /** Create a connector, or edit the one in `connector`. */
     mode?: 'create' | 'edit'
-    /** The saved connector in edit mode, the starting values in create mode. Left out, the sample (edit) or a blank form (create) renders. */
+    /** The saved connector in edit mode, the starting values in create mode. Left out, a blank form shows, with no name in the title in edit mode. */
     connector?: ViewConnectorsFormValues
-    /** The ID of the connector being edited, shown beside its title. */
+    /** The ID of the connector being edited, shown beside its title; left out, no ID shows. */
     connectorId?: string
-    /** The buckets of the account, offered for an Object Storage connector. Left out, the sample renders. */
+    /** The buckets of the account, offered for an Object Storage connector. */
     buckets?: string[]
     /** The connector is loading: the page shows its skeleton. */
     loading?: boolean
@@ -106,8 +105,8 @@
   const props = withDefaults(defineProps<ViewConnectorsFormProps>(), {
     mode: 'edit',
     connector: undefined,
-    connectorId: '1742108',
-    buckets: undefined,
+    connectorId: '',
+    buckets: () => [],
     loading: false,
     error: '',
     saving: false,
@@ -123,13 +122,8 @@
 
   const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
   const creating = computed(() => props.mode === 'create')
-  const unread = computed(
-    () => !creating.value && !props.connector && (props.loading || props.error !== '')
-  )
-  const seed = () =>
-    cloneConnector(
-      props.connector ?? (creating.value || unread.value ? blankConnector() : sampleConnector)
-    )
+  const unread = computed(() => !creating.value && !props.connector)
+  const seed = () => cloneConnector(props.connector ?? blankConnector())
 
   const form = ref<ViewConnectorsFormValues>(seed())
   const submitted = ref(false)
@@ -139,8 +133,7 @@
   const errors = computed(() => (submitted.value ? connectorErrors(form.value, copy.value) : {}))
   const title = computed(() => {
     if (creating.value) return copy.value.createConnector
-    if (unread.value) return copy.value.nounSingular
-    return props.connector?.name || sampleConnector.name
+    return props.connector?.name || copy.value.nounSingular
   })
   const description = computed(() => {
     if (creating.value) return copy.value.createDescription
@@ -150,11 +143,14 @@
 
   const guard = useLeaveGuard(() => form.value, { enabled: () => !props.saving })
 
-  watch([() => props.connector, unread], () => {
-    form.value = seed()
-    submitted.value = false
-    guard.commit(cloneConnector(form.value))
-  })
+  watch(
+    () => props.connector,
+    () => {
+      form.value = seed()
+      submitted.value = false
+      guard.commit(cloneConnector(form.value))
+    }
+  )
 
   const leave = async (event: Event) => {
     if (await guard.confirmLeave()) emit('cancel', event)
@@ -199,14 +195,18 @@
         size="small"
       >
         <template
-          v-if="!creating && !loading && !error"
+          v-if="!creating && !unread && !loading && !error"
           #meta
         >
           <StatusIndicator
             :label="connectorLabel(copy, 'status', form.active ? 'active' : 'inactive')"
             :severity="form.active ? 'success' : 'neutral'"
           />
-          <span class="text-body-sm text-(--text-muted)">{{ copy.idLabel(connectorId) }}</span>
+          <span
+            v-if="connectorId"
+            class="text-body-sm text-(--text-muted)"
+            >{{ copy.idLabel(connectorId) }}</span
+          >
         </template>
       </PageHeader>
       <div
@@ -262,7 +262,7 @@
             :labels="labels"
             :errors="errors"
             :show-address-errors="submitted"
-            :buckets="buckets ?? sampleBuckets"
+            :buckets="buckets"
           />
           <ConnectorConnectionGroup
             v-model:values="form"

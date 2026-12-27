@@ -4,7 +4,7 @@
   "title": "Blocks/Detail/DetailSource",
   "surface": "app",
   "stability": "preview",
-  "summary": "The source files of a version or deployment, laid out like a code host: full width, a collapsible `ResizablePane` on the left holds the file `Tree` (medium rows, scrolling with faded edges) with a Go to file search, and the right pane holds the open file under a bar with the files toggle, the path as a `Breadcrumb` whose crumbs open their folder as a bucket-style list, the line count and size and the file's actions. The root carries `data-layout-fill`, so it takes the height under a console layout header and its panes scroll. The primary reads the file in a `CodeBlock` with line numbers, with Copy and an Edit button; Edit opens the file in a `CodeEditor` with Cancel and Save changes, drafts kept per file and marked Edited in the tree; Diff lists only the changed files with their added and removed line counts and reads the open one as a unified or split diff in the `CodeBlock`. When files carry an earlier version, View changes and View files switch between Read and Diff; `readonly` drops Edit for a version that cannot change. Built from `ResizableRoot`, `ResizablePane`, `ResizableHandle`, `Tree`, `Input`, `ScrollArea`, `Breadcrumb`, `IconButton`, `CopyButton`, `Button`, `ToggleGroup`, `Table`, `TableCellLink`, `CodeBlock`, `CodeEditor`, `Skeleton` and `EmptyState`.",
+  "summary": "The source files of a version, a deployment or a function, laid out like a code host: the file tree beside the open file, to read, edit or compare with the version before. Use it for code the console keeps; for stored files with uploads and metadata use `view/view-file-browser`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -35,7 +35,9 @@
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
   "primary": {
     "name": "Read",
-    "file": "detail-source.vue"
+    "summary": "The files read-only, with Copy and Edit. Start here for any source page.",
+    "file": "detail-source.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -50,18 +52,36 @@
   "variants": [
     {
       "name": "Edit",
-      "summary": "The open file in a `CodeEditor` that fills the pane, with Cancel and Save changes in its bar; Save changes stays disabled until a file differs, and every edited file reads Edited in the tree.",
+      "summary": "Use to open the page in the editor: pass `edit` as the view. Save changes waits until a file differs.",
       "file": "variants/edit.vue"
     },
     {
       "name": "Diff",
-      "summary": "Only the changed files in the tree, each with its added and removed line counts, and the open file as a diff against the earlier version in the `CodeBlock`, with a Unified and Split `ToggleGroup` in the bar.",
+      "summary": "Use to review what a version changes: pass each file's `original` and `diff` as the view.",
       "file": "variants/diff.vue"
     },
     {
       "name": "Readonly",
-      "summary": "A version that cannot change: `readonly` drops Edit from the bar, so the files only read, and View changes opens the diff against the earlier version.",
+      "summary": "Use for a deployed or archived version: pass `readonly`, and the files only read and compare.",
       "file": "variants/readonly.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the files load: pass `loading`. The tree and the file pane show skeletons.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the version has no source files: pass `[]`.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the files could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

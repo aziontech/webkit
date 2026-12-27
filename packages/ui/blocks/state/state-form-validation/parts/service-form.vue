@@ -14,7 +14,6 @@
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { FORM_VALIDATION_COPY, type FormValidationCopy } from '../form-validation-copy'
-  import { sampleOriginError, sampleOrigins } from '../sample'
   import type { FormValidationOrigin, FormValidationService } from '../types'
   import OriginSection from './origin-section.vue'
   import ProtocolSection from './protocol-section.vue'
@@ -23,10 +22,12 @@
   export type { FormValidationOrigin, FormValidationService } from '../types'
 
   export interface FormValidationSectionProps {
-    /** The origins the select offers; a chosen origin missing from the list is cleared and the select turns invalid. Left out, the sample renders. */
+    /** The origins the select offers; a chosen origin missing from the list is cleared and the select turns invalid. Left out, the select has none to offer. */
     origins?: FormValidationOrigin[]
-    /** Why the server refused the save; the danger Alert under the Origin heading says it and the select turns invalid. Left out, the sample message renders; pass an empty string for none. */
+    /** Why the server refused the save; the danger Alert under the Origin heading says it and the select turns invalid. Empty shows none. */
     originError?: string
+    /** Entries the form opens with, such as a kept draft. */
+    defaultValues?: Partial<FormValidationService>
     /** Reload origins is in flight: its button spins, a Skeleton replaces the select and Save is disabled. */
     reloading?: boolean
     /** The save request is in flight: Save spins and the fields are disabled. */
@@ -36,8 +37,9 @@
   }
 
   const props = withDefaults(defineProps<FormValidationSectionProps>(), {
-    origins: undefined,
-    originError: undefined,
+    origins: () => [],
+    originError: '',
+    defaultValues: () => ({}),
     reloading: false,
     submitting: false,
     labels: () => ({})
@@ -51,21 +53,20 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<FormValidationCopy>(() => ({ ...FORM_VALIDATION_COPY, ...props.labels }))
-  const origins = computed<FormValidationOrigin[]>(() => props.origins ?? sampleOrigins)
-  const rejection = computed(() => props.originError ?? sampleOriginError)
   const form = reactive<FormValidationService>({
-    name: 'checkout-web',
+    name: '',
     protocolUsage: 'https',
     httpPorts: ['80'],
     compression: true,
     rateLimiting: false,
     imageOptimization: false,
     secondaryCache: false,
-    originId: 'origin-web-prod',
+    originId: '',
     hostHeader: '${host}',
     browserMaxTtl: 0,
     cacheMaxTtl: 60,
-    debugRules: false
+    debugRules: false,
+    ...props.defaultValues
   })
   const errors = reactive({
     name: '',
@@ -85,7 +86,7 @@
   }
 
   watch(
-    rejection,
+    () => props.originError,
     (next) => {
       alertMessage.value = next
       if (next) errors.originId = copy.value.originGone
@@ -94,7 +95,7 @@
   )
 
   watch(
-    origins,
+    () => props.origins,
     (next) => {
       if (form.originId && !next.some((origin) => origin.value === form.originId)) {
         form.originId = ''
@@ -104,9 +105,12 @@
     { immediate: true }
   )
 
-  watch(rejection, (next) => {
-    if (next && !props.reloading) focusOrigin()
-  })
+  watch(
+    () => props.originError,
+    (next) => {
+      if (next && !props.reloading) focusOrigin()
+    }
+  )
 
   onMounted(() => {
     if (alertMessage.value && !props.reloading) focusOrigin()

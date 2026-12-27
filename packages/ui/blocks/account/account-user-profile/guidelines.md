@@ -1,4 +1,4 @@
-# User profile
+# AccountUserProfile
 
 One page for an Azion user's profile and every personal setting: their platform activity and how their account is set up. It is the body of `ConsoleLayout`'s default slot; the layout owns the rail, the header and the `main`.
 
@@ -24,7 +24,7 @@ A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag` in 
 
 Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences. The `PageTabs` sits under the header: flush, full width, sticky while the page scrolls, with `column="data"` so the first tab lines up with the content column below. It never sits inside the column: the strip already brings the page inset, and a second inset pushes the tabs off the content edge.
 
-### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
+#### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
 
 From `@3xl` (876px) the tab content and a `--container-2xs` (300px) rail sit side by side, the content first; the rail sticks under the tabs while the page scrolls. Narrower, the rail follows the content. On every tab the rail holds two cards:
 
@@ -35,7 +35,7 @@ The rail only shows saved values, so it never repeats a field being edited. The 
 
 ### C. Year filter and metrics — `ToggleGroup`, `StatTileGroup`, `StatTile` (required)
 
-The year `ToggleGroup` opens Overview, above everything it changes: the metrics, the graph and the history. With more than five years it becomes a ghost `Select`, since a `ToggleGroup` holds two to five segments. Five tiles for the selected year: Contributions (with the change against last year), Deployments, Agent tasks, Longest streak, Current streak. Below the `md` breakpoint the same five figures stay under the year toggle as a compact two-column grid of separate small `StatTile`s (the fifth spans both columns), in place of the one-per-row group that would push the graph off the first screen of a phone (OD-1129-11).
+The year `ToggleGroup` opens Overview, above everything it changes: the metrics, the graph and the history. With more than five years it becomes a ghost `Select`, since a `ToggleGroup` holds two to five segments. Five tiles for the selected year: Contributions (with the change against last year), Deployments, Agent tasks, Longest streak, Current streak. Below the `md` breakpoint the same five figures stay under the year toggle as a compact two-column grid of separate small `StatTile`s (the fifth spans both columns), in place of the one-per-row group that would push the graph off the first screen of a phone.
 
 ### D. Contribution graph — `Card`, `ContributionGraph`, `ToggleGroup` (required)
 
@@ -60,15 +60,15 @@ Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` wi
 
 ## Data
 
-The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` fills any record left out (and no activity while `loading`). The types live in `user-profile-model.ts`.
+The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` holds the person the preview passes, and the page never imports it: with no `profile` it shows its not-found state. `sample-requests.ts` answers Save and the multi-factor switch in the preview the way your app does. The types live in `user-profile-model.ts`.
 
 | Prop                    | Type                              | What it does                                                                                                                                                                                                                   |
 | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `profile`               | `UserProfileData`                 | Identity, contact and visibility.                                                                                                                                                                                              |
-| `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.                                                                                                                                                               |
-| `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary.                                                                                                                                                         |
-| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests, alerts and product news.                                                                                                                                                                          |
-| `preferences`           | `UserProfilePreferences`          | Keyboard shortcuts and Reduce motion.                                                                                                                                                                                          |
+| `profile`               | `UserProfileData`                 | Identity, contact and visibility. Left out with no `loading` and no `error`, the page shows its not-found state.                                                                                                               |
+| `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first. Left out, the overview has no year.                                                                                                                           |
+| `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary. Left out, a password account with multi-factor off and no token.                                                                                        |
+| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests, alerts and product news. Left out, every one is off.                                                                                                                                              |
+| `preferences`           | `UserProfilePreferences`          | Keyboard shortcuts and Reduce motion. Left out, shortcuts are on and motion is not reduced.                                                                                                                                    |
 | `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.                                                                                                                                                            |
 | `error`                 | `ResourceErrorInput`              | A danger `Alert` with Try again replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `labels`                | `UserProfileLabels`               | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                         |
@@ -76,7 +76,58 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `v-model:selected-year` | `number`                          | The year of the overview; moves to the newest year when it has none.                                                                                                                                                           |
 | `v-model:theme`         | `ThemePickerValue`                | The console theme, applied on change and never part of Save.                                                                                                                                                                   |
 
-Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, store the picture on `@upload-avatar` and `@remove-avatar` and pass the new `profile.avatar` (unsaved edits in the other fields stay), persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), pass a fresh `securityPolicy` on `@mfa-change` (with the new `mfaEnabled` when the change worked, or a copy with the old one when it failed, which puts the switch back), and delete `sample.ts`.
+| Event             | Payload           | When                                                                              |
+| ----------------- | ----------------- | --------------------------------------------------------------------------------- |
+| `save`            | `(payload)`       | Save in the `SaveBar`: the profile, the notifications and the preferences.        |
+| `retry`           | `(event)`         | Try again on a failed load.                                                       |
+| `upload-avatar`   | `(event)`         | Upload in the picture row; the app opens the picker and stores the file.          |
+| `remove-avatar`   | `(event)`         | Remove in the picture row.                                                        |
+| `manage-tokens`   | `(event)`         | Manage tokens in the security tab.                                                |
+| `change-password` | `(event, change)` | The new password passed validation; `change` carries the current and the new one. |
+| `mfa-change`      | `(enabled)`       | Multi-factor authentication was turned on or off, after the confirmation.         |
+| `view-watched`    | `(event)`         | The link to the watched items was pressed.                                        |
+
+To go live, pass the user's records from the Azion API, store the picture on `@upload-avatar` and `@remove-avatar` and pass the new `profile.avatar` (unsaved edits in the other fields stay), persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), and pass a fresh `securityPolicy` on `@mfa-change` (with the new `mfaEnabled` when the change worked, or a copy with the old one when it failed, which puts the switch back):
+
+```vue
+<script setup lang="ts">
+  import {
+    changePassword,
+    removeAvatar,
+    saveProfile,
+    setMfa,
+    uploadAvatar,
+    useUserProfile
+  } from '@/api'
+  import { useRouter } from 'vue-router'
+  import AccountUserProfile from './account-user-profile.vue'
+
+  const router = useRouter()
+  const { data, pending, error, refresh } = useUserProfile()
+</script>
+
+<template>
+  <AccountUserProfile
+    :profile="data?.profile"
+    :years="data?.years"
+    :security-policy="data?.securityPolicy"
+    :notifications="data?.notifications"
+    :preferences="data?.preferences"
+    :loading="pending"
+    :error="error"
+    @save="saveProfile"
+    @retry="refresh"
+    @upload-avatar="uploadAvatar"
+    @remove-avatar="removeAvatar"
+    @manage-tokens="router.push('/account/personal-tokens')"
+    @change-password="(_event, change) => changePassword(change)"
+    @mfa-change="setMfa"
+    @view-watched="router.push('/account/watched')"
+  />
+</template>
+```
+
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Do
 

@@ -3,7 +3,7 @@
   "name": "AccountChangePlanDrawer",
   "title": "Blocks/Account/AccountChangePlanDrawer",
   "surface": "app",
-  "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer Change opens a `PaymentCardForm` (card number, expiry and security code, name on card, country), checked before Update and Upgrade; a declined card lands in an `Alert` over it with focus on the number, and a payment-service failure raises an error toast with Try again. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList`, `PaymentCardForm` and `Button`; a route change or a dismissal with typed entries asks first through `useLeaveGuard`.",
+  "summary": "The drawer that changes a signed-in account's plan without leaving Billing: it compares the plans, monthly or yearly, then opens the upgrade on top with the charge, the card and the billing address. Use it from Billing or an upgrade prompt; for the plan choice at sign-up use `account/account-onboarding-form`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -46,10 +46,13 @@
   ],
   "primary": {
     "name": "Default",
-    "file": "account-change-plan-drawer.vue"
+    "summary": "Use as the starting point: the Change plan button on a Free account. It opens the plan drawer, and Continue with Pro opens the upgrade.",
+    "file": "account-change-plan-drawer.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
+    "sample-requests.ts",
     "change-plan-card.ts",
     "change-plan-drawer-copy.ts",
     "parts/change-plan-compare.vue",
@@ -64,9 +67,33 @@
   ],
   "variants": [
     {
+      "name": "Plans",
+      "summary": "Use when the page opens the drawer from its own control: the plan drawer open on Yearly, with the current plan tagged.",
+      "file": "variants/plans.vue",
+      "visual": true
+    },
+    {
       "name": "Checkout",
-      "summary": "The Upgrade to Pro drawer opened at checkout: the charge with Due today and the renewal and tax note, the payment method, the billing address, and a required terms Checkbox with Terms of Service and Privacy Policy links; Upgrade without it marks the checkbox invalid and focuses it.",
+      "summary": "Use for a checkout that needs the terms: the upgrade drawer adds Due today, the renewal note and a required terms checkbox.",
       "file": "variants/checkout.vue"
+    },
+    {
+      "name": "NoCard",
+      "summary": "Use for an account with no card on file: the payment row offers Add card, and Upgrade opens the card form first.",
+      "file": "variants/no-card.vue",
+      "visual": true
+    },
+    {
+      "name": "Declined",
+      "summary": "Use when the issuer declined the card: a danger alert over a blank card form, with focus on the number.",
+      "file": "variants/declined.vue",
+      "visual": true
+    },
+    {
+      "name": "Submitting",
+      "summary": "Use while the upgrade request runs: every field and secondary button locks and Upgrade spins.",
+      "file": "variants/submitting.vue",
+      "visual": true
     }
   ]
 }

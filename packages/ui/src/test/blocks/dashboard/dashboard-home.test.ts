@@ -8,6 +8,7 @@ import HomeFailed from '../../../../blocks/dashboard/dashboard-home/variants/err
 import HomeSummary from '../../../../blocks/dashboard/dashboard-home/variants/summary.vue'
 import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
+import { homeSample } from './sample-props'
 
 useToastRegion()
 
@@ -26,13 +27,13 @@ describe('dashboard/dashboard-home', () => {
 
   it('says what every usage delta compares against', () => {
     const view = render(Home, {
-      props: { metrics: { 'data-transferred': { value: 110, delta: 12.4 } } }
+      props: { ...homeSample, metrics: { 'data-transferred': { value: 110, delta: 12.4 } } }
     })
     expect(view.container.textContent).toContain('vs previous 24 hours')
   })
 
   it('links every resource row and panel heading to a real destination', () => {
-    const view = render(Home)
+    const view = render(Home, { props: homeSample })
     const rows = view.getAllByRole('link', { name: /marketing-site/ })
     expect(rows.every((row) => row.getAttribute('href') === '/workloads/4410203040')).toBe(true)
     expect(view.getByRole('link', { name: 'View all workloads' }).getAttribute('href')).toBe(
@@ -52,7 +53,7 @@ describe('dashboard/dashboard-home', () => {
       greeting: 'Bom dia',
       retry: 'Tentar de novo'
     }
-    const view = render(Home, { props: { labels } })
+    const view = render(Home, { props: { ...homeSample, labels } })
     expect(view.container.textContent).toContain('Dados transferidos')
     expect(view.container.textContent).toContain('Cargas de trabalho')
     expect(view.container.textContent).toContain('Bom dia')
@@ -64,7 +65,7 @@ describe('dashboard/dashboard-home', () => {
   })
 
   it('explains each usage tile with a focusable Hint', () => {
-    const view = render(Home)
+    const view = render(Home, { props: homeSample })
     const usage = view.getByRole('complementary', { name: 'Usage' })
     expect(usage.querySelectorAll('button').length).toBeGreaterThanOrEqual(4)
   })
@@ -90,7 +91,7 @@ describe('dashboard/dashboard-home data', () => {
 
   it('keeps the local Recents on screen while the remote panels load or fail', () => {
     for (const state of [{ loading: true }, { error: 'The API answered 503.' }]) {
-      const view = render(Home, { props: { ...state, recents: [project] } })
+      const view = render(Home, { props: { ...homeSample, ...state, recents: [project] } })
       expect(view.getByRole('link', { name: /acme-store/ })).toBeTruthy()
       view.unmount()
     }
@@ -100,6 +101,7 @@ describe('dashboard/dashboard-home data', () => {
     const tile = (id: string) => ({ id, label: `Tile ${id}`, unit: 'GB', hint: `Defines ${id}.` })
     const view = render(Home, {
       props: {
+        ...homeSample,
         tiles: ['a', 'b', 'c', 'd', 'e', 'f'].map(tile),
         metrics: { e: { value: 12, delta: 3 } }
       }
@@ -111,11 +113,12 @@ describe('dashboard/dashboard-home data', () => {
   })
 
   it('holds a page section under the panels and stops fitting the screen when the slot is filled', () => {
-    const plain = render(Home)
+    const plain = render(Home, { props: homeSample })
     expect(plain.queryByTestId('dashboard-home__section')).toBeNull()
     expect(plain.container.querySelector('[data-fit]')).not.toBeNull()
     cleanup()
     const view = render(Home, {
+      props: homeSample,
       slots: { default: () => h('h2', 'Traffic overview') }
     })
     const section = view.getByTestId('dashboard-home__section')
@@ -130,13 +133,13 @@ describe('dashboard/dashboard-home data', () => {
 
   it('leaves the slot out of the first-access screen', () => {
     const view = render(Home, {
-      props: { workloads: [], applications: [], domains: [], recents: [] },
+      props: { ...homeSample, workloads: [], applications: [], domains: [], recents: [] },
       slots: { default: () => h('h2', 'Traffic overview') }
     })
     expect(view.queryByTestId('dashboard-home__section')).toBeNull()
   })
 
-  it('renders the rows and figures it is given instead of the sample', async () => {
+  it('renders the rows and figures it is given and nothing else', async () => {
     const view = render(Home, {
       props: {
         userName: 'Jane',
@@ -159,7 +162,13 @@ describe('dashboard/dashboard-home data', () => {
   it('hides a panel passed as null instead of calling it empty, and keeps the grid closed', () => {
     const resource = { ...project, id: '42', name: 'acme-api', href: '/applications/42' }
     const view = render(Home, {
-      props: { workloads: null, applications: [resource], domains: null, recents: [] }
+      props: {
+        ...homeSample,
+        workloads: null,
+        applications: [resource],
+        domains: null,
+        recents: []
+      }
     })
     const grid = view.getByRole('region', { name: 'Resources' })
     const headings = Array.from(grid.querySelectorAll('h2')).map((h) => h.textContent?.trim())
@@ -173,7 +182,7 @@ describe('dashboard/dashboard-home data', () => {
 
   it('reads first access from the lists that have a source, ignoring the null ones', () => {
     const view = render(Home, {
-      props: { workloads: null, applications: [], domains: null, recents: [] }
+      props: { ...homeSample, workloads: null, applications: [], domains: null, recents: [] }
     })
     expect(view.container.textContent).toContain("Let's build something new.")
   })
@@ -181,6 +190,7 @@ describe('dashboard/dashboard-home data', () => {
   it('marks resource rows with their product icon and every Recents row with the history icon', () => {
     const view = render(Home, {
       props: {
+        ...homeSample,
         workloads: [project],
         applications: [],
         domains: [],
@@ -197,7 +207,7 @@ describe('dashboard/dashboard-home data', () => {
 
   it('shows the first-access screen when every list is empty, and emits its actions', async () => {
     const view = render(Home, {
-      props: { workloads: [], applications: [], domains: [], recents: [] }
+      props: { ...homeSample, workloads: [], applications: [], domains: [], recents: [] }
     })
     expect(view.container.textContent).toContain("Let's build something new.")
     await fireEvent.click(view.getByRole('button', { name: 'Create project' }))
@@ -208,6 +218,7 @@ describe('dashboard/dashboard-home data', () => {
   it('emits check-domain after the debounce and shows the answer it is given', async () => {
     const view = render(Home, {
       props: {
+        ...homeSample,
         workloads: [],
         applications: [],
         domains: [],
@@ -235,7 +246,7 @@ describe('dashboard/dashboard-home data', () => {
   it('reads the domain check to a screen reader and opens a dismissed answer again', async () => {
     const name = 'acme.example.com'
     const view = render(Home, {
-      props: { workloads: [], applications: [], domains: [], recents: [] }
+      props: { ...homeSample, workloads: [], applications: [], domains: [], recents: [] }
     })
     const field = view.getByRole('textbox', { name: 'Domain to add' })
     const panel = () => document.querySelector('[data-testid="popover-content"]')
@@ -269,7 +280,7 @@ describe('dashboard/dashboard-home data', () => {
   it('shows a failed domain check with Try again, which checks once more', async () => {
     const name = 'acme.example.com'
     const view = render(Home, {
-      props: { workloads: [], applications: [], domains: [], recents: [] }
+      props: { ...homeSample, workloads: [], applications: [], domains: [], recents: [] }
     })
     const field = view.getByRole('textbox', { name: 'Domain to add' })
     await fireEvent.update(field, name)
@@ -308,7 +319,7 @@ describe('dashboard/dashboard-home data', () => {
   })
 
   it('leaves focus alone when the error clears while it is elsewhere', async () => {
-    const view = render(Home, { props: { error: 'The API answered 503.' } })
+    const view = render(Home, { props: { ...homeSample, error: 'The API answered 503.' } })
     const link = view.getByRole('link', { name: 'View all workloads' })
     link.focus()
     await view.rerender({ error: '' })
@@ -319,7 +330,9 @@ describe('dashboard/dashboard-home data', () => {
     const tile = { id: 'errors', label: 'Server errors', unit: '%', hint: 'Responses with a 5xx.' }
     const metrics = { errors: { value: 2, delta: 12 } }
     const severityOf = (inverse: boolean) => {
-      const view = render(Home, { props: { tiles: [{ ...tile, inverse }], metrics } })
+      const view = render(Home, {
+        props: { ...homeSample, tiles: [{ ...tile, inverse }], metrics }
+      })
       const severity = view.container
         .querySelector('[data-testid="stat-tile"] [data-severity]')
         ?.getAttribute('data-severity')
@@ -338,7 +351,7 @@ describe('dashboard/dashboard-home data', () => {
   })
 
   it('marks its root for check --url', () => {
-    const view = render(Home)
+    const view = render(Home, { props: homeSample })
     expect(view.container.querySelector('[data-block="dashboard/dashboard-home"]')).toBeTruthy()
   })
 })

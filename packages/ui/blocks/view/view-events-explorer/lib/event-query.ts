@@ -4,8 +4,11 @@ import type {
   PropertyFilterToken
 } from '@aziontech/ui/property-filter'
 
-import { sampleEvents, sampleFields, sampleNow } from '../sample'
-import type { EventsExplorerEvent, EventsExplorerFilters } from '../view-events-explorer.vue'
+import type {
+  EventsExplorerEvent,
+  EventsExplorerField,
+  EventsExplorerFilters
+} from '../view-events-explorer.vue'
 import { eventLevelOptions, eventSourceOptionsOf } from './event-log'
 import type { EventsExplorerCopy } from './events-explorer-copy'
 
@@ -28,8 +31,6 @@ export interface SavedQuery extends QueryEntry {
   name: string
 }
 
-export const referenceNow = sampleNow.getTime()
-
 const valueCounts = (list: EventsExplorerEvent[], id: string) => {
   const counts = new Map<string | number, number>()
   for (const event of list) {
@@ -45,10 +46,14 @@ const valueCounts = (list: EventsExplorerEvent[], id: string) => {
 
 const valueFields = ['host', 'requestMethod', 'cacheStatus', 'country', 'ruleName', 'serviceName']
 
-export const queryPropertiesOf = (copy: EventsExplorerCopy): FilteringProperty[] => [
+export const queryPropertiesOf = (
+  copy: EventsExplorerCopy,
+  events: EventsExplorerEvent[],
+  fields: EventsExplorerField[]
+): FilteringProperty[] => [
   { key: 'level', label: copy.levelField, options: eventLevelOptions },
   { key: 'source', label: copy.sourceField, options: eventSourceOptionsOf(copy) },
-  ...sampleFields
+  ...fields
     .filter((field) => !field.core)
     .map((field): FilteringProperty => {
       if (field.align === 'end') return { key: field.id, label: field.label, type: 'number' }
@@ -56,14 +61,12 @@ export const queryPropertiesOf = (copy: EventsExplorerCopy): FilteringProperty[]
       return {
         key: field.id,
         label: field.label,
-        options: valueCounts(sampleEvents, field.id).map(({ value }) => ({
+        options: valueCounts(events, field.id).map(({ value }) => ({
           value: String(value)
         }))
       }
     })
 ]
-
-export const searchableFields = sampleFields.map((field) => field.id)
 
 const quoteValue = (value: string) =>
   /[\s"'=!:^<>]/.test(value) ? `"${value.replaceAll('"', '')}"` : value
@@ -77,9 +80,9 @@ export const queryToText = (query: PropertyFilterQuery) =>
     )
     .join(query.operation === 'or' ? ' OR ' : ' AND ')
 
-const rawValue = (id: string, text: string): QueryFilterValue => {
+const rawValue = (events: EventsExplorerEvent[], id: string, text: string): QueryFilterValue => {
   const needle = text.toLowerCase()
-  for (const event of sampleEvents) {
+  for (const event of events) {
     const value = event[id]
     if (
       (typeof value === 'string' || typeof value === 'number') &&
@@ -97,7 +100,8 @@ const sameValue = (a: QueryFilterValue, b: QueryFilterValue) =>
 
 export const filtersFromQuery = (
   query: PropertyFilterQuery,
-  period: QueryFilterValue
+  period: QueryFilterValue,
+  events: EventsExplorerEvent[]
 ): EventsExplorerFilters => {
   const out: EventsExplorerFilters = { period: [period] }
   const { tokens, operation } = query
@@ -106,7 +110,7 @@ export const filtersFromQuery = (
     if (!token.propertyKey || token.operator !== '=') continue
     out[token.propertyKey] = [
       ...(out[token.propertyKey] ?? []),
-      rawValue(token.propertyKey, token.value)
+      rawValue(events, token.propertyKey, token.value)
     ]
   }
   return out

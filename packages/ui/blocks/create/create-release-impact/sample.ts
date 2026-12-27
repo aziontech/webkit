@@ -3,6 +3,7 @@ import type {
   ReleaseImpactResourceOption,
   ReleaseImpactSettings
 } from './create-release-impact.vue'
+import type { ReleaseImpactSettingsGroup } from './types'
 
 export const sampleResources: ReleaseImpactResource[] = [
   {
@@ -114,26 +115,6 @@ export const sampleImpact: ReleaseImpactSettings[] = [
   }
 ]
 
-export interface ReleaseImpactDeploymentSetting {
-  id: string
-  name: string
-  policy: string
-  environments: string[]
-  workloads: number | null
-  shared?: boolean
-  managed?: boolean
-}
-
-export interface ReleaseImpactSettingsGroup {
-  key: string
-  label: string
-  selectable: boolean
-  notice?: string
-  action?: string
-  href?: string
-  items: ReleaseImpactDeploymentSetting[]
-}
-
 export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
   {
     key: 'yours',
@@ -210,3 +191,5 @@ export const sampleResourceOptions: ReleaseImpactResourceOption[] = [
   { value: 'checkout', label: 'checkout', description: 'Service' },
   { value: 'edge-policy', label: 'edge-policy', description: 'Firewall' }
 ]
+
+export const sampleSelectedSettings: string[] = ['storefront-shared']

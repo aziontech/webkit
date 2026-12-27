@@ -8,6 +8,7 @@ import {
 } from '../../../../blocks/state/state-project-intake/sample'
 import StateProjectIntake from '../../../../blocks/state/state-project-intake/state-project-intake.vue'
 import Initializing from '../../../../blocks/state/state-project-intake/variants/initializing.vue'
+import LargeDrop from '../../../../blocks/state/state-project-intake/variants/large-drop.vue'
 import { announced } from '../../announcer'
 
 afterEach(() => cleanup())
@@ -17,6 +18,13 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
     (button) => button.textContent?.trim() === text
   ) as HTMLButtonElement | undefined
 describe('state/state-project-intake', () => {
+  it('LargeDrop lists only the files still moving, 50 at most, and keeps the full count', () => {
+    const view = render(LargeDrop)
+    expect(view.getAllByText(/^src\/pages\/page-\d+\.ts$/).length).toBeLessThanOrEqual(50)
+    expect(view.queryByText('src/pages/page-1.ts')).toBeNull()
+    expect(view.container.textContent).toContain('240 files')
+  })
+
   it('offers Choose a folder and Choose files as the keyboard way in', () => {
     const view = render(StateProjectIntake)
     expect(view.getByRole('button', { name: 'Choose a folder' })).toBeTruthy()

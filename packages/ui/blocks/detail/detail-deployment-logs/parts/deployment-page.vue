@@ -7,7 +7,6 @@
   import { computed } from 'vue'
 
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
-  import { sampleDeploymentTarget, sampleStorageVersion } from '../sample'
   import DeploymentDetailsCard, {
     type DeploymentTarget,
     type DeploymentTargetLink
@@ -37,9 +36,9 @@
     environment: string
     /** What started the deployment: its name, its icon and the command behind it. */
     trigger: { label: string; icon: string; command: string }
-    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version; left out, the sample's. */
+    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version; left out, the bucket shows without a version. */
     storageVersion?: DeploymentTargetLink
-    /** Where the deployment went and what it was built from, each record linked to its page; left out, the sample's. */
+    /** Where the deployment went and what it was built from, each record linked to its page; left out, the card leaves out those facts and the settings band, and Visit is disabled. */
     target?: DeploymentTarget
     /** The steps of the run; left empty, the log has no lines yet. */
     steps?: LogViewerStep[]
@@ -54,8 +53,8 @@
     live: false,
     authorAvatar: '',
     duration: '',
-    storageVersion: () => sampleStorageVersion('20260722112530'),
-    target: () => sampleDeploymentTarget,
+    storageVersion: undefined,
+    target: undefined,
     steps: () => [],
     queued: false,
     labels: () => ({})

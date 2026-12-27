@@ -9,7 +9,7 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
-  import { sampleSubscriptionModules } from '../sample'
+  import { subscriptionModules } from '../lib/resource-options'
 
   export interface ProjectSubscriptionGroupProps {
     /** Copy that replaces the English defaults, key by key. */
@@ -35,7 +35,7 @@
       <template #default>
         <Item.List>
           <SettingsRow
-            v-for="mod in sampleSubscriptionModules"
+            v-for="mod in subscriptionModules(copy)"
             :key="mod.key"
             :title="mod.title"
             :description="mod.description"

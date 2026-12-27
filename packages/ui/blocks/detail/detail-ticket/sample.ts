@@ -8,6 +8,7 @@ import type {
   DetailTicketActivity,
   DetailTicketAgent,
   DetailTicketMessage,
+  DetailTicketProps,
   DetailTicketRequester,
   DetailTicketResponse,
   DetailTicketTicket
@@ -265,3 +266,16 @@ export const sampleResponses: DetailTicketResponse[] = [
 export const sampleGroups = ['Accounts', 'Billing', 'Technical']
 
 export const sampleTagOptions = ['certificates', 'cache', 'dns', 'domains', 'firewall', 'invoice']
+
+export const sampleTicketPage = {
+  ticket: sampleTicket,
+  messages: sampleMessages,
+  requester: sampleRequester,
+  activity: sampleActivity,
+  agents: sampleAgents,
+  viewers: sampleViewers,
+  responses: sampleResponses,
+  groups: sampleGroups,
+  tagOptions: sampleTagOptions,
+  now: sampleNow
+} satisfies DetailTicketProps

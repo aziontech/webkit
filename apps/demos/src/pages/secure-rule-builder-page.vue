@@ -4,6 +4,7 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import DeleteDialog from '../blocks/edit-delete-dialog.vue'
+  import { sampleRuleSources } from '../blocks/edit-rule-builder.sample'
   import RuleBuilder, { type RuleBuilderRule } from '../blocks/edit-rule-builder.vue'
   import {
     deleteSecureRule,
@@ -63,6 +64,7 @@
     <RuleBuilder
       v-model:open="open"
       :rule="rule"
+      :sources="sampleRuleSources"
       :loading="saving"
       :readonly="listRule?.locked"
       :trigger="false"

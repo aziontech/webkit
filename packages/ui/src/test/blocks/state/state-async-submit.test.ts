@@ -1,6 +1,6 @@
 import '../../reflow.css'
 
-import { render, waitFor } from '@testing-library/vue'
+import { cleanup, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
@@ -91,8 +91,26 @@ describe('state/state-async-submit labels', () => {
   })
 })
 
+describe('state/state-async-submit with no service', () => {
+  it('says your service and names none of its own', () => {
+    const view = render(AsyncSubmit)
+    expect(view.getByRole('heading', { level: 1, name: 'Deploy your service' })).toBeTruthy()
+    expect(view.container.textContent).not.toMatch(/web-app|acme/)
+    cleanup()
+    const live = render(AsyncSubmit, {
+      props: { deployment: { domain: 'shop.example.com', attempts: 1 } }
+    })
+    expect(live.getByText(/Your service is live at shop\.example\.com/)).toBeTruthy()
+  })
+})
+
 describe('state/state-async-submit run', () => {
-  const service = { id: 'svc-1', name: 'storefront', domain: 'storefront.example.com' }
+  const service = {
+    id: 'svc-1',
+    name: 'storefront',
+    scope: 'acme',
+    domain: 'storefront.example.com'
+  }
   const runToast = () => toastStore.toasts.find((entry) => entry.id === 'async-submit-run')
   const answer = (outcome: 'success' | 'error') => () =>
     new Promise<'success' | 'error'>((resolve) => setTimeout(() => resolve(outcome), 6000))

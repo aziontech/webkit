@@ -3,6 +3,7 @@
   import { ref } from 'vue'
 
   import AddRecordDrawer, { type AddRecordValues } from '../parts/add-record-drawer.vue'
+  import { sampleZone } from '../sample'
 
   const open = ref(false)
   const loading = ref(false)
@@ -19,6 +20,7 @@
 
 <template>
   <AddRecordDrawer
+    :zone="sampleZone"
     v-model:open="open"
     :loading="loading"
     @submit="onSubmit"

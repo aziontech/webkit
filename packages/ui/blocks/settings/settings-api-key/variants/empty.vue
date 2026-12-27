@@ -1,7 +1,8 @@
 <script setup lang="ts">
+  import { sampleGroups } from '../sample'
   import SettingsApiKey from '../settings-api-key.vue'
 </script>
 
 <template>
-  <SettingsApiKey :saved-keys="[]" />
+  <SettingsApiKey :groups="sampleGroups" />
 </template>

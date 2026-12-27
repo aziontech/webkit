@@ -23,10 +23,16 @@ import ServiceOverviewTab from '../../../../blocks/detail/detail-resource/parts/
 import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/service-summary-card.vue'
 import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-route-empty.vue'
 import {
+  application,
+  buildApplication,
+  buildRepository,
+  buildToken,
   firstDeployServices,
+  neverDeployedResource,
   productionSteps,
   sampleResource,
   sampleService,
+  serviceEnvironments,
   serviceTargets,
   serviceTopology
 } from '../../../../blocks/detail/detail-resource/sample'
@@ -34,7 +40,6 @@ import { useTopologyStaging } from '../../../../blocks/detail/detail-resource/us
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
-import NoDeployment from '../../../../blocks/detail/detail-resource/variants/no-deployment.vue'
 import ResourceNotFound from '../../../../blocks/detail/detail-resource/variants/not-found.vue'
 import Policy from '../../../../blocks/detail/detail-resource/variants/policy.vue'
 import ResourceBuild from '../../../../blocks/detail/detail-resource/variants/resource-build.vue'
@@ -56,6 +61,13 @@ const sampleResourceLike = {
   createdBy: 'Jane Doe',
   framework: 'Astro',
   frameworkIcon: 'az-color az-astro'
+}
+
+const buildPage = {
+  name: 'analytics-app',
+  repository: buildRepository,
+  token: buildToken,
+  framework: 'Next.js'
 }
 
 useToastRegion()
@@ -206,8 +218,8 @@ describe('detail/detail-resource', () => {
     expect(view.queryByText('Ready')).toBeNull()
   })
 
-  it('renders the NoDeployment variant as the never-deployed Overview', () => {
-    const view = render(NoDeployment)
+  it('shows a resource that was never deployed as the Overview', () => {
+    const view = render(DetailsPage, { props: { resource: neverDeployedResource } })
     expect(view.getByRole('heading', { level: 1, name: 'docs-site' })).toBeTruthy()
     expect(view.getByText('Not deployed yet')).toBeTruthy()
     expect(view.queryByRole('link', { name: /Visit/ })).toBeNull()
@@ -361,6 +373,7 @@ describe('detail-resource#ServiceOverview', () => {
             h(ServiceEnvironmentSwitch, {
               environment: 'Production',
               service: 'acme-api',
+              environments: serviceEnvironments,
               listHref: '/console/services',
               serviceHref: '/console/services/42',
               onAddEnvironment: added
@@ -395,7 +408,10 @@ describe('detail-resource#ServiceOverview', () => {
         environment: 'Production',
         staging,
         service: { ...sampleService, id: '42', active: false },
-        nodes: { service: { ...serviceTopology.service, title: 'acme-api', fields: [] } },
+        nodes: {
+          ...serviceTopology,
+          service: { ...serviceTopology.service, title: 'acme-api', fields: [] }
+        },
         steps: productionSteps.map((step) => ({ ...step, done: step.id === 'policy' }))
       }
     })
@@ -584,6 +600,7 @@ describe('detail-resource ApplicationBuildPage requests', () => {
     const Host = defineComponent(
       () => () =>
         h(ApplicationBuildPage, {
+          application: buildApplication,
           saving: saving.value,
           onSave: (...args: unknown[]) => {
             saves.push(args)
@@ -652,7 +669,9 @@ describe('detail-resource ApplicationBuildPage requests', () => {
   })
 
   it('keeps the settings unsaved when the save fails', async () => {
-    const view = render(ApplicationBuildPage, { props: { saveError: 'The save failed.' } })
+    const view = render(ApplicationBuildPage, {
+      props: { application: buildApplication, saveError: 'The save failed.' }
+    })
     await editBranch(view)
     await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
     expect(view.emitted('save')).toHaveLength(1)
@@ -662,7 +681,7 @@ describe('detail-resource ApplicationBuildPage requests', () => {
   })
 
   it('shows why the save failed at the top of the form and scrolls it into view', async () => {
-    const view = render(ApplicationBuildPage)
+    const view = render(ApplicationBuildPage, { props: { application: buildApplication } })
     await editBranch(view)
     await view.rerender({ saving: true })
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
@@ -679,14 +698,14 @@ describe('detail-resource ApplicationBuildPage requests', () => {
   })
 
   it('counts the settings saved at once when the save handler sets no saving', async () => {
-    const view = render(ApplicationBuildPage)
+    const view = render(ApplicationBuildPage, { props: { application: buildApplication } })
     await editBranch(view)
     await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
     await waitFor(() => expect(view.queryByRole('button', { name: 'Save' })).toBeNull())
   })
 
   it('emits deploy with the source the drawer names and shows deploying from the prop', async () => {
-    const view = render(ApplicationBuildPage)
+    const view = render(ApplicationBuildPage, { props: { application: buildApplication } })
     await fireEvent.click(view.getByRole('button', { name: 'Deploy' }))
     const drawer = await screen.findByRole('dialog', { name: 'Deploy storefront-app' })
     await fireEvent.click(within(drawer).getByRole('button', { name: 'Deploy' }))
@@ -703,7 +722,7 @@ describe('detail-resource ApplicationBuildPage requests', () => {
 
 describe('detail-resource Disconnect', () => {
   it('reports Disconnect on the connected resource build page', async () => {
-    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const view = render(ResourceBuildPage, { props: { ...buildPage, connected: true } })
     await fireEvent.click(view.getByRole('button', { name: 'Disconnect' }))
     const emitted = view.emitted<unknown[]>('disconnect')
     expect(emitted).toHaveLength(1)
@@ -711,7 +730,7 @@ describe('detail-resource Disconnect', () => {
   })
 
   it('reports Disconnect on the application build tab', async () => {
-    const view = render(ApplicationBuildPage)
+    const view = render(ApplicationBuildPage, { props: { application: buildApplication } })
     await fireEvent.click(view.getByRole('tab', { name: 'Build' }))
     await fireEvent.click(await view.findByRole('button', { name: 'Disconnect' }))
     const emitted = view.emitted<unknown[]>('disconnect')
@@ -722,7 +741,7 @@ describe('detail-resource Disconnect', () => {
 
 describe('detail-resource build settings', () => {
   it('keeps a command on its default until Override enables the field', async () => {
-    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const view = render(ResourceBuildPage, { props: { ...buildPage, connected: true } })
     const field = view.getByRole('textbox', { name: 'Build command' }) as HTMLInputElement
     expect(field.disabled).toBe(true)
     expect(field.value).toBe('')
@@ -738,7 +757,7 @@ describe('detail-resource build settings', () => {
   })
 
   it('pairs each branch with its match rule in one group', () => {
-    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const view = render(ResourceBuildPage, { props: { ...buildPage, connected: true } })
     for (const name of ['Production branch', 'Preview branch']) {
       const field = view.getByRole('textbox', { name }) as HTMLInputElement
       const group = field.closest('[role="group"]') as HTMLElement
@@ -853,7 +872,7 @@ describe('detail-resource tab parts', () => {
   })
 
   it('asks before the Build tab loses an unsaved edit', async () => {
-    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const view = render(ResourceBuildPage, { props: { ...buildPage, connected: true } })
     const branch = () =>
       view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement
     const dialog = () => within(document.body).findByRole('alertdialog')
@@ -872,7 +891,7 @@ describe('detail-resource tab parts', () => {
   })
 
   it('leaves the Build tab at once when nothing changed', async () => {
-    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const view = render(ResourceBuildPage, { props: { ...buildPage, connected: true } })
     await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
     await waitFor(() =>
       expect(view.getByRole('tab', { name: 'Versions' }).getAttribute('aria-selected')).toBe('true')
@@ -918,6 +937,28 @@ describe('detail-resource tab parts', () => {
     const view = render(TabRouteEmpty, { props: { label: 'Settings', href: '/r/1/settings' } })
     expect(view.getByRole('link', { name: 'Open Settings' })).toBeTruthy()
     expect(view.container.querySelector('.az-external-link')).toBeNull()
+  })
+})
+
+describe('detail-resource parts with no data', () => {
+  it('keeps the Versions table and the application lists on their empty states', () => {
+    const table = render(ResourceVersionsTable)
+    expect(table.container.textContent).toContain('No versions yet')
+    expect(table.container.textContent).not.toContain('ANWDC7RA')
+  })
+
+  it('hides the preset and the token of a Build tab that has none', () => {
+    const view = render(ResourceBuildTab, { props: { connected: true } })
+    expect(view.queryByLabelText('API token')).toBeNull()
+    expect(view.queryByRole('textbox', { name: 'Framework preset' })).toBeNull()
+    expect(view.container.textContent).not.toContain('analytics-app')
+  })
+
+  it('connects and disconnects the repository of the ResourceBuild variant', async () => {
+    const view = render(ResourceBuild)
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with GitHub' }))
+    expect(await view.findByRole('button', { name: 'Disconnect' })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Production branch' })).toBeTruthy()
   })
 })
 
@@ -1137,7 +1178,7 @@ describe('detail-resource controls report to the parent', () => {
     ['Copy URL', 'copy-url'],
     ['Settings', 'settings']
   ])('reports %s from the application actions menu', async (label, value) => {
-    const view = render(ApplicationOverview)
+    const view = render(ApplicationOverview, { props: { application } })
     await userEvent.click(view.getByRole('button', { name: 'Application actions' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: label }))
     const [event, picked] = view.emitted<unknown[]>('application-action')?.[0] ?? []
@@ -1152,7 +1193,12 @@ describe('detail-resource controls report to the parent', () => {
   })
 
   it.each([
-    ['ApplicationBuildOverview', ApplicationBuildOverview, { branch: 'main' }, 'select'],
+    [
+      'ApplicationBuildOverview',
+      ApplicationBuildOverview,
+      { application: buildApplication, branch: 'main' },
+      'select'
+    ],
     ['Application', Application, {}, 'application-action'],
     ['ApplicationBuild', ApplicationBuild, {}, 'application-action']
   ] as const)('reports the actions menu of %s', async (_name, part, props, event) => {
@@ -1255,7 +1301,7 @@ describe('detail-resource controls report to the parent', () => {
   })
 
   it('emits Save with the settings and keeps the save bar until the parent finishes saving', async () => {
-    const view = render(ResourceBuildPage)
+    const view = render(ResourceBuildPage, { props: buildPage })
     await fireEvent.click(view.getByRole('switch', { name: 'Override the build command' }))
     const command = view.getByRole('textbox', { name: 'Build command' })
     await waitFor(() => expect(command).not.toBeDisabled())
@@ -1425,6 +1471,7 @@ describe('detail-resource labels on the new parts', () => {
   it('rewords the build rows through labels', () => {
     const view = render(ResourceBuildPage, {
       props: {
+        ...buildPage,
         connected: true,
         labels: {
           override: 'Substituir',

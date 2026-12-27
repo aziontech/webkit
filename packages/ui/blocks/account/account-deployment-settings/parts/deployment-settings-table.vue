@@ -252,6 +252,9 @@
               size="medium"
               :count="tableProps.data.length"
               :filtered="filtersActive"
+              empty-icon="az az-settings"
+              :empty-title="copy.noSettings"
+              :empty-description="copy.noSettingsDescription"
               :no-match="copy.noMatchingSettings"
               :no-match-description="copy.noMatchingSettingsDescription"
             >

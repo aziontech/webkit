@@ -2,6 +2,7 @@
   import { ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import { sampleGroups } from '../blocks/settings-api-key.sample'
   import SettingsApiKey, {
     type SettingsApiKeySaveValue,
     type SettingsApiKeyStatus
@@ -55,6 +56,7 @@
   <SettingsApiKey
     v-model:editing-key="editingKey"
     title="Credentials"
+    :groups="sampleGroups"
     :saved-keys="providerKeys"
     :loading="saving"
     @save="onSave"

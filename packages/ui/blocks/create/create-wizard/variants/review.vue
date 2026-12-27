@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import CreateWizard from '../create-wizard.vue'
+  import { sampleWizard } from '../sample'
 
   const values = {
     name: 'office-ranges',
@@ -9,6 +10,7 @@
 
 <template>
   <CreateWizard
+    v-bind="sampleWizard"
     default-step="review"
     default-policy="acme-production"
     :default-values="values"

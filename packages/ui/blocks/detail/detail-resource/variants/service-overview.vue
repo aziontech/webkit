@@ -8,7 +8,13 @@
   import ServiceOverviewTab from '../parts/service-overview-tab.vue'
   import TabRouteEmpty from '../parts/tab-route-empty.vue'
   import TopologyChanges from '../parts/topology-changes.vue'
-  import { serviceTargets } from '../sample'
+  import {
+    productionSteps,
+    sampleService,
+    serviceEnvironments,
+    serviceTargets,
+    serviceTopology
+  } from '../sample'
   import { useTopologyStaging } from '../use-topology-staging'
 
   const tabs = [
@@ -47,6 +53,8 @@
     <ServiceEnvironmentSwitch
       v-model:environment="environment"
       service="service-01"
+      service-href="/services/1020655"
+      :environments="serviceEnvironments"
     />
     <ResourceTabBar
       v-model="activeTab"
@@ -70,6 +78,9 @@
         ref="overviewEl"
         v-model:environment="environment"
         :staging="staging"
+        :service="sampleService"
+        :nodes="serviceTopology"
+        :steps="productionSteps"
       />
     </section>
     <section

@@ -1,4 +1,4 @@
-# Delete with confirmation
+# EditDeleteDialog
 
 The last stop before a resource is gone for good. The user chose Delete from a row menu or a settings page and now has to see what goes with the resource, take one deliberate step to prove they mean this one, and either confirm or back out. The dialog makes the irreversible action slow on purpose: Delete stays disabled until the typed name matches. SettingsRow draws the page it is opened from as a page body for `ConsoleLayout` (the layout owns the rail, the header and the `main`).
 
@@ -30,17 +30,17 @@ A `severity="warning"` `Alert` first in the body states that the action cannot b
 
 Pass the resource name as `confirmation-phrase`; never hand-write the field. `ConfirmDialog` renders the prompt "Type `resource-01` to confirm." with the name in a `CopyText`, so the reader copies it in one click, and a full-width `Input` named by that sentence, moves focus into the field on open, and keeps Delete disabled until the typed text matches the name exactly (case-sensitive, the ends trimmed). Enter in the field confirms only when it matches. The field empties each time the dialog opens, never as it closes, so the content stays put during the exit motion. Every typed confirmation in Azion UI follows this one rule.
 
-### D. Trigger — `Button` (required)
+### D. Confirm and result — `ConfirmDialog` (required)
 
-The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete plus the noun (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 deleted.`; a page that raises its own toast passes `:notify="false"`.
+The dialog's own footer carries Cancel and `variant="danger"` Delete plus the noun (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 deleted.`; a page that raises its own toast passes `:notify="false"`.
 
 ## Data
 
-The block takes the resource name and the request state through props and emits the delete; it fetches nothing. `DeleteDialogProps` is exported from `edit-delete-dialog.vue`, and `sample.ts` holds the sample name the block shows when `name` is left out.
+The block takes the resource name and the request state through props and emits the delete; it fetches nothing. `DeleteDialogProps` is exported from `edit-delete-dialog.vue`, and `sample.ts` holds the name the variants pass. With `name` left out there is nothing to type, so Delete stays disabled.
 
 | Prop           | Type                 | What it does                                                                                                                                              |
 | -------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | `string`             | The resource to delete; the user types it to confirm.                                                                                                     |
+| `name`         | `string`             | The resource to delete; the user types it to confirm. Left out, Delete stays disabled.                                                                    |
 | `loading`      | `boolean`            | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast.                   |
 | `error`        | `string`             | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                                            |
 | `usedBy`       | `{ label, href }`    | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.                        |
@@ -56,10 +56,15 @@ The block takes the resource name and the request state through props and emits 
 | -------- | --------------- | -------------------------------------------------------------- |
 | `delete` | `(event, name)` | Delete resource, or Enter in the input, once the name matches. |
 
+| Slot      | Props | What it does                                                                             |
+| --------- | ----- | ---------------------------------------------------------------------------------------- |
+| `trigger` |       | The control that opens the dialog; a danger Delete button naming the noun when left out. |
+
 To go live, render the block from a page that owns the request:
 
 ```vue
 <script setup lang="ts">
+  import { resource, useDeleteResource } from '@/api'
   import EditDeleteDialog from './edit-delete-dialog.vue'
 
   const { run, pending, error } = useDeleteResource()
@@ -71,19 +76,19 @@ To go live, render the block from a page that owns the request:
     noun="workload"
     :loading="pending"
     :error="error?.message ?? ''"
-    @delete="(event, name) => run(name)"
+    @delete="(_event, name) => run(name)"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and every import of it.
 
 ## Do
 
 - Name the resource kind in the title and the resource itself in the chip, so the user knows exactly what goes.
 - Keep the confirm button disabled until the trimmed value equals the name; that is the prevention, not a toast after the fact.
 - Reset the typed value each time the dialog opens.
-- Never block paste in the input.
+- Let the person paste the name into the input.
 - Put the consequence in the `Alert` and the sentence below it, before the input that asks for the decision.
 - Use the SettingsRow variant on a settings page.
 
@@ -121,7 +126,8 @@ Then delete `sample.ts` and its import.
 
 - Default: the danger trigger is visible (`v-model:open` false); opening it shows the warning, the name chip and the empty input with Delete resource disabled.
 - SettingsRow: the settings-page danger zone; an outlined `Item` row opens the small `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
-- Error: `error` set with `defaultOpen` and `usedBy`: the server refuses the delete because the resource is still used by two workloads; the dialog stays open, a danger `Alert` says why with View workloads, and Delete stays disabled with no typed name until the workloads let it go. A refusal with no `usedBy` keeps Delete live (in a live flow the typed name stays in the field).
+- Error: `error` set with `defaultOpen` and `usedBy`: the server refuses the delete because the resource is still used by two workloads; the dialog stays open, a danger `Alert` says why with View workloads, and Delete stays disabled with no typed name until the workloads let it go.
+- ErrorRetry: `error` with no `usedBy`: the danger `Alert` says why, the typed name stays in the field and Delete can run again.
 
 ## Related
 

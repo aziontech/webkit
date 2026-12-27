@@ -5,7 +5,12 @@
 
   import AiChat from '../ai-chat.vue'
   import AiChatArtifactPane from '../parts/ai-chat-artifact-pane.vue'
-  import { sampleArtifactFollowUps, sampleArtifactThread, sampleArtifactVersions } from '../sample'
+  import {
+    sampleArtifactFollowUps,
+    sampleArtifactThread,
+    sampleArtifactVersions,
+    sampleChatProps
+  } from '../sample'
 
   const ARTIFACT = 'top-orders.sql'
 
@@ -20,6 +25,7 @@
 
 <template>
   <AiChat
+    v-bind="sampleChatProps"
     :messages="sampleArtifactThread"
     :follow-ups="sampleArtifactFollowUps"
   >

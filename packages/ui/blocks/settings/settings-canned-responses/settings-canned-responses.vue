@@ -25,7 +25,6 @@
   import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from './canned-responses-copy'
   import ResponseDrawer from './parts/response-drawer.vue'
   import ResponsesTable, { type CannedResponsesAction } from './parts/responses-table.vue'
-  import { sampleNow, samplePlaceholders, sampleResponses } from './sample'
 
   /** Who can insert a response: its author, the author's team, or every agent of the account. */
   export type CannedResponsesVisibility = 'personal' | 'team' | 'everyone'
@@ -80,9 +79,9 @@
   export type CannedResponsesLabels = Partial<CannedResponsesCopy>
 
   export interface CannedResponsesProps {
-    /** The responses to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The responses to list; filtered, sorted and paged in the browser. Left out, the page shows its first-use state. */
     responses?: CannedResponsesResponse[]
-    /** The placeholders the editor offers. Left out, the sample placeholders render. */
+    /** The placeholders the editor offers. Left out, the editor shows no Insert placeholder menu. */
     placeholders?: CannedResponsesPlaceholder[]
     /** A request is in flight: with no responses it is the first load, with responses a refresh. */
     loading?: boolean
@@ -92,7 +91,7 @@
     saving?: boolean
     /** Why the last save failed; a danger alert at the top of the drawer, the values kept. */
     saveError?: string
-    /** The moment Last used counts from. Left out, the real clock; the sample uses its own. */
+    /** The moment Last used counts from. Left out, the real clock. */
     now?: Date
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
@@ -101,8 +100,8 @@
   }
 
   const props = withDefaults(defineProps<CannedResponsesProps>(), {
-    responses: undefined,
-    placeholders: undefined,
+    responses: () => [],
+    placeholders: () => [],
     loading: false,
     error: '',
     saving: false,
@@ -126,17 +125,9 @@
 
   const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
 
-  const source = computed<CannedResponsesResponse[]>(
-    () => props.responses ?? (props.loading || props.error ? [] : sampleResponses)
-  )
-  const placeholderList = computed(() => props.placeholders ?? samplePlaceholders)
-  const clock = computed(
-    () => props.now ?? (props.responses || props.loading || props.error ? undefined : sampleNow)
-  )
-
   const items = ref<CannedResponsesResponse[]>([])
   watch(
-    source,
+    () => props.responses,
     (next) => {
       items.value = [...next]
     },
@@ -288,7 +279,7 @@
 <template>
   <ConfigProvider
     data-block="settings/settings-canned-responses"
-    :now="clock"
+    :now="now"
     class="flex flex-1 flex-col"
   >
     <div class="layout-boundary flex flex-1 flex-col">
@@ -414,7 +405,7 @@
         :response="editing"
         :folders="folders"
         :titles="otherTitles"
-        :placeholders="placeholderList"
+        :placeholders="placeholders"
         :saving="saving"
         :save-error="saveFailure"
         :visibility-labels="visibilityLabels"

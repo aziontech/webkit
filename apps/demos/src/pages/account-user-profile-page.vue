@@ -3,6 +3,7 @@
   import { computed } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import { sampleYears } from '../blocks/account-user-profile.sample'
   import {
     USER_PROFILE_TABS,
     type UserProfileSavePayload,
@@ -24,7 +25,7 @@
     state.value === 'error' && !requesting.value ? 'The server did not answer.' : ''
   )
   const years = computed(() =>
-    ['loading', 'empty', 'error'].includes(state.value) ? [] : undefined
+    ['loading', 'empty', 'error'].includes(state.value) ? [] : sampleYears
   )
 
   const activeTab = useTabRoute<UserProfileTab>('profile', USER_PROFILE_TABS)

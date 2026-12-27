@@ -7,6 +7,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
 
   import CreateDrawer from '../create-drawer.vue'
+  import { sampleDomainOptions } from '../sample'
 
   const onRowAction = (value: DropdownMenuItemValue, open: () => void) => {
     if (value === 'edit') open()
@@ -15,6 +16,7 @@
 
 <template>
   <CreateDrawer
+    v-bind="sampleDomainOptions"
     title="Edit domain"
     description="Change where it answers, the address, or the certificate it is served with."
     mode="edit"

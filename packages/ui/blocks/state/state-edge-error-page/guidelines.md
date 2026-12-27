@@ -1,4 +1,4 @@
-# Edge error page
+# StateEdgeErrorPage
 
 The page Azion serves to a visitor of a customer's site when the request fails: the site's application is down or slow, it answered with an error, the site's firewall blocked the request, or the visitor sent too many requests. The reader is not an Azion user: it is anyone on the internet who opened `www.example.com`. Their job is to learn, in one look, whose side the problem is on (their connection, Azion's infrastructure or the site's application), what they can do about it, and what to quote to the site owner. The page stands alone: it has no Azion product chrome, no navigation and nothing that needs an Azion account.
 
@@ -41,7 +41,7 @@ Under them, two `Button`s at most. The first is Try again (reloads the address) 
 
 ### D. Request details — `KeyValueList`, `CopyButton`, `Timestamp`
 
-Four facts in a two-column `KeyValueList` (one column on a phone): the request ID with a `CopyButton`, the time as a `Timestamp` in UTC, the Azion data center and the host. These are what the site owner needs to find the request in their logs.
+Four facts in a two-column `KeyValueList` (a value that does not fit half a row takes the whole row): the request ID with a `CopyButton`, the time as a `Timestamp` in UTC, the Azion data center and the host. These are what the site owner needs to find the request in their logs.
 
 ### E. Footer — `Brand`
 
@@ -51,19 +51,20 @@ Four facts in a two-column `KeyValueList` (one column on a phone): the request I
 
 The block fetches nothing: Azion fills the props from the request it failed to serve.
 
-| Prop        | Type                     | What it does                                                                                      |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `code`      | `number`                 | HTTP status (`502`).                                                                              |
-| `reason`    | `string`                 | Reason phrase beside the code (`Bad gateway`).                                                    |
-| `title`     | `string`                 | What happened, in the visitor's words; the page's `h1`.                                           |
-| `cause`     | `string`                 | The answer to What happened?                                                                      |
-| `advice`    | `string`                 | The answer to What can I do?; never an account action.                                            |
-| `host`      | `string`                 | The host the visitor asked for; the Application hop and the Host fact.                            |
-| `requestId` | `string`                 | The request ID to quote.                                                                          |
-| `time`      | `string`                 | When the request was answered, ISO 8601.                                                          |
-| `location`  | `string`                 | The Azion data center, its place then its code (`Ashburn, US (IAD)`); the Azion hop and its fact. |
-| `path`      | `StateEdgeErrorPagePath` | `{ visitor, azion, application }`, each `{ status, severity }`.                                   |
-| `recovery`  | `'retry' \| 'home'`      | The first button: Try again, or Go to home page.                                                  |
+| Prop        | Type                       | What it does                                                                                                            |
+| ----------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `code`      | `number`                   | HTTP status (`502`).                                                                                                    |
+| `reason`    | `string`                   | Reason phrase beside the code (`Bad gateway`).                                                                          |
+| `title`     | `string`                   | What happened, in the visitor's words; the page's `h1`.                                                                 |
+| `cause`     | `string`                   | The answer to What happened?                                                                                            |
+| `advice`    | `string`                   | The answer to What can I do?; never an account action.                                                                  |
+| `host`      | `string`                   | The host the visitor asked for; the Application hop and the Host fact. Empty hides the fact.                            |
+| `requestId` | `string`                   | The request ID to quote; empty hides the fact.                                                                          |
+| `time`      | `string`                   | When the request was answered, ISO 8601; empty hides the fact.                                                          |
+| `location`  | `string`                   | The Azion data center, its place then its code (`Ashburn, US (IAD)`); the Azion hop and its fact. Empty hides the fact. |
+| `path`      | `StateEdgeErrorPagePath`   | `{ visitor, azion, application }`, each `{ status, severity }`.                                                         |
+| `recovery`  | `'retry' \| 'home'`        | The first button: Try again, or Go to home page.                                                                        |
+| `labels`    | `StateEdgeErrorPageLabels` | Copy that replaces the English defaults, key by key.                                                                    |
 
 | Event   | Payload   | When                                                                         |
 | ------- | --------- | ---------------------------------------------------------------------------- |
@@ -103,7 +104,7 @@ The block fetches nothing: Azion fills the props from the request it failed to s
 - The request path is a `FlowDiagram` (`role="group"`) named by the Request path heading (`aria-labelledby`), holding a list of hops; each card's Details button opens its explanation (`aria-expanded`). The connectors are decorative, and a hidden list reads the connections.
 - Severity is never colour alone: every status dot has its label.
 - Long hosts truncate on a phone and wrap in the details; hosts and IDs sit in `<bdi>` so they keep their order on right-to-left pages.
-- The phone and wide layouts of the path are the same content; the hidden one is `display: none`, so a screen reader hears it once.
+- One responsive `FlowDiagram` draws the path at every width, so a screen reader hears it once.
 
 ## States
 

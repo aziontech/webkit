@@ -4,16 +4,25 @@ import { userEvent } from 'vitest/browser'
 
 import ConfigurePage from '../../../../blocks/view/view-marketplace/parts/configure-page.vue'
 import SolutionPage from '../../../../blocks/view/view-marketplace/parts/solution-page.vue'
-import { sampleIntegrations } from '../../../../blocks/view/view-marketplace/sample'
-import AlreadyInstalled from '../../../../blocks/view/view-marketplace/variants/already-installed.vue'
+import {
+  sampleApplications,
+  sampleIntegrations,
+  sampleSolution,
+  sampleSolutionInstalls,
+  sampleWaitingRoomSettings
+} from '../../../../blocks/view/view-marketplace/sample'
 import Detail from '../../../../blocks/view/view-marketplace/variants/detail.vue'
 import MarketplaceEmpty from '../../../../blocks/view/view-marketplace/variants/empty.vue'
 import MarketplaceError from '../../../../blocks/view/view-marketplace/variants/error.vue'
 import Installed from '../../../../blocks/view/view-marketplace/variants/installed.vue'
 import NoMatch from '../../../../blocks/view/view-marketplace/variants/no-match.vue'
+import SolutionPageVariant from '../../../../blocks/view/view-marketplace/variants/solution-page.vue'
 import ViewMarketplace from '../../../../blocks/view/view-marketplace/view-marketplace.vue'
 import { type MarketplaceIntegration } from '../../../../blocks/view/view-marketplace/view-marketplace.vue'
 import { useToastRegion } from '../../toast-region'
+
+const viewMarketplaceProps = { integrations: sampleIntegrations, applications: sampleApplications }
+const configurePageProps = { settings: sampleWaitingRoomSettings }
 
 useToastRegion()
 
@@ -31,6 +40,7 @@ describe('view/view-marketplace block', () => {
     const view = render(ViewMarketplace, {
       props: {
         integrations: [installed],
+        applications: sampleApplications,
         activeKey: 'signed-urls'
       }
     })
@@ -53,6 +63,7 @@ describe('view/view-marketplace block', () => {
   it('links the details page from the drawer when it is given one', async () => {
     const view = render(ViewMarketplace, {
       props: {
+        ...viewMarketplaceProps,
         activeKey: 'rate-guard',
         detailsHref: (item: MarketplaceIntegration) => `/app/integrations/${item.id}`
       }
@@ -67,6 +78,7 @@ describe('view/view-marketplace block', () => {
   it('renames its heading, search and sections through labels', () => {
     const view = render(ViewMarketplace, {
       props: {
+        ...viewMarketplaceProps,
         labels: {
           title: 'Mercado',
           searchAriaLabel: 'Buscar integrações',
@@ -81,7 +93,7 @@ describe('view/view-marketplace block', () => {
   })
 
   it('lists integrations only, with no tabs and no template tiles', () => {
-    const view = render(ViewMarketplace)
+    const view = render(ViewMarketplace, { props: viewMarketplaceProps })
     expect(view.queryAllByRole('tab')).toEqual([])
     expect(view.queryByRole('combobox', { name: 'Search templates' })).toBeNull()
     expect(view.queryByRole('link', { name: 'Astro Blog' })).toBeNull()
@@ -90,7 +102,7 @@ describe('view/view-marketplace block', () => {
   })
 
   it('opens an integration in the drawer, with the state and the install in its header', async () => {
-    const view = render(ViewMarketplace)
+    const view = render(ViewMarketplace, { props: viewMarketplaceProps })
     await fireEvent.click(view.getByRole('button', { name: 'Install Rate Guard' }))
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(
@@ -117,7 +129,9 @@ describe('view/view-marketplace block', () => {
   })
 
   it('marks an integration that already runs somewhere as installed, with Configure', async () => {
-    const view = render(AlreadyInstalled)
+    const view = render(ViewMarketplace, {
+      props: { ...viewMarketplaceProps, activeKey: 'waiting-room' }
+    })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(
       within(drawer).getAllByText('Installed', {
@@ -131,7 +145,9 @@ describe('view/view-marketplace block', () => {
   })
 
   it('installs from the header menu, leaving the applications that already run it disabled', async () => {
-    const view = render(ViewMarketplace, { props: { activeKey: 'waiting-room' } })
+    const view = render(ViewMarketplace, {
+      props: { ...viewMarketplaceProps, activeKey: 'waiting-room' }
+    })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await userEvent.click(
       within(drawer).getByRole('button', { name: 'Install on another application: Waiting Room' })
@@ -173,7 +189,11 @@ describe('view/view-marketplace block', () => {
 
   it('emits open-application from the success toast instead of only closing it', async () => {
     const view = render(ViewMarketplace, {
-      props: { activeKey: 'request-signer', installedApplication: 'storefront' }
+      props: {
+        ...viewMarketplaceProps,
+        activeKey: 'request-signer',
+        installedApplication: 'storefront'
+      }
     })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await fireEvent.click(drawer.querySelector<HTMLButtonElement>('[data-testid="drawer__close"]')!)
@@ -215,6 +235,7 @@ describe('view/view-marketplace block', () => {
   it('reports a failed install inline with Reinstall, and in a permanent toast once the drawer closes', async () => {
     const view = render(ViewMarketplace, {
       props: {
+        ...viewMarketplaceProps,
         activeKey: 'request-signer',
         defaultApplication: 'checkout',
         error: 'The application already runs 10 functions, the most it can hold.'
@@ -292,7 +313,12 @@ describe('view/view-marketplace block', () => {
 
   it('disables Install with a reason while another integration installs', async () => {
     const view = render(ViewMarketplace, {
-      props: { activeKey: 'request-signer', defaultApplication: 'storefront', installing: true }
+      props: {
+        ...viewMarketplaceProps,
+        activeKey: 'request-signer',
+        defaultApplication: 'storefront',
+        installing: true
+      }
     })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     await view.rerender({ activeKey: 'rate-guard' })
@@ -319,7 +345,9 @@ describe('view/view-marketplace block', () => {
 
 describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () => {
   it('SolutionPage emits install and announces nothing itself', async () => {
-    const view = render(SolutionPage)
+    const view = render(SolutionPage, {
+      props: { integration: sampleSolution, installs: sampleSolutionInstalls }
+    })
     // Update sits on the Applications tab; the page opens on Overview.
     await userEvent.click(view.getByRole('tab', { name: 'Applications' }))
     const update = (await view.findAllByRole('button', { name: /^Update to/ }))[0]!
@@ -383,7 +411,7 @@ describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () =>
   })
 
   it('ConfigurePage saves with the queue off, keeping the saved value of a field left empty', async () => {
-    const view = render(ConfigurePage)
+    const view = render(ConfigurePage, { props: configurePageProps })
     const capacity = view.getByRole('textbox', { name: /Capacity/ })
     await fireEvent.update(capacity, '')
     await fireEvent.click(view.getByRole('button', { name: /^Save/ }))
@@ -398,7 +426,7 @@ describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () =>
   })
 
   it('ConfigurePage emits the settings and resets to the saved ones the app passes back', async () => {
-    const view = render(ConfigurePage)
+    const view = render(ConfigurePage, { props: configurePageProps })
     const title = view.getByRole('textbox', { name: /Queue page title/ }) as HTMLInputElement
     await fireEvent.update(title, 'Hold tight')
     await fireEvent.click(view.getByRole('button', { name: /^Save/ }))
@@ -407,5 +435,25 @@ describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () =>
     await view.rerender({ settings: { ...values, title: 'Hold tight' } })
     await waitFor(() => expect(view.queryByRole('button', { name: 'Discard' })).toBeNull())
     expect(document.body.textContent).not.toContain('Waiting Room settings saved.')
+  })
+})
+
+describe('view/view-marketplace with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewMarketplace)
+    await waitFor(() => expect(view.container.textContent).toContain('No integrations yet'))
+    expect(view.container.textContent).not.toContain('Rate Guard')
+  })
+
+  it('says a left-out integration was not found', () => {
+    const view = render(SolutionPage)
+    expect(view.container.textContent).toContain('not found')
+    expect(view.container.textContent).not.toContain('Waiting Room')
+  })
+
+  it('shows the usage and the changelog only when the app gives them', () => {
+    const view = render(SolutionPageVariant)
+    expect(view.getByRole('tab', { name: 'Usage' })).toBeTruthy()
+    expect(view.getByRole('tab', { name: 'Changelog' })).toBeTruthy()
   })
 })

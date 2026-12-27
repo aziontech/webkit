@@ -26,7 +26,6 @@
   import FunctionLoadState from './parts/function-load-state.vue'
   import FunctionSaveBar from './parts/function-save-bar.vue'
   import FunctionSettingsTab from './parts/function-settings-tab.vue'
-  import { sampleService } from './sample'
 
   /** Where the service runs. */
   export type FunctionEditorEnvironment = 'request' | 'gateway'
@@ -69,7 +68,7 @@
   }
 
   export interface FunctionEditorProps {
-    /** The saved service; the editor opens on it and Discard returns to it. Left out, the sample renders. */
+    /** The saved service; the editor opens on it and Discard returns to it. Left out while nothing loads, the page says the function no longer exists. */
     service?: FunctionEditorService
     /** Unsaved edits the editor opens with on top of the service, so it starts dirty. */
     defaultDraft?: Partial<FunctionEditorService>
@@ -126,10 +125,12 @@
   const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
   const { enterFrom } = useEnterFrom(['code', 'settings'], activeTab)
 
-  const pending = computed(() => props.loading || !!toResourceError(props.error))
-  const savedService = computed<FunctionEditorService>(
-    () => props.service ?? (pending.value ? emptyService : sampleService)
-  )
+  const loadError = computed<ResourceErrorInput>(() => {
+    if (toResourceError(props.error)) return props.error
+    return props.service || props.loading ? '' : { status: 404 }
+  })
+  const pending = computed(() => props.loading || !!toResourceError(loadError.value))
+  const savedService = computed<FunctionEditorService>(() => props.service ?? emptyService)
   const draftOf = ({ defaultArgs, ...rest }: FunctionEditorService) => ({
     ...rest,
     args: argumentsText(defaultArgs)
@@ -149,7 +150,7 @@
   const guard = useLeaveGuard(() => ({ ...form }), {
     onDiscard: (saved) => Object.assign(form, saved)
   })
-  Object.assign(form, draftOf({ ...savedService.value, ...props.defaultDraft }))
+  if (props.service) Object.assign(form, draftOf({ ...props.service, ...props.defaultDraft }))
   const dirty = guard.isDirty
   const saving = computed(() => props.saving)
   const saveError = computed(() => props.saveError)
@@ -237,7 +238,7 @@
     <FunctionLoadState
       v-if="pending"
       :tab="activeTab"
-      :error="error"
+      :error="loadError"
       :labels="labels"
       @retry="(event: MouseEvent) => emit('retry', event)"
     />

@@ -8,7 +8,6 @@
 
   import { labelFor, type ServiceWizardForm } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { certificates, environments } from '../sample'
 
   export interface ServiceEnvironmentProps {
     /** Copy that replaces the English defaults, key by key. */
@@ -43,7 +42,7 @@
               v-model="form.environment"
               variant="card"
               orientation="horizontal"
-              :options="environments"
+              :options="copy.environmentOptions"
               aria-labelledby="environment-label"
               aria-describedby="environment-helper"
             />
@@ -62,11 +61,11 @@
                 >
               </div>
               <Select
-                :options="certificates"
+                :options="copy.certificateOptions"
                 v-model="form.certificate"
                 size="large"
                 class="w-full"
-                :display-value="labelFor(certificates)"
+                :display-value="labelFor(copy.certificateOptions)"
               >
                 <Select.Trigger
                   id="certificate"

@@ -15,6 +15,7 @@ import {
 } from 'vue'
 
 import type { AsyncSubmitCopy } from './async-submit-copy'
+import type { AsyncSubmitService } from './async-submit-run'
 import type {
   AsyncSubmitDeployment,
   AsyncSubmitProps,
@@ -22,13 +23,12 @@ import type {
   AsyncSubmitTag
 } from './state-async-submit.vue'
 
-export const REPO = { name: 'web-app', scope: 'acme' }
-
 const RUN_TOAST = 'async-submit-run'
 
-/** The page's props once their defaults apply: only `deployment` may be missing. */
+/** The page's props once their defaults apply: only `deployment` and `service` may be missing. */
 export type AsyncSubmitRunProps = Readonly<
-  Required<Omit<AsyncSubmitProps, 'deployment'>> & Pick<AsyncSubmitProps, 'deployment'>
+  Required<Omit<AsyncSubmitProps, 'deployment' | 'service'>> &
+    Pick<AsyncSubmitProps, 'deployment' | 'service'>
 >
 
 /** What the page does when Edit or Redeploy is pressed, on the page or in a toast. */
@@ -72,24 +72,54 @@ const runStatusTag = (text: AsyncSubmitCopy, status: AsyncSubmitStatus): AsyncSu
   return { label: text.statusIdle, severity: 'neutral' }
 }
 
-const runningMessage = (text: AsyncSubmitCopy): AsyncRunMessage => ({
-  title: text.toastRunning(REPO.name),
-  description: text.toastRunningDescription(`${REPO.scope}/${REPO.name}`)
+/** The service's name and source path as the copy reads them, and the text of a sentence that may open with the name. */
+export interface AsyncSubmitNaming {
+  name: string
+  path: string
+  sentence: (text: string) => string
+}
+
+export function asyncSubmitNaming(
+  service: AsyncSubmitService | undefined,
+  text: AsyncSubmitCopy
+): AsyncSubmitNaming {
+  if (!service)
+    return {
+      name: text.unnamedService,
+      path: text.unnamedService,
+      sentence: (line) =>
+        line.startsWith(text.unnamedService) ? line.charAt(0).toUpperCase() + line.slice(1) : line
+    }
+  return {
+    name: service.name,
+    path: service.scope ? `${service.scope}/${service.name}` : service.name,
+    sentence: (line) => line
+  }
+}
+
+const runningMessage = (text: AsyncSubmitCopy, naming: AsyncSubmitNaming): AsyncRunMessage => ({
+  title: naming.sentence(text.toastRunning(naming.name)),
+  description: naming.sentence(text.toastRunningDescription(naming.path))
 })
 
-const failureMessage = (text: AsyncSubmitCopy, props: AsyncSubmitRunProps): AsyncRunMessage => {
+const failureMessage = (
+  text: AsyncSubmitCopy,
+  props: AsyncSubmitRunProps,
+  naming: AsyncSubmitNaming
+): AsyncRunMessage => {
   const failed = props.steps.find((step) => step.status === 'error')
   return {
-    title: text.toastFailed(REPO.name),
+    title: naming.sentence(text.toastFailed(naming.name)),
     description: props.errorSummary || text.toastFailedDescription(failed?.title ?? text.theDeploy)
   }
 }
 
 const successMessage = (
   text: AsyncSubmitCopy,
-  deployment: AsyncSubmitDeployment
+  deployment: AsyncSubmitDeployment,
+  naming: AsyncSubmitNaming
 ): AsyncRunMessage => ({
-  title: text.toastLive(REPO.name),
+  title: naming.sentence(text.toastLive(naming.name)),
   description: text.toastLiveDescription(deployment.domain)
 })
 
@@ -103,12 +133,14 @@ function runReporter({
   const mounted = ref(true)
   const pageInView = () => mounted.value && globalThis.document?.visibilityState !== 'hidden'
 
+  const naming = () => asyncSubmitNaming(props.service, toValue(copy))
+
   const reportRunning = () =>
     startRun({
       id: RUN_TOAST,
       kind: 'deploy',
-      label: REPO.name,
-      running: runningMessage(toValue(copy)),
+      label: naming().name,
+      running: runningMessage(toValue(copy), naming()),
       reportsInline: pageInView,
       onEdit: () => edit(new MouseEvent('click')),
       onRestart: () => redeploy(new MouseEvent('click'))
@@ -128,9 +160,13 @@ function runReporter({
     const { deployment } = props
     if (next === 'running') reportRunning()
     else if (next === 'error')
-      settle({ status: 'failed', error: props.error, message: failureMessage(text, props) })
+      settle({
+        status: 'failed',
+        error: props.error,
+        message: failureMessage(text, props, naming())
+      })
     else if (next === 'success' && deployment)
-      settle({ status: 'succeeded', message: successMessage(text, deployment) })
+      settle({ status: 'succeeded', message: successMessage(text, deployment, naming()) })
   }
 }
 

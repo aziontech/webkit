@@ -51,7 +51,7 @@ export interface FunctionInstance {
 
 /** The data and request state of one list tab. */
 export interface VersionDetailListState<T> {
-  /** The records; left out, the sample records render (never while loading). */
+  /** The records; left out or empty, the tab shows its empty state. */
   records?: T[]
   /** The records are loading: the table draws skeleton rows. */
   loading?: boolean
@@ -61,8 +61,47 @@ export interface VersionDetailListState<T> {
   error?: string
 }
 
+/** One file of the version's bucket. */
+export interface SourceFile {
+  /** File size in bytes. */
+  bytes: number
+  /** File extension, which picks the glyph. */
+  ext: string
+  /** When it changed last, as an ISO 8601 string. */
+  modifiedAt: string
+  /** Who changed it last. */
+  author: string
+}
+
+/** One folder of the version's bucket. */
+export interface SourceFolder {
+  /** What the folder holds. */
+  children: SourceTree
+}
+
+/** A file or a folder of the Source tab. */
+export type SourceTreeEntry = SourceFile | SourceFolder
+
+/** Files and folders, keyed by name; a folder name ends with a slash. */
+export interface SourceTree {
+  [name: string]: SourceTreeEntry
+}
+
+/** The Source tab's bucket and what it holds. */
+export interface VersionDetailSource {
+  /** Name of the bucket the version serves its files from. */
+  bucket: string
+  /** The files and folders at its root. */
+  files: SourceTree
+}
+
+export const isSourceFolder = (entry: SourceTreeEntry | undefined): entry is SourceFolder =>
+  Boolean(entry && 'children' in entry)
+
 /** The list tabs the page renders when their slot is left out. */
 export interface VersionDetailLists {
+  /** The Source tab; left out, it says there are no source files. */
+  source?: VersionDetailSource
   /** The Device Groups tab. */
   deviceGroups?: VersionDetailListState<DeviceGroup>
   /** The Cache Settings tab. */

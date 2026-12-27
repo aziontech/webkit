@@ -1,3 +1,4 @@
+import type { AsyncSubmitService } from './async-submit-run'
 import type { AsyncSubmitDeployment, AsyncSubmitStep } from './state-async-submit.vue'
 
 const tokenStep: AsyncSubmitStep = {
@@ -303,3 +304,5 @@ export const sampleDeployment: AsyncSubmitDeployment = {
   domain: 'web-app.example.com',
   attempts: 1
 }
+
+export const sampleService: AsyncSubmitService = { name: 'web-app', scope: 'acme' }

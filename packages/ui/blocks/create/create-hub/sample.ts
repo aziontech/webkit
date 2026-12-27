@@ -6,6 +6,8 @@ import type {
 
 export const sampleNow = '2026-11-10T12:00:00Z'
 
+export const sampleAccountName = 'name@example.com'
+
 export const sampleAccounts: CreateHubAccount[] = [
   { label: 'jane-doe', value: 'jane-doe' },
   { label: 'acme', value: 'acme' },

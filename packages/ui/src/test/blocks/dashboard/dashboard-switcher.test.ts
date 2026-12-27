@@ -8,6 +8,7 @@ import SwitcherEmpty from '../../../../blocks/dashboard/dashboard-switcher/varia
 import SwitcherFailed from '../../../../blocks/dashboard/dashboard-switcher/variants/error.vue'
 import SwitcherOwnPeriod from '../../../../blocks/dashboard/dashboard-switcher/variants/own-period.vue'
 import { useToastRegion } from '../../toast-region'
+import { switcherSample } from './sample-props'
 
 useToastRegion()
 
@@ -22,7 +23,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement | undefined
 describe('dashboard/dashboard-switcher', () => {
   it('sets the shared period with a bordered Period Select and updates the comparison', async () => {
-    const view = render(Switcher, { props: { period: '7d' } })
+    const view = render(Switcher, { props: { ...switcherSample, period: '7d' } })
     const trigger = view.getByRole('combobox', { name: 'Period' })
     expect(trigger.textContent).toContain('Last 7 days')
     expect(trigger.closest('[data-variant="ghost"]')).toBeNull()
@@ -61,7 +62,7 @@ describe('dashboard/dashboard-switcher', () => {
     expect(buttonByText('Try again', view.container as HTMLElement)).toBeUndefined()
   })
 
-  it('renders the views and data it is given instead of the sample', () => {
+  it('renders the views and data it is given and nothing else', () => {
     const views: DashboardSwitcherView[] = [
       {
         value: 'checkout',
@@ -95,7 +96,9 @@ describe('dashboard/dashboard-switcher', () => {
   })
 
   it('emits refresh and retry instead of faking a request', async () => {
-    const view = render(Switcher, { props: { error: 'Check your connection and retry.' } })
+    const view = render(Switcher, {
+      props: { views: switcherSample.views, error: 'Check your connection and retry.' }
+    })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
     await fireEvent.click(buttonByText('Try again', view.container as HTMLElement)!)
@@ -109,7 +112,7 @@ describe('dashboard/dashboard-switcher', () => {
   })
 
   it('seeds the Period Select and the comparison from the period model', () => {
-    const view = render(Switcher, { props: { period: '7d' } })
+    const view = render(Switcher, { props: { ...switcherSample, period: '7d' } })
     expect(view.getByRole('combobox', { name: 'Period' }).textContent).toContain('Last 7 days')
     expect(view.container.textContent).toContain('vs previous 7 days')
   })
@@ -117,6 +120,7 @@ describe('dashboard/dashboard-switcher', () => {
   it('rewords its title, period and figures through labels', () => {
     const view = render(Switcher, {
       props: {
+        ...switcherSample,
         period: '7d',
         labels: { title: 'Painéis', period7d: 'Últimos 7 dias', keyFigures: 'Números-chave' }
       }

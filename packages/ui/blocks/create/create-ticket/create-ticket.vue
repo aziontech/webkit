@@ -27,7 +27,6 @@
   import TicketRequestBand from './parts/ticket-request-band.vue'
   import TicketRequesterBand from './parts/ticket-requester-band.vue'
   import TicketSaveActions from './parts/ticket-save-actions.vue'
-  import { sampleAgents, sampleContacts, sampleGroups, sampleTagOptions } from './sample'
 
   /** How the request reached the team. */
   export type CreateTicketChannel = 'Email' | 'Chat' | 'Web form' | 'Phone'
@@ -118,13 +117,13 @@
   export type CreateTicketLabels = Partial<TicketCopy>
 
   export interface CreateTicketProps {
-    /** The contacts the requester search offers. Left out, the sample contacts render. */
+    /** The contacts the requester search offers. Empty, the search finds nobody and Add new contact still works. */
     contacts?: CreateTicketContact[]
-    /** The groups a ticket can be routed to. Left out, the sample groups render. */
+    /** The groups a ticket can be routed to. */
     groups?: CreateTicketGroup[]
-    /** The agents a ticket can be assigned to and mentioned. Left out, the sample agents render. */
+    /** The agents a ticket can be assigned to and mentioned. */
     agents?: CreateTicketAgent[]
-    /** The tags offered while tagging. Left out, the sample tags render. */
+    /** The tags offered while tagging; a new one can still be typed. */
     tagOptions?: string[]
     /** Values the form opens with, such as a kept draft; every field falls back to empty. */
     defaultValues?: Partial<CreateTicketValues>
@@ -138,6 +137,8 @@
     error?: string
     /** The ticket the request created: the success toast names it and the form clears for the next one. */
     created?: CreateTicketCreated
+    /** Name of the signed-in agent, drawn as the account avatar; empty shows a neutral one. */
+    accountName?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateTicketLabels
     /** Where the brand in the header links, the console home. */
@@ -147,16 +148,17 @@
   }
 
   const props = withDefaults(defineProps<CreateTicketProps>(), {
-    contacts: undefined,
-    groups: undefined,
-    agents: undefined,
-    tagOptions: undefined,
+    contacts: () => [],
+    groups: () => [],
+    agents: () => [],
+    tagOptions: () => [],
     defaultValues: () => ({}),
     defaultSubmitted: false,
     loading: false,
     submitting: false,
     error: '',
     created: undefined,
+    accountName: '',
     labels: () => ({}),
     homeHref: '/home',
     ticketsHref: '/tickets'
@@ -172,10 +174,6 @@
   const RESULT_TOAST = 'create-ticket-result'
 
   const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
-
-  const contacts = computed(() => props.contacts ?? (props.loading ? [] : sampleContacts))
-  const groups = computed(() => props.groups ?? (props.loading ? [] : sampleGroups))
-  const agents = computed(() => props.agents ?? (props.loading ? [] : sampleAgents))
 
   const start = props.defaultValues
   const draft = reactive<TicketFormDraft>({
@@ -193,19 +191,17 @@
   const addAnother = ref(false)
   const attempt = ref(0)
 
-  const tagOptions = computed(() => props.tagOptions ?? sampleTagOptions)
-
   const errors = computed(() => ticketErrors(draft, newContact.value, copy.value))
   const message = (field: TicketFormField) => (submitted.value ? errors.value[field] : '')
   const locked = computed(() => props.submitting || props.loading)
 
   const mentions = computed(() =>
-    agents.value.map((agent) => ({ value: agent.id.replace(/^agent-/, ''), label: agent.name }))
+    props.agents.map((agent) => ({ value: agent.id.replace(/^agent-/, ''), label: agent.name }))
   )
 
   const values = (): CreateTicketValues => {
     const { requesterEmail, contactName, contactEmail, ...rest } = draft
-    const picked = contacts.value.find((contact) => contact.email === requesterEmail)
+    const picked = props.contacts.find((contact) => contact.email === requesterEmail)
     return {
       ...rest,
       subject: draft.subject.trim(),
@@ -315,6 +311,7 @@
       :labels="labels"
       :home-href="homeHref"
       :tickets-href="ticketsHref"
+      :account-name="accountName"
       @back="onCancel"
       @account="(event: MouseEvent) => emit('account', event)"
     />

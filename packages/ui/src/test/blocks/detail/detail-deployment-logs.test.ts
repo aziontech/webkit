@@ -20,6 +20,7 @@ import DeploymentQueued from '../../../../blocks/detail/detail-deployment-logs/v
 import DeploymentLogsFailed from '../../../../blocks/detail/detail-deployment-logs/variants/error.vue'
 import InCreateFlow from '../../../../blocks/detail/detail-deployment-logs/variants/in-create-flow.vue'
 import InCreateFlowError from '../../../../blocks/detail/detail-deployment-logs/variants/in-create-flow-error.vue'
+import Preview from '../../../../blocks/detail/detail-deployment-logs/variants/preview.vue'
 import AsyncSubmitFailed from '../../../../blocks/state/state-async-submit/variants/error.vue'
 import AsyncSubmitRunning from '../../../../blocks/state/state-async-submit/variants/running.vue'
 import { useToastRegion } from '../../toast-region'
@@ -49,8 +50,34 @@ describe('detail/detail-deployment-logs', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
-  it('derives the progress from the steps and shows no time for steps that never ran', () => {
+  it('says there are no log lines when it gets no steps', async () => {
     const view = render(DetailDeploymentLogs)
+    expect(view.getByRole('heading', { name: 'Deployment logs', level: 2 })).toBeTruthy()
+    expect(await view.findByText('No log lines yet.')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Access token')
+    expect(view.queryByRole('progressbar')).toBeNull()
+  })
+
+  it('leaves out the facts and the address of a deployment page with no target', () => {
+    const view = render(DeploymentPage, {
+      props: {
+        severity: 'success',
+        message: 'Live.',
+        live: true,
+        author: 'Jane Doe',
+        createdOn: '2026-11-03T12:00:00Z',
+        status: { severity: 'success', label: 'Ready' },
+        environment: 'Production',
+        trigger: { label: 'CLI', icon: 'az az-code', command: 'platform deploy' }
+      }
+    })
+    expect(view.container.textContent).toContain('Jane Doe')
+    expect(view.container.textContent).not.toMatch(/example\.com|web-app|Deployment Settings/)
+    expect(view.getByRole('button', { name: 'Visit' })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('derives the progress from the steps and shows no time for steps that never ran', () => {
+    const view = render(DetailDeploymentLogs, { props: { steps: sampleSteps } })
     const root = view.container as HTMLElement
     expect(view.getByRole('heading', { name: 'Deployment logs', level: 2 })).toBeTruthy()
     const statuses = shownStatuses(root)
@@ -62,7 +89,7 @@ describe('detail/detail-deployment-logs', () => {
   })
 
   it('announces the run in one status region and gives every step its status in words', () => {
-    const view = render(DetailDeploymentLogs)
+    const view = render(DetailDeploymentLogs, { props: { steps: sampleSteps } })
     expect(shownStatuses(view.container as HTMLElement)).toHaveLength(1)
     const triggers = view.getAllByRole('button', { expanded: false })
     expect(triggers.some((trigger) => /Done/.test(trigger.textContent ?? ''))).toBe(true)
@@ -71,7 +98,7 @@ describe('detail/detail-deployment-logs', () => {
   })
 
   it.each([
-    ['Running', DetailDeploymentLogs],
+    ['Running', Preview],
     ['Failed', DeploymentLogsFailed],
     ['InCreateFlowError', InCreateFlowError],
     ['DeploymentDetail', DeploymentDetail],
@@ -277,7 +304,7 @@ describe('detail/detail-deployment-logs', () => {
     expect(view.queryByLabelText('Log view')).toBeNull()
   })
 
-  it('links the service, the resource and the settings the page is given, else the sample console paths', () => {
+  it('links the service, the resource and the settings the page is given', () => {
     const sample = render(DeploymentDetail)
     expect(
       sample.container.querySelector('a[href="/services/1784675753"]'),
@@ -351,6 +378,7 @@ describe('detail/detail-deployment-logs', () => {
   it('rewords its heading and progress through labels', () => {
     const view = render(DetailDeploymentLogs, {
       props: {
+        steps: sampleSteps,
         labels: {
           title: 'Logs da implantação',
           stepsProgress: (done: number, total: number) => `${done} de ${total} etapas`

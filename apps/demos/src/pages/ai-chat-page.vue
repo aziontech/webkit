@@ -28,6 +28,7 @@
   } from '../lib/assistant-model'
   import {
     chatComposer,
+    chatOptions,
     chatPath,
     chatThread,
     chatTitleOf,
@@ -228,6 +229,7 @@
     :home="chatHome"
   >
     <AiChat
+      v-bind="chatOptions"
       :key="chatView"
       :history="false"
       :labels="labels"

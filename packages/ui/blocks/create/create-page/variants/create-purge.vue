@@ -4,6 +4,7 @@
 
   import { PAGE_COPY } from '../lib/page-copy'
   import CreatePurgeForm, { type CreatePurgeValues } from '../parts/create-purge-form.vue'
+  import { sampleAccount } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -21,6 +22,7 @@
 
 <template>
   <CreatePurgeForm
+    :account="sampleAccount"
     :loading="loading"
     @submit="onSubmit"
   />

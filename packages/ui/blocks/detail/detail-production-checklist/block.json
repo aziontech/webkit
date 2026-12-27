@@ -4,7 +4,7 @@
   "title": "Blocks/Detail/DetailProductionChecklist",
   "surface": "app",
   "kind": "fragment",
-  "summary": "A production checklist on a resource overview: a card that names the gates between the generated hostname and production, counts how many are done and lists each as a row, with an expand button (named by a `Tooltip`) and clickable rows that open the same list as a drawer where every step carries its description and its action. Once every gate is done the card collapses to its title with a Ready for Production Tag. Rendered on a resource’s Overview tab. Built from `Card`, `Item`, `Tag`, `IconButton`, `Tooltip`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter` and `Button`.",
+  "summary": "The few setup gates between a live service and production traffic: how many are done, which is next, and a drawer that explains and starts each one. Use it on a resource Overview tab after the first deploy; for the commands of that first deploy use `detail/detail-get-started`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -23,32 +23,40 @@
   "skills": ["azion-ui-states", "azion-ui-microcopy"],
   "primary": {
     "name": "Card",
-    "file": "detail-production-checklist.vue"
+    "summary": "The card with some gates done. Start here for a service that is live but not ready for production.",
+    "file": "detail-production-checklist.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "production-checklist-copy.ts"],
   "variants": [
     {
       "name": "Loading",
-      "summary": "The gates are loading: the card keeps its title and holds skeleton rows; the progress tag, the expand button and the sample never show.",
+      "summary": "Use while the gates load: pass `loading`. The card keeps its title over skeleton rows.",
       "file": "variants/loading.vue",
       "visual": true,
       "stability": "preview"
     },
     {
+      "name": "Empty",
+      "summary": "Use to check a service with no gates to show: pass `[]`. The card keeps its title and says there are no steps.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
       "name": "Error",
-      "summary": "The gates could not load: a danger Alert with Try again takes the place of the rows and emits retry.",
+      "summary": "Use when the gates could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true,
       "stability": "preview"
     },
     {
       "name": "Success",
-      "summary": "Every gate done: the Tag turns into a success Ready for Production, the rows are gone and the header loses its bottom border, so the card closes down to its title and the expand button.",
+      "summary": "Use when every gate is done: the card closes down to its title and Ready for Production.",
       "file": "variants/success.vue"
     },
     {
       "name": "DrawerDetail",
-      "summary": "The drawer open, as the expand button or a row opens it: a right-side drawer with the same progress Tag, the checklist description, every step with its description, and either its action or, once done, a Tag with what it now serves, over a Done footer.",
+      "summary": "Use to open the page on the drawer, where each gate explains itself and offers its action.",
       "file": "variants/drawer-detail.vue"
     }
   ]

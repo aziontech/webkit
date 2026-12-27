@@ -2,13 +2,14 @@
   import Alert from '@aziontech/ui/alert'
   import { type BarListItem } from '@aziontech/ui/bar-list'
   import { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
+  import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
+  import Skeleton from '@aziontech/ui/skeleton'
   import { computed, ref, watch } from 'vue'
 
   import SwitcherCharts from './parts/switcher-charts.vue'
   import SwitcherControls from './parts/switcher-controls.vue'
   import SwitcherFigures from './parts/switcher-figures.vue'
-  import { sampleViewData, sampleViews } from './sample'
   import { SWITCHER_COPY, type SwitcherCopy } from './switcher-copy'
   import { useDashboardSwitcher } from './use-dashboard-switcher'
 
@@ -84,9 +85,9 @@
   export type DashboardSwitcherLabels = Partial<SwitcherCopy>
 
   export interface DashboardSwitcherProps {
-    /** The dashboards in the switcher. Left out, the sample views render. */
+    /** The dashboards in the switcher. Empty or left out, the page says there is none yet. */
     views?: DashboardSwitcherView[]
-    /** The data of the selected view. Left out, the sample renders. */
+    /** The data of the selected view. Left out, the view shows its loading or empty state. */
     data?: DashboardSwitcherData
     /** A request is in flight: with no data it is the first load, with data a refresh. */
     loading?: boolean
@@ -97,7 +98,7 @@
   }
 
   const props = withDefaults(defineProps<DashboardSwitcherProps>(), {
-    views: undefined,
+    views: () => [],
     data: undefined,
     loading: false,
     error: '',
@@ -115,24 +116,16 @@
 
   const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 
-  const views = computed(() => props.views ?? sampleViews)
   const active = computed(
-    () => views.value.find((entry) => entry.value === view.value) ?? views.value[0]
+    () => props.views.find((entry) => entry.value === view.value) ?? props.views[0]
   )
-  const data = computed<DashboardSwitcherData | null>(
-    () =>
-      props.data ??
-      (props.loading || props.error || !active.value
-        ? null
-        : sampleViewData(active.value.value, period.value, quarter.value))
-  )
-  const firstLoad = computed(() => props.loading && data.value === null)
-  const refetching = computed(() => props.loading && data.value !== null)
+  const firstLoad = computed(() => props.loading && !props.data)
+  const refetching = computed(() => props.loading && !!props.data)
 
   const groups = computed(() =>
-    [...new Set(views.value.map((entry) => entry.group))].map((label) => ({
+    [...new Set(props.views.map((entry) => entry.group))].map((label) => ({
       label,
-      views: views.value.filter((entry) => entry.group === label)
+      views: props.views.filter((entry) => entry.group === label)
     }))
   )
   const { quarters, periodOptions, periodInfo, formatters } = useDashboardSwitcher({
@@ -166,11 +159,12 @@
       />
 
       <SwitcherControls
+        v-if="active"
         v-model:view="view"
         v-model:quarter="quarter"
         v-model:period="period"
         :groups="groups"
-        :own-period="Boolean(active?.ownPeriod)"
+        :own-period="Boolean(active.ownPeriod)"
         :period-options="periodOptions"
         :quarters="quarters"
         :refetching="refetching"
@@ -199,7 +193,7 @@
           v-model:active-index="activeIndex"
           :chart="active.chart"
           :breakdown="active.breakdown"
-          :data="data"
+          :data="data ?? null"
           :formatters="formatters"
           :error="error"
           :loading="firstLoad"
@@ -207,6 +201,32 @@
           :labels="labels"
         />
       </section>
+      <EmptyState
+        v-else-if="!loading && !error"
+        bordered
+        icon="az az-chart-bar"
+        :title="copy.noDashboardsTitle"
+        :description="copy.noDashboardsDescription"
+        data-testid="dashboard-switcher__empty"
+      />
+      <div
+        v-else
+        :aria-busy="loading || undefined"
+        class="flex min-w-0 flex-col gap-(--spacing-md)"
+        data-testid="dashboard-switcher__pending"
+      >
+        <Skeleton
+          v-if="loading"
+          width="100%"
+          height="20rem"
+        />
+        <div
+          v-else
+          data-slot="unavailable-band"
+          aria-hidden="true"
+          class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+        />
+      </div>
     </div>
   </div>
 </template>

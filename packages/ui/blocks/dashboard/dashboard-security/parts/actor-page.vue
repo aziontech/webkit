@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { BarListItem } from '@aziontech/ui/bar-list'
   import Button from '@aziontech/ui/button'
-  import Chart, { type ChartSeries } from '@aziontech/ui/chart'
+  import Chart, { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
@@ -15,39 +15,63 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import type { SecurityPeriod } from '../dashboard-security.vue'
   import {
-    sampleActorCategories,
-    sampleActorDestinations,
-    sampleActorFigures,
-    sampleActorFilterProperties,
-    sampleActorOutcomes,
-    sampleActorRows,
-    sampleActors,
-    sampleActorTimeRanges
-  } from '../sample'
+    type ActorActivityRow,
+    type ActorFigures,
+    actorFigures,
+    actorFilterProperties
+  } from '../security-actors'
   import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
   import ActorBarCard from './actor-bar-card.vue'
   import ActorRequestsCard from './actor-requests-card.vue'
 
   export interface ActorPageProps {
+    /** The figure of each outcome tile. Left out, every tile reads as a dash. */
+    figures?: ActorFigures
+    /** One label per interval of Outcomes over time: a string, a number or a Date. */
+    intervals?: ChartLabel[]
+    /** The series of Outcomes over time, one per outcome id. Left out, the card shows its empty state. */
+    outcomes?: ChartSeries[]
+    /** Requests by actor, largest first; their names are the Actor options of the filter. */
+    actors?: BarListItem[]
+    /** Requests by category, largest first; their names are the Category options of the filter. */
+    categories?: BarListItem[]
+    /** Requests by destination host, largest first. */
+    destinations?: BarListItem[]
+    /** The Requests rows, newest first, filtered in the browser. Left out, the card shows its empty state. */
+    rows?: ActorActivityRow[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<SecurityCopy>
   }
 
-  const props = withDefaults(defineProps<ActorPageProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ActorPageProps>(), {
+    figures: () => ({}),
+    intervals: () => [],
+    outcomes: () => [],
+    actors: () => [],
+    categories: () => [],
+    destinations: () => [],
+    rows: () => [],
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
+  const period = defineModel<SecurityPeriod>('period', { default: '24h' })
+
   const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
-  const timeRange = ref('Last 24 hours')
+  const timeRanges = computed(() => [
+    { value: '1h', label: copy.value.lastHour },
+    { value: '24h', label: copy.value.last24Hours },
+    { value: '7d', label: copy.value.last7Days },
+    { value: '30d', label: copy.value.last30Days }
+  ])
+  const timeRangeLabel = (value: string) =>
+    timeRanges.value.find((entry) => entry.value === value)?.label ?? value
   const emptyQuery = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })
   const query = ref<PropertyFilterQuery>(emptyQuery())
   const activeIndex = ref<number | null>(null)
-
-  const hours = Array.from(
-    { length: 24 },
-    (_, index) => new Date(Date.UTC(2026, 10, 9, 15 + index))
-  )
 
   const { formatNumber } = useLocale()
   const formatCount = (value: number) =>
@@ -55,24 +79,30 @@
 
   const searchFields = ['actor', 'outcome', 'category', 'destination']
 
+  const filterProperties = computed(() =>
+    actorFilterProperties(
+      copy.value,
+      props.actors.map((item) => item.name),
+      props.categories.map((item) => item.name)
+    )
+  )
+
   const keeps = (key: string, value: string) => {
     const tokens = query.value.tokens.filter((token) => token.propertyKey === key)
     return (
       !tokens.length ||
-      matchesQuery({ [key]: value }, { ...query.value, tokens }, sampleActorFilterProperties)
+      matchesQuery({ [key]: value }, { ...query.value, tokens }, filterProperties.value)
     )
   }
 
   const filtering = computed(() => query.value.tokens.length > 0)
 
   const filteredRows = computed(() =>
-    sampleActorRows.filter((row) =>
-      matchesQuery(row, query.value, sampleActorFilterProperties, searchFields)
-    )
+    props.rows.filter((row) => matchesQuery(row, query.value, filterProperties.value, searchFields))
   )
 
   const share = computed(() =>
-    sampleActorRows.length ? filteredRows.value.length / sampleActorRows.length : 0
+    props.rows.length ? filteredRows.value.length / props.rows.length : 0
   )
   const outcomeIds: ReadonlySet<string> = new Set([
     'allowed',
@@ -82,18 +112,19 @@
     'denied'
   ])
 
-  const visibleFigures = computed(() =>
-    filtering.value
-      ? sampleActorFigures.map((figure) => {
-          if (!filteredRows.value.length) return { ...figure, value: null, delta: null }
-          const excluded = outcomeIds.has(figure.id) && !keeps('outcome', figure.id)
-          return {
-            ...figure,
-            value: excluded ? 0 : Math.round(figure.value * share.value),
-            delta: null
-          }
-        })
-      : sampleActorFigures
+  const tiles = computed(() =>
+    actorFigures(copy.value).map((definition) => {
+      const { value = null, delta = null } = props.figures[definition.id] ?? {}
+      if (!filtering.value) return { ...definition, value, delta }
+      if (value === null || !filteredRows.value.length)
+        return { ...definition, value: null, delta: null }
+      const excluded = outcomeIds.has(definition.id) && !keeps('outcome', definition.id)
+      return {
+        ...definition,
+        value: excluded ? 0 : Math.round(value * share.value),
+        delta: null
+      }
+    })
   )
 
   const scaled = (entry: ChartSeries): ChartSeries => ({
@@ -102,22 +133,22 @@
   })
 
   const visibleOutcomes = computed<ChartSeries[]>(() => {
-    if (!filtering.value) return sampleActorOutcomes
+    if (!filtering.value) return props.outcomes
     if (!filteredRows.value.length) return []
-    return sampleActorOutcomes.filter((entry) => keeps('outcome', entry.id)).map(scaled)
+    return props.outcomes.filter((entry) => keeps('outcome', entry.id)).map(scaled)
   })
 
   const narrow = (items: BarListItem[], keep: (item: BarListItem) => boolean) =>
     filtering.value ? (filteredRows.value.length ? items.filter(keep) : []) : items
 
   const visibleActors = computed(() =>
-    narrow(sampleActors, (item) => keeps('actor', String(item.id ?? item.name)))
+    narrow(props.actors, (item) => keeps('actor', String(item.id ?? item.name)))
   )
   const visibleCategories = computed(() =>
-    narrow(sampleActorCategories, (item) => keeps('category', String(item.id ?? item.name)))
+    narrow(props.categories, (item) => keeps('category', String(item.id ?? item.name)))
   )
   const visibleDestinations = computed(() =>
-    narrow(sampleActorDestinations, (item) => keeps('destination', item.name))
+    narrow(props.destinations, (item) => keeps('destination', item.name))
   )
 
   const emptyTitle = computed(() =>
@@ -145,10 +176,11 @@
         <template #actions>
           <div class="shrink-0">
             <Select
-              :options="sampleActorTimeRanges"
+              :options="timeRanges"
               variant="ghost"
-              v-model="timeRange"
+              v-model="period"
               size="medium"
+              :display-value="timeRangeLabel"
             >
               <Select.Trigger :aria-label="copy.timeRange" />
               <Select.Content />
@@ -176,7 +208,7 @@
         <div class="flex min-w-0 grow">
           <PropertyFilter
             v-model:query="query"
-            :properties="sampleActorFilterProperties"
+            :properties="filterProperties"
             :total-count="filteredRows.length"
             :show-clear="filteredRows.length > 0"
             :placeholder="copy.filterRequests"
@@ -187,7 +219,7 @@
 
       <StatTileGroup :aria-label="copy.outcomes">
         <StatTile
-          v-for="figure in visibleFigures"
+          v-for="figure in tiles"
           :key="figure.id"
           :label="figure.label"
           :value="figure.value"
@@ -216,7 +248,7 @@
             <Chart
               v-model:active-index="activeIndex"
               :series="visibleOutcomes"
-              :labels="hours"
+              :labels="intervals"
               :format-value="formatCount"
               :empty-title="emptyTitle"
               :empty-description="emptyDescription"

@@ -6,7 +6,7 @@ import { page } from 'vitest/browser'
 
 import RevocationListsNoMatch from '../../../../blocks/view/view-revocation-lists/variants/no-match.vue'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
-import ViewRuleList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
+import RuleListPreview from '../../../../blocks/view/view-rule-list/variants/preview.vue'
 
 afterEach(async () => {
   cleanup()
@@ -51,7 +51,7 @@ describe('view-rule-list layout', () => {
 
   it('fits the Move header on a phone', async () => {
     await page.viewport(390, 844)
-    const view = render(ViewRuleList)
+    const view = render(RuleListPreview)
     const headers = await waitFor(() => {
       const found = [...view.container.querySelectorAll('th')].filter(
         (cell) => cell.textContent?.trim() === 'Move'
@@ -65,7 +65,7 @@ describe('view-rule-list layout', () => {
   it('keeps a description at the start edge and cuts its end in right-to-left', async () => {
     document.documentElement.dir = 'rtl'
     await page.viewport(1280, 900)
-    const view = render(ViewRuleList)
+    const view = render(RuleListPreview)
     const description = await waitFor(() =>
       view.getByText('Sends the www host to the apex domain.')
     )

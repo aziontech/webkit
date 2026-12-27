@@ -4,7 +4,7 @@
   "title": "Blocks/State/StateCreateUnavailable",
   "surface": "app",
   "stability": "preview",
-  "summary": "What a create route renders when the resource cannot be created there (no form in the app, or no create endpoint in the API): the route's PageHeader, then a flush Card with an EmptyState saying what cannot be done and why, Back to Resources and Documentation, and, when another way in exists, a Via CLI row with the command and a CopyButton. Never a form that cannot submit or an error page. A page body for ConsoleLayout.",
+  "summary": "What a create route shows when the resource cannot be created there: what is missing, why, a way back, the docs and, when it exists, the CLI command. Use it when the app has no form or the API has no create endpoint. For an empty list that can create, use `state/state-first-use`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -33,7 +33,7 @@
   "variants": [
     {
       "name": "NoEndpoint",
-      "summary": "No create endpoint: Resources can't be created yet, no surface can add one, existing ones stay editable; no CLI row.",
+      "summary": "No CLI row, because no surface can create one yet; existing ones stay editable. Use it when the API has no create endpoint.",
       "file": "variants/no-endpoint.vue",
       "visual": true
     }

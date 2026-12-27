@@ -1,4 +1,37 @@
+import type { SelectOptionItem } from '@aziontech/ui/select'
+
+import type { DeployFormSetting } from './types'
+
+const BUILD_PRESETS: SelectOptionItem[] = [
+  { label: 'Nuxt', value: 'nuxt' },
+  { label: 'Next.js', value: 'next' },
+  { label: 'Vite', value: 'vite' },
+  { label: 'Astro', value: 'astro' },
+  { label: 'Static files', value: 'static' }
+]
+
+const BUILD_SETTINGS: DeployFormSetting[] = [
+  {
+    name: 'rootDirectory',
+    label: 'Root directory',
+    placeholder: '/',
+    description: "The folder that holds the project's package.json.",
+    required: true,
+    defaultValue: '/'
+  },
+  {
+    name: 'installCommand',
+    label: 'Install command',
+    placeholder: 'npm install',
+    description: "Installs the project's dependencies before the build runs.",
+    required: true,
+    defaultValue: 'npm install'
+  }
+]
+
 export const DEPLOY_TEMPLATE_COPY = {
+  emptyTitle: 'Nothing to deploy yet',
+  emptyDescription: 'Select a template, a repository or a folder, and it deploys from here.',
   headerLabel: 'Console',
   back: 'Back to Creation Center',
   home: 'Azion home',
@@ -20,6 +53,8 @@ export const DEPLOY_TEMPLATE_COPY = {
     'These files deploy once. Connect a Git provider later to ship every push automatically.',
   headingPush: 'This repository deploys on every push, automatically.',
 
+  presets: BUILD_PRESETS,
+  buildFields: BUILD_SETTINGS,
   presetLabel: 'Build preset',
   presetPlaceholder: 'Select a preset',
   presetNone:
@@ -62,6 +97,7 @@ export const DEPLOY_TEMPLATE_COPY = {
   backLabel: 'Back',
   continueLabel: 'Continue',
   moreServices: (count: number) => `${count} more. Type to narrow the list.`,
+  noServices: 'No services yet. Create one, or continue without a service.',
   noServiceMatch: (query: string) => `No service matches “${query}”.`,
   createService: 'Create service',
   skipService: 'Continue without a service',
@@ -73,7 +109,7 @@ export const DEPLOY_TEMPLATE_COPY = {
   thisFieldRequired: 'This field is required.',
   whatGetsAdded: 'What gets added',
   landsOn: (service: string) =>
-    `These land on ${service}. The rule opens in its rules for you to save.`,
+    `These land on ${service || 'the service'}. The rule opens in its rules for you to save.`,
   records: 'Records',
   originRecord: 'Origin',
   originPointsTo: 'points to',
@@ -85,7 +121,7 @@ export const DEPLOY_TEMPLATE_COPY = {
   behaviorSetOrigin: 'Set origin',
   behaviorRequestHeader: 'Add request header',
   behaviorDeliver: 'Deliver',
-  addTo: (service: string) => `Add to ${service}`,
+  addTo: (service: string) => (service ? `Add to ${service}` : 'Add to the service'),
 
   uploadCrumb: 'Upload a project',
   projectName: 'Project name',

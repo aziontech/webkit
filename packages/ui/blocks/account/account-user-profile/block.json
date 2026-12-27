@@ -4,7 +4,7 @@
   "title": "Blocks/Account/AccountUserProfile",
   "stability": "preview",
   "surface": "app",
-  "summary": "An Azion user's profile and personal settings, the body of ConsoleLayout's default slot. A compact header (`Avatar`, name, accent role `Tag`) opens it, then flush, sticky `PageTabs`: Overview, Profile and bio, Security and access, Notifications and Preferences. From 876px the tab content sits beside a sticky rail: an Account details `KeyValueList` (User ID and email with `CopyButton`, time zone, website, join year, last sign-in, profile updated) and below it a Sign-in and security card. Overview opens with a year `ToggleGroup` (a `Select` past five years) above the `StatTile`s, a `ContributionGraph` card with a category filter, and a `Timeline` history. Settings tabs are `SettingsGroup`s of `SettingsRow`s with a `SaveBar` fixed at the bottom of the page; loading draws `Skeleton`s, a failure a danger `Alert`.",
+  "summary": "The signed-in person's profile and personal settings, on five tabs: overview of their activity, profile and bio, security, notifications and preferences. Use it for what one person sees and edits about their own account; for the people of an account use `account/account-users`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -32,10 +32,13 @@
   ],
   "primary": {
     "name": "Default",
-    "file": "account-user-profile.vue"
+    "summary": "Use as the starting page: the Overview tab with the year filter, the totals, the contribution graph and the history beside the account details.",
+    "file": "account-user-profile.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
+    "sample-requests.ts",
     "user-profile-model.ts",
     "user-profile-copy.ts",
     "parts/profile-header.vue",
@@ -46,49 +49,50 @@
     "parts/profile-notifications-tab.vue",
     "parts/profile-preferences-tab.vue",
     "parts/profile-select.vue",
-    "composables/use-profile-focus.ts"
+    "composables/use-profile-focus.ts",
+    "composables/use-profile-form.ts"
   ],
   "variants": [
     {
       "name": "Profile",
-      "summary": "The Profile and bio tab: personal information, contact and links, and contribution visibility.",
+      "summary": "Use to open on Profile and bio: personal information, contact and links, and who sees the contributions.",
       "file": "variants/profile.vue"
     },
     {
       "name": "Security",
-      "summary": "The Security and access tab for an account that signs in with a password: password fields with live requirements, multi-factor and personal tokens.",
+      "summary": "Use to open on Security and access for a person who signs in with a password: password fields, multi-factor and personal tokens.",
       "file": "variants/security.vue"
     },
     {
       "name": "SecuritySso",
-      "summary": "The Security and access tab when the organization's SSO and SCIM provider manages the password and requires multi-factor: the controls are locked and say why.",
+      "summary": "Use when the SSO provider of the organization manages the password and requires multi-factor: the controls are locked and say why.",
       "file": "variants/security-sso.vue"
     },
     {
       "name": "Notifications",
-      "summary": "The Notifications tab: the notification email, the three scheduled digests and the real-time alerts.",
+      "summary": "Use to open on Notifications: the notification email, the scheduled digests, the real-time alerts and product news.",
       "file": "variants/notifications.vue"
     },
     {
       "name": "Preferences",
-      "summary": "The Preferences tab: theme and the Keyboard shortcuts switch that hides every shortcut hint when off.",
+      "summary": "Use to open on Preferences: the theme, reduced motion and the keyboard shortcuts switch.",
       "file": "variants/preferences.vue"
     },
     {
       "name": "Empty",
-      "summary": "A new user with no contributions yet: zero metrics, an empty graph and the Timeline's empty state in place of the history.",
+      "summary": "Use for a new person with no contribution yet: zero totals, an empty graph and an empty history.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "The first load: Skeletons in the header, the metrics, the graph and the history.",
+      "summary": "Use on the first load: Skeletons in the header, the totals, the graph and the history.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The profile failed to load: a danger Alert with Try again replaces the page.",
+      "summary": "Use when the profile did not load: a danger alert with the reason and Try again replaces the page; a 403 or a 404 shows its own state instead.",
       "file": "variants/error.vue",
       "visual": true
     }

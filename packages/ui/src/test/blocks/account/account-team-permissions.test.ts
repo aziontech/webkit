@@ -5,11 +5,18 @@ import { userEvent } from 'vitest/browser'
 import AccountTeamPermissions from '../../../../blocks/account/account-team-permissions/account-team-permissions.vue'
 import CreateTeamPage from '../../../../blocks/account/account-team-permissions/parts/create-team-page.vue'
 import EditTeamPage from '../../../../blocks/account/account-team-permissions/parts/edit-team-page.vue'
+import {
+  sampleEditedTeam,
+  sampleTeams
+} from '../../../../blocks/account/account-team-permissions/sample'
 import CreateTeam from '../../../../blocks/account/account-team-permissions/variants/create-team.vue'
 import EditTeam from '../../../../blocks/account/account-team-permissions/variants/edit-team.vue'
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountTeamPermissions, { ...options, props: { teams: sampleTeams, ...options.props } })
 
 useToastRegion()
 
@@ -42,7 +49,7 @@ const memberNames = () =>
   )
 describe('account-team-permissions', () => {
   it('rewords the list and the team pages through labels', async () => {
-    const view = render(AccountTeamPermissions, {
+    const view = renderPage({
       props: {
         labels: { title: 'Times e permissões', createTeam: 'Criar time', statusActive: 'Ativo' }
       }
@@ -58,7 +65,7 @@ describe('account-team-permissions', () => {
   })
 
   it('repeats each team status in the name cell for a phone', () => {
-    const view = render(AccountTeamPermissions)
+    const view = renderPage()
     const summaries = [
       ...view.container.querySelectorAll<HTMLElement>('[data-slot="narrow-summary"]')
     ].map((summary) => summary.textContent?.trim())
@@ -67,7 +74,7 @@ describe('account-team-permissions', () => {
   })
 
   it('filters by the status as the cell names it', async () => {
-    const view = render(AccountTeamPermissions, {
+    const view = renderPage({
       props: { labels: { statusActive: 'Ativo', statusInactive: 'Pausado' } }
     })
     const filter = view.getByRole('combobox', { name: 'Filter teams' })
@@ -78,7 +85,7 @@ describe('account-team-permissions', () => {
   })
 
   it('says the access model the same way as Users: role for the account, teams for resources', () => {
-    const view = render(AccountTeamPermissions)
+    const view = renderPage()
     expect(view.container.textContent).toContain(
       "A person's role decides what they can do on the account; their teams decide which resources they reach."
     )
@@ -86,7 +93,7 @@ describe('account-team-permissions', () => {
   })
 
   it('shows the view-table controls row over the teams', async () => {
-    const view = render(AccountTeamPermissions)
+    const view = renderPage()
     expect(view.getByRole('button', { name: 'Download CSV' })).not.toBeDisabled()
     expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
     expect(view.getByText('Administrators')).toBeTruthy()
@@ -110,12 +117,13 @@ describe('account-team-permissions', () => {
     await waitFor(() => expect(view.container.textContent).toContain('Acme support'))
     expect(view.container.textContent).not.toContain('Administrators')
     view.unmount()
-    const empty = render(AccountTeamPermissions, { props: { teams: [] } })
+    const empty = render(AccountTeamPermissions)
     expect(empty.container.textContent).toContain('No teams yet')
+    expect(empty.container.textContent).not.toContain('Administrators')
   })
 
   it('emits the row actions and the confirmed delete instead of faking them', async () => {
-    const view = render(AccountTeamPermissions)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: /Actions for Developers/ }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Duplicate' })))
     expect(view.emitted<unknown[]>('row-action')![0][1]).toMatchObject({
@@ -253,6 +261,16 @@ describe('account/account-team-permissions EditTeam', () => {
     expect(all.permissions).toHaveLength(18)
   })
 
+  it('says the team was not found, never a sample, when no team is passed', () => {
+    const view = render(EditTeamPage)
+    expect(view.getByText('Team not found')).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Back to Teams and permissions' })).toHaveAttribute(
+      'href',
+      '/settings/teams'
+    )
+    expect(view.queryByLabelText(/^Name\b/)).toBeNull()
+  })
+
   it('asks for a user before Add and adds the one chosen', async () => {
     const view = render(EditTeam)
     await userEvent.click(view.getByRole('button', { name: 'Add' }))
@@ -355,7 +373,7 @@ describe('account/account-team-permissions keyboard', () => {
 
 describe('account/account-team-permissions parts are props in, events out (A7-R6-3)', () => {
   it('EditTeam emits the values and delete, and says nothing itself', async () => {
-    const view = render(EditTeamPage)
+    const view = render(EditTeamPage, { props: { team: sampleEditedTeam } })
     await fireEvent.update(view.getByLabelText(/^Name\b/), 'Platform')
     await userEvent.click(await view.findByRole('button', { name: 'Save' }))
     expect(view.emitted<[{ name: string }]>('submit')?.[0]?.[0]?.name).toBe('Platform')

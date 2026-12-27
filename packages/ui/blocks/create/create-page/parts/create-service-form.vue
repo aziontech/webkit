@@ -57,6 +57,8 @@
     loading?: boolean
     /** Why the create request failed, shown in an inline error with Try again under the page title. */
     error?: string
+    /** The signed-in account, the avatar label; empty shows a neutral avatar. */
+    account?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
     /** Where the list breadcrumb links. */
@@ -74,6 +76,7 @@
     validated: false,
     loading: false,
     error: '',
+    account: '',
     listHref: '/services',
     homeHref: '/home',
     labels: () => ({})
@@ -156,6 +159,7 @@
 <template>
   <CreationFrame
     :home-href="homeHref"
+    :account-label="account"
     data-block="create/create-page"
     :back-label="copy.backToServices"
     :breadcrumb="breadcrumb"

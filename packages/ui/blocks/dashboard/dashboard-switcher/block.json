@@ -3,7 +3,7 @@
   "name": "DashboardSwitcher",
   "title": "Blocks/Dashboard/DashboardSwitcher",
   "surface": "app",
-  "summary": "The dashboards hub: one page that switches between every dashboard of the account. A `PageHeader` named Dashboards sits over the controls row: a grouped `Select` of the dashboards (Platform, Security, Business and Yours) with a chart icon, a bordered Period `Select` that sets the shared period, and a Refresh `IconButton` in a `Tooltip` at the end. Under the controls, a placeholder body for the chosen dashboard (in an app, render the real dashboard block there, and `dashboard-configurable` for Custom): four `StatTile`s with a `Hint` each and the comparison period, a `ChartCard` with the dashboard's `Chart` and its tooltip total, and a `ChartCard` with a ranked `BarList`. Switching the dashboard loads its body (Skeletons in place); changing the period or pressing Refresh refetches it, holding the previous render. A dashboard that owns its period (Executive summary, Spend, Project status) hides the shared Period `Select` and shows its own quarter `ToggleGroup` instead. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+  "summary": "One page that switches between the dashboards of an account, grouped in a Select, over a shared period or the quarter of the ones that own it. Use it as the hub when there are several dashboards. For a single one, use its own block, such as `dashboard/dashboard-analytics`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -26,7 +26,9 @@
   "skills": ["azion-ui-data-viz", "azion-ui-states", "azion-ui-navigation"],
   "primary": {
     "name": "Default",
-    "file": "dashboard-switcher.vue"
+    "summary": "The hub with a dashboard selected. Start here when an account has several.",
+    "file": "dashboard-switcher.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -39,24 +41,24 @@
   "variants": [
     {
       "name": "OwnPeriod",
-      "summary": "Executive summary chosen: a dashboard that owns its period, so the shared Period `Select` is hidden and a quarter `ToggleGroup` takes their place in the controls row; the tiles compare against the previous quarter and the chart runs week by week.",
+      "summary": "Use for a dashboard that reads quarters: mark its view `ownPeriod`, and a quarter toggle replaces the period.",
       "file": "variants/own-period.vue"
     },
     {
       "name": "Loading",
-      "summary": "The body of the chosen dashboard while it loads: the controls stay usable, the tiles, the chart and the ranked list render their own Skeleton in their final boxes, so nothing reflows when the data arrives.",
+      "summary": "Use while the selected dashboard loads: pass `views` and `loading`. The controls stay usable.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The chosen dashboard could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
+      "summary": "Use when the selected dashboard could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     },
     {
       "name": "Empty",
-      "summary": "The period has no data: the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`), and the controls stay usable to widen the period.",
+      "summary": "Use when the period has no data: the tiles read as dashes and the controls stay to widen the period.",
       "file": "variants/empty.vue",
       "visual": true
     }

@@ -7,13 +7,14 @@
 
   import type { ServiceWizardForm, ServiceWizardNames } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { domainTypes, platformDomainSuffix } from '../sample'
 
   export interface ServiceDomainCardProps {
     /** The messages of the fields Next flagged. */
     errors: Record<string, string>
     /** The names the service, deployment and domain get. */
     names: ServiceWizardNames
+    /** The end of every free platform domain, with its leading dot. */
+    platformDomainSuffix: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WizardCopy>
   }
@@ -42,7 +43,7 @@
       <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
         <ToggleGroup
           v-model="form.domainType"
-          :options="domainTypes"
+          :options="copy.domainTypes"
           size="large"
           fluid
           :aria-label="copy.domainTypeLabel"

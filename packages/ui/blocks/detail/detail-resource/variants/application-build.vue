@@ -5,7 +5,12 @@
 
   import ApplicationBuildPage from '../parts/application-build-page.vue'
   import { RESOURCE_COPY as copy } from '../resource-copy'
-  import { buildApplication } from '../sample'
+  import {
+    buildApplication,
+    buildApplicationDeployments,
+    buildApplicationVersions,
+    buildToken
+  } from '../sample'
 
   const emit = defineEmits<{
     /** An item of the application actions menu was picked, `copy-url` or `settings`. */
@@ -60,6 +65,10 @@
 
 <template>
   <ApplicationBuildPage
+    :application="buildApplication"
+    :versions="buildApplicationVersions"
+    :deployments="buildApplicationDeployments"
+    :token="buildToken"
     v-model:tab="tab"
     :saving="saving"
     :deploying="deploying"

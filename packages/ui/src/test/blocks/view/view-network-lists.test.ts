@@ -10,6 +10,8 @@ import NoMatch from '../../../../blocks/view/view-network-lists/variants/no-matc
 import ViewNetworkLists from '../../../../blocks/view/view-network-lists/view-network-lists.vue'
 import { expectNoA11yViolations } from '../../axe'
 
+const viewNetworkListsProps = { networkLists: sampleNetworkLists }
+
 const rows = () => Array.from(document.body.querySelectorAll<HTMLElement>('[data-focus-row]'))
 const rowOf = (name: string) => rows().find((row) => row.textContent?.includes(name))
 const button = (root: Element, name: string) =>
@@ -36,7 +38,7 @@ const menuItem = async (rowName: string, label: string) => {
 
 describe('view/view-network-lists block', () => {
   it('links each list to its page and shows its type and status', async () => {
-    const view = render(ViewNetworkLists)
+    const view = render(ViewNetworkLists, { props: viewNetworkListsProps })
     await waitFor(() => expect(rows().length).toBe(10))
     const row = rowOf('Blocked scanners')!
     expect(row.textContent).toContain('IP/CIDR')
@@ -93,7 +95,9 @@ describe('view/view-network-lists block', () => {
   })
 
   it('shows the starting search as a token the reader can remove', async () => {
-    const view = render(ViewNetworkLists, { props: { defaultText: 'partner' } })
+    const view = render(ViewNetworkLists, {
+      props: { ...viewNetworkListsProps, defaultText: 'partner' }
+    })
     await waitFor(() => expect(rows()).toHaveLength(1))
     const token = view.container.querySelector<HTMLElement>('[data-testid$="__token"]')
     expect(token?.textContent).toContain('partner')
@@ -113,8 +117,8 @@ describe('view/view-network-lists block', () => {
     expect(view.emitted<[Event, { value: string }]>('row-action')[1]![1].value).toBe('view')
   })
 
-  it('emits delete after the typed phrase and drops a sample row', async () => {
-    const view = render(ViewNetworkLists)
+  it('emits delete after the typed phrase and keeps the row until the app drops it', async () => {
+    const view = render(ViewNetworkLists, { props: viewNetworkListsProps })
     await waitFor(() => expect(rows().length).toBe(10))
     await menuItem('Office egress', 'Delete')
     const confirm = await confirmDialog()
@@ -123,6 +127,10 @@ describe('view/view-network-lists block', () => {
     await waitFor(() => expect(submit.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(submit)
     expect(view.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('7398')
+    expect(rowOf('Office egress')).toBeDefined()
+    await view.rerender({
+      networkLists: sampleNetworkLists.filter((list) => list.name !== 'Office egress')
+    })
     await waitFor(() => expect(rowOf('Office egress')).toBeUndefined())
   })
 })
@@ -167,5 +175,19 @@ describe('view/view-network-lists refresh (A9-B07-5)', () => {
     const before = rows().length
     await view.rerender({ loading: true })
     expect(rows().length).toBe(before)
+  })
+})
+
+describe('view/view-network-lists with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewNetworkLists)
+    await waitFor(() => expect(view.container.textContent).toContain('No network lists yet'))
+    expect(view.container.textContent).not.toContain('203.0.113')
+  })
+
+  it('says a left-out list was not found', () => {
+    const view = render(NetworkListDetail)
+    expect(view.container.textContent).toContain('Network list not found')
+    expect(view.container.textContent).not.toContain('203.0.113')
   })
 })

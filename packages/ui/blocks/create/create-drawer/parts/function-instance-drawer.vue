@@ -27,7 +27,6 @@
     hasSchemaFields
   } from '../lib/function-instance'
   import { parseJsonObject } from '../lib/parse-json-object'
-  import { sampleFunctionInstances, sampleFunctions } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import FunctionInstanceList from './function-instance-list.vue'
   import FunctionInstanceLoadState from './function-instance-load-state.vue'
@@ -48,9 +47,9 @@
 
   const props = withDefaults(
     defineProps<{
-      /** The function instances of the resource. Left out, the sample renders. */
+      /** The function instances of the resource. Empty, the list says so. */
       instances?: FunctionInstanceRecord[]
-      /** The functions an instance can run, each with its args schema. Left out, the sample functions. */
+      /** The functions an instance can run, each with its args schema. */
       functions?: FunctionInstanceFunction[]
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       saving?: boolean
@@ -64,8 +63,8 @@
       labels?: Partial<DrawerCopy>
     }>(),
     {
-      instances: undefined,
-      functions: undefined,
+      instances: () => [],
+      functions: () => [],
       saving: false,
       error: '',
       instanceLoading: false,
@@ -85,8 +84,6 @@
     retry: [event: MouseEvent, instance: FunctionInstanceRecord]
   }>()
 
-  const instances = computed(() => props.instances ?? sampleFunctionInstances)
-  const functions = computed(() => props.functions ?? sampleFunctions)
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
   const VIEWS = computed(() => [
     { label: copy.value.viewFields, value: 'fields' },
@@ -96,7 +93,7 @@
   const open = defineModel<boolean>('open', { default: false })
   const editingId = defineModel<string>('editKey', { default: '' })
   const submitting = computed(() => props.saving)
-  const editing = computed(() => instances.value.find((item) => item.id === editingId.value))
+  const editing = computed(() => props.instances.find((item) => item.id === editingId.value))
   const instanceFailed = computed(() => !!toResourceError(props.instanceError))
   const instanceBlocked = computed(
     () => !!editingId.value && (props.instanceLoading || instanceFailed.value)
@@ -119,11 +116,11 @@
   const jsonMarkers = ref<CodeEditorMarker[]>([])
 
   const selected = computed(() =>
-    functions.value.find((option) => option.value === form.functionId)
+    props.functions.find((option) => option.value === form.functionId)
   )
   const withFields = computed(() => hasSchemaFields(selected.value))
   const functionLabel = (value: string) =>
-    functions.value.find((option) => option.value === value)?.label ?? ''
+    props.functions.find((option) => option.value === value)?.label ?? ''
   const title = computed(() =>
     editingId.value ? copy.value.editFunctionInstance : copy.value.addFunctionInstance
   )

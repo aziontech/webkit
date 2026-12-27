@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import CreateHub from '../create-hub.vue'
-  import { sampleAccounts, sampleTemplates } from '../sample'
+  import { sampleAccountName, sampleAccounts, sampleTemplates } from '../sample'
 </script>
 
 <template>
@@ -9,5 +9,6 @@
     scope="acme-labs"
     :repositories="[]"
     :templates="sampleTemplates"
+    :account-name="sampleAccountName"
   />
 </template>

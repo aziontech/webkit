@@ -2,7 +2,7 @@
   import { ref } from 'vue'
 
   import DashboardHome, { type HomeDashboardDomainAvailability } from '../dashboard-home.vue'
-  import { sampleRegisteredDomains } from '../sample'
+  import { sampleRegisteredDomains, sampleUserName } from '../sample'
 
   const availability = ref<HomeDashboardDomainAvailability>()
 
@@ -13,6 +13,7 @@
 
 <template>
   <DashboardHome
+    :user-name="sampleUserName"
     :workloads="[]"
     :applications="[]"
     :domains="[]"

@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -15,7 +16,6 @@
   import { useRevocationClock } from '../composables/use-revocation-clock'
   import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from '../lib/revocation-lists-copy'
   import { revocationStatus } from '../lib/revocation-status'
-  import { sampleRevocationListDetail } from '../sample'
   import type {
     RevocationList,
     RevocationListDetail,
@@ -27,13 +27,13 @@
   import RevokedCertificatesTable from './revoked-certificates-table.vue'
 
   export interface RevocationListDetailProps {
-    /** The list the page shows. Left out, the sample renders. */
+    /** The list the page shows. Left out, with nothing loading or failed, the page says the list was not found. */
     list?: RevocationListDetail
     /** The list is loading: the heading keeps its place and every value is a skeleton. */
     loading?: boolean
     /** Why the list could not load; a danger alert with Try again replaces the page body. */
     error?: string
-    /** The time the status is computed against. Left out, the sample clock with the sample, the current time otherwise. */
+    /** The time the status is computed against. Left out, the current time. */
     now?: Date
     /** The replace request is in flight. */
     saving?: boolean
@@ -86,14 +86,8 @@
     () => props.deleteError
   )
 
-  const record = computed<RevocationListDetail | null>(
-    () => props.list ?? (props.loading || props.error ? null : sampleRevocationListDetail)
-  )
-  const clock = useRevocationClock(
-    () => props.now,
-    () => Boolean(props.list)
-  )
-  const relativeNow = computed(() => props.now ?? (props.list ? undefined : clock.value))
+  const record = computed<RevocationListDetail | null>(() => props.list ?? null)
+  const clock = useRevocationClock(() => props.now)
   const status = computed(() =>
     record.value ? revocationStatus(record.value.nextUpdate, clock.value) : 'Current'
   )
@@ -153,6 +147,19 @@
           :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
+        <Card
+          v-else-if="!record && !loading"
+          :padded="false"
+        >
+          <template #default>
+            <EmptyState
+              size="medium"
+              icon="az az-shield-check"
+              :title="copy.notFoundTitle"
+              :description="copy.notFoundDescription"
+            />
+          </template>
+        </Card>
         <template v-else>
           <Alert
             v-if="notice"
@@ -184,7 +191,7 @@
               :title="copy.revokedCertificates"
               :description="copy.revokedDescription"
             />
-            <ConfigProvider :now="relativeNow">
+            <ConfigProvider :now="now">
               <RevokedCertificatesTable
                 :certificates="record?.revoked ?? []"
                 :list-name="record?.name ?? 'revocation-list'"

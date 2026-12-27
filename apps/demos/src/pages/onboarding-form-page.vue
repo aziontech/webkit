@@ -4,6 +4,10 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { samplePlans } from '../blocks/account-change-plan-drawer.sample'
+  import {
+    sampleAccount,
+    samplePlans as sampleOnboardingPlans
+  } from '../blocks/account-onboarding-form.sample'
   import OnboardingForm, {
     type OnboardingFormDraft,
     type OnboardingFormValues
@@ -114,6 +118,8 @@
     :key="formKey"
     class="max-h-(--demo-viewport-height)"
     v-model:step="step"
+    :account="sampleAccount"
+    :plans="sampleOnboardingPlans"
     :default-values="defaultValues"
     :loading="loading"
     :error="error"

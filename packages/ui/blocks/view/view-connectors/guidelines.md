@@ -61,9 +61,9 @@ Fields turn invalid only after a save press: a `FieldError` under each, the addr
 
 ## Data
 
-The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
+The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; the page and the form never read it. With `connectors` left out the list is empty; the form in edit mode with no `connector` and nothing loading opens blank, so check that the connector exists before you render it. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
 
-| List prop     | Type                                    | What it does                                                                                        |
+| Prop          | Type                                    | What it does                                                                                        |
 | ------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `connectors`  | `ViewConnectorsRecord[]`                | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                  |
 | `loading`     | `boolean`                               | A request is in flight: with no rows the first load, with rows a refresh.                           |
@@ -72,8 +72,9 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | `deleting`    | `boolean`                               | The delete is in flight; the dialog stays open and Delete spins.                                    |
 | `deleteError` | `string`                                | Why the delete was refused; the dialog stays open and the row stays.                                |
 | `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `connectors`: the server filters, sorts and pages; Refresh calls it again. |
+| `labels`      | `ViewConnectorsLabels`                  | Copy that replaces the English defaults, key by key.                                                |
 
-| List event   | Payload                         | When                                                      |
+| Event        | Payload                         | When                                                      |
 | ------------ | ------------------------------- | --------------------------------------------------------- |
 | `create`     | `(event)`                       | Create connector, in the heading or the empty card.       |
 | `refresh`    | `(event)`                       | Refresh.                                                  |
@@ -81,7 +82,9 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | `row-action` | `(event, { value, connector })` | Edit or Clone in the row menu, or Enter on a focused row. |
 | `delete`     | `(event, connector)`            | The delete dialog was confirmed.                          |
 
-| Form prop     | Type                       | What it does                                                                             |
+The form, `parts/connector-form.vue`, takes:
+
+| Prop          | Type                       | What it does                                                                             |
 | ------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
 | `mode`        | `'create' \| 'edit'`       | The create page or the settings page.                                                    |
 | `connector`   | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form. |
@@ -96,7 +99,7 @@ The form emits `submit(event, values)` only once the values pass `connectorError
 
 ## Live on API v6
 
-The review of the console against API v6 names no path for Connectors, and this repository holds no pinned v6 contract, so every path below is not pinned yet. Pin them from the contract before the screen goes live.
+The review of the console against API v6 names no path for Connectors, so every path below is not pinned yet. Take each one from the API reference before the screen goes live.
 
 | Block surface                | Request                                   | Path           |
 | ---------------------------- | ----------------------------------------- | -------------- |
@@ -122,7 +125,7 @@ The record and the form keep their own shape; an adapter beside the page maps th
 | `target`, `targets`                                                  | derived: the addresses, the bucket or the endpoint | Derived in the adapter, never typed by the API.                                                |
 | `lastEditor`, `modifiedAt`                                           | `last_editor`, `last_modified`                     | Show the muted dash of `TableCellTime`; do not hide the column.                                |
 
-The screen keeps its full standard when the API lacks a field: the gap is recorded for the API team, and the UI does not degrade to mirror it (owner rule, F12-BN-3).
+The screen keeps its full standard when the API lacks a field; it does not degrade to mirror the gap.
 
 ## Do
 
@@ -161,7 +164,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 ## States
 
-- List: the sample connectors, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
+- List: the connectors passed in `connectors`, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the connectors could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no connectors (`[]`); a flush card with one `EmptyState` and the only Create connector.

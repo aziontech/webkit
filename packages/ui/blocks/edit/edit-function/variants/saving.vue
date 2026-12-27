@@ -7,6 +7,7 @@
 
 <template>
   <EditFunction
+    :service="sampleService"
     :default-draft="{ code }"
     saving
   />

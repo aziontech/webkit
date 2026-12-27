@@ -16,12 +16,14 @@ import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import NoStatus from '../../../../blocks/view/view-rule-list/variants/no-status.vue'
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
-import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const viewRuleListProps = { rules: sampleApplicationRules }
+const ruleBuilderDrawerProps = { catalog: sampleRuleCatalog }
 
 const labelOf = (button: Element) => {
   const copy = button.cloneNode(true) as Element
@@ -59,7 +61,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('moves a rule with the arrow keys on its Table grip, announces it and keeps focus on the moved rule', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const grip = view.getByRole('button', { name: 'Reorder Docs rewrite, position 5 of 5' })
     grip.focus()
     await fireEvent.keyDown(grip, { key: 'ArrowUp' })
@@ -82,7 +84,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('keeps the locked default rule first and disables its controls with the reason', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const grip = view.getByRole('button', { name: 'Reorder Default rule, position 1 of 5' })
     expect(grip.hasAttribute('disabled')).toBe(true)
     await fireEvent.keyDown(view.getByRole('button', { name: /^Reorder Maintenance page/ }), {
@@ -101,7 +103,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('moves a rule one place with Move down, announces it in its phase and keeps focus', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     await fireEvent.click(view.getByRole('button', { name: 'Move Maintenance page down' }))
     expect(requestNames(view.container as HTMLElement).slice(0, 3)).toEqual([
       'Default rule',
@@ -119,7 +121,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('raises the save bar after a change, and Discard restores the saved order', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     expect(view.queryByRole('button', { name: 'Review changes' })).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Move Compress assets up' }))
     await fireEvent.click(view.getByRole('switch', { name: 'Run Cache bypass' }))
@@ -136,6 +138,7 @@ describe('view/view-rule-list block', () => {
   it('lists every moved and toggled rule per phase in the review dialog, emits save, then closes when saving ends', async () => {
     const view = render(RulesList, {
       props: {
+        ...viewRuleListProps,
         defaultEdits: [
           { phase: 'request', id: 're-docs', to: 2 },
           { phase: 'request', id: 're-maintenance', active: true },
@@ -185,7 +188,7 @@ describe('view/view-rule-list block', () => {
     const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
     try {
       const view = render(RulesList, {
-        props: { defaultEdits: [{ phase: 'request', id: 're-docs', to: 2 }] }
+        props: { ...viewRuleListProps, defaultEdits: [{ phase: 'request', id: 're-docs', to: 2 }] }
       })
       const before = requestNames(view.container as HTMLElement)
       const leaving = hooks[0]!({ path: '/applications' }, { path: '/applications/1/rules' })
@@ -208,6 +211,7 @@ describe('view/view-rule-list block', () => {
   it('keeps the review dialog open with Save again when the save fails', async () => {
     const view = render(RulesList, {
       props: {
+        ...viewRuleListProps,
         defaultEdits: [{ phase: 'request', id: 're-docs', to: 2 }],
         defaultReviewOpen: true,
         saving: true
@@ -259,7 +263,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('moves a rule to the position typed in its Order cell and keeps focus in the field', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const field = view.getByRole('textbox', {
       name: 'Position of Docs rewrite in the Request phase. Type a number from 2 to 5 to move it.'
     }) as HTMLInputElement
@@ -282,7 +286,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('keeps a rule in place when the typed position is cancelled or not a number', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const name =
       'Position of Redirect www in the Request phase. Type a number from 2 to 5 to move it.'
     const field = view.getByRole('textbox', { name }) as HTMLInputElement
@@ -297,7 +301,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('shows the drag handle and the position field, and reveals Move up and down on hover or focus', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     await waitFor(() =>
       expect(view.container.querySelector('[data-reorder-handle]')).not.toBeNull()
     )
@@ -331,7 +335,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('disables the position of the locked rule with its reason', () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const field = view.getByRole('textbox', {
       name: 'Position 1 of Default rule in the Request phase. The default rule runs first and stays first.'
     }) as HTMLInputElement
@@ -339,7 +343,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('turns reordering off while a filter narrows the list', async () => {
-    const view = render(Searching)
+    const view = render(RulesList, { props: { ...viewRuleListProps, defaultSearch: 'cache' } })
     expect(view.getByText(/Reordering is off while a filter narrows the list/)).toBeTruthy()
     const moves = view.getAllByRole('button', { name: /^Move .+ (up|down)$/ })
     expect(moves.length).toBeGreaterThan(0)
@@ -510,7 +514,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('focuses Filter rules on / with nothing focused', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const field = await waitFor(() => view.getByRole('combobox', { name: 'Filter rules' }))
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
@@ -518,7 +522,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('names each rule with a link button that emits edit with the event and the rule', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     await fireEvent.click(view.getByRole('button', { name: 'Docs rewrite' }))
     const [event, rule] = view.emitted<unknown[]>('edit')![0] as [MouseEvent, { name: string }]
     expect(event).toBeInstanceOf(MouseEvent)
@@ -526,7 +530,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('offers Clear filters in a phase the filter empties', async () => {
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     await userEvent.type(view.getByRole('combobox', { name: 'Filter rules' }), 'kubernetes{Enter}')
     const clear = await waitFor(() => view.getAllByRole('button', { name: 'Clear filters' }))
     await fireEvent.click(clear[0]!)
@@ -550,7 +554,7 @@ describe('view/view-rule-list block', () => {
 
   it('folds the position controls into a Move menu on a phone and moves the rule from it', async () => {
     await page.viewport(390, 844)
-    const view = render(RulesList)
+    const view = render(RulesList, { props: viewRuleListProps })
     const trigger = await waitFor(() =>
       view.getByRole('button', { name: 'Move Docs rewrite, position 5 of 5' })
     )
@@ -583,7 +587,7 @@ describe('view/view-rule-list block', () => {
   })
 
   it('scrolls in its own ScrollArea when scrollable', () => {
-    const view = render(RulesList, { props: { scrollable: true } })
+    const view = render(RulesList, { props: { ...viewRuleListProps, scrollable: true } })
     expect(view.getByRole('region', { name: 'Rules' }).dataset['slot']).toBe('scroll-area')
   })
 
@@ -593,6 +597,7 @@ describe('view/view-rule-list block', () => {
     try {
       const view = render(RuleBuilderDrawer, {
         props: {
+          ...ruleBuilderDrawerProps,
           open: true,
           seed: {
             name: 'Block bots',
@@ -634,6 +639,7 @@ describe('view/view-rule-list block', () => {
   it('renames its heading, filter and actions through labels', () => {
     const { container, getByRole, getByLabelText } = render(RulesList, {
       props: {
+        ...viewRuleListProps,
         labels: { title: 'Regras', addRule: 'Adicionar regra', filterAriaLabel: 'Filtrar regras' }
       }
     })
@@ -689,6 +695,7 @@ describe('view/view-rule-list block', () => {
   it('drops the status edits it opens with when the rules carry no status', () => {
     const view = render(RulesList, {
       props: {
+        ...viewRuleListProps,
         showStatus: false,
         defaultEdits: [{ phase: 'request', id: 're-www', active: false }]
       }
@@ -698,7 +705,11 @@ describe('view/view-rule-list block', () => {
 
   it('ignores unsaved edits and keeps an empty phase without Add rule when read-only', () => {
     const edited = render(RulesList, {
-      props: { readonly: true, defaultEdits: [{ phase: 'request', id: 're-www', active: false }] }
+      props: {
+        ...viewRuleListProps,
+        readonly: true,
+        defaultEdits: [{ phase: 'request', id: 're-www', active: false }]
+      }
     })
     expect(edited.queryByRole('button', { name: 'Review changes' })).toBeNull()
     expect(edited.getByText(/This version is read-only/)).toBeTruthy()
@@ -727,7 +738,9 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
     ) as HTMLButtonElement
 
   it('emits apply with the event and the form at once, and closes when the app sets no saving', async () => {
-    const view = render(RuleBuilderDrawer, { props: { open: true, seed } })
+    const view = render(RuleBuilderDrawer, {
+      props: { ...ruleBuilderDrawerProps, open: true, seed }
+    })
     const drawer = await waitFor(() => dialog()!)
     await fireEvent.click(save(drawer))
     const [[event, form]] = view.emitted<[Event, { name: string }]>('apply')!
@@ -737,11 +750,13 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
   })
 
   it('drops the Status group and its switch when the rules carry no status', async () => {
-    render(RuleBuilderDrawer, { props: { open: true, seed } })
+    render(RuleBuilderDrawer, { props: { ...ruleBuilderDrawerProps, open: true, seed } })
     const drawer = await waitFor(() => dialog()!)
     expect(within(drawer).getByRole('switch', { name: 'Active' })).toBeTruthy()
     cleanup()
-    render(RuleBuilderDrawer, { props: { open: true, seed, showStatus: false } })
+    render(RuleBuilderDrawer, {
+      props: { ...ruleBuilderDrawerProps, open: true, seed, showStatus: false }
+    })
     const reduced = await waitFor(() => dialog()!)
     expect(within(reduced).queryByRole('switch', { name: 'Active' })).toBeNull()
     expect(reduced.textContent).not.toContain('Status')
@@ -785,7 +800,9 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
   })
 
   it('stays open on Escape, with no Close, while the app saves (A9-B07-3)', async () => {
-    const view = render(RuleBuilderDrawer, { props: { open: true, seed, saving: true } })
+    const view = render(RuleBuilderDrawer, {
+      props: { ...ruleBuilderDrawerProps, open: true, seed, saving: true }
+    })
     const drawer = await waitFor(() => dialog()!)
     await fireEvent.keyDown(drawer, { key: 'Escape' })
     expect(within(drawer).queryByRole('button', { name: 'Close' })).toBeNull()
@@ -800,7 +817,11 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
   it('focuses the missing variable, not the filled name (A9-B07-6)', async () => {
     const condition = { join: null, variable: '', operator: 'starts-with' as const, argument: '/' }
     render(RuleBuilderDrawer, {
-      props: { open: true, seed: { ...seed, criteria: [{ conditions: [condition] }] } }
+      props: {
+        ...ruleBuilderDrawerProps,
+        open: true,
+        seed: { ...seed, criteria: [{ conditions: [condition] }] }
+      }
     })
     const drawer = await waitFor(() => dialog()!)
     await fireEvent.click(save(drawer))
@@ -850,7 +871,9 @@ describe('view/view-rule-list rule behaviors (A9-B07-7, A9-B07-8)', () => {
   const controls = (name: string) =>
     Array.from(document.querySelectorAll<HTMLElement>(`[role="dialog"] [data-control="${name}"]`))
   const openBuilder = async (...types: string[]) => {
-    render(RuleBuilderDrawer, { props: { open: true, seed: seedWith('request', ...types) } })
+    render(RuleBuilderDrawer, {
+      props: { ...ruleBuilderDrawerProps, open: true, seed: seedWith('request', ...types) }
+    })
     await waitFor(() => expect(controls('type')).toHaveLength(types.length))
   }
 
@@ -883,7 +906,7 @@ describe('view/view-rule-list rule behaviors (A9-B07-7, A9-B07-8)', () => {
 
   it('keeps the behaviors of a response rule opened after a request rule, even one outside the catalog', async () => {
     const view = render(RuleBuilderDrawer, {
-      props: { open: true, seed: seedWith('request', 'deliver') }
+      props: { ...ruleBuilderDrawerProps, open: true, seed: seedWith('request', 'deliver') }
     })
     await waitFor(() => expect(behaviorsShown()).toEqual(['Deliver']))
     await view.rerender({ open: false })
@@ -896,7 +919,7 @@ describe('view/view-rule-list rule behaviors (A9-B07-7, A9-B07-8)', () => {
 
   it('drops the argument when the operator takes none', async () => {
     const view = render(RuleBuilderDrawer, {
-      props: { open: true, seed: seedWith('request', 'deliver') }
+      props: { ...ruleBuilderDrawerProps, open: true, seed: seedWith('request', 'deliver') }
     })
     await waitFor(() => expect(behaviorsShown()).toEqual(['Deliver']))
     const criteria = document.body.querySelector<HTMLElement>('[data-row] button[role="combobox"]')!
@@ -918,5 +941,13 @@ describe('view/view-rule-list rule behaviors (A9-B07-7, A9-B07-8)', () => {
         if (phases[id]) expect(definition?.phases, `${id} ${type}`).toContain(phases[id])
       }
     }
+  })
+})
+
+describe('view/view-rule-list with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(RulesList)
+    await waitFor(() => expect(view.container.textContent).toContain('No request rules yet'))
+    expect(view.container.textContent).not.toContain('Docs rewrite')
   })
 })

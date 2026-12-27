@@ -14,7 +14,7 @@
 
   /** The card on file and the card being typed. */
   export interface OnboardingFormCard {
-    /** Last four digits of the card on file. */
+    /** Last four digits of the card on file; empty when there is none. */
     last4: string
     /** Brand of the card on file. */
     brand: PaymentBrandId
@@ -70,8 +70,13 @@
   }
 
   defineExpose({
-    /** Checks the card being typed and keeps it when it is valid; true when none is typed. */
-    keep: (): boolean => !editing.value || updateCard()
+    /** Checks the card being typed and keeps it when it is valid; true when none is typed. With no card on file it opens the card form instead. */
+    keep: (): boolean => {
+      if (editing.value) return updateCard()
+      if (card.value.last4) return true
+      startEditing()
+      return false
+    }
   })
 
   const SAVED_CARD_CLASS =
@@ -89,13 +94,16 @@
           v-if="!editing"
           :class="SAVED_CARD_CLASS"
         >
-          <PaymentBrand :brand="card.brand" />
+          <PaymentBrand
+            v-if="card.last4"
+            :brand="card.brand"
+          />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            {{ copy.endingIn(card.last4) }}
+            {{ card.last4 ? copy.endingIn(card.last4) : copy.noCard }}
           </p>
           <Button
             :id="changeId"
-            :label="copy.change"
+            :label="card.last4 ? copy.change : copy.addCard"
             variant="outline"
             size="small"
             @click="startEditing"

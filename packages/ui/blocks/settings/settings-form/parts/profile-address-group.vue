@@ -10,8 +10,8 @@
 
   import { useFormCopy } from '../composables/use-form-copy'
   import { type CountryOption, countryOptions } from '../countries'
+  import type { ProfileAccountForm } from '../lib/profile-account'
   import type { ProfileGroupProps } from '../lib/profile-group'
-  import type { ProfileAccountForm } from '../sample'
 
   export interface ProfileAddressGroupProps extends ProfileGroupProps {
     /** The Country choices; left out, every ISO 3166 country named in the page locale. */

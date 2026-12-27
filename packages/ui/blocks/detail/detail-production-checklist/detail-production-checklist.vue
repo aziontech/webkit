@@ -5,6 +5,7 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import PanelBody from '@aziontech/ui/panel-body'
@@ -19,7 +20,6 @@
     PRODUCTION_CHECKLIST_COPY,
     type ProductionChecklistCopy
   } from './production-checklist-copy'
-  import { sampleSteps } from './sample'
 
   /** One gate between the generated hostname and production. */
   export interface ProductionChecklistStep {
@@ -42,11 +42,11 @@
   export type ProductionChecklistLabels = Partial<ProductionChecklistCopy>
 
   export interface ProductionChecklistProps {
-    /** The gates, in order. Left out, the sample renders. */
+    /** The gates, in order. Left out or empty, the card shows its empty state. */
     steps?: ProductionChecklistStep[]
     /** Opens the drawer on mount when v-model:open is not bound. */
     defaultOpen?: boolean
-    /** The gates are loading: the card holds skeleton rows and the sample never shows. */
+    /** The gates are loading: the card holds skeleton rows. */
     loading?: boolean
     /** Why the gates could not load, shown in a danger alert with Try again in place of the rows. */
     error?: string
@@ -55,7 +55,7 @@
   }
 
   const props = withDefaults(defineProps<ProductionChecklistProps>(), {
-    steps: undefined,
+    steps: () => [],
     defaultOpen: false,
     loading: false,
     error: '',
@@ -81,7 +81,7 @@
   }))
 
   const blocked = computed(() => props.loading || props.error !== '')
-  const steps = computed(() => props.steps ?? (blocked.value ? [] : sampleSteps))
+  const empty = computed(() => props.steps.length === 0)
 
   const onStepAction = (event: MouseEvent, step: ProductionChecklistStep) => {
     open.value = false
@@ -93,11 +93,11 @@
     emit('done', event)
   }
 
-  const doneCount = computed(() => steps.value.filter((step) => step.done).length)
-  const nextId = computed(() => steps.value.find((step) => !step.done)?.id ?? '')
-  const complete = computed(() => steps.value.length > 0 && doneCount.value === steps.value.length)
+  const doneCount = computed(() => props.steps.filter((step) => step.done).length)
+  const nextId = computed(() => props.steps.find((step) => !step.done)?.id ?? '')
+  const complete = computed(() => props.steps.length > 0 && doneCount.value === props.steps.length)
   const progressLabel = computed(() =>
-    complete.value ? copy.value.ready : copy.value.progress(doneCount.value, steps.value.length)
+    complete.value ? copy.value.ready : copy.value.progress(doneCount.value, props.steps.length)
   )
   const stepStatus = (step: ProductionChecklistStep) =>
     step.done
@@ -124,7 +124,7 @@
         <h2 class="truncate text-label-md text-(--text-default)">{{ copy.title }}</h2>
 
         <Tag
-          v-if="!blocked"
+          v-if="!blocked && !empty"
           :label="progressLabel"
           :severity="complete ? 'success' : 'neutral'"
           size="small"
@@ -133,7 +133,7 @@
       </div>
 
       <Tooltip
-        v-if="!blocked"
+        v-if="!blocked && !empty"
         :content="copy.expand"
         class="shrink-0"
       >
@@ -174,6 +174,13 @@
           height="1.5rem"
         />
       </div>
+      <EmptyState
+        v-else-if="empty"
+        size="small"
+        icon="az az-square-check"
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
+      />
       <div
         v-else-if="!complete"
         class="flex flex-col"
@@ -230,6 +237,7 @@
           <div class="flex min-w-0 items-center gap-(--spacing-sm)">
             <DrawerTitle>{{ copy.title }}</DrawerTitle>
             <Tag
+              v-if="!empty"
               :label="progressLabel"
               :severity="complete ? 'success' : 'neutral'"
               size="small"

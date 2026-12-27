@@ -1,7 +1,10 @@
 <script setup lang="ts">
+  import { sampleGeneralGroup } from '../sample'
   import SavePerGroup from './save-per-group.vue'
 </script>
 
 <template>
-  <SavePerGroup :general="{ defaultDraft: { language: 'es' }, loading: true }" />
+  <SavePerGroup
+    :general="{ values: sampleGeneralGroup, defaultDraft: { language: 'es' }, loading: true }"
+  />
 </template>

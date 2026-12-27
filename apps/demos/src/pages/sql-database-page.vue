@@ -4,7 +4,7 @@
   import { computed, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { sampleDatabaseName } from '../blocks/view-query-editor.sample'
+  import { sampleDatabaseName, sampleTemplates } from '../blocks/view-query-editor.sample'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -90,6 +90,7 @@
     :name="sampleDatabaseName"
     :tables="listed"
     :history="sqlHistory"
+    :templates="sampleTemplates"
     :result="result"
     :running="running"
     :loading="loading"

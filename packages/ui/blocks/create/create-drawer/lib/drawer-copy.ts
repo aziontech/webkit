@@ -35,6 +35,7 @@ export const DRAWER_COPY = {
   kindOwnDescription: 'Use your own DNS and point it to this resource.',
   domainPlaceholder: 'my-resource',
   certificate: 'Certificate',
+  certificateFreeName: 'Free platform certificate',
   certificateFree: 'Served by the free platform certificate, issued and renewed automatically.',
   certificateChosen: (name: string) => `Served with ${name}.`,
   certificateMatched: (name: string) =>
@@ -60,10 +61,14 @@ export const DRAWER_COPY = {
 
   addRecord: 'Add record',
   addRecordDescription:
-    'A new record in example.com, and how the zone should answer requests for it.',
+    'A new record in this zone, and how the zone should answer requests for it.',
+  addRecordDescriptionIn: (zone: string) =>
+    `A new record in ${zone}, and how the zone should answer requests for it.`,
   editRecord: 'Edit record',
   editRecordDescription:
-    'What the record in example.com answers with, and how the zone should answer requests for it.',
+    'What the record answers with, and how the zone should answer requests for it.',
+  editRecordDescriptionIn: (zone: string) =>
+    `What the record in ${zone} answers with, and how the zone should answer requests for it.`,
   recordSettingsHint:
     'Which addresses are associated with the domain and how the zone should handle requests.',
   recordNamePlaceholder: 'subdomain',
@@ -175,35 +180,9 @@ export const DRAWER_COPY = {
   cidrsMissing: 'Add at least one IPv4 address or CIDR range.',
   cidrsInvalid: (entries: string) => `Invalid IPv4 address or CIDR range: ${entries}.`,
 
-  createDeploymentSettings: 'Create deployment settings',
-  deploymentSettingsDescription:
-    'A Deployment Setting says how a deploy routes: whether versions lock the resource IDs they shipped with, and how many of them take traffic. An environment publishes with exactly one.',
-  deploymentGeneralHint:
-    'How this strategy is identified in the Deployment Settings list and in the field that applies it.',
-  deploymentNamePlaceholder: 'production-hardened',
-  deploymentNameHint: 'How this strategy reads in the Deployment Settings field.',
-  deploymentDescriptionPlaceholder: 'Storefront traffic for production',
-  deploymentDescriptionHint: 'Optional. Used for internal identification.',
-  deploymentActiveHint:
-    'When disabled, the strategy stays in the list but no deployment can apply it.',
-  routingPolicy: 'Routing and policy',
-  routingPolicyHint:
-    'How versions bind to the resources they ship with, and how traffic reaches them.',
-  bindingPolicy: 'Binding policy',
-  bindingPolicyHint:
-    'Defines whether each version locks its resource IDs or allows them to change.',
-  bindingStrict: 'Strict',
-  bindingStrictDescription: 'Lock resource IDs to each version. Promoted versions stay Strict.',
-  bindingFlexible: 'Flexible',
-  bindingFlexibleDescription: 'Allow resource IDs to change across versions.',
-  versionPolicy: 'Deployment version policy',
-  versionPolicyHint: 'Defines how many versions can receive traffic.',
-  versionPolicyNote: 'Cannot be changed after the deployment is created.',
-  shareServices: 'Share across services',
-  shareServicesDescription:
-    'Let more than one service publish with this configuration, so a single deploy reaches every environment bound to it. Turn it off to keep the setting to one service.',
-
   functionInstances: 'Function instances',
+  noInstances: 'No function instances yet',
+  noInstancesDescription: 'Add one to run a function on this resource.',
   addFunctionInstance: 'Add function instance',
   editFunctionInstance: 'Edit function instance',
   saveFunctionInstance: 'Save function instance',
@@ -250,10 +229,12 @@ export const DRAWER_COPY = {
     'It was deleted after this list loaded. Close the drawer and refresh the list.',
 
   origins: 'Origins',
-  originsDescription: 'Where storefront fetches the content it serves.',
+  originsDescription: 'Where this resource fetches the content it serves.',
+  noOrigins: 'No origins yet',
+  noOriginsDescription: 'Add the first server this resource fetches content from.',
   addOrigin: 'Add origin',
   addOriginDescription:
-    'An origin is a server storefront fetches content from. Name it, then say how to reach it.',
+    'An origin is a server this resource fetches content from. Name it, then say how to reach it.',
   originNameDescription: 'A unique identifier. Lower-case letters, numbers, and hyphen.',
   originNamePlaceholder: 'my-origin',
   originNameInvalid: 'Use lower-case letters, numbers, and hyphen only.',
@@ -261,7 +242,7 @@ export const DRAWER_COPY = {
   optional: 'Optional',
   connection: 'Connection',
   protocol: 'Protocol',
-  protocolDescription: 'How storefront connects to the origin.',
+  protocolDescription: 'How this resource connects to the origin.',
   selectProtocol: 'Select a protocol',
   protocolHttps: 'HTTPS only',
   protocolHttp: 'HTTP only',
@@ -274,11 +255,13 @@ export const DRAWER_COPY = {
   options: 'Options',
   originActiveDescription: 'Send traffic to the origin as soon as it is added.',
   requestLogging: 'Request logging',
-  requestLoggingDescription: 'Record the requests storefront sends to this origin.',
+  requestLoggingDescription: 'Record the requests this resource sends to this origin.',
 
   customPages: 'Custom pages',
   customPagesDescription:
-    'The pages the storefront resource serves in place of an error. Each status code is fetched from a connector; a connector the resource does not have yet is created in a second drawer.',
+    'The pages this resource serves in place of an error. Each status code is fetched from a connector; a connector the resource does not have yet is created in a second drawer.',
+  noPages: 'No custom pages yet',
+  noPagesDescription: 'Errors show the platform pages until you add one.',
   addPage: 'Add page',
   addPageDescription:
     'The page served for one status code, fetched from a connector of this resource. Select the connector, or create it here.',

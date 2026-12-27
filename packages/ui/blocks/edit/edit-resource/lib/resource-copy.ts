@@ -1,4 +1,8 @@
+import { RESOURCE_OPTIONS_COPY } from './resource-options-copy'
+
 export const RESOURCE_COPY = {
+  ...RESOURCE_OPTIONS_COPY,
+
   save: 'Save',
   savingChanges: 'Saving changes…',
   discard: 'Discard',
@@ -346,7 +350,7 @@ export const RESOURCE_COPY = {
   deploymentSettingsInfo:
     'Deployment Settings centralize the services, policies and error pages that environments share. ' +
     'Every environment a domain answers in is linked to one automatically, matching that environment’s deployment policy.',
-  linkedAutomatically: 'Linked Automatically',
+  linkedAutomatically: 'Linked automatically',
   deploymentSettingsPolicyOnly: (policy: string) =>
     `Only ${policy} Deployment Settings can be linked to this environment.`,
   deploymentSettingPlaceholder: 'Select a deployment setting',

@@ -2,6 +2,11 @@
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import {
+    sampleScopes,
+    sampleSettings,
+    sampleVariables
+  } from '../blocks/create-deploy-template.sample'
   import CreateDeployTemplate from '../blocks/create-deploy-template.vue'
   import DeployForm, {
     type DeployFormSubmission
@@ -54,7 +59,12 @@
       domain: `${values.repoName}.example.com`,
       dnssec: false
     })
-    deployRun.start({ id: resource.id, name: resource.name, domain: resource.domain })
+    deployRun.start({
+      id: resource.id,
+      name: resource.name,
+      domain: resource.domain,
+      scope: 'acme'
+    })
     void leave(`/console/resources/${resource.id}/deploy`)
   }
 </script>
@@ -69,7 +79,10 @@
     :crumb-href="crumbHref"
     home-href="/console"
     :account="account.name"
+    :scopes="sampleScopes"
     :default-scope="scope"
+    :settings="loading ? [] : sampleSettings"
+    :variables="loading ? [] : sampleVariables"
     :default-repo-name="repoName"
     :loading="loading"
     @deploy="onDeploy"

@@ -1,4 +1,4 @@
-# Account usage
+# AccountUsage
 
 The Usage page of an organization: what its plan includes each month and how much the current billing cycle used, one amount per row. The reader opens it to check whether a limit is close before it is billed past it, and to change the plan when one is. It is its own item in the organization settings menu, beside Billing, and a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the breadcrumbs, the ⌘K palette and the `<main>`.
 
@@ -37,7 +37,7 @@ While `loading`, three cards of Skeleton rows replace the bands and Change plan 
 
 ## Data
 
-The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the page renders when both `limits` and `plan` are left out (and never while `loading` or `error` is set). Pass either one and the page is in data mode: nothing else falls back to the sample, and a missing `plan` reads as no plan.
+The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the preview passes. A left-out `plan` reads as no plan and left-out `limits` as no usage yet, never a sample.
 
 | Prop      | Type                 | What it does                                                                    |
 | --------- | -------------------- | ------------------------------------------------------------------------------- |
@@ -52,7 +52,33 @@ The page takes the limits and the plan through props and emits every action; it 
 | `change-plan` | `(event)` | Change plan in the heading, or Choose a plan with none. |
 | `retry`       | `(event)` | Try again after a failed first load.                    |
 
-To go live, render the page from a route that owns the request, send `change-plan` to the plan picker, and delete `sample.ts` and its import.
+To go live, render the page from a route that owns the request and send `change-plan` to the plan picker:
+
+```vue
+<script setup lang="ts">
+  import { useRouter } from 'vue-router'
+
+  import { useAccountUsage } from '@/api'
+  import AccountUsage from './account-usage.vue'
+
+  const router = useRouter()
+  const { data, pending, error, refresh } = useAccountUsage()
+  const loadError = 'Could not load your usage. Try again in a moment.'
+</script>
+
+<template>
+  <AccountUsage
+    :limits="data?.limits ?? []"
+    :plan="data?.plan ?? null"
+    :loading="pending"
+    :error="error ? loadError : ''"
+    @change-plan="router.push('/account/billing')"
+    @retry="refresh"
+  />
+</template>
+```
+
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 

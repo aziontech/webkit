@@ -1,4 +1,4 @@
-# Get started
+# DetailGetStarted
 
 The first thing a user reads about a resource they created from the CLI and have not deployed yet. They need the exact commands to build and ship it, in order, for the path they work with: the CLI on their own machine or a GitHub Actions workflow. The block names the two paths, lets them pick one and walks them through three numbered steps, each with commands they can copy.
 
@@ -36,12 +36,13 @@ One `CodeBlock` per step with `:line-numbers="false"` and a `copy-aria-label` th
 
 ## Data
 
-The block fetches nothing; the steps are its copy. `GetStartedProps` and `GetStartedPath` are exported from `detail-get-started.vue`, and `sample.ts` holds the sample resource name the link command fills in when `resourceName` is left out.
+The block fetches nothing; the steps are its copy. `GetStartedProps` and `GetStartedPath` are exported from `detail-get-started.vue`, and `sample.ts` holds the resource name `variants/preview.vue` passes. The block never reads it: with `resourceName` left out, the link command holds the `<resource-name>` placeholder (`namePlaceholder` in the copy).
 
-| Prop           | Type                 | What it does                                              |
-| -------------- | -------------------- | --------------------------------------------------------- |
-| `resourceName` | `string`             | The resource slug in the Link your project command.       |
-| `v-model`      | `'cli' \| 'actions'` | The open path; left unbound, the toggle keeps it locally. |
+| Prop           | Type                 | What it does                                                                 |
+| -------------- | -------------------- | ---------------------------------------------------------------------------- |
+| `resourceName` | `string`             | The resource slug in the Link your project command; left out, a placeholder. |
+| `v-model`      | `'cli' \| 'actions'` | The open path; left unbound, the toggle keeps it locally.                    |
+| `labels`       | `GetStartedLabels`   | Copy that replaces the English defaults, key by key.                         |
 
 | Event               | Payload  | When                       |
 | ------------------- | -------- | -------------------------- |
@@ -51,6 +52,7 @@ To go live, pass the resource the page shows:
 
 ```vue
 <script setup lang="ts">
+  import { useResource } from '@/api'
   import DetailGetStarted from './detail-get-started.vue'
 
   const { data: resource } = useResource()
@@ -64,7 +66,7 @@ To go live, pass the resource the page shows:
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 ## Do
 

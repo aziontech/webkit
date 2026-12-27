@@ -11,26 +11,30 @@ import DeviceAuthorizationCard from '../../../../blocks/auth/auth-sign-in/parts/
 import MfaCodeCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-code-card.vue'
 import MfaSetupCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-setup-card.vue'
 import OauthConsentCard from '../../../../blocks/auth/auth-sign-in/parts/oauth-consent-card.vue'
+import {
+  deviceRequest,
+  deviceScopes,
+  mfaAccount,
+  mfaSetupKey,
+  oauthClient,
+  oauthScopes,
+  recoveryCodes,
+  signedInAccount
+} from '../../../../blocks/auth/auth-sign-in/sample'
 import TokenSignIn from '../../../../blocks/auth/auth-sign-in/token-sign-in.vue'
 import CheckInbox from '../../../../blocks/auth/auth-sign-in/variants/check-inbox.vue'
 import DeviceAuthorization from '../../../../blocks/auth/auth-sign-in/variants/device-authorization.vue'
-import EmailAlreadyRegistered from '../../../../blocks/auth/auth-sign-in/variants/email-already-registered.vue'
 import IncorrectCredentials from '../../../../blocks/auth/auth-sign-in/variants/incorrect-credentials.vue'
 import Invite from '../../../../blocks/auth/auth-sign-in/variants/invite.vue'
 import InviteExpired from '../../../../blocks/auth/auth-sign-in/variants/invite-expired.vue'
 import LinkExpired from '../../../../blocks/auth/auth-sign-in/variants/link-expired.vue'
-import Locked from '../../../../blocks/auth/auth-sign-in/variants/locked.vue'
 import MfaCode from '../../../../blocks/auth/auth-sign-in/variants/mfa-code.vue'
 import MfaSetup from '../../../../blocks/auth/auth-sign-in/variants/mfa-setup.vue'
-import NoAccessToken from '../../../../blocks/auth/auth-sign-in/variants/no-access-token.vue'
 import OauthConsent from '../../../../blocks/auth/auth-sign-in/variants/oauth-consent.vue'
 import PersonalToken from '../../../../blocks/auth/auth-sign-in/variants/personal-token.vue'
 import ProvidersLoading from '../../../../blocks/auth/auth-sign-in/variants/providers-loading.vue'
-import RateLimited from '../../../../blocks/auth/auth-sign-in/variants/rate-limited.vue'
-import RejectedToken from '../../../../blocks/auth/auth-sign-in/variants/rejected-token.vue'
 import ServerError from '../../../../blocks/auth/auth-sign-in/variants/server-error.vue'
 import SignUp from '../../../../blocks/auth/auth-sign-in/variants/sign-up.vue'
-import Submitting from '../../../../blocks/auth/auth-sign-in/variants/submitting.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../axe'
@@ -42,6 +46,14 @@ afterEach(() => {
 })
 
 useToastRegion()
+
+const PASSWORD_STEP = {
+  step: 'password' as const,
+  defaultValues: { email: 'jane.doe@example.com', password: 'correct-horse-battery' }
+}
+const CONSENT = { client: oauthClient, account: signedInAccount, scopes: oauthScopes }
+const DEVICE = { request: deviceRequest, account: signedInAccount, scopes: deviceScopes }
+const SETUP = { account: mfaAccount, setupKey: mfaSetupKey, recoveryCodes }
 
 const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find(
@@ -61,7 +73,10 @@ describe('auth/auth-sign-in#ProvidersLoading', () => {
 
   it('rewords the authorize and multi-factor cards through labels', () => {
     const consent = render(OauthConsentCard, {
-      props: { labels: { allow: 'Permitir', deny: 'Negar', signedInAs: 'Conectado como' } }
+      props: {
+        ...CONSENT,
+        labels: { allow: 'Permitir', deny: 'Negar', signedInAs: 'Conectado como' }
+      }
     })
     expect(consent.getByRole('button', { name: 'Permitir' })).toBeTruthy()
     expect(consent.getByRole('button', { name: 'Negar' })).toBeTruthy()
@@ -70,7 +85,7 @@ describe('auth/auth-sign-in#ProvidersLoading', () => {
     expect(consent.getByText(/Authorized apps/)).toBeTruthy()
     consent.unmount()
     const linked = render(OauthConsentCard, {
-      props: { authorizedAppsHref: 'https://example.com/account/authorized-apps' }
+      props: { ...CONSENT, authorizedAppsHref: 'https://example.com/account/authorized-apps' }
     })
     expect(linked.getByRole('link', { name: 'Authorized apps' }).getAttribute('href')).toBe(
       'https://example.com/account/authorized-apps'
@@ -326,7 +341,7 @@ describe('auth/auth-sign-in#OauthConsent', () => {
   })
 
   it('emits allow with the scopes and deny, and shows no answer the app did not give', async () => {
-    const view = render(OauthConsentCard)
+    const view = render(OauthConsentCard, { props: CONSENT })
     await fireEvent.click(view.getByRole('button', { name: 'Allow' }))
     const [allowEvent, scopes] = view.emitted<[MouseEvent, { id: string }[]]>('allow')[0]
     expect(allowEvent).toBeInstanceOf(MouseEvent)
@@ -343,7 +358,7 @@ describe('auth/auth-sign-in#OauthConsent', () => {
   })
 
   it('spins the pressed answer while loading and settles on the result the app reports', async () => {
-    const view = render(OauthConsentCard)
+    const view = render(OauthConsentCard, { props: CONSENT })
     await fireEvent.click(view.getByRole('button', { name: 'Allow' }))
     await view.rerender({ loading: true })
     expect(view.getByRole('button', { name: 'Deny' })).toBeDisabled()
@@ -405,7 +420,7 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
   })
 
   it('emits confirm and cancel with the code, and connects only when the app says so', async () => {
-    const view = render(DeviceAuthorizationCard)
+    const view = render(DeviceAuthorizationCard, { props: DEVICE })
     await fireEvent.click(view.getByRole('button', { name: 'Confirm' }))
     expect(view.emitted<[MouseEvent, string]>('confirm')[0][1]).toBe('WDJBMJHT')
     await new Promise((resolve) => setTimeout(resolve, 800))
@@ -420,7 +435,7 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
   })
 
   it('hands a typed code to the app, puts a rejection on the field and returns on acceptance', async () => {
-    const view = render(DeviceAuthorizationCard)
+    const view = render(DeviceAuthorizationCard, { props: DEVICE })
 
     await fireEvent.click(view.getByRole('button', { name: 'Enter the code' }))
     const input = await waitFor(() => view.getByLabelText('Device code'))
@@ -457,7 +472,7 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
   })
 
   it('shows an unanswered check as a warning with Try again', async () => {
-    const view = render(DeviceAuthorizationCard, { props: { error: 'unreachable' } })
+    const view = render(DeviceAuthorizationCard, { props: { ...DEVICE, error: 'unreachable' } })
     expect(view.queryByText(/We could not check the code/)).toBeTruthy()
   })
 })
@@ -512,7 +527,7 @@ describe('auth#MfaCode', () => {
 
 describe('auth#MfaSetup', () => {
   it('offers the setup key as text with a copy button and hands the code to the app', async () => {
-    const view = render(MfaSetupCard)
+    const view = render(MfaSetupCard, { props: SETUP })
     expect(view.getByText('JBSW Y3DP EHPK 3PXP')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Copy setup key' })).toBeTruthy()
     expect(view.getByRole('img', { name: /QR code to add/ })).toBeTruthy()
@@ -620,13 +635,13 @@ describe('auth/auth-sign-in', () => {
   })
 
   it('Forgot your password? is a button, not an anchor to #', async () => {
-    const view = render(Submitting)
+    const view = render(Login, { props: { ...PASSWORD_STEP, loading: true } })
     expect(view.container.querySelector('a[href="#"]')).toBeNull()
     expect(view.getByRole('button', { name: 'Forgot your password?' })).toBeTruthy()
   })
 
-  it('Submitting: opens in flight on the password step', () => {
-    const view = render(Submitting)
+  it('loading: opens in flight on the password step', () => {
+    const view = render(Login, { props: { ...PASSWORD_STEP, loading: true } })
     expect(view.container.querySelector('form')?.getAttribute('aria-busy')).toBe('true')
     expect((view.container.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true)
   })
@@ -671,8 +686,10 @@ describe('auth/auth-sign-in', () => {
     expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
   })
 
-  it('EmailAlreadyRegistered: answers exactly like a new address, revealing nothing', async () => {
-    const taken = render(EmailAlreadyRegistered)
+  it('email-taken: answers exactly like a new address, revealing nothing', async () => {
+    const taken = render(SignUp, {
+      props: { defaultEmail: 'jane.doe@example.com', error: 'email-taken' }
+    })
     const email = taken.getByRole('textbox', { name: /Work email/ }) as HTMLInputElement
     expect(email.value).toBe('jane.doe@example.com')
     expect(taken.queryByText(/already registered/)).toBeNull()
@@ -938,8 +955,8 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     expect(localStorage.getItem('token')).toBeNull()
   })
 
-  it('RejectedToken: opens on the rejection with the field focused', async () => {
-    const view = render(RejectedToken)
+  it('rejected token: opens on the rejection with the field focused', async () => {
+    const view = render(TokenSignIn, { props: { error: 'rejected' } })
 
     expect(view.getByText(/Azion did not accept this token/)).toBeTruthy()
     await waitFor(() =>
@@ -948,8 +965,8 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     await expectNoA11yViolations(view.container)
   })
 
-  it('NoAccessToken: asks for a token with access and focuses the empty field', async () => {
-    const view = render(NoAccessToken)
+  it('no-access token: asks for a token with access and focuses the empty field', async () => {
+    const view = render(TokenSignIn, { props: { error: 'no-access' } })
 
     expect(view.getByText(/valid but cannot read what this app needs/)).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
@@ -961,32 +978,18 @@ describe('auth/auth-sign-in#PersonalToken', () => {
 })
 
 describe('auth/auth-sign-in failures with their own copy', () => {
-  it('Locked: says how to unlock the account and offers no Try again', () => {
-    const view = render(Locked)
+  it('locked: says how to unlock the account and offers no Try again', () => {
+    const view = render(Login, { props: { ...PASSWORD_STEP, error: 'locked' } })
     expect(view.getByText(/This account is locked after too many failed sign-ins/)).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
     expect(view.getByRole('button', { name: 'Forgot your password?' })).toBeTruthy()
   })
 
-  it('RateLimited: a warning with Try again that re-sends the kept credentials', async () => {
-    const view = render(RateLimited)
+  it('rate-limited: a warning with Try again that re-sends the kept credentials', async () => {
+    const view = render(Login, { props: { ...PASSWORD_STEP, error: 'rate-limited' } })
     expect(view.getByText(/Too many sign-in attempts from this browser/)).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(view.emitted<unknown[]>('submit')).toBeUndefined()
-    const login = render(Login, {
-      props: {
-        step: 'password',
-        defaultValues: { email: 'jane.doe@example.com', password: 'correct-horse-battery' },
-        error: 'rate-limited'
-      }
-    })
-    const loginRoot = login.container
-    if (!(loginRoot instanceof HTMLElement)) throw new Error('the sign-in page did not render')
-    await fireEvent.click(within(loginRoot).getByRole('button', { name: 'Try again' }))
-    expect(login.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
-      email: 'jane.doe@example.com',
-      password: 'correct-horse-battery'
-    })
+    expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual(PASSWORD_STEP.defaultValues)
   })
 
   it('shows the expired reset link notice', () => {
@@ -1039,10 +1042,15 @@ describe('auth/auth-sign-in#Invite', () => {
     await expectNoA11yViolations(view.container)
   })
 
-  it('renders the sample invitation when the app passes none', () => {
+  it('says the invitation was not found when the app passes none', async () => {
     const view = render(AcceptInvite)
-    expect(view.getByRole('heading', { level: 1, name: 'Join Acme on Azion' })).toBeTruthy()
-    expect((view.getByLabelText(/^Email\b/) as HTMLInputElement).value).toBe('sam.lee@example.com')
+    expect(view.getByRole('heading', { level: 1, name: 'Invitation not found' })).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Return to sign in' }).getAttribute('href')).toBe(
+      '/login'
+    )
+    expect(view.container.querySelector('form')).toBeNull()
+    expect(view.container.textContent).not.toMatch(/Acme|example\.com/)
+    await expectNoA11yViolations(view.container)
   })
 
   it('asks for a name and a strong password on submit and emits nothing', async () => {
@@ -1148,5 +1156,43 @@ describe('auth/auth-sign-in#Invite', () => {
     expect(resolveSignInCopy(tag)).toBe(resolveSignInCopy(messages))
     expect(resolveInviteCopy(tag)).toBe(resolveInviteCopy(messages))
     if (messages !== 'en') expect(resolveSignInCopy(tag)).not.toBe(resolveSignInCopy('en'))
+  })
+})
+
+describe('auth/auth-sign-in cards with no data', () => {
+  it('the consent card says the request was not found', () => {
+    const view = render(OauthConsentCard)
+    expect(view.getByRole('heading', { name: 'Authorization request not found' })).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Allow' })).toBeNull()
+    expect(view.container.textContent).not.toMatch(/Acme|example\.com/)
+  })
+
+  it('the device card opens on the code field and hands the code to the app', async () => {
+    const view = render(DeviceAuthorizationCard)
+    expect(view.getByRole('heading', { name: 'Connect a device' })).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    await typeCode(view.getByLabelText('Device code'), 'KXPQ7R2M')
+    expect(view.emitted<[Event, string]>('verify')[0][1]).toBe('KXPQ7R2M')
+    expect(view.container.textContent).not.toMatch(/Acme|example\.com/)
+  })
+
+  it('the code card names no account', () => {
+    const view = render(MfaCodeCard)
+    expect(view.getByText('The 6-digit code your authenticator app shows.')).toBeTruthy()
+  })
+
+  it('the setup card shows no key it did not get, and continues when there are no codes', async () => {
+    const view = render(MfaSetupCard)
+    expect(view.getByText(/We could not load the setup key/)).toBeTruthy()
+    expect(view.queryByRole('img', { name: /QR code/ })).toBeNull()
+    await view.rerender({ verified: true })
+    expect(view.queryByText('Save your recovery codes')).toBeNull()
+    expect(view.getByRole('link', { name: 'Continue to Console' })).toBeTruthy()
+  })
+
+  it('Check your inbox names no address when it gets none', () => {
+    const view = render(CheckInbox, { props: { email: '' } })
+    expect(view.getByText(/We sent you a verification link/)).toBeTruthy()
+    expect(view.container.textContent).not.toMatch(/example\.com/)
   })
 })

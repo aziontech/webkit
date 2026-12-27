@@ -23,11 +23,8 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import {
-    type ResourceVersionRow,
-    resourceVersions as sampleVersions,
-    resourceVersionStates as sampleStates
-  } from '../sample'
+  import { RESOURCE_VERSION_STATES } from '../resource-defaults'
+  import type { ResourceVersionRow } from '../resource-types'
   import ResourceVersionsControls from './resource-versions-controls.vue'
 
   /** How a version state reads as a status. */
@@ -41,7 +38,7 @@
   }
 
   export interface ResourceVersionsTableProps {
-    /** The versions, newest first; left out, the sample versions render, except while loading. */
+    /** The versions, newest first; left out or empty, the table says there are none yet. */
     versions?: ResourceVersionRow[]
     /** The status of each state key; left out, Deployed, Ready and Archived. */
     states?: Record<string, ResourceVersionState>
@@ -62,8 +59,8 @@
   }
 
   const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
-    versions: undefined,
-    states: undefined,
+    versions: () => [],
+    states: () => RESOURCE_VERSION_STATES,
     latestId: undefined,
     deployableStates: () => ['ready', 'active'],
     loading: false,
@@ -108,13 +105,11 @@
     )
   )
 
-  const versions = computed(() => props.versions ?? (props.loading ? [] : sampleVersions))
-  const versionStates = computed(() => props.states ?? sampleStates)
   const stateOptions = computed(() =>
-    Object.entries(versionStates.value).map(([value, state]) => ({ value, label: state.label }))
+    Object.entries(props.states).map(([value, state]) => ({ value, label: state.label }))
   )
-  const latestId = computed(() => props.latestId ?? versions.value[0]?.id)
-  const stateOf = (key: string): ResourceVersionState => versionStates.value[key] ?? { label: key }
+  const latestId = computed(() => props.latestId ?? props.versions[0]?.id)
+  const stateOf = (key: string): ResourceVersionState => props.states[key] ?? { label: key }
 
   const emptyQuery = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })
   const query = ref<PropertyFilterQuery>(emptyQuery())
@@ -141,7 +136,7 @@
   })
 
   const matchingVersions = computed(() =>
-    versions.value.filter((row) =>
+    props.versions.filter((row) =>
       matchesQuery(
         row,
         query.value,

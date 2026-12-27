@@ -9,7 +9,7 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import type { ActorActivityRow, ActorOutcome } from '../sample'
+  import type { ActorActivityRow, ActorOutcome } from '../security-actors'
   import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface ActorRequestsCardProps {

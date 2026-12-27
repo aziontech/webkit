@@ -11,6 +11,7 @@
   import AiChatStructuredFields from '../parts/ai-chat-structured-fields.vue'
   import {
     sampleDiagnosisFields,
+    sampleDrawerProps,
     sampleMetricTools,
     sampleToolViewMessages,
     type SampleWorkloadMetrics
@@ -22,6 +23,7 @@
 
 <template>
   <AiChatDrawer
+    v-bind="sampleDrawerProps"
     :messages="sampleToolViewMessages"
     :tools="sampleMetricTools"
   >

@@ -7,7 +7,6 @@
   import PageHeader from '@aziontech/ui/page-header'
   import { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
-  import { toast } from '@aziontech/ui/toast'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
@@ -16,8 +15,6 @@
     displayName,
     fromRowControl,
     invitedUserOf,
-    roleLabel,
-    teamsLabelOf,
     usersColumnsOf,
     usersPropertiesOf,
     usersRowsOf
@@ -27,7 +24,6 @@
   import UserRoleDrawer from './parts/user-role-drawer.vue'
   import UsersLoadError from './parts/users-load-error.vue'
   import UsersTable from './parts/users-table.vue'
-  import { sampleInviteTeams, sampleTeams, sampleUsers } from './sample'
   import { USERS_COPY, type UsersCopy } from './users-copy'
 
   /** Whether a person can sign in yet. */
@@ -79,15 +75,15 @@
   export type UsersLabels = Partial<UsersCopy>
 
   export interface UsersProps {
-    /** The people of the account. Left out, the sample renders and the block raises its own success toasts; with your users it only emits, and the page toasts once each request resolves. */
+    /** The people of the account. The block only emits, and the page toasts once each request resolves. Left out, the table shows its empty state. */
     users?: UsersUser[]
-    /** Every team of the account. Left out, the sample renders. */
+    /** Every team of the account. Left out, there is no team to choose. */
     teams?: UsersTeam[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
     /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
-    /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
+    /** The team values an invitation starts with; left out, none. */
     inviteTeams?: string[]
     /** Opens the invite drawer on mount. */
     defaultInviteOpen?: boolean
@@ -100,11 +96,11 @@
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
-    users: undefined,
-    teams: undefined,
+    users: () => [],
+    teams: () => [],
     loading: false,
     error: '',
-    inviteTeams: undefined,
+    inviteTeams: () => [],
     defaultInviteOpen: false,
     defaultEditRoleId: '',
     defaultQuery: undefined,
@@ -125,31 +121,19 @@
 
   const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
-  const source = computed<UsersUser[]>(
-    () => props.users ?? (props.loading || props.error ? [] : sampleUsers)
-  )
   const items = ref<UsersUser[]>([])
   watch(
-    source,
+    () => props.users,
     (next) => {
       items.value = [...next]
     },
     { immediate: true }
   )
   const refreshing = computed(() => props.loading && items.value.length > 0)
-  const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
-  const inviteTeams = computed(
-    () => props.inviteTeams ?? (props.teams === undefined ? sampleInviteTeams : [])
-  )
-
-  const teamsLabel = (values: string[]): string =>
-    teamsLabelOf(copy.value, teamOptions.value, values)
 
   const columns = computed<TableColumn[]>(() => usersColumnsOf(copy.value))
 
-  const properties = computed<FilteringProperty[]>(() =>
-    usersPropertiesOf(copy.value, source.value)
-  )
+  const properties = computed<FilteringProperty[]>(() => usersPropertiesOf(copy.value, props.users))
 
   const rows = computed(() => usersRowsOf(copy.value, items.value))
 
@@ -177,10 +161,6 @@
 
   const alone = computed(() => !props.loading && items.value.length === 1 && items.value[0]?.owner)
 
-  const notify = (...args: Parameters<typeof toast.success>) => {
-    if (!props.users) toast.success(...args)
-  }
-
   const replaceUser = (id: string, patch: Partial<UsersUser>): UsersUser | undefined => {
     let updated: UsersUser | undefined
     items.value = items.value.map((user) => {
@@ -191,22 +171,10 @@
     return updated
   }
 
-  const changeTeams = (id: string, teams: string[]) => {
-    const user = replaceUser(id, { teams })
+  const setTeams = (row: UsersUser, selected: unknown[]) => {
+    const teams = selected.map(String)
+    const user = replaceUser(row.id, { teams })
     if (user) emit('teams-change', { user, teams })
-  }
-
-  const setTeams = (user: UsersUser, selected: unknown[]) => {
-    const next = selected.map(String)
-    const before = [...user.teams]
-    changeTeams(user.id, next)
-    notify(copy.value.teamsUpdated(displayName(user)), {
-      description: next.length
-        ? copy.value.teamsUpdatedDescription(teamsLabel(next))
-        : copy.value.teamsRemovedDescription,
-      id: `teams-${user.id}`,
-      actions: [{ label: copy.value.undo, onClick: () => changeTeams(user.id, before) }]
-    })
   }
 
   const pending = ref<UsersUser | null>(null)
@@ -220,24 +188,13 @@
     profileOpen.value = false
     roleOpen.value = true
   }
-  const setRole = (event: Event, id: string, role: UsersRole) => {
-    const user = replaceUser(id, { role })
-    if (user) emit('role-change', event, { user, role })
-  }
   const saveRole = (event: Event) => {
-    const user = pending.value
-    if (!user) return
-    const before = user.role
-    const after = nextRole.value
+    const before = pending.value
+    const role = nextRole.value
     roleOpen.value = false
-    if (before === after) return
-    setRole(event, user.id, after)
-    notify(copy.value.roleChanged(displayName(user), roleLabel(copy.value, after)), {
-      description: copy.value.roleChangedDescription,
-      actions: [
-        { label: copy.value.undo, onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }
-      ]
-    })
+    if (!before || before.role === role) return
+    const user = replaceUser(before.id, { role })
+    if (user) emit('role-change', event, { user, role })
   }
 
   const setAccess = (event: Event, user: UsersUser, action: 'deactivate' | 'reactivate') => {
@@ -247,15 +204,6 @@
     if (!updated) return
     if (action === 'deactivate') emit('deactivate', event, updated)
     else emit('reactivate', event, updated)
-    if (action === 'deactivate') {
-      notify(copy.value.deactivated(displayName(user)), {
-        description: copy.value.deactivatedDescription
-      })
-    } else {
-      notify(copy.value.reactivated(displayName(user)), {
-        description: copy.value.reactivatedDescription
-      })
-    }
   }
 
   const editOnStart = props.defaultEditRoleId
@@ -277,9 +225,6 @@
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      notify(copy.value.invitationResent(user.email), {
-        description: copy.value.invitationResentDescription
-      })
       return
     }
     if (value === 'remove') {
@@ -302,11 +247,6 @@
     items.value = items.value.filter((item) => item.id !== user.id)
     removeOpen.value = false
     emit('remove', event, user)
-    notify(
-      user.status === 'Invited'
-        ? copy.value.invitationCancelled(user.email)
-        : copy.value.userRemoved(displayName(user))
-    )
   }
 
   const inviteOpen = ref(props.defaultInviteOpen)
@@ -317,12 +257,6 @@
     items.value = [...items.value, invitedUserOf(items.value.length, { email, role, teams })]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    notify(copy.value.invitationSent(email), {
-      description: copy.value.invitationSentDescription(
-        roleLabel(copy.value, role),
-        teamsLabel(teams)
-      )
-    })
   }
 </script>
 
@@ -384,7 +318,8 @@
           :table-props="tableProps"
           :pagination-props="paginationProps"
           :loading="loading"
-          :team-options="teamOptions"
+          :filtered="status === 'no-match'"
+          :team-options="teams"
           :labels="labels"
           @row-click="onRowOpen"
           @row-remove="onRowRemove"
@@ -415,7 +350,7 @@
 
     <InviteUserDrawer
       v-model:open="inviteOpen"
-      :team-options="teamOptions"
+      :team-options="teams"
       :default-teams="inviteTeams"
       :emails="items.map((user) => user.email)"
       :labels="labels"
@@ -425,7 +360,7 @@
     <UserProfileDialog
       v-model:open="profileOpen"
       :pending="pending"
-      :team-options="teamOptions"
+      :team-options="teams"
       :labels="labels"
       @edit-role="openRole"
     />

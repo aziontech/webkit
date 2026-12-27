@@ -2,9 +2,11 @@
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { nextTick, reactive, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY } from '../lib/resource-copy'
+  import { policyModules, policyTabs } from '../lib/resource-options'
   import PolicyGroups from '../parts/policy-groups.vue'
   import SettingsTabPage from '../parts/settings-tab-page.vue'
-  import { samplePolicy, samplePolicyModules, samplePolicyTabs } from '../sample'
+  import { samplePolicy, samplePolicyProjectName } from '../sample'
 
   const groupsEl = ref<InstanceType<typeof PolicyGroups> | null>(null)
   const activeTab = ref('main-settings')
@@ -50,7 +52,7 @@
 <template>
   <SettingsTabPage
     v-model:tab="activeTab"
-    :tabs="samplePolicyTabs"
+    :tabs="policyTabs(RESOURCE_COPY)"
     :name="samplePolicy.name"
     title="Settings"
     description="Core configuration for this policy."
@@ -68,7 +70,8 @@
       v-model:active="form.active"
       v-model:debug-rules="form.debugRules"
       v-model:selected-keys="form.modules"
-      :modules="samplePolicyModules"
+      :modules="policyModules(RESOURCE_COPY)"
+      :project-name="samplePolicyProjectName"
       :name-invalid="nameError"
     />
     <template #message> You have unsaved changes. </template>

@@ -1,5 +1,7 @@
 import type { CreateDrawerCertificate, CreateDrawerEnvironment } from './create-drawer.vue'
 import type { FunctionInstanceFunction, FunctionInstanceRecord } from './lib/function-instance'
+import type { DrawerConnector, DrawerCustomPage } from './parts/custom-pages-page.vue'
+import type { DrawerOrigin } from './parts/origins-page.vue'
 
 export const sampleEnvironments: CreateDrawerEnvironment[] = [
   { value: 'Production', label: 'Production', deploymentPolicy: 'single_version' },
@@ -144,14 +146,24 @@ export const sampleFunctionInstances: FunctionInstanceRecord[] = [
   }
 ]
 
-export const sampleConnectors: { value: string; label: string }[] = [
+export const sampleConnectors: DrawerConnector[] = [
   { value: 'connector-storage', label: 'error-pages-bucket' },
   { value: 'connector-http', label: 'static-site' }
 ]
 
-export const sampleCustomPages: {
-  id: string
-  code: string
-  connectorId: string
-  path: string
-}[] = [{ id: 'page-1', code: '404', connectorId: 'connector-storage', path: '/404.html' }]
+export const sampleCustomPages: DrawerCustomPage[] = [
+  { id: 'page-1', code: '404', connectorId: 'connector-storage', path: '/404.html' }
+]
+
+export const sampleOrigins: DrawerOrigin[] = [
+  { id: 'origin-1', name: 'storefront-bucket', protocol: 'https' },
+  { id: 'origin-2', name: 'legacy-cms', protocol: 'http' }
+]
+
+export const sampleZone = 'example.com'
+
+export const sampleDomainOptions = {
+  environments: sampleEnvironments,
+  connectedEnvironments: sampleConnectedEnvironments,
+  certificates: sampleCertificates
+}

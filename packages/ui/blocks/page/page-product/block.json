@@ -3,7 +3,7 @@
   "name": "PageProduct",
   "title": "Blocks/Page/PageProduct",
   "surface": "site",
-  "summary": "A product page as data, in the product pattern (SD-22): `SitePage` renders the page JSON in `sample.ts`: a large title-band hero, highlights on its rule, three features, four use cases, the integrations with code, the client quotes, the FAQ and the primary closing band. The block takes the page JSON through `page`.",
+  "summary": "The page of one product on a site: the promise, the highlights, three features, four use cases, the code, the quotes and the questions. The page is data, passed in `page`. Use it for every product inside `shell/shell-site`; for the front page use `page/page-home`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -19,7 +19,8 @@
   "skills": ["azion-ui-site-pages"],
   "primary": {
     "name": "Default",
-    "file": "page-product.vue"
+    "file": "page-product.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts"],
   "variants": []

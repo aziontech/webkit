@@ -2,8 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DetailInvocations from '../../../../blocks/detail/detail-invocations/detail-invocations.vue'
-import { sampleInvocations } from '../../../../blocks/detail/detail-invocations/sample'
+import {
+  sampleFunction,
+  sampleInvocations
+} from '../../../../blocks/detail/detail-invocations/sample'
 import Failed from '../../../../blocks/detail/detail-invocations/variants/error.vue'
+import Preview from '../../../../blocks/detail/detail-invocations/variants/preview.vue'
 import Running from '../../../../blocks/detail/detail-invocations/variants/running.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -15,7 +19,7 @@ useToastRegion()
 afterEach(() => cleanup())
 describe('invocations', () => {
   it('selects the span of a request path node and scrolls the trace into view', async () => {
-    render(DetailInvocations)
+    render(Preview)
     expect(selectedSpan()).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Show origin-assets in the trace' }))
     await waitFor(() => expect(selectedSpan()?.dataset.spanId).toBe('origin'))
@@ -39,7 +43,7 @@ describe('invocations', () => {
 
   it('puts loading and error in place of the runs it was given', async () => {
     const view = render(DetailInvocations, {
-      props: { invocations: sampleInvocations, loading: true }
+      props: { functionDetail: sampleFunction, invocations: sampleInvocations, loading: true }
     })
     expect(view.getByTestId('detail-invocations__loading')).toBeTruthy()
     expect(view.container.textContent).not.toContain('inv_8f2c1a9d')
@@ -56,7 +60,9 @@ describe('invocations', () => {
     (status) => {
       const base = sampleInvocations.find((run) => run.status === status)!
       const run = { ...base, spans: base.spans.filter((span) => span.id !== 'origin') }
-      const view = render(DetailInvocations, { props: { invocations: [run] } })
+      const view = render(DetailInvocations, {
+        props: { functionDetail: sampleFunction, invocations: [run] }
+      })
       const path = within(view.getByRole('region', { name: 'Request path' }))
       expect(path.getAllByText('Not reached')).toHaveLength(2)
       expect(path.queryByText('Timed out')).toBeNull()
@@ -64,6 +70,13 @@ describe('invocations', () => {
       expect(path.queryByRole('button', { name: 'Show origin-assets in the trace' })).toBeNull()
     }
   )
+
+  it('shows the empty state and no sample when it is given nothing', () => {
+    const view = render(DetailInvocations)
+    expect(view.getByTestId('detail-invocations__empty')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('image-resizer')
+    expect(view.container.textContent).not.toContain('inv_8f2c1a9d')
+  })
 
   it('shows an empty state when there are no invocations', () => {
     const view = render(DetailInvocations, { props: { invocations: [] } })
@@ -73,7 +86,7 @@ describe('invocations', () => {
   })
 
   it('swaps the whole page to the run picked in Recent', async () => {
-    render(DetailInvocations)
+    render(Preview)
     expect(screen.getByText('inv_8f2c1a9d')).toBeTruthy()
     await fireEvent.click(screen.getByText('Recent'))
     await fireEvent.click(await screen.findByRole('menuitem', { name: /inv_7d41be02/ }))
@@ -83,7 +96,7 @@ describe('invocations', () => {
   })
 
   it('prints the log level once, in its column, not again in the message', () => {
-    render(DetailInvocations)
+    render(Preview)
     const messages = [...document.querySelectorAll('[data-testid$="__line-message"]')]
     expect(messages.length).toBeGreaterThan(2)
     for (const message of messages) {
@@ -100,7 +113,7 @@ describe('invocations', () => {
 
 describe('detail/detail-invocations', () => {
   it('isolates its figures so right-to-left keeps the unit after the number', () => {
-    const view = render(DetailInvocations)
+    const view = render(Preview)
     for (const label of ['Duration', 'Time in function']) {
       const figure = view.getAllByText(label)[0]!.nextElementSibling!
       expect(figure.querySelector('bdi')?.textContent).toBe('412 ms')
@@ -181,7 +194,11 @@ describe('detail/detail-invocations', () => {
 
   it('rewords its heading, sections and actions through labels', () => {
     const view = render(DetailInvocations, {
-      props: { labels: { title: 'Invocação', traceTitle: 'Rastro', replay: 'Repetir' } }
+      props: {
+        functionDetail: sampleFunction,
+        invocations: sampleInvocations,
+        labels: { title: 'Invocação', traceTitle: 'Rastro', replay: 'Repetir' }
+      }
     })
     expect(view.container.textContent).toContain('Invocação')
     expect(view.container.textContent).toContain('Rastro')

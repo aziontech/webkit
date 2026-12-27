@@ -28,6 +28,9 @@ export const DEPLOY_DRAWER_COPY = {
     'Where the deployment goes live. Each environment goes live with its own Deployment Settings.',
 
   noTarget: 'There is nowhere to deploy yet.',
+  noTargetTitle: 'Nowhere to deploy yet',
+  noTargetDescription: 'Add a place for this deployment to go live, then deploy.',
+  noResources: 'Nothing is bound here yet.',
   pickTarget: 'Select where the deployment goes live.',
   building: 'Building… Project and environment unlock when the build finishes.',
 
@@ -62,7 +65,8 @@ export const DEPLOY_DRAWER_COPY = {
   newProjectDomains: 'Gets its domains on the first deploy.',
   change: 'Change',
   lastUsed: 'Last Used',
-  projectsServing: (service: string) => `Projects serving ${service}`,
+  projectsServing: (service: string) =>
+    service ? `Projects serving ${service}` : 'Projects serving this service',
 
   projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,
   impactedGroup: (environment: string, projects: string) => `${environment}, ${projects}`,

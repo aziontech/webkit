@@ -1,5 +1,5 @@
 import type { FormValidationValues } from './state-form-validation.vue'
-import type { FormValidationOrigin } from './types'
+import type { FormValidationOrigin, FormValidationService } from './types'
 
 export const sampleValues: FormValidationValues = {
   key: 'API_BASE_URL',
@@ -22,3 +22,8 @@ export const sampleOriginError =
   'Origin "web-origin-prod" no longer exists. ' +
   "Another user deleted it while you were filling in this form, so the service wasn't created. " +
   'Nothing else was lost: reload the origin list and select another one.'
+
+export const sampleService: Partial<FormValidationService> = {
+  name: 'checkout-web',
+  originId: 'origin-web-prod'
+}

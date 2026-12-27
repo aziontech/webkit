@@ -42,7 +42,7 @@ View profile opens a medium `Dialog` titled with the person's name and `Avatar`:
 
 ### G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
 
-A large right `Drawer` around a `form`: a description of what the invitation does, a required Email `Field`, a required Role `Select` (Admin, Developer or Viewer, Developer preselected, its hint under it, so the role is always chosen and seen before sending) and a required Teams `Field` preselected with `inviteTeams` (none by default with your own `teams`; the sample preselects Developers) and a description saying permissions add up. Footer: Cancel and the primary `Send invitation`, which shows its loading state; the drawer cannot be dismissed while it sends. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before the first Send; after it each field shows its own `Field.Error` and focus moves to the first invalid one.
+A large right `Drawer` around a `form`: a description of what the invitation does, a required Email `Field`, a required Role `Select` (Admin, Developer or Viewer, Developer preselected, its hint under it, so the role is always chosen and seen before sending) and a required Teams `Field` preselected with `inviteTeams` (none by default) and a description saying permissions add up. Footer: Cancel and the primary `Send invitation`, which shows its loading state; the drawer cannot be dismissed while it sends. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before the first Send; after it each field shows its own `Field.Error` and focus moves to the first invalid one.
 
 ### H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
 
@@ -50,11 +50,11 @@ With only the owner, a small `EmptyState` under the table invites the first team
 
 ### Outcomes — through `toast`
 
-With the sample, invitations, role and team changes, deactivations, resends and removals end in a success toast. With your `users` the block only emits: the page toasts once each request resolves (with Undo where this page offers it), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+The rows change at once and the block only emits: your page toasts once each request resolves (with Undo on a role or team change), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the preview passes. The page never imports it: with no `users` the table shows No users yet. `sample-requests.ts` answers the events in the preview the way your app does.
 
 | Prop                | Type                  | What it does                                                                                                                                                                                                                                                                          |
 | ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,10 +62,11 @@ The block takes its records through props and emits every action; it fetches not
 | `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                                                                                                                                                                                         |
 | `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                                                                                                                                                                                                 |
 | `error`             | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `inviteTeams`       | `string[]`            | The team values an invitation starts with; left out, none (the sample preselects Developers).                                                                                                                                                                                         |
+| `inviteTeams`       | `string[]`            | The team values an invitation starts with; left out, none.                                                                                                                                                                                                                            |
 | `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                                                                                                                                                                                     |
 | `defaultEditRoleId` | `string`              | Opens the Edit role drawer for the user with this id on mount.                                                                                                                                                                                                                        |
 | `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                                                                                                                                                                                      |
+| `labels`            | `UsersLabels`         | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                  |
 
 | Event               | Payload                           | When                                                                                    |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
@@ -83,6 +84,7 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { useUsers } from '@/api'
   import AccountUsers from './account-users.vue'
 
   const { data, teams, pending, error, refresh, invite, setRole, setTeams, remove } = useUsers()
@@ -97,15 +99,15 @@ To go live, render the block from a page that owns the request and pass what it 
     :error="error ? loadError : ''"
     @refresh="refresh"
     @retry="refresh"
-    @invite="(event, values) => invite(values)"
-    @role-change="(event, { user, role }) => setRole(user.id, role)"
+    @invite="(_event, values) => invite(values)"
+    @role-change="(_event, { user, role }) => setRole(user.id, role)"
     @teams-change="({ user, teams }) => setTeams(user.id, teams)"
-    @remove="(event, user) => remove(user.id)"
+    @remove="(_event, user) => remove(user.id)"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Do
 
@@ -114,7 +116,7 @@ Then delete `sample.ts` and its import.
 - Name the teams in the invitation toast and in every team change, and offer Undo for a team change.
 - Say what stays when a person is removed (their teams and the resources they created).
 - Keep the owner's row visible, with its controls locked and the reason on the tooltip; the owner keeps View profile.
-- Say in the role dialog what the chosen role allows, and that teams still decide the resources.
+- Say in the role drawer what the chosen role allows, and that teams still decide the resources.
 
 ## Don't
 
@@ -149,7 +151,7 @@ Then delete `sample.ts` and its import.
 
 - Default: six people (the owner, four active or inactive, one invited) with the property filter, Refresh, Download CSV, preferences, inline team changes, View profile, Edit role, resend, cancel and remove wired.
 - Invite: the invite drawer open (`defaultInviteOpen`).
-- EditRole: the Edit role dialog open for Jordan Reyes (`defaultEditRoleId`).
+- EditRole: the Edit role drawer open for Jordan Reyes (`defaultEditRoleId`).
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
 - Error: the list did not load (`error` is set); a danger Alert with the message and Try again.

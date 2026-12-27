@@ -7,7 +7,6 @@
   import { computed } from 'vue'
 
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from './deployment-logs-copy'
-  import { sampleSteps } from './sample'
 
   /** One step of the run with its own log lines; a step with status error is where the run failed. */
   export type DeploymentLogsStep = LogViewerStep
@@ -18,11 +17,11 @@
   export type DeploymentLogsLabels = Partial<DeploymentLogsCopy>
 
   export interface DeploymentLogsProps {
-    /** The steps of the run, in order. Left out, the sample run renders. */
+    /** The steps of the run, in order. Left out or empty, the log says it has no lines yet. */
     steps?: DeploymentLogsStep[]
     /** How long the settled run took, shown beside its outcome. */
     duration?: string
-    /** The steps are loading: skeleton lines stand in for the log and the sample never shows. */
+    /** The steps are loading: skeleton lines stand in for the log. */
     loading?: boolean
     /** Why the steps could not load, shown in a danger alert with Try again. */
     error?: string
@@ -31,7 +30,7 @@
   }
 
   const props = withDefaults(defineProps<DeploymentLogsProps>(), {
-    steps: undefined,
+    steps: () => [],
     duration: '',
     loading: false,
     error: '',
@@ -48,9 +47,7 @@
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
   const blocked = computed(() => props.loading || props.error !== '')
-  const steps = computed<DeploymentLogsStep[]>(
-    () => props.steps ?? (blocked.value ? [] : sampleSteps)
-  )
+  const steps = computed<DeploymentLogsStep[]>(() => props.steps)
 
   const settled = computed(
     () =>
@@ -88,7 +85,7 @@
 
 <template>
   <div
-    v-if="blocked"
+    v-if="blocked || !steps.length"
     data-block="detail/detail-deployment-logs"
     :aria-busy="loading || undefined"
     class="flex w-full min-w-0 flex-col"
@@ -96,7 +93,20 @@
     <div class="flex bar-md items-center border-b border-(--border-default) px-(--spacing-md)">
       <h2 class="m-0 text-title-sm text-(--text-default)">{{ copy.title }}</h2>
     </div>
-    <div class="p-(--spacing-md)">
+    <LogViewer
+      v-if="!blocked"
+      :lines="[]"
+      :bordered="false"
+      :copyable="false"
+      data-testid="detail-deployment-logs__empty"
+    >
+      <template #empty>{{ copy.noLines }}</template>
+      <LogViewer.Content />
+    </LogViewer>
+    <div
+      v-else
+      class="p-(--spacing-md)"
+    >
       <Alert
         v-if="error"
         severity="danger"

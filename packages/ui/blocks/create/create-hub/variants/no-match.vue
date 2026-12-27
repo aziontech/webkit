@@ -1,6 +1,12 @@
 <script setup lang="ts">
   import CreateHub from '../create-hub.vue'
-  import { sampleAccounts, sampleNow, sampleRepositories, sampleTemplates } from '../sample'
+  import {
+    sampleAccountName,
+    sampleAccounts,
+    sampleNow,
+    sampleRepositories,
+    sampleTemplates
+  } from '../sample'
 </script>
 
 <template>
@@ -8,6 +14,7 @@
     :accounts="sampleAccounts"
     :repositories="sampleRepositories"
     :templates="sampleTemplates"
+    :account-name="sampleAccountName"
     :now="sampleNow"
     default-search="mobile-app"
   />

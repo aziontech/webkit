@@ -5,15 +5,25 @@ import { userEvent } from 'vitest/browser'
 import AccountOnboardingForm from '../../../../blocks/account/account-onboarding-form/account-onboarding-form.vue'
 import { ONBOARDING_FORM_COPY } from '../../../../blocks/account/account-onboarding-form/onboarding-form-copy'
 import { accentsOf } from '../../../../blocks/account/account-onboarding-form/onboarding-form-data'
+import {
+  sampleAccount,
+  samplePlans
+} from '../../../../blocks/account/account-onboarding-form/sample'
 import Plan from '../../../../blocks/account/account-onboarding-form/variants/plan.vue'
 import Profile from '../../../../blocks/account/account-onboarding-form/variants/profile.vue'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountOnboardingForm, {
+    ...options,
+    props: { account: sampleAccount, plans: samplePlans, ...options.props }
+  })
 
 useToastRegion()
 const accents = accentsOf(ONBOARDING_FORM_COPY)
 describe('account/account-onboarding-form', () => {
   it('rewords its steps and fields through labels', () => {
-    const view = render(AccountOnboardingForm, {
+    const view = renderPage({
       props: {
         labels: {
           organizationStepTitle: 'Crie sua organização',
@@ -31,7 +41,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('picks the mark color with the swatch picker and lays the usage and roles out in columns', () => {
-    const marks = render(AccountOnboardingForm)
+    const marks = renderPage()
     const markGroup = marks.getByRole('radiogroup', { name: 'Organization mark' })
     expect(markGroup.dataset.slot).toBe('color-swatch-picker')
     expect(within(markGroup).getAllByRole('radio')).toHaveLength(accents.length)
@@ -42,7 +52,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('repaints the mark beside the swatches with the color picked', async () => {
-    const view = render(AccountOnboardingForm)
+    const view = renderPage()
     const group = view.getByRole('radiogroup', { name: 'Organization mark' })
     await userEvent.click(within(group).getByRole('radio', { name: 'Blue' }))
     expect((within(group).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked).toBe(
@@ -77,14 +87,14 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('fades the preview on its end edge in either direction', () => {
-    const view = render(AccountOnboardingForm)
+    const view = renderPage()
     const faded = view.container.querySelector('[class*="mask-b-from-80%"]') as HTMLElement
     expect(faded.classList).toContain('ltr:mask-r-from-72%')
     expect(faded.classList).toContain('rtl:mask-l-from-72%')
   })
 
   it('renders the step card on the layout column, with a progress bar over the step', async () => {
-    const view = render(AccountOnboardingForm)
+    const view = renderPage()
     const column = view.container.querySelector('.layout-column.layout-boundary')
     expect(column).not.toBeNull()
     const bar = view.getByRole('progressbar', { name: 'Step 1 of 3' })
@@ -113,7 +123,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('slides the next step in from the end and the previous one from the start, never on first paint', async () => {
-    const view = render(AccountOnboardingForm, {
+    const view = renderPage({
       props: {
         defaultValues: { fullName: 'Jane Doe', organizationName: 'Acme Inc.', plan: 'free' }
       }
@@ -139,7 +149,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it("focuses the open step's first field on mount, unless autofocus is off", async () => {
-    const view = render(AccountOnboardingForm)
+    const view = renderPage()
     const fullName = view.getByRole('textbox', { name: /Your full name/ })
     await waitFor(() => expect(document.activeElement).toBe(fullName))
     view.unmount()
@@ -148,13 +158,13 @@ describe('account/account-onboarding-form', () => {
       expect((document.activeElement as HTMLInputElement | null)?.type).toBe('radio')
     )
     plan.unmount()
-    const quiet = render(AccountOnboardingForm, { props: { autofocus: false } })
+    const quiet = renderPage({ props: { autofocus: false } })
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(quiet.container.contains(document.activeElement)).toBe(false)
   })
 
   it('gates Continue on the required fields, then moves to the plan step', async () => {
-    const view = render(AccountOnboardingForm)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Continue' }))
     expect(view.getAllByText('This field is required.')).toHaveLength(2)
     expect(view.getByRole('heading', { level: 1, name: 'Create your organization' })).toBeTruthy()
@@ -167,7 +177,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('moves focus to the first invalid field when Continue cannot advance', async () => {
-    const view = render(AccountOnboardingForm, { props: { autofocus: false } })
+    const view = renderPage({ props: { autofocus: false } })
     await userEvent.click(view.getByRole('button', { name: 'Continue' }))
     const fullName = view.getByRole('textbox', { name: /Your full name/ })
     await waitFor(() => expect(document.activeElement).toBe(fullName))
@@ -175,7 +185,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('greets with Hello until a name is typed, never with the email prefix', async () => {
-    const view = render(AccountOnboardingForm)
+    const view = renderPage()
     expect(view.container.textContent).toContain('Hello')
     expect(view.container.textContent).not.toMatch(/Hello, /)
     await fireEvent.update(view.getByRole('textbox', { name: /Your full name/ }), 'Jane Doe')
@@ -241,7 +251,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('emits submit with every answer instead of faking the create request', async () => {
-    const view = render(AccountOnboardingForm, {
+    const view = renderPage({
       props: {
         step: 2,
         defaultValues: {
@@ -272,7 +282,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('cancels from the header with the DOM event first and starts the form over', async () => {
-    const view = render(AccountOnboardingForm, {
+    const view = renderPage({
       props: { step: 1, defaultValues: { fullName: 'Jane Doe', organizationName: 'Acme Inc.' } }
     })
     await userEvent.click(view.getByRole('button', { name: ONBOARDING_FORM_COPY.cancelSetup }))
@@ -372,7 +382,7 @@ describe('account/account-onboarding-form', () => {
   })
 
   it('opens the step with the missing answer when Create organization needs it', async () => {
-    const view = render(AccountOnboardingForm, {
+    const view = renderPage({
       props: {
         step: 2,
         defaultValues: {
@@ -395,7 +405,7 @@ describe('account/account-onboarding-form', () => {
     'sends the card, period and address of the confirmed upgrade, whatever a cancelled one changed',
     { timeout: 30_000 },
     async () => {
-      const view = render(AccountOnboardingForm, {
+      const view = renderPage({
         props: {
           step: 1,
           defaultValues: {
@@ -438,4 +448,22 @@ describe('account/account-onboarding-form', () => {
       expect(await submitted()).toMatchObject(confirmed)
     }
   )
+
+  it('shows the empty plan step and no sample account when the page passes nothing', async () => {
+    const view = render(AccountOnboardingForm, { props: { step: 1 } })
+    expect(await view.findByText('No plans to choose from')).toBeTruthy()
+    expect(view.queryByRole('radiogroup')).toBeNull()
+    expect(view.container.textContent).not.toContain(sampleAccount.email)
+  })
+
+  it('asks for a card before Upgrade when the account has none on file', async () => {
+    const view = render(AccountOnboardingForm, { props: { step: 1, plans: samplePlans } })
+    await userEvent.click(view.getByRole('radio', { name: /Pro plan/ }))
+    const drawer = await view.findByRole('dialog', { name: 'Upgrade to Pro' })
+    expect(drawer.textContent).toContain('No card on file')
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Upgrade' }))
+    const number = await within(drawer).findByLabelText(/^Card number/)
+    await waitFor(() => expect(document.activeElement).toBe(number))
+    expect(view.emitted('update:step')).toBeUndefined()
+  })
 })

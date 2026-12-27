@@ -19,6 +19,16 @@ import Security from '../../../blocks/dashboard/dashboard-security/dashboard-sec
 import SourceIpNoMatch from '../../../blocks/dashboard/dashboard-security/variants/source-ip-no-match.vue'
 import ServiceMonitoring from '../../../blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue'
 import DashboardSwitcher from '../../../blocks/dashboard/dashboard-switcher/dashboard-switcher.vue'
+import {
+  alertsSample,
+  analyticsSample,
+  healthSample,
+  homeSample,
+  monitoringSample,
+  scanSample,
+  securitySample,
+  switcherSample
+} from './dashboard/sample-props'
 
 afterEach(async () => {
   cleanup()
@@ -49,7 +59,7 @@ describe('dashboard blocks layout', () => {
   })
 
   it('keeps Updating and the period Select on one line, so a refetch moves nothing', async () => {
-    const view = render(DashboardAnalytics)
+    const view = render(DashboardAnalytics, { props: analyticsSample })
     await settle()
     const select = view.getByTestId('page-header__actions').querySelector('[data-slot="select"]')!
     const before = box(select)
@@ -89,7 +99,7 @@ describe('dashboard blocks layout', () => {
   })
 
   it('reads the Opened times from the sample clock, so the rows tell apart', async () => {
-    const view = render(DashboardAlerts)
+    const view = render(DashboardAlerts, { props: alertsSample })
     await settle()
     const table = view.getAllByRole('table').at(-1)!
     const texts = within(table)
@@ -102,7 +112,7 @@ describe('dashboard blocks layout', () => {
 
   it('leaves no empty cell in the Home panels on a tablet', async () => {
     await page.viewport(768, 900)
-    const view = render(DashboardHome)
+    const view = render(DashboardHome, { props: homeSample })
     await settle()
     const grid = view.container.querySelector<HTMLElement>('section[data-columns]')!
     const workloads = panelOf(view.container, 'Workloads')
@@ -112,7 +122,7 @@ describe('dashboard blocks layout', () => {
   })
 
   it('keeps every Home panel row one line high on a desktop', async () => {
-    const view = render(DashboardHome)
+    const view = render(DashboardHome, { props: homeSample })
     await settle()
     const heights = [
       ...view.container.querySelectorAll<HTMLElement>('section[data-columns] [data-slot="item"]')
@@ -127,7 +137,7 @@ describe('dashboard blocks layout', () => {
       await page.viewport(1024, 900)
       document.documentElement.dir = dir
       document.body.style.margin = '0'
-      const view = render(ServiceMonitoring)
+      const view = render(ServiceMonitoring, { props: monitoringSample })
       await settle()
       const aside = view.container.querySelector<HTMLElement>('aside')!
       const tile = view.container.querySelector<HTMLElement>('[data-testid="stat-tile"]')!
@@ -167,7 +177,7 @@ describe('dashboard blocks layout', () => {
     'starts the health score on the edge of its caption in %s',
     async (dir) => {
       document.documentElement.dir = dir
-      const view = render(HealthScore)
+      const view = render(HealthScore, { props: healthSample })
       await settle()
       const score = view.getByTestId('dashboard-health-score__score')
       const side = dir === 'rtl' ? 'right' : 'left'
@@ -177,7 +187,7 @@ describe('dashboard blocks layout', () => {
   )
 
   it('starts the Home panels on one line with or without a View all link', async () => {
-    const view = render(DashboardHome)
+    const view = render(DashboardHome, { props: homeSample })
     await settle()
     const tops = ['Workloads', 'Applications', 'Domains'].map((label) =>
       Math.round(box(panelOf(view.container, label).querySelector('ul')!).top)
@@ -196,7 +206,7 @@ describe('dashboard blocks layout', () => {
   })
 
   it('stretches the Held and flagged card to the height of its row', async () => {
-    const view = render(ScanResults)
+    const view = render(ScanResults, { props: scanSample })
     await settle()
     const card = view.getByText('Held and flagged').closest('[data-slot="card"]')!
     const sources = view.getByText('Sources').closest('[data-slot="chart-card"]')!
@@ -204,7 +214,7 @@ describe('dashboard blocks layout', () => {
   })
 
   it('starts the Needs attention rows on the edge of the card title', async () => {
-    const view = render(Security)
+    const view = render(Security, { props: securitySample })
     await settle()
     const title = view.getByText('Needs attention')
     const list = view.getByRole('list', { name: 'Needs attention' })
@@ -215,7 +225,7 @@ describe('dashboard blocks layout', () => {
   it.each([390, 1280])('keeps the security hints beside their titles at %ipx', async (width) => {
     await page.viewport(width, 900)
     document.body.style.margin = '0'
-    const view = render(Security)
+    const view = render(Security, { props: securitySample })
     await settle()
     const headers = [...view.container.querySelectorAll('[data-slot="chart-card-header"]')]
     expect(headers.length).toBeGreaterThan(0)
@@ -231,7 +241,7 @@ describe('dashboard blocks layout', () => {
 
   it('fills the time window toggle on a phone, hugs it on a desktop and prints the delta label whole', async () => {
     await page.viewport(390, 844)
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     await settle()
     const group = view.getByRole('radiogroup')
     const options = within(group).getAllByRole('radio')
@@ -246,7 +256,7 @@ describe('dashboard blocks layout', () => {
   })
 
   it('draws the period select and Refresh in one outline colour', async () => {
-    const view = render(DashboardSwitcher)
+    const view = render(DashboardSwitcher, { props: switcherSample })
     await settle()
     const root = view.container.querySelector<HTMLElement>('section')!.parentElement!
     root.dataset.theme = 'dark'

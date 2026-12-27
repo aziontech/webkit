@@ -1,4 +1,4 @@
-# Rule builder
+# EditRuleBuilder
 
 A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
 
@@ -43,7 +43,7 @@ A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with 
 
 ### G. Footer — `PanelFooter`, `Button`, `Alert` (required)
 
-`PanelFooter` with, when editing, a ghost Delete rule `Button` at the start that emits `delete` (the page confirms with `edit/edit-delete-dialog` and owns the request), then an outlined medium Cancel `Button`, which closes the drawer (asking first when the form changed, see H) and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state. Save emits `submit` with the values. A save that fails (`error` set) keeps the drawer open with every field and a danger `Alert` at the top of `PanelBody` holding that message ("Rule not saved. You are offline; check your connection and save again."); Save retries.
+`PanelFooter` with, when editing, a ghost Delete rule `Button` at the start that emits `delete` (the page confirms with `edit/edit-delete-dialog` and owns the request), then an outlined medium Cancel `Button`, which closes the drawer (asking first when the form changed, see H) and is disabled while saving, then the primary medium Save `Button` at the end, which submits the form and shows its loading state. Save emits `submit` with the values. A save that fails (`error` set) keeps the drawer open with every field and a danger `Alert` at the top of `PanelBody` holding that message ("Rule not saved. You are offline; check your connection and save again."); Save retries.
 
 ### H. Leaving with changes — `ConfirmDialog`, `Button` (required)
 
@@ -55,20 +55,20 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the sample rule the Composed state edits and the option lists (policies, cache policies, services, network lists) the selects use when `sources` leaves them out.
+The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept.
 
-| Prop           | Type                      | What it does                                                                                                                                                                             |
-| -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rule`         | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule.                                                                              |
-| `loading`      | `boolean`                 | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes.                                                                              |
-| `error`        | `string`                  | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries.                                                                                   |
-| `defaultOpen`  | `boolean`                 | The drawer starts open when `v-model:open` is not bound.                                                                                                                                 |
-| `v-model:open` | `boolean`                 | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger.                                                                                          |
-| `phases`       | `RuleBuilderPhase[]`      | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. Left out, Request and Response.                                                               |
-| `sources`      | `RuleBuilderSources`      | The option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. Each left out uses the sample list. |
-| `readonly`     | `boolean`                 | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close.                                                                                      |
-| `trigger`      | `boolean`                 | Renders the Add rule or Edit rule trigger (default `true`).                                                                                                                              |
-| `labels`       | `RuleBuilderLabels`       | Copy that replaces the English defaults, key by key.                                                                                                                                     |
+| Prop           | Type                      | What it does                                                                                                                                                                                                                                     |
+| -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rule`         | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule.                                                                                                                                      |
+| `loading`      | `boolean`                 | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes.                                                                                                                                      |
+| `error`        | `string`                  | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries.                                                                                                                                           |
+| `defaultOpen`  | `boolean`                 | The drawer starts open when `v-model:open` is not bound.                                                                                                                                                                                         |
+| `v-model:open` | `boolean`                 | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger.                                                                                                                                                  |
+| `phases`       | `RuleBuilderPhase[]`      | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. `value` is `request` or `response`: it picks the behaviors and variables the phase offers. Left out, Request and Response.                            |
+| `sources`      | `RuleBuilderSources`      | The option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. An account list left out is empty; the variables left out are the ones of the Rules Engine. |
+| `readonly`     | `boolean`                 | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close.                                                                                                                                              |
+| `trigger`      | `boolean`                 | Renders the Add rule or Edit rule trigger (default `true`).                                                                                                                                                                                      |
+| `labels`       | `RuleBuilderLabels`       | Copy that replaces the English defaults, key by key.                                                                                                                                                                                             |
 
 | Event    | Payload           | When                                                                             |
 | -------- | ----------------- | -------------------------------------------------------------------------------- |
@@ -79,6 +79,7 @@ To go live, render the block from a page that owns the save request:
 
 ```vue
 <script setup lang="ts">
+  import { useRule, useSaveRule } from '@/api'
   import EditRuleBuilder, { type RuleBuilderRule } from './edit-rule-builder.vue'
 
   const { rule } = useRule()
@@ -142,8 +143,9 @@ With no `loading` set during the `submit` handler the block treats the save as d
 
 - Default: `rule` left out; Add rule with an empty Name, the Request phase, one empty condition and one empty behavior, Active on.
 - Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, one URI condition and two behaviors.
+- SaveError: `error` set; the danger `Alert` with the reason sits at the top of the drawer over the kept form, and Save retries. An `error` already set when the drawer mounts open shows at once; one left from an earlier save does not show when the drawer opens again.
 - Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
-- Single phase: `phases` with one entry; the Phase card states it.
+- SinglePhase: `phases` with one entry (a firewall); the Phase card states it as text, and a condition on a network list picks one of the account's lists.
 - In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
 
 ## Related

@@ -6,6 +6,7 @@
   import { computed, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import { sampleDomainOptions } from '../blocks/create-drawer.sample'
   import CreateDrawer, {
     type CreateDrawerSubmission,
     type CreateDrawerValues
@@ -102,6 +103,7 @@
         title="Edit domain"
         description="Change the address, the environment it answers in or its certificate."
         mode="edit"
+        v-bind="sampleDomainOptions"
         :default-values="editValues"
         :loading="saving.loading.value"
         @submit="onEdit"

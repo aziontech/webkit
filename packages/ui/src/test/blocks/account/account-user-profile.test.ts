@@ -4,12 +4,26 @@ import { userEvent } from 'vitest/browser'
 
 import UserProfile from '../../../../blocks/account/account-user-profile/account-user-profile.vue'
 import {
+  sampleNotifications,
   samplePreferences,
   sampleProfile,
   sampleSecurityPolicy,
   sampleYears
 } from '../../../../blocks/account/account-user-profile/sample'
 import { expectNoA11yViolations } from '../../axe'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(UserProfile, {
+    ...options,
+    props: {
+      profile: sampleProfile,
+      years: sampleYears,
+      securityPolicy: sampleSecurityPolicy,
+      notifications: sampleNotifications,
+      preferences: samplePreferences,
+      ...options.props
+    }
+  })
 
 afterEach(() => cleanup())
 
@@ -35,7 +49,7 @@ const pressSave = () =>
 
 describe('account/account-user-profile', () => {
   it('heads the page with the name and role, no header actions, and the five tabs', async () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     expect(view.getByRole('heading', { level: 1, name: 'Jane Doe' })).toBeTruthy()
     const header = view.container.querySelector('header') as HTMLElement
     expect(header.querySelectorAll('button, a')).toHaveLength(0)
@@ -51,7 +65,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('renames its tabs and metrics through labels', () => {
-    const view = render(UserProfile, {
+    const view = renderPage({
       props: {
         labels: {
           tabOverview: 'Visão geral',
@@ -68,7 +82,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('puts the year filter above everything it changes and switches the year', async () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     const years = view.getByRole('radiogroup', { name: 'Contribution year' })
     const metrics = view.getAllByRole('group', { name: 'Platform contribution metrics' })
     expect(metrics).toHaveLength(2)
@@ -84,7 +98,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('keeps the five year totals in a compact two-column grid for phones', () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     const compact = view.container.querySelector<HTMLElement>('[data-slot="metrics-compact"]')!
     expect(compact.classList.contains('grid-cols-2')).toBe(true)
     expect(compact.classList.contains('md:hidden')).toBe(true)
@@ -102,7 +116,7 @@ describe('account/account-user-profile', () => {
 
   it('turns the year filter into a select past five years', async () => {
     const extra = [2022, 2021].map((year) => ({ ...sampleYears.at(-1)!, year }))
-    const view = render(UserProfile, { props: { years: [...sampleYears, ...extra] } })
+    const view = renderPage({ props: { years: [...sampleYears, ...extra] } })
     expect(view.queryByRole('radiogroup', { name: 'Contribution year' })).toBeNull()
     const trigger = view.getByRole('combobox', { name: 'Contribution year' })
     expect(
@@ -118,7 +132,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('filters the history to the day picked in the graph, and shows all days again', async () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     const day = view.container.querySelector<HTMLElement>('[data-date="2026-11-09"]')!
     await fireEvent.click(day)
     await waitFor(() => expect(view.getByRole('button', { name: 'Show all days' })).toBeTruthy())
@@ -129,7 +143,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('raises the save bar on an edit, discards it, and saves the edited profile', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'profile' } })
+    const view = renderPage({ props: { activeTab: 'profile' } })
     expect(saveBar()).toBeNull()
     const first = view.getByLabelText('First name') as HTMLInputElement
     await retype(first, 'Alex')
@@ -148,7 +162,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('asks the browser before a reload drops an unsaved edit, and not once it is discarded', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'profile' } })
+    const view = renderPage({ props: { activeTab: 'profile' } })
     const unload = () => {
       const event = new Event('beforeunload', { cancelable: true })
       window.dispatchEvent(event)
@@ -168,7 +182,7 @@ describe('account/account-user-profile', () => {
     [true, 1],
     [false, 0]
   ])('with keyboard shortcuts %s, Command S saves %i times', async (keyboardShortcuts, saves) => {
-    const view = render(UserProfile, {
+    const view = renderPage({
       props: { activeTab: 'profile', preferences: { ...samplePreferences, keyboardShortcuts } }
     })
     await retype(view.getByLabelText('First name'), 'Alex')
@@ -178,7 +192,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('keeps the edits of other tabs when one record comes back saved', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'preferences' } })
+    const view = renderPage({ props: { activeTab: 'preferences' } })
     await fireEvent.click(view.getByRole('switch', { name: 'Keyboard shortcuts' }))
     await view.rerender({ profile: { ...sampleProfile, firstName: 'Janet' } })
     await waitFor(() => expect(saveBar()).not.toBeNull())
@@ -188,7 +202,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('saves Reduce motion with the preferences, in the Motion and keyboard group', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'preferences' } })
+    const view = renderPage({ props: { activeTab: 'preferences' } })
     const group = view.getByRole('heading', { name: 'Motion and keyboard' })
     expect(group).toBeTruthy()
     const reduceMotion = view.getByRole('switch', { name: 'Reduce motion' })
@@ -204,7 +218,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('lists Product updates and release notes under Product news', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'notifications' } })
+    const view = renderPage({ props: { activeTab: 'notifications' } })
     expect(view.getByRole('heading', { name: 'Product news' })).toBeTruthy()
     await fireEvent.click(view.getByRole('switch', { name: 'Product updates' }))
     await waitFor(() => expect(saveBar()).not.toBeNull())
@@ -217,7 +231,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('places the last token use where the tokens sentence puts it', async () => {
-    const view = render(UserProfile, {
+    const view = renderPage({
       props: {
         activeTab: 'security',
         securityPolicy: { ...sampleSecurityPolicy, activeTokensCount: 2, lastTokenClient: 'CLI' },
@@ -236,7 +250,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('changes the password on its own, with each error on its field', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'security' } })
+    const view = renderPage({ props: { activeTab: 'security' } })
     await fireEvent.click(view.getByRole('button', { name: 'Change password' }))
     expect(view.getByText('Enter your current password.')).toBeTruthy()
     expect(view.getByLabelText('Current password').getAttribute('aria-invalid')).toBe('true')
@@ -255,7 +269,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('asks before turning multi-factor off', async () => {
-    const view = render(UserProfile, {
+    const view = renderPage({
       props: {
         activeTab: 'security',
         securityPolicy: { ...sampleSecurityPolicy, mfaEnabled: true, mfaEnforced: false }
@@ -278,7 +292,7 @@ describe('account/account-user-profile', () => {
 
   it('puts the multi-factor switch back when the page passes the old state after a failure', async () => {
     const policy = { ...sampleSecurityPolicy, mfaEnabled: false, mfaEnforced: false }
-    const view = render(UserProfile, { props: { activeTab: 'security', securityPolicy: policy } })
+    const view = renderPage({ props: { activeTab: 'security', securityPolicy: policy } })
     const mfa = () => view.getByRole('switch', { name: 'Multi-factor authentication' })
     await fireEvent.click(mfa())
     expect(view.emitted('mfa-change')).toEqual([[true]])
@@ -289,7 +303,7 @@ describe('account/account-user-profile', () => {
 
   it('opens on the newest year it is given, also when the years arrive later', async () => {
     const years = [{ ...sampleYears[0]!, year: 2027 }, ...sampleYears]
-    const view = render(UserProfile, { props: { years: [], loading: true } })
+    const view = renderPage({ props: { years: [], loading: true } })
     await view.rerender({ years, loading: false })
     expect(await view.findByText('Platform contributions in 2027')).toBeTruthy()
     expect(view.emitted('update:selectedYear')).toEqual([[2027]])
@@ -301,7 +315,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('blocks a save with an empty name or a bad email, with the error on the field', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'profile' } })
+    const view = renderPage({ props: { activeTab: 'profile' } })
     const email = view.getByLabelText('Email') as HTMLInputElement
     await retype(email, 'jane.doe')
     await userEvent.clear(view.getByLabelText('First name'))
@@ -326,7 +340,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('labels the panel with the open tab', async () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     const panel = await waitFor(() => {
       const found = view.getByRole('tabpanel')
       expect(found.getAttribute('aria-labelledby')).toBeTruthy()
@@ -338,7 +352,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('sums up the account beside the overview and opens the Security tab from it', async () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     expect(view.getByRole('complementary', { name: 'Profile summary' })).toBeTruthy()
     expect(view.getByText('Pacific Time (Los Angeles)')).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: 'Review security' }))
@@ -351,7 +365,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('keeps the account details rail beside every tab, with a copyable user ID', async () => {
-    const view = render(UserProfile, { props: { activeTab: 'profile' } })
+    const view = renderPage({ props: { activeTab: 'profile' } })
     const rail = view.getByRole('complementary', { name: 'Profile summary' })
     expect(within(rail).getByText(sampleProfile.id)).toBeTruthy()
     expect(within(rail).getByRole('button', { name: 'Copy user ID' })).toBeTruthy()
@@ -371,7 +385,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('isolates the handle as left-to-right text so it reads the same in right-to-left', () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     const handle = view.getByText('@jane.doe')
     expect(handle.tagName).toBe('BDI')
     expect(handle.getAttribute('dir')).toBe('ltr')
@@ -383,7 +397,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('dates every history entry, not only its time', () => {
-    const view = render(UserProfile)
+    const view = renderPage()
     const times = Array.from(
       view.container.querySelectorAll<HTMLElement>('[data-slot="timeline-meta"]')
     ).map((meta) => meta.textContent ?? '')
@@ -393,7 +407,7 @@ describe('account/account-user-profile', () => {
   })
 
   it('changes the picture on its own and keeps the unsaved edits of the other fields', async () => {
-    const view = render(UserProfile, {
+    const view = renderPage({
       props: { activeTab: 'profile', profile: sampleProfile }
     })
     await userEvent.click(view.getByRole('button', { name: 'Remove' }))
@@ -411,5 +425,15 @@ describe('account/account-user-profile', () => {
     expect((lastName as HTMLInputElement).value).toBe('Smith')
     expect(saveBar()).toBeTruthy()
     expect(remove.getAttribute('aria-disabled')).toBeNull()
+  })
+
+  it('shows the not-found state and no sample person when the page passes nothing', async () => {
+    const view = render(UserProfile)
+    const blocked = view.getByTestId('account-user-profile__blocked')
+    expect(blocked.dataset['type']).toBe('not-found')
+    expect(view.queryByRole('tab')).toBeNull()
+    expect(view.container.textContent).not.toContain(sampleProfile.email)
+    await view.rerender({ profile: sampleProfile })
+    await waitFor(() => expect(view.getAllByRole('tab')).toHaveLength(5))
   })
 })

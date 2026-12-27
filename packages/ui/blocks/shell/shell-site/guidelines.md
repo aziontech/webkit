@@ -1,4 +1,4 @@
-# Website
+# ShellSite
 
 The marketing shell: one continuous frame: the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
 
@@ -15,7 +15,7 @@ The marketing shell: one continuous frame: the site bar, a hero band that states
 
 ### A. Site chrome — `SiteLayout` (required)
 
-Composed once in the app's root around `RouterView`. `navigation` is the `SiteHeaderSection` data (menus, Pricing link, Contact, Login, Start for free) with an `href` on every item, so each one is also a palette destination; `footer` is the `SiteFooterSection` data with `variant: 'site'` (columns, socials, status line, languages). It owns the bar, the single `<main>`, the footer, the ⌘K / Ctrl K search palette and the canvas paint. The block takes both through its own `navigation` and `footer` props (`ShellSiteProps` is exported from `shell-site.vue`); left out, the azion.com data in `sample.ts` renders. Its default slot is the page's sections (`<RouterView />` in the app); left empty, a sample landing page (hero, figures, closing frame) stands in.
+Composed once in the app's root around `RouterView`. `navigation` is the `SiteHeaderSection` data (menus, Pricing link, Contact, Login, Start for free) with an `href` on every item, so each one is also a palette destination; `footer` is the `SiteFooterSection` data with `variant: 'site'` (columns, socials, status line, languages). It owns the bar, the single `<main>`, the footer, the ⌘K / Ctrl K search palette and the canvas paint. The block takes both through its own `navigation` and `footer` props (`ShellSiteProps` is exported from `shell-site.vue`); left out, the bar shows no menus and the page has no footer, never a sample. Its default slot is the page's sections (`<RouterView />` in the app); left empty, a stand-in page (hero, the `figures` it is given, closing frame) shows.
 
 ### B. Opening band — `Hero` (required)
 
@@ -48,6 +48,21 @@ A row of headline figures inside a `RegistrationFrame`.
 ### I. Texture — `Texture` (optional)
 
 `variant="lines"`, the decorative fill of the closing frame.
+
+## Data
+
+The shell takes its navigation and footer through props (`ShellSiteProps` is exported from `shell-site.vue`); `sample.ts` holds the azion.com navigation, footer and figures that `variants/preview.vue` passes.
+
+| Prop         | Type                   | What it does                                                                           |
+| ------------ | ---------------------- | -------------------------------------------------------------------------------------- |
+| `navigation` | `SiteLayoutNavigation` | The header's menus and actions. Left out, the bar shows no menus.                      |
+| `footer`     | `SiteLayoutFooter`     | The footer's columns, socials and status line. Left out, the page has no footer.       |
+| `figures`    | `StatsItem[]`          | The headline figures of the stand-in page. Left out, the stand-in has no figures band. |
+| `labels`     | `ShellSiteLabels`      | Copy that replaces the English defaults, key by key.                                   |
+
+| Slot      | Props | What it does                                                                              |
+| --------- | ----- | ----------------------------------------------------------------------------------------- |
+| `default` |       | The page's sections: the route's view; a stand-in opening band renders while it is empty. |
 
 ## Do
 
@@ -90,4 +105,5 @@ A row of headline figures inside a `RegistrationFrame`.
 ## Related
 
 - `shell/shell-console`: the signed-in counterpart, on `ConsoleLayout`.
+- `SiteHeaderSection`: its component page shows the full mega-menus and the navigation sheet.
 - `shell/shell-docs`: the docs counterpart, shares the footer anatomy in its `content` placement.

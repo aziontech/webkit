@@ -7,7 +7,7 @@
   import { computed, onMounted, ref } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import type { SummaryTemplate } from '../sample'
+  import type { SummaryTemplate } from '../summary-types'
 
   export interface SummaryMarketplaceProps {
     /** The featured templates, paged one at a time; the first shows first. */

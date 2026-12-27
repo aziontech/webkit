@@ -148,6 +148,25 @@ export const comparedPeriod = (periods: ComparedPeriod[], value: string): Compar
 export const periodSlug = (period: ComparedPeriod): string =>
   period.label.toLowerCase().replaceAll(' ', '-')
 
+/** The start and end of a window, as ISO timestamps. */
+export interface PeriodRange {
+  /** Start of the window. */
+  begin: string
+  /** End of the window. */
+  end: string
+}
+
+const HOUR = 3_600_000
+const periodHours: Record<string, number> = { '1h': 1, '24h': 24, '7d': 168, '30d': 720 }
+
+export const periodRange = (period: string): PeriodRange => {
+  const end = new Date()
+  return {
+    begin: new Date(end.getTime() - (periodHours[period] ?? 24) * HOUR).toISOString(),
+    end: end.toISOString()
+  }
+}
+
 export const chartForms = (copy: AnalyticsCopy) => [
   { label: copy.line, value: 'line' },
   { label: copy.bar, value: 'bar' }

@@ -9,6 +9,12 @@
   import { computed, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import {
+    sampleAgents,
+    sampleGroups,
+    sampleTagOptions,
+    sampleViewers
+  } from '../blocks/detail-ticket.sample'
   import DetailTicket, {
     type DetailTicketAction,
     type DetailTicketDraft,
@@ -176,7 +182,11 @@
     :messages="blank ? undefined : record.messages"
     :requester="blank ? undefined : requester"
     :activity="blank ? undefined : record.activity"
+    :agents="sampleAgents"
+    :viewers="sampleViewers"
     :responses="responses"
+    :groups="sampleGroups"
+    :tag-options="sampleTagOptions"
     :now="SUPPORT_NOW"
     :loading="loading"
     :error="error"

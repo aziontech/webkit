@@ -10,10 +10,7 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
-  import {
-    sampleDataStreamPresets as presetTemplates,
-    sampleDataStreamTemplates as templateOptions
-  } from '../sample'
+  import { DATA_STREAM_DATA_SETS, dataStreamTemplates } from '../lib/resource-options'
   import { useDataStreamContext } from '../use-data-stream'
   import DataStreamInputRow from './data-stream-input-row.vue'
 
@@ -46,14 +43,14 @@
   const { form, errors, saving, clear } = useDataStreamContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const templateOptions = computed(() => dataStreamTemplates(copy.value))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
-  const templateLabel = labelOf(templateOptions)
 
   const presetDocument = computed(() => {
-    const template = presetTemplates[form.template]
-    return template ? JSON.stringify(template.dataSet, null, 2) : ''
+    const dataSet = DATA_STREAM_DATA_SETS[form.template]
+    return dataSet ? JSON.stringify(dataSet, null, 2) : ''
   })
 
   const presetTabs = computed(() => [
@@ -86,7 +83,7 @@
                 v-model="form.template"
                 size="large"
                 class="w-full"
-                :display-value="templateLabel"
+                :display-value="labelOf(templateOptions)"
                 :readonly="saving"
                 @update:model-value="clear('template')"
               >

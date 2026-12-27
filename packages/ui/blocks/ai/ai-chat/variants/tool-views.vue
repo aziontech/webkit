@@ -4,7 +4,7 @@
   import AiChat from '../ai-chat.vue'
   import AiChatMetricsView from '../parts/ai-chat-metrics-view.vue'
   import AiChatStructuredFields from '../parts/ai-chat-structured-fields.vue'
-  import { sampleDiagnosis, sampleDiagnosisFields, sampleMetrics } from '../sample'
+  import { sampleChatProps, sampleDiagnosis, sampleDiagnosisFields, sampleMetrics } from '../sample'
 
   const messages: AiChatMessage[] = [
     {
@@ -57,6 +57,7 @@
 
 <template>
   <AiChat
+    v-bind="sampleChatProps"
     :messages="messages"
     :tools="tools"
   >

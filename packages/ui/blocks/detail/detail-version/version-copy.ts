@@ -343,6 +343,7 @@ export const VERSION_COPY = {
   argumentsError: 'Write the arguments as a JSON object.',
 
   sourceTitle: 'Source',
+  bucketFallback: 'Storage',
   sourceDescription: (bucket: string) =>
     `Files this version serves, stored in the ${bucket} bucket.`,
   uploadFiles: 'Upload files',

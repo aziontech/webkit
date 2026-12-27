@@ -16,6 +16,8 @@
     stateOptions: SelectOptionItem[]
     /** The city choices. */
     cityOptions: SelectOptionItem[]
+    /** The app passed an account address the fields can take. */
+    accountInformation: boolean
     /** The upgrade request is in flight. */
     submitting: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -48,7 +50,10 @@
         :disabled="submitting"
       >
         <legend class="sr-only">{{ copy.addressTitle }}</legend>
-        <Field orientation="horizontal">
+        <Field
+          v-if="accountInformation"
+          orientation="horizontal"
+        >
           <Checkbox
             v-model="address.useAccountInformation"
             name="useAccountInformation"

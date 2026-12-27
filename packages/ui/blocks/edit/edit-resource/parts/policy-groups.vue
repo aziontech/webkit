@@ -10,7 +10,6 @@
   import { computed, ref, useId } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
-  import { samplePolicyProjectName } from '../sample'
 
   /** The saved settings of a security policy. */
   export interface PolicySettingsRecord {
@@ -39,6 +38,8 @@
   export interface PolicyGroupsProps {
     /** The module rows. */
     modules: PolicyModuleField[]
+    /** The project the policy protects; left out, the Project row is not shown. */
+    projectName?: string
     /** The name failed validation: the field is marked and the message shows. */
     nameInvalid?: boolean
     /** Holds every field read-only while a save is in flight. */
@@ -48,6 +49,7 @@
   }
 
   const props = withDefaults(defineProps<PolicyGroupsProps>(), {
+    projectName: '',
     nameInvalid: false,
     readonly: false,
     labels: () => ({})
@@ -107,11 +109,12 @@
             </div>
           </SettingsRow>
           <SettingsRow
+            v-if="projectName"
             :title="copy.policyProjectTitle"
             :description="copy.policyProjectDescription"
             variant="compact"
           >
-            <span class="text-body-sm text-(--text-default)">{{ samplePolicyProjectName }}</span>
+            <span class="text-body-sm text-(--text-default)">{{ projectName }}</span>
           </SettingsRow>
         </Item.List>
       </template>

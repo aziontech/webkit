@@ -2,6 +2,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
 
+  import { samplePlaceholders } from '../blocks/settings-canned-responses.sample'
   import SettingsCannedResponses, {
     type CannedResponsesResponse,
     type CannedResponsesValues
@@ -69,6 +70,7 @@
     v-model:editor-open="editorOpen"
     v-model:editing-key="editingKey"
     :responses="shownResponses"
+    :placeholders="samplePlaceholders"
     :now="SUPPORT_NOW"
     :loading="loading"
     :error="error"

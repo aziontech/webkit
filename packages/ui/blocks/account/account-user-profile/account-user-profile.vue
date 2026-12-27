@@ -28,13 +28,6 @@
   import ProfileOverview from './parts/profile-overview.vue'
   import ProfilePreferencesTab from './parts/profile-preferences-tab.vue'
   import ProfileSecurityTab from './parts/profile-security-tab.vue'
-  import {
-    sampleNotifications,
-    samplePreferences,
-    sampleProfile,
-    sampleSecurityPolicy,
-    sampleYears
-  } from './sample'
   import { USER_PROFILE_COPY, type UserProfileCopy } from './user-profile-copy'
   import type {
     UserProfileData,
@@ -47,21 +40,28 @@
     UserProfileTab,
     UserProfileYearActivity
   } from './user-profile-model'
-  import { profileFieldErrors, USER_PROFILE_TABS } from './user-profile-model'
+  import {
+    blankProfile,
+    initialNotifications,
+    initialPreferences,
+    initialSecurityPolicy,
+    profileFieldErrors,
+    USER_PROFILE_TABS
+  } from './user-profile-model'
 
   /** The profile page's own copy; any key replaces the English default. */
   export type UserProfileLabels = Partial<UserProfileCopy>
 
   export interface UserProfileProps {
-    /** Identity, contact and visibility data. Left out, the sample profile renders. */
+    /** Identity, contact and visibility data. Left out with no load and no error, the page shows its not-found state. */
     profile?: UserProfileData
-    /** Every year of activity, newest first. Left out, the sample years render. */
+    /** Every year of activity, newest first. Left out, the overview has no year. */
     years?: UserProfileYearActivity[]
-    /** Security state and the organization's SSO, SCIM and multi-factor policy. */
+    /** Security state and the organization's SSO, SCIM and multi-factor policy. Left out, a password account with multi-factor off. */
     securityPolicy?: UserProfileSecurityPolicy
-    /** Notification routing, digests and alerts. */
+    /** Notification routing, digests and alerts. Left out, every channel is off. */
     notifications?: UserProfileNotificationSettings
-    /** Theme and keyboard shortcut preferences. */
+    /** Motion and keyboard shortcut preferences. Left out, shortcuts are on and motion is not reduced. */
     preferences?: UserProfilePreferences
     /** The profile is loading. */
     loading?: boolean
@@ -72,16 +72,20 @@
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
-    profile: () => sampleProfile,
-    years: undefined,
-    securityPolicy: () => sampleSecurityPolicy,
-    notifications: () => sampleNotifications,
-    preferences: () => samplePreferences,
+    profile: undefined,
+    years: () => [],
+    securityPolicy: () => initialSecurityPolicy,
+    notifications: () => initialNotifications,
+    preferences: () => initialPreferences,
     loading: false,
     error: '',
     labels: () => ({})
   })
-  const errorKind = computed(() => resourceErrorKind(props.error))
+  const user = computed(() => props.profile ?? blankProfile)
+  const blocked = computed(
+    () => !props.loading && (Boolean(props.error) || props.profile === undefined)
+  )
+  const errorKind = computed(() => (props.error ? resourceErrorKind(props.error) : 'not-found'))
   const errorMessage = computed(() => resourceErrorMessage(props.error))
   const errorState = computed(() =>
     errorKind.value === 'permission'
@@ -118,8 +122,6 @@
 
   const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
-  const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
-
   const securityForm = ref<UserProfileSecurityForm>({
     currentPassword: '',
     newPassword: '',
@@ -127,13 +129,13 @@
   })
 
   const saveTried = ref(false)
-  const profileForm = ref<UserProfileData>({ ...props.profile })
+  const profileForm = ref<UserProfileData>({ ...user.value })
   const notificationForm = ref<UserProfileNotificationSettings>({ ...props.notifications })
   const preferencesForm = ref<UserProfilePreferences>({ ...props.preferences })
   const { dirty, snapshot, discard, guard } = useProfileForm(
     { profile: profileForm, notifications: notificationForm, preferences: preferencesForm },
     () => ({
-      profile: props.profile,
+      profile: user.value,
       notifications: props.notifications,
       preferences: props.preferences
     }),
@@ -145,7 +147,7 @@
   const leaveLabels = guard.labels
 
   watch(
-    years,
+    () => props.years,
     (list) => {
       const newest = list[0]
       if (newest && !list.some((entry) => entry.year === selectedYear.value)) {
@@ -186,7 +188,7 @@
     @focusin="onFocusin"
   >
     <div
-      v-if="error && !loading"
+      v-if="blocked"
       class="layout-column layout-boundary flex min-w-0 flex-col"
     >
       <Alert
@@ -218,7 +220,7 @@
       >
         <ProfileHeader
           :labels="labels"
-          :profile="profile"
+          :profile="user"
           :loading="loading"
         />
       </div>
@@ -304,7 +306,7 @@
                 :labels="labels"
                 v-else-if="activeTab === 'notifications'"
                 v-model:form="notificationForm"
-                :emails="profile.alternateEmails"
+                :emails="user.alternateEmails"
                 @view-watched="emit('view-watched', $event)"
               />
               <ProfilePreferencesTab
@@ -320,7 +322,7 @@
             >
               <ProfileAbout
                 :labels="labels"
-                :profile="profile"
+                :profile="user"
                 :policy="securityPolicy"
                 :active-tab="activeTab"
                 :loading="loading"

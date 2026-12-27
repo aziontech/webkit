@@ -45,17 +45,6 @@
   import DrawerChatHeader from './parts/drawer-chat-header.vue'
   import DrawerChatStart from './parts/drawer-chat-start.vue'
   import WorkloadOverview from './parts/workload-overview.vue'
-  import {
-    favoriteModels,
-    sampleAccessModes,
-    sampleContexts,
-    sampleModels,
-    sampleModes,
-    sampleSuggestions,
-    sampleToggles,
-    sampleTools,
-    sampleWorkload
-  } from './sample'
 
   /** Copy that replaces the English defaults, key by key. */
   export type AiChatDrawerLabels = Partial<ChatDrawerCopy>
@@ -65,7 +54,7 @@
   export interface AiChatDrawerProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
     messages?: ReadonlyArray<AiChatMessage>
-    /** Starter prompts under the empty state. Left out, the sample prompts render. */
+    /** Starter prompts under the empty state. Left out, none show. */
     suggestions?: SuggestionGroupItem[]
     /** Follow-up questions shown under the last finished response. */
     followUps?: SuggestionGroupItem[]
@@ -105,19 +94,21 @@
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
     /** An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. */
     voice?: boolean
-    /** The models the composer picks from; left out, the sample models show. Read the chosen one from `v-model:modelKey`. */
+    /** The models the composer picks from; left out, the composer has no model picker. Read the chosen one from `v-model:modelKey`. */
     models?: PromptInputMenuOption[]
-    /** The reasoning effort modes of the chosen model; left out, the sample modes show. Read the chosen one from `v-model:modeKey`. */
+    /** The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. */
+    providers?: PromptInputMenuOption[]
+    /** The reasoning effort modes of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
     modes?: PromptInputMenuOption[]
-    /** The projects or workloads the composer can scope a conversation to; left out, the sample contexts show. Read the chosen one from `v-model:contextKey`. */
+    /** The projects or workloads the composer can scope a conversation to; left out, the composer has no context picker. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
-    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, the sample switches show, and an empty list hides them. Read the ones turned on from `v-model:toggleKeys`. */
+    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, none show. Read the ones turned on from `v-model:toggleKeys`. */
     toggles?: PromptInputMenuOption[]
-    /** The access modes in the model picker's footer; left out, the sample modes show, and an empty list hides the control. Read the chosen one from `v-model:accessKey`. */
+    /** The access modes in the composer footer; left out, the composer has no access picker. Read the chosen one from `v-model:accessKey`. */
     accessModes?: PromptInputMenuOption[]
-    /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
+    /** The tools the composer turns on (web search, deep research); left out, it offers none. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
-    /** The workload the page behind the drawer shows; left out, the sample workload shows. */
+    /** The workload the page behind the drawer shows; left out, the page says the workload was not found. */
     workload?: AiChatDrawerWorkload
     /** Copy that replaces the English defaults, key by key. */
     labels?: AiChatDrawerLabels
@@ -125,7 +116,7 @@
 
   const props = withDefaults(defineProps<AiChatDrawerProps>(), {
     messages: () => [],
-    suggestions: undefined,
+    suggestions: () => [],
     followUps: undefined,
     loading: false,
     error: '',
@@ -145,12 +136,13 @@
     maxFiles: 4,
     maxFileSize: 10485760,
     resolveAppUrl: undefined,
-    models: undefined,
-    modes: undefined,
-    contexts: undefined,
-    toolOptions: undefined,
-    toggles: undefined,
-    accessModes: undefined,
+    models: () => [],
+    providers: () => [],
+    modes: () => [],
+    contexts: () => [],
+    toolOptions: () => [],
+    toggles: () => [],
+    accessModes: () => [],
     workload: undefined,
     labels: () => ({})
   })
@@ -187,11 +179,11 @@
   /** Whether the assistant drawer is open; Agent opens it and its close button closes it. */
   const open = defineModel<boolean>('open', { default: true })
   /** The model chosen in the composer, one of `models`. */
-  const modelKey = defineModel<string>('modelKey', { default: 'auto' })
+  const modelKey = defineModel<string>('modelKey', { default: '' })
   /** The effort mode chosen in the composer, one of `modes`. */
   const modeKey = defineModel<string>('modeKey', { default: 'medium' })
   /** The project or workload chosen in the composer footer, one of `contexts`. */
-  const contextKey = defineModel<string>('contextKey', { default: 'storefront' })
+  const contextKey = defineModel<string>('contextKey', { default: '' })
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
   /** The access mode chosen in the model picker's footer, one of `accessModes`. */
@@ -199,7 +191,7 @@
   /** The values of `toggles` turned on in the model picker's footer. */
   const toggleKeys = defineModel<string[]>('toggleKeys', { default: () => [] })
   /** The models starred as favorites in the model picker. */
-  const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [...favoriteModels] })
+  const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [] })
   /** A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. */
   const voiceActive = defineModel<boolean>('voiceActive', { default: false })
 
@@ -235,17 +227,11 @@
     onApprove: (event, call, input) => emit('approve', event, call, input),
     onDeny: (event, call) => emit('deny', event, call)
   })
-  const starters = computed(() => props.suggestions ?? sampleSuggestions)
-  const modelOptions = computed(() => props.models ?? sampleModels)
-  const modeOptions = computed(() => props.modes ?? sampleModes)
-  const contextOptions = computed(() => props.contexts ?? sampleContexts)
-  const composerTools = computed(() => props.toolOptions ?? sampleTools)
   const composerModels = useModelBindings({ modelValue: prompt, files, modelKey, toolKeys })
   const settingModels = useModelBindings({ modeKey, contextKey, accessKey, toggleKeys })
   const toggleModels = useModelBindings({ favoriteKeys, voiceActive })
-  const shownWorkload = computed(() => props.workload ?? sampleWorkload)
   const askTitle = computed(() => {
-    const context = contextOptions.value.find((option) => option.value === contextKey.value)
+    const context = props.contexts.find((option) => option.value === contextKey.value)
     return context ? copy.value.askAbout(context.label) : copy.value.askAnything
   })
   const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useAiChatTurnStatus({
@@ -316,7 +302,7 @@
   >
     <WorkloadOverview
       :open="open"
-      :workload="shownWorkload"
+      :workload="workload"
       :labels="labels"
       @open="open = true"
     />
@@ -346,7 +332,7 @@
               <DrawerChatStart
                 v-if="!turns.length"
                 :hydrating="hydrating"
-                :starters="starters"
+                :starters="suggestions"
                 :title="askTitle"
                 :labels="labels"
                 @select="(event, item) => sendSuggestion(event, item.label)"
@@ -435,12 +421,13 @@
                   :max-file-size="maxFileSize"
                   :attachable="attachable"
                   :voice="voice"
-                  :models="modelOptions"
-                  :modes="modeOptions"
-                  :contexts="contextOptions"
-                  :toggles="toggles ?? sampleToggles"
-                  :access-modes="accessModes ?? sampleAccessModes"
-                  :tools="composerTools"
+                  :models="models"
+                  :providers="providers"
+                  :modes="modes"
+                  :contexts="contexts"
+                  :toggles="toggles"
+                  :access-modes="accessModes"
+                  :tools="toolOptions"
                   :placeholder="askTitle"
                   :labels="labels"
                   @submit="send"

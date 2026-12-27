@@ -3,7 +3,7 @@
   "name": "AccountActivityHistory",
   "title": "Blocks/Account/AccountActivityHistory",
   "surface": "app",
-  "summary": "The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`. One `useCollection` holds filter, sort, page and saved preferences; the period narrows the items before it. An empty period offers a longer one, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Try again. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "The account's audit log: who did what, from which address, and when, newest first. People narrow it by period, category, person or IP address and download what they found. Use it for account or security events nobody edits; for request logs or metrics over time use `view/view-events-explorer`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -25,7 +25,9 @@
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
   "primary": {
     "name": "Default",
-    "file": "account-activity-history.vue"
+    "summary": "The log as a table, with the last 30 days selected. Start here.",
+    "file": "account-activity-history.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -40,31 +42,31 @@
   "variants": [
     {
       "name": "Timeline",
-      "summary": "The same events read as a `Timeline` grouped by day, newest first, filling the height under the controls (`data-layout-fill`) in a `ScrollArea` that fades the edges with more to scroll: each item has the event, the user, the time, the category and the IP address with a `CopyButton`. Here 34 events match: the first 20 show, and an outlined Load more at the end of the list adds the rest. Set with `view=\"timeline\"`.",
+      "summary": "Use when people follow a sequence of events instead of sorting columns: pass `view=\"timeline\"`.",
       "file": "variants/timeline.vue",
       "stability": "preview"
     },
     {
       "name": "Empty",
-      "summary": "No event in the selected period (the last 15 minutes): the controls stay, and a flush EmptyState offers the next longer period, Show the last hour.",
+      "summary": "Use when nothing happened in the selected period: the page offers the next longer one.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "NoMatch",
-      "summary": "A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table's ListState says No matching events with Clear filters.",
+      "summary": "Use to check a search that hides every event: the filter stays and Clear filters brings the events back.",
       "file": "variants/no-match.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "The first load: the controls and the table's loading rows.",
+      "summary": "Use while the first request runs: pass `loading` with no events. A refresh keeps the rows on screen.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The log did not load: a danger Alert with Try again replaces the table; Try again loads the events.",
+      "summary": "Use when the log could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     }

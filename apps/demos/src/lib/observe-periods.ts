@@ -1,6 +1,7 @@
 import type { ChartSeries } from '@aziontech/ui/chart'
 
 import {
+  sampleEntities,
   sampleKpis as sampleAlertKpis,
   samplePeriods as sampleAlertDays,
   sampleSeries as sampleAlertSeries,
@@ -229,7 +230,7 @@ export const alertsFor = (period: string): AlertsDashboardProps => {
   )
   const days = alertDays[period]
   const deltas = alertDeltas[period]
-  const queue = { openByLevel, alerts: openAlerts }
+  const queue = { openByLevel, entities: sampleEntities, alerts: openAlerts }
   if (!days || !deltas)
     return {
       ...queue,

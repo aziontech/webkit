@@ -10,7 +10,6 @@
 
   import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import { deviceRequest, deviceScopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
   import ScopeList, { type AuthScope } from './scope-list.vue'
   import SignedInAs, { type AuthAccount } from './signed-in-as.vue'
@@ -38,11 +37,11 @@
   export type DeviceAuthorizationResult = '' | 'connected' | 'canceled'
 
   export interface DeviceAuthorizationCardProps {
-    /** The request to confirm; left out, the sample request. A typed code the app accepts comes back here. */
+    /** The request to confirm; left out, the card asks for the code. A typed code the app accepts comes back here. */
     request?: AuthDeviceRequest
-    /** The signed-in account; left out, the sample account. */
+    /** The signed-in account; left out, no account shows. */
     account?: AuthAccount
-    /** The permissions the device asks for; left out, the sample scopes. */
+    /** The permissions the device asks for; left out, no list shows. */
     scopes?: AuthScope[]
     /** The app is answering the last action: the pressed button spins and the rest locks. */
     loading?: boolean
@@ -55,9 +54,9 @@
   }
 
   const props = withDefaults(defineProps<DeviceAuthorizationCardProps>(), {
-    request: () => deviceRequest,
-    account: () => signedInAccount,
-    scopes: () => deviceScopes,
+    request: undefined,
+    account: undefined,
+    scopes: () => [],
     loading: false,
     error: '',
     result: '',
@@ -86,7 +85,9 @@
 
   const settled = computed(() => !!props.result)
   const pending = computed(() => (props.loading ? pressed.value : ''))
-  const grouped = computed(() => `${props.request.code.slice(0, 4)}-${props.request.code.slice(4)}`)
+  const requestCode = computed(() => props.request?.code ?? '')
+  const grouped = computed(() => `${requestCode.value.slice(0, 4)}-${requestCode.value.slice(4)}`)
+  const typing = computed(() => entering.value || !props.request)
   const notice = computed(() => {
     if (props.loading || settled.value || !props.error || props.error === 'rejected') return ''
     return props.error === 'unreachable' ? copy.value.codeUnreachable : props.error
@@ -131,8 +132,8 @@
   const respond = (event: MouseEvent, answer: 'confirm' | 'cancel') => {
     if (props.loading || settled.value) return
     pressed.value = answer
-    if (answer === 'confirm') emit('confirm', event, props.request.code)
-    else emit('cancel', event, props.request.code)
+    if (answer === 'confirm') emit('confirm', event, requestCode.value)
+    else emit('cancel', event, requestCode.value)
   }
 
   const retry = (event: MouseEvent) => {
@@ -150,8 +151,12 @@
       <PageHeader
         size="large"
         :title-id="titleId"
-        :title="fillCopy(copy.deviceTitle, { client: request.client })"
-        :description="entering ? copy.deviceEnterDescription : copy.deviceCheckDescription"
+        :title="
+          request
+            ? fillCopy(copy.deviceTitle, { client: request.client })
+            : copy.deviceTitleNoClient
+        "
+        :description="typing ? copy.deviceEnterDescription : copy.deviceCheckDescription"
       />
 
       <Alert
@@ -186,7 +191,7 @@
       </Alert>
 
       <form
-        v-if="entering"
+        v-if="typing"
         class="flex flex-col gap-(--spacing-lg)"
         :aria-label="copy.deviceCodeForm"
         novalidate
@@ -208,7 +213,8 @@
             @complete="onComplete"
           />
           <Field.Description>{{
-            codeError || fillCopy(copy.deviceCodeExpires, { expires: request.expires })
+            codeError ||
+            (request ? fillCopy(copy.deviceCodeExpires, { expires: request.expires }) : '')
           }}</Field.Description>
         </Field>
         <Button
@@ -221,7 +227,7 @@
         />
       </form>
 
-      <template v-else>
+      <template v-else-if="request">
         <div :class="CODE_BOX_CLASS">
           <span class="text-label-sm text-(--text-muted)">{{ copy.deviceCode }}</span>
           <span class="text-heading-code-md text-(--text-default)">{{ grouped }}</span>
@@ -238,12 +244,14 @@
         </KeyValueList>
 
         <SignedInAs
+          v-if="account"
           :account="account"
           :copy="copy"
           :disabled="!!pending || settled"
         />
 
         <ScopeList
+          v-if="scopes.length"
           :heading-id="scopesId"
           :client="request.client"
           :copy="copy"

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DetailCustomer from '../../../../blocks/detail/detail-customer/detail-customer.vue'
-import { sampleTickets } from '../../../../blocks/detail/detail-customer/sample'
+import { sampleCustomerPage, sampleTickets } from '../../../../blocks/detail/detail-customer/sample'
 import Activity from '../../../../blocks/detail/detail-customer/variants/activity.vue'
 import ErrorState from '../../../../blocks/detail/detail-customer/variants/error.vue'
 import Loading from '../../../../blocks/detail/detail-customer/variants/loading.vue'
@@ -14,7 +14,7 @@ afterEach(() => cleanup())
 
 describe('detail/detail-customer', () => {
   it('names the customer in the only h1 and lists the details with copy buttons', async () => {
-    const view = render(DetailCustomer)
+    const view = render(DetailCustomer, { props: sampleCustomerPage })
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Jane Doe')
     expect(screen.getByRole('link', { name: /Acme Inc\./ })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy email' })).toBeTruthy()
@@ -28,7 +28,7 @@ describe('detail/detail-customer', () => {
     const host = document.createElement('div')
     host.style.width = '360px'
     document.body.appendChild(host)
-    const view = render(DetailCustomer, { container: host })
+    const view = render(DetailCustomer, { props: sampleCustomerPage, container: host })
     const table = view.getByTestId('data-table')
     await waitFor(() => expect(table.hasAttribute('data-stacked')).toBe(true))
     const labels = view.getAllByTestId('data-table__stacked-label').map((el) => el.textContent)
@@ -37,14 +37,14 @@ describe('detail/detail-customer', () => {
   })
 
   it('keeps the three header actions in one row so a phone does not stack them', () => {
-    render(DetailCustomer)
+    render(DetailCustomer, { props: sampleCustomerPage })
     const row = screen.getByRole('button', { name: 'Edit' }).parentElement as HTMLElement
     expect(within(row).getByRole('button', { name: 'More actions' })).toBeTruthy()
     expect(within(row).getByRole('button', { name: 'New ticket' })).toBeTruthy()
   })
 
   it('emits the header actions with the DOM event first', async () => {
-    const view = render(DetailCustomer)
+    const view = render(DetailCustomer, { props: sampleCustomerPage })
     await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     await fireEvent.click(screen.getByRole('button', { name: 'New ticket' }))
     expect((view.emitted('edit') as [MouseEvent][])[0][0]).toBeInstanceOf(MouseEvent)
@@ -61,6 +61,7 @@ describe('detail/detail-customer', () => {
   it('disables Edit, Merge and Delete with the reasons it is given and still exports', async () => {
     const view = render(DetailCustomer, {
       props: {
+        ...sampleCustomerPage,
         editDisabledReason: 'Editing customers is coming soon.',
         mergeDisabledReason: 'Merging customers is coming soon.',
         deleteDisabledReason: 'Deleting customers is coming soon.'
@@ -86,7 +87,7 @@ describe('detail/detail-customer', () => {
   })
 
   it('opens a ticket from its subject and gives every row its status, priority and deadline', async () => {
-    const view = render(DetailCustomer)
+    const view = render(DetailCustomer, { props: sampleCustomerPage })
     const table = screen.getByRole('table')
     expect(within(table).getAllByRole('row')).toHaveLength(sampleTickets.length + 1)
     expect(within(table).getByText('Pending')).toBeTruthy()
@@ -104,7 +105,7 @@ describe('detail/detail-customer', () => {
   })
 
   it('switches tabs through the tab model', async () => {
-    const view = render(DetailCustomer)
+    const view = render(DetailCustomer, { props: sampleCustomerPage })
     await fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
     expect(view.emitted('update:tab')).toEqual([['activity']])
   })
@@ -120,7 +121,7 @@ describe('detail/detail-customer', () => {
     render(Notes)
     expect(screen.getAllByText('Internal note').length).toBe(2)
     cleanup()
-    const view = render(DetailCustomer, { props: { tab: 'notes' } })
+    const view = render(DetailCustomer, { props: { ...sampleCustomerPage, tab: 'notes' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Add note' }))
     expect(screen.getByText('Write the note first.')).toBeTruthy()
     const field = screen.getByLabelText('Add a note') as HTMLTextAreaElement
@@ -136,6 +137,14 @@ describe('detail/detail-customer', () => {
     expect(screen.getByText('No tickets yet')).toBeTruthy()
     expect(screen.getByText('No ratings yet')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'New ticket' })).toHaveLength(2)
+  })
+
+  it('says the customer was not found and shows no sample when it is given nothing', () => {
+    const view = render(DetailCustomer)
+    expect(screen.getByText('Customer not found')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(view.container.textContent).not.toContain('Jane Doe')
+    expect(view.container.textContent).not.toContain('certificate error')
   })
 
   it('never shows the sample while loading or failed', async () => {
@@ -158,7 +167,10 @@ describe('detail/detail-customer', () => {
 
   it('rewords its tabs, actions and details through labels', () => {
     const view = render(DetailCustomer, {
-      props: { labels: { tabTickets: 'Chamados', newTicket: 'Novo chamado', email: 'E-mail' } }
+      props: {
+        ...sampleCustomerPage,
+        labels: { tabTickets: 'Chamados', newTicket: 'Novo chamado', email: 'E-mail' }
+      }
     })
     expect(view.getByRole('tab', { name: 'Chamados' })).toBeTruthy()
     expect(view.getAllByRole('button', { name: 'Novo chamado' }).length).toBeGreaterThan(0)

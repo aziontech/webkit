@@ -12,7 +12,8 @@ import {
   argumentsText,
   parseArguments
 } from '../../../../blocks/edit/edit-function/lib/function-editor'
-import { sampleService } from '../../../../blocks/edit/edit-function/sample'
+import FunctionTestRunPane from '../../../../blocks/edit/edit-function/parts/function-test-run-pane.vue'
+import { sampleRun, sampleService } from '../../../../blocks/edit/edit-function/sample'
 import FunctionEditorArguments from '../../../../blocks/edit/edit-function/variants/arguments.vue'
 import FunctionEditorForbidden from '../../../../blocks/edit/edit-function/variants/forbidden.vue'
 import FunctionEditorLoadError from '../../../../blocks/edit/edit-function/variants/load-error.vue'
@@ -46,7 +47,10 @@ afterEach(() => {
   document.documentElement.style.overflow = ''
   document.body.style.overflow = ''
 })
-const draftProps = { defaultDraft: { defaultArgs: { defaultFormat: 'avif', quality: 80 } } }
+const draftProps = {
+  service: sampleService,
+  defaultDraft: { defaultArgs: { defaultFormat: 'avif', quality: 80 } }
+}
 
 const argumentsInput = () =>
   waitFor(() => {
@@ -71,7 +75,9 @@ describe('edit-function#Arguments', () => {
   })
 
   it('shows the field error on Save when the arguments are not a JSON object', async () => {
-    const view = render(EditFunction, { props: { document: 'arguments' } })
+    const view = render(EditFunction, {
+      props: { service: sampleService, document: 'arguments' }
+    })
     const input = await argumentsInput()
     await fireEvent.update(input, '{ "quality": ')
     await fireEvent.click(await waitFor(() => buttonIn(document, 'Save')))
@@ -167,12 +173,22 @@ describe('edit-function data contract', () => {
     expect(view.container.textContent).not.toContain('image-optimizer')
   })
 
+  it('says the function no longer exists with no service, and shows no sample', () => {
+    const view = render(EditFunction, { props: { defaultDraft: { name: 'draft' } } })
+    expect(view.getByTestId('edit-function__blocked')).toBeTruthy()
+    expect(view.container.querySelector('h1')?.textContent).toBe('Function')
+    expect(view.container.textContent).not.toContain('image-optimizer')
+    expect(document.body.textContent).not.toContain('You have unsaved changes.')
+  })
+
   it('rewords its tabs and arguments hint through labels', async () => {
     const labels = {
       tabSettings: 'Configurações',
       argumentsHint: 'Os argumentos de cada instância.'
     }
-    const view = render(EditFunction, { props: { document: 'arguments', labels } })
+    const view = render(EditFunction, {
+      props: { service: sampleService, document: 'arguments', labels }
+    })
     await waitFor(() =>
       expect(view.container.textContent).toContain('Os argumentos de cada instância.')
     )
@@ -278,7 +294,7 @@ describe('edit-function keyboard', () => {
   })
 
   it('saves on Command S only while the function has changes', async () => {
-    const clean = render(EditFunction)
+    const clean = render(EditFunction, { props: { service: sampleService } })
     expect(pressShortcut('s').defaultPrevented).toBe(false)
     expect(clean.emitted('submit')).toBeUndefined()
     clean.unmount()
@@ -318,6 +334,17 @@ describe('edit-function#TestRun', () => {
       () => expect(document.body.textContent).toContain('image-optimizer-v2 saved.'),
       wait
     )
+  })
+
+  it('says no test has run yet with no run, and shows no sample', async () => {
+    const props = { basis: 300, open: true, selectedKey: '', running: false }
+    const view = render(FunctionTestRunPane, { props })
+    expect(view.getByTestId('edit-function__no-run')).toBeTruthy()
+    expect(view.queryByRole('treegrid')).toBeNull()
+    expect(view.queryByText('Completed')).toBeNull()
+    await view.rerender({ ...props, run: sampleRun })
+    expect(view.getByText(sampleRun.id)).toBeTruthy()
+    expect(view.getByText(sampleRun.result)).toBeTruthy()
   })
 
   it('asks the app to run the test and reads running from it', () => {
@@ -374,21 +401,23 @@ describe('edit-function#TestRun', () => {
   })
 
   it('leaves the plain block without the split', () => {
-    const view = render(EditFunction)
+    const view = render(EditFunction, { props: { service: sampleService } })
     expect(view.queryByRole('group', { name: 'Code and test run' })).toBeNull()
   })
 })
 
 describe('edit-function inside the app tabs', () => {
   it('drops its tab bar and hidden heading when pageTabs is false, and keeps the open tab', () => {
-    const view = render(EditFunction, { props: { pageTabs: false, tab: 'settings' } })
+    const view = render(EditFunction, {
+      props: { service: sampleService, pageTabs: false, tab: 'settings' }
+    })
     expect(view.queryByRole('tablist')).toBeNull()
     expect(view.queryByRole('heading', { level: 1 })).toBeNull()
     expect(view.getByRole('textbox', { name: /Name/ })).toBeTruthy()
   })
 
   it('draws its own tab bar by default', () => {
-    const view = render(EditFunction)
+    const view = render(EditFunction, { props: { service: sampleService } })
     expect(view.getAllByRole('tab')).toHaveLength(2)
     expect(view.getByRole('heading', { level: 1 })).toBeTruthy()
   })

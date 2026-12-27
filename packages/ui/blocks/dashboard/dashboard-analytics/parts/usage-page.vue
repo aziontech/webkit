@@ -12,16 +12,19 @@
     comparedPeriods,
     fixedFormatter,
     metricQuery,
+    periodRange,
     periodSlug,
     runCardOption,
     seriesRows
   } from '../analytics-report'
+  import type { AnalyticsDashboardRange } from '../dashboard-analytics.vue'
   import {
-    sampleUsageComparison,
-    sampleUsageFigures,
-    sampleUsageProjects,
-    sampleUsageRanking
-  } from '../sample'
+    type UsageComparison,
+    type UsageFigures,
+    usageFigures,
+    type UsageProject,
+    type UsageSeries
+  } from '../usage-figures'
   import ExpandedDialog from './expanded-dialog.vue'
   import ExpandedTable from './expanded-table.vue'
   import MetricCard, { type MetricCardVariation } from './metric-card.vue'
@@ -33,17 +36,35 @@
   type CardId = 'comparison' | 'projects' | 'usage'
 
   export interface UsagePageProps {
+    /** The figure of each usage tile. Left out, every tile reads as a dash. */
+    figures?: UsageFigures
+    /** Data transferred this period and in the previous one, with its change. Left out, the card shows its empty state. */
+    comparison?: UsageComparison
+    /** Data transferred by project, largest first. Left out, the card shows its empty state. */
+    ranking?: UsageSeries
+    /** The Usage by project rows. Left out, the card shows its empty state. */
+    projects?: UsageProject[]
+    /** The window of the period, written into the queries the card menus copy. Left out, the period counted back from now. */
+    range?: AnalyticsDashboardRange
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
 
-  const props = withDefaults(defineProps<UsagePageProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<UsagePageProps>(), {
+    figures: () => ({}),
+    comparison: () => ({ labels: [], series: [], delta: null }),
+    ranking: () => ({ labels: [], series: [] }),
+    projects: () => [],
+    range: undefined,
+    labels: () => ({})
+  })
+
+  const period = defineModel<string>('period', { default: '24h' })
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
   const periods = computed(() => comparedPeriods(copy.value))
   const forms = computed(() => chartForms(copy.value))
 
-  const period = ref('24h')
   const current = computed(() => comparedPeriod(periods.value, period.value))
 
   const { formatNumber, locale } = useLocale()
@@ -52,27 +73,28 @@
     formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
   const formatUsageBytes = (value: number) => formatBytes(value, locale.value)
 
-  const tiles = sampleUsageFigures.map((figure) => ({
-    ...figure,
-    formatValue: figure.unit === 'bytes' ? formatUsageBytes : formatCount
-  }))
-  const comparison = sampleUsageComparison
-  const ranking = sampleUsageRanking
-  const rows = sampleUsageProjects
+  const tiles = computed(() =>
+    usageFigures(copy.value).map((definition) => ({
+      ...definition,
+      ...(props.figures[definition.id] ?? { value: null, delta: null, trend: [] }),
+      formatValue: definition.unit === 'bytes' ? formatUsageBytes : formatCount
+    }))
+  )
   const empty = computed(() => ({
     emptyTitle: copy.value.noUsageTitle,
     emptyDescription: copy.value.noUsageDescription
   }))
 
-  const rise = (comparison.delta ?? 0) > 0
-  const variation: MetricCardVariation | null =
-    comparison.delta === null
-      ? null
-      : {
-          label: (rise ? '+' : '') + fixed(comparison.delta, 2) + '%',
-          severity: rise ? 'success' : 'danger',
-          icon: rise ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
-        }
+  const variation = computed<MetricCardVariation | null>(() => {
+    const { delta } = props.comparison
+    if (delta === null) return null
+    const rise = delta > 0
+    return {
+      label: `${rise ? '+' : ''}${fixed(delta, 2)}%`,
+      severity: rise ? 'success' : 'danger',
+      icon: rise ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
+    }
+  })
 
   const column = (id: string, header: string, align: 'start' | 'end'): TableColumn => ({
     id,
@@ -99,8 +121,7 @@
       limit,
       groupBy,
       orderBy,
-      begin: '2026-11-13T00:00:00',
-      end: '2026-11-13T23:59:59'
+      ...(props.range ?? periodRange(period.value))
     })
 
   const reports = computed(() => ({
@@ -113,7 +134,7 @@
         { id: 'current', header: copy.value.thisPeriod },
         { id: 'previous', header: copy.value.previousPeriod }
       ],
-      rows: () => seriesRows(comparison.series, comparison.labels)
+      rows: () => seriesRows(props.comparison.series, props.comparison.labels)
     },
     projects: {
       label: copy.value.projectsReport,
@@ -124,9 +145,9 @@
         { id: 'dataTransferred', header: copy.value.dataTransferred }
       ],
       rows: () =>
-        ranking.labels.map((project, index) => ({
+        props.ranking.labels.map((project, index) => ({
           project,
-          dataTransferred: ranking.series[0]?.values[index] ?? ''
+          dataTransferred: props.ranking.series[0]?.values[index] ?? ''
         }))
     },
     usage: {
@@ -138,7 +159,7 @@
         { id: 'requests', header: copy.value.requests },
         { id: 'dataTransferred', header: copy.value.dataTransferred }
       ],
-      rows: () => rows
+      rows: () => props.projects
     }
   }))
 
@@ -187,6 +208,7 @@
           :span="12"
           :title="reports.comparison.label"
           :hint="reports.comparison.description"
+          :export-disabled="comparison.series.length === 0"
           :variation="variation"
           :forms="forms"
           wide
@@ -209,6 +231,7 @@
           :span="6"
           :title="reports.projects.label"
           :hint="reports.projects.description"
+          :export-disabled="ranking.series.length === 0"
           :labels="labels"
           @expand="openExpanded('projects')"
           @select="(_event, value) => onCardOption('projects', value)"
@@ -227,13 +250,14 @@
           :span="6"
           :title="reports.usage.label"
           :hint="reports.usage.description"
+          :export-disabled="projects.length === 0"
           :labels="labels"
           @expand="openExpanded('usage')"
           @select="(_event, value) => onCardOption('usage', value)"
         >
           <SearchTable
             v-model:query="projectFilter"
-            :rows="rows"
+            :rows="projects"
             :columns="columns"
             :filter-label="copy.filterProjects"
             :labels="labels"
@@ -277,7 +301,7 @@
       />
       <ExpandedTable
         v-else
-        :rows="rows"
+        :rows="projects"
         :columns="columns"
         :format-count="formatCount"
         :format-bytes="formatUsageBytes"

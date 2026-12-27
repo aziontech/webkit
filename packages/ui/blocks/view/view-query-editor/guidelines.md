@@ -1,4 +1,4 @@
-# Query editor
+# ViewQueryEditor
 
 The workspace of one SQL database. The user comes here to see which tables exist, read and edit a table's rows or its definition, and write and run queries against the data. Two tabs share one layout: a resizable side panel that lists things (tables, or past queries) beside a working pane that shows the one in use.
 
@@ -66,11 +66,11 @@ On a narrow table (below `--container-sm`) the row Delete column is `narrow: fal
 
 Variant CreateDatabase only; it is its own focused page outside `ConsoleLayout`, with the creation header (`AppHeader` with `Breadcrumb`), and adds `PageHeader`, `SettingsGroup`, `SettingsRow`, `Item`, `FieldDescription`, `Switch` and `SaveBar`, and leaves its toasts to the app: `parts/create-database-page.vue` takes `saving`, `nameError` (a refused name, shown under Name), `error`, `account` (the header avatar label) and `breadcrumb` (defaults to `Databases / Create database`), and emits `submit` with `CreateDatabaseValues` and `cancel` (event) when Back or Cancel leaves; the variant runs the stand-in request and raises the toasts with `toast`. Being outside `ConsoleLayout` does not make it an app root: it is still a route of the same app, so its toasts ride the app's one region like every other page's.
 
-The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`) at the top of the same single-column measure as `create/create-page` (`layout-column-form-single`), a General section with one `stackable` Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: the last child of the scroll region, so the column grows and the bar sits at the bottom of the page even when the form is short, a raised card centred there, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). The form registers with the app's leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, with `installLeaveGuard(router)` once in the app): Back, Cancel or any route change with unsaved entries asks first in the unsaved-changes `ConfirmDialog` (Keep editing, Discard), and `cancel` fires only once leaving is confirmed; the app routes back to the list on it. The trail and the account name come in as `breadcrumb` and `account`. Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Try again that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
+The page the Databases list's Create opens: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`) at the top of the same single-column measure as `create/create-page` (`layout-column-form-single`), a General section with one `stackable` Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: the last child of the scroll region, so the column grows and the bar sits at the bottom of the page even when the form is short, a raised card centred there, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). The form registers with the app's leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, with `installLeaveGuard(router)` once in the app): Back, Cancel or any route change with unsaved entries asks first in the unsaved-changes `ConfirmDialog` (Keep editing, Discard), and `cancel` fires only once leaving is confirmed; the app routes back to the list on it. The trail and the account name come in as `breadcrumb` and `account`. Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Try again that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
 
 ### L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 
-Variant ImportCsv only; it adds `FileDropzone`, `FileTokenGroup`, `Select`, `SettingsGroup` and `PanelFooter`. `parts/import-csv-page.vue` takes `tables`, `importing` and `error` and emits `import-rows` (table, rows, skipped count), `delete-rows` and `delete-table`; while `importing` is set the drawer cannot be closed; it closes when `importing` ends with no `error`, an `error` shows in a danger `Alert` at the top of the form, and the app (here the variant) inserts the rows and raises the toast with Undo. The state is the page around the block, never a copy of it: it renders the query editor block with its own `tables` and `v-model:table`, opens the drawer on `import-csv`, and hands the inserted rows back through `tables`, so the row trash, Delete table and their confirmations, the shortcuts and the keycaps stay the block's own. It keeps `tables` in step on `delete-rows` and `delete-table`. The drawer registers its file and mapping with the app's leave guard (`useLeaveGuard` through `composables/use-import-drawer.ts`, enabled while it is open and not inserting): once a file is picked or a mapping changed, Cancel, Escape, the overlay or a route change asks Keep editing or Discard in `parts/query-leave-dialog.vue`, and rows that were inserted close it without asking.
+Variant ImportCsv only; it adds `FileDropzone`, `FileTokenGroup`, `Select`, `SettingsGroup` and `PanelFooter`. `parts/import-csv-page.vue` takes `name`, `tables`, `v-model:table`, `defaultOpen`, `defaultCsv` (a file and its text, read when the page opens), `importing` and `error` and emits `import-rows` (table, rows, skipped count), `delete-rows` and `delete-table`; while `importing` is set the drawer cannot be closed; it closes when `importing` ends with no `error`, an `error` shows in a danger `Alert` at the top of the form, and the app (here the variant) inserts the rows and raises the toast with Undo. The state is the page around the block, never a copy of it: it renders the query editor block with its own `tables` and `v-model:table`, opens the drawer on `import-csv`, and hands the inserted rows back through `tables`, so the row trash, Delete table and their confirmations, the shortcuts and the keycaps stay the block's own. It keeps `tables` in step on `delete-rows` and `delete-table`. The drawer registers its file and mapping with the app's leave guard (`useLeaveGuard` through `composables/use-import-drawer.ts`, enabled while it is open and not inserting): once a file is picked or a mapping changed, Cancel, Escape, the overlay or a route change asks Keep editing or Discard in `parts/query-leave-dialog.vue`, and rows that were inserted close it without asking.
 
 An empty table's Data view offers Insert row and Import data from CSV, and accepts a CSV dropped on the empty state; both open a large drawer `Import data into <table>` in three sections. **File**: a `FileDropzone` with Browse files, then the file as a `FileTokenGroup` token (dismiss to pick another); a header with a blank name, a header with no rows or a file that is not `.csv` is an error on the token. **Map columns**: one row per CSV column with its first value as an example, an arrow, and a `Select` of the table's columns (name, type, `required` for NOT NULL ones) plus Skip; columns are matched by name, ignoring case, when the file is read, and everything else starts on Skip. **Check rows**: a polite sentence `4 of 7 rows are ready to insert. 3 rows have errors and will be skipped.`, the errors per line (`Line 4: active “maybe” is not true or false (bool).`; at most 10, then `And N more.`) and the first five valid rows as a `DataTable` named `Import preview` under the table's column names. The footer holds Cancel and the primary `Insert 4 rows`.
 
@@ -82,7 +82,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the tables, the history, the statement and the templates the preview and the variants pass. With `tables` left out the page says No tables yet; with `history` left out, No queries yet; with `sql` left out the editor is blank; with `templates` left out the drawer says No templates yet.
 
 | Prop                        | Type                        | What it does                                                                                                                                         |
 | --------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,6 +107,7 @@ The block takes its records through props and emits every action; it fetches not
 | `insertRowDisabledReason`   | `string`                    | Why inserting a row is unavailable; set, Insert and Insert row stay focusable, disabled, with this text as their reason.                             |
 | `importCsvDisabledReason`   | `string`                    | Why importing a CSV file is unavailable; set, Import data from CSV is disabled with this text as its reason and a dropped file is ignored.           |
 | `addColumnDisabledReason`   | `string`                    | Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason.                                         |
+| `labels`                    | `QueryEditorLabels`         | Copy that replaces the English defaults, key by key.                                                                                                 |
 
 | Event              | Payload                    | When                                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
@@ -127,6 +128,7 @@ To go live, render the block from a page that owns the database and the query ru
 
 ```vue
 <script setup lang="ts">
+  import { useDatabaseTables, useQueryRunner } from '@/api'
   import ViewQueryEditor from './view-query-editor.vue'
 
   const { tables, pending, error, refresh } = useDatabaseTables()
@@ -142,20 +144,19 @@ To go live, render the block from a page that owns the database and the query ru
     :loading="pending"
     :running="running"
     :error="error ? loadError : ''"
-    @run="(event, sql) => run(sql)"
+    @run="(_event, sql) => run(sql)"
     @refresh-tables="refresh"
     @retry="refresh"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one
+against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 API v6 has one operation for a database: `POST .../databases/{id}/query`, which runs a statement.
 It has no tables listing, so every table, column and row the block shows comes from a statement
@@ -187,8 +188,7 @@ catalog statement, the side panel lists what it returns. When it does not, the T
 honest source: pass `tables-unavailable-reason` (TablesUnavailable) so the tab says the tables
 are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and
 its history work at once. Do not pass `[]` as if the database were empty, because No tables yet
-and Create table would claim a fact the page does not know. The gap is in the API v6 gaps list
-(`API_V6_GAPS.md` in the Azion UI repository).
+and Create table would claim a fact the page does not know.
 
 ## Do
 
@@ -216,7 +216,7 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
 - **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
-- **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
+- **Editor:** no placeholder text; its accessible name is the `sqlEditorAriaLabel` key.
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
 - **Empty states:** title states the fact and the description says what to do, e.g. "No tables yet" with "Create your first table to store your data."; "Ready to execute" with "Execute a query to see the results here."
 - **Import:** `Import data from CSV` opens `Import data into <table>`; the submit is `Insert <n> rows`; per-line errors read `Line <n>: <column> “<value>” is not <expected> (<type>).` or `<column> is empty and cannot be.`
@@ -239,19 +239,19 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 
 ## States
 
-- Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
+- Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (`tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
 - NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
 - TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Try again, and nothing offers Create table.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
-- TableData: `table="tbl-events"` and `defaultSelectedKeys`, the events table, 137 rows paged 25 at a time, with two rows selected and Delete 2 rows in the selection bar.
 - ImportCsv: the empty subscribers table with the import drawer open on a seven-row file: `plan_name` still on Skip (Insert asks to map `plan`), `referrer` skipped, three lines with errors (a non-boolean, an empty required email, a date that does not parse).
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Try again.
 - NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
-- RowNoMatch: `table="tbl-events"` and `defaultRowFilter="refund"`, a row filter that matches no event; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
+- Rows selected (any variant with rows): `defaultSelectedKeys` selects rows when the page opens; the selection bar counts them and offers Clear selection and Delete, which asks first. A long table is paged 25 rows at a time.
+- Row filter with no match (any variant with rows): `defaultRowFilter`; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
 
 ## Related
 

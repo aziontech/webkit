@@ -3,9 +3,24 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import ManageResources from '../../../../blocks/account/account-hierarchy/account-hierarchy.vue'
-import { sampleResources } from '../../../../blocks/account/account-hierarchy/sample'
+import {
+  sampleCurrentId,
+  sampleResources,
+  sampleRoleBindings
+} from '../../../../blocks/account/account-hierarchy/sample'
 import Selected from '../../../../blocks/account/account-hierarchy/variants/selected.vue'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(ManageResources, {
+    ...options,
+    props: {
+      resources: sampleResources,
+      currentId: sampleCurrentId,
+      roleBindings: sampleRoleBindings,
+      ...options.props
+    }
+  })
 
 useToastRegion()
 
@@ -21,7 +36,7 @@ const checkboxOf = (id: string): HTMLElement =>
   row(id).querySelector<HTMLElement>('[role="checkbox"], input[type="checkbox"]') as HTMLElement
 describe('account/account-hierarchy', () => {
   it('rewords the page through labels', () => {
-    const view = render(ManageResources, {
+    const view = renderPage({
       props: {
         labels: { title: 'Gerenciar recursos', createGroup: 'Criar grupo', typeWorkspace: 'Espaço' }
       }
@@ -36,14 +51,14 @@ describe('account/account-hierarchy', () => {
     const view = render(ManageResources, { props: { error: 'The API answered 503.' } })
     expect(view.queryByRole('button', { name: /details/ })).toBeNull()
     view.unmount()
-    const loaded = render(ManageResources)
+    const loaded = renderPage()
     expect(loaded.queryByRole('button', { name: /details/ })).toBeNull()
     await userEvent.click(checkboxOf('ws-30422'))
     await waitFor(() => expect(loaded.getByRole('button', { name: 'Hide details' })).toBeTruthy())
   })
 
   it('shows the hierarchy as a treegrid with the first branch open', () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     expect(view.getByRole('treegrid', { name: 'Resources' })).toBeTruthy()
     expect(rowNames()).toEqual([
       'org-1001',
@@ -62,7 +77,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('marks organizations with their onboarding mark, groups with initials and workspaces with a folder', async () => {
-    render(ManageResources)
+    renderPage()
     await waitFor(() =>
       expect(row('org-1001').querySelector('[data-testid="avatar__pattern"]')).not.toBeNull()
     )
@@ -73,14 +88,14 @@ describe('account/account-hierarchy', () => {
   })
 
   it('finds a nested resource by name and keeps its ancestors open', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     expect(view.getByRole('link', { name: 'Create workspace' })).toBeTruthy()
     await userEvent.type(view.getByRole('combobox', { name: 'Filter resources' }), 'media{Enter}')
     await waitFor(() => expect(rowNames()).toEqual(['org-1001', 'grp-2102', 'ws-30455']))
   })
 
   it('shows an EmptyState with Clear filters when no resource matches', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.type(view.getByRole('combobox', { name: 'Filter resources' }), 'zzz{Enter}')
     await waitFor(() => expect(view.getByText('No matching resources')).toBeTruthy())
     expect(view.queryByRole('treegrid')).toBeNull()
@@ -89,20 +104,20 @@ describe('account/account-hierarchy', () => {
   })
 
   it('explains the Charges column with a Hint beside its header', () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     const header = view.getByRole('columnheader', { name: /Charges/ })
     expect(header.querySelector('[data-testid="hint__trigger"]')).not.toBeNull()
     expect(header.querySelector('.az-circle-help')).toBeNull()
   })
 
   it('marks an empty charge as such', () => {
-    render(ManageResources)
+    renderPage()
     const charge = row('grp-2101').querySelector('[data-empty]')
     expect(charge?.textContent).toBe('—')
   })
 
   it('opens a branch from the keyboard', async () => {
-    render(ManageResources)
+    renderPage()
     row('grp-2102').focus()
     await userEvent.keyboard('{ArrowRight}')
     await waitFor(() => expect(rowNames()).toContain('ws-30455'))
@@ -111,7 +126,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('inspects one selected resource with the bindings that reach it and where each is set', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.click(checkboxOf('ws-30422'))
     await waitFor(() => expect(view.getByRole('heading', { name: 'Checkout' })).toBeTruthy())
     const bindings = view.getByLabelText('Role bindings').textContent ?? ''
@@ -133,7 +148,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('sums an organization over the workspaces inside it and lists only the bindings set on it', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.click(checkboxOf('org-1001'))
     await waitFor(() => expect(view.getByRole('heading', { name: 'Acme Inc.' })).toBeTruthy())
     const about = view.getByLabelText('About this organization').textContent ?? ''
@@ -145,7 +160,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('opens the inspector on a row click and closes it without dropping the selection', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.click(within(row('ws-30437')).getByText('Loyalty program'))
     await waitFor(() => expect(view.getByRole('heading', { name: 'Loyalty program' })).toBeTruthy())
     expect(row('ws-30437').getAttribute('aria-selected')).toBe('true')
@@ -161,7 +176,7 @@ describe('account/account-hierarchy', () => {
     'moves the selection under a new parent and never offers a resource as its own parent',
     { timeout: 30_000 },
     async () => {
-      const view = render(ManageResources)
+      const view = renderPage()
       await userEvent.click(checkboxOf('grp-2101'))
       await userEvent.click(view.getByRole('button', { name: 'Move' }))
       const dialog = await view.findByRole('dialog', { name: 'Move Retail and marketplace' })
@@ -194,7 +209,7 @@ describe('account/account-hierarchy', () => {
   )
 
   it('moves a group selected with a workspace inside it as one branch', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.click(checkboxOf('grp-2101'))
     await userEvent.click(checkboxOf('ws-30418'))
     await userEvent.click(await view.findByRole('button', { name: 'Move' }))
@@ -212,7 +227,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('edits labels in a drawer, never a dialog, with Save labels off until a label is chosen', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.click(checkboxOf('ws-30418'))
     await userEvent.click(await view.findByRole('button', { name: 'Edit labels' }))
     const drawer = await view.findByRole('dialog', { name: /^Labels of / })
@@ -224,7 +239,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('counts what is inside before deleting a branch', async () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     await userEvent.click(checkboxOf('grp-2101'))
     await userEvent.click(view.getByRole('button', { name: 'Delete' }))
     const dialog = await view.findByRole('alertdialog', { name: 'Delete Retail and marketplace' })
@@ -257,7 +272,7 @@ describe('account/account-hierarchy', () => {
         ]
       }
     })
-    expect(rowNames()).toEqual(['org-9'])
+    expect(rowNames()).toEqual(['org-9', 'ws-9'])
     expect(view.container.textContent).toContain('Acme Labs')
     expect(view.container.textContent).not.toContain('Storefront')
     await view.rerender({ resources: [] })
@@ -281,7 +296,7 @@ describe('account/account-hierarchy', () => {
   })
 
   it('counts every resource of the tree in the footer, not the top-level rows', () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     expect(view.container.textContent).toContain(`${sampleResources.length} resources`)
     expect(view.container.textContent).not.toMatch(/Showing 1 to 2 of 2/)
   })
@@ -293,17 +308,53 @@ describe('account/account-hierarchy', () => {
   })
 
   it('repeats the id under the name for the narrow table and sets the count in its own direction', () => {
-    const view = render(ManageResources)
+    const view = renderPage()
     const summary = row('org-1001').querySelector('[data-slot="narrow-summary"]')
     expect(summary?.textContent?.trim()).toBe('org-1001')
     expect(view.getByText(/\d+ resources?$/).tagName).toBe('BDI')
   })
 
   it('sets a resource name at the table body size, not smaller than its ID', () => {
-    render(ManageResources)
+    renderPage()
     const name = Array.from(row('org-1001').querySelectorAll<HTMLElement>('span')).find(
       (span) => span.textContent === 'Acme Inc.'
     )
     expect(name?.classList.contains('text-label-md')).toBe(true)
+  })
+
+  it('shows the empty state and no sample data when the page passes nothing', async () => {
+    const view = render(ManageResources)
+    await waitFor(() => expect(view.getByText('No resources yet')).toBeTruthy())
+    for (const { name } of sampleResources) expect(view.container.textContent).not.toContain(name)
+  })
+
+  it('opens the first branch of the resources it is given, also when they arrive later', async () => {
+    const view = render(ManageResources, { props: { resources: [], loading: true } })
+    await view.rerender({
+      loading: false,
+      resources: [
+        { id: 'org-9', name: 'Acme Labs', type: 'organization', parentId: null },
+        { id: 'grp-9', name: 'Edge', type: 'group', parentId: 'org-9' },
+        { id: 'ws-9', name: 'acme-store', type: 'workspace', parentId: 'grp-9' }
+      ]
+    })
+    await waitFor(() => expect(rowNames()).toEqual(['org-9', 'grp-9', 'ws-9']))
+  })
+
+  it('puts a deleted branch back from Undo on the preview page', async () => {
+    const view = render(Selected)
+    await userEvent.click(view.getByRole('button', { name: 'Delete' }))
+    const dialog = await view.findByRole('alertdialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(rowNames()).not.toContain('ws-30418'))
+    await userEvent.click(
+      await waitFor(
+        () =>
+          Array.from(document.querySelectorAll<HTMLElement>('button')).find(
+            (item) => item.textContent?.trim() === 'Undo'
+          ) as HTMLElement
+      )
+    )
+    await waitFor(() => expect(rowNames()).toContain('ws-30418'))
   })
 })

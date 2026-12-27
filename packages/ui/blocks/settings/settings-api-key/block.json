@@ -3,7 +3,7 @@
   "name": "SettingsApiKey",
   "title": "Blocks/Settings/SettingsApiKey",
   "surface": "app",
-  "summary": "Integration API key management: every supported provider (AI model providers, source control, observability) is a row, grouped in sections by what it does. A saved key shows its status (Connected, Key rejected, Testing, Not tested), only its masked tail and the date it was added; an outlined options menu tests, replaces or removes it, and a rejected key also offers Replace key on the row. A provider with no key offers Add key, which opens a `Drawer` with a masked `PasswordInput` (never prefilled, cleared once saved); a failed save shows in an `Alert` in the drawer, and Remove key asks in a `ConfirmDialog` that names the provider and what stops working. A failed load shows by status: a 403 the permission state, a 404 not found, anything else a danger `Alert` with Try again. Rows lay out by the card's width: on a narrow card the key details, Add key and Replace key move under the description. Every string comes from a copy catalog that `labels` replaces key by key. The block stores nothing: it emits save, test, remove and retry for the app's key store (a backend integration store or TanStack AI's `useByok`). Built from `PageHeader`, `Subheader`, `Card`, `Item`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `Button`, `Drawer`, `Field`, `PasswordInput`, `Alert`, `EmptyState` and `ConfirmDialog`. A page body for ConsoleLayout.",
+  "summary": "The page where a workspace connects external services with its own API keys: one row per provider with the status of its key and only the masked tail, and a drawer that adds or replaces it. Use it for keys of other vendors; for tokens this platform issues use `account/account-personal-tokens`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -33,35 +33,37 @@
   "skills": ["azion-ui-lists", "azion-ui-form", "azion-ui-states", "azion-ui-errors"],
   "primary": {
     "name": "Saved",
-    "file": "settings-api-key.vue"
+    "summary": "Use as the starting page: ten providers in three sections, two connected, one with a rejected key, one not tested and the others offering Add key.",
+    "file": "settings-api-key.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "api-key-copy.ts", "parts/provider-row.vue", "parts/key-drawer.vue"],
   "variants": [
     {
       "name": "Empty",
-      "summary": "No key saved: every provider offers Add key.",
+      "summary": "Use when no key is saved yet: every provider offers Add key.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Saving",
-      "summary": "A replacement key is saving: the drawer locks and Replace key spins.",
+      "summary": "Use while a key saves: the drawer locks and its submit button spins.",
       "file": "variants/saving.vue"
     },
     {
       "name": "Testing",
-      "summary": "A key test runs: its row reads Testing and Test key locks.",
+      "summary": "Use while a saved key is tested: its row reads Testing and Test key locks in its menu.",
       "file": "variants/testing.vue"
     },
     {
       "name": "SaveError",
-      "summary": "The save failed: the drawer keeps the typed key and an Alert gives the reason; Replace key retries.",
+      "summary": "Use when a save failed: the drawer keeps the typed key and an alert gives the reason; the submit button retries.",
       "file": "variants/save-error.vue",
       "visual": true
     },
     {
       "name": "NoAccess",
-      "summary": "The keys did not load with a 403: the permission state replaces the sections.",
+      "summary": "Use when the reader may not see the keys (403): the permission state replaces the sections.",
       "file": "variants/no-access.vue",
       "visual": true,
       "stability": "preview"

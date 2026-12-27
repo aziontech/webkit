@@ -1,4 +1,4 @@
-# Manage resources
+# AccountHierarchy
 
 Where an account admin arranges the account's hierarchy. Workspaces sit under groups, groups under organizations, and a role binding set on a parent applies to everything under it, so where a workspace lives decides who can reach it. The page shows the whole hierarchy as one tree table, lets the admin select across levels and act on the selection (move, label, delete), and shows the role bindings and labels of the one resource selected. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -22,7 +22,7 @@ Title `Manage resources` and one sentence on what the hierarchy decides. The pag
 
 ### B. Toolbar — `Button`, `Tooltip`, `IconButton` (required)
 
-A `role="group"` row named `Resource actions`: Create group (outlined). At the end, Refresh (spins while the table reloads) and, while something is selected, a transparent `Hide details` / `Show details` that toggles the inspector (`aria-expanded`, `aria-controls`). Move, Labels and Delete live in the inspector, so the row never shows actions disabled for want of a selection. The row wraps on narrow screens.
+A `role="group"` row named `Resource actions`: Create group (outlined). At the end, Refresh (spins while the table reloads) and, while something is selected, a ghost `Hide details` / `Show details` that toggles the inspector (`aria-expanded`, `aria-controls`). Move, Labels and Delete live in the inspector, so the row never shows actions disabled for want of a selection. The row wraps on narrow screens.
 
 ### C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
 
@@ -58,11 +58,11 @@ No resource: a flush `EmptyState` with Create workspace replaces the table. Load
 
 ### Outcomes — through `toast`
 
-With the sample, every action ends in a success toast. With your `resources` the block only emits: the page toasts once each request resolves, so nothing claims success before the server does. Move and Delete carry Undo. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+The rows change at once and the block only emits: your page toasts once each request resolves, so nothing claims success before the server does. Give Move and Delete an Undo that passes the earlier `resources` back. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the hierarchy the preview passes. The page never imports it: with no `resources` it shows its empty state. `sample-requests.ts` answers the events in the preview the way your app does.
 
 | Prop           | Type                                 | What it does                                                                                                                                                                                                                                 |
 | -------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,12 +81,20 @@ The block takes its records through props and emits every action; it fetches not
 | `move`    | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. A resource selected with its parent is not listed: it moves inside it. |
 | `labels`  | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels.                                                                      |
 | `delete`  | `(event, resources)`                  | Delete was confirmed; `resources` holds everything removed, what was inside included.                                                 |
-| `undo`    | `(event, { action, resources })`      | Undo in the toast after a move or a delete; the rows are already back.                                                                |
+| `undo`    | `(event, { action, resources })`      | Deprecated, never fires: your page raises the toast of a move or a delete and handles its Undo.                                       |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import {
+    currentWorkspaceId,
+    deleteResources,
+    moveResources,
+    useResources,
+    useRoleBindings
+  } from '@/api'
   import AccountHierarchy from './account-hierarchy.vue'
 
   const { data, pending, error, refresh } = useResources()
@@ -105,13 +113,13 @@ To go live, render the block from a page that owns the request and pass what it 
     :error="error ? loadError : ''"
     @refresh="refresh"
     @retry="refresh"
-    @move="(event, { resources, destination }) => moveResources(resources, destination)"
-    @delete="(event, resources) => deleteResources(resources)"
+    @move="(_event, { resources, destination }) => moveResources(resources, destination)"
+    @delete="(_event, resources) => deleteResources(resources)"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Do
 

@@ -4,7 +4,13 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent as browserUser } from 'vitest/browser'
 
 import InvestigationTabs from '../../../../blocks/view/view-events-explorer/parts/investigation-tabs.vue'
-import { sampleInvestigations } from '../../../../blocks/view/view-events-explorer/sample'
+import {
+  sampleCategories,
+  sampleEvents,
+  sampleFields,
+  sampleInvestigations,
+  sampleNow
+} from '../../../../blocks/view/view-events-explorer/sample'
 import EventsExplorerEmpty from '../../../../blocks/view/view-events-explorer/variants/empty.vue'
 import EventsExplorerFailed from '../../../../blocks/view/view-events-explorer/variants/error.vue'
 import EventsExplorerEventDocument from '../../../../blocks/view/view-events-explorer/variants/event-document.vue'
@@ -16,6 +22,13 @@ import ViewEventsExplorer, {
   type EventsExplorerField
 } from '../../../../blocks/view/view-events-explorer/view-events-explorer.vue'
 import { useToastRegion } from '../../toast-region'
+
+const viewEventsExplorerProps = {
+  events: sampleEvents,
+  fields: sampleFields,
+  categories: sampleCategories,
+  now: sampleNow
+}
 
 useToastRegion()
 
@@ -62,14 +75,14 @@ describe('view/view-events-explorer block', () => {
   })
 
   it('states the time zone in the toolbar, outside the time range picker', async () => {
-    const view = render(ViewEventsExplorer)
+    const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     expect(view.getByTestId('events-time-zone').textContent?.trim()).toBe('Times in UTC')
   })
 
   it('keeps the average request time reading number then unit in a right-to-left page', async () => {
     document.documentElement.dir = 'rtl'
     try {
-      const view = render(ViewEventsExplorer)
+      const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
       const time = await waitFor(() => view.getByTestId('log-summary__request-time'))
       expect(time.getAttribute('dir')).toBe('ltr')
       expect(time.textContent?.trim()).toMatch(/^\d[\d,]* ms$/)
@@ -89,7 +102,7 @@ describe('view/view-events-explorer block', () => {
   })
 
   it('names the level colours of the volume chart in a legend, not only in the tooltip', async () => {
-    const view = render(ViewEventsExplorer)
+    const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     const legend = await waitFor(() => view.getByTestId('chart-legend'))
     const names = within(legend)
       .getAllByRole('button')
@@ -109,7 +122,7 @@ describe('view/view-events-explorer block', () => {
   })
 
   it('opens an event from its detail button, a keyboard path to the document', async () => {
-    const view = render(ViewEventsExplorer)
+    const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     const [open] = await waitFor(() => view.getAllByRole('button', { name: /^Open event: / }))
     expect(open).toHaveAttribute('aria-expanded', 'false')
     await fireEvent.click(open)
@@ -235,7 +248,7 @@ describe('view/view-events-explorer block', () => {
   it('gives each value count a framed trigger of at least 24 px that opens the top values', async () => {
     await page.viewport(1280, 900)
     try {
-      const view = render(ViewEventsExplorer)
+      const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
       const trigger = await waitFor(() =>
         view.getByRole('button', { name: /^Filter by Level, \d+ values$/ })
       )
@@ -249,7 +262,7 @@ describe('view/view-events-explorer block', () => {
   })
 
   it('focuses Filter events on / with nothing focused', async () => {
-    const view = render(ViewEventsExplorer)
+    const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     const field = await waitFor(() => view.getByRole('combobox', { name: 'Filter events' }))
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
@@ -290,7 +303,7 @@ describe('view/view-events-explorer block', () => {
   })
 
   it('loads the sample only when no events are given', async () => {
-    const view = render(ViewEventsExplorer)
+    const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     await waitFor(() => expect(view.container.textContent).toContain('Delivered from cache'))
   })
 
@@ -376,7 +389,7 @@ describe('view/view-events-explorer block', () => {
 
   it('opens the event drawer on a phone without focusing a search field', async () => {
     await page.viewport(390, 844)
-    const view = render(ViewEventsExplorer)
+    const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     const [open] = await waitFor(() => view.getAllByRole('button', { name: /^Open event: / }))
     await fireEvent.click(open!)
     const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
@@ -594,5 +607,13 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
     await user.keyboard(' ')
     await waitFor(() => expect(checkbox('Region').checked).toBe(false))
     await waitFor(() => expect(document.activeElement).toBe(checkbox('Host')))
+  })
+})
+
+describe('view/view-events-explorer with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewEventsExplorer)
+    await waitFor(() => expect(view.container.textContent).toContain('No events yet'))
+    expect(view.container.textContent).not.toContain('api.example.com')
   })
 })

@@ -18,6 +18,7 @@ import type {
   DeployDrawerValues,
   DeployDrawerVersion
 } from './create-deploy-drawer.vue'
+import type { DeployDrawerBoundProject } from './types'
 
 export const sampleResources: DeployDrawerResource[] = [
   {
@@ -465,6 +466,14 @@ export const sampleDefaultValues: Partial<DeployDrawerValues> = {
   projectId: '1020655'
 }
 
+export const sampleDeployTargets = {
+  resources: sampleResources,
+  projectGroups: sampleProjectGroups,
+  newProject: sampleNewProject,
+  environments: sampleEnvironments,
+  impacted: sampleImpacted
+}
+
 export interface DeployDrawerEnvironmentEntry {
   name: string
   description: string
@@ -869,14 +878,6 @@ export const sampleProjectEnvironments: DeployDrawerProjectEnvironment[] = [
     setting: { name: 'project-01-preview', shared: false, projects: [] }
   }
 ]
-
-/** A project the service is already bound to. */
-export interface DeployDrawerBoundProject extends DeployDrawerProject {
-  /** Stable key. */
-  id: string
-  /** The environment it last deployed to; empty for none. */
-  environment: string
-}
 
 export const sampleBoundProjects: DeployDrawerBoundProject[] = [
   {

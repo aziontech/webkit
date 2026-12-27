@@ -1,8 +1,14 @@
 <script setup lang="ts">
   import AccountUsers from '../account-users.vue'
-  import { sampleUsers } from '../sample'
+  import { useSampleUsers } from '../sample-requests'
+
+  const { page, on } = useSampleUsers()
+  page.users = page.users.slice(0, 1)
 </script>
 
 <template>
-  <AccountUsers :users="sampleUsers.slice(0, 1)" />
+  <AccountUsers
+    v-bind="page"
+    v-on="on"
+  />
 </template>

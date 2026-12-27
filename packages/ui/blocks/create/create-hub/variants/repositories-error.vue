@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import CreateHub from '../create-hub.vue'
-  import { sampleAccounts, sampleTemplates } from '../sample'
+  import { sampleAccountName, sampleAccounts, sampleTemplates } from '../sample'
 </script>
 
 <template>
@@ -8,6 +8,7 @@
     :accounts="sampleAccounts"
     :repositories="[]"
     :templates="sampleTemplates"
+    :account-name="sampleAccountName"
     error="GitHub didn't answer in time."
   />
 </template>

@@ -32,6 +32,8 @@ export const EVENTS_EXPLORER_COPY = {
   periodField: 'Period',
   sourceField: 'Source',
   levelField: 'Level',
+  timeField: 'Time',
+  eventField: 'Event',
   until: (time: string) => `Until ${time}`,
   since: (from: string) => `Since ${from}`,
   periodSpan: (from: string, to: string) => `${from} to ${to}`,

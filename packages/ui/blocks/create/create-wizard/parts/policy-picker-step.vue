@@ -164,7 +164,7 @@
           v-else-if="!matches.length"
           class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          {{ copy.noPolicyMatch(query.trim()) }}
+          {{ query.trim() ? copy.noPolicyMatch(query.trim()) : copy.noPolicies }}
         </p>
 
         <Item

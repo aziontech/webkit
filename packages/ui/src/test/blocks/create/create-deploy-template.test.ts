@@ -7,6 +7,14 @@ import CreateDeployTemplate from '../../../../blocks/create/create-deploy-templa
 import DeployForm from '../../../../blocks/create/create-deploy-template/parts/deploy-form.vue'
 import InstallIntegrationPage from '../../../../blocks/create/create-deploy-template/parts/install-integration-page.vue'
 import UploadPage from '../../../../blocks/create/create-deploy-template/parts/upload-page.vue'
+import {
+  sampleAccount,
+  sampleIntegration,
+  sampleScopes,
+  sampleSettings,
+  sampleTemplate,
+  sampleVariables
+} from '../../../../blocks/create/create-deploy-template/sample'
 import BuildSettings from '../../../../blocks/create/create-deploy-template/variants/build-settings.vue'
 import DeployTemplateForm from '../../../../blocks/create/create-deploy-template/variants/form.vue'
 import ImportFromGit from '../../../../blocks/create/create-deploy-template/variants/import-from-git.vue'
@@ -17,6 +25,15 @@ import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
+const sampleProps = { template: sampleTemplate, account: sampleAccount }
+const formProps = {
+  ...sampleProps,
+  scopes: sampleScopes,
+  defaultRepoName: 'nuxt-ecommerce',
+  settings: sampleSettings,
+  variables: sampleVariables
+}
+
 describe('create-deploy-template#Upload', () => {
   it('derives the folder summary from the files and scrolls the list from the keyboard', async () => {
     const view = render(DeployTemplateUpload)
@@ -42,7 +59,7 @@ describe('create-deploy-template#Upload', () => {
 
 describe('create-deploy-template#ConnectGit', () => {
   it('shows the connect step as one bordered EmptyState under the preview Card', () => {
-    render(CreateDeployTemplate)
+    render(CreateDeployTemplate, { props: sampleProps })
     expect(screen.getByText('Connect a Git provider')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Continue with GitHub' })).toBeTruthy()
   })
@@ -50,6 +67,7 @@ describe('create-deploy-template#ConnectGit', () => {
   it('renders the template it is given and emits the connect actions', async () => {
     const view = render(CreateDeployTemplate, {
       props: {
+        ...sampleProps,
         template: {
           name: 'Acme Docs',
           description: 'Launch a docs site.',
@@ -156,7 +174,7 @@ describe('create-deploy-template#InstallIntegration', () => {
     expect(add.classList.contains('w-full')).toBe(true)
   })
   it('goes back to the Creation Center on Escape', async () => {
-    const view = render(CreateDeployTemplate)
+    const view = render(CreateDeployTemplate, { props: sampleProps })
     await userEvent.keyboard('{Escape}')
     const [event] = view.emitted<unknown[]>('back')?.[0] ?? []
     expect(event).toBeInstanceOf(KeyboardEvent)
@@ -246,7 +264,7 @@ describe('create-deploy-template#Form keyboard', () => {
 
 describe('create-deploy-template#Form hand-off', () => {
   it('swaps the form for the slot under the same preview card', () => {
-    render(DeployForm, { slots: { default: '<p>Build logs</p>' } })
+    render(DeployForm, { props: formProps, slots: { default: '<p>Build logs</p>' } })
     expect(screen.getByText('Build logs')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Deploy' })).toBeNull()
     expect(screen.getAllByText('Nuxt E-commerce').length).toBeGreaterThan(0)
@@ -254,7 +272,9 @@ describe('create-deploy-template#Form hand-off', () => {
 
   it('shows the account photo it is given in the header', () => {
     const photo = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-    const view = render(DeployForm, { props: { account: 'Jane Doe', accountSrc: photo } })
+    const view = render(DeployForm, {
+      props: { ...formProps, account: 'Jane Doe', accountSrc: photo }
+    })
     expect(view.container.querySelector('header img')?.getAttribute('src')).toBe(photo)
   })
 })
@@ -281,7 +301,7 @@ describe('create-deploy-template#Form validation and phone layout', () => {
 
 describe('create-deploy-template#Form events', () => {
   it('emits deploy with the values only once every required value is filled', async () => {
-    const view = render(DeployForm)
+    const view = render(DeployForm, { props: formProps })
     const deploy = screen.getByRole('button', { name: 'Deploy' })
     await fireEvent.click(deploy)
     expect(await screen.findByText('NUXT_STORE_ACCESS_TOKEN is required.')).toBeTruthy()
@@ -302,7 +322,7 @@ describe('create-deploy-template#Form events', () => {
   })
 
   it('emits back at once while untouched, and only after Discard once edited', async () => {
-    const view = render(DeployForm)
+    const view = render(DeployForm, { props: formProps })
     const back = screen.getByRole('button', { name: 'Back to Creation Center' })
     await fireEvent.click(back)
     await waitFor(() => expect(view.emitted().back).toHaveLength(1))
@@ -315,20 +335,22 @@ describe('create-deploy-template#Form events', () => {
   })
 
   it('links the brand where the app says and emits account from the header', async () => {
-    const view = render(DeployForm, { props: { homeHref: '/app', account: 'Jane Doe' } })
+    const view = render(DeployForm, {
+      props: { ...formProps, homeHref: '/app', account: 'Jane Doe' }
+    })
     expect(view.container.querySelector('header a[href="/app"]')).toBeTruthy()
     await fireEvent.click(view.container.querySelector('[data-slot="app-header-account"]')!)
     expect(view.emitted().account).toHaveLength(1)
   })
 
   it('links the first crumb where the app says', () => {
-    render(DeployForm, { props: { crumb: 'Import from Git', crumbHref: '/create' } })
+    render(DeployForm, { props: { ...formProps, crumb: 'Import from Git', crumbHref: '/create' } })
     const crumb = screen.getByRole('link', { name: 'Import from Git' })
     expect(crumb.getAttribute('href')).toBe('/create')
   })
 
   it('emits browse from Browse templates', async () => {
-    const view = render(DeployForm)
+    const view = render(DeployForm, { props: formProps })
     await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
     expect(view.emitted().browse).toHaveLength(1)
   })
@@ -376,6 +398,7 @@ describe('create-deploy-template labels', () => {
   it('translates the connect step through labels', () => {
     render(CreateDeployTemplate, {
       props: {
+        ...sampleProps,
         labels: {
           connectTitle: 'Conecte um provedor Git',
           connectGithub: 'Continuar com GitHub',
@@ -401,7 +424,7 @@ const setting = (name: string, defaultValue: string) => ({
 
 describe('create-deploy-template records that arrive late', () => {
   it('fills the settings that load after the form is set up, and leaves it clean', async () => {
-    const view = render(DeployForm, { props: { loading: true, variables: [] } })
+    const view = render(DeployForm, { props: { ...formProps, loading: true, variables: [] } })
     await view.rerender({
       loading: false,
       settings: [setting('Region', 'us-east'), setting('Plan', 'pro')]
@@ -422,7 +445,7 @@ describe('create-deploy-template records that arrive late', () => {
 
   it('keeps what was typed when the settings change, and still asks before leaving', async () => {
     const view = render(DeployForm, {
-      props: { settings: [setting('Region', 'us-east')], variables: [] }
+      props: { ...formProps, settings: [setting('Region', 'us-east')], variables: [] }
     })
     await fireEvent.update(screen.getByRole('textbox', { name: 'Region' }), 'eu-west')
     await view.rerender({ settings: [setting('Region', 'us-west'), setting('Plan', 'pro')] })
@@ -436,7 +459,12 @@ describe('create-deploy-template records that arrive late', () => {
 describe('create-deploy-template parts are props in, events out', () => {
   it('InstallIntegrationPage emits install with the values, back, account and browse', async () => {
     const view = render(InstallIntegrationPage, {
-      props: { service: 'web-prod', account: 'Jane Doe', settings: [setting('Origin', '')] }
+      props: {
+        template: sampleIntegration,
+        service: 'web-prod',
+        account: 'Jane Doe',
+        settings: [setting('Origin', '')]
+      }
     })
     const add = screen.getByRole('button', { name: 'Add to web-prod' })
     await fireEvent.click(add)
@@ -473,5 +501,26 @@ describe('create-deploy-template parts are props in, events out', () => {
     await waitFor(() => expect(view.emitted().back).toHaveLength(1))
     await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
     expect(view.emitted().browse).toHaveLength(1)
+  })
+})
+
+describe('create-deploy-template with no data', () => {
+  it('asks for a template instead of showing the sample one, and links to the gallery', async () => {
+    const view = render(CreateDeployTemplate)
+    expect(screen.getByText('Nothing to deploy yet')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Nuxt')
+    await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
+    expect(view.emitted('browse')).toHaveLength(1)
+    await expectNoA11yViolations(view.container as HTMLElement)
+  })
+
+  it.each([
+    ['form', DeployForm],
+    ['install', InstallIntegrationPage],
+    ['upload', UploadPage]
+  ])('renders the %s part with no sample record', (_, part) => {
+    const view = render(part as Component)
+    for (const text of ['Nuxt', 'acme-landing', 'service-01', 'jane-doe'])
+      expect(view.container.textContent).not.toContain(text)
   })
 })

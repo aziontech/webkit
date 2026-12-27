@@ -6,17 +6,19 @@
   import Item from '@aziontech/ui/item'
   import MultiSelect from '@aziontech/ui/multi-select'
   import RadioGroup from '@aziontech/ui/radio-group'
-  import Select from '@aziontech/ui/select'
+  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
-  import { sampleMtlsModes as mtlsModes, sampleRevocationLists as revocationLists } from '../sample'
+  import { protocolMtlsModes } from '../lib/resource-options'
   import { useProtocolsSettingsContext } from '../use-protocols-settings'
 
   export interface ProtocolsMtlsGroupProps {
+    /** The certificate revocation lists of the account. */
+    revocationLists: SelectOptionItem[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -32,6 +34,7 @@
   const { form, saving, errors, armed, trustedCas, pickCa: choose } = useProtocolsSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const mtlsModes = computed(() => protocolMtlsModes(copy.value))
 
   const caLabel = (value: string) =>
     trustedCas.value.find((option) => option.value === value)?.label ?? String(value)

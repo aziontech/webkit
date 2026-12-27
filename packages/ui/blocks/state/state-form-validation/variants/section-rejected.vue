@@ -3,10 +3,12 @@
     type FormValidationSectionProps,
     type FormValidationService
   } from '../parts/service-form.vue'
+  import { sampleOriginError, sampleOrigins, sampleService } from '../sample'
 
   const props = withDefaults(defineProps<FormValidationSectionProps>(), {
-    origins: undefined,
-    originError: undefined,
+    origins: () => sampleOrigins,
+    originError: sampleOriginError,
+    defaultValues: () => sampleService,
     reloading: false,
     submitting: false
   })

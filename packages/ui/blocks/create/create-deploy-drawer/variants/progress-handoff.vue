@@ -3,7 +3,7 @@
 
   import { type DeployRunOutcome, useDeployRun } from '../composables/use-deploy-run'
   import CreateDeployDrawer, { type DeployDrawerValues } from '../create-deploy-drawer.vue'
-  import { sampleDefaultValues, sampleTargetsByEnvironment } from '../sample'
+  import { sampleDefaultValues, sampleDeployTargets, sampleTargetsByEnvironment } from '../sample'
 
   const RUN_MS = 3200
 
@@ -47,6 +47,7 @@
 
 <template>
   <CreateDeployDrawer
+    v-bind="sampleDeployTargets"
     v-model:open="open"
     v-model:environment="environment"
     :default-values="defaults"

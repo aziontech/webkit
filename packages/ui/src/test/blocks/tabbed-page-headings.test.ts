@@ -3,11 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { Component } from 'vue'
 
 import DetailDnsZone from '../../../blocks/detail/detail-dns-zone/detail-dns-zone.vue'
+import { sampleZone } from '../../../blocks/detail/detail-dns-zone/sample'
 import DetailResource from '../../../blocks/detail/detail-resource/detail-resource.vue'
 import { sampleResource } from '../../../blocks/detail/detail-resource/sample'
 import ResourceBuild from '../../../blocks/detail/detail-resource/variants/resource-build.vue'
 import ResourceVersions from '../../../blocks/detail/detail-resource/variants/resource-versions.vue'
 import DetailVersion from '../../../blocks/detail/detail-version/detail-version.vue'
+import { sampleVersionPage } from '../../../blocks/detail/detail-version/sample'
 import EditResource from '../../../blocks/edit/edit-resource/edit-resource.vue'
 import { sampleProject } from '../../../blocks/edit/edit-resource/sample'
 import DeployableSettings from '../../../blocks/edit/edit-resource/variants/deployable-settings.vue'
@@ -24,13 +26,19 @@ const pages: [string, Component, Record<string, unknown>, string, string][] = [
   ['detail-resource', DetailResource, { resource: sampleResource }, 'analytics-app', ''],
   ['detail-resource ResourceVersions', ResourceVersions, {}, 'analytics-app', 'Versions'],
   ['detail-resource ResourceBuild', ResourceBuild, {}, 'analytics-app', 'Build'],
-  ['detail-dns-zone Records', DetailDnsZone, { tab: 'records' }, 'main-zone', 'Records'],
-  ['detail-version', DetailVersion, {}, '', 'Settings'],
+  [
+    'detail-dns-zone Records',
+    DetailDnsZone,
+    { tab: 'records', zone: sampleZone },
+    'main-zone',
+    'Records'
+  ],
+  ['detail-version', DetailVersion, sampleVersionPage, '', 'Settings'],
   ['edit-resource', EditResource, { resource: sampleProject }, 'web-app', 'Settings'],
   ['edit-resource PolicySettings', PolicySettings, {}, 'production-policy', 'Settings'],
   ['edit-resource WafSettings', WafSettings, {}, 'Core protection', 'Main settings'],
   ['edit-resource DeployableSettings', DeployableSettings, {}, 'resource-01', 'Settings'],
-  ['view-query-editor', ViewQueryEditor, {}, 'orders-eu', '']
+  ['view-query-editor', ViewQueryEditor, { name: 'orders-eu' }, 'orders-eu', '']
 ]
 
 describe('tabbed pages: one h1, the resource, and tab headings one level down', () => {

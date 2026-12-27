@@ -4,7 +4,7 @@
   "title": "Blocks/Account/AccountUsage",
   "stability": "preview",
   "surface": "app",
-  "summary": "The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s. Each row names the metered amount with the rate past the limit under it, and shows used of included with the share over a small rounded `Progress`: `info` (blue) inside the limit, `warning` (yellow) from 80%; a band with rows near the limit shows a warning `Tag` with the count in its info slot. Without a plan, a flush `EmptyState` offers Choose a plan; with no limits, a flush `EmptyState` says usage appears when the first cycle starts. The page fetches nothing: `loading` and `error` drive the first load (Try again emits `retry`). A page body for ConsoleLayout. Built from `PageHeader`, `Tag`, `Button`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Progress`, `EmptyState`, `Alert` and `Skeleton`.",
+  "summary": "The Usage page of the organization settings: what the plan includes each month and how much this billing cycle used, one bar per amount, grouped by product family. People check whether a limit is close and change the plan. For the plan, invoices and payment methods use `account/account-billing`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -26,28 +26,30 @@
   "skills": ["azion-ui-states", "azion-ui-layout", "azion-ui-navigation", "azion-ui-microcopy"],
   "primary": {
     "name": "Default",
-    "file": "account-usage.vue"
+    "summary": "The limits of a plan with this cycle's usage. Start here.",
+    "file": "account-usage.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "usage-copy.ts", "usage-format.ts", "parts/usage-bands.vue"],
   "variants": [
     {
       "name": "Loading",
-      "summary": "The first load: three cards of Skeleton rows in place of the bands, the heading kept and Change plan disabled.",
+      "summary": "Use while the first request runs: pass `loading`. The heading stays and Change plan is disabled.",
       "file": "variants/loading.vue"
     },
     {
       "name": "Error",
-      "summary": "The usage did not load: a danger Alert with Try again replaces the bands; Try again emits `retry`.",
+      "summary": "Use when the usage could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue"
     },
     {
       "name": "NoSubscription",
-      "summary": "An account with no plan: no plan Tag and no Change plan; a flush EmptyState offers Choose a plan, which emits `change-plan`.",
+      "summary": "Use when the account has no plan: pass `null` in `plan`. The page offers Choose a plan.",
       "file": "variants/no-subscription.vue"
     },
     {
       "name": "Empty",
-      "summary": "A plan with no usage yet (`limits` is `[]`): a flush EmptyState says limits and usage appear when the first billing cycle starts.",
+      "summary": "Use when the plan has no usage yet: pass `[]` in `limits`. The page says when usage appears.",
       "file": "variants/empty.vue"
     }
   ]

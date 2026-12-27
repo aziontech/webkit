@@ -26,7 +26,6 @@
   import RuleListSaveBar from './parts/rule-list-save-bar.vue'
   import RulePhasesCard from './parts/rule-phases-card.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
-  import { sampleApplicationRules, sampleFirewallRules } from './sample'
 
   /** What runs the rules: an application has Request and Response phases, a firewall only Request. */
   export type RuleListSubject = 'application' | 'firewall'
@@ -71,7 +70,7 @@
   export interface RuleListProps {
     /** What runs the rules; it sets the phases and the copy. */
     subject?: RuleListSubject
-    /** The saved rules of every phase, each phase in run order. Pass an empty list for none. Left out, the sample renders. */
+    /** The saved rules of every phase, each phase in run order. Left out or empty, each phase says it has no rules. */
     rules?: RuleListRule[]
     /** The rules are loading: each phase shows skeleton rows and the search and Add rule disable. */
     loading?: boolean
@@ -127,15 +126,7 @@
   const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
   const PHASES = computed(() => phasesFor(props.subject, copy.value))
 
-  const source = computed<RuleListRule[]>(
-    () =>
-      props.rules ??
-      (props.loading || props.error
-        ? []
-        : props.subject === 'firewall'
-          ? sampleFirewallRules
-          : sampleApplicationRules)
-  )
+  const source = computed<RuleListRule[]>(() => props.rules ?? [])
   const loadFailed = computed(() => props.error !== '')
 
   const draft = reactive<RuleListDraft>({ request: [], response: [] })

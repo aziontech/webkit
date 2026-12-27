@@ -3,6 +3,7 @@
   import { computed, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { sampleAccount } from '../blocks/shell-ai-chat.sample'
   import ShellAiChat from '../blocks/shell-ai-chat.vue'
   import { sampleAgentHistoryNow } from '../blocks/shell-console.sample'
   import { AUTH_PATHS } from '../lib/auth'
@@ -63,6 +64,7 @@
     v-model:active-key="activeKey"
     :chats="chats"
     :projects="blank ? [] : copilotProjects"
+    :account="sampleAccount"
     :now="sampleAgentHistoryNow"
     :loading="loading"
     :error="error"

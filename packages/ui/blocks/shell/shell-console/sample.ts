@@ -4,8 +4,8 @@ import type {
   ConversationHistoryItem,
   ConversationHistoryProject
 } from '@aziontech/ui/conversation-history'
-import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
 
+import type { ShellConsoleNotification, ShellConsoleSwitchAccount } from './console-types'
 import type { ShellConsoleLimit, ShellConsoleRecent } from './shell-console.vue'
 
 export const sampleNavigation: ConsoleLayoutNavGroup[] = [
@@ -268,43 +268,6 @@ export const sampleRecents: ShellConsoleRecent[] = [
   { id: 'shop-assets', label: 'shop-assets', icon: 'az az-object-storage', type: 'Bucket' }
 ]
 
-/** The level of an account in the account tree. */
-export type ShellConsoleAccountType = 'organization' | 'group' | 'workspace'
-
-/** How the account switch draws one account level. */
-export interface ShellConsoleAccountTypeMeta {
-  /** The level's name. */
-  label: string
-  /** Icon class of the level. */
-  icon: string
-  /** Tag severity of the level. */
-  severity?: TagSeverity
-  /** Tag variant of the level. */
-  variant?: TagVariant
-}
-
-/** One account the account switch lists. */
-export interface ShellConsoleSwitchAccount {
-  /** Account ID. */
-  id: string
-  /** Client ID. */
-  clientId: string
-  /** Account name. */
-  name: string
-  /** Level in the tree. */
-  type: ShellConsoleAccountType
-  /** The parent account, or null for a root. */
-  parentId: string | null
-  /** An organization's mark palette, the accent picked at onboarding: three theme colors. */
-  colors?: string[]
-}
-
-export const sampleAccountTypes: Record<ShellConsoleAccountType, ShellConsoleAccountTypeMeta> = {
-  organization: { label: 'Organization', icon: 'az az-building', variant: 'primary' },
-  group: { label: 'Group', icon: 'az az-users', severity: 'info' },
-  workspace: { label: 'Workspace', icon: 'az az-layout-grid', severity: 'neutral' }
-}
-
 export const sampleActiveAccountKey = '2201'
 
 export const sampleSwitchAccounts: ShellConsoleSwitchAccount[] = [
@@ -333,25 +296,6 @@ export const sampleSwitchAccounts: ShellConsoleSwitchAccount[] = [
 ]
 
 export const sampleWorkspaceKey = '2201'
-
-/** What a notification reports. */
-export type ShellConsoleNotificationKind = 'deploy-failed' | 'deploy-succeeded' | 'info'
-
-/** One entry of the notification list. */
-export interface ShellConsoleNotification {
-  /** Stable key. */
-  id: string
-  /** What it reports, which picks its icon. */
-  kind: ShellConsoleNotificationKind
-  /** The headline. */
-  title: string
-  /** One sentence of detail. */
-  description: string
-  /** When it happened, as shown. */
-  time: string
-  /** The user has seen it. */
-  read: boolean
-}
 
 export const sampleNotifications: ShellConsoleNotification[] = [
   {

@@ -7,7 +7,7 @@
   import InputGroupAddon from '@aziontech/ui/input-group-addon'
   import InputGroupInput from '@aziontech/ui/input-group-input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
-  import Select from '@aziontech/ui/select'
+  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
@@ -21,15 +21,7 @@
     type DeployTemplateTemplate
   } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import {
-    type DeployFormSetting,
-    type DeployFormVariable,
-    sampleBuildSettings,
-    sampleScopes,
-    sampleSettings,
-    sampleTemplate,
-    sampleVariables
-  } from '../sample'
+  import type { DeployFormSetting, DeployFormVariable } from '../types'
   import { useSeededValues } from '../use-seeded-values'
   import BuildPresetField from './build-preset-field.vue'
   import DeployFooter from './deploy-footer.vue'
@@ -57,15 +49,17 @@
     crumb?: string
     /** Where the first crumb leads. */
     crumbHref?: string
-    /** The template or repository to deploy. Left out, the sample template renders. */
+    /** The template or repository to deploy. Left out, the page says there is nothing to deploy. */
     template?: DeployTemplateTemplate
-    /** The scope the Scope select starts on. */
+    /** The Git accounts a repository can be created in. */
+    scopes?: SelectOptionItem[]
+    /** The scope the Scope select starts on; empty, the first of `scopes`. */
     defaultScope?: string
     /** The repository name the field starts with. */
     defaultRepoName?: string
-    /** The template's own settings; an empty list hides the Template settings group. Left out, the sample renders. */
+    /** The template's own settings; empty hides the Template settings group. */
     settings?: DeployFormSetting[]
-    /** The environment variables the template asks for; an empty list hides their group. Left out, the sample renders. */
+    /** The environment variables the template asks for; empty hides their group. */
     variables?: DeployFormVariable[]
     /** Shows the Build preset select in Build and output settings. */
     showPreset?: boolean
@@ -77,7 +71,7 @@
     defaultBuildOpen?: boolean
     /** The template settings are loading: Skeleton bands stand in for them and Deploy is disabled. */
     loading?: boolean
-    /** The signed-in account, the avatar label. Left out, the sample renders. */
+    /** The signed-in account, the avatar label; empty, a neutral avatar. */
     account?: string
     /** Photo URL of the signed-in account; replaces the initials. */
     accountSrc?: string
@@ -91,16 +85,17 @@
     crumb: undefined,
     crumbHref: '',
     template: undefined,
-    defaultScope: 'jane-doe',
-    defaultRepoName: 'nuxt-ecommerce',
-    settings: undefined,
-    variables: undefined,
+    scopes: () => [],
+    defaultScope: '',
+    defaultRepoName: '',
+    settings: () => [],
+    variables: () => [],
     showPreset: false,
     detectedPreset: '',
     defaultSubmitted: false,
     defaultBuildOpen: false,
     loading: false,
-    account: undefined,
+    account: '',
     accountSrc: '',
     homeHref: undefined,
     labels: () => ({})
@@ -124,20 +119,16 @@
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
-  const settings = computed(() => props.settings ?? (props.loading ? [] : sampleSettings))
-  const variables = computed(() => props.variables ?? (props.loading ? [] : sampleVariables))
-  const templateName = computed(() => (props.template ?? sampleTemplate).name)
-
   const { values: draft, seed: draftSeed } = useSeededValues(() => ({
-    scope: props.defaultScope,
+    scope: props.defaultScope || (props.scopes[0]?.value ?? ''),
     repoName: props.defaultRepoName,
     preset: props.detectedPreset
   }))
   const isPublic = ref(true)
   const { values, seed } = useSeededValues<Record<string, string>>(() => ({
-    ...Object.fromEntries(settings.value.map((field) => [field.name, field.defaultValue])),
-    ...Object.fromEntries(sampleBuildSettings.map((field) => [field.name, field.defaultValue])),
-    ...Object.fromEntries(variables.value.map((field) => [field.name, '']))
+    ...Object.fromEntries(props.settings.map((field) => [field.name, field.defaultValue])),
+    ...Object.fromEntries(copy.value.buildFields.map((field) => [field.name, field.defaultValue])),
+    ...Object.fromEntries(props.variables.map((field) => [field.name, '']))
   }))
   const submitted = ref(props.defaultSubmitted)
   const buildOpen = ref<string | null>(props.defaultBuildOpen ? 'build' : null)
@@ -177,14 +168,14 @@
 
   const deploy = (event: MouseEvent | KeyboardEvent) => {
     submitted.value = true
-    const buildMissing = sampleBuildSettings.some(isMissing)
-    const variablesMissing = variables.value.some(isMissing)
+    const buildMissing = copy.value.buildFields.some(isMissing)
+    const variablesMissing = props.variables.some(isMissing)
     if (buildMissing) buildOpen.value = 'build'
     if (variablesMissing) variablesOpen.value = 'variables'
     if (
       buildMissing ||
       variablesMissing ||
-      settings.value.some(isMissing) ||
+      props.settings.some(isMissing) ||
       !draft.repoName.trim()
     ) {
       focusFirstInvalid(panelEl.value)
@@ -228,6 +219,7 @@
     :labels="labels"
     @back="onLeave"
     @account="(event: MouseEvent) => emit('account', event)"
+    @browse="(event: MouseEvent) => emit('browse', event)"
   >
     <slot>
       <div
@@ -244,7 +236,7 @@
                 <Field>
                   <Field.Label>{{ copy.scopeLabel }}</Field.Label>
                   <Select
-                    :options="sampleScopes"
+                    :options="scopes"
                     v-model="draft.scope"
                     size="large"
                     :placeholder="copy.scopePlaceholder"
@@ -358,7 +350,7 @@
                                   class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2"
                                 >
                                   <Field
-                                    v-for="field in sampleBuildSettings"
+                                    v-for="field in copy.buildFields"
                                     :key="field.name"
                                     :required="field.required"
                                     :invalid="Boolean(errorOf(field))"
@@ -412,7 +404,7 @@
                                   :labels="labels"
                                 />
                                 <p class="text-body-xs text-(--text-muted)">
-                                  {{ copy.variablesNote(templateName) }}
+                                  {{ copy.variablesNote(template?.name ?? '') }}
                                 </p>
                               </div>
                             </Accordion.Content>

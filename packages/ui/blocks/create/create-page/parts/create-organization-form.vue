@@ -44,11 +44,25 @@
     industry: string
   }
 
+  /** The person who owns the new organization. */
+  export interface CreateOrganizationOwner {
+    /** Full name. */
+    name: string
+    /** Email address. */
+    email: string
+  }
+
   export interface CreateOrganizationFormProps {
+    /** The signed-in user, who owns the new organization; left out, the Owner section is hidden. */
+    owner?: CreateOrganizationOwner
+    /** Names of the organizations the user already belongs to; one of them is refused on submit. */
+    takenNames?: string[]
     /** The create request is in flight: the form locks and Save spins. */
     loading?: boolean
     /** Why the create request failed, shown in an inline error with Try again under the page title. */
     error?: string
+    /** The signed-in account, the avatar label; empty shows a neutral avatar. */
+    account?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
     /** Where the Home breadcrumb links. */
@@ -56,8 +70,11 @@
   }
 
   const props = withDefaults(defineProps<CreateOrganizationFormProps>(), {
+    owner: undefined,
+    takenNames: () => [],
     loading: false,
     error: '',
+    account: '',
     homeHref: '/home',
     labels: () => ({})
   })
@@ -72,8 +89,6 @@
     { label: copy.value.organizations },
     { label: copy.value.createOrganization }
   ])
-  const OWNER = { name: 'Jane Doe', email: 'jane.doe@example.com' }
-  const EXISTING_ORGANIZATIONS = ['Acme Inc.', 'Acme Labs']
 
   const mark = (value: string, label: string, colors: string[]): MarkOption => ({
     value,
@@ -172,7 +187,7 @@
     if (!name) {
       errors.nameKind = 'required'
       errors.name = copy.value.required
-    } else if (EXISTING_ORGANIZATIONS.some((org) => org.toLowerCase() === name.toLowerCase())) {
+    } else if (props.takenNames.some((org) => org.toLowerCase() === name.toLowerCase())) {
       errors.nameKind = 'invalid'
       errors.name = copy.value.organizationNameTaken
     } else {
@@ -212,7 +227,7 @@
     data-block="create/create-page"
     :back-label="copy.backToConsole"
     :breadcrumb="breadcrumb"
-    :account-label="initials(OWNER.name)"
+    :account-label="account || initials(owner?.name ?? '')"
     :title="copy.createOrganization"
     :description="copy.organizationDescription"
     title-id="create-organization-title"
@@ -323,6 +338,7 @@
     </SettingsGroup>
 
     <SettingsGroup
+      v-if="owner"
       :label="copy.owner"
       :hint="copy.ownerHint"
     >
@@ -332,15 +348,15 @@
             <Item size="small">
               <Item.Media>
                 <Avatar
-                  :label="initials(OWNER.name)"
-                  :alt="OWNER.name"
+                  :label="initials(owner.name)"
+                  :alt="owner.name"
                   size="medium"
                   variant="square"
                 />
               </Item.Media>
               <Item.Content>
-                <Item.Title>{{ OWNER.name }}</Item.Title>
-                <Item.Description>{{ OWNER.email }}</Item.Description>
+                <Item.Title>{{ owner.name }}</Item.Title>
+                <Item.Description>{{ owner.email }}</Item.Description>
               </Item.Content>
               <Item.Actions>
                 <Tag

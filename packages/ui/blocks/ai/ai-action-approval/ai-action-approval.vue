@@ -5,6 +5,7 @@
   import ChatMessage, { type ChatMessageStatus } from '@aziontech/ui/chat-message'
   import CodeBlock from '@aziontech/ui/code-block'
   import Conversation from '@aziontech/ui/conversation'
+  import EmptyState from '@aziontech/ui/empty-state'
   import ImageGallery from '@aziontech/ui/image-gallery'
   import type { PromptInputMenuOption, PromptInputStatus } from '@aziontech/ui/prompt-input'
   import StreamingResponse from '@aziontech/ui/streaming-response'
@@ -44,13 +45,12 @@
 
   import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from './action-approval-copy'
   import AiActionApprovalComposer from './parts/ai-action-approval-composer.vue'
-  import { sampleMessages, sampleTools } from './sample'
 
   /** Copy that replaces the English defaults, key by key. */
   export type AiActionApprovalLabels = Partial<ActionApprovalCopy>
 
   export interface AiActionApprovalProps {
-    /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Left out, the sample deployment renders. */
+    /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Left out or empty, the empty state shows. */
     messages?: ReadonlyArray<AiChatMessage>
     /** The assistant is responding or an approved call runs, as `useChat` returns `isLoading`. */
     loading?: boolean
@@ -66,31 +66,31 @@
     attachable?: boolean
     /** An empty composer shows Start voice conversation in place of Send; it emits `voice-start` and the app owns the audio session. */
     voice?: boolean
-    /** The models the composer picks from; left out, the sample models show. Read the chosen one from `v-model:modelKey`. */
+    /** The models the composer picks from; left out, the composer has no model picker. Read the chosen one from `v-model:modelKey`. */
     models?: PromptInputMenuOption[]
-    /** The effort modes of the chosen model; left out, the sample modes show. Read the chosen one from `v-model:modeKey`. */
+    /** The effort modes of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
     modes?: PromptInputMenuOption[]
-    /** The projects the composer can scope a conversation to; left out, the sample projects show. Read the chosen one from `v-model:contextKey`. */
+    /** The projects the composer can scope a conversation to; left out, the composer has no context picker. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
-    /** The tools the composer turns on; left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
+    /** The tools the composer turns on; left out, it offers none. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: AiActionApprovalLabels
   }
 
   const props = withDefaults(defineProps<AiActionApprovalProps>(), {
-    messages: undefined,
+    messages: () => [],
     loading: false,
     error: '',
-    tools: undefined,
+    tools: () => ({}),
     interrupts: () => [],
     interruptErrors: () => [],
     attachable: true,
     voice: true,
-    models: undefined,
-    modes: undefined,
-    contexts: undefined,
-    toolOptions: undefined,
+    models: () => [],
+    modes: () => [],
+    contexts: () => [],
+    toolOptions: () => [],
     labels: () => ({})
   })
 
@@ -106,11 +106,11 @@
   }>()
 
   /** The model chosen in the composer, one of `models`. */
-  const modelKey = defineModel<string>('modelKey', { default: 'auto' })
+  const modelKey = defineModel<string>('modelKey', { default: '' })
   /** The effort mode chosen in the composer, one of `modes`. */
   const modeKey = defineModel<string>('modeKey', { default: 'medium' })
   /** The project chosen in the composer footer, one of `contexts`. */
-  const contextKey = defineModel<string>('contextKey', { default: 'storefront' })
+  const contextKey = defineModel<string>('contextKey', { default: '' })
   /** The tools turned on in the composer, in `toolOptions` order. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
   /** A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. */
@@ -127,11 +127,8 @@
   const routed = ref<Record<string, boolean>>({})
 
   const turns = computed(() =>
-    (props.messages ?? sampleMessages).filter(
-      (message) => message.role === 'user' || message.role === 'assistant'
-    )
+    props.messages.filter((message) => message.role === 'user' || message.role === 'assistant')
   )
-  const toolLabels = computed(() => props.tools ?? (props.messages ? {} : sampleTools))
   const last = computed(() => turns.value[turns.value.length - 1])
   const failure = computed(() => {
     if (!props.error) return ''
@@ -185,7 +182,7 @@
   }
 
   function toolOf(call: AiChatToolCallPart): AiChatTool {
-    return toolLabels.value[call.name] ?? { title: '' }
+    return props.tools[call.name] ?? { title: '' }
   }
 
   function editOf(call: AiChatToolCallPart): string {
@@ -254,6 +251,14 @@
       </h1>
     </header>
     <Conversation :aria-label="copy.conversation">
+      <EmptyState
+        v-if="!turns.length && !failure"
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
+        icon="az az-ask-azion"
+        size="small"
+        class="my-auto"
+      />
       <ChatMessage
         v-for="turn in turns"
         :key="turn.id"

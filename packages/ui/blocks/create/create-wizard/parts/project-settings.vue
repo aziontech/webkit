@@ -10,13 +10,19 @@
   import Switch from '@aziontech/ui/switch'
   import { computed } from 'vue'
 
-  import { labelFor, type ServiceWizardScratch } from '../lib/service-wizard'
+  import {
+    labelFor,
+    type ServiceWizardOption,
+    type ServiceWizardOriginField,
+    type ServiceWizardScratch
+  } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { cachePolicies, originFieldsByType, originTypes } from '../sample'
 
   export interface ProjectSettingsProps {
     /** Use an existing project or create one. */
     projectMode: string
+    /** The storage locations a Storage origin can read from. */
+    storageLocations: ServiceWizardOption[]
     /** The messages of the fields Next flagged, keyed by field path. */
     errors: Record<string, string>
     /** Copy that replaces the English defaults, key by key. */
@@ -29,7 +35,19 @@
   const scratch = defineModel<ServiceWizardScratch>('scratch', { required: true })
 
   const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
-  const originFields = computed(() => originFieldsByType[scratch.value.origin.type])
+  const originFields = computed<ServiceWizardOriginField[]>(() =>
+    copy.value.originFields[scratch.value.origin.type].map((field) =>
+      field.name === 'location' && field.kind === 'select'
+        ? {
+            ...field,
+            options: props.storageLocations,
+            description: props.storageLocations.length
+              ? field.description
+              : copy.value.noStorageLocations
+          }
+        : field
+    )
+  )
 </script>
 
 <template>
@@ -44,7 +62,7 @@
       <template #default>
         <Item.List>
           <Item
-            v-for="policy in cachePolicies"
+            v-for="policy in copy.cachePolicies"
             :key="policy.value"
             size="small"
           >
@@ -142,7 +160,7 @@
                   v-model="scratch.origin.type"
                   variant="card"
                   orientation="horizontal"
-                  :options="originTypes"
+                  :options="copy.originTypes"
                   aria-labelledby="origin-type-label"
                   aria-describedby="origin-type-help"
                 />

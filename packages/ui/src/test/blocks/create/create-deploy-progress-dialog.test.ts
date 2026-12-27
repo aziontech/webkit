@@ -5,6 +5,7 @@ import CreateDeployProgressDialog from '../../../../blocks/create/create-deploy-
 import {
   sampleDeployedItems,
   samplePartialItems,
+  sampleResourceName,
   sampleRunningItems
 } from '../../../../blocks/create/create-deploy-progress-dialog/sample'
 import DeployProgressDrop from '../../../../blocks/create/create-deploy-progress-dialog/variants/drop.vue'
@@ -20,9 +21,11 @@ const footerButton = (dialog: HTMLElement, label: string) =>
   within(dialog)
     .getAllByRole('button', { name: label })
     .find((button) => button.textContent?.trim() === label) as HTMLElement
+const sampleProps = { items: sampleRunningItems, resourceName: sampleResourceName }
+
 describe('create-deploy-progress-dialog', () => {
   it('lets the user hide the dialog while the run goes on and reopen it', async () => {
-    render(CreateDeployProgressDialog)
+    render(CreateDeployProgressDialog, { props: sampleProps })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('list', { name: 'Deployment Settings' })).toBeTruthy()
     const hide = within(dialog).getByRole('button', { name: 'Hide' })
@@ -39,7 +42,7 @@ describe('create-deploy-progress-dialog', () => {
     )
   })
   it('returns focus to Show progress when the dialog that opened on load closes on Escape', async () => {
-    render(CreateDeployProgressDialog)
+    render(CreateDeployProgressDialog, { props: sampleProps })
     const dialog = await screen.findByRole('dialog')
     within(dialog).getByRole('button', { name: 'Hide' }).focus()
     await fireEvent.keyDown(document, { key: 'Escape' })
@@ -52,7 +55,9 @@ describe('create-deploy-progress-dialog', () => {
   })
 
   it('renders the run it is given and emits retry with the failed rows', async () => {
-    const view = render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
+    const view = render(CreateDeployProgressDialog, {
+      props: { ...sampleProps, items: samplePartialItems }
+    })
     const dialog = await screen.findByRole('dialog')
     expect(
       within(dialog).getByRole('heading', { name: 'Deployed 4 of 5 Deployment Settings' })
@@ -64,7 +69,7 @@ describe('create-deploy-progress-dialog', () => {
   })
 
   it('ends a partial failure footer with Try failed again after Close and drops the bar once the run is over', async () => {
-    render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
+    render(CreateDeployProgressDialog, { props: { ...sampleProps, items: samplePartialItems } })
     const dialog = await screen.findByRole('dialog')
     const retry = within(dialog).getByRole('button', { name: 'Try failed again' })
     const close = footerButton(dialog, 'Close')
@@ -75,7 +80,7 @@ describe('create-deploy-progress-dialog', () => {
   })
 
   it('disables a status filter with nothing in it, keeping All', async () => {
-    render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
+    render(CreateDeployProgressDialog, { props: { ...sampleProps, items: samplePartialItems } })
     const dialog = await screen.findByRole('dialog')
     const option = (name: RegExp) =>
       within(dialog)
@@ -87,7 +92,7 @@ describe('create-deploy-progress-dialog', () => {
   })
 
   it('drops the filter and the partial-failure sentence when every deploy succeeded', async () => {
-    render(CreateDeployProgressDialog, { props: { items: sampleDeployedItems } })
+    render(CreateDeployProgressDialog, { props: { ...sampleProps, items: sampleDeployedItems } })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).queryByRole('group', { name: 'Filter deploys by status' })).toBeNull()
     expect(
@@ -106,7 +111,7 @@ describe('create-deploy-progress-dialog', () => {
         status: 'deploying' as const
       }
     ]
-    const view = render(CreateDeployProgressDialog, { props: { items: one } })
+    const view = render(CreateDeployProgressDialog, { props: { ...sampleProps, items: one } })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: 'Deploying… 0 of 1 done' })).toBeTruthy()
     expect(within(dialog).queryByText(sampleRunningItems[0].name)).toBeNull()
@@ -134,6 +139,7 @@ describe('create-deploy-progress-dialog', () => {
   it('renames its actions and filter through labels', async () => {
     render(CreateDeployProgressDialog, {
       props: {
+        ...sampleProps,
         labels: {
           hide: 'Ocultar',
           filterLabel: 'Filtrar por status',
@@ -158,7 +164,7 @@ describe('create-deploy-progress-dialog target list and statuses', () => {
       { id: 'b', name: 'settings-b', environments: 'Preview' }
     ]
     const view = render(CreateDeployProgressDialog, {
-      props: { items, statuses: { a: 'done', b: 'deploying' } }
+      props: { ...sampleProps, items, statuses: { a: 'done', b: 'deploying' } }
     })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.click(within(dialog).getByText(/^Remaining 1$/))
@@ -178,6 +184,7 @@ describe('create-deploy-progress-dialog target list and statuses', () => {
     ]
     render(CreateDeployProgressDialog, {
       props: {
+        ...sampleProps,
         items: targets,
         statuses: { a: 'done', b: 'failed' },
         messages: { b: 'It kept its version.' }
@@ -190,7 +197,10 @@ describe('create-deploy-progress-dialog target list and statuses', () => {
 
   it('starts targets with no status as queued, each status in a StatusIndicator', async () => {
     render(CreateDeployProgressDialog, {
-      props: { items: [{ id: 'a', name: 'settings-a', environments: 'Production' }] }
+      props: {
+        ...sampleProps,
+        items: [{ id: 'a', name: 'settings-a', environments: 'Production' }]
+      }
     })
     const dialog = await screen.findByRole('dialog')
     const status = dialog.querySelector('[data-slot="status-indicator"]')
@@ -221,4 +231,14 @@ describe('create-deploy-progress-dialog target list and statuses', () => {
       { timeout: 8000 }
     )
   }, 20000)
+})
+
+describe('create-deploy-progress-dialog with no data', () => {
+  it('says the run has nothing yet, names no resource and shows no sample', async () => {
+    render(CreateDeployProgressDialog)
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'Nothing to deploy' })).toBeTruthy()
+    expect(document.body.textContent).not.toContain('web-app')
+    expect(document.body.textContent).not.toContain(sampleRunningItems[0].name)
+  })
 })

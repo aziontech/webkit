@@ -63,16 +63,18 @@
     environment: string
     /** What started the deployment: its name, its icon and the command behind it. */
     trigger: { label: string; icon: string; command: string }
-    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version. */
-    storageVersion: DeploymentTargetLink
-    /** Where the deployment went and what it was built from. */
-    target: DeploymentTarget
+    /** The storage version the assets were uploaded under, with the route that opens the bucket at that version; left out, the bucket shows alone. */
+    storageVersion?: DeploymentTargetLink
+    /** Where the deployment went and what it was built from; left out, its facts, the settings band and the Visit link are left out. */
+    target?: DeploymentTarget
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
 
   const props = withDefaults(defineProps<DeploymentDetailsCardProps>(), {
     authorAvatar: '',
+    storageVersion: undefined,
+    target: undefined,
     labels: () => ({})
   })
 
@@ -83,7 +85,8 @@
 
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
-  const url = computed(() => `https://${props.target.domain}`)
+  const url = computed(() => (props.target ? `https://${props.target.domain}` : ''))
+  const visitable = computed(() => props.live && url.value !== '')
 </script>
 
 <template>
@@ -95,14 +98,14 @@
       <p class="text-title-sm text-(--text-default)">{{ copy.detailsTitle }}</p>
 
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-        <Tooltip :content="live ? url : copy.visitUnavailable">
+        <Tooltip :content="visitable ? url : copy.visitUnavailable">
           <Button
             :label="copy.visit"
             variant="secondary"
             size="medium"
             icon="az az-external-link"
             v-bind="
-              live
+              visitable
                 ? { href: url, target: '_blank', 'aria-label': copy.visitLabel }
                 : { disabled: true, disabledReason: copy.visitUnavailable }
             "
@@ -210,7 +213,10 @@
               :label="environment"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.service">
+          <KeyValueList.Item
+            v-if="target"
+            :label="copy.service"
+          >
             <TableCellLink
               :label="target.service.label"
               :to="target.service.to"
@@ -218,7 +224,11 @@
               icon="az az-server"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.resource">
+          <KeyValueList.Item
+            key="key-value-list.item-2"
+            v-if="target"
+            :label="copy.resource"
+          >
             <TableCellLink
               :label="target.resource.label"
               :to="target.resource.to"
@@ -236,7 +246,11 @@
               />
             </Tooltip>
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.preset">
+          <KeyValueList.Item
+            key="key-value-list.item-3"
+            v-if="target"
+            :label="copy.preset"
+          >
             <Tooltip :content="copy.presetHint">
               <Tag
                 severity="neutral"
@@ -246,7 +260,11 @@
               />
             </Tooltip>
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.storage">
+          <KeyValueList.Item
+            key="key-value-list.item-4"
+            v-if="target"
+            :label="copy.storage"
+          >
             <span class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
               <TableCellLink
                 :label="target.bucket.label"
@@ -254,7 +272,10 @@
                 :destination="copy.objectStorage"
                 icon="az az-inbox"
               />
-              <Tooltip :content="copy.openVersion(target.bucket.label, storageVersion.label)">
+              <Tooltip
+                v-if="storageVersion"
+                :content="copy.openVersion(target.bucket.label, storageVersion.label)"
+              >
                 <Tag
                   severity="neutral"
                   size="medium"
@@ -266,7 +287,11 @@
               </Tooltip>
             </span>
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.domains">
+          <KeyValueList.Item
+            key="key-value-list.item-5"
+            v-if="target"
+            :label="copy.domains"
+          >
             <TableCellLink
               :label="target.domain"
               :href="url"
@@ -278,6 +303,7 @@
       </div>
 
       <DeploymentSettingsBand
+        v-if="target"
         :name="target.settings.label"
         :to="target.settings.to"
         :fields="target.settings.fields"

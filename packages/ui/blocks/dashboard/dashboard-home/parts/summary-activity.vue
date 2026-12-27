@@ -7,7 +7,7 @@
   import { computed, useId } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import type { SummaryActivity, SummaryOperation } from '../sample'
+  import type { SummaryActivity, SummaryOperation } from '../summary-types'
 
   export interface SummaryActivityProps {
     /** The last operations on the account, newest first. */

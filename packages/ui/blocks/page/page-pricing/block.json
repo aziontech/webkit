@@ -3,7 +3,7 @@
   "name": "PagePricing",
   "title": "Blocks/Page/PagePricing",
   "surface": "site",
-  "summary": "The pricing page as data: `SitePage` renders the page JSON in `sample.ts`. A title-band hero with Start for free and Talk to sales, the plan cards on the hero's rule, the plan matrix under them, the billing FAQ and the primary closing band. The block takes the page JSON through `page`.",
+  "summary": "The pricing page of a site: the plan cards, the matrix that compares them, the billing questions and a closing call to action. The page is data, passed in `page`. Use it inside `shell/shell-site`; to change plan in the console use `account/account-change-plan-drawer`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -20,7 +20,8 @@
   "skills": ["azion-ui-site-pages"],
   "primary": {
     "name": "Default",
-    "file": "page-pricing.vue"
+    "file": "page-pricing.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts"],
   "variants": []

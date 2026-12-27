@@ -2,10 +2,8 @@
   import SitePage, { type SitePageProps, type SitePageSubmit } from '@aziontech/ui/site-page'
   import { computed } from 'vue'
 
-  import { sampleContactPage } from './sample'
-
   export interface PageContactProps {
-    /** The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the sample contact page renders. */
+    /** The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. */
     page?: SitePageProps
     /** The site is sending the form: bound onto the form entry as its `loading`. */
     loading?: boolean
@@ -16,7 +14,7 @@
   }
 
   const props = withDefaults(defineProps<PageContactProps>(), {
-    page: () => sampleContactPage,
+    page: () => ({}),
     loading: false,
     submitted: false,
     failed: false

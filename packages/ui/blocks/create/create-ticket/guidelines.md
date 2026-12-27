@@ -1,4 +1,4 @@
-# Create ticket
+# CreateTicket
 
 The page a support agent opens a ticket on, on behalf of a customer who called, chatted or wrote in. The agent's job is to say who asked, what they need and who owns it, then create the ticket and either go to it or log the next one. It follows the Zendesk and Freshdesk new-ticket forms on the house create page (`create/create-page`): its own creation header with no sidebar, a centred form column, three bands of rows, and a raised commit card at the bottom with Cancel, Save and add another, and Save.
 
@@ -53,36 +53,41 @@ A danger `Alert` under the page title, above the bands, scrolled into view when 
 
 `variant="centered"`, the buttons in `parts/ticket-save-actions.vue`: Cancel (outline), Save and add another (secondary) and Save (primary, `type="submit"`, with the `Kbd` for ⌘ Enter and `aria-keyshortcuts`). The pressed button shows `loading` and the other two are disabled while the request runs. Below `sm` the bar keeps one row, Cancel and Save side by side at equal width, so it stays as low as the other create pages; Save and add another and the `Kbd` hide there.
 
-### Leaving — `ConfirmDialog`
+#### Leaving — `ConfirmDialog`
 
 `parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed. After a plain Save the page navigates inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard`, so the guard does not ask about a ticket that already exists, and with `router.replace`, so the browser Back never returns to the filled form.
 
-### Result — through `toast`
+### Outcomes — through `toast`
 
 When the page passes `created`, the block raises `toast.success` `Ticket #4840 was created.` with the subject and an Open ticket action (it emits `open`), clears the form, marks it clean and puts focus back on Requester. The app mounts the one toast region; the block never renders a `Toaster`.
 
 ## Data
 
-The block keeps the form as a local draft, validates it on submit and emits `create`; it sends no request and fakes none. `CreateTicketValues`, `CreateTicketPayload`, `CreateTicketContact`, `CreateTicketGroup`, `CreateTicketAgent`, `CreateTicketCreated`, `CreateTicketChannel`, `CreateTicketType`, `CreateTicketPriority` and `CreateTicketProps` are exported from `create-ticket.vue`. `sample.ts` holds the contacts, groups, agents and tags the pickers offer when their props are left out (none of them while `loading`), plus the filled ticket and the created ticket the variants pass. `lib/ticket-form.ts` holds the option lists, the empty draft and the validation messages.
+The block keeps the form as a local draft, validates it on submit and emits `create`; it sends no request and fakes none. `CreateTicketValues`, `CreateTicketPayload`, `CreateTicketContact`, `CreateTicketGroup`, `CreateTicketAgent`, `CreateTicketCreated`, `CreateTicketChannel`, `CreateTicketType`, `CreateTicketPriority` and `CreateTicketProps` are exported from `create-ticket.vue`. `sample.ts` holds the sample contacts, groups, agents and tags, the filled ticket and the created ticket. The block never reads the sample: the variants import it and pass it as props. `lib/ticket-form.ts` holds the option lists, the empty draft and the validation messages.
 
-| Prop               | Type                          | What it does                                                                                 |
-| ------------------ | ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `contacts`         | `CreateTicketContact[]`       | The contacts the requester search offers.                                                    |
-| `groups`           | `CreateTicketGroup[]`         | The groups a ticket can be routed to.                                                        |
-| `agents`           | `CreateTicketAgent[]`         | The agents with presence and groups; Assignee and the description's `@` menu offer them.     |
-| `tagOptions`       | `string[]`                    | The tags offered while tagging.                                                              |
-| `defaultValues`    | `Partial<CreateTicketValues>` | Values the form opens with, such as a kept draft. Left out, every field is empty.            |
-| `defaultSubmitted` | `boolean`                     | Opens with the validation messages shown, as after a create press.                           |
-| `loading`          | `boolean`                     | The pickers' data is arriving: skeleton bands, create buttons disabled.                      |
-| `submitting`       | `boolean`                     | The create request is in flight: the pressed button spins and the form locks.                |
-| `error`            | `string`                      | Why the request failed, shown in the danger `Alert` with Try again.                          |
-| `created`          | `CreateTicketCreated`         | The ticket the request created: the success toast names it and the form clears for the next. |
+| Prop               | Type                          | What it does                                                                                              |
+| ------------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `contacts`         | `CreateTicketContact[]`       | The contacts the requester search offers. Empty, the search finds nobody and Add new contact still works. |
+| `groups`           | `CreateTicketGroup[]`         | The groups a ticket can be routed to.                                                                     |
+| `agents`           | `CreateTicketAgent[]`         | The agents with presence and groups; Assignee and the description's `@` menu offer them.                  |
+| `tagOptions`       | `string[]`                    | The tags offered while tagging.                                                                           |
+| `defaultValues`    | `Partial<CreateTicketValues>` | Values the form opens with, such as a kept draft. Left out, every field is empty.                         |
+| `defaultSubmitted` | `boolean`                     | Opens with the validation messages shown, as after a create press.                                        |
+| `loading`          | `boolean`                     | The pickers' data is arriving: skeleton bands, create buttons disabled.                                   |
+| `submitting`       | `boolean`                     | The create request is in flight: the pressed button spins and the form locks.                             |
+| `error`            | `string`                      | Why the request failed, shown in the danger `Alert` with Try again.                                       |
+| `created`          | `CreateTicketCreated`         | The ticket the request created: the success toast names it and the form clears for the next.              |
+| `labels`           | `CreateTicketLabels`          | Copy that replaces the English defaults, key by key.                                                      |
+| `accountName`      | `string`                      | The signed-in agent, drawn as the account avatar. Empty, a neutral avatar.                                |
+| `homeHref`         | `string`                      | Where the brand in the header links, the console home.                                                    |
+| `ticketsHref`      | `string`                      | Where the breadcrumb's Tickets crumb links, the ticket inbox.                                             |
 
-| Event    | Payload                           | When                                                                                     |
-| -------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
-| `create` | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Try again. |
-| `cancel` | `(event)`                         | Cancel, Back or Escape, once a changed form is confirmed.                                |
-| `open`   | `(event, id)`                     | Open ticket in the success toast.                                                        |
+| Event     | Payload                           | When                                                                                     |
+| --------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `create`  | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Try again. |
+| `cancel`  | `(event)`                         | Cancel, Back or Escape, once a changed form is confirmed.                                |
+| `open`    | `(event, id)`                     | Open ticket in the success toast.                                                        |
+| `account` | `(event)`                         | The account button in the header.                                                        |
 
 `ticket.requester` with an empty `id` is a new contact to save with the ticket. To go live, render the block from the page that owns the request:
 
@@ -92,6 +97,7 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
   import { ref } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import { useCreateTicket, useTicketDirectory } from '@/api'
   import CreateTicket, { type CreateTicketCreated, type CreateTicketPayload } from './create-ticket.vue'
 
   const router = useRouter()
@@ -123,7 +129,7 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
 </template>
 ```
 
-Then delete `sample.ts` and its import. A large contact list moves to server search: pass `:filter="false"` to the requester `Combobox`, fetch on its `search` event and pass the results as `contacts`.
+Then delete `sample.ts` and every import of it. A large contact list moves to server search: pass `:filter="false"` to the requester `Combobox`, fetch on its `search` event and pass the results as `contacts`.
 
 ## Do
 
@@ -164,11 +170,11 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## States
 
-- Default: every field empty, the sample contacts, groups, agents and tags in the pickers, focus on Requester.
+- Default: every field empty, the contacts, groups, agents and tags you pass in the pickers, focus on Requester. With none of them the form still works: Add new contact names the requester, and Group and Assignee stay empty.
 - ValidationErrors: `defaultSubmitted` with only a Subject and a CC entry that is not an address; Requester, Description and CC show their messages.
 - ContactError: `defaultSubmitted` on a new contact whose email has no domain ending; Contact email, Subject and Description show their messages.
-- Submitting: `submitting` on the filled sample ticket; Save spins and the form locks.
-- SubmitError: `error` on the filled sample ticket; the danger Alert with Try again, every value kept.
+- Submitting: `submitting` on a filled ticket; Save spins and the form locks.
+- SubmitError: `error` on a filled ticket; the danger Alert with Try again, every value kept.
 - Success: `created` after Save and add another; the success toast with Open ticket and an empty form.
 - Loading: `loading`; skeleton bands and disabled create buttons.
 

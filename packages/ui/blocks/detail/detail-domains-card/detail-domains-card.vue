@@ -13,7 +13,6 @@
   import { computed } from 'vue'
 
   import { DOMAINS_CARD_COPY, type DomainsCardCopy } from './domains-card-copy'
-  import { sampleDomains } from './sample'
 
   /** A domain the resource answers on. */
   export interface DomainsCardDomain {
@@ -34,7 +33,7 @@
   export type DomainsCardLabels = Partial<DomainsCardCopy>
 
   export interface DomainsCardProps {
-    /** The domains. Pass an empty array for a resource with none. Left out, the sample renders. */
+    /** The domains. Left out or empty, the table shows its empty state. */
     domains?: DomainsCardDomain[]
     /** The domains request is in flight: the table shows its loading state. */
     loading?: boolean
@@ -47,7 +46,7 @@
   }
 
   const props = withDefaults(defineProps<DomainsCardProps>(), {
-    domains: undefined,
+    domains: () => [],
     loading: false,
     error: '',
     domainHref: undefined,
@@ -65,10 +64,6 @@
 
   const copy = computed<DomainsCardCopy>(() => ({ ...DOMAINS_CARD_COPY, ...props.labels }))
 
-  const domains = computed<DomainsCardDomain[]>(
-    () => props.domains ?? (props.loading || props.error ? [] : sampleDomains)
-  )
-
   const columns = computed<TableColumn[]>(() => [
     { accessorKey: 'domain', header: copy.value.columnDomain, principal: true, grow: 2 },
     { accessorKey: 'environment', header: copy.value.columnEnvironment, minWidth: 104 },
@@ -77,7 +72,7 @@
     { id: 'actions', type: 'action', hideable: false }
   ])
 
-  const countLabel = computed(() => copy.value.domainsCount(domains.value.length))
+  const countLabel = computed(() => copy.value.domainsCount(props.domains.length))
 </script>
 
 <template>

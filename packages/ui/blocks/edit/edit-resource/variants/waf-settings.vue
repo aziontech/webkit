@@ -2,6 +2,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import WafSettingsPage from '../parts/waf-settings-page.vue'
+  import { sampleWafRuleSet } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -19,6 +20,7 @@
 
 <template>
   <WafSettingsPage
+    :record="sampleWafRuleSet"
     :loading="loading"
     @submit="onSubmit"
   />

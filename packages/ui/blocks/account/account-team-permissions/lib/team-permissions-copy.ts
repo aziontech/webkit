@@ -21,7 +21,7 @@ export const TEAM_PERMISSIONS_COPY = {
   columnStatus: 'Status',
   columnActions: 'Actions',
   teamSettings: 'Team settings',
-  allPermissions: 'All Permissions',
+  allPermissions: 'All permissions',
   statusActive: 'Active',
   statusInactive: 'Inactive',
   edit: 'Edit',
@@ -76,6 +76,8 @@ export const TEAM_PERMISSIONS_COPY = {
   shortcutGroup: 'Page',
 
   editTitle: 'Edit team',
+  teamNotFoundTitle: 'Team not found',
+  teamNotFoundDescription: 'It may have been deleted, or the link may be out of date.',
   members: 'Members',
   membersHint: (count: number) =>
     `People in this team get its permissions. ${count} ${count === 1 ? 'member' : 'members'}.`,

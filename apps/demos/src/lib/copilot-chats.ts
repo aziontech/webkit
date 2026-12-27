@@ -5,7 +5,17 @@ import type {
 import type { AiChatMessage, AiChatSendContent } from '@aziontech/ui/utils/ai-chat'
 import { reactive, ref } from 'vue'
 
-import { sampleLongThread, sampleLongThreadFollowUps } from '../blocks/ai-chat.sample'
+import {
+  sampleAccessModes,
+  sampleContexts,
+  sampleLongThread,
+  sampleLongThreadFollowUps,
+  sampleModels,
+  sampleModes,
+  sampleProviders,
+  sampleToggles,
+  sampleTools
+} from '../blocks/ai-chat.sample'
 import {
   sampleAgentChats,
   sampleAgentOpenKeys,
@@ -75,6 +85,16 @@ export function savedAnswer(messageId: string): Pick<Answer, 'sources' | 'follow
 
 export function saveChatThread(id: string, messages: readonly AiChatMessage[]) {
   threads.set(id, [...messages])
+}
+
+export const chatOptions = {
+  providers: sampleProviders,
+  models: sampleModels,
+  modes: sampleModes,
+  contexts: sampleContexts,
+  toggles: sampleToggles,
+  accessModes: sampleAccessModes,
+  toolOptions: sampleTools
 }
 
 export const chatComposer = reactive({

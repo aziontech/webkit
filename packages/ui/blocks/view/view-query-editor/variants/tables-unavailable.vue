@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { sampleDatabaseName, sampleHistory } from '../sample'
   import ViewQueryEditor from '../view-query-editor.vue'
 
   const reason =
@@ -6,5 +7,9 @@
 </script>
 
 <template>
-  <ViewQueryEditor :tables-unavailable-reason="reason" />
+  <ViewQueryEditor
+    :name="sampleDatabaseName"
+    :history="sampleHistory"
+    :tables-unavailable-reason="reason"
+  />
 </template>

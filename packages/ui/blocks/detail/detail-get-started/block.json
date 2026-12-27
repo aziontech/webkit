@@ -4,7 +4,7 @@
   "title": "Blocks/Detail/DetailGetStarted",
   "surface": "app",
   "kind": "fragment",
-  "summary": "The onboarding block for a resource made from the CLI: a section heading with a toggle between the CLI and GitHub Actions paths, then three numbered step cards, each with a code block for its commands. It sits under the summary on a resource Overview tab and at the end of a create wizard, on the deploy success screen. Built from `Subheader`, `ToggleGroup`, `Card` and `CodeBlock`.",
+  "summary": "The first commands for a resource made from the CLI and not deployed yet: three numbered steps to copy, for the CLI or for GitHub Actions. Use it on a resource Overview tab or a deploy success screen; for the gates left before production use `detail/detail-production-checklist`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -23,13 +23,15 @@
   "skills": ["azion-ui-microcopy"],
   "primary": {
     "name": "Cli",
-    "file": "detail-get-started.vue"
+    "summary": "The CLI path. Start here when the user deploys from their own machine.",
+    "file": "detail-get-started.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "get-started-copy.ts"],
   "variants": [
     {
       "name": "Ci",
-      "summary": "The GitHub Actions path: store a personal token as a repository secret, add the deploy workflow, then push to the production branch.",
+      "summary": "Use when the resource deploys from GitHub Actions: pass `actions` as the model value.",
       "file": "variants/ci.vue"
     }
   ]

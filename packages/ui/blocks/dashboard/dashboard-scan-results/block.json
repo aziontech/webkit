@@ -3,7 +3,7 @@
   "name": "DashboardScanResults",
   "title": "Blocks/Dashboard/DashboardScanResults",
   "surface": "app",
-  "summary": "A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a link-styled Button that emits view-held or view-alerts. A Submissions card across the full width holds a PropertyFilter (free text plus status, verdict, source, name and first submitter, as in the Applications list) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `Tag`, `Button`, `PropertyFilter`, `Hint`, `IconButton`, `Skeleton`, `EmptyState` and `ListState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+  "summary": "The items sent for analysis: how many, their verdicts, where they came from, deliveries held for a verdict and a table of every submission. Use it for file or content scanning. For alerts someone must triage use `dashboard/dashboard-alerts`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -24,7 +24,9 @@
   "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
   "primary": {
     "name": "Default",
-    "file": "dashboard-scan-results.vue"
+    "summary": "The scan results with their submissions. Start here.",
+    "file": "dashboard-scan-results.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -36,25 +38,25 @@
   "variants": [
     {
       "name": "Loading",
-      "summary": "While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.",
+      "summary": "Use while the results load: pass `loading`. The tiles, charts, summary and table hold a Skeleton.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Empty",
-      "summary": "Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.",
+      "summary": "Use when nothing was sent yet: the tiles read zero and one empty state replaces the filters and the table.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "SubmissionsNoMatch",
-      "summary": "A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over a ListState that says No matching items.",
+      "summary": "Use to check a Submissions filter that matches nothing: the figures stay and Clear filters brings the rows back.",
       "file": "variants/submissions-no-match.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
+      "summary": "Use when the results could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     }

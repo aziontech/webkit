@@ -4,7 +4,13 @@
 
   import { MARKETPLACE_COPY as copy } from '../marketplace-copy'
   import SolutionPage, { type SolutionInstall } from '../parts/solution-page.vue'
-  import { sampleSolution, sampleSolutionInstalls } from '../sample'
+  import WaitingRoomUsage from '../parts/waiting-room-usage.vue'
+  import {
+    sampleSolution,
+    sampleSolutionApplications,
+    sampleSolutionChangelog,
+    sampleSolutionInstalls
+  } from '../sample'
 
   const RUN_TOAST = 'marketplace-solution-run'
   const { name, version } = sampleSolution
@@ -53,8 +59,13 @@
 
 <template>
   <SolutionPage
+    :integration="sampleSolution"
     :installs="installs"
+    :applications="sampleSolutionApplications"
+    :changelog="sampleSolutionChangelog"
     :running="running"
     @install="onInstall"
-  />
+  >
+    <template #usage><WaitingRoomUsage /></template>
+  </SolutionPage>
 </template>

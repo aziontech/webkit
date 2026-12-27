@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import Tokens from '../../../../blocks/account/account-personal-tokens/account-personal-tokens.vue'
+import { sampleNow, sampleTokens } from '../../../../blocks/account/account-personal-tokens/sample'
 import Scoped from '../../../../blocks/account/account-personal-tokens/variants/scoped-credentials.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(Tokens, { ...options, props: { tokens: sampleTokens, now: sampleNow, ...options.props } })
 
 useToastRegion()
 
@@ -25,7 +29,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement
 describe('account/tokens', () => {
   it('rewords the page and the statuses through labels', () => {
-    const view = render(Tokens, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Tokens pessoais',
@@ -41,7 +45,7 @@ describe('account/tokens', () => {
   })
 
   it('counts the relative times from the sample clock, so a server render matches the browser', () => {
-    const view = render(Tokens)
+    const view = renderPage()
     const lastUsed = [
       ...view.container.querySelectorAll<HTMLElement>('[data-testid="table-cell-time"]')
     ].map((cell) => cell.textContent?.trim() ?? '')
@@ -49,7 +53,7 @@ describe('account/tokens', () => {
   })
 
   it('lists the description in its own column under the view-table controls row', async () => {
-    const view = render(Tokens)
+    const view = renderPage()
     expect(view.getByRole('columnheader', { name: /Description/ })).toBeTruthy()
     expect(view.getByText('Development laptop')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
@@ -57,7 +61,7 @@ describe('account/tokens', () => {
   })
 
   it('mutes the Expires date of a revoked token and keeps the active ones in default text', () => {
-    const view = render(Tokens)
+    const view = renderPage()
     const rowOf = (name: string) =>
       view.getAllByRole('row').find((row) => row.textContent?.includes(name)) as HTMLElement
     expect(rowOf('Nightly export').querySelector('[data-ended]')).not.toBeNull()
@@ -65,7 +69,7 @@ describe('account/tokens', () => {
   })
 
   it('creates a token, shows it once, and clears it on close', async () => {
-    const view = render(Tokens)
+    const view = renderPage()
     await fireEvent.click(buttonByText('Create personal token'))
     const drawer = await waitFor(() => {
       expect(dialog()).not.toBeNull()
@@ -126,7 +130,7 @@ describe('account/tokens', () => {
   })
 
   it('shows a failed create only until the drawer opens again', async () => {
-    const view = render(Tokens)
+    const view = renderPage()
     const openDrawer = async () => {
       await fireEvent.click(buttonByText('Create personal token'))
       return waitFor(() => {
@@ -150,7 +154,7 @@ describe('account/tokens', () => {
   })
 
   it('asks for a date and time in a DatePicker when the expiry is custom', async () => {
-    const view = render(Tokens)
+    const view = renderPage()
     await fireEvent.click(buttonByText('Create personal token'))
     const drawer = await waitFor(() => {
       expect(dialog()).not.toBeNull()
@@ -200,8 +204,9 @@ describe('account/tokens', () => {
     expect(view.container.textContent).not.toContain('Local CLI')
     expect(view.container.textContent).toContain('Expires in 2 days')
     view.unmount()
-    const empty = render(Tokens, { props: { tokens: [] } })
+    const empty = render(Tokens)
     expect(empty.container.textContent).toContain('No personal tokens yet')
+    expect(empty.container.textContent).not.toContain('Local CLI')
   })
 
   it('shows the error message with Try again and emits retry and refresh', async () => {
@@ -211,13 +216,13 @@ describe('account/tokens', () => {
     await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
     failed.unmount()
-    const view = render(Tokens)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
   })
 
   it('revokes a token only after confirmation', async () => {
-    const view = render(Tokens)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: /Actions for Local CLI/ }))
     const option = await waitFor(() => view.getByRole('menuitem', { name: 'Revoke' }))
     await fireEvent.click(option)
@@ -278,7 +283,7 @@ describe('account/tokens', () => {
       )
 
     it('asks to revoke an active token on Delete', async () => {
-      render(Tokens)
+      renderPage()
       await waitFor(() => expect(bodyRows().length).toBe(4))
       const row = rowOf('Local CLI')
       row.focus()
@@ -287,7 +292,7 @@ describe('account/tokens', () => {
     })
 
     it('deletes a revoked token after the confirm and focuses the next row', async () => {
-      const view = render(Tokens)
+      const view = renderPage()
       await waitFor(() => expect(bodyRows().length).toBe(4))
       const list = bodyRows()
       const row = rowOf('Nightly export')

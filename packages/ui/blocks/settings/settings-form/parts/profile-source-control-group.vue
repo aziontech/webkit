@@ -7,14 +7,16 @@
   import { computed } from 'vue'
 
   import { FORM_COPY, type FormCopy } from '../form-copy'
-  import { profileSourceControls as sourceControls } from '../sample'
+  import { defaultSourceControls, type ProfileSourceControl } from '../lib/profile-account'
 
   const props = withDefaults(
     defineProps<{
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<FormCopy>
+      /** The providers to list; left out, GitHub, GitLab and Bitbucket, none connected. */
+      sourceControls?: ProfileSourceControl[]
     }>(),
-    { labels: () => ({}) }
+    { labels: () => ({}), sourceControls: () => defaultSourceControls }
   )
 
   const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))

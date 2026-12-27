@@ -11,7 +11,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import { buildCommandDefaults, buildToken } from '../sample'
+  import { BUILD_COMMAND_DEFAULTS } from '../resource-defaults'
   import type { BuildBranchRowMatch } from './build-branch-row.vue'
   import BuildCommandRow from './build-command-row.vue'
   import BuildTokenGroup from './build-token-group.vue'
@@ -44,6 +44,8 @@
     connectHint?: string
     /** The Git provider authorization is in flight; Continue with GitHub spins. */
     connecting?: boolean
+    /** The API token the build deploys with; empty hides its band. */
+    token?: string
     /** The settings differ from the saved ones. */
     dirty: boolean
     /** A save is in flight. */
@@ -58,6 +60,7 @@
     repository: '',
     connectHint: '',
     connecting: false,
+    token: '',
     saveError: '',
     labels: () => ({})
   })
@@ -144,7 +147,7 @@
                     v-model:override="build.buildCommandOverride"
                     :title="copy.buildCommand"
                     :hint="copy.buildCommandDescription"
-                    :default-command="buildCommandDefaults.buildCommand"
+                    :default-command="BUILD_COMMAND_DEFAULTS.buildCommand"
                     :override-label="copy.overrideBuildCommand"
                     :labels="labels"
                   />
@@ -153,7 +156,7 @@
                     v-model:override="build.deployCommandOverride"
                     :title="copy.deployCommand"
                     :hint="copy.deployCommandDescription"
-                    :default-command="buildCommandDefaults.deployCommand"
+                    :default-command="BUILD_COMMAND_DEFAULTS.deployCommand"
                     :override-label="copy.overrideDeployCommand"
                     :labels="labels"
                   />
@@ -163,8 +166,8 @@
           </SettingsGroup>
 
           <BuildTokenGroup
-            v-if="connected"
-            :token="buildToken"
+            v-if="connected && token"
+            :token="token"
             :labels="labels"
           />
         </fieldset>

@@ -1,4 +1,4 @@
-# Create hub
+# CreateHub
 
 The Creation Center, the first screen of every new project. The user arrives from Home or a Create action with something to deploy. They make one decision here: where the code comes from.
 
@@ -45,36 +45,36 @@ One medium `ListState` under the rows draws every other state of the list. While
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `ListState` (required)
 
-Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. It stays blank until the template sections arrive, so the no-template words never show before the tiles. A search with no match shows a medium `ListState` no-match state with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href` (the template's own `href`, else `templateHref(template)`, else `/create/templates/<slug>`, the route of the template's `create/create-deploy-template` flow): the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
+Beside the Start from template heading, a medium search `Input` that filters the templates by name and description, then a faded `ScrollArea` with an `aria-label`. With no template sections (`templates` is `[]` or left out) a medium `ListState` says there are no templates yet and names the other ways to start. A search with no match shows a medium `ListState` no-match state with Clear search. For the full gallery with property filters, preview and loading or failed states, link to `view/view-template-browser`. Inside, sections in fixed order: Recommended framework cards in three columns from the large breakpoint, the starter templates one per kind of resource, then every other framework in two columns with the vendor beside the title. The starter and framework tiles are `IntegrationCard` with `href` (the template's own `href`, else `templateHref(template)`, else `/create/templates/<slug>`, the route of the template's `create/create-deploy-template` flow): the title is a link stretched over the tile, with the glyph, the vendor and one sentence. A Recommended card keeps its own glow markup, and its title is a link stretched over the card in the same way; no tile carries `role="button"`. A Recommended card shows its framework mark in grey until it is hovered or focused, then in colour, and lights a soft glow from its top start corner drawn from the mark: an `aria-hidden` span under the content (the `Card` carries `isolate`) holds a scaled, blurred, faded copy of the mark, so a colour mark glows in its own colours and a one-colour mark in `text-(--primary)`.
 
 ### G. Clock — `ConfigProvider` (required)
 
-A `ConfigProvider` at the page root passes `now` to the repositories' last-push times. Left out, the sample's fixed clock dates the sample repositories, so the server and the browser render the same text; repositories the app passes read the real clock, or the app's own provider.
+A `ConfigProvider` at the page root passes `now` to the repositories' last-push times. Left out, the dates read the real clock, or the app's own provider; pass a fixed time when the server and the browser must render the same text.
 
 ## Data
 
-The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set; until the file arrives the list holds its skeleton and the gallery stays blank), so a page that passes both ships no sample. The variants import the sample and pass it as props.
+The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never reads the sample: a left-out `repositories` or `templates` shows its empty state. The variants import the sample and pass it as props.
 
-| Prop            | Type                         | What it does                                                                                                                         |
-| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `accounts`      | `CreateHubAccount[]`         | The connected GitHub accounts. `[]` (the default) shows the connect state.                                                           |
-| `repositories`  | `CreateHubRepository[]`      | The repositories of the selected scope, most recently pushed first. `owner` is optional: left out, the selected account owns it.     |
-| `templates`     | `CreateHubTemplateSection[]` | The template sections, Recommended first.                                                                                            |
-| `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                                                                   |
-| `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub.                                                   |
-| `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.                                                              |
-| `error`         | `string`                     | Why the repositories failed to load, shown in the failed state of the list with Try again.                                           |
-| `defaultSearch` | `string`                     | The repository search the page opens with.                                                                                           |
-| `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                                                    |
-| `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                                                                        |
-| `accountSrc`    | `string`                     | Photo URL of the signed-in account; replaces the initials.                                                                           |
-| `projectsHref`  | `string`                     | Where a project the account already has is imported; adds the Import an existing project link beside the Import from GitHub heading. |
-| `homeHref`      | `string`                     | Where the `Brand` leads, `/home` by default.                                                                                         |
-| `providersHref` | `string`                     | Where connected Git providers are managed; left out, the link is not shown.                                                          |
-| `now`           | `string \| number \| Date`   | The time last-push dates count from; left out, the real time (the sample clock with the sample).                                     |
-| `templateHref`  | `(template) => string`       | The link of a template card with no `href`; left out, `/create/templates/<slug>`.                                                    |
-| `labels`        | `CreateHubLabels`            | Copy that replaces the English defaults, key by key.                                                                                 |
-| `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                                                                          |
+| Prop            | Type                         | What it does                                                                                                                                                                 |
+| --------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts`      | `CreateHubAccount[]`         | The connected GitHub accounts. `[]` (the default) shows the connect state.                                                                                                   |
+| `repositories`  | `CreateHubRepository[]`      | The repositories of the selected scope, most recently pushed first. `owner` is optional: left out, the selected account owns it. `[]` (the default) shows the empty account. |
+| `templates`     | `CreateHubTemplateSection[]` | The template sections, Recommended first. `[]` (the default) shows the empty gallery.                                                                                        |
+| `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                                                                                                           |
+| `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub.                                                                                           |
+| `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.                                                                                                      |
+| `error`         | `string`                     | Why the repositories failed to load, shown in the failed state of the list with Try again.                                                                                   |
+| `defaultSearch` | `string`                     | The repository search the page opens with.                                                                                                                                   |
+| `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                                                                                            |
+| `accountName`   | `string`                     | The signed-in account shown at the bar's end; left out, a neutral avatar.                                                                                                    |
+| `accountSrc`    | `string`                     | Photo URL of the signed-in account; replaces the initials.                                                                                                                   |
+| `projectsHref`  | `string`                     | Where a project the account already has is imported; adds the Import an existing project link beside the Import from GitHub heading.                                         |
+| `homeHref`      | `string`                     | Where the `Brand` leads, `/home` by default.                                                                                                                                 |
+| `providersHref` | `string`                     | Where connected Git providers are managed; left out, the link is not shown.                                                                                                  |
+| `now`           | `string \| number \| Date`   | The time last-push dates count from; left out, the real time.                                                                                                                |
+| `templateHref`  | `(template) => string`       | The link of a template card with no `href`; left out, `/create/templates/<slug>`.                                                                                            |
+| `labels`        | `CreateHubLabels`            | Copy that replaces the English defaults, key by key.                                                                                                                         |
+| `v-model:scope` | `string`                     | The selected account; empty, the first account is selected.                                                                                                                  |
 
 | Event          | Payload               | When                                                                       |
 | -------------- | --------------------- | -------------------------------------------------------------------------- |
@@ -91,11 +91,17 @@ To go live, render the block from a page that owns the GitHub requests and pass 
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { openImport, startUpload, useGitAccounts, useRepositories, useTemplates } from '@/api'
   import CreateHub from './create-hub.vue'
+
+  const router = useRouter()
 
   const { accounts, connect, connecting, connectFailed } = useGitAccounts()
   const scope = ref('')
   const { data, pending, error, refresh } = useRepositories(scope)
+  const { data: templates } = useTemplates()
   const connectError =
     "GitHub didn't connect. The authorization window closed before GitHub answered."
   const loadError = "GitHub didn't answer in time."
@@ -108,13 +114,14 @@ To go live, render the block from a page that owns the GitHub requests and pass 
     :connecting="connecting"
     :connect-error="connectFailed ? connectError : ''"
     :repositories="data ?? []"
+    :templates="templates ?? []"
     :loading="pending"
     :error="error ? loadError : ''"
     @connect="connect"
     @add-account="connect"
     @retry="refresh"
-    @import="(event, repository) => openImport(repository)"
-    @upload="(event, files) => startUpload(files)"
+    @import="(_event, repository) => openImport(repository)"
+    @upload="(_event, files) => startUpload(files)"
     @back="
       (event, href) => {
         event.preventDefault()
@@ -125,7 +132,7 @@ To go live, render the block from a page that owns the GitHub requests and pass 
 </template>
 ```
 
-Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
+The template sections come from your template catalog. Then delete `sample.ts` and every import of it.
 
 ## Do
 
@@ -154,6 +161,7 @@ Pass both `repositories` and `templates` (from the template catalog) and the sam
 - **Column titles:** short fragments, e.g. "Import from GitHub".
 - **Connect state:** title states the task, e.g. "Connect your repository"; description one sentence, e.g. "Select a Git provider to connect your repository and start the deployment process."
 - **Buttons:** verb first, three words or fewer, e.g. "Continue with GitHub", "Import", "Load more", "Clear search".
+- **Empty gallery:** the title says there are no templates yet; the description names the other ways to start (`emptyTemplates`, `emptyTemplatesDescription`).
 - **Empty account:** the title says the account has no repositories yet; the description names the other ways to start (`emptyRepositories`, `emptyRepositoriesDescription`).
 - **List buttons:** Try again and Load more come from `ListState` in the app's locale, not from `labels`.
 - **Search:** placeholder and `aria-label` name what it takes, e.g. "Search repositories or paste a repository URL".
@@ -182,6 +190,7 @@ Pass both `repositories` and `templates` (from the template catalog) and the sam
 
 Also handled, with no variant:
 
+- Templates, empty: with no template sections the gallery says there are no templates yet, beside the Git column.
 - Templates, no match: a template search that finds nothing keeps its words and offers Clear search.
 
 ## Related

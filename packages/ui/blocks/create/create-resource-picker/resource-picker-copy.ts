@@ -1,3 +1,39 @@
+/** One module a new firewall can turn on; a locked one is always on. */
+export interface ResourcePickerFirewallModule {
+  /** Stable key, listed in `v-model:module-keys` while the module is on. */
+  key: string
+  /** Module name. */
+  title: string
+  /** What it does, in one sentence. */
+  description: string
+  /** Always on, so its switch is disabled. */
+  locked?: boolean
+}
+
+const FIREWALL_MODULES: ResourcePickerFirewallModule[] = [
+  {
+    key: 'ddos',
+    title: 'DDoS Protection',
+    description: 'Absorbs volumetric attacks at the network layer. Always on.',
+    locked: true
+  },
+  {
+    key: 'waf',
+    title: 'WAF',
+    description: 'Inspects each request and blocks the OWASP Top 10 attack classes.'
+  },
+  {
+    key: 'networkShield',
+    title: 'Network Shield',
+    description: 'Blocks traffic by country, ASN or IP range using network lists.'
+  },
+  {
+    key: 'botManager',
+    title: 'Bot Manager',
+    description: 'Scores automated traffic and challenges the requests that fail.'
+  }
+]
+
 export const RESOURCE_PICKER_COPY = {
   projectTitle: 'Project',
   projectIntro:
@@ -21,6 +57,7 @@ export const RESOURCE_PICKER_COPY = {
     'Filters requests before they reach your code. Off by default. Turn it on to bind an existing firewall, or create one with the project.',
   existingFirewall: 'Existing firewall',
   newFirewall: 'New firewall',
+  noFirewallYet: 'There is no firewall to bind yet, so a new one is created with this resource.',
   firewallSourceLabel: 'Where the firewall comes from',
   firewallNameLabel: 'Firewall name',
   firewallNameHint: 'Created alongside the resource this flow provisions.',
@@ -29,7 +66,8 @@ export const RESOURCE_PICKER_COPY = {
   firewallsLabel: 'Firewalls',
   firewallNoMatch: (query: string) =>
     `No firewall matches “${query}”. Create one instead, or clear the search.`,
-  firewallModules: 'Firewall modules'
+  firewallModules: 'Firewall modules',
+  firewallModuleList: FIREWALL_MODULES
 }
 
 export type ResourcePickerCopy = typeof RESOURCE_PICKER_COPY

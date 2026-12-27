@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import DashboardBreakdown from '../../../../blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue'
 import BreakdownEmpty from '../../../../blocks/dashboard/dashboard-breakdown/variants/empty.vue'
 import { useToastRegion } from '../../toast-region'
+import { breakdownSample } from './sample-props'
 
 useToastRegion()
 
 afterEach(() => cleanup())
 
 describe('dashboard/dashboard-breakdown', () => {
-  it('renders the records it is given instead of the sample', async () => {
+  it('renders the records it is given and nothing else', async () => {
     const view = render(DashboardBreakdown, {
       props: {
         contributors: [
@@ -37,6 +38,7 @@ describe('dashboard/dashboard-breakdown', () => {
   it('rewords the page through labels', () => {
     const view = render(DashboardBreakdown, {
       props: {
+        ...breakdownSample,
         labels: {
           title: 'Detalhamento de custos',
           topContributors: 'Maiores contribuintes',
@@ -51,12 +53,14 @@ describe('dashboard/dashboard-breakdown', () => {
   })
 
   it('takes the chart months as periods', () => {
-    const view = render(DashboardBreakdown, { props: { periods: [], series: [] } })
+    const view = render(DashboardBreakdown, {
+      props: { ...breakdownSample, periods: [], series: [] }
+    })
     expect(view.container.textContent).toContain('No spend in this range')
   })
 
   it('emits export with the card and still downloads the CSV', async () => {
-    const view = render(DashboardBreakdown)
+    const view = render(DashboardBreakdown, { props: breakdownSample })
     await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
     expect(view.emitted<unknown[]>('export')?.[0]?.[1]).toBe('spend-by-category')
     await waitFor(() => expect(document.body.textContent).toContain('CSV exported.'))
@@ -76,7 +80,7 @@ describe('dashboard/dashboard-breakdown', () => {
   })
 
   it('says on screen that the tiles read this month, apart from the header period', () => {
-    const view = render(DashboardBreakdown)
+    const view = render(DashboardBreakdown, { props: breakdownSample })
     const deltas = view.container.querySelectorAll('[data-testid="stat-tile__delta"]')
     expect(deltas.length).toBe(4)
     for (const delta of deltas) expect(delta.textContent).toContain('vs last month')
@@ -85,7 +89,7 @@ describe('dashboard/dashboard-breakdown', () => {
   })
 
   it('lets the ghost period trigger size to its label instead of a fixed box', () => {
-    const view = render(DashboardBreakdown)
+    const view = render(DashboardBreakdown, { props: breakdownSample })
     const wrapper = view.getByRole('combobox', { name: 'Period' }).closest('div.shrink-0')
     expect(wrapper).not.toBeNull()
     expect(wrapper!.className).not.toMatch(/\bw-(?:\d|full)/)

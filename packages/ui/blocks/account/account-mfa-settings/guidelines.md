@@ -1,4 +1,4 @@
-# MFA management
+# AccountMfaSettings
 
 Multi-factor authentication for a whole account. An admin sees who signs in with a second factor and who uses a password only, requires MFA for everyone, reminds the people who have not set it up, and resets the factor of someone who lost their device. Setting up a factor and the sign-in challenge are `auth/auth-sign-in` (`MfaSetup`, `MfaCode`); this page manages them for other people. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -33,7 +33,7 @@ The `view/view-table` controls row, as on every account list: one `CollectionCon
 
 ### E. People table — `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
 
-A `DataTable` with `v-bind="tableProps"` in a flush `Card`, paginated by `useCollection` through `DataTablePagination` (`v-bind="paginationProps" manual`) in the `pagination` slot: Name (square `Avatar`, name, email under it, and below `sm` the MFA `TableCellStatus` under the email, hidden from assistive tech, so a phone shows who has MFA without scrolling past the pinned actions), MFA as `TableCellStatus` (Enabled success, Not set up warning), Method, and Set up as `TableCellTime` or a dash. When no person matches the filters, the table's `#empty` slot renders a `ListState` (`size="medium"`, `No matching people`) with Clear filters.
+A `DataTable` with `v-bind="tableProps"` in a flush `Card`, paginated by `useCollection` through `DataTablePagination` (`v-bind="paginationProps" manual`) in the `pagination` slot: Name (square `Avatar`, name, email under it, and below `sm` the MFA `TableCellStatus` under the email, hidden from assistive tech, so a phone shows who has MFA without scrolling past the pinned actions), MFA as `TableCellStatus` (Enabled success, Not set up warning), Method, and Set up as `TableCellTime` or a dash. When no person matches the filters, the table's `#empty` slot renders a `ListState` (`size="medium"`, `No matching people`) with Clear filters; with no person at all it says `No people yet`.
 
 ### F. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
 
@@ -45,7 +45,7 @@ When the list fails to load, a danger `Alert` with Try again takes the table's p
 
 ## Data
 
-The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the sample people the block renders when `members` is left out (and never while `loading` or `error` is set).
+The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes. With `members` left out the list is empty, never a sample.
 
 | Prop       | Type                  | What it does                                                                                                                                                                                                                                                                                               |
 | ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,6 +53,7 @@ The block takes its people through props and emits every action; it fetches noth
 | `loading`  | `boolean`             | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins.                                                                                                                                                                |
 | `error`    | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `required` | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                                                                                                                                                                                  |
+| `labels`   | `MfaSettingsLabels`   | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                                       |
 
 | Event             | Payload           | When                                                                                   |
 | ----------------- | ----------------- | -------------------------------------------------------------------------------------- |
@@ -66,6 +67,7 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { resetMfa, saveRequired, sendReminder, useMfaStatus } from '@/api'
   import AccountMfaSettings from './account-mfa-settings.vue'
 
   const { data, pending, error, refresh } = useMfaStatus()
@@ -87,7 +89,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -106,6 +108,7 @@ Then delete `sample.ts` and its import.
 - **Translate or reword through `labels`:** every string lives in `mfa-settings-copy.ts`; pass `labels` with any key (`{ requireTitle: 'Exigir MFA' }`) to replace it.
 - **Title:** `Multi-factor authentication`. **Setting:** `Require MFA`.
 - **Statuses:** `Enabled`, `Not set up`. **Actions:** `Reset MFA`, `Send setup reminder`.
+- **Empty:** `No people yet`, `People appear here with their MFA status once they join the account.`
 - **No match:** `No matching people`, `No person matches these filters.`, `Clear filters`.
 - **Toasts:** `MFA is now required.`, `MFA is optional again.`, `MFA reset for Jordan Reyes.`, `Reminder sent to priya.nair@example.com.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -120,7 +123,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: `members` holds five people, three with a factor, MFA optional, the warning shown.
-- Required: MFA required for the account (`required` is `true`); the Switch is on and the warning is gone.
+- Required: MFA required for the account (`required` is `true`); the Switch is on, the warning is gone, and people without a factor stay listed as Not set up until their next sign-in.
 - Loading: the first load (`loading` with no `members`); the Switch is disabled and the table shows its loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Try again, the Switch disabled.
 

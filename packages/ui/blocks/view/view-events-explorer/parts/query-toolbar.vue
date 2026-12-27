@@ -9,7 +9,6 @@
   import type { UseEventQueryReturn } from '../composables/use-event-query'
   import type { UseEventQueryRangeReturn } from '../composables/use-event-query-range'
   import type { UseSavedQueriesReturn } from '../composables/use-saved-queries'
-  import { queryPropertiesOf } from '../lib/event-query'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import { defaultTimeZones, zoneLabel } from '../lib/time-zones'
   import RecentQueries from './recent-queries.vue'
@@ -50,10 +49,10 @@
   const refreshInterval = defineModel<number>('refreshInterval', { required: true })
 
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
-  const queryProperties = computed(() => queryPropertiesOf(copy.value))
 
   const { range, relativeOptions, rangeNow, rangeMin } = props.timeRange
-  const { queryText, queryNotice, matchedCount, recentQueries, submitQuery } = props.eventQuery
+  const { queryProperties, queryText, queryNotice, matchedCount, recentQueries, submitQuery } =
+    props.eventQuery
   const {
     savedQueries: savedEntries,
     savedOpen,

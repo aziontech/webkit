@@ -1,11 +1,18 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { ref } from 'vue'
 
-  import CreateResourcePicker from '../create-resource-picker.vue'
+  import CreateResourcePicker, { type ResourcePickerMode } from '../create-resource-picker.vue'
+  import { sampleProjects } from '../sample'
+
+  const mode = ref<ResourcePickerMode>('new')
 </script>
 
 <template>
-  <CreateResourcePicker mode="new">
+  <CreateResourcePicker
+    v-model:mode="mode"
+    :projects="sampleProjects"
+  >
     <template #create="{ create }">
       <div class="flex flex-col items-start gap-(--spacing-sm)">
         <p class="text-body-sm text-(--text-muted)">

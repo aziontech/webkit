@@ -1,4 +1,4 @@
-# Deploy success
+# CreateDeploySuccess
 
 The screen a create flow ends on. The user has just watched a deploy finish and needs three answers before leaving: is it live and where, what exactly was created or bound along the way, and what to do next. The page answers them in that order in the terminal column of the wizard, then offers one way out to manage the resource.
 
@@ -21,13 +21,17 @@ The page opens with a large `h1` stating the outcome and one muted lead sentence
 
 ### A. Deployment card — `Card`, `StatusIndicator`, `Button`, `Link`, `TableCellLink` (required)
 
-The live service: the service name as an `h2` with a success `StatusIndicator` reading Live, and its creation time. An outlined medium `Button` Visit site opens the domain in a new tab. Under it, one row for the domain (a `TableCellLink` with the external `href`: default text, underlined on hover, the external-link glyph, Open … in a new tab as its tooltip and the new-tab notice for screen readers) with Add custom domain beside it (a small `Link` with `href`: it goes to another page, so it is a link, never a `Button`), and one row for the repository (the same `TableCellLink`) with its branch. A value that opens something reads as text, not in the link colour (LNK-1). Never hand-roll the anchors. Leave the card out when nothing serves the resource yet.
+The live service: the service name as an `h2` with a success `StatusIndicator` reading Live, and its creation time. An outlined medium `Button` Visit site opens the domain in a new tab. Under it, one row for the domain (a `TableCellLink` with the external `href`: default text, underlined on hover, the external-link glyph, Open … in a new tab as its tooltip and the new-tab notice for screen readers) with Add custom domain beside it (a small `Link` with `href`: it goes to another page, so it is a link, never a `Button`), and one row for the repository (the same `TableCellLink`) with its branch. A value that opens something reads as text, not in the link colour. Never hand-roll the anchors. The card is not shown when `deployment` is `null` or left out, because nothing serves the resource yet.
 
 ### B. Resources list — `Card`, `Item`, `Tag` (required)
+
+With no `resources` the section is not shown.
 
 A small heading, "Resources", over `Card :padded="false"` holding an `Item` list, one small row per resource: kind glyph, name, its ID or contents as the description, and a small `Tag` reading Created or Bound. Bound marks a resource that already existed and was attached, so the user can tell new things from reused ones.
 
 ### C. Next steps — `IntegrationCard` (required)
+
+With no `nextSteps` the section is not shown.
 
 `IntegrationCard` tiles stacked one per row, each the full width of the column so its title and sentence never clip, each with a glyph (`logo`), a title and one sentence. A step with `href` is a link stretched over the tile; a step that acts in place (Deploy this resource) has no `href`, and its title is a button whose `select` the page re-emits as `next-step` (event, step). Mark at most one with a primary Recommended badge (`badges`). Docs steps open in the same tab, so no new-tab notice is needed.
 
@@ -41,16 +45,17 @@ One secondary large `Button` at the end of the column, sized to its label and al
 
 ## Data
 
-The block takes what the flow made through props and emits its actions; it fetches nothing. `DeploySuccessProps`, `DeploySuccessDeployment`, `DeploySuccessResource` and `DeploySuccessNextStep` are exported from `create-deploy-success.vue`, and `sample.ts` holds the sample deployment, resources and next steps the block renders when a data prop is left out.
+The block takes what the flow made through props and emits its actions; it fetches nothing. `DeploySuccessProps`, `DeploySuccessDeployment`, `DeploySuccessResource` and `DeploySuccessNextStep` are exported from `create-deploy-success.vue`, and `sample.ts` holds the sample deployment, resources and next steps. The block never reads the sample: the variants import it and pass it as props. A flow can end here with its own `title` and `description`.
 
-| Prop          | Type                              | What it does                                                                                      |
-| ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                          | The outcome heading, "Resource deployed" by default.                                              |
-| `description` | `string`                          | The lead sentence under the heading.                                                              |
-| `deployment`  | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` leaves the card out when nothing serves it.       |
-| `resources`   | `DeploySuccessResource[]`         | One row per resource the flow created or bound.                                                   |
-| `nextSteps`   | `DeploySuccessNextStep[]`         | The next-step tiles; a step without `href` is a button that emits `next-step`.                    |
-| `getStarted`  | `string`                          | The resource name the Get started commands link; set it to show the CLI and GitHub Actions paths. |
+| Prop          | Type                              | What it does                                                                                                 |
+| ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `title`       | `string`                          | The outcome heading, "Resource deployed" by default.                                                         |
+| `description` | `string`                          | The lead sentence under the heading.                                                                         |
+| `deployment`  | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` or left out, the card is not shown.                          |
+| `resources`   | `DeploySuccessResource[]`         | One row per resource the flow created or bound; empty, no Resources section.                                 |
+| `nextSteps`   | `DeploySuccessNextStep[]`         | The next-step tiles; a step without `href` is a button that emits `next-step`. Empty, no Next steps section. |
+| `getStarted`  | `string`                          | The resource name the Get started commands link; set it to show the CLI and GitHub Actions paths.            |
+| `labels`      | `DeploySuccessLabels`             | Copy that replaces the English defaults, key by key.                                                         |
 
 | Event       | Payload         | When                                           |
 | ----------- | --------------- | ---------------------------------------------- |
@@ -61,6 +66,7 @@ To go live, render the block from the page the create flow ends on and pass what
 
 ```vue
 <script setup lang="ts">
+  import { openService, useCreateFlowResult } from '@/api'
   import CreateDeploySuccess from './create-deploy-success.vue'
 
   const { deployment, resources, nextSteps } = useCreateFlowResult()
@@ -76,7 +82,7 @@ To go live, render the block from the page the create flow ends on and pass what
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and every import of it.
 
 ## Do
 
@@ -116,6 +122,9 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: a deployed service from a Git source (`deployment` with a `source`), with the deployment card, four `resources` and three `nextSteps`.
+- Uploaded: the project came from an uploaded folder; the `deployment` has no `source`, so the card shows no repository row.
+- BoundResources: the flow attached resources that already existed; every row in `resources` is tagged Bound.
+- With no data at all, the page keeps the heading, the lead and Manage resource.
 - CliCreated: a resource made from the CLI that nothing serves yet; `:deployment="null"` leaves out the deployment card, one resource row, next steps to deploy it here or on a new service, and `get-started` shows the Get started paths.
 
 ## Related
@@ -123,5 +132,5 @@ Then delete `sample.ts` and its import.
 - `detail/detail-deployment-logs`: the run this screen follows (InCreateFlow).
 - `create/create-deploy-template`: a flow that ends here.
 - `create/create-wizard`: its CreateAndDeploy variant ends here with its own title.
-- `detail/detail-get-started`: the source of the CLI and GitHub Actions steps the CliCreated state embeds; CliCreated copies its section verbatim, so change the command copy there first and copy it here.
+- `detail/detail-get-started`: the source of the CLI and GitHub Actions steps the CliCreated state embeds word for word, so keep the two the same.
 - `detail/detail-resource`: where Manage leads.

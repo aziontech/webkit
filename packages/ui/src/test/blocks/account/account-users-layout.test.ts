@@ -5,6 +5,22 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import AccountUsers from '../../../../blocks/account/account-users/account-users.vue'
+import {
+  sampleInviteTeams,
+  sampleTeams,
+  sampleUsers
+} from '../../../../blocks/account/account-users/sample'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountUsers, {
+    ...options,
+    props: {
+      users: sampleUsers,
+      teams: sampleTeams,
+      inviteTeams: sampleInviteTeams,
+      ...options.props
+    }
+  })
 
 afterEach(async () => {
   cleanup()
@@ -23,7 +39,7 @@ describe('account/account-users layout', () => {
     async (dir) => {
       await page.viewport(390, 900)
       document.documentElement.dir = dir
-      const view = render(AccountUsers)
+      const view = renderPage()
       await settle()
       const name = view.container.querySelector<HTMLElement>('td span[dir="auto"]')!
       const avatar = name.closest('td')!.querySelector<HTMLElement>('[data-testid="avatar"]')!

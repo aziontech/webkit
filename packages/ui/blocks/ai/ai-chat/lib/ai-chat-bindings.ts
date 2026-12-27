@@ -1,23 +1,20 @@
 import type { AiChatProps } from '../ai-chat.vue'
-import {
-  sampleAccessModes,
-  sampleContexts,
-  sampleHistoryNow,
-  sampleModels,
-  sampleModes,
-  sampleProjects,
-  sampleThreads,
-  sampleToggles,
-  sampleTools
-} from '../sample'
 
 type Defaulted = 'hydrating' | 'accept' | 'maxFiles' | 'maxFileSize' | 'attachable' | 'voice'
+type OptionKeys =
+  | 'models'
+  | 'providers'
+  | 'modes'
+  | 'contexts'
+  | 'toggles'
+  | 'accessModes'
+  | 'toolOptions'
+  | 'threads'
+  | 'projects'
 type StatusKeys = 'connection' | 'resuming' | 'sessionGenerating' | 'loading' | 'interruptErrors'
 
 export type AiChatResolvedProps = AiChatProps &
-  Required<Pick<AiChatProps, Defaulted | StatusKeys | 'labels'>>
-
-export const FAVORITE_KEYS = ['gemini-4-neon', 'claude-opus-4-5']
+  Required<Pick<AiChatProps, Defaulted | OptionKeys | StatusKeys | 'labels'>>
 
 export const composerPropsOf = (props: AiChatResolvedProps) => ({
   hydrating: props.hydrating,
@@ -26,12 +23,13 @@ export const composerPropsOf = (props: AiChatResolvedProps) => ({
   maxFileSize: props.maxFileSize,
   attachable: props.attachable,
   voice: props.voice,
-  models: props.models ?? sampleModels,
-  modes: props.modes ?? sampleModes,
-  contexts: props.contexts ?? sampleContexts,
-  toggles: props.toggles ?? sampleToggles,
-  accessModes: props.accessModes ?? sampleAccessModes,
-  tools: props.toolOptions ?? sampleTools,
+  models: props.models,
+  providers: props.providers,
+  modes: props.modes,
+  contexts: props.contexts,
+  toggles: props.toggles,
+  accessModes: props.accessModes,
+  tools: props.toolOptions,
   connection: props.connection,
   resuming: props.resuming,
   sessionGenerating: props.sessionGenerating,
@@ -41,8 +39,8 @@ export const composerPropsOf = (props: AiChatResolvedProps) => ({
 })
 
 export const historyPropsOf = (props: AiChatResolvedProps) => ({
-  threads: props.threads ?? sampleThreads,
-  projects: props.projects ?? sampleProjects,
-  now: props.now ?? (props.threads ? undefined : sampleHistoryNow),
+  threads: props.threads,
+  projects: props.projects,
+  now: props.now,
   labels: props.labels
 })

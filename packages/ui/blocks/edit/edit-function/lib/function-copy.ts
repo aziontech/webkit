@@ -57,7 +57,7 @@ export const FUNCTION_COPY = {
   completed: 'Completed',
   copyRunId: 'Copy the run ID',
   waiting: 'Waiting for the function to answer.',
-  runResult: '200, served from the transform and written to cache.',
+  noRun: 'No test run yet. Run a test to read its trace and logs here.',
   runDetails: 'Run details',
   trace: 'Trace',
   traceHint:

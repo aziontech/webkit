@@ -6,6 +6,7 @@
 
   import AiChat from '../ai-chat.vue'
   import {
+    sampleChatProps,
     sampleGenerativeActions,
     sampleGenerativeMessages,
     sampleGenerativeTools
@@ -33,6 +34,7 @@
 
 <template>
   <AiChat
+    v-bind="sampleChatProps"
     :messages="messages"
     :tools="sampleGenerativeTools"
   >

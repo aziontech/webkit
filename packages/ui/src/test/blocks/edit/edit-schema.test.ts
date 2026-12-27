@@ -122,7 +122,7 @@ describe('edit/edit-schema Create table', () => {
   })
 
   it('draws the columns and foreign keys with AttributeEditor and moves a column', async () => {
-    render(EditSchema)
+    render(EditSchema, { props: { tables: sampleTables } })
     await waitFor(() => expect(drawer()).not.toBeNull())
     expect(drawer().querySelector('[data-grip]')).toBeNull()
     const columns = drawer().querySelector('[aria-label="Columns"]')?.closest('[data-mode]')
@@ -137,7 +137,7 @@ describe('edit/edit-schema Create table', () => {
   })
 
   it('asks to complete a foreign key after Create', async () => {
-    render(EditSchema)
+    render(EditSchema, { props: { tables: sampleTables } })
     await waitFor(() => expect(drawer()).not.toBeNull())
     const add = Array.from(drawer().querySelectorAll('button')).find(
       (button) => button.textContent?.trim() === 'Add foreign key'
@@ -437,6 +437,26 @@ describe('edit/edit-schema Change type and Truncate', () => {
   })
 })
 
+describe('edit/edit-schema with no tables', () => {
+  it('shows the empty state with Create table, and no sample', async () => {
+    const view = render(EditSchema, { props: { dialog: 'none' } })
+    const empty = view.getByTestId('edit-schema__empty')
+    expect(empty.textContent).toContain('No tables yet')
+    expect(document.body.textContent).not.toContain('customers')
+    expect(view.queryByRole('button', { name: 'Insert row' })).toBeNull()
+    await fireEvent.click(within(empty).getByRole('button', { name: 'Create table' }))
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    expect(drawer().textContent).not.toContain('acme-store')
+  })
+
+  it('opens the table dialogs only once there is a table', async () => {
+    const view = render(EditSchema, { props: { dialog: 'row' } })
+    expect(drawer()).toBeNull()
+    await view.rerender({ tables: sampleTables })
+    await waitFor(() => expect(drawer()?.textContent).toContain('customers'))
+  })
+})
+
 describe('edit/edit-schema labels', () => {
   it('rewords the drawer and the table through labels', async () => {
     const labels = {
@@ -444,7 +464,7 @@ describe('edit/edit-schema labels', () => {
       generalGroup: 'Geral',
       addColumn: 'Adicionar coluna'
     }
-    render(EditSchema, { props: { labels } })
+    render(EditSchema, { props: { tables: sampleTables, labels } })
     await waitFor(() => expect(drawer()).not.toBeNull())
     expect(drawer().textContent).toContain('Criar tabela')
     expect(drawer().textContent).toContain('Geral')

@@ -16,7 +16,7 @@
     type DeployTemplateTemplate
   } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import { type DeployUploadFile, sampleUploadedFiles, sampleUploadedProject } from '../sample'
+  import type { DeployUploadFile } from '../types'
   import { useSeededValues } from '../use-seeded-values'
   import BuildPresetField from './build-preset-field.vue'
   import DeployFooter from './deploy-footer.vue'
@@ -34,15 +34,15 @@
   }
 
   export interface UploadPageProps {
-    /** The uploaded project: its name in the preview card and the last crumb. Left out, the sample renders. */
+    /** The uploaded project: its name in the preview card and the last crumb. Left out, the name of `folder`; with neither, the page says there is nothing to deploy. */
     template?: DeployTemplateTemplate
-    /** The files of the folder. Left out, the sample renders. */
+    /** The files of the folder. */
     files?: DeployUploadFile[]
     /** The name of the folder, the one the project name starts with. Left out, the name of `template`. */
     folder?: string
     /** The preset found in the files, the one the select starts on; empty asks for a root file. */
     detectedPreset?: string
-    /** The signed-in account, the avatar label. Left out, the sample renders. */
+    /** The signed-in account, the avatar label; empty, a neutral avatar. */
     account?: string
     /** Photo URL of the signed-in account; replaces the initials. */
     accountSrc?: string
@@ -56,10 +56,10 @@
 
   const props = withDefaults(defineProps<UploadPageProps>(), {
     template: undefined,
-    files: undefined,
+    files: () => [],
     folder: '',
     detectedPreset: '',
-    account: undefined,
+    account: '',
     accountSrc: '',
     homeHref: undefined,
     crumbHref: '',
@@ -80,24 +80,27 @@
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
   const FILE_LIMIT = 100
-  const project = computed(() => props.template ?? sampleUploadedProject)
-  const files = computed(() => props.files ?? sampleUploadedFiles)
-  const folderName = computed(() => props.folder || project.value.name)
+  const project = computed<DeployTemplateTemplate | undefined>(
+    () =>
+      props.template ??
+      (props.folder ? { name: props.folder, description: '', icon: 'az az-folder' } : undefined)
+  )
+  const folderName = computed(() => props.folder || (project.value?.name ?? ''))
 
   const { formatNumber, formatFileSize } = useLocale()
 
   const countFormat = (value: number) => formatNumber(value)
 
-  const totalBytes = computed(() => files.value.reduce((sum, file) => sum + file.bytes, 0))
+  const totalBytes = computed(() => props.files.reduce((sum, file) => sum + file.bytes, 0))
   const folderSummary = computed(
     () =>
-      `${folderName.value}: ${copy.value.fileCount(countFormat(files.value.length), files.value.length)}, ${formatFileSize(totalBytes.value)}`
+      `${folderName.value}: ${copy.value.fileCount(countFormat(props.files.length), props.files.length)}, ${formatFileSize(totalBytes.value)}`
   )
-  const shownFiles = computed(() => files.value.slice(0, FILE_LIMIT))
-  const hiddenFileCount = computed(() => files.value.length - shownFiles.value.length)
+  const shownFiles = computed(() => props.files.slice(0, FILE_LIMIT))
+  const hiddenFileCount = computed(() => props.files.length - shownFiles.value.length)
 
   const rootOptions = computed(() =>
-    files.value
+    props.files
       .filter((file) => !file.path.includes('/'))
       .map((file) => ({ label: file.path, value: file.path }))
   )
@@ -166,6 +169,7 @@
     :labels="labels"
     @back="onLeave"
     @account="(event: MouseEvent) => emit('account', event)"
+    @browse="(event: MouseEvent) => emit('browse', event)"
   >
     <div
       ref="panelEl"

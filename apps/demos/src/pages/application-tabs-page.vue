@@ -8,9 +8,12 @@
 
   import { RESOURCE_COPY, resourceTabsOf } from '../blocks/detail-resource.resource-copy'
   import {
+    application as sampleApplication,
     applicationEdges,
     applicationTargets,
     applicationTopology,
+    buildRepository,
+    buildToken,
     type ResourceVersionRow
   } from '../blocks/detail-resource.sample'
   import {
@@ -87,7 +90,12 @@
       host: props.application.domain,
       deployment: serving?.id ?? '',
       deploymentHref: `/console/deployments/${serving?.id ?? ''}`,
-      version: activeVersionOf(props.application)
+      version: activeVersionOf(props.application),
+      framework: sampleApplication.framework,
+      source: sampleApplication.source,
+      createdAt: sampleApplication.createdAt,
+      createdBy: sampleApplication.createdBy,
+      createdByAvatar: sampleApplication.createdByAvatar
     }
   })
 
@@ -247,6 +255,9 @@
       v-else-if="tab === 'build'"
       :connected="build.connected"
       :settings="build.settings"
+      :repository="buildRepository"
+      :token="buildToken"
+      framework="Next.js"
       :saving="savingBuild"
       @connect="onConnect"
       @disconnect="disconnecting = true"

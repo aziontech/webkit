@@ -12,7 +12,7 @@
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
-  import type { ShellConsoleSwitchAccount } from '../sample'
+  import type { ShellConsoleSwitchAccount } from '../console-types'
 
   /** One row of the account tree, with its depth and its level's look. */
   export interface ShellConsoleAccountRow extends ShellConsoleSwitchAccount {

@@ -5,7 +5,7 @@ import { userEvent } from 'vitest/browser'
 import CreateTicket, {
   type CreateTicketPayload
 } from '../../../../blocks/create/create-ticket/create-ticket.vue'
-import { sampleValues } from '../../../../blocks/create/create-ticket/sample'
+import { sampleDirectory, sampleValues } from '../../../../blocks/create/create-ticket/sample'
 import ContactError from '../../../../blocks/create/create-ticket/variants/contact-error.vue'
 import Loading from '../../../../blocks/create/create-ticket/variants/loading.vue'
 import SubmitError from '../../../../blocks/create/create-ticket/variants/submit-error.vue'
@@ -24,12 +24,14 @@ const createButton = () => screen.getByRole('button', { name: 'Save' })
 
 describe('create-ticket', () => {
   it('links the brand and the Tickets crumb to homeHref and ticketsHref', () => {
-    const defaults = render(CreateTicket)
+    const defaults = render(CreateTicket, { props: sampleDirectory })
     expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/home')
     expect(screen.getByRole('link', { name: 'Tickets' }).getAttribute('href')).toBe('/tickets')
     defaults.unmount()
 
-    render(CreateTicket, { props: { homeHref: '/console', ticketsHref: '/support/tickets' } })
+    render(CreateTicket, {
+      props: { ...sampleDirectory, homeHref: '/console', ticketsHref: '/support/tickets' }
+    })
     expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/console')
     expect(screen.getByRole('link', { name: 'Tickets' }).getAttribute('href')).toBe(
       '/support/tickets'
@@ -37,13 +39,13 @@ describe('create-ticket', () => {
   })
 
   it('emits account when the account avatar is clicked', async () => {
-    const view = render(CreateTicket)
+    const view = render(CreateTicket, { props: sampleDirectory })
     await fireEvent.click(screen.getByRole('button', { name: /Account settings/ }))
     expect(view.emitted<unknown[]>('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('starts empty, focuses Requester and marks the required rows', async () => {
-    const { container } = render(CreateTicket)
+    const { container } = render(CreateTicket, { props: sampleDirectory })
     const requester = screen.getByRole('combobox', { name: 'Requester' }) as HTMLInputElement
     await waitFor(() => expect(document.activeElement).toBe(requester), wait)
     expect(requester.value).toBe('')
@@ -54,7 +56,7 @@ describe('create-ticket', () => {
   })
 
   it('shows agent photos in the Assignee list and round initials for groups', async () => {
-    render(CreateTicket)
+    render(CreateTicket, { props: sampleDirectory })
     await userEvent.click(screen.getByRole('combobox', { name: 'Assignee' }))
     const agents = await screen.findByRole('listbox')
     const photo = await within(agents).findByAltText(/^Jane Doe/)
@@ -71,7 +73,7 @@ describe('create-ticket', () => {
   })
 
   it('validates only on create and moves focus to the first invalid field', async () => {
-    const view = render(CreateTicket)
+    const view = render(CreateTicket, { props: sampleDirectory })
     const create = createButton()
     create.focus()
     await userEvent.click(create)
@@ -94,7 +96,7 @@ describe('create-ticket', () => {
         hook = next
       }
     })
-    render(CreateTicket)
+    render(CreateTicket, { props: sampleDirectory })
     await fireEvent.update(screen.getByRole('textbox', { name: 'Subject' }), 'Purge failed')
     const leaving = hook!({ path: '/tickets' }, { path: '/tickets/create' })
     const keep = await screen.findByRole('button', { name: 'Keep editing' }, wait)
@@ -107,7 +109,9 @@ describe('create-ticket', () => {
   })
 
   it('emits create with the typed ticket and which button was pressed', async () => {
-    const view = render(CreateTicket, { props: { defaultValues: sampleValues } })
+    const view = render(CreateTicket, {
+      props: { ...sampleDirectory, defaultValues: sampleValues }
+    })
     await userEvent.click(screen.getByRole('button', { name: 'Save and add another' }))
     await userEvent.click(createButton())
     const calls = view.emitted<[Event, CreateTicketPayload]>('create') ?? []
@@ -130,7 +134,10 @@ describe('create-ticket', () => {
 
   it('adds a new contact inline and sends it with an empty id', async () => {
     const view = render(CreateTicket, {
-      props: { defaultValues: { subject: 'Access request', description: 'Needs a seat.' } }
+      props: {
+        ...sampleDirectory,
+        defaultValues: { subject: 'Access request', description: 'Needs a seat.' }
+      }
     })
     await userEvent.click(screen.getByRole('button', { name: 'Add new contact' }))
     const name = screen.getByRole('textbox', { name: 'Contact name' })
@@ -216,6 +223,7 @@ describe('create-ticket', () => {
   it('renames its heading, bands and actions through labels', () => {
     render(CreateTicket, {
       props: {
+        ...sampleDirectory,
         labels: { title: 'Criar ticket', request: 'Solicitação', cancel: 'Cancelar' }
       }
     })
@@ -223,5 +231,17 @@ describe('create-ticket', () => {
     expect(document.body.textContent).toContain('Solicitação')
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Save and add another' })).toBeTruthy()
+  })
+})
+
+describe('create-ticket with no data', () => {
+  it('offers no sample contact, agent or account, and still takes a new contact', async () => {
+    const view = render(CreateTicket)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Assignee' }))
+    await userEvent.keyboard('{Escape}')
+    expect(document.body.textContent).not.toMatch(/Jane Doe|Alex Morgan/)
+    expect(view.container.querySelector('header')?.innerHTML).not.toContain('jane.doe')
+    await userEvent.click(screen.getByRole('button', { name: 'Add new contact' }))
+    expect(screen.getByRole('textbox', { name: 'Contact name' })).toBeTruthy()
   })
 })

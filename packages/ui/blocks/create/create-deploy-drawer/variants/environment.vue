@@ -8,6 +8,7 @@
   import {
     sampleDefaultValues,
     sampleDeployEnvironments as deployEnvironments,
+    sampleDeployTargets,
     sampleEnvironmentChoices,
     sampleProjectCount as projectCount,
     sampleReachOf,
@@ -79,6 +80,7 @@
 
 <template>
   <CreateDeployDrawer
+    v-bind="sampleDeployTargets"
     v-model:open="open"
     v-model:environment="environment"
     :default-values="defaults"

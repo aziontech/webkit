@@ -5,6 +5,7 @@ import { h } from 'vue'
 import DetailSource from '../../../../blocks/detail/detail-source/detail-source.vue'
 import Diff from '../../../../blocks/detail/detail-source/variants/diff.vue'
 import Edit from '../../../../blocks/detail/detail-source/variants/edit.vue'
+import Preview from '../../../../blocks/detail/detail-source/variants/preview.vue'
 import Readonly from '../../../../blocks/detail/detail-source/variants/readonly.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -19,13 +20,21 @@ const files = [
 
 describe('detail/detail-source block', () => {
   it('reads the sample with Copy and Edit, marks the block root and has no axe violations', async () => {
-    const view = render(DetailSource)
+    const view = render(Preview)
     expect(view.container.querySelector('[data-block="detail/detail-source"]')).not.toBeNull()
     expect(view.getByRole('heading', { level: 1 }).textContent).toBe('acme-store source')
     expect(view.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
     expect(view.getByRole('button', { name: 'Copy file contents' })).toBeInTheDocument()
     expect(view.queryByRole('button', { name: 'View changes' })).toBeNull()
     await expectNoA11yViolations(view.container)
+  })
+
+  it('shows the empty state and no sample when no files are given', async () => {
+    const view = render(DetailSource)
+    expect((await view.findAllByText('No files')).length).toBeGreaterThan(0)
+    expect(view.container.textContent).toContain('No file open')
+    expect(view.container.textContent).not.toContain('acme-store')
+    expect(view.container.textContent).not.toContain('index.js')
   })
 
   it('renders the files it is given and switches between the files and the changes', async () => {

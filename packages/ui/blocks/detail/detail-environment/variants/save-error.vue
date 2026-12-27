@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import DetailEnvironment from '../detail-environment.vue'
+  import { sampleEnvironmentPage } from '../sample'
 
   const draft = {
     deploymentPolicy: 'single_version' as const,
@@ -9,6 +10,7 @@
 
 <template>
   <DetailEnvironment
+    v-bind="sampleEnvironmentPage"
     tab="settings"
     :draft="draft"
     save-error="The settings could not be saved. Your changes are still here; try again."

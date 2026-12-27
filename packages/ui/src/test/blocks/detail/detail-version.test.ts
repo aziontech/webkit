@@ -11,16 +11,16 @@ import {
   type VersionState
 } from '../../../../blocks/detail/detail-version/lib/version-actions'
 import ListControls from '../../../../blocks/detail/detail-version/parts/list-controls.vue'
-import { sampleEnvironments, sampleResource } from '../../../../blocks/detail/detail-version/sample'
+import {
+  sampleEnvironments,
+  sampleResource,
+  sampleVersionPage
+} from '../../../../blocks/detail/detail-version/sample'
 import Deployed from '../../../../blocks/detail/detail-version/variants/deployed.vue'
-import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
-import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
 import LiveUnknown from '../../../../blocks/detail/detail-version/variants/live-unknown.vue'
 import NotFound from '../../../../blocks/detail/detail-version/variants/not-found.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
-import Source from '../../../../blocks/detail/detail-version/variants/source.vue'
 import UnknownState from '../../../../blocks/detail/detail-version/variants/unknown-state.vue'
-import VersionHistory from '../../../../blocks/detail/detail-version/variants/version-history.vue'
 import { VERSION_COPY } from '../../../../blocks/detail/detail-version/version-copy'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -49,9 +49,9 @@ afterEach(() => {
   document.documentElement.style.overflow = ''
   document.body.style.overflow = ''
 })
-describe('detail-version#DeviceGroups', () => {
+describe('detail-version Device Groups tab', () => {
   it('validates the add drawer, bubbles the group as item-submit and closes', async () => {
-    const view = render(DetailVersion, { props: { tab: 'device-groups' } })
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, tab: 'device-groups' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Add device group' }))
     const drawer = await screen.findByRole('dialog', { name: 'Add device group' })
     const submit = drawer.querySelector<HTMLButtonElement>('button[type="submit"]')!
@@ -83,7 +83,11 @@ describe('detail-version#DeviceGroups', () => {
       modifiedAt: '2026-11-08T12:00:00Z'
     }
     const view = render(DetailVersion, {
-      props: { tab: 'device-groups', lists: { deviceGroups: { records: [record] } } }
+      props: {
+        ...sampleVersionPage,
+        tab: 'device-groups',
+        lists: { deviceGroups: { records: [record] } }
+      }
     })
     expect(view.queryByRole('button', { name: 'mobile' })).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'smart-tv' }))
@@ -107,7 +111,7 @@ describe('detail-version#DeviceGroups', () => {
 
 describe('detail-version#Building', () => {
   it('shows the build run, locks the settings and emits cancel-build', async () => {
-    const view = render(DetailVersion, { props: { building: true } })
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, building: true } })
     const bar = view.getByTestId('version-detail-bar')
     expect(bar.textContent).toContain('Building ADA8FMMR…')
     expect(within(bar).queryByRole('button', { name: 'Save and build' })).toBeNull()
@@ -124,6 +128,7 @@ describe('detail-version model', () => {
   it('takes its tabs and save actions as props', async () => {
     const view = render(DetailVersion, {
       props: {
+        ...sampleVersionPage,
         tabs: [
           { value: 'main-settings', label: 'General' },
           { value: 'rules-engine', label: 'Rules' }
@@ -139,7 +144,7 @@ describe('detail-version model', () => {
   })
 
   it('emits update:settings on each edit', async () => {
-    const view = render(DetailVersion)
+    const view = render(DetailVersion, { props: sampleVersionPage })
     await fireEvent.update(view.getByRole('textbox', { name: 'Name' }), 'shop')
     const updates = view.emitted('update:settings') as [[{ name: string }]]
     expect(updates.at(-1)![0].name).toBe('shop')
@@ -155,7 +160,7 @@ describe('detail/detail-version', () => {
   })
 
   it('tells a filter with no match apart from an empty list', async () => {
-    const view = render(DeviceGroups)
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, tab: 'device-groups' } })
     const root = view.container as HTMLElement
     await userEvent.type(
       view.getByRole('combobox', { name: 'Filter device groups' }),
@@ -167,9 +172,9 @@ describe('detail/detail-version', () => {
   })
 })
 
-describe('detail-version#EnvironmentCrumb', () => {
+describe('detail-version environment crumb', () => {
   it('names the environment and the version crumbs', async () => {
-    render(inConsoleLayout(EnvironmentCrumb))
+    render(inConsoleLayout(Deployed))
     const header = within(screen.getByTestId('console-layout__header'))
     await waitFor(() =>
       expect(header.getByRole('combobox', { name: 'Switch environment' })).toBeTruthy()
@@ -184,7 +189,7 @@ describe('detail-version#EnvironmentCrumb', () => {
 
 describe('detail-version version picker', () => {
   it('closes on Escape from the search field and moves into the versions on ArrowDown', async () => {
-    render(DeviceGroups)
+    render(DetailVersion, { props: { ...sampleVersionPage, tab: 'device-groups' } })
     const trigger = screen.getByRole('combobox', { name: 'Switch version' })
     trigger.focus()
     await userEvent.keyboard('{Enter}')
@@ -223,13 +228,10 @@ describe('detail-version#CacheSettings', () => {
 })
 
 describe('detail-version resource names', () => {
-  it.each(['source', 'device-groups', 'cache-settings', 'functions-instances'])(
+  it.each(['source', 'device-groups', 'cache-settings', 'functions-instances'] as const)(
     'opens every linked row from its name in %s, which reads as text and names itself in full on hover',
-    async (variant) => {
-      const { default: Variant } = (await import(
-        `../../../../blocks/detail/detail-version/variants/${variant}.vue`
-      )) as { default: Component }
-      const { container } = render(Variant)
+    async (tab) => {
+      const { container } = render(DetailVersion, { props: { ...sampleVersionPage, tab } })
       expect(container.querySelector('td [data-variant="link"]')).toBeNull()
       const links = Array.from(
         container.querySelectorAll<HTMLElement>('td button[data-testid="table-cell-link__link"]')
@@ -275,7 +277,9 @@ describe('detail-version data', () => {
   const settings = { name: 'acme-store', active: true, modules: { cache: true } }
 
   it('renders the versions it is given and emits save with the draft settings', async () => {
-    const view = render(DetailVersion, { props: { versions, settings, historyOpen: true } })
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, versions, settings, historyOpen: true }
+    })
     const history = view.getByTestId('version-detail-history')
     expect(history.textContent).toContain('B1LIVE01')
     expect(history.textContent).toContain('Initial release')
@@ -293,12 +297,16 @@ describe('detail-version data', () => {
   })
 
   it('emits redeploy on a deployed version and revert after the confirmation', async () => {
-    const deployed = render(DetailVersion, { props: { versions, versionId: 'B1LIVE01' } })
+    const deployed = render(DetailVersion, {
+      props: { ...sampleVersionPage, versions, versionId: 'B1LIVE01' }
+    })
     await fireEvent.click(deployed.getByRole('button', { name: 'Redeploy' }))
     expect(deployed.emitted('redeploy')).toHaveLength(1)
     deployed.unmount()
 
-    const earlier = render(DetailVersion, { props: { versions, versionId: 'B0OLD001' } })
+    const earlier = render(DetailVersion, {
+      props: { ...sampleVersionPage, versions, versionId: 'B0OLD001' }
+    })
     await fireEvent.click(earlier.getByRole('button', { name: 'Revert to B0OLD001' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Revert to B0OLD001?' })
     expect(dialog.textContent).toContain('What changes against B1LIVE01')
@@ -308,7 +316,9 @@ describe('detail-version data', () => {
   })
 
   it('runs a menu action directly and emits it with the version id', async () => {
-    const view = render(DetailVersion, { props: { versions, versionId: 'B0OLD001' } })
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, versions, versionId: 'B0OLD001' }
+    })
     const primary = view.getByTestId('version-detail-bar__actions__primary')
     expect(primary.textContent).toContain('Revert to B0OLD001')
     await fireEvent.click(view.getByTestId('version-detail-bar__actions__toggle'))
@@ -325,7 +335,7 @@ describe('detail-version data', () => {
 
   it('offers Deploy on a ready version when revert is turned off, behind a confirmation', async () => {
     const view = render(DetailVersion, {
-      props: { versions, versionId: 'B0OLD001', revertable: false }
+      props: { ...sampleVersionPage, versions, versionId: 'B0OLD001', revertable: false }
     })
     await fireEvent.click(view.getByTestId('version-detail-bar__actions__primary'))
     expect(view.emitted('action')).toBeUndefined()
@@ -337,7 +347,11 @@ describe('detail-version data', () => {
 
   it('keeps a failed build editable and an archived version read-only', async () => {
     const failed = render(DetailVersion, {
-      props: { versions: [{ ...versions[0]!, state: 'failed' as const }], versionId: 'B2DRAFT1' }
+      props: {
+        ...sampleVersionPage,
+        versions: [{ ...versions[0]!, state: 'failed' as const }],
+        versionId: 'B2DRAFT1'
+      }
     })
     const failedBar = failed.getByTestId('version-detail-bar')
     expect(failedBar.textContent).toContain('Build failed')
@@ -346,7 +360,11 @@ describe('detail-version data', () => {
     failed.unmount()
 
     const archived = render(DetailVersion, {
-      props: { versions: [{ ...versions[2]!, state: 'archived' as const }], versionId: 'B0OLD001' }
+      props: {
+        ...sampleVersionPage,
+        versions: [{ ...versions[2]!, state: 'archived' as const }],
+        versionId: 'B0OLD001'
+      }
     })
     expect(archived.getByTestId('version-detail-bar').textContent).toContain(
       'Viewing an archived version'
@@ -357,19 +375,21 @@ describe('detail-version data', () => {
   })
 
   it('reports New version and Add environment from the switchers action rows', async () => {
-    const view = render(DetailVersion)
+    const view = render(DetailVersion, { props: sampleVersionPage })
     await fireEvent.click(view.getAllByRole('combobox', { name: 'Switch version' })[0]!)
     await fireEvent.click(await screen.findByTestId('select-content__action'))
     expect(view.emitted('add-version')).toHaveLength(1)
     view.unmount()
-    const crumb = render(DetailVersion, { props: { environments: sampleEnvironments } })
+    const crumb = render(DetailVersion, {
+      props: { ...sampleVersionPage, environments: sampleEnvironments }
+    })
     await fireEvent.click(crumb.getAllByRole('combobox', { name: 'Switch environment' })[0]!)
     await fireEvent.click(await screen.findByTestId('select-content__action'))
     expect(crumb.emitted('add-environment')).toHaveLength(1)
   })
 
   it('forwards Refresh and Columns of a list tab with the list', async () => {
-    const view = render(DetailVersion, { props: { tab: 'device-groups' } })
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, tab: 'device-groups' } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
     expect((view.emitted('refresh') as [[MouseEvent, string]])[0][1]).toBe('device-groups')
@@ -383,7 +403,7 @@ describe('detail-version data', () => {
     const stay = (event: Event) => Event.prototype.preventDefault.call(event)
     window.addEventListener('click', stay)
     const view = render(DetailVersion, {
-      props: { versions, versionId: 'B1LIVE01', historyOpen: true }
+      props: { ...sampleVersionPage, versions, versionId: 'B1LIVE01', historyOpen: true }
     })
     const link = view.container.querySelector<HTMLAnchorElement>(
       '[data-testid="version-detail-history"] a[href$="/versions/B0OLD001"]'
@@ -406,17 +426,17 @@ describe('detail-version data', () => {
   })
 })
 
-describe('detail-version#VersionHistory', () => {
-  it('reads its relative times from the sample clock, so a prerendered page hydrates the same text', () => {
+describe('detail-version version history', () => {
+  it('reads its relative times from the clock it is given, so a prerendered page hydrates the same text', () => {
     const history = () => screen.getByTestId('version-detail-history').textContent
-    render(VersionHistory)
+    render(DetailVersion, { props: { ...sampleVersionPage, historyOpen: true } })
     const now = history()
     expect(now).toMatch(/ago|yesterday/)
     cleanup()
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2031-01-01T00:00:00Z'))
     try {
-      render(VersionHistory)
+      render(DetailVersion, { props: { ...sampleVersionPage, historyOpen: true } })
       expect(history()).toEqual(now)
     } finally {
       vi.useRealTimers()
@@ -424,7 +444,7 @@ describe('detail-version#VersionHistory', () => {
   })
 
   it('shows each source file size through FileSize and the same dash for a folder size and date', () => {
-    render(Source)
+    render(DetailVersion, { props: { ...sampleVersionPage, tab: 'source' } })
     const table = screen.getByRole('table', { name: 'Source files' })
     const sizes = Array.from(table.querySelectorAll('[data-slot="file-size"]'))
     expect(sizes.map((size) => size.getAttribute('value'))).toContain('6144')
@@ -445,7 +465,7 @@ describe('detail-version#Loading, Error and NotFound', () => {
         createdAt: ''
       }
     ]
-    const view = render(DetailVersion, { props: { versions, loading: true } })
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, versions, loading: true } })
     expect(view.getByTestId('version-detail-bar')).toBeTruthy()
     expect(view.queryByTestId('resource-page-skeleton')).toBeNull()
   })
@@ -467,6 +487,7 @@ describe('detail-version#Loading, Error and NotFound', () => {
   it('rewords its trail, tabs and version bar through labels', () => {
     const view = render(DetailVersion, {
       props: {
+        ...sampleVersionPage,
         labels: {
           tabSource: 'Código-fonte',
           saveAndBuild: 'Salvar e compilar',
@@ -496,6 +517,35 @@ describe('detail-version#Loading, Error and NotFound', () => {
   })
 })
 
+describe('detail-version with no data', () => {
+  it('says the version was not found when it gets no versions, with one h1 and no sample', () => {
+    const view = render(DetailVersion)
+    expect(view.container.querySelectorAll('h1')).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1, name: 'Version not found' })).toBeTruthy()
+    expect(view.queryByTestId('version-detail-bar')).toBeNull()
+    expect(view.container.textContent).not.toMatch(/web-app|ADA8FMMR/)
+  })
+
+  it.each([
+    ['source', 'No source files yet'],
+    ['device-groups', 'No device groups yet'],
+    ['cache-settings', 'No cache settings yet'],
+    ['functions-instances', 'No functions instances yet']
+  ] as const)('shows the empty state of %s when its list is left out', (tab, title) => {
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, lists: {}, tab } })
+    expect(view.container.textContent).toContain(title)
+  })
+
+  it('asks before a revert without a diff when it gets none', async () => {
+    render(DetailVersion, {
+      props: { ...sampleVersionPage, revertDiff: undefined, versionId: 'AK7D0ZX4' }
+    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Revert to AK7D0ZX4' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).not.toContain('What changes against')
+  })
+})
+
 describe('detail-version#LiveUnknown', () => {
   it('never offers Revert against a version it cannot name, and deploys after a confirmation', async () => {
     const view = render(LiveUnknown)
@@ -521,7 +571,9 @@ describe('detail-version#LiveUnknown', () => {
         createdAt: ''
       }
     ]
-    const view = render(DetailVersion, { props: { versions, versionId: 'B0OLD001' } })
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, versions, versionId: 'B0OLD001' }
+    })
     const bar = view.getByTestId('version-detail-bar')
     expect(bar.textContent).toContain("This page can't tell which version serves traffic.")
     await fireEvent.click(view.getByTestId('version-detail-bar__actions__primary'))
@@ -549,7 +601,9 @@ describe('detail-version#LiveUnknown', () => {
       deployTitle: (name: string) => `Ship ${name} now?`,
       deployDescription: (name: string) => `${name} goes live.`
     }
-    const view = render(DetailVersion, { props: { versions, versionId: 'B0OLD001', labels } })
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, versions, versionId: 'B0OLD001', labels }
+    })
     await fireEvent.click(view.getByTestId('version-detail-bar__actions__primary'))
     const dialog = await screen.findByRole('alertdialog', { name: 'Ship B0OLD001 now?' })
     expect(dialog.textContent).toContain('B0OLD001 goes live.')
@@ -583,7 +637,7 @@ describe('detail-version read-only Settings tab', () => {
   })
 
   it('keeps a draft editable with no read-only notice', () => {
-    render(DetailVersion)
+    render(DetailVersion, { props: sampleVersionPage })
     const tab = within(settingsTab())
     expect(tab.queryByText('Read-only')).toBeNull()
     expect(tab.getAllByRole('switch').length).toBeGreaterThan(5)
@@ -668,7 +722,7 @@ describe('detail-version loading and errors', () => {
 
 describe('detail-version list drawer leave guard', () => {
   it('closes a clean drawer at once and asks before closing a dirty one', async () => {
-    render(DetailVersion, { props: { tab: 'device-groups' } })
+    render(DetailVersion, { props: { ...sampleVersionPage, tab: 'device-groups' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Add device group' }))
     let drawer = await screen.findByRole('dialog', { name: 'Add device group' })
     await fireEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
@@ -727,7 +781,13 @@ describe('detail-version switching versions', () => {
 
   it('keeps the environment when the user keeps editing the draft', async () => {
     const view = render(DetailVersion, {
-      props: { versions, environments, versionId: 'C3DRAFT1', environment: 'Production' }
+      props: {
+        ...sampleVersionPage,
+        versions,
+        environments,
+        versionId: 'C3DRAFT1',
+        environment: 'Production'
+      }
     })
     await fireEvent.update(view.getByRole('textbox', { name: 'Name' }), 'web-app-2')
     await pickEnvironment('Preview')
@@ -740,7 +800,7 @@ describe('detail-version switching versions', () => {
 
   it('moves the environment at once when it serves nothing, and with its version otherwise', async () => {
     const view = render(DetailVersion, {
-      props: { versions, environments, versionId: 'C1LIVE01' }
+      props: { ...sampleVersionPage, versions, environments, versionId: 'C1LIVE01' }
     })
     await pickEnvironment('Staging')
     expect(view.emitted('version-change')).toBeUndefined()
@@ -754,6 +814,7 @@ describe('detail-version switching versions', () => {
   it('waits for the app to land on the version when it prevents version-change', async () => {
     const view = render(DetailVersion, {
       props: {
+        ...sampleVersionPage,
         versions,
         environments,
         versionId: 'C1LIVE01',
@@ -770,7 +831,7 @@ describe('detail-version switching versions', () => {
 
   it('closes an open description edit when the version changes', async () => {
     const view = render(DetailVersion, {
-      props: { versions, versionId: 'C3DRAFT1', historyOpen: true }
+      props: { ...sampleVersionPage, versions, versionId: 'C3DRAFT1', historyOpen: true }
     })
     const history = view.getByTestId('version-detail-history')
     const edit = async (text: string) => {
@@ -789,7 +850,7 @@ describe('detail-version switching versions', () => {
 
   it('keeps the description of a version that stops being editable while it is edited', async () => {
     const view = render(DetailVersion, {
-      props: { versions, versionId: 'C3DRAFT1', historyOpen: true }
+      props: { ...sampleVersionPage, versions, versionId: 'C3DRAFT1', historyOpen: true }
     })
     const history = view.getByTestId('version-detail-history')
     await fireEvent.click(within(history).getByRole('button', { name: 'Edit version info' }))
@@ -800,6 +861,7 @@ describe('detail-version switching versions', () => {
   it('offers Deploy on a build newer than the deployed version and lists it first', async () => {
     const view = render(DetailVersion, {
       props: {
+        ...sampleVersionPage,
         versions: [version('C4BUILT1', 'ready', 'Add a rule'), ...versions.slice(2)],
         versionId: 'C4BUILT1',
         historyOpen: true
@@ -834,7 +896,11 @@ describe('detail-version list drawers', () => {
       modifiedAt: '2026-11-08T12:00:00Z'
     }
     const view = render(DetailVersion, {
-      props: { tab: 'cache-settings', lists: { deviceGroups: { records: [group] } } }
+      props: {
+        ...sampleVersionPage,
+        tab: 'cache-settings',
+        lists: { ...sampleVersionPage.lists, deviceGroups: { records: [group] } }
+      }
     })
     await fireEvent.click(view.getByRole('button', { name: 'product-pages' }))
     await screen.findByRole('dialog', { name: 'Edit cache settings' })
@@ -846,7 +912,7 @@ describe('detail-version list drawers', () => {
   })
 
   it('moves focus to the first invalid field when Add is pressed far from it', async () => {
-    const view = render(DetailVersion, { props: { tab: 'cache-settings' } })
+    const view = render(DetailVersion, { props: { ...sampleVersionPage, tab: 'cache-settings' } })
     await fireEvent.click(view.getByRole('button', { name: 'Add cache settings' }))
     const drawer = await screen.findByRole('dialog', { name: 'Add cache settings' })
     const submit = drawer.querySelector<HTMLButtonElement>('button[type="submit"]')!
@@ -859,7 +925,9 @@ describe('detail-version list drawers', () => {
   })
 
   const openInstance = async (functionName: string) => {
-    const view = render(DetailVersion, { props: { tab: 'functions-instances' } })
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, tab: 'functions-instances' }
+    })
     await fireEvent.click(view.getByRole('button', { name: 'Add function instance' }))
     const drawer = await screen.findByRole('dialog', { name: 'Add function instance' })
     await fireEvent.update(within(drawer).getByRole('textbox', { name: 'Name' }), 'thumbnails')
@@ -896,7 +964,13 @@ describe('detail-version list drawers', () => {
       modifiedAt: '2026-11-08T12:00:00Z'
     }
     const view = render(DetailVersion, {
-      props: { tab: 'functions-instances', lists: { functionInstances: { records: [list] } } }
+      props: {
+        ...sampleVersionPage,
+        tab: 'functions-instances',
+        lists: {
+          functionInstances: { ...sampleVersionPage.lists.functionInstances, records: [list] }
+        }
+      }
     })
     await fireEvent.click(view.getByRole('button', { name: 'headers' }))
     const drawer = await screen.findByRole('dialog', { name: 'Edit function instance' })
@@ -909,7 +983,11 @@ describe('detail-version list drawers', () => {
 describe('detail-version Source tab', () => {
   it('reports Refresh, Columns and Upload files, and raises no note once upload is prevented', async () => {
     const view = render(DetailVersion, {
-      props: { tab: 'source', onUpload: (event: Event) => event.preventDefault() }
+      props: {
+        ...sampleVersionPage,
+        tab: 'source',
+        onUpload: (event: Event) => event.preventDefault()
+      }
     })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
@@ -921,7 +999,9 @@ describe('detail-version Source tab', () => {
   })
 
   it('offers no Upload files on a read-only version', () => {
-    const view = render(DetailVersion, { props: { tab: 'source', versionId: 'AEO25I38' } })
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, tab: 'source', versionId: 'AEO25I38' }
+    })
     expect(view.queryByRole('button', { name: 'Upload files' })).toBeNull()
   })
 })

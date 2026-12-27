@@ -14,10 +14,11 @@
   import DataStreamSamplingGroup from './data-stream-sampling-group.vue'
   import DataStreamSourceGroup from './data-stream-source-group.vue'
   import DataStreamTemplateGroup from './data-stream-template-group.vue'
+  import SettingsNoRecord from './settings-no-record.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
   export interface DataStreamPageProps {
-    /** The saved stream; the form opens on it and Discard returns to it. Left out, the sample renders. */
+    /** The saved stream; the form opens on it and Discard returns to it. Left out, an empty state takes the form's place. */
     stream?: DataStreamRecord
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
@@ -51,7 +52,13 @@
 </script>
 
 <template>
+  <SettingsNoRecord
+    v-if="!stream"
+    data-block="edit/edit-resource"
+    :labels="labels"
+  />
   <form
+    v-else
     data-block="edit/edit-resource"
     class="flex min-h-0 min-w-0 flex-1 flex-col"
     :aria-label="copy.dataStreamFormLabel"

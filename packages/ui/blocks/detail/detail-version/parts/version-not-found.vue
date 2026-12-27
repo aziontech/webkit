@@ -5,6 +5,7 @@
   import { computed } from 'vue'
 
   import type { VersionDetailResource } from '../detail-version.vue'
+  import { defaultTrail } from '../detail-version-states'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionNotFoundProps {
@@ -27,11 +28,7 @@
     class="layout-boundary flex min-h-0 flex-1 flex-col"
   >
     <ConsoleLayout.Breadcrumb
-      :items="[
-        { label: copy.resourcesCrumb, href: '/resources' },
-        { label: resource.name, href: resource.href },
-        { label: versionId }
-      ]"
+      :items="[...defaultTrail(resource, copy), { label: versionId || copy.notFoundTitle }]"
     />
     <div
       class="layout-column-focused flex min-h-0 flex-1 flex-col justify-center py-(--layout-section-gap)"
@@ -40,11 +37,16 @@
       <EmptyState
         icon="az az-history"
         :title="copy.notFoundTitle"
-        :description="copy.notFoundDescription(resource.name, versionId)"
+        :description="
+          resource.name && versionId
+            ? copy.notFoundDescription(resource.name, versionId)
+            : copy.notFoundSubjectDescription
+        "
         bordered
       >
         <template #actions>
           <Button
+            v-if="resource.name"
             :label="copy.viewVersions"
             variant="outline"
             size="medium"

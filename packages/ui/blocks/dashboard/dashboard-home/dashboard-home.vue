@@ -7,14 +7,6 @@
   import HomeFirstAccess from './parts/home-first-access.vue'
   import HomePanels from './parts/home-panels.vue'
   import HomeUsageBand from './parts/home-usage-band.vue'
-  import {
-    sampleApplications,
-    sampleDomains,
-    sampleMetrics,
-    sampleRecents,
-    sampleUserName,
-    sampleWorkloads
-  } from './sample'
 
   /** A tile of the usage band: the four default ids, or the id of a tile passed in tiles. */
   export type HomeDashboardMetricId =
@@ -77,13 +69,13 @@
   export type HomeDashboardLabels = Partial<HomeCopy>
 
   export interface HomeDashboardProps {
-    /** First name in the greeting. Left out, the sample name renders. */
+    /** First name in the greeting. Left out, the greeting stands alone. */
     userName?: string
     /** Time-of-day greeting before the name. */
     greeting?: string
     /** The usage band tiles, in order: four or five. Left out, Data transferred, Requests per second, Bandwidth saving and Data offload; tiles past the fifth are not drawn. */
     tiles?: HomeDashboardTile[]
-    /** The usage band figures. Left out, the sample renders. */
+    /** The usage band figures. Left out, every tile reads as a dash. */
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
     comparison?: string
@@ -108,15 +100,15 @@
   }
 
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
-    userName: undefined,
+    userName: '',
     greeting: '',
     tiles: undefined,
-    metrics: undefined,
+    metrics: () => ({}),
     comparison: '',
-    workloads: undefined,
-    applications: undefined,
-    domains: undefined,
-    recents: undefined,
+    workloads: () => [],
+    applications: () => [],
+    domains: () => [],
+    recents: () => [],
     domainAvailability: undefined,
     checkingDomain: false,
     loading: false,
@@ -149,34 +141,18 @@
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
-  const fallback = <T>(value: T | undefined, sample: T, empty: T): T =>
-    value ?? (blank.value ? empty : sample)
-
-  const name = computed(() => props.userName ?? sampleUserName)
   const greetingText = computed(() => props.greeting || copy.value.greeting)
   const comparisonText = computed(() => props.comparison || copy.value.comparison)
-  const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
     (props.tiles ?? homeMetricTiles(copy.value)).slice(0, MAX_HOME_TILES).map((definition) => ({
       ...definition,
-      ...(metricValues.value[definition.id] ?? { value: null, delta: null })
+      ...(props.metrics[definition.id] ?? { value: null, delta: null })
     }))
   )
 
-  const listOf = (
-    value: HomeDashboardResource[] | null | undefined,
-    sample: HomeDashboardResource[]
-  ) => (value === undefined ? fallback(value, sample, []) : value)
-
-  const lists = computed<Record<PanelKey, HomeDashboardResource[] | null>>(() => ({
-    workloads: listOf(props.workloads, sampleWorkloads),
-    applications: listOf(props.applications, sampleApplications),
-    domains: listOf(props.domains, sampleDomains),
-    recents: listOf(props.recents, sampleRecents)
-  }))
   const panels = computed(() =>
     panelDefinitions.flatMap((definition) => {
-      const resources = lists.value[definition.key]
+      const resources = props[definition.key]
       const label = copy.value[definition.key]
       const noun = copy.value[`${definition.key}Noun`]
       return resources ? [{ ...definition, label, noun, resources }] : []
@@ -212,8 +188,10 @@
         tabindex="-1"
         class="text-title-md text-(--text-muted) focus-visible:outline-none"
       >
-        {{ greetingText }},
-        <span class="text-(--text-default)">{{ name }}</span>
+        {{ greetingText
+        }}<template v-if="userName"
+          >, <span class="text-(--text-default)">{{ userName }}</span></template
+        >
       </h1>
     </header>
     <Alert
@@ -258,7 +236,7 @@
     data-block="dashboard/dashboard-home"
     v-else
     :greeting="greetingText"
-    :name="name"
+    :name="userName"
     :labels="labels"
     :domain-availability="domainAvailability"
     :checking-domain="checkingDomain"

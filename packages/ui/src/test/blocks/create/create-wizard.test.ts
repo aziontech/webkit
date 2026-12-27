@@ -5,6 +5,7 @@ import { type Component, createApp, nextTick } from 'vue'
 
 import MultipageCreate from '../../../../blocks/create/create-wizard/create-wizard.vue'
 import ServiceWizard from '../../../../blocks/create/create-wizard/parts/service-wizard.vue'
+import { sampleServiceWizard, sampleWizard } from '../../../../blocks/create/create-wizard/sample'
 import MultipageCreateAndDeploy from '../../../../blocks/create/create-wizard/variants/create-and-deploy.vue'
 import MultipageListSettings from '../../../../blocks/create/create-wizard/variants/list-settings.vue'
 import Pipeline from '../../../../blocks/create/create-wizard/variants/pipeline.vue'
@@ -19,9 +20,10 @@ afterEach(() => {
   document.documentElement.style.overflow = ''
   document.body.style.overflow = ''
 })
+
 describe('create-wizard pick lists', () => {
   it('reads the policy list as one named group of radios, checking only the picked row', () => {
-    render(MultipageCreate)
+    render(MultipageCreate, { props: sampleWizard })
     const group = screen.getByRole('radiogroup', { name: 'Policies' })
     const rows = within(group).getAllByRole('radio')
     expect(rows.length).toBeGreaterThan(1)
@@ -34,28 +36,28 @@ describe('create-wizard pick lists', () => {
   })
 
   it('opens Where it runs as a chooser: its own heading, no page heading and no Next', async () => {
-    render(MultipageCreate)
+    render(MultipageCreate, { props: sampleWizard })
     await nextTick()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByRole('heading', { level: 1, name: 'Create access list' })).toBeTruthy()
-    expect(screen.getByText('Choose a policy to continue')).toBeTruthy()
+    expect(screen.getByText('Select a policy to continue')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull()
   })
 
   it('moves along the policies with the arrow keys and answers the step with Space', async () => {
-    render(MultipageCreate)
+    render(MultipageCreate, { props: sampleWizard })
     const radios = screen.getAllByRole('radio')
     radios[0]!.focus()
     await userEvent.keyboard('{ArrowDown}{ArrowDown}')
     expect(document.activeElement).toBe(radios[2])
-    expect(screen.getByText('Choose a policy to continue')).toBeTruthy()
+    expect(screen.getByText('Select a policy to continue')).toBeTruthy()
     await userEvent.keyboard(' ')
-    await waitFor(() => expect(screen.queryByText('Choose a policy to continue')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Select a policy to continue')).toBeNull())
   })
 
   it('emits create-policy from the Create policy row under the list', async () => {
-    const view = render(MultipageCreate)
+    const view = render(MultipageCreate, { props: sampleWizard })
     const create = screen.getByRole('button', { name: 'Create policy' })
     const group = screen.getByRole('radiogroup', { name: 'Policies' })
     expect(group.contains(create)).toBe(false)
@@ -134,6 +136,7 @@ describe('create-wizard', () => {
   it('renames its title, search and policy hint through labels', async () => {
     const view = render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         labels: {
           title: 'Criar lista de acesso',
           findPolicy: 'Buscar política',
@@ -159,6 +162,7 @@ describe('create-wizard', () => {
   it('emits submit with the values from Review, and edits Name on General', async () => {
     const view = render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         defaultStep: 'review',
         defaultPolicy: 'acme-production',
         defaultValues: { name: 'office-ranges', items: '13335\n13335\n64512' }
@@ -179,18 +183,18 @@ describe('create-wizard', () => {
   })
 
   it('leaves at once on Back to access lists while nothing is answered', async () => {
-    const view = render(MultipageCreate)
+    const view = render(MultipageCreate, { props: sampleWizard })
     await fireEvent.click(screen.getByRole('button', { name: 'Back to access lists' }))
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   it('runs the Back path on Escape: leaves when clean, asks when answered', async () => {
-    const view = render(MultipageCreate)
+    const view = render(MultipageCreate, { props: sampleWizard })
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
     view.unmount()
-    const dirty = render(MultipageCreate)
+    const dirty = render(MultipageCreate, { props: sampleWizard })
     await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
     await userEvent.keyboard('{Escape}')
     const confirm = await screen.findByRole('alertdialog')
@@ -200,7 +204,7 @@ describe('create-wizard', () => {
   })
 
   it('asks before Escape discards the answers, and stays on Keep editing', async () => {
-    const view = render(MultipageCreate)
+    const view = render(MultipageCreate, { props: sampleWizard })
     await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
     await userEvent.keyboard('{Escape}')
     const confirm = await screen.findByRole('alertdialog')
@@ -216,6 +220,7 @@ describe('create-wizard', () => {
   it('lists the policies it is given and spins the submit while loading', async () => {
     const view = render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         policies: [
           { value: 'docs-site', label: 'docs-site', description: 'acme-docs', ready: true }
         ]
@@ -226,6 +231,7 @@ describe('create-wizard', () => {
     view.unmount()
     const busy = render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         defaultStep: 'review',
         defaultValues: { name: 'office-ranges', items: '13335' },
         loading: true
@@ -238,7 +244,7 @@ describe('create-wizard', () => {
   })
 
   it('runs on the Wizard: picking a policy advances, and a host with the module off adds a step', async () => {
-    render(MultipageCreate)
+    render(MultipageCreate, { props: sampleWizard })
     await nextTick()
     expect(screen.getByTestId('wizard')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'Create access list' })).toBeTruthy()
@@ -260,6 +266,7 @@ describe('create-wizard frame, pipeline and options', () => {
   it('takes the account, the home link and the leave message as props', async () => {
     render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         accountName: 'Quinn Zane',
         homeHref: '/dashboard',
         leaveDescription: 'The policy you picked is not saved.'
@@ -290,7 +297,7 @@ describe('create-wizard frame, pipeline and options', () => {
   })
 
   it('re-renders the project picker when the projects arrive after mount', async () => {
-    const view = render(ServiceWizard, { props: { projects: [] } })
+    const view = render(ServiceWizard, { props: { ...sampleServiceWizard, projects: [] } })
     const group = screen.getByRole('radiogroup', { name: 'Projects' })
     expect(within(group).queryAllByRole('radio')).toHaveLength(0)
     await view.rerender({ projects: [{ value: 'late-app', label: 'late-app' }] })
@@ -304,6 +311,7 @@ describe('create-wizard#Review', () => {
   it('names the policy by its label and sends its key', async () => {
     const view = render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         policies,
         defaultPolicy: '4821',
         defaultStep: 'module',
@@ -323,7 +331,9 @@ describe('create-wizard#Review', () => {
   })
 
   it('says a list bound to no policy is unbound, and never that it runs somewhere', () => {
-    render(MultipageCreate, { props: { defaultStep: 'review', defaultValues: { name: 'office' } } })
+    render(MultipageCreate, {
+      props: { ...sampleWizard, defaultStep: 'review', defaultValues: { name: 'office' } }
+    })
     expect(screen.getByText(/^Bound to no policy\./)).toBeTruthy()
     expect(screen.queryByText(/^Runs on/)).toBeNull()
   })
@@ -365,7 +375,7 @@ const pressSubmitShortcut = (target: Element) =>
 
 describe('create-wizard keyboard', () => {
   it('opens with the cursor in the first field of the first step', async () => {
-    const unmount = mountAttached(MultipageCreate)
+    const unmount = mountAttached(MultipageCreate, sampleWizard)
     await waitFor(
       () =>
         expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Find policy' })),
@@ -392,6 +402,7 @@ describe('create-wizard keyboard', () => {
   it('creates from Review with the shortcut', async () => {
     const view = render(MultipageCreate, {
       props: {
+        ...sampleWizard,
         defaultStep: 'review',
         defaultPolicy: 'acme-production',
         defaultValues: { name: 'office-ranges', items: '13335' }
@@ -420,7 +431,7 @@ describe('create-wizard keyboard', () => {
 
 describe('create-wizard ServiceWizard data contract', () => {
   it('hands Create and deploy to the app with the answers, and spins only on loading', async () => {
-    const view = render(ServiceWizard)
+    const view = render(ServiceWizard, { props: sampleServiceWizard })
     await fireEvent.click(screen.getByRole('radio', { name: /web-app/ }))
     await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     await fireEvent.update(
@@ -443,7 +454,7 @@ describe('create-wizard ServiceWizard data contract', () => {
   })
 
   it.each(['---', '日本'])('refuses the prefix %s, which leaves no name', async (prefix) => {
-    const view = render(ServiceWizard)
+    const view = render(ServiceWizard, { props: sampleServiceWizard })
     await fireEvent.click(screen.getByRole('radio', { name: /web-app/ }))
     await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     await fireEvent.update(await screen.findByRole('textbox', { name: /^Domain prefix/ }), prefix)
@@ -456,7 +467,7 @@ describe('create-wizard ServiceWizard data contract', () => {
 
   it('names the bound project by its label and sends its key', async () => {
     const view = render(ServiceWizard, {
-      props: { projects: [{ value: '4821', label: 'acme-store' }] }
+      props: { ...sampleServiceWizard, projects: [{ value: '4821', label: 'acme-store' }] }
     })
     await fireEvent.click(screen.getByRole('radio', { name: /acme-store/ }))
     await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
@@ -468,7 +479,7 @@ describe('create-wizard ServiceWizard data contract', () => {
   })
 
   it('asks the app for the next page of projects and shows it once loadingMore ends', async () => {
-    const view = render(ServiceWizard)
+    const view = render(ServiceWizard, { props: sampleServiceWizard })
     const group = screen.getByRole('radiogroup', { name: 'Projects' })
     const before = within(group).getAllByRole('radio').length
     const more = within(group.parentElement as HTMLElement).getByRole('button', {
@@ -485,7 +496,9 @@ describe('create-wizard ServiceWizard data contract', () => {
 
 describe('create-wizard links', () => {
   it('points Home and the list crumb at the app routes it is given', () => {
-    const view = render(MultipageCreate, { props: { homeHref: '/app', listHref: '/app/lists' } })
+    const view = render(MultipageCreate, {
+      props: { ...sampleWizard, homeHref: '/app', listHref: '/app/lists' }
+    })
     expect(view.container.querySelector('a[href="/app"]')).toBeTruthy()
     expect(view.container.querySelector('a[href="/app/lists"]')).toBeTruthy()
     expect(view.container.querySelector('a[href="/home"]')).toBeNull()
@@ -493,11 +506,33 @@ describe('create-wizard links', () => {
 })
 
 describe('create-wizard header', () => {
-  it('names the account from the copy and hides the breadcrumb on a phone', () => {
+  it('names the account it is given and hides the breadcrumb on a phone', () => {
     const view = render(Review)
     const account = screen.getByRole('button', { name: /Account settings$/ })
     expect(account.getAttribute('aria-label')).toBe('JD, Jane Doe, Account settings')
     const trail = view.container.querySelector('nav[aria-label]')?.parentElement
     expect(trail?.classList.contains('max-sm:hidden')).toBe(true)
+  })
+})
+
+describe('create-wizard with no data', () => {
+  it('says there is no policy yet and still lets the list go on without one', async () => {
+    const view = render(MultipageCreate)
+    expect(screen.getByText(/^No policies yet\./)).toBeTruthy()
+    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    expect(view.container.innerHTML).not.toMatch(/acme|Jane Doe/)
+    await fireEvent.click(screen.getByRole('button', { name: 'Continue without a policy' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'General' })).toBeTruthy()
+  })
+
+  it('says there is no project yet in Create and deploy, and ends domains in azion.app', async () => {
+    const view = render(ServiceWizard)
+    expect(screen.getByText(/^No projects yet\./)).toBeTruthy()
+    expect(view.container.textContent).not.toContain('web-app')
+    await fireEvent.click(screen.getByRole('radio', { name: 'New project' }))
+    await fireEvent.update(screen.getByRole('textbox', { name: /^Name/ }), 'acme-store')
+    await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    const prefix = await screen.findByRole('textbox', { name: /^Domain prefix/ })
+    expect(prefix).toHaveAccessibleDescription(/^Ends in \.azion\.app/)
   })
 })

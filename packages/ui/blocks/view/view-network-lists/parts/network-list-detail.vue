@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
@@ -15,12 +16,11 @@
 
   import { statusLabelOf, typeLabelOf } from '../lib/network-list-table'
   import { NETWORK_LISTS_COPY, type NetworkListsCopy } from '../lib/network-lists-copy'
-  import { sampleNetworkLists } from '../sample'
   import type { NetworkList } from '../view-network-lists.vue'
   import DeleteNetworkListDialog from './delete-network-list-dialog.vue'
 
   export interface NetworkListDetailProps {
-    /** The list the page shows. Left out, the first sample list renders. */
+    /** The list the page shows. Left out, with nothing loading or failed, the page says the list was not found. */
     list?: NetworkList
     /** The list is loading: the heading keeps its place and every value is a skeleton. */
     loading?: boolean
@@ -60,9 +60,7 @@
     }
   )
 
-  const record = computed<NetworkList | null>(
-    () => props.list ?? (props.loading || props.error ? null : (sampleNetworkLists[0] ?? null))
-  )
+  const record = computed<NetworkList | null>(() => props.list ?? null)
   const typeLabel = computed(() => (record.value ? typeLabelOf(copy.value, record.value.type) : ''))
   const description = computed(() =>
     record.value ? copy.value.detailDescription(typeLabel.value, record.value.entries.length) : ''
@@ -98,6 +96,19 @@
           :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
+        <Card
+          v-else-if="!record && !loading"
+          :padded="false"
+        >
+          <template #default>
+            <EmptyState
+              size="medium"
+              icon="az az-network-lists"
+              :title="copy.notFoundTitle"
+              :description="copy.notFoundDescription"
+            />
+          </template>
+        </Card>
         <template v-else>
           <Card>
             <template #default>

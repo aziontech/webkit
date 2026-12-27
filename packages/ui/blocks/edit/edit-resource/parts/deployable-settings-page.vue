@@ -8,6 +8,7 @@
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
+  import type { SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
@@ -16,25 +17,33 @@
   import { computed, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
+  import { deployableTabs } from '../lib/resource-options'
   import {
     type DeployableDomainRow,
-    sampleDeployableDomains,
-    sampleDeployableResource,
-    sampleDeployableTabs as tabs
-  } from '../sample'
-  import {
+    type DeployableEnvironment,
+    type DeployableLinkedEnvironment,
     type DeployableResourceRecord,
+    NO_DEPLOYABLE_RESOURCE,
     provideDeployableSettings
   } from '../use-deployable-settings'
   import DeployableAddDomainDrawer from './deployable-add-domain-drawer.vue'
   import DeployableAdvancedGroup from './deployable-advanced-group.vue'
   import DeployableDomainsGroup from './deployable-domains-group.vue'
   import DeployableEnvironmentSwitcher from './deployable-environment-switcher.vue'
+  import SettingsNoRecord from './settings-no-record.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
   export interface DeployableSettingsPageProps {
-    /** The saved resource the form opens on, domains included. Left out, the sample renders. */
+    /** The saved resource the form opens on, domains included. Left out, an empty state takes the form's place. */
     record?: DeployableResourceRecord
+    /** The environments the breadcrumb switcher lists; left out, the trail ends on the resource. */
+    environments?: DeployableEnvironment[]
+    /** The environments and the deployment settings each can use; left out, only the link to manage them shows. */
+    linkedEnvironments?: DeployableLinkedEnvironment[]
+    /** The trusted CA certificates of the account; left out, the picker is empty. */
+    trustedCas?: SelectOptionItem[]
+    /** The certificate revocation lists of the account; left out, the picker is empty. */
+    revocationLists?: SelectOptionItem[]
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
     /** Why the save failed; the edits are kept for a retry. */
@@ -51,6 +60,10 @@
 
   const props = withDefaults(defineProps<DeployableSettingsPageProps>(), {
     record: undefined,
+    environments: () => [],
+    linkedEnvironments: () => [],
+    trustedCas: () => [],
+    revocationLists: () => [],
     loading: false,
     error: '',
     deleting: false,
@@ -64,13 +77,22 @@
     submit: [event: Event, values: DeployableResourceRecord]
     /** Delete resource was confirmed with the typed name. */
     delete: [event: MouseEvent]
+    /** Deploy in the tab bar. */
+    deploy: [event: MouseEvent]
+    /** Manage deployment settings in Advanced settings. */
+    'manage-deployment-settings': [event: MouseEvent]
+    /** Add environment at the foot of the breadcrumb switcher. */
+    'add-environment': [event: MouseEvent | KeyboardEvent]
   }>()
 
+  /** The environment picked in the breadcrumb switcher; the first one while unset. */
+  const environment = defineModel<string>('environment', { default: '' })
+
   const activeTab = ref('settings')
-  const sampleRecord = { ...sampleDeployableResource, domains: sampleDeployableDomains }
-  const record = computed(() => props.record ?? sampleRecord)
+  const record = computed(() => props.record ?? NO_DEPLOYABLE_RESOURCE)
   const savedName = computed(() => record.value.name)
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const tabs = computed(() => deployableTabs(copy.value))
   const nameId = useId()
   const formEl = ref<HTMLFormElement | null>(null)
 
@@ -160,14 +182,17 @@
   >
     <DeployableEnvironmentSwitcher
       v-if="showBreadcrumb"
-      :name="savedName"
+      v-model:environment="environment"
+      :name="savedName || copy.settingsTitle"
+      :environments="environments"
+      @add-environment="(event: MouseEvent | KeyboardEvent) => emit('add-environment', event)"
       :labels="labels"
     />
     <h1
       v-if="pageTabs"
       class="sr-only"
     >
-      {{ savedName }}
+      {{ savedName || copy.settingsTitle }}
     </h1>
     <div
       v-if="pageTabs"
@@ -180,19 +205,28 @@
           :value="tab.value"
           :label="tab.label"
         />
-        <template #actions>
+        <template
+          v-if="props.record"
+          #actions
+        >
           <Button
             :label="copy.deploy"
             variant="outline"
             size="medium"
             icon="az az-cloud-upload"
+            @click="(event: MouseEvent) => emit('deploy', event)"
           />
         </template>
       </PageTabs>
     </div>
 
     <section class="min-h-0 flex-1">
-      <div>
+      <SettingsNoRecord
+        v-if="!props.record"
+        :heading-level="pageTabs ? 2 : 1"
+        :labels="labels"
+      />
+      <div v-else>
         <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
           <PageHeader
             :title="copy.settingsTitle"
@@ -266,7 +300,15 @@
                 @edit="(_event, row) => openDomain(row)"
               />
 
-              <DeployableAdvancedGroup :labels="labels" />
+              <DeployableAdvancedGroup
+                :linked-environments="linkedEnvironments"
+                :trusted-cas="trustedCas"
+                :revocation-lists="revocationLists"
+                :labels="labels"
+                @manage-deployment-settings="
+                  (event: MouseEvent) => emit('manage-deployment-settings', event)
+                "
+              />
 
               <SettingsGroup
                 :label="copy.dangerZoneLabel"

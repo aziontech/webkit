@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { sampleEdgeRequest } from '../sample'
   import StateEdgeErrorPage, { type StateEdgeErrorPagePath } from '../state-edge-error-page.vue'
 
   const path: StateEdgeErrorPagePath = {
@@ -10,6 +11,7 @@
 
 <template>
   <StateEdgeErrorPage
+    v-bind="sampleEdgeRequest"
     :code="429"
     reason="Too many requests"
     title="Too many requests from your connection"

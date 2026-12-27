@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, ref } from 'vue'
 
+import { sampleGeneralSettings } from '../../../../blocks/settings/settings-general/sample'
 import SettingsGeneral from '../../../../blocks/settings/settings-general/settings-general.vue'
 import ErrorVariant from '../../../../blocks/settings/settings-general/variants/error.vue'
 import Loading from '../../../../blocks/settings/settings-general/variants/loading.vue'
@@ -10,11 +11,17 @@ import SaveError from '../../../../blocks/settings/settings-general/variants/sav
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(SettingsGeneral, {
+    ...options,
+    props: { settings: sampleGeneralSettings, ...options.props }
+  })
+
 const saveBar = () => document.querySelector('[data-testid="save-bar"]')
 
 describe('settings/settings-general', () => {
   it('renders the three groups with the sample and no save bar', async () => {
-    const view = render(SettingsGeneral)
+    const view = renderPage()
     expect(view.getByRole('heading', { level: 1, name: 'General' })).toBeTruthy()
     for (const group of ['Organization', 'Appearance', 'Language and region']) {
       expect(view.getByRole('heading', { name: group })).toBeTruthy()
@@ -35,8 +42,16 @@ describe('settings/settings-general', () => {
     await expectNoA11yViolations(view.container)
   })
 
-  it('applies the theme and shortcuts on change, outside Save', async () => {
+  it('opens blank, with no sample text, when the page passes nothing', () => {
     const view = render(SettingsGeneral)
+    expect(view.getByRole('textbox', { name: 'Organization name' })).toHaveProperty('value', '')
+    expect(view.queryByTestId('settings-general__organization-id')).toBeNull()
+    expect(view.container.textContent).not.toContain('58126')
+    expect(saveBar()).toBeNull()
+  })
+
+  it('applies the theme and shortcuts on change, outside Save', async () => {
+    const view = renderPage()
     await userEvent.click(view.getByRole('radio', { name: 'Dark' }))
     expect(view.emitted('update:theme')?.at(-1)).toEqual(['dark'])
     await userEvent.click(view.getByRole('switch', { name: 'Keyboard shortcuts' }))
@@ -45,7 +60,7 @@ describe('settings/settings-general', () => {
   })
 
   it('raises the save bar on an edit and submits the whole draft', async () => {
-    const view = render(SettingsGeneral)
+    const view = renderPage()
     await userEvent.click(view.getByRole('radio', { name: 'Teal' }))
     await waitFor(() => expect(saveBar()).toBeTruthy())
     await userEvent.click(view.getByRole('button', { name: /^Save/ }))
@@ -54,7 +69,7 @@ describe('settings/settings-general', () => {
   })
 
   it('checks the name and the website on Save and focuses the first error', async () => {
-    const view = render(SettingsGeneral)
+    const view = renderPage()
     const name = view.getByRole('textbox', { name: 'Organization name' })
     await userEvent.clear(name)
     await userEvent.type(view.getByRole('textbox', { name: 'Website' }), 'not a domain')
@@ -67,7 +82,7 @@ describe('settings/settings-general', () => {
   })
 
   it('discards the draft back to the saved settings', async () => {
-    const view = render(SettingsGeneral)
+    const view = renderPage()
     await userEvent.click(view.getByRole('radio', { name: 'Violet' }))
     await waitFor(() => expect(saveBar()).toBeTruthy())
     await userEvent.click(view.getByRole('button', { name: 'Discard' }))
@@ -76,7 +91,7 @@ describe('settings/settings-general', () => {
   })
 
   it('locks the fieldset while saving', () => {
-    const view = render(SettingsGeneral, {
+    const view = renderPage({
       props: { saving: true, defaultDraft: { weekStart: 'monday' } }
     })
     expect(view.container.querySelector('fieldset')?.disabled).toBe(true)
@@ -84,7 +99,7 @@ describe('settings/settings-general', () => {
   })
 
   it('says the save failed beside Save, which retries with the draft', async () => {
-    const view = render(SettingsGeneral, {
+    const view = renderPage({
       props: {
         defaultDraft: { timezone: 'America/New_York' },
         saveError: "The request didn't reach the server. Your changes are kept."
@@ -102,7 +117,7 @@ describe('settings/settings-general', () => {
   })
 
   it('drops the failure on Discard, so the next edit starts clean', async () => {
-    const view = render(SettingsGeneral, { props: { defaultDraft: { weekStart: 'monday' } } })
+    const view = renderPage({ props: { defaultDraft: { weekStart: 'monday' } } })
     await view.rerender({ saving: true })
     await view.rerender({ saving: false, saveError: "The request didn't reach the server." })
     await waitFor(() => expect(view.getByRole('alert')).toBeTruthy())
@@ -132,7 +147,7 @@ describe('settings/settings-general', () => {
   })
 
   it('rewords the page, its groups and its choices through labels', () => {
-    const view = render(SettingsGeneral, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Geral',
@@ -154,8 +169,8 @@ describe('settings/settings-general', () => {
     const view = render(
       defineComponent({
         components: { SettingsGeneral },
-        setup: () => ({ pageEl }),
-        template: '<SettingsGeneral ref="pageEl" />'
+        setup: () => ({ pageEl, settings: sampleGeneralSettings }),
+        template: '<SettingsGeneral ref="pageEl" :settings="settings" />'
       })
     )
     expect(await pageEl.value?.confirmLeave()).toBe(true)

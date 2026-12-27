@@ -4,7 +4,12 @@ import { cleanup, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { sampleGroups, sampleSavedKeys } from '../../../../blocks/settings/settings-api-key/sample'
 import SettingsApiKey from '../../../../blocks/settings/settings-api-key/settings-api-key.vue'
+import {
+  sampleNow,
+  sampleResponses
+} from '../../../../blocks/settings/settings-canned-responses/sample'
 import SettingsCannedResponses from '../../../../blocks/settings/settings-canned-responses/settings-canned-responses.vue'
 import SettingsForm from '../../../../blocks/settings/settings-form/settings-form.vue'
 import SavePerCard from '../../../../blocks/settings/settings-form/variants/save-per-card.vue'
@@ -24,7 +29,9 @@ const settle = async () => {
 describe('settings blocks on a phone', () => {
   it('moves the key details of each row under its description, inside the row', async () => {
     await page.viewport(390, 900)
-    const view = render(SettingsApiKey)
+    const view = render(SettingsApiKey, {
+      props: { groups: sampleGroups, savedKeys: sampleSavedKeys }
+    })
     await settle()
     const rows = Array.from(view.container.querySelectorAll<HTMLElement>('[data-provider]'))
     expect(rows.length).toBeGreaterThan(1)
@@ -49,7 +56,9 @@ describe('settings blocks on a phone', () => {
 
   it('gives the description of a rejected key the same width as the other rows', async () => {
     await page.viewport(390, 900)
-    const view = render(SettingsApiKey)
+    const view = render(SettingsApiKey, {
+      props: { groups: sampleGroups, savedKeys: sampleSavedKeys }
+    })
     await settle()
     const width = (provider: string) =>
       view.container
@@ -64,7 +73,9 @@ describe('settings blocks on a phone', () => {
 
   it('lays every canned response summary out the same way', async () => {
     await page.viewport(390, 900)
-    const view = render(SettingsCannedResponses)
+    const view = render(SettingsCannedResponses, {
+      props: { responses: sampleResponses, now: sampleNow }
+    })
     await settle()
     const summaries = Array.from(
       view.container.querySelectorAll<HTMLElement>('[data-slot="narrow-summary"]')
@@ -81,7 +92,9 @@ describe('settings blocks on a wide page', () => {
   it('starts every canned response title on the edge of its column in right-to-left', async () => {
     await page.viewport(1280, 900)
     document.documentElement.setAttribute('dir', 'rtl')
-    const view = render(SettingsCannedResponses)
+    const view = render(SettingsCannedResponses, {
+      props: { responses: sampleResponses, now: sampleNow }
+    })
     await settle()
     const texts = Array.from(
       view.container.querySelectorAll<HTMLElement>('td span[dir="auto"]')

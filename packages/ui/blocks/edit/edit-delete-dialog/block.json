@@ -6,7 +6,7 @@
   "keyboard": {
     "entry": "field"
   },
-  "summary": "The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource (`consequence`) and, when `docsHref` is set, a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title and Delete read Delete plus `noun`, the resource kind as written, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast (`:notify=\"false\"` leaves the toast to the page); a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row renders the block itself, passing its own trash-icon trigger in the `#trigger` slot, so it opens the same `ConfirmDialog` with the same typed name.",
+  "summary": "The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete. Use it from a row menu or a danger zone for any resource, folder or record. For a yes-or-no question with nothing to type use ConfirmDialog alone; for a delete that runs long use state/state-async-submit.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -34,13 +34,15 @@
   "skills": ["azion-ui-ux-heuristics", "azion-ui-microcopy", "azion-ui-form", "azion-ui-errors"],
   "primary": {
     "name": "Default",
-    "file": "edit-delete-dialog.vue"
+    "summary": "The dialog behind its danger trigger. Start here for any delete.",
+    "file": "edit-delete-dialog.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "delete-dialog-copy.ts"],
   "variants": [
     {
       "name": "SettingsRow",
-      "summary": "The danger-zone delete of a settings page: an outlined `Item` row under the page's `PageHeader` names what the delete removes and holds the danger trigger, and the small `ConfirmDialog` it opens stacks a warning `Alert` (with the Help Center link) over the `confirmation-phrase` field asking for the exact resource name, with Delete disabled until the typed name matches and loading while it runs. The field clears every time the dialog opens. Built from `PageHeader`, `Item`, `ConfirmDialog`, `Alert` and `Button`. The page is a page body for ConsoleLayout.",
+      "summary": "Use on a settings page: a row says what the delete removes and holds the trigger.",
       "file": "variants/settings-row.vue",
       "preview": {
         "layout": "fullscreen",
@@ -49,8 +51,14 @@
     },
     {
       "name": "Error",
-      "summary": "A delete the server refuses because the resource is still in use (`error` with `usedBy`): the dialog stays open, the warning gives way to a danger `Alert` saying what blocks the delete with a View workloads link, the confirmation field is gone and Delete stays disabled until the workloads let the resource go. A refusal with no `usedBy` keeps the typed name and lets Delete run again.",
+      "summary": "Use when something still uses the resource: pass `error` with `usedBy`, and Delete stays disabled.",
       "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "ErrorRetry",
+      "summary": "Use when the delete failed and can run again: pass `error` alone.",
+      "file": "variants/error-retry.vue",
       "visual": true
     }
   ]

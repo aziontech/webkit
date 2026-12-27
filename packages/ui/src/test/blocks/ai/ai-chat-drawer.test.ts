@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, type PropType } from 'vue'
 
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
+import { sampleDrawerProps } from '../../../../blocks/ai/ai-chat-drawer/sample'
 import Generative from '../../../../blocks/ai/ai-chat-drawer/variants/generative.vue'
 import ToolViews from '../../../../blocks/ai/ai-chat-drawer/variants/tool-views.vue'
 import type {
@@ -376,10 +377,18 @@ describe('ai/ai-chat-drawer Generative variant', () => {
 describe('ai/ai-chat-drawer labels', () => {
   it('rewords its drawer and page through labels', async () => {
     render(AiChatDrawer, {
-      props: { labels: { heading: 'Assistente de IA', agent: 'Agente' } }
+      props: { ...sampleDrawerProps, labels: { heading: 'Assistente de IA', agent: 'Agente' } }
     })
     await waitFor(() => expect(document.body.textContent).toContain('Assistente de IA'))
     expect(screen.getByRole('button', { name: /Agente/ })).toBeTruthy()
     expect(document.body.textContent).toContain('Ask about storefront')
+  })
+
+  it('shows no page or options of its own when the app passes no data', async () => {
+    render(AiChatDrawer)
+    await waitFor(() => expect(document.body.textContent).toContain('AI assistant'))
+    expect(screen.queryByTestId('prompt-input-model-picker')).toBeNull()
+    expect(screen.queryByTestId('prompt-input-context-picker')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/storefront/i)
   })
 })

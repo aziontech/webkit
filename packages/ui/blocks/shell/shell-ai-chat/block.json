@@ -4,7 +4,7 @@
   "title": "Blocks/Shell/ShellAiChat",
   "surface": "app",
   "stability": "preview",
-  "summary": "The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon button in its header, `ConversationHistory` with Search, Projects and the chats grouped by date as its body, and the account at its foot as a `DropdownMenu` with Settings, Get help and Log out), and the chat as the single `main`, filling the screen. When the rail is collapsed, and below 768 px of its own width where the rail becomes a drawer, a quiet row at the top holds Open chats and New chat. The open chat is `v-model:activeKey`; New chat clears it and emits `new-chat`. The chats, projects and account come in as props (the sample when left out), `loading` and `error` reach the history list, and every visible string reads from the copy catalog that `labels` replaces key by key. Composed once around the chat page (`ai/ai-chat` in the default slot); the primary state shows a stand-in welcome with the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu and the Ultracode switch).",
+  "summary": "The frame of a product that is a chat with an assistant: the past chats and the account in a rail at the start, and the conversation in the rest of the screen. Use it around `ai/ai-chat` for a standalone assistant; inside the console the chat page sits in `shell/shell-console`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -25,8 +25,29 @@
   "skills": ["azion-ui-navigation", "azion-ui-layout"],
   "primary": {
     "name": "Welcome",
-    "file": "shell-ai-chat.vue"
+    "summary": "The rail with past chats, around a stand-in welcome.",
+    "file": "shell-ai-chat.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "shell-ai-chat-copy.ts", "parts/shell-ai-chat-welcome.vue"],
-  "variants": []
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the past chats load: pass `loading`; the rail holds placeholder rows and people can already write.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "NoChats",
+      "summary": "Use for a person with no chats yet: pass an empty `chats`; the rail says so.",
+      "file": "variants/no-chats.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the past chats could not load: pass the reason in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
 }

@@ -29,7 +29,9 @@
       : [{ label: 'Not found' }])
   ])
 
-  const labels = computed(() => asyncSubmitServiceLabels({ name: resource.value?.name ?? '' }))
+  const labels = computed(() =>
+    asyncSubmitServiceLabels({ name: resource.value?.name ?? '', scope: 'acme' })
+  )
 
   const { state, clear } = useDemoState()
   const status = computed(() => {
@@ -58,7 +60,7 @@
   const deploy = () => {
     if (!resource.value) return
     const { id, name, domain } = resource.value
-    deployRun.start({ id, name, domain })
+    deployRun.start({ id, name, domain, scope: 'acme' })
     if (state.value) clear()
   }
 

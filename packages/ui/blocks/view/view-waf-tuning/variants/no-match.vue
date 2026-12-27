@@ -1,7 +1,11 @@
 <script setup lang="ts">
+  import { sampleMatches } from '../sample'
   import ViewWafTuning from '../view-waf-tuning.vue'
 </script>
 
 <template>
-  <ViewWafTuning default-search="kubernetes" />
+  <ViewWafTuning
+    :matches="sampleMatches"
+    default-search="kubernetes"
+  />
 </template>

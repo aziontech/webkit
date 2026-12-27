@@ -1,4 +1,4 @@
-# Deployment logs
+# DetailDeploymentLogs
 
 The user started a deployment and wants to know where it is, whether it went live and, when it did not, exactly which step failed and why. This block shows the pipeline as ordered steps, each with its status, its one-line outcome, its time and its own log output, so the user can follow the run as it streams, then read the full output once it settles. It is the one deploy-log block: the same steps sit in the deploy card of a create flow and on a deployment's own page.
 
@@ -30,7 +30,7 @@ The `header` slot starts the toolbar row with a level-2 "Deployment logs" headin
 
 ### C. Load states — `Skeleton`, `Alert` (required)
 
-While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Try again `Button` that emits `retry`. The sample steps never show in either state.
+While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Try again `Button` that emits `retry`. With no steps and neither state, the row sits over an empty `LogViewer` that says No log lines yet.
 
 ## Create-flow card (InCreateFlow, InCreateFlowError)
 
@@ -57,29 +57,35 @@ Both create-flow variants compose `parts/create-flow-card.vue`, which reads the 
 
 ## Deployment page (DeploymentDetail, DeploymentError, DeploymentQueued)
 
-A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and keep the progress bar while a step runs. Visit stays disabled until the deployment is live. The facts of the details card are one `KeyValueList` (three columns), never a hand-made label and value grid. The Created fact is a relative `Timestamp` (`createdOn`, ISO) that opens the exact local and UTC time. Every value that opens a record is a `TableCellLink` led by its resource glyph (Service `az-server`, Resource `az-box`, Storage `az-inbox`, Domains `az-globe` with `copyable`): `--text-default` with no underline at rest, underlined on hover only, never the link colour (LNK-2). The storage version (`storageVersion`, a label and the route to the bucket at that version) follows the bucket as a neutral `Tag` with `az-tag` and `href`, so the version itself opens the bucket at that version. With no steps the card shows a borderless `LogViewer` in its own states, never a hand-made `EmptyState`: `queued` shows its loading state (Waiting for a runner…), otherwise its empty state (No log lines yet.); there is no switch.
+A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and keep the progress bar while a step runs. Visit stays disabled until the deployment is live. The facts of the details card are one `KeyValueList` (three columns), never a hand-made label and value grid. The Created fact is a relative `Timestamp` (`createdOn`, ISO) that opens the exact local and UTC time. Every value that opens a record is a `TableCellLink` led by its resource glyph (Service `az-server`, Resource `az-box`, Storage `az-inbox`, Domains `az-globe` with `copyable`): `--text-default` with no underline at rest, underlined on hover only, never the link colour. The storage version (`storageVersion`, a label and the route to the bucket at that version) follows the bucket as a neutral `Tag` with `az-tag` and `href`, so the version itself opens the bucket at that version. With no steps the card shows a borderless `LogViewer` in its own states, never a hand-made `EmptyState`: `queued` shows its loading state (Waiting for a runner…), otherwise its empty state (No log lines yet.); there is no switch.
 
 The page composes `parts/deployment-page.vue`. Its `target` prop (`DeploymentTarget`, exported from `parts/deployment-details-card.vue`) holds where the run went and what it was built from: the domain Visit opens, the service, resource and bucket links (`to`, an in-app route), the preset and the deployment settings with their fields (a value, or `enabled` for an on or off capability) and the other workloads that share them. The Deployment Settings band is `parts/deployment-settings-band.vue`: the setting name after the deploy glyph (`az az-deploy-pillar`), a Shared Tag and a warning Alert naming the other workloads when it is shared, and every field in a `KeyValueList`, a capability as a small `OutcomeIcon` (success for Enabled, neutral for Disabled) beside the word; reuse it wherever a deployment setting is summarised, so the band reads the same on every screen. It emits `redeploy` `(event)` from the banner's Redeploy and `select` `(event, value)` from the Deployment actions menu (`logs`, `requests`, `redeploy`); the app routes or toasts from there.
 
-The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, and left out they read `sampleDeploymentTarget` and `sampleStorageVersion` from `sample.ts`, console routes (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`) so a copied page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
+The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, each `to` an in-app route (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`). With no `target`, the card leaves out those facts and the settings band and Visit stays disabled; with no `storageVersion`, the bucket shows without its version, so the page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
 
 ## Data
 
-The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
+The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the variants pass; neither the block nor its parts read it. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
 
-| Prop / model        | Type                   | What it does                                                                                                                                       |
-| ------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `steps`             | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. |
-| `duration`          | `string`               | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time.                                                          |
-| `v-model:view`      | `DeploymentLogsView`   | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`.                                                             |
-| `v-model:open-step` | `string`               | Key of the open step. Unbound, the running step opens, else the failed one, else the last.                                                         |
-| `loading`           | `boolean`              | The steps are loading: the heading over skeleton lines.                                                                                            |
-| `error`             | `string`               | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`.                                               |
+| Prop / model        | Type                   | What it does                                                                                                                                                                                         |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `steps`             | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. Left out or empty, the log says No log lines yet. |
+| `duration`          | `string`               | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time.                                                                                                            |
+| `v-model:view`      | `DeploymentLogsView`   | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`.                                                                                                               |
+| `v-model:open-step` | `string`               | Key of the open step. Unbound, the running step opens, else the failed one, else the last.                                                                                                           |
+| `loading`           | `boolean`              | The steps are loading: the heading over skeleton lines.                                                                                                                                              |
+| `error`             | `string`               | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`.                                                                                                 |
+| `labels`            | `DeploymentLogsLabels` | Copy that replaces the English defaults, key by key.                                                                                                                                                 |
+
+| Event   | Payload   | When                                     |
+| ------- | --------- | ---------------------------------------- |
+| `retry` | `(event)` | Try again in the alert of a failed load. |
 
 To go live, pass the steps the deployment API streams and refresh them as lines arrive:
 
 ```vue
 <script setup lang="ts">
+  import { deploymentId, useDeploymentRun } from '@/api'
   import DetailDeploymentLogs from './detail-deployment-logs.vue'
 
   const { data } = useDeploymentRun(deploymentId)
@@ -93,7 +99,7 @@ To go live, pass the steps the deployment API streams and refresh them as lines 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `variants/`.
 
 ## Do
 
@@ -137,13 +143,13 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Loading: `loading`; the heading over skeleton lines, no sample.
+- Loading: `loading`; the heading over skeleton lines.
 - LoadError: `error`; the heading over a danger `Alert` with Try again, which emits `retry`.
 - Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
 - Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
 - Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.
-- ContinuousLog: a finished run in the Complete view (`view` is `complete`), every line as one `LogViewer` with its copy button.
-- ContinuousLogError: the failed run in the Complete view (`view` is `complete`), the lines up to the error and nothing from the skipped steps.
+- ContinuousLog: a finished run in the Complete view (`view` is `complete`), every line as one `LogViewer` with its copy button. A failed run in the same view shows the lines up to the error and nothing from the skipped steps.
+- Empty: `steps` left out or empty with no `loading` or `error`; the heading over an empty `LogViewer` that says No log lines yet.
 - InCreateFlow: Deploy was just pressed in a create flow; the Deployment card with a Cloning indicator on the cloning splash.
 - InCreateFlowError: the create-flow card after a failure, the switch in the header, the failed step open and Edit and Redeploy in the footer.
 - DeploymentDetail: a deployment that went live, the success banner, the Deployment details card and the Deployment logs card.

@@ -27,7 +27,6 @@
     isFiltered,
     type RecordListProps
   } from '../detail-version-lists'
-  import { sampleFunctionInstances, sampleFunctionOptions } from '../sample'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -36,7 +35,7 @@
   import TableEmpty from './table-empty.vue'
 
   export interface FunctionsInstancesTabProps extends RecordListProps<FunctionInstance> {
-    /** The functions the drawer picks from; left out, the sample functions render. */
+    /** The functions the drawer picks from. */
     functions?: FunctionOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
@@ -44,7 +43,7 @@
 
   const props = withDefaults(defineProps<FunctionsInstancesTabProps>(), {
     records: undefined,
-    functions: undefined,
+    functions: () => [],
     loading: false,
     saving: false,
     error: '',
@@ -63,7 +62,7 @@
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
-  const functionOptions = computed(() => props.functions ?? sampleFunctionOptions)
+  const functionOptions = computed<FunctionOption[]>(() => props.functions)
   const functionLabel = (value: unknown) =>
     functionOptions.value.find((option) => option.value === value)?.label ?? ''
 
@@ -87,7 +86,7 @@
     editing,
     openRecord,
     sent
-  } = useRecordList(props, () => sampleFunctionInstances)
+  } = useRecordList(props)
 
   const functionNames = useReferenceLabels({
     ids: () => instances.value.map((instance) => instance.functionId),

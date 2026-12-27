@@ -12,12 +12,15 @@ import {
 import DetailExpired from '../../../../blocks/view/view-revocation-lists/variants/detail-expired.vue'
 import Empty from '../../../../blocks/view/view-revocation-lists/variants/empty.vue'
 import Loading from '../../../../blocks/view/view-revocation-lists/variants/loading.vue'
+import Preview from '../../../../blocks/view/view-revocation-lists/variants/preview.vue'
 import ViewRevocationLists from '../../../../blocks/view/view-revocation-lists/view-revocation-lists.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { ptBR } from '../../../locales/pt-BR'
 
 const sampleNow = new Date(Date.UTC(2026, 10, 10, 12))
+const viewRevocationListsProps = { revocationLists: sampleRevocationLists, now: sampleNow }
+const revocationListDetailProps = { list: sampleRevocationListDetail, now: sampleNow }
 const rows = () => Array.from(document.body.querySelectorAll<HTMLElement>('[data-focus-row]'))
 const rowOf = (name: string) => rows().find((row) => row.textContent?.includes(name))
 const button = (root: Element, name: string) =>
@@ -44,7 +47,7 @@ const menuItem = async (rowName: string, label: string) => {
 
 describe('view/view-revocation-lists block', () => {
   it('computes each status from the next update', async () => {
-    render(ViewRevocationLists)
+    render(ViewRevocationLists, { props: viewRevocationListsProps })
     await waitFor(() => expect(rows().length).toBe(5))
     expect(rowOf('partners-crl')!.textContent).toContain('Current')
     expect(rowOf('devices-crl')!.textContent).toContain('Expiring soon')
@@ -81,7 +84,7 @@ describe('view/view-revocation-lists block', () => {
 
   it('reads the pasted list and emits create with what it read', async () => {
     const view = render(ViewRevocationLists, {
-      props: { createOpen: true, defaultPem: sampleRevocationListPem }
+      props: { ...viewRevocationListsProps, createOpen: true, defaultPem: sampleRevocationListPem }
     })
     const drawer = await dialog()
     expect(drawer.textContent).toContain('Acme Partners CA')
@@ -103,7 +106,7 @@ describe('view/view-revocation-lists block', () => {
 
   it('refuses a replacement from another issuer and emits replace for the same issuer', async () => {
     const view = render(ViewRevocationLists, {
-      props: { defaultPem: sampleRevocationListPem, now: sampleNow }
+      props: { ...viewRevocationListsProps, defaultPem: sampleRevocationListPem }
     })
     await waitFor(() => expect(rows().length).toBe(5))
     await menuItem('devices-crl', 'Replace')
@@ -113,7 +116,11 @@ describe('view/view-revocation-lists block', () => {
     expect(view.emitted('replace')).toBeUndefined()
     view.unmount()
     const same = render(ViewRevocationLists, {
-      props: { defaultPem: sampleRevocationListPem, now: sampleNow, replaceKey: '7120334' }
+      props: {
+        ...viewRevocationListsProps,
+        defaultPem: sampleRevocationListPem,
+        replaceKey: '7120334'
+      }
     })
     drawer = await dialog()
     await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
@@ -169,21 +176,20 @@ describe('view/view-revocation-lists block', () => {
     expect(drawer.textContent).toContain('Replace devices-crl')
   })
 
-  it('adds the created list to the sample rows and closes the drawer', async () => {
-    const view = render(ViewRevocationLists, {
-      props: { defaultPem: sampleRevocationListPem, now: sampleNow }
-    })
+  it('closes the drawer once the app saved the list and passes it back', async () => {
+    const view = render(Preview)
     await waitFor(() => expect(rows().length).toBe(5))
     await fireEvent.click(view.getAllByRole('button', { name: 'Create revocation list' })[0]!)
     const drawer = await dialog()
     await fireEvent.update(drawer.querySelector<HTMLInputElement>('input')!, 'partners-2026-11')
+    await fireEvent.update(drawer.querySelector('textarea')!, sampleRevocationListPem)
     await fireEvent.click(drawer.querySelector<HTMLButtonElement>('button[type=submit]')!)
-    expect(view.emitted('create')).toHaveLength(1)
-    await waitFor(() => expect(rowOf('partners-2026-11')).toBeTruthy())
+    await waitFor(() => expect(rowOf('partners-2026-11')).toBeTruthy(), { timeout: 3000 })
+    await waitFor(() => expect(document.body.querySelector('[role=dialog]')).toBeNull())
   })
 
   it('opens the focused row on Enter', async () => {
-    const view = render(ViewRevocationLists)
+    const view = render(ViewRevocationLists, { props: viewRevocationListsProps })
     await waitFor(() => expect(rows().length).toBe(5))
     const row = rows()[0]!
     row.focus()
@@ -195,7 +201,7 @@ describe('view/view-revocation-lists block', () => {
 
 describe('view/view-revocation-lists detail', () => {
   it('warns before the list expires and lists its revoked certificates', async () => {
-    const view = render(RevocationListDetail)
+    const view = render(RevocationListDetail, { props: revocationListDetailProps })
     await waitFor(() => expect(view.container.textContent).toContain('devices-crl'))
     expect(view.container.textContent).toContain('Replace this one when it does')
     expect(view.container.textContent).toContain('Expires in')
@@ -229,7 +235,9 @@ describe('view/view-revocation-lists detail', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Download' }))
     expect(view.emitted('download')).toHaveLength(1)
     view.unmount()
-    const deleting = render(RevocationListDetail, { props: { deleteOpen: true } })
+    const deleting = render(RevocationListDetail, {
+      props: { ...revocationListDetailProps, deleteOpen: true }
+    })
     const confirm = await waitFor(() => {
       const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
       expect(el).not.toBeNull()
@@ -249,7 +257,7 @@ describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
       defineComponent({
         setup: () => () =>
           h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR } }, () =>
-            h(ViewRevocationLists, { now: sampleNow })
+            h(ViewRevocationLists, viewRevocationListsProps)
           )
       })
     )
@@ -277,7 +285,11 @@ describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
     const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
     try {
       render(ViewRevocationLists, {
-        props: { createOpen: true, defaultPem: sampleRevocationListPem }
+        props: {
+          ...viewRevocationListsProps,
+          createOpen: true,
+          defaultPem: sampleRevocationListPem
+        }
       })
       const drawer = await dialog()
       const field = drawer.querySelector<HTMLInputElement>('input')!
@@ -303,7 +315,7 @@ describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
 describe('view/view-revocation-lists save (A9-B07-3, A9-B07-4, A9-B07-10)', () => {
   it('stays open on Escape and hides Close while saving, then keeps the entries with the error', async () => {
     const view = render(ViewRevocationLists, {
-      props: { createOpen: true, defaultPem: sampleRevocationListPem }
+      props: { ...viewRevocationListsProps, createOpen: true, defaultPem: sampleRevocationListPem }
     })
     const drawer = await dialog()
     const field = drawer.querySelector<HTMLInputElement>('input')!
@@ -341,7 +353,7 @@ describe('view/view-revocation-lists save (A9-B07-3, A9-B07-4, A9-B07-10)', () =
   })
 
   it('returns focus to Create revocation list after an earlier Replace', async () => {
-    const view = render(ViewRevocationLists, { props: { now: sampleNow } })
+    const view = render(ViewRevocationLists, { props: viewRevocationListsProps })
     await waitFor(() => expect(rows().length).toBe(5))
     await menuItem('devices-crl', 'Replace')
     await fireEvent.keyDown(await dialog(), { key: 'Escape' })
@@ -398,5 +410,19 @@ describe('view/view-revocation-lists refresh and delete copy (A9-B07-5, A9-B07-1
     expect(deleteConsequence('acme-store and partner-api', 2, '1 certificate', 1)).toBe(
       'acme-store and partner-api stop rejecting the 1 certificate it revokes, and accept that client certificate again.'
     )
+  })
+})
+
+describe('view/view-revocation-lists with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewRevocationLists)
+    await waitFor(() => expect(view.container.textContent).toContain('No revocation lists yet'))
+    expect(view.container.textContent).not.toContain('devices-crl')
+  })
+
+  it('says a left-out list was not found', () => {
+    const view = render(RevocationListDetail)
+    expect(view.container.textContent).toContain('Revocation list not found')
+    expect(view.container.textContent).not.toContain('devices-crl')
   })
 })

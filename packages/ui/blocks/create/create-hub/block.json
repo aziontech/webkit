@@ -33,7 +33,8 @@
   "primary": {
     "name": "Default",
     "summary": "Use while no Git account is connected: the connect step sits beside the templates.",
-    "file": "create-hub.vue"
+    "file": "create-hub.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",

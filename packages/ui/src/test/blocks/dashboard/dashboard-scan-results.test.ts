@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import ScanResults, {
   type ScanResultsSubmission
 } from '../../../../blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue'
+import { scanSample } from './sample-props'
 
 afterEach(() => cleanup())
 
@@ -22,19 +23,19 @@ const submission: ScanResultsSubmission = {
 
 describe('dashboard/dashboard-scan-results', () => {
   it('renders the sample when no data is passed', () => {
-    const view = render(ScanResults)
+    const view = render(ScanResults, { props: scanSample })
     expect(view.getByRole('heading', { level: 1, name: 'Scan results' })).toBeTruthy()
     expect(view.container.textContent).toContain('quarterly-report.pdf')
   })
 
-  it('renders the submissions it is given instead of the sample', () => {
+  it('renders the submissions it is given and nothing else', () => {
     const view = render(ScanResults, { props: { submissions: [submission] } })
     expect(view.container.textContent).toContain('acme-contract.pdf')
     expect(view.container.textContent).not.toContain('quarterly-report.pdf')
   })
 
   it('formats the last-seen time for the locale instead of printing the raw string', async () => {
-    const view = render(ScanResults, { props: { submissions: [submission] } })
+    const view = render(ScanResults, { props: { ...scanSample, submissions: [submission] } })
     const time = await waitFor(() => {
       const found = view.container.querySelector('[data-testid="table-cell-time__time"]')
       if (!found) throw new Error('no time')
@@ -45,14 +46,14 @@ describe('dashboard/dashboard-scan-results', () => {
   })
 
   it('shows each size through FileSize, with the byte count as its machine value', () => {
-    const view = render(ScanResults, { props: { submissions: [submission] } })
+    const view = render(ScanResults, { props: { ...scanSample, submissions: [submission] } })
     const size = view.container.querySelector('[data-slot="file-size"]')
     expect(size?.tagName).toBe('DATA')
     expect(size?.getAttribute('value')).toBe('120000')
   })
 
   it('shows one empty state when there are no submissions', () => {
-    const view = render(ScanResults, { props: { submissions: [] } })
+    const view = render(ScanResults, { props: { ...scanSample, submissions: [] } })
     expect(view.container.textContent).toContain('No items yet')
     expect(view.queryByRole('combobox', { name: 'Filter submissions' })).toBeNull()
   })
@@ -65,7 +66,7 @@ describe('dashboard/dashboard-scan-results', () => {
       verdict: 'pending',
       submitter: 'sam.lee'
     }
-    const view = render(ScanResults, { props: { submissions: [submission, other] } })
+    const view = render(ScanResults, { props: { ...scanSample, submissions: [submission, other] } })
     const input = view.getByRole('combobox', { name: 'Filter submissions' })
     await fireEvent.update(input, 'invoice')
     await fireEvent.keyDown(input, { key: 'Enter' })
@@ -74,7 +75,7 @@ describe('dashboard/dashboard-scan-results', () => {
   })
 
   it('opens with the default search as a free-text token and shows no match', async () => {
-    const view = render(ScanResults, { props: { defaultSearch: 'kubernetes' } })
+    const view = render(ScanResults, { props: { ...scanSample, defaultSearch: 'kubernetes' } })
     await waitFor(() => expect(view.container.textContent).toContain('No matching items'))
     await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(view.container.textContent).toContain('quarterly-report.pdf'))
@@ -89,6 +90,7 @@ describe('dashboard/dashboard-scan-results', () => {
     }
     const view = render(ScanResults, {
       props: {
+        ...scanSample,
         submissions: [submission, flagged],
         query: {
           tokens: [{ propertyKey: 'verdict', operator: '=', value: 'flagged' }],
@@ -106,6 +108,7 @@ describe('dashboard/dashboard-scan-results', () => {
   it('rewords its title, cards and filters through labels', () => {
     const view = render(ScanResults, {
       props: {
+        ...scanSample,
         labels: {
           title: 'Resultados da análise',
           verdicts: 'Vereditos',
@@ -120,7 +123,7 @@ describe('dashboard/dashboard-scan-results', () => {
   })
 
   it('emits refresh from the page heading', async () => {
-    const view = render(ScanResults)
+    const view = render(ScanResults, { props: scanSample })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted('refresh')).toHaveLength(1)
   })
@@ -139,7 +142,10 @@ describe('dashboard/dashboard-scan-results', () => {
     const host = document.createElement('div')
     host.style.width = '360px'
     document.body.appendChild(host)
-    const view = render(ScanResults, { props: { submissions: [submission] }, container: host })
+    const view = render(ScanResults, {
+      props: { ...scanSample, submissions: [submission] },
+      container: host
+    })
     await waitFor(() =>
       expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(true)
     )

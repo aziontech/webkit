@@ -5,10 +5,13 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { userEvent as browserUser } from 'vitest/browser'
 
 import ApplicationName from '../../../../blocks/view/view-card/parts/application-name.vue'
+import { sampleApplications } from '../../../../blocks/view/view-card/sample'
 import CardViewEmpty from '../../../../blocks/view/view-card/variants/empty.vue'
 import CardViewFailed from '../../../../blocks/view/view-card/variants/error.vue'
 import CardViewLoading from '../../../../blocks/view/view-card/variants/loading.vue'
 import ViewCard from '../../../../blocks/view/view-card/view-card.vue'
+
+const viewCardProps = { applications: sampleApplications }
 
 describe('view/view-card block', () => {
   beforeEach(() => {
@@ -19,6 +22,7 @@ describe('view/view-card block', () => {
   it('renames its heading, actions and filter through labels', async () => {
     const view = render(ViewCard, {
       props: {
+        ...viewCardProps,
         labels: {
           title: 'Aplicações',
           createApplication: 'Criar aplicação',
@@ -36,7 +40,7 @@ describe('view/view-card block', () => {
   })
 
   it('lists the applications by default, with the framework logo or the application glyph', () => {
-    const view = render(ViewCard)
+    const view = render(ViewCard, { props: viewCardProps })
     expect(view.getByRole('table')).toBeInTheDocument()
     expect(view.getByRole('checkbox', { name: 'Select row storefront' })).toBeInTheDocument()
     expect(
@@ -48,7 +52,7 @@ describe('view/view-card block', () => {
   })
 
   it('switches to cards from the view settings popover and keeps the same glyphs', async () => {
-    const view = render(ViewCard)
+    const view = render(ViewCard, { props: viewCardProps })
     await view.findByTestId('collection-controls__view-settings')
     await fireEvent.click(view.getByRole('button', { name: 'View settings' }))
     const cards = await waitFor(() => {
@@ -113,6 +117,7 @@ describe('view/view-card block', () => {
   it('links every name to its application page when applicationHref is set', async () => {
     const view = render(ViewCard, {
       props: {
+        ...viewCardProps,
         applicationHref: (application: { name: string }) => `/applications/${application.name}`
       }
     })
@@ -137,7 +142,7 @@ describe('view/view-card block', () => {
   })
 
   it('emits create and delete with the selected applications', async () => {
-    const view = render(ViewCard)
+    const view = render(ViewCard, { props: viewCardProps })
     await fireEvent.click(view.getByRole('button', { name: 'Create application' }))
     expect(view.emitted('create')).toHaveLength(1)
     await fireEvent.click(view.getByRole('checkbox', { name: 'Select row storefront' }))
@@ -186,5 +191,13 @@ describe('view/view-card linked names (A9-B06-11)', () => {
     expect(getComputedStyle(text).textDecorationLine).toBe('none')
     await browserUser.hover(root.firstElementChild!)
     expect(getComputedStyle(text).textDecorationLine).toBe('underline')
+  })
+})
+
+describe('view/view-card with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewCard)
+    await waitFor(() => expect(view.container.textContent).toContain('No applications yet'))
+    expect(view.container.textContent).not.toContain('acme-store')
   })
 })

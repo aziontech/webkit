@@ -30,7 +30,7 @@
     shortcutLabel: string
     /** The request is in flight: the wizard locks. */
     loading?: boolean
-    /** The account shown at the end of the header. Left out, the catalog's sample account shows. */
+    /** The account shown at the end of the header. Left out, a neutral avatar shows. */
     accountName?: string
     /** Replaces the built-in message of the leave dialog. */
     leaveDescription?: string

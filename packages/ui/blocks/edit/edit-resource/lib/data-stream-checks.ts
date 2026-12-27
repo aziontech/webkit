@@ -1,8 +1,7 @@
-import type { sampleDataStream } from '../sample'
+import type { DataStreamRecord } from '../use-data-stream'
 import type { FieldProblem, FieldProblems } from '../use-deploy-on-save'
 import type { ResourceCopy } from './resource-copy'
 
-type DataStreamRecord = typeof sampleDataStream
 type Need = (id: keyof DataStreamRecord) => boolean
 type Check = (form: DataStreamRecord, errors: FieldProblems, need: Need, copy: ResourceCopy) => void
 

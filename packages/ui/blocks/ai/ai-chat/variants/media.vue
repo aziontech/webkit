@@ -5,7 +5,7 @@
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
 
   import AiChat from '../ai-chat.vue'
-  import { sampleReportCsv } from '../sample'
+  import { sampleChatProps, sampleReportCsv } from '../sample'
 
   const messages: AiChatMessage[] = [
     {
@@ -83,6 +83,7 @@
 
 <template>
   <AiChat
+    v-bind="sampleChatProps"
     :messages="messages"
     :tools="{ render_chart: { title: 'Charting the traffic' } }"
     attachable

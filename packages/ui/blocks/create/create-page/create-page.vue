@@ -61,7 +61,7 @@
     breadcrumb?: BreadcrumbItemData[]
     /** Name of the back control, read by screen readers; empty reads Back to domains. */
     backLabel?: string
-    /** The signed-in account, the avatar label; empty reads the sample account. */
+    /** The signed-in account, the avatar label; empty shows a neutral avatar. */
     account?: string
     /** The title of the inline error; empty reads the Create domain one. */
     errorTitle?: string

@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import DetailVersion from '../detail-version.vue'
+  import { sampleVersionPage } from '../sample'
 </script>
 
 <template>
-  <DetailVersion tab="cache-settings" />
+  <DetailVersion
+    v-bind="sampleVersionPage"
+    tab="cache-settings"
+  />
 </template>

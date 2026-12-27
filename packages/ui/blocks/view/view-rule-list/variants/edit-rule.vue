@@ -4,6 +4,7 @@
   import { useRuleEditing } from '../composables/use-rule-editing'
   import type { RuleForm } from '../lib/rule-builder'
   import RuleBuilderDrawer from '../parts/rule-builder-drawer.vue'
+  import { sampleApplicationRules, sampleRuleCatalog, sampleRuleDetails } from '../sample'
   import ViewRuleList, { type RuleListRule } from '../view-rule-list.vue'
 
   const {
@@ -15,7 +16,7 @@
     openRule,
     addRule,
     applyRule
-  } = useRuleEditing()
+  } = useRuleEditing(undefined, sampleApplicationRules, sampleRuleDetails)
 
   const saving = ref(false)
   const applying = ref(false)
@@ -59,6 +60,7 @@
   <RuleBuilderDrawer
     v-model:open="builderOpen"
     :seed="editingRule"
+    :catalog="sampleRuleCatalog"
     :new-phase="newRulePhase"
     :saving="applying"
     @apply="onApply"

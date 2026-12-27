@@ -7,6 +7,13 @@
   import TopBarAuth from '../blocks/top-bar-auth.vue'
   import { useInAppLinks } from '../lib/in-app-links'
 
+  const failedRequest = {
+    host: 'www.example.com',
+    requestId: '8f3c91ab2e4d7a10',
+    time: '2026-11-18T14:02:11Z',
+    location: 'Ashburn, US (IAD)'
+  }
+
   const router = useRouter()
 
   useInAppLinks()
@@ -53,6 +60,7 @@
   </div>
   <StateEdgeErrorPage
     v-else
+    v-bind="failedRequest"
     @retry="onRetry"
     @back="onBack"
   />

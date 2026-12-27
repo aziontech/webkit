@@ -1,4 +1,4 @@
-# Form validation
+# StateFormValidation
 
 Every state a submit can land in, on one create form. The user's job is to create a resource and, when something stops the save, to know exactly which control to touch and that nothing they typed was lost. The primary is a short Create variable page (heading, four fields straight on the canvas, Cancel and Create); the variants walk it through validation, the in-flight lock, an unscoped failure, a conflict, success and loading. The Section variants carry the same rules to a long sectioned create page, where the server rejects the save because of one section: another user deleted the origin the form links to, so the page takes the user to that section, says what happened and that nothing else was lost, offers the one action that recovers (Reload origins) and marks the field with its own reason. The Section variants are a focused create page with their own creation header and no rail.
 
@@ -7,7 +7,6 @@ This block is a page body for a create page: render it under the focused creatio
 ## When to use
 
 - Use state-form-validation as the reference for every submit outcome of a create or edit form: required, invalid, in flight, conflict, section rejected, unscoped failure, saved.
-- As the reference for the submit states of any create or edit form: what happens on Create with gaps, while the request is in flight, and on each kind of answer.
 - A short create form with a handful of fields and no sections (a variable, a key, a token).
 - A long, sectioned create or edit form whose save can be rejected because of one section (a linked resource deleted or changed by someone else): SectionRejected, SectionReloading, SectionReloaded.
 
@@ -67,17 +66,17 @@ A server rejection a field owns lands in two places, never in a toast: a danger 
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
-### Section rejection (Section variants only)
+#### Section rejection (Section variants only)
 
 The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcrumb`, `DropdownMenu`, `Avatar`, `Subheader`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `FieldError` to the parts above. The Section variants are a Create service page under the creation header (`top-bar/top-bar-creation`): a back `IconButton` with a `Tooltip`, the `Brand`, a `Breadcrumb` (`Services › Create service`) and the account `DropdownMenu`. Each section is a `Subheader` over a flush `Card` whose `Item.List` holds `SettingsRow`s (`Input`, `MultiSelect`, `RadioGroup` with `variant="card"`, `Switch`, `NumberInput`), and a `SaveBar variant="centered"`, the create-page bar centred over the bottom of the page, holds Cancel and Save. The Origin heading carries an id so the save can scroll it into view; the danger `Alert` opens under it with an expand transition (`motion-reduce:transition-none`) and the recovery action (`Reload origins`, `variant="secondary"`, `loading` while it runs) in its `action` slot. The Origin `Select` takes `invalid` when the server says the chosen origin no longer exists, and keeps `invalid` with a new message once the list is reloaded without it, each with a one-line `FieldError`. While the list reloads a `Skeleton` named `Loading origins` stands in for the select and Save is disabled.
 
-### Result notices — through `toast`
+### Outcomes — through `toast`
 
 A toast shows the result of a save that no field owns: `toast.error` with **Try again** when the request failed and no field is to blame (row 3 of `skills/azion-ui-errors`), `toast.success` naming the new object when the save went through. Both use one `id`, and the previous result is dismissed when a new submit starts, so attempts never stack. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block fetches nothing and fakes no request: Create validates the draft, then emits `submit` with the values, and the page that owns the request passes back what happened. `FormValidationValues`, `FormValidationSaved` and `FormValidationProps` are exported from `state-form-validation.vue`; the Section variants export `FormValidationOrigin`, `FormValidationService` and `FormValidationSectionProps` from `variants/section-rejected.vue`. `sample.ts` holds the filled entries, the origins and the rejection message the variants pass.
+The block fetches nothing and fakes no request: Create validates the draft, then emits `submit` with the values, and the page that owns the request passes back what happened. `FormValidationValues`, `FormValidationSaved` and `FormValidationProps` are exported from `state-form-validation.vue`; the Section variants export `FormValidationOrigin`, `FormValidationService` and `FormValidationSectionProps` from `parts/service-form.vue`. `sample.ts` holds the filled entries, the origins and the rejection message the variants pass.
 
 | Prop               | Type                            | What it does                                                                                          |
 | ------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -88,18 +87,20 @@ The block fetches nothing and fakes no request: Create validates the draft, then
 | `saved`            | `FormValidationSaved`           | The variable the request created (`key`, `environment`): the success toast names it, the form clears. |
 | `defaultValues`    | `Partial<FormValidationValues>` | Entries the form opens with, such as a kept draft.                                                    |
 | `defaultSubmitted` | `boolean`                       | Opens with the validation messages shown, as after a press on Create.                                 |
+| `labels`           | `FormValidationLabels`          | Copy that replaces the English defaults, key by key.                                                  |
 
 | Event    | Payload           | When                                                             |
 | -------- | ----------------- | ---------------------------------------------------------------- |
 | `submit` | `(event, values)` | Create, or Try again in the error toast, with every field valid. |
 | `cancel` | `(event)`         | Cancel, or `Esc` on the page while it is not busy.               |
 
-The Section form takes `origins`, `originError`, `reloading` and `submitting`, and emits `submit` `(event, values)`, `cancel` `(event)` and `reload-origins` `(event)`. A chosen origin missing from a new `origins` list is cleared and flagged with Select an origin to continue.
+The Section form, `parts/service-form.vue`, takes `origins` (none by default), `originError` (empty by default), `defaultValues` (the entries it opens with), `reloading` and `submitting`, and emits `submit` `(event, values)`, `cancel` `(event)` and `reload-origins` `(event)`. A chosen origin missing from a new `origins` list is cleared and flagged with Select an origin to continue.
 
 To go live, render the block from a page that owns the request:
 
 ```vue
 <script setup lang="ts">
+  import { useCreateVariable } from '@/api'
   import StateFormValidation, { type FormValidationValues } from './state-form-validation.vue'
 
   const { create, pending, error, conflictKey, created } = useCreateVariable()
@@ -117,7 +118,7 @@ To go live, render the block from a page that owns the request:
 </template>
 ```
 
-Then delete `sample.ts` and its imports in the variants.
+Then delete `sample.ts` with the variants.
 
 ## Do
 

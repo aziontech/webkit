@@ -8,12 +8,14 @@
 
   import type { OnboardingFormAddress } from '../account-onboarding-form.vue'
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
-  import { cityOptions, countryOptions, stateOptions } from '../sample'
+  import { cityOptions, countryOptions, stateOptions } from '../onboarding-form-data'
 
   const props = withDefaults(
     defineProps<{
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<OnboardingFormCopy>
+      /** The page passed an account whose address the fields can take. */
+      accountInformation: boolean
     }>(),
     { labels: () => ({}) }
   )
@@ -39,7 +41,10 @@
       >
         <legend class="sr-only">{{ copy.addressTitle }}</legend>
 
-        <Field orientation="horizontal">
+        <Field
+          v-if="accountInformation"
+          orientation="horizontal"
+        >
           <Checkbox
             v-model="address.useAccountInformation"
             name="useAccountInformation"

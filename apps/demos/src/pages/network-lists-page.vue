@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { computed } from 'vue'
+  import { computed, onScopeDispose, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import NetworkLists, { type NetworkList } from '../blocks/view-network-lists.vue'
@@ -29,10 +29,20 @@
     }
   }
 
+  const deleting = ref(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+
   const onDelete = (_event: Event, list: NetworkList) => {
-    deleteNetworkList(list.id)
-    toast.success(`${list.name} deleted.`, { closable: true })
+    deleting.value = true
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      deleteNetworkList(list.id)
+      deleting.value = false
+      toast.success(`${list.name} deleted.`, { closable: true })
+    }, 600)
   }
+
+  onScopeDispose(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -40,6 +50,7 @@
     :network-lists="lists"
     :loading="loading"
     :error="error"
+    :deleting="deleting"
     @create="router.push('/console/network-lists/new')"
     @refresh="refresh()"
     @retry="refresh(clear)"

@@ -2,11 +2,18 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import AccountActivityHistory from '../../../../blocks/account/account-activity-history/account-activity-history.vue'
+import { sampleEvents, sampleNow } from '../../../../blocks/account/account-activity-history/sample'
 import Empty from '../../../../blocks/account/account-activity-history/variants/empty.vue'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountActivityHistory, {
+    ...options,
+    props: { events: sampleEvents, now: sampleNow, ...options.props }
+  })
 
 describe('account/account-activity-history', () => {
   it('rewords its heading and table through labels', () => {
-    const view = render(AccountActivityHistory, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Histórico de atividades',
@@ -22,13 +29,13 @@ describe('account/account-activity-history', () => {
   })
 
   it('repeats who did it in the event cell for a phone', () => {
-    const view = render(AccountActivityHistory)
+    const view = renderPage()
     const summary = view.container.querySelector<HTMLElement>('[data-slot="narrow-summary"]')
     expect(summary?.textContent).toMatch(/@example\.com/)
   })
 
   it('draws the category as a Tag, not a status', () => {
-    const view = render(AccountActivityHistory)
+    const view = renderPage()
     const table = view.getByRole('table', { name: 'Activity history' })
     expect(table.querySelector('[data-testid="tag"]')).not.toBeNull()
     expect(table.querySelector('[data-testid$="cell-status"]')).toBeNull()
@@ -67,6 +74,12 @@ describe('account/account-activity-history', () => {
       }
     })
     expect(view.container.textContent).toContain('Created the domain store.example.com')
+    expect(view.container.textContent).not.toContain('grace.hall@example.com')
+  })
+
+  it('shows no activity, never a sample, when no events are passed', () => {
+    const view = render(AccountActivityHistory)
+    expect(view.getByText('No activity in this period')).toBeTruthy()
     expect(view.container.textContent).not.toContain('grace.hall@example.com')
   })
 

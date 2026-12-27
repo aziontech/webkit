@@ -2,11 +2,15 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
+import { sampleTemplates } from '../../../../blocks/view/view-template-browser/sample'
+import Default from '../../../../blocks/view/view-template-browser/variants/default.vue'
 import NoMatch from '../../../../blocks/view/view-template-browser/variants/no-match.vue'
 import ViewTemplateBrowser, {
   type TemplateBrowserTemplate
 } from '../../../../blocks/view/view-template-browser/view-template-browser.vue'
 import { useToastRegion } from '../../toast-region'
+
+const viewTemplateBrowserProps = { templates: sampleTemplates }
 
 useToastRegion()
 
@@ -17,6 +21,7 @@ describe('view/view-template-browser block', () => {
   it('renames its heading, search and sections through labels', () => {
     const view = render(ViewTemplateBrowser, {
       props: {
+        ...viewTemplateBrowserProps,
         labels: {
           title: 'Modelos',
           searchAriaLabel: 'Buscar modelos',
@@ -31,7 +36,7 @@ describe('view/view-template-browser block', () => {
   })
 
   it('opens the preview from a tile and leads Deploy into the deploy template flow', async () => {
-    const view = render(ViewTemplateBrowser)
+    const view = render(Default)
     await fireEvent.click(view.getByRole('button', { name: 'Astro Blog' }))
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(within(drawer).getByText('README')).toBeTruthy()
@@ -63,7 +68,7 @@ describe('view/view-template-browser block', () => {
   })
 
   it('groups the templates by category', () => {
-    const view = render(ViewTemplateBrowser)
+    const view = render(ViewTemplateBrowser, { props: viewTemplateBrowserProps })
     const headings = view.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())
     expect(headings).toEqual(['Frameworks', 'Starters', 'Functions'])
   })
@@ -101,7 +106,9 @@ describe('view/view-template-browser block', () => {
   })
 
   it('opens the preview it is told to open', async () => {
-    const view = render(ViewTemplateBrowser, { props: { defaultPreview: 'hugo-docs' } })
+    const view = render(ViewTemplateBrowser, {
+      props: { ...viewTemplateBrowserProps, defaultPreview: 'hugo-docs' }
+    })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(within(drawer).getByText('example-org/templates/hugo-docs')).toBeTruthy()
   })
@@ -165,5 +172,13 @@ describe('view/view-template-browser with your own templates (A9-B07-12, A9-B07-
     })
     await view.rerender({ templates: [{ ...own }] })
     expect(within(document.body).queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('view/view-template-browser with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewTemplateBrowser)
+    await waitFor(() => expect(view.container.textContent).toContain('No templates yet'))
+    expect(view.container.textContent).not.toContain('Astro Blog')
   })
 })

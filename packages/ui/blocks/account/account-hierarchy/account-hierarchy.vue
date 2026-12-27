@@ -3,7 +3,6 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
-  import { toast } from '@aziontech/ui/toast'
   import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, nextTick, ref, useId, watch } from 'vue'
@@ -11,13 +10,12 @@
   import { useHierarchyFilter } from './composables/use-hierarchy-filter'
   import { useHierarchyInspector } from './composables/use-hierarchy-inspector'
   import { HIERARCHY_COPY, type HierarchyCopy } from './hierarchy-copy'
-  import { descendantsIn } from './hierarchy-model'
+  import { descendantsIn, firstBranchOf } from './hierarchy-model'
   import HierarchyDetails from './parts/hierarchy-details.vue'
   import HierarchyLabelsDrawer from './parts/hierarchy-labels-drawer.vue'
   import HierarchyMoveDrawer from './parts/hierarchy-move-drawer.vue'
   import HierarchyResources from './parts/hierarchy-resources.vue'
   import HierarchyToolbar from './parts/hierarchy-toolbar.vue'
-  import { sampleCurrentId, sampleResources, sampleRoleBindings } from './sample'
 
   /** The level of a resource in the hierarchy. */
   export type AccountHierarchyResourceType = 'organization' | 'group' | 'workspace'
@@ -60,7 +58,7 @@
   export type AccountHierarchyLabels = Partial<HierarchyCopy>
 
   export interface AccountHierarchyProps {
-    /** Every resource of the account, flat. Left out, the sample renders. */
+    /** Every resource of the account, flat. Left out, the page shows its empty state. */
     resources?: AccountHierarchyResource[]
     /** The id of the workspace the person is in, marked with a check. */
     currentId?: string
@@ -77,9 +75,9 @@
   type Resource = AccountHierarchyResource
 
   const props = withDefaults(defineProps<AccountHierarchyProps>(), {
-    resources: undefined,
-    currentId: undefined,
-    roleBindings: undefined,
+    resources: () => [],
+    currentId: '',
+    roleBindings: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -91,6 +89,7 @@
     move: [event: Event, payload: { resources: Resource[]; destination: Resource }]
     labels: [event: Event, payload: { resources: Resource[]; add: string[]; remove: string[] }]
     delete: [event: MouseEvent, resources: Resource[]]
+    /** @deprecated The page raises the toast of a move or a delete and handles its Undo, so this event never fires. */
     undo: [event: MouseEvent, payload: { action: 'move' | 'delete'; resources: Resource[] }]
   }>()
 
@@ -99,18 +98,13 @@
   const uid = useId()
   const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
   const blank = computed(() => props.loading || Boolean(props.error))
-  const source = computed<Resource[]>(() => props.resources ?? (blank.value ? [] : sampleResources))
   const items = ref<Resource[]>([])
   watch(
-    source,
+    () => props.resources,
     (next) => {
       items.value = [...next]
     },
     { immediate: true }
-  )
-  const currentId = computed(() => props.currentId ?? (props.resources ? '' : sampleCurrentId))
-  const roleBindings = computed(
-    () => props.roleBindings ?? (props.resources ? [] : sampleRoleBindings)
   )
   const refreshing = computed(() => props.loading && items.value.length > 0)
 
@@ -120,7 +114,14 @@
     () => !blank.value && (!items.value.length || (filtered.value && !visibleTree.value.length))
   )
 
-  const expanded = ref<string[]>(['org-1001', 'grp-2101'])
+  const expanded = ref<string[]>([])
+  watch(
+    () => items.value.length > 0,
+    (loaded) => {
+      if (loaded && !expanded.value.length) expanded.value = firstBranchOf(items.value)
+    },
+    { immediate: true }
+  )
   const parentIds = computed(() => [
     ...new Set(items.value.map((item) => item.parentId).filter((id) => id !== null))
   ])
@@ -150,7 +151,7 @@
     path: focusedPath,
     bindings: focusedBindings,
     totals: focusedTotals
-  } = useHierarchyInspector(items, focused, roleBindings)
+  } = useHierarchyInspector(items, focused, () => props.roleBindings)
   const openInspector = (_event: MouseEvent | KeyboardEvent, row: Resource) => {
     selectedKeys.value = [row.id]
     detailsOpen.value = true
@@ -159,9 +160,6 @@
     detailsOpen.value = false
     await nextTick()
     document.getElementById(`${uid}-details-toggle`)?.focus()
-  }
-  const notify = (...args: Parameters<typeof toast.success>) => {
-    if (!props.resources) toast.success(...args)
   }
 
   const moveOpen = ref(false)
@@ -192,26 +190,12 @@
       return
     }
     const ids = new Set(moving.value.map((item) => item.id))
-    const before = items.value
-    const moved = moving.value
     items.value = items.value.map((item) =>
       ids.has(item.id) ? { ...item, parentId: target.id } : item
     )
     expanded.value = [...new Set([...expanded.value, target.id])]
     moveOpen.value = false
-    emit('move', event, { resources: moved, destination: target })
-    notify(copy.value.moved(ids.size, target.name), {
-      description: copy.value.movedDescription,
-      actions: [
-        {
-          label: copy.value.undo,
-          onClick: (undoEvent) => {
-            items.value = before
-            emit('undo', undoEvent, { action: 'move', resources: moved })
-          }
-        }
-      ]
-    })
+    emit('move', event, { resources: moving.value, destination: target })
   }
 
   const deleteOpen = ref(false)
@@ -240,23 +224,10 @@
         ...descendantsOf(item.id).map((child) => child.id)
       ])
     )
-    const before = items.value
     items.value = items.value.filter((item) => !ids.has(item.id))
     selectedKeys.value = []
     deleteOpen.value = false
     emit('delete', event, removed)
-    notify(copy.value.deleted(ids.size), {
-      description: copy.value.deletedDescription,
-      actions: [
-        {
-          label: copy.value.undo,
-          onClick: (undoEvent) => {
-            items.value = before
-            emit('undo', undoEvent, { action: 'delete', resources: removed })
-          }
-        }
-      ]
-    })
   }
 
   const labelsOpen = ref(false)
@@ -290,7 +261,6 @@
       return { ...item, labels: [...next].sort() }
     })
     labelsOpen.value = false
-    notify(copy.value.labelsUpdated(ids.size))
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: Resource) => {

@@ -9,13 +9,20 @@ import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
 
 import type {
   VersionDetailEnvironment,
+  VersionDetailProps,
   VersionDetailResource,
   VersionDetailRevertDiff,
   VersionDetailSettings,
   VersionDetailVersion
 } from './detail-version.vue'
 import { blankSetting, type CacheSetting } from './detail-version-cache'
-import type { DeviceGroup, FunctionInstance, FunctionOption } from './detail-version-lists'
+import type {
+  DeviceGroup,
+  FunctionInstance,
+  FunctionOption,
+  SourceFile,
+  SourceTree
+} from './detail-version-lists'
 
 export const sampleNow = new Date(Date.UTC(2026, 10, 12, 16)).toISOString()
 
@@ -257,16 +264,6 @@ export const sampleFunctionInstances: FunctionInstance[] = [
   }
 ]
 
-type SourceFile = { bytes: number; ext: string; modifiedAt: string; author: string }
-type SourceFolder = { children: SourceTree }
-export type SourceTreeEntry = SourceFile | SourceFolder
-export interface SourceTree {
-  [name: string]: SourceTreeEntry
-}
-
-export const isSourceFolder = (entry: SourceTreeEntry | undefined): entry is SourceFolder =>
-  Boolean(entry && 'children' in entry)
-
 export const sampleBucket = 'web-app-assets'
 const file = (bytes: number, ext: string, author: string): SourceFile => ({
   bytes,
@@ -332,3 +329,17 @@ export const sampleCacheSettings: CacheSetting[] = [
     modifiedAt: '2026-11-03T12:00:00Z'
   }
 ]
+
+export const sampleVersionPage = {
+  resource: sampleResource,
+  versions: sampleVersions,
+  settings: sampleSettings,
+  revertDiff: sampleRevertDiff,
+  now: sampleNow,
+  lists: {
+    source: { bucket: sampleBucket, files: sampleSourceTree },
+    deviceGroups: { records: sampleDeviceGroups },
+    cacheSettings: { records: sampleCacheSettings },
+    functionInstances: { records: sampleFunctionInstances, functions: sampleFunctionOptions }
+  }
+} satisfies VersionDetailProps & { settings: VersionDetailSettings }

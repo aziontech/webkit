@@ -1,4 +1,5 @@
 import type { HomeDashboardMetrics, HomeDashboardResource } from './dashboard-home.vue'
+import type { SummaryActivity, SummaryTemplate, SummaryUsage, SummaryZone } from './summary-types'
 
 export const sampleUserName = 'Alex'
 
@@ -116,37 +117,6 @@ export const sampleRecents: HomeDashboardResource[] = [
 
 export const sampleRegisteredDomains: string[] = ['example.com', 'example.org', 'example.net']
 
-export type SummaryOperation = 'created' | 'edited' | 'deleted'
-
-export type SummaryZoneStatus = 'active' | 'inactive'
-
-export interface SummaryZone {
-  id: string
-  name: string
-  domain: string
-  status: SummaryZoneStatus
-  author: string
-  modifiedAt: string
-}
-
-export interface SummaryActivity {
-  id: string
-  date: string | Date
-  operation: SummaryOperation
-  type: string
-  resource: string
-  email: string
-}
-
-export interface SummaryTemplate {
-  id: string
-  name: string
-  icon: string
-  description: string
-  vendor: string
-  version: string
-}
-
 export const sampleSummaryRange = 'Jul 14, 2026, 6:56 PM – Jul 14, 2026, 7:56 PM UTC'
 
 export const sampleSummaryZones: SummaryZone[] = [
@@ -210,12 +180,6 @@ export const sampleSummaryActivity: SummaryActivity[] = [
     email: 'jane.doe@example.com'
   }
 ]
-
-export interface SummaryUsage {
-  id: string
-  label: string
-  value: string
-}
 
 export const sampleSummaryUsage: SummaryUsage[] = [
   { id: 'dns-zones', label: 'DNS zones', value: '2' },

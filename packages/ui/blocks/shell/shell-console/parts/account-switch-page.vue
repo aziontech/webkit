@@ -18,10 +18,7 @@
   import { computed, nextTick, onMounted, onUnmounted, ref, useId, watchEffect } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
-  import {
-    sampleAccountTypes as accountTypes,
-    type ShellConsoleSwitchAccount as Account
-  } from '../sample'
+  import { ACCOUNT_TYPES, type ShellConsoleSwitchAccount as Account } from '../console-types'
   import ShellConsole, { type ShellConsoleProps } from '../shell-console.vue'
   import AccountSwitchTable, {
     type ShellConsoleAccountRow as AccountRow
@@ -103,10 +100,10 @@
           depth,
           hasChildren,
           expanded,
-          typeLabel: accountTypes[entry.type].label,
-          typeIcon: accountTypes[entry.type].icon,
-          typeSeverity: accountTypes[entry.type].severity,
-          typeVariant: accountTypes[entry.type].variant
+          typeLabel: copy.value[ACCOUNT_TYPES[entry.type].copyKey],
+          typeIcon: ACCOUNT_TYPES[entry.type].icon,
+          typeSeverity: ACCOUNT_TYPES[entry.type].severity,
+          typeVariant: ACCOUNT_TYPES[entry.type].variant
         })
         if (hasChildren && expanded) walk(entry.id, depth + 1)
       }

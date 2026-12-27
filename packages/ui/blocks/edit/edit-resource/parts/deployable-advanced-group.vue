@@ -2,7 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
-  import Select from '@aziontech/ui/select'
+  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tag from '@aziontech/ui/tag'
@@ -10,12 +10,20 @@
 
   import { optionLabel } from '../lib/option-label'
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
-  import { sampleLinkedEnvironments as linkedEnvironments } from '../sample'
-  import { useDeployableSettingsContext } from '../use-deployable-settings'
+  import {
+    type DeployableLinkedEnvironment,
+    useDeployableSettingsContext
+  } from '../use-deployable-settings'
   import DeployableMtlsGroup from './deployable-mtls-group.vue'
   import DeployableProtocolGroup from './deployable-protocol-group.vue'
 
   export interface DeployableAdvancedGroupProps {
+    /** The environments and the deployment settings each can use. */
+    linkedEnvironments: DeployableLinkedEnvironment[]
+    /** The trusted CA certificates of the account. */
+    trustedCas: SelectOptionItem[]
+    /** The certificate revocation lists of the account. */
+    revocationLists: SelectOptionItem[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -24,12 +32,16 @@
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    'manage-deployment-settings': [event: MouseEvent]
+  }>()
+
   const { form, saving, advancedOpen } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const settingName = (value: string) =>
-    optionLabel(linkedEnvironments.flatMap((environment) => environment.options))(value)
+    optionLabel(props.linkedEnvironments.flatMap((environment) => environment.options))(value)
 </script>
 
 <template>
@@ -51,11 +63,15 @@
             severity="info"
             size="small"
             :action-label="copy.manageDeploymentSettings"
+            @action="(event: MouseEvent) => emit('manage-deployment-settings', event)"
           >
             {{ copy.deploymentSettingsInfo }}
           </Alert>
 
-          <Card :padded="false">
+          <Card
+            v-if="linkedEnvironments.length"
+            :padded="false"
+          >
             <template #default>
               <Item.List>
                 <SettingsRow
@@ -108,7 +124,11 @@
 
       <DeployableProtocolGroup :labels="labels" />
 
-      <DeployableMtlsGroup :labels="labels" />
+      <DeployableMtlsGroup
+        :trusted-cas="trustedCas"
+        :revocation-lists="revocationLists"
+        :labels="labels"
+      />
     </div>
   </SettingsGroup>
 </template>

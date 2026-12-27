@@ -12,12 +12,10 @@
   import { optionLabel } from '../lib/option-label'
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
-    sampleDeployableCipherSuites as cipherSuiteOptions,
-    sampleDeployableHttp3Ports as http3PortOptions,
-    sampleDeployableHttpPorts as httpPortOptions,
-    sampleDeployableHttpsPorts as httpsPortOptions,
-    sampleDeployableTlsVersions as tlsVersionOptions
-  } from '../sample'
+    deployableCipherSuites,
+    deployablePorts,
+    deployableTlsVersions
+  } from '../lib/resource-options'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
   export interface DeployableProtocolGroupProps {
@@ -32,11 +30,14 @@
   const { form, saving, secure, missing, setHttps, setHttp3 } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const ports = computed(() => deployablePorts(copy.value))
+  const tlsVersionOptions = computed(() => deployableTlsVersions(copy.value))
+  const cipherSuiteOptions = computed(() => deployableCipherSuites(copy.value))
 
   const portsLabel = (values: number[]) =>
-    values.map((value) => optionLabel([...httpPortOptions, ...httpsPortOptions])(value)).join(', ')
-  const tlsVersionLabel = optionLabel(tlsVersionOptions)
-  const cipherSuiteLabel = optionLabel(cipherSuiteOptions)
+    values
+      .map((value) => optionLabel([...ports.value.http, ...ports.value.https])(value))
+      .join(', ')
 </script>
 
 <template>
@@ -54,7 +55,7 @@
             :description="copy.deployableHttpPortsDescription"
           >
             <MultiSelect
-              :options="httpPortOptions"
+              :options="ports.http"
               v-model="form.protocols.httpPorts"
               size="large"
               class="w-full"
@@ -96,7 +97,7 @@
             :description="copy.deployableHttpsPortsDescription"
           >
             <MultiSelect
-              :options="httpsPortOptions"
+              :options="ports.https"
               v-model="form.protocols.httpsPorts"
               size="large"
               class="w-full"
@@ -140,7 +141,7 @@
             :description="copy.http3PortsDescription"
           >
             <MultiSelect
-              :options="http3PortOptions"
+              :options="ports.http3"
               v-model="form.protocols.http3Ports"
               size="large"
               class="w-full"
@@ -176,7 +177,7 @@
               size="large"
               class="w-full"
               :readonly="saving"
-              :display-value="tlsVersionLabel"
+              :display-value="optionLabel(tlsVersionOptions)"
             >
               <Select.Trigger
                 class="w-full"
@@ -197,7 +198,7 @@
               size="large"
               class="w-full"
               :readonly="saving"
-              :display-value="cipherSuiteLabel"
+              :display-value="optionLabel(cipherSuiteOptions)"
             >
               <Select.Trigger
                 class="w-full"

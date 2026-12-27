@@ -279,7 +279,10 @@
                   :disabled="saving"
                   @update:model-value="errors.body = ''"
                 >
-                  <template #footer>
+                  <template
+                    v-if="placeholderGroups.length"
+                    #footer
+                  >
                     <DropdownMenu
                       side="top"
                       @select="insertPlaceholder"

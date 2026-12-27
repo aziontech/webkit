@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
 import AiChat from '../../../../blocks/ai/ai-chat/ai-chat.vue'
+import { sampleChatProps } from '../../../../blocks/ai/ai-chat/sample'
 import Agent from '../../../../blocks/ai/ai-chat/variants/agent.vue'
 import Artifact from '../../../../blocks/ai/ai-chat/variants/artifact.vue'
 import Generative from '../../../../blocks/ai/ai-chat/variants/generative.vue'
@@ -236,7 +237,7 @@ describe('ai/ai-chat', () => {
   })
 
   it('emits send from a starter prompt', async () => {
-    const view = render(AiChat)
+    const view = render(AiChat, { props: sampleChatProps })
     const [chips, list] = view.getAllByRole('button', { name: 'Deploy a Next.js app from GitHub' })
     expect(chips.closest('[data-variant]')).toHaveAttribute('data-variant', 'outline')
     expect(list.closest('[data-variant]')).toHaveAttribute('data-variant', 'ghost')
@@ -250,7 +251,7 @@ describe('ai/ai-chat', () => {
   })
 
   it('leaves the draft and its files in the composer when a suggestion is sent', async () => {
-    const view = render(AiChat)
+    const view = render(AiChat, { props: sampleChatProps })
     const input = view.getByTestId('prompt-input-attach-button__input') as HTMLInputElement
     const transfer = new DataTransfer()
     transfer.items.add(new File(['hello'], 'notes.pdf', { type: 'application/pdf' }))
@@ -350,7 +351,9 @@ describe('ai/ai-chat', () => {
 
   it('picks the model in the composer only, and the header shows the chat title', async () => {
     await page.viewport(1280, 900)
-    const view = render(AiChat, { props: { messages: thread, activeKey: 'h2' } })
+    const view = render(AiChat, {
+      props: { ...sampleChatProps, messages: thread, activeKey: 'h2' }
+    })
     const header = view.container.querySelector('header')!
     expect(within(header).queryByRole('button', { name: /Gemini|Claude/ })).toBeNull()
     expect(within(header).getByRole('heading', { level: 1 }).textContent?.trim()).not.toBe('')
@@ -377,7 +380,9 @@ describe('ai/ai-chat', () => {
   })
 
   it('asks before Delete removes the open conversation', async () => {
-    const view = render(AiChat, { props: { messages: thread, activeKey: 'h2' } })
+    const view = render(AiChat, {
+      props: { ...sampleChatProps, messages: thread, activeKey: 'h2' }
+    })
     await userEvent.click(view.getAllByRole('button', { name: 'More conversation actions' })[0]!)
     await userEvent.click(await view.findByRole('menuitem', { name: 'Delete' }))
     const dialog = await waitFor(() => {
@@ -392,7 +397,7 @@ describe('ai/ai-chat', () => {
   })
 
   it('turns a tool on from the composer "+" menu and shows it as a chip', async () => {
-    const view = render(AiChat)
+    const view = render(AiChat, { props: sampleChatProps })
     const plus = await waitFor(() => {
       const button = view.getByRole('button', { name: 'Attach files' })
       expect(button).toHaveAttribute('aria-haspopup')
@@ -406,7 +411,7 @@ describe('ai/ai-chat', () => {
   })
 
   it('opens the conversation history and starts a new chat from it', async () => {
-    const view = render(AiChat, { props: { messages: thread } })
+    const view = render(AiChat, { props: { ...sampleChatProps, messages: thread } })
     await userEvent.click(view.getByRole('button', { name: 'Open conversation history' }))
     const drawer = await waitFor(() => {
       const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')
@@ -504,7 +509,7 @@ describe('ai/ai-chat', () => {
       useToastRegion()
 
       it('offers Undo, which brings the thread back', async () => {
-        const view = render(AiChat, { props: { messages: thread } })
+        const view = render(AiChat, { props: { ...sampleChatProps, messages: thread } })
         const panel = within(await historyPanel(view))
         const title = 'Why does storefront return 502 errors?'
         expect(panel.getByText(title)).toBeTruthy()
@@ -523,14 +528,14 @@ describe('ai/ai-chat', () => {
     })
 
     it('reports the conversation picked in the history', async () => {
-      const view = render(AiChat, { props: { messages: thread } })
+      const view = render(AiChat, { props: { ...sampleChatProps, messages: thread } })
       const panel = within(await historyPanel(view))
       await userEvent.click(panel.getByText('Purge the cache after a deploy'))
       expect(view.emitted('update:activeKey')).toEqual([['h2']])
     })
 
     it('keeps the history row actions outside the row button', async () => {
-      const view = render(AiChat, { props: { messages: thread } })
+      const view = render(AiChat, { props: { ...sampleChatProps, messages: thread } })
       const history = await historyPanel(view)
       expect(history.querySelectorAll('button button, button [tabindex]')).toHaveLength(0)
       const row = within(history).getByText('Purge the cache after a deploy').closest('li')!
@@ -540,7 +545,7 @@ describe('ai/ai-chat', () => {
     })
 
     it('shows the product the thread started on and how many it touches', async () => {
-      const view = render(AiChat, { props: { messages: thread } })
+      const view = render(AiChat, { props: { ...sampleChatProps, messages: thread } })
       const history = await historyPanel(view)
       const row = within(history).getByText('Why does storefront return 502 errors?').closest('li')!
       expect(row.querySelector('.az-applications')).not.toBeNull()
@@ -566,7 +571,7 @@ describe('ai/ai-chat', () => {
     })
 
     it('keeps Discard draft apart, last and in red in the touch menu of a row', async () => {
-      const view = render(AiChat, { props: { messages: thread } })
+      const view = render(AiChat, { props: { ...sampleChatProps, messages: thread } })
       const panel = within(await historyPanel(view))
       const trigger = panel
         .getAllByRole('button', { name: 'Thread actions' })
@@ -710,7 +715,7 @@ describe('ai/ai-chat', () => {
       ]
       for (const byApp of [false, true]) {
         const view = render(AiChat, {
-          props: { messages: thread, activeKey: byApp ? 'h1' : null }
+          props: { ...sampleChatProps, messages: thread, activeKey: byApp ? 'h1' : null }
         })
         const [promptRow] = await actionRows(view)
         await userEvent.click(within(promptRow!).getByRole('button', { name: 'Edit message' }))

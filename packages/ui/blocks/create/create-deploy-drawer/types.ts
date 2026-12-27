@@ -156,3 +156,11 @@ export interface DeployDrawerTarget {
   /** The environments and projects it reaches, already phrased. */
   environments: string
 }
+
+/** A project the service is already bound to. */
+export interface DeployDrawerBoundProject extends DeployDrawerProject {
+  /** Stable key. */
+  id: string
+  /** The environment it last deployed to; empty for none. */
+  environment: string
+}

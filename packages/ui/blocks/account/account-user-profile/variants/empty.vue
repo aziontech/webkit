@@ -1,6 +1,11 @@
 <script setup lang="ts">
   import AccountUserProfile from '../account-user-profile.vue'
-  import { sampleProfile } from '../sample'
+  import {
+    sampleNotifications,
+    samplePreferences,
+    sampleProfile,
+    sampleSecurityPolicy
+  } from '../sample'
   import type { UserProfileData, UserProfileYearActivity } from '../user-profile-model'
 
   const profile: UserProfileData = { ...sampleProfile, memberSince: '2026' }
@@ -24,5 +29,8 @@
   <AccountUserProfile
     :profile="profile"
     :years="years"
+    :security-policy="sampleSecurityPolicy"
+    :notifications="sampleNotifications"
+    :preferences="samplePreferences"
   />
 </template>

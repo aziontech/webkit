@@ -29,13 +29,12 @@
     STATUS_SEVERITY,
     statusLabel
   } from './lib/revocation-status'
-  import { type RevocationListRow, sampleRowFrom } from './lib/revocation-table'
+  import type { RevocationListRow } from './lib/revocation-table'
   import DeleteRevocationListDialog from './parts/delete-revocation-list-dialog.vue'
   import RevocationListControls from './parts/revocation-list-controls.vue'
   import RevocationListDrawer from './parts/revocation-list-drawer.vue'
   import RevocationListRowActions from './parts/revocation-list-row-actions.vue'
   import RevocationListsEmpty from './parts/revocation-lists-empty.vue'
-  import { sampleRevocationLists } from './sample'
 
   /** Whether a list is still in date: Expiring soon within seven days of its next update. */
   export type RevocationListStatus = 'Current' | 'Expiring soon' | 'Expired'
@@ -109,7 +108,7 @@
   export type ViewRevocationListsLabels = Partial<RevocationListsCopy>
 
   export interface ViewRevocationListsProps {
-    /** The lists; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The lists; filtered, sorted and paged in the browser. Left out or empty, the page says there are no lists yet. */
     revocationLists?: RevocationList[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
@@ -117,7 +116,7 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
-    /** The time statuses are computed against. Left out, the sample clock with the sample, the current time otherwise. */
+    /** The time statuses are computed against. Left out, the current time. */
     now?: Date
     /** The create or replace request is in flight: the drawer locks and its button spins. */
     saving?: boolean
@@ -164,26 +163,14 @@
 
   const { formatNumber } = useLocale()
   const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
-  const clock = useRevocationClock(
-    () => props.now,
-    () => Boolean(props.revocationLists || props.fetch)
-  )
-  const relativeNow = computed(
-    () => props.now ?? (props.revocationLists || props.fetch ? undefined : clock.value)
-  )
+  const clock = useRevocationClock(() => props.now)
   const statusOf = (list: RevocationList) => revocationStatus(list.nextUpdate, clock.value)
   const withStatus = (list: RevocationList): RevocationListRow => ({
     ...list,
     status: statusOf(list)
   })
 
-  const sampleRows = ref<RevocationList[]>(sampleRevocationLists)
-  const sampleMode = computed(() => props.revocationLists === undefined && !props.fetch)
-  const items = computed(() =>
-    (
-      props.revocationLists ?? (props.fetch || props.loading || props.error ? [] : sampleRows.value)
-    ).map(withStatus)
-  )
+  const items = computed(() => (props.revocationLists ?? []).map(withStatus))
 
   const collection = useRevocationCollection({
     items,
@@ -266,27 +253,16 @@
     if (event instanceof KeyboardEvent) emit('row-action', event, { value: 'view', list: row })
   }
 
-  const toSampleRow = (values: RevocationListValues, base?: RevocationList) =>
-    sampleRowFrom(values, clock.value, String(7_120_400 + sampleRows.value.length), base)
-
   const onSubmit = (event: Event, values: RevocationListValues) => {
     const list = replacing.value
     if (list) emit('replace', event, { list, values })
     else emit('create', event, values)
-    if (!sampleMode.value) return
-    sampleRows.value = list
-      ? sampleRows.value.map((row) => (row.id === list.id ? toSampleRow(values, row) : row))
-      : [...sampleRows.value, toSampleRow(values)]
-    drawerOpen.value = false
   }
 
   const confirmDelete = (event: Event) => {
     const list = pending.value
     if (!list || props.deleting) return
     emit('delete', event, list)
-    if (!sampleMode.value) return
-    sampleRows.value = sampleRows.value.filter((item) => item.id !== list.id)
-    deleteOpen.value = false
   }
 </script>
 
@@ -358,7 +334,7 @@
         >
           <template #default>
             <ConfigProvider
-              :now="relativeNow"
+              :now="now"
               class="flex min-h-0 flex-1 flex-col"
             >
               <DataTable

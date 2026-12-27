@@ -1,3 +1,4 @@
+import type { SelectOptionItem } from '@aziontech/ui/select'
 import {
   computed,
   type ComputedRef,
@@ -10,7 +11,6 @@ import {
   toRaw
 } from 'vue'
 
-import type { DeployableDomainRow, sampleDeployableResource } from './sample'
 import type { SettingsRequest } from './use-deploy-on-save'
 import {
   useSettingsDraft,
@@ -18,9 +18,101 @@ import {
   type UseSettingsDraftReturn
 } from './use-settings-draft'
 
-export type DeployableResourceRecord = typeof sampleDeployableResource & {
+/** One domain the resource answers on. */
+export interface DeployableDomainRow {
+  /** The domain id. */
+  id: string
+  /** The host name. */
+  domain: string
+  /** The environment the domain answers in. */
+  environment: string
+  /** The deployment policy of that environment. */
+  policy: string
+  /** The certificate the domain is served with; empty when none is issued yet. */
+  certificate: string
+  /** The platform generated the domain; it cannot be edited or deleted. */
+  generated: boolean
+}
+
+/** One environment of the breadcrumb switcher. */
+export interface DeployableEnvironment {
+  /** The environment name. */
+  name: string
+  /** Its deployment policy, such as Single or Versioned. */
+  policy: string
+}
+
+/** One environment whose deployment settings the resource picks. */
+export interface DeployableLinkedEnvironment extends DeployableEnvironment {
+  /** The deployment settings the environment uses now. */
+  settingsId: string
+  /** Whether the platform linked them, rather than a person. */
+  auto: boolean
+  /** The deployment settings it can use. */
+  options: SelectOptionItem[]
+}
+
+/** The protocols the resource answers. */
+export interface DeployableProtocols {
+  /** The ports that answer HTTP. */
+  httpPorts: number[]
+  /** Whether the resource answers HTTPS. */
+  useHttps: boolean
+  /** The ports that answer HTTPS. */
+  httpsPorts: number[]
+  /** Whether the resource answers HTTP/3. */
+  useHttp3: boolean
+  /** The ports that answer HTTP/3. */
+  http3Ports: number[]
+  /** The lowest TLS version accepted. */
+  minimumTlsVersion: string
+  /** The id of the cipher suite. */
+  cipherSuite: number
+}
+
+/** Mutual authentication: whether and how clients present a certificate. */
+export interface DeployableMtls {
+  /** Whether clients present a certificate. */
+  enabled: boolean
+  /** What happens when it cannot be verified: enforce or permissive. */
+  mode: string
+  /** The id of the trusted CA certificate. */
+  certificate: string
+  /** The ids of the revocation lists. */
+  crl: string[]
+}
+
+/** The settings of a deployable resource, as the form edits them. */
+export interface DeployableResourceRecord {
+  /** The resource name. */
+  name: string
+  /** Whether the resource serves traffic. */
+  active: boolean
+  /** The deployment settings picked per environment, by environment name. */
+  deploymentSettings: Record<string, string>
+  /** The protocols the resource answers. */
+  protocols: DeployableProtocols
+  /** Mutual authentication. */
+  mtls: DeployableMtls
   /** The domains the resource answers on; part of the form, so an added or removed domain makes it dirty and goes out with the save. */
   domains: DeployableDomainRow[]
+}
+
+export const NO_DEPLOYABLE_RESOURCE: DeployableResourceRecord = {
+  name: '',
+  active: false,
+  deploymentSettings: {},
+  protocols: {
+    httpPorts: [],
+    useHttps: false,
+    httpsPorts: [],
+    useHttp3: false,
+    http3Ports: [],
+    minimumTlsVersion: 'tls_1_3',
+    cipherSuite: 7
+  },
+  mtls: { enabled: false, mode: 'enforce', certificate: '', crl: [] },
+  domains: []
 }
 
 /** A field Save requires a value for. */

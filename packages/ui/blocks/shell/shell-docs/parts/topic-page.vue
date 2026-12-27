@@ -11,13 +11,12 @@
   import { computed } from 'vue'
 
   import { DOCS_COPY, type DocsCopy } from '../docs-copy'
-  import { sampleTopics } from '../sample'
   import type { ShellDocsLabels, ShellDocsTopic } from '../shell-docs.vue'
 
   export interface ShellDocsTopicPageProps {
     /** Path of the page to render; it names one of `topics`. */
     href?: string
-    /** Every page of the docs tree, in reading order. Left out, the sample tree renders. */
+    /** Every page of the docs tree, in reading order. Left out, or without `href` in it, nothing renders. */
     topics?: ShellDocsTopic[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: ShellDocsLabels
@@ -25,14 +24,14 @@
 
   const props = withDefaults(defineProps<ShellDocsTopicPageProps>(), {
     href: '/docs/functions',
-    topics: () => sampleTopics,
+    topics: () => [],
     labels: () => ({})
   })
 
   const copy = computed<DocsCopy>(() => ({ ...DOCS_COPY, ...props.labels }))
 
-  const topic = computed<ShellDocsTopic | undefined>(
-    () => props.topics.find((item) => item.href === props.href) ?? props.topics[0]
+  const topic = computed<ShellDocsTopic | undefined>(() =>
+    props.topics.find((item) => item.href === props.href)
   )
 
   const byHref = (href?: string) => props.topics.find((item) => item.href === href)

@@ -1,4 +1,4 @@
-# Configurable dashboard
+# DashboardConfigurable
 
 A dashboard the reader arranges: they move cards, change how many columns a card spans and how tall it
 is, and keep that layout. It serves readers who come back to the same page every day and care about
@@ -38,7 +38,7 @@ layout controls: the reader arranges the cards on the dashboard's own page.
 ### B. Edit layout, Done and Reset layout — `Button` (required)
 
 `Edit layout` (outlined) turns editing on and becomes `Done` (primary) with `aria-pressed` reflecting
-the mode. `Reset layout` (transparent) appears only once the layout differs from the default. While
+the mode. `Reset layout` (ghost) appears only once the layout differs from the default. While
 editing, one line of help sits beside the buttons: how to drag, resize and use the keyboard.
 
 ### C. Grid — `DashboardGrid` (required)
@@ -82,7 +82,7 @@ crosshair on every card. A legend with totals appears only when a card has more 
 
 ### J. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### K. Move up and Move down — `IconButton` (required in edit mode on one column)
 
@@ -96,7 +96,7 @@ When no series has data yet, one bordered page-level `EmptyState` replaces the g
 
 ## Data
 
-The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
+The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The layout is a model, so the page can save it per user.
 
 | Prop              | Type                          | What it does                                                                                                                            |
 | ----------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,6 +120,7 @@ To go live, render the block from a page that owns the request and the saved lay
 
 ```vue
 <script setup lang="ts">
+  import { useSavedLayout, useTrafficOverview } from '@/api'
   import DashboardConfigurable from './dashboard-configurable.vue'
 
   const { data, pending, error, refresh } = useTrafficOverview()
@@ -139,7 +140,7 @@ To go live, render the block from a page that owns the request and the saved lay
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -188,8 +189,7 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-analytics`: the static version of the same cards.
+- `dashboard/dashboard-analytics`: the same cards in a fixed order, when the order tells the story.
 - `dashboard/dashboard-home`: Home, which takes this dashboard as a section in its default slot (`headingLevel` 2).
-- `dashboard/dashboard-analytics`: a fixed dashboard when the order tells the story.
 - `DashboardGrid`: the grid component: layout model, bounds, reorder, resize and announcements.
 - `ChartCard`: the card inside each item, with the drag handle and resize corner.

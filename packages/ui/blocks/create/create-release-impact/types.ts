@@ -104,3 +104,39 @@ export interface ReleaseImpactResourceOption {
   /** One line under the name, such as its kind or the version it serves. */
   description?: string
 }
+
+/** A Deployment Setting the ChooseSettings step offers. */
+export interface ReleaseImpactDeploymentSetting {
+  /** Setting identifier, sent by `continue`. */
+  id: string
+  /** Setting name. */
+  name: string
+  /** One line with its binding and version policy. */
+  policy: string
+  /** The environments it deploys to. */
+  environments: string[]
+  /** The workloads it affects; null while the count loads. */
+  workloads: number | null
+  /** More than one service deploys with it. */
+  shared?: boolean
+  /** The platform keeps it. */
+  managed?: boolean
+}
+
+/** A group of Deployment Settings under one heading. */
+export interface ReleaseImpactSettingsGroup {
+  /** Group key. */
+  key: string
+  /** Group heading. */
+  label: string
+  /** Its settings can be picked; false draws each as a note with `notice` and `action`. */
+  selectable: boolean
+  /** Why its settings cannot be picked. */
+  notice?: string
+  /** Label of the link that makes them available. */
+  action?: string
+  /** Where that link goes. */
+  href?: string
+  /** The settings of the group. */
+  items: ReleaseImpactDeploymentSetting[]
+}

@@ -5,17 +5,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import type { Component } from 'vue'
 
+import { sampleEdgeRequest } from '../../../../blocks/state/state-edge-error-page/sample'
 import StateEdgeErrorPage from '../../../../blocks/state/state-edge-error-page/state-edge-error-page.vue'
 import ApplicationError from '../../../../blocks/state/state-edge-error-page/variants/application-error.vue'
 import ApplicationTimeout from '../../../../blocks/state/state-edge-error-page/variants/application-timeout.vue'
 import ApplicationUnavailable from '../../../../blocks/state/state-edge-error-page/variants/application-unavailable.vue'
 import Blocked from '../../../../blocks/state/state-edge-error-page/variants/blocked.vue'
 import NotFound from '../../../../blocks/state/state-edge-error-page/variants/not-found.vue'
+import Preview from '../../../../blocks/state/state-edge-error-page/variants/preview.vue'
 import RateLimited from '../../../../blocks/state/state-edge-error-page/variants/rate-limited.vue'
 import { expectNoA11yViolations } from '../../axe'
 
 const STATES: Array<[string, Component, string]> = [
-  ['Default', StateEdgeErrorPage, '502'],
+  ['Default', Preview, '502'],
   ['ApplicationTimeout', ApplicationTimeout, '504'],
   ['ApplicationError', ApplicationError, '500'],
   ['ApplicationUnavailable', ApplicationUnavailable, '503'],
@@ -194,6 +196,16 @@ describe('state/state-edge-error-page', () => {
     expect(blocked.getByRole('link', { name: /Go to home page/ }).getAttribute('href')).toBe(
       'https://www.example.com/'
     )
+  })
+
+  it('shows no request details of its own when the app passes none', async () => {
+    const view = render(StateEdgeErrorPage, { props: { recovery: 'home' } })
+    await cardsLoaded(view.container)
+    expect(view.queryByText('Request ID')).toBeNull()
+    expect(view.getByRole('link', { name: 'Go to home page' }).getAttribute('href')).toBe('/')
+    for (const value of Object.values(sampleEdgeRequest))
+      expect(view.container.textContent).not.toContain(value)
+    await expectNoA11yViolations(view.container)
   })
 
   it('rewords its page through labels', () => {

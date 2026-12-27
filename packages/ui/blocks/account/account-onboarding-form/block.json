@@ -6,7 +6,7 @@
   "keyboard": {
     "entry": "field"
   },
-  "summary": "The /signup/onboarding screen, frame included: the signed-out `AppHeader`, whose Cancel setup at the start clears the answers and emits `cancel`, over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant=\"card\"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.",
+  "summary": "The full-page screen where a new account creates its organization, in three steps: names and mark, plan, and how the platform will be used, beside a wireframe of the app it opens. Use it once, right after sign-up; to change the plan of an existing account use `account/account-change-plan-drawer`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -33,7 +33,9 @@
   "steps": ["organization", "plan", "profile"],
   "primary": {
     "name": "Organization",
-    "file": "account-onboarding-form.vue"
+    "summary": "Use as the first step: the person's name, the organization name and the color of its mark, with Continue gated on both names.",
+    "file": "account-onboarding-form.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -48,18 +50,31 @@
     "parts/upgrade-charge-card.vue",
     "parts/upgrade-drawer.vue",
     "parts/upgrade-payment-card.vue",
-    "composables/use-create-outcome.ts"
+    "composables/use-create-outcome.ts",
+    "composables/use-upgrade-draft.ts"
   ],
   "variants": [
     {
       "name": "Plan",
-      "summary": "Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.",
+      "summary": "Use to open on step 2 of 3: the plans as rows. A free plan selects at once; a paid one opens the upgrade drawer and selects only after Upgrade.",
       "file": "variants/plan.vue"
     },
     {
       "name": "Profile",
-      "summary": "Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.",
+      "summary": "Use to open on step 3 of 3: the usage and role questions, the onboarding session switch and Create organization.",
       "file": "variants/profile.vue"
+    },
+    {
+      "name": "Creating",
+      "summary": "Use while the create request runs: the last step and Cancel setup lock and Create organization spins.",
+      "file": "variants/creating.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the organization was not created: a danger alert with the reason and Try again over the last step, with every answer kept.",
+      "file": "variants/error.vue",
+      "visual": true
     }
   ]
 }

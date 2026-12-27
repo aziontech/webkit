@@ -272,9 +272,9 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | removed | `svg/azion/technologies` | the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand and variant="extended" |
 | removed | `svg/azion/full` | the "Move to the Edge" lockups are retired with no replacement; the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand (variant="extended" for AZION technologies) |
 | removed | `svg/azion/move-to-the-edge` | the "Move to the Edge" lockups are retired with no replacement; the loose Azion SVGs are gone; draw the mark with Brand from @aziontech/ui/brand (variant="extended" for AZION technologies) |
-| removed | `svg/error-403` | the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-lock" |
-| removed | `svg/error-404` | the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-search" |
-| removed | `svg/illustration-layers` | remove it; no replacement: illustrations are retired (ASSET-6); show the product with ConsoleMockup from @aziontech/ui/console-mockup |
+| removed | `svg/error-403` | the error illustrations are retired with illustrations; draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-lock" |
+| removed | `svg/error-404` | the error illustrations are retired with illustrations; draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-search" |
+| removed | `svg/illustration-layers` | remove it; no replacement: illustrations are retired; show the product with ConsoleMockup from @aziontech/ui/console-mockup |
 | removed | `assets/americamovil-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
 | removed | `assets/cocacola-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
 | removed | `assets/cocacola-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
@@ -1892,7 +1892,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `platform/detail/deployment-logs#CompleteView` | `detail/detail-deployment-logs#continuous-log` |
 |  | `platform/detail/deployment-logs#DeploymentFailed` | `detail/detail-deployment-logs#deployment-error` |
 |  | `platform/detail/deployment-logs#Failed` | `detail/detail-deployment-logs#error` |
-|  | `platform/detail/deployment-logs#FailedCompleteView` | `detail/detail-deployment-logs#continuous-log-error` |
+|  | `platform/detail/deployment-logs#FailedCompleteView` | `detail/detail-deployment-logs#continuous-log` |
 |  | `platform/detail/deployment-logs#InCreateFlowFailed` | `detail/detail-deployment-logs#in-create-flow-error` |
 |  | `platform/detail/deployment-logs#Succeeded` | `detail/detail-deployment-logs#success` |
 |  | `platform/detail/details-page` | `detail/detail-resource` |
@@ -1945,8 +1945,8 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `platform/lists/table-view` | `view/view-table` |
 |  | `platform/overlays/delete-with-confirmation` | `edit/edit-delete-dialog` |
 |  | `platform/overlays/deploy-drawer` | `create/create-deploy-drawer` |
-|  | `platform/overlays/deployment-settings-drawer` | `create/create-drawer#deployment-settings` |
-|  | `platform/overlays/deployment-settings-drawer#Default` | `create/create-drawer#deployment-settings` |
+|  | `platform/overlays/deployment-settings-drawer` | `account/account-deployment-settings` |
+|  | `platform/overlays/deployment-settings-drawer#Default` | `account/account-deployment-settings` |
 |  | `platform/settings/settings-form` | `settings/settings-form` |
 |  | `platform/settings/settings-form#ProfileFailed` | `settings/settings-form#profile-error` |
 |  | `platform/settings/settings-form#SaveFailed` | `settings/settings-form#save-error` |

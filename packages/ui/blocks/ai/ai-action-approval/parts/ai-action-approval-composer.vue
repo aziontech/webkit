@@ -25,12 +25,12 @@
       state: PromptInputStatus
       attachable: boolean
       voice: boolean
-      /** The app's option lists; a list left out shows the sample one. */
+      /** The app's option lists; an empty list leaves its control out. */
       options: {
-        models?: PromptInputMenuOption[]
-        modes?: PromptInputMenuOption[]
-        contexts?: PromptInputMenuOption[]
-        tools?: PromptInputMenuOption[]
+        models: PromptInputMenuOption[]
+        modes: PromptInputMenuOption[]
+        contexts: PromptInputMenuOption[]
+        tools: PromptInputMenuOption[]
       }
       interruptErrors: ReadonlyArray<AiChatInterruptError>
       retryable: boolean
@@ -56,42 +56,6 @@
   const voiceActive = defineModel<boolean>('voiceActive', { required: true })
 
   const copy = computed<ActionApprovalCopy>(() => ({ ...ACTION_APPROVAL_COPY, ...props.labels }))
-
-  const sampleModels = computed<PromptInputMenuOption[]>(() => [
-    { value: 'auto', label: copy.value.modelAuto, description: copy.value.modelAutoDescription },
-    { value: 'fast', label: copy.value.modelFast, description: copy.value.modelFastDescription },
-    {
-      value: 'thinking',
-      label: copy.value.modelThinking,
-      description: copy.value.modelThinkingDescription
-    }
-  ])
-  const sampleModes = computed<PromptInputMenuOption[]>(() => [
-    { value: 'low', label: copy.value.effortLow },
-    { value: 'medium', label: copy.value.effortMedium },
-    { value: 'high', label: copy.value.effortHigh }
-  ])
-  const sampleContexts = computed<PromptInputMenuOption[]>(() => [
-    {
-      value: 'storefront',
-      label: copy.value.contextStorefront,
-      description: copy.value.contextStorefrontDescription
-    },
-    {
-      value: 'docs-site',
-      label: copy.value.contextDocsSite,
-      description: copy.value.contextDocsSiteDescription
-    }
-  ])
-  const sampleTools = computed<PromptInputMenuOption[]>(() => [
-    { value: 'web-search', label: copy.value.webSearch, icon: 'az az-globe' },
-    { value: 'deep-research', label: copy.value.deepResearch, icon: 'az az-lightbulb' },
-    { value: 'create-image', label: copy.value.createImage, icon: 'az az-image' }
-  ])
-  const models = computed(() => props.options.models ?? sampleModels.value)
-  const modes = computed(() => props.options.modes ?? sampleModes.value)
-  const contexts = computed(() => props.options.contexts ?? sampleContexts.value)
-  const tools = computed(() => props.options.tools ?? sampleTools.value)
 
   async function send(event: MouseEvent | KeyboardEvent, text: string) {
     const attached = files.value
@@ -144,7 +108,7 @@
     >
       <PromptInputAttachButton
         v-model="toolKeys"
-        :tools="tools"
+        :tools="options.tools"
       />
     </template>
     <template #end>
@@ -152,15 +116,17 @@
     </template>
     <template #footer>
       <PromptInputContextPicker
+        v-if="options.contexts.length"
         v-model="contextKey"
-        :options="contexts"
+        :options="options.contexts"
         :placeholder="copy.chooseProject"
       />
       <PromptInputModelPicker
+        v-if="options.models.length"
         v-model="modelKey"
         v-model:mode="modeKey"
-        :models="models"
-        :modes="modes"
+        :models="options.models"
+        :modes="options.modes"
         :mode-label="copy.effort"
       />
     </template>

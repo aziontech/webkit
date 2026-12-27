@@ -262,6 +262,8 @@
               size="medium"
               :count="tableProps.data.length"
               :filtered="filtersActive"
+              :empty-title="copy.emptyTitle"
+              :empty-description="copy.emptyDescription"
               :no-match="copy.noMatchTitle"
               :no-match-description="copy.noMatchDescription"
             >

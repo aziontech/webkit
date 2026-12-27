@@ -13,7 +13,6 @@
   import { computed, ref } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
-  import { sampleProviders } from '../sample'
 
   const props = withDefaults(
     defineProps<{
@@ -27,6 +26,7 @@
       attachable: boolean
       voice: boolean
       models: PromptInputMenuOption[]
+      providers: PromptInputMenuOption[]
       modes: PromptInputMenuOption[]
       contexts: PromptInputMenuOption[]
       toggles: PromptInputMenuOption[]
@@ -118,7 +118,7 @@
         v-model="modelKey"
         v-model:mode="modeKey"
         v-model:favorite-keys="favoriteKeys"
-        :providers="sampleProviders"
+        :providers="providers"
         :models="models"
         :modes="modes"
         v-model:toggle-keys="toggleKeys"

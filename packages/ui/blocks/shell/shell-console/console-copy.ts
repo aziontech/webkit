@@ -28,6 +28,8 @@ export const CONSOLE_COPY = {
 
   organization: 'Organization',
   organizations: 'Organizations',
+  group: 'Group',
+  workspace: 'Workspace',
   workspaceSuffix: (name: string) => ` · ${name}`,
   manageResources: 'Manage resources',
   createOrganization: 'Create organization',

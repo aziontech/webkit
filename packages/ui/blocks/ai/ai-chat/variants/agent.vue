@@ -3,7 +3,7 @@
   import { ref } from 'vue'
 
   import AiChat from '../ai-chat.vue'
-  import { sampleAgentInterrupts, sampleAgentMessages } from '../sample'
+  import { sampleAgentInterrupts, sampleAgentMessages, sampleChatProps } from '../sample'
 
   const interrupts = ref<AiChatInterrupt[]>(
     sampleAgentInterrupts.map((interrupt) => ({
@@ -20,6 +20,7 @@
 
 <template>
   <AiChat
+    v-bind="sampleChatProps"
     :messages="sampleAgentMessages"
     :interrupts="interrupts"
   />

@@ -1,4 +1,4 @@
-# Canned responses
+# SettingsCannedResponses
 
 The admin page for the saved replies support agents insert into a ticket. Zendesk calls them macros, Freshdesk canned responses, Help Scout saved replies. An admin or an agent finds a response by its title or its text, files it in a folder, decides who can insert it, writes the reply in Markdown with placeholders the app fills in for each ticket (the requester's first name, the ticket number, the agent's signature), and can move the ticket to a status when the reply is sent. The list shows which replies the team actually uses. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -18,7 +18,7 @@ The admin page for the saved replies support agents insert into a ticket. Zendes
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Canned responses` and one sentence that says what they are. One action, the primary `New response` at `size="medium"`, shown once the account has a response (the empty state owns it before that). A `ConfigProvider` around the page sets the sample clock (`now`) so Last used reads the same in every render; with real data it stays unset and the real clock applies.
+Title `Canned responses` and one sentence that says what they are. One action, the primary `New response` at `size="medium"`, shown once the account has a response (the empty state owns it before that). A `ConfigProvider` around the page takes `now`, so the preview's Last used reads the same in every render; with real data leave it out and the real clock applies.
 
 ### B. Search row — `PropertyFilter`, `Tooltip`, `IconButton` (required)
 
@@ -65,25 +65,26 @@ A danger `ConfirmDialog` that names the response and says what changes: agents c
 
 ## Data
 
-The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the block renders when `responses`, `placeholders` and `now` are left out (the responses never while `loading` or `error` is set).
+The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the preview passes; the page never imports it.
 
-| Prop           | Type                           | What it does                                                                                                   |
-| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `responses`    | `CannedResponsesResponse[]`    | The rows; search, filters, sort and pages run on them in the browser. Pass `[]` for an account with none.      |
-| `placeholders` | `CannedResponsesPlaceholder[]` | What Insert placeholder offers: `{ value, label, group }`, `value` being the path between the double braces.   |
-| `loading`      | `boolean`                      | A request is in flight. With no rows it is the first load; with rows Refresh spins.                            |
-| `error`        | `ResourceErrorInput`           | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Try again. |
-| `saving`       | `boolean`                      | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes.         |
-| `saveError`    | `string`                       | Why the save failed, shown at the top of the drawer; the values stay.                                          |
-| `now`          | `Date`                         | The moment Last used counts from.                                                                              |
-| `defaultQuery` | `PropertyFilterQuery`          | Filter tokens applied on mount, for a link that opens the list filtered by a folder.                           |
-| `editorOpen`   | `boolean`                      | `v-model:editorOpen`: whether the drawer is open.                                                              |
-| `editingKey`   | `string \| null`               | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one.                           |
+| Prop           | Type                           | What it does                                                                                                                                                      |
+| -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `responses`    | `CannedResponsesResponse[]`    | The rows; search, filters, sort and pages run on them in the browser. Left out or `[]`, the first-use state.                                                      |
+| `placeholders` | `CannedResponsesPlaceholder[]` | What Insert placeholder offers: `{ value, label, group }`, `value` being the path between the double braces. Left out, the editor has no Insert placeholder menu. |
+| `loading`      | `boolean`                      | A request is in flight. With no rows it is the first load; with rows Refresh spins.                                                                               |
+| `error`        | `ResourceErrorInput`           | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Try again.                                                    |
+| `saving`       | `boolean`                      | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes.                                                            |
+| `saveError`    | `string`                       | Why the save failed, shown at the top of the drawer; the values stay.                                                                                             |
+| `now`          | `Date`                         | The moment Last used counts from; left out, the real clock.                                                                                                       |
+| `defaultQuery` | `PropertyFilterQuery`          | Filter tokens applied on mount, for a link that opens the list filtered by a folder.                                                                              |
+| `editorOpen`   | `boolean`                      | `v-model:editorOpen`: whether the drawer is open.                                                                                                                 |
+| `editingKey`   | `string \| null`               | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one.                                                                              |
+| `labels`       | `CannedResponsesLabels`        | Copy that replaces the English defaults, key by key.                                                                                                              |
 
 | Event       | Payload                                                          | When                                                      |
 | ----------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| `create`    | `(event, { title, folder, visibility, body, status })`           | A new response passed validation and was saved.           |
-| `update`    | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation and was saved.       |
+| `create`    | `(event, { title, folder, visibility, body, status })`           | A new response passed validation; the page saves it.      |
+| `update`    | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation; the page saves it.  |
 | `duplicate` | `(event, response)`                                              | Duplicate in the row menu.                                |
 | `remove`    | `(event, response)`                                              | The delete dialog was confirmed; the row is already gone. |
 | `refresh`   | `(event)`                                                        | Refresh.                                                  |
@@ -95,6 +96,14 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
+  import {
+    createResponse,
+    deleteResponse,
+    duplicateResponse,
+    ticketPlaceholders,
+    updateResponse,
+    useCannedResponses
+  } from '@/api'
   import SettingsCannedResponses, {
     type CannedResponsesResponse,
     type CannedResponsesValues
@@ -146,7 +155,6 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
     :error="error ? loadError : ''"
     :saving="saving"
     :save-error="saveError"
-    :now="new Date()"
     @create="
       (_event, values: CannedResponsesValues) =>
         save(createResponse(values), values.title, createError)
@@ -163,7 +171,7 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
 </template>
 ```
 
-Delete removes the row at once; when the request fails, the page says so in a toast and refreshes, and the fresh `responses` array brings the row back. Then delete `sample.ts` and its import.
+Delete removes the row at once; when the request fails, the page says so in a toast and refreshes, and the fresh `responses` array brings the row back. Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -178,7 +186,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 - Don't let two responses share a title; agents pick by title.
 - Don't make Everyone the default visibility; a new response starts Personal.
 - Don't close the drawer before the save succeeds.
-- Don't drop a typed draft on Escape, an overlay tap or Cancel; ask with the unsaved-changes dialog first.
+- Don't drop a typed draft on Escape, an overlay tap or Cancel: while the draft is dirty Escape and the overlay do nothing, and Cancel or the close button asks with the unsaved-changes dialog.
 
 ## Copy
 
@@ -212,7 +220,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 ## States
 
 - Default: six responses in four folders and three visibilities, sorted by use, with search, filters, row menus, the editor drawer, placeholders and delete wired.
-- Empty: first use (`responses` is `[]`); the explanation and New response replace the search and the table.
+- Empty: first use (`responses` left out or `[]`); the explanation and New response replace the search and the table.
 - Loading: the first load (`loading` with no `responses`); the search row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with Try again replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
 - NoMatch: filters that match nothing (`defaultQuery` with folder Billing and visibility Personal); No matching responses with Clear filters.

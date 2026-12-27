@@ -17,7 +17,6 @@ import {
   listRows,
   sortRows
 } from './lib/file-rows'
-import { sampleFolders, sampleStorageName } from './sample'
 import type { FileBrowserEntry, FileBrowserMove } from './view-file-browser.vue'
 
 /** One sort of the listing table. */
@@ -37,16 +36,12 @@ export interface FileBrowserCrumb {
 }
 
 export interface UseViewFileBrowserOptions {
-  /** The storage name; left out, the sample name. */
+  /** The storage name; left out, the name of the storage root. */
   storageName: MaybeRefOrGetter<string | undefined>
-  /** The entries of the open folder; left out, the sample folder at the path. */
+  /** The entries of the open folder; left out, none. */
   entries: MaybeRefOrGetter<FileBrowserEntry[] | undefined>
   /** Every folder path the Move dialog offers. */
   destinations: MaybeRefOrGetter<string[] | undefined>
-  /** The listing is loading. */
-  loading: MaybeRefOrGetter<boolean>
-  /** Why the folder could not load. */
-  error: MaybeRefOrGetter<string>
   /** The sort of the table. */
   sorting: MaybeRefOrGetter<FileBrowserSort[]>
   /** The open folder path. */
@@ -162,14 +157,10 @@ const entryDialogs = (
 export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewFileBrowserReturn {
   const { path, selectedKeys } = options
 
-  const rootName = computed(() => toValue(options.storageName) ?? sampleStorageName)
+  const rootName = computed(() => toValue(options.storageName) ?? toValue(options.copy).storageRoot)
   const folderPath = computed(() => path.value.match(/[^/]+\//g) ?? [])
 
-  const source = computed<FileBrowserEntry[]>(
-    () =>
-      toValue(options.entries) ??
-      (toValue(options.loading) || toValue(options.error) ? [] : (sampleFolders[path.value] ?? []))
-  )
+  const source = computed<FileBrowserEntry[]>(() => toValue(options.entries) ?? [])
   const items = ref<FileBrowserEntry[]>([])
   watchEffect(() => {
     items.value = [...source.value]
@@ -201,14 +192,12 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
   }
   const dialogs = entryDialogs(options, removeEntry)
 
-  const destinationOptions = computed(() => {
-    const entries = toValue(options.entries)
-    return destinationOptionsOf(
-      toValue(options.destinations) ??
-        (entries ? folderPathsIn(entries, path.value) : Object.keys(sampleFolders).filter(Boolean)),
+  const destinationOptions = computed(() =>
+    destinationOptionsOf(
+      toValue(options.destinations) ?? folderPathsIn(source.value, path.value),
       toValue(options.copy)
     )
-  })
+  )
 
   return {
     rootName,

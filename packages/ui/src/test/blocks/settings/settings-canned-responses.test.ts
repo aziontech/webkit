@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vu
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import {
+  sampleNow,
+  samplePlaceholders,
+  sampleResponses
+} from '../../../../blocks/settings/settings-canned-responses/sample'
 import SettingsCannedResponses, {
   type CannedResponsesResponse
 } from '../../../../blocks/settings/settings-canned-responses/settings-canned-responses.vue'
@@ -10,6 +15,17 @@ import NoMatch from '../../../../blocks/settings/settings-canned-responses/varia
 import SaveError from '../../../../blocks/settings/settings-canned-responses/variants/save-error.vue'
 import Saving from '../../../../blocks/settings/settings-canned-responses/variants/saving.vue'
 import { expectNoA11yViolations } from '../../axe'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(SettingsCannedResponses, {
+    ...options,
+    props: {
+      responses: sampleResponses,
+      placeholders: samplePlaceholders,
+      now: sampleNow,
+      ...options.props
+    }
+  })
 
 const labelOf = (button: Element) => {
   const copy = button.cloneNode(true) as Element
@@ -51,13 +67,22 @@ const titles = (root: Element) =>
 
 describe('settings/settings-canned-responses block', () => {
   it('lists the sample sorted by use, with folder, visibility and counts, without axe violations', async () => {
-    const view = render(SettingsCannedResponses)
+    const view = renderPage()
     await waitFor(() => expect(titles(view.container)[0]).toBe('Welcome and first reply'))
     expect(titles(view.container)).toHaveLength(6)
     expect(view.getByRole('columnheader', { name: /Uses/ })).toBeTruthy()
     expect(view.container.textContent).toContain('No folder')
     expect(view.container.textContent).toContain('Never used')
     await expectNoA11yViolations(view.container as HTMLElement)
+  })
+
+  it('shows its first-use state and no sample text when the page passes nothing', async () => {
+    const view = render(SettingsCannedResponses)
+    expect(view.container.textContent).toContain('No canned responses yet')
+    expect(view.container.textContent).not.toContain('Welcome and first reply')
+    await fireEvent.click(view.getByRole('button', { name: 'New response' }))
+    const drawer = await openDialog()
+    expect(buttonByText('Insert placeholder', drawer)).toBeUndefined()
   })
 
   it('renders the responses it is given, the first-use card for none, and the no-match state', async () => {
@@ -82,7 +107,7 @@ describe('settings/settings-canned-responses block', () => {
     await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
     failed.unmount()
-    const view = render(SettingsCannedResponses)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
   })
@@ -106,7 +131,7 @@ describe('settings/settings-canned-responses block', () => {
   })
 
   it('validates a new response and emits create with a new folder and no status', async () => {
-    const view = render(SettingsCannedResponses)
+    const view = renderPage()
     await fireEvent.click(buttonByText('New response'))
     const drawer = await openDialog()
     expect(within(drawer).getByRole('heading', { name: 'New response' })).toBeTruthy()
@@ -137,7 +162,7 @@ describe('settings/settings-canned-responses block', () => {
   })
 
   it('keeps a typed draft on Escape and asks before Cancel discards it', async () => {
-    render(SettingsCannedResponses)
+    renderPage()
     await fireEvent.click(buttonByText('New response'))
     await openDialog()
     await userEvent.keyboard('{Escape}')
@@ -244,7 +269,7 @@ describe('settings/settings-canned-responses block', () => {
   })
 
   it('emits duplicate from the row menu and removes only after confirmation', async () => {
-    const view = render(SettingsCannedResponses)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: /Actions for Refund confirmed/ }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Duplicate' })))
     expect(view.emitted<unknown[]>('duplicate')![0][1]).toMatchObject({ id: 'cr-refund' })
@@ -265,7 +290,7 @@ describe('settings/settings-canned-responses block', () => {
   })
 
   it('rewords its header, columns and cells through labels', async () => {
-    const view = render(SettingsCannedResponses, {
+    const view = renderPage({
       props: {
         labels: { title: 'Respostas prontas', columnUses: 'Usos', neverUsed: 'Nunca usada' }
       }

@@ -2,6 +2,7 @@
   import { computed, onScopeDispose } from 'vue'
 
   import type { RuleForm } from '../blocks/view-rule-list.rule-builder'
+  import { sampleRuleCatalog } from '../blocks/view-rule-list.sample'
   import ViewRuleList, { type RuleListRule } from '../blocks/view-rule-list.vue'
   import RuleBuilderDrawer from '../blocks/view-rule-list-rule-builder-drawer.vue'
   import { useDemoState } from '../lib/demo-state'
@@ -63,6 +64,7 @@
   <RuleBuilderDrawer
     v-model:open="builderOpen"
     :seed="editingRule"
+    :catalog="sampleRuleCatalog"
     :new-phase="newRulePhase"
     :saving="ruleRequest.loading.value"
     @apply="onApply"

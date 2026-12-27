@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import CreateReleaseImpact from '../create-release-impact.vue'
+  import { sampleResources } from '../sample'
 </script>
 
 <template>
-  <CreateReleaseImpact loading />
+  <CreateReleaseImpact
+    :resources="sampleResources"
+    loading
+  />
 </template>

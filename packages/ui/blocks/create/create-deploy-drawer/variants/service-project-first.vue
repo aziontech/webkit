@@ -73,6 +73,7 @@
           :project="project"
           :bound-projects="boundProjects"
           :last-used="isLastUsed"
+          service-name="web-app"
         />
       </SettingsGroup>
 

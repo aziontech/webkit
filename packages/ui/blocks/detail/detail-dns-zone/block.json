@@ -3,7 +3,7 @@
   "name": "DetailDnsZone",
   "title": "Blocks/Detail/DetailDnsZone",
   "surface": "app",
-  "summary": "A DNS zone detail page, opened from its index: a full-bleed tab bar with Main settings and Records over a scrolling tab panel. Main settings is a settings form in the form column: four stacked sections (General, Configure your nameserver, DNSSEC, Status), each an anchored heading with a hint glyph over a flush `Card` of `ItemList` rows. Name and Domain Name are required `Input`s that show a required `FieldError` only after a failed save; the three nameservers and, while DNSSEC is on, the key tag, algorithm, digest type and digest are read-only code `Input`s in an `InputGroupRoot` with a transparent `CopyButton`; DNSSEC and Active are `Switch`es; editing anything raises the save bar at the bottom. Records is a small-heading list inside the tab (Documentation and Add record actions) with the `CollectionControls` row (its filter over Name, Type, Policy and Value, Refresh, Download CSV and the preferences, all driven by `useCollection`) and a records table paginated at 10: the value cell pins a copy button, Weight and Description stay blank when they do not apply, the row menu carries Edit and Delete, and the empty slot separates no records (Add record, Import zone file) from no match (a `ListState` with Clear filters). Built from `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `Card`, `ItemList`, `Input`, `InputGroupRoot`, `CopyButton`, `Switch`, `FieldError`, `Button`, `CollectionControls`, `DataTable`, `EmptyState` and `ListState`. A page body for ConsoleLayout.",
+  "summary": "One DNS zone with its own settings and a long list of records, on two tabs: a settings form with nameservers and DNSSEC values to copy, and a records table with filters, paging and zone file import. For a short child list use `detail/detail-domains-card`; for an overview page use `detail/detail-resource`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -30,7 +30,9 @@
   "skills": ["azion-ui-tables", "azion-ui-form", "azion-ui-navigation"],
   "primary": {
     "name": "MainSettings",
-    "file": "detail-dns-zone.vue"
+    "summary": "The Main settings tab. Use it when the user edits the zone or copies its nameservers and DNSSEC values.",
+    "file": "detail-dns-zone.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -42,31 +44,36 @@
   "variants": [
     {
       "name": "Records",
-      "summary": "The Records tab with the zone’s one A record, the ID column hidden by default.",
+      "summary": "The Records tab. Use it when the user finds, adds, edits or deletes a record.",
       "file": "variants/records.vue"
     },
     {
       "name": "Loading",
-      "summary": "The Records tab on its first load: the heading and its actions stay, the controls disable, Refresh spins, and the table shows its loading rows with aria-busy.",
+      "summary": "The records on their first load. Use it while the records request runs.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Empty",
-      "summary": "A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.",
+      "summary": "A zone with no records. Use it when the request answers with an empty list.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The records could not load: the heading stays, the controls disable, and a danger Alert with Try again takes the table's place.",
+      "summary": "The records failed to load. Use it when the request fails and the user can try again.",
       "file": "variants/error.vue",
       "visual": true
     },
     {
       "name": "ImportZoneFile",
-      "summary": "The Records tab with Import zone file open: a large `Drawer` that takes one BIND zone file from a `FileDropzone` (or Browse files) or pasted into a `Textarea`, parses it once typing pauses ($ORIGIN, $TTL with units, inherited names, quoted TXT) and previews every line in a `DataTable` paginated at 10 with its line number, name, type, value and a Ready, Skipped or Error `StatusIndicator`, the reason under the value. A polite status line counts ready, skipped and errors; errors raise a danger `Alert` saying the ready records still import. The SOA, the apex NS and unsupported types are skipped with their reason; a bad address or a missing value is an error. Import N records adds the ready ones to the table and reports through a toast that counts what was left out.",
+      "summary": "The Import zone file drawer over the Records tab. Use it when the user brings records from another DNS provider.",
       "file": "variants/import-zone-file.vue"
+    },
+    {
+      "name": "NotFound",
+      "summary": "No zone to show. Use it when the zone was deleted or its link is wrong.",
+      "file": "variants/not-found.vue"
     }
   ]
 }

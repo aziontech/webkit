@@ -17,10 +17,10 @@
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
+  import { projectModules } from './lib/resource-options'
   import ProjectStaleNotice from './parts/project-stale-notice.vue'
   import ProjectSubscriptionGroup from './parts/project-subscription-group.vue'
   import SettingsSaveBar from './parts/settings-save-bar.vue'
-  import { sampleProjectModules } from './sample'
 
   /** The saved project settings, and the values a save sends. */
   export interface EditResourceProject {
@@ -351,7 +351,7 @@
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          v-for="mod in sampleProjectModules"
+                          v-for="mod in projectModules(copy)"
                           :key="mod.key"
                           :title="mod.title"
                           :description="mod.description"

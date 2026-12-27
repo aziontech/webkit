@@ -78,10 +78,17 @@
   const assignee = computed(() =>
     props.agents.find((agent) => agent.name === values.value.assignee)
   )
+  const unlistedAssignee = computed(() =>
+    assignee.value || values.value.assignee === UNASSIGNED ? '' : (values.value.assignee as string)
+  )
   const tags = computed(() => [
     ...new Set([...props.tagOptions, ...extraTags.value, ...(values.value.tags as string[])])
   ])
-  const groupOptions = computed(() => props.groups.map((value) => ({ value, label: value })))
+  const groupOptions = computed(() =>
+    [...new Set([...props.groups, values.value.group as string])]
+      .filter(Boolean)
+      .map((value) => ({ value, label: value }))
+  )
   const singleFields = computed(() => {
     const c = copy.value
     return [
@@ -171,6 +178,11 @@
             <Select.Trigger class="w-full" />
             <Select.Content>
               <Select.Item :value="UNASSIGNED">{{ copy.unassigned }}</Select.Item>
+              <Select.Item
+                v-if="unlistedAssignee"
+                :value="unlistedAssignee"
+                >{{ unlistedAssignee }}</Select.Item
+              >
               <Select.Item
                 v-for="agent in agents"
                 :key="agent.email"

@@ -49,7 +49,7 @@ Name and Active.
 
 ### I. Error pages band — `AttributeEditor`, `Select`, `Input`, `NumberInput` (required)
 
-`parts/custom-page-entries-group.vue`: one row per status code, with the code (`Select`, each code once), the connector (`Select` of the account's connectors), the path (starts with `/`), the cache TTL in seconds and the response code sent back. Add page takes the next unused code. At least one row.
+`parts/custom-page-entries-group.vue`: one row per status code, with the code (`Select`, each code once), the connector (`Select` of the account's connectors), the path (starts with `/`), the cache TTL in seconds and an optional response code that replaces the one the visitor receives. After a save press, a repeated code, a path that does not start with `/` or a missing connector turns the row invalid. Add page takes the next unused code. At least one row.
 
 ### J. Validation and save failure — `FieldError`, `Alert` (required)
 
@@ -57,9 +57,9 @@ Fields turn invalid only after a save press: a `FieldError` under each field, th
 
 ## Data
 
-The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
+The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; the page and the form never read it. With `customPages` left out the list is empty; the form in edit mode with no `customPage` and nothing loading opens blank, so check that the set exists before you render it. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
-| List prop     | Type                                    | What it does                                                                       |
+| Prop          | Type                                    | What it does                                                                       |
 | ------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | `customPages` | `ViewCustomPagesRecord[]`               | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
 | `loading`     | `boolean`                               | A request is in flight.                                                            |
@@ -68,8 +68,9 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | `deleting`    | `boolean`                               | The delete is in flight.                                                           |
 | `deleteError` | `string`                                | Why the delete was refused.                                                        |
 | `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`.                                            |
+| `labels`      | `ViewCustomPagesLabels`                 | Copy that replaces the English defaults, key by key.                               |
 
-| List event   | Payload                          | When                                                      |
+| Event        | Payload                          | When                                                      |
 | ------------ | -------------------------------- | --------------------------------------------------------- |
 | `create`     | `(event)`                        | Create custom page, in the heading or the empty card.     |
 | `refresh`    | `(event)`                        | Refresh.                                                  |
@@ -77,7 +78,9 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | `row-action` | `(event, { value, customPage })` | Edit or Clone in the row menu, or Enter on a focused row. |
 | `delete`     | `(event, customPage)`            | The delete dialog was confirmed.                          |
 
-| Form prop      | Type                               | What it does                                                         |
+The form, `parts/custom-page-form.vue`, takes:
+
+| Prop           | Type                               | What it does                                                         |
 | -------------- | ---------------------------------- | -------------------------------------------------------------------- |
 | `mode`         | `'create' \| 'edit'`               | The create page or the settings page.                                |
 | `customPage`   | `ViewCustomPagesFormValues`        | The saved page (edit) or the starting values (create).               |
@@ -92,7 +95,7 @@ The form emits `submit(event, values)` only once the values pass `customPageErro
 
 ## Live on API v6
 
-The review of the console against API v6 names no path for Custom Pages, and this repository holds no pinned v6 contract, so every path below is not pinned yet. Pin them from the contract before the screen goes live.
+The review of the console against API v6 names no path for Custom Pages, so every path below is not pinned yet. Take each one from the API reference before the screen goes live.
 
 | Block surface                 | Request                                | Path           |
 | ----------------------------- | -------------------------------------- | -------------- |
@@ -115,7 +118,7 @@ An adapter beside the page maps the API onto the block's shape. The field names 
 | `codes`, `connector`, `connectorId` (list) | derived from `pages[]` and the connector names      | Derived in the adapter.                                                             |
 | `lastEditor`, `modifiedAt`                 | `last_editor`, `last_modified`                      | Show the muted dash of `TableCellTime`; do not hide the column.                     |
 
-The screen keeps its full standard when the API lacks a field: the gap is recorded for the API team, and the UI does not degrade to mirror it (owner rule, F12-BN-3).
+The screen keeps its full standard when the API lacks a field; it does not degrade to mirror the gap.
 
 ## Do
 
@@ -154,7 +157,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 ## States
 
-- List: the sample custom pages, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
+- List: the sets passed in `customPages`, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no custom pages (`[]`); a flush card with one `EmptyState` and the only Create custom page.

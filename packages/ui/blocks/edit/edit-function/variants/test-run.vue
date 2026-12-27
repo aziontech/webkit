@@ -9,6 +9,7 @@
   import EditFunction from '../edit-function.vue'
   import { FUNCTION_COPY } from '../lib/function-copy'
   import FunctionTestRunPane from '../parts/function-test-run-pane.vue'
+  import { sampleRun, sampleService } from '../sample'
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const testing = ref(false)
@@ -38,6 +39,8 @@
     }
   })
 
+  selectedSpan.value = 'origin'
+
   const onSubmit = () => {
     saveError.value = ''
     saving.value = true
@@ -57,6 +60,7 @@
   <EditFunction
     v-model:tab="activeTab"
     v-model:document="activeDocument"
+    :service="sampleService"
     :saving="saving"
     :save-error="saveError"
     @submit="onSubmit"
@@ -90,6 +94,7 @@
         v-model:open="resultsExpanded"
         v-model:selected-key="selectedSpan"
         :running="running"
+        :run="sampleRun"
       />
     </template>
   </EditFunction>

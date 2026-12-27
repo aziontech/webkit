@@ -8,7 +8,7 @@
     "entry": "field",
     "escape": "cancel"
   },
-  "summary": "The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s. Requester: a `Combobox` that searches contacts by name or email, each row an `Avatar` with the name and email, with Add new contact swapping it for Contact name and Contact email inputs, and CC as `MultiSelect` chips of email addresses. Request: Subject (`Input`), Description (`MarkdownEditor` with @mentions of agents and an attachments footer: Attach files and a `FileTokenGroup`), Channel, Type and Priority (`Select`, each priority a `PriorityTag`). Assignment: Group and Assignee (`Combobox`, the agents with `Avatar` presence and only those in the chosen group) and Tags (`MultiSelect` chips). Every field starts empty; Requester, Subject and Description carry the required mark. A raised `SaveBar` holds Cancel, Save and add another and Save (⌘ Enter). Fields turn invalid only after a create press, with a `FieldError` under each and focus on the first; there is no summary. A failed request opens a danger `Alert` with Try again under the page title, scrolled into view, and keeps every value; a created ticket raises a success `toast` with Open ticket and clears the form for the next one. Escape cancels, and a changed form asks before it is discarded (`ConfirmDialog`). The block fetches nothing: it emits `create` with the typed ticket and whether to add another, and the page passes back `submitting`, `error` or `created`.",
+  "summary": "The page a support agent creates a ticket on for a customer who called, chatted or wrote in: who asked, what they need and who owns it. Use it for a work item with a requester, a description and an owner. For the queue the agent comes from, use `view/view-ticket-inbox`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -35,7 +35,9 @@
   "skills": ["azion-ui-create-surface", "azion-ui-form", "azion-ui-errors", "azion-ui-layout"],
   "primary": {
     "name": "Default",
-    "file": "create-ticket.vue"
+    "summary": "Use when the agent starts a new ticket: every field is empty and nothing is preselected.",
+    "file": "create-ticket.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -55,35 +57,35 @@
   "variants": [
     {
       "name": "ValidationErrors",
-      "summary": "Save pressed with gaps: Requester and Description are empty and a CC entry is not an email address, so each turns invalid with its message under it and focus moves to Requester; the typed Subject stays.",
+      "summary": "Use after Save is pressed with gaps: each field says what it needs and the first one takes focus.",
       "file": "variants/validation-errors.vue",
       "visual": true
     },
     {
       "name": "ContactError",
-      "summary": "Add new contact chosen and Save pressed: Contact email holds an address with no domain ending and turns invalid, Subject and Description are empty and invalid too, and Search contacts goes back to the contact search.",
+      "summary": "Use when the customer is new and the typed email address is not valid.",
       "file": "variants/contact-error.vue",
       "visual": true
     },
     {
       "name": "Submitting",
-      "summary": "A filled ticket in flight: Save spins, every field, Cancel and Save and add another are disabled until the answer comes back.",
+      "summary": "Use while the create request is in flight: pass `submitting`.",
       "file": "variants/submitting.vue"
     },
     {
       "name": "SubmitError",
-      "summary": "The request failed: a danger Alert under the page title says the ticket wasn't created, with Try again, and every value stays as entered.",
+      "summary": "Use when the request failed: pass `error`; every value stays and Try again sends it again.",
       "file": "variants/submit-error.vue",
       "visual": true
     },
     {
       "name": "Success",
-      "summary": "After Save and add another: a success toast names Ticket #4840 with Open ticket, and the form is empty again with focus on Requester.",
+      "summary": "Use after Save and add another: pass `created` and the form clears for the next ticket.",
       "file": "variants/success.vue"
     },
     {
       "name": "Loading",
-      "summary": "The contacts, groups and agents are still arriving: skeleton rows hold the three bands and both create buttons are disabled.",
+      "summary": "Use while the contacts, groups and agents load: pass `loading`.",
       "file": "variants/loading.vue",
       "visual": true
     }

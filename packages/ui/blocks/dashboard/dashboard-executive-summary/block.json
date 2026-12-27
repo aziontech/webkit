@@ -3,7 +3,7 @@
   "name": "DashboardExecutiveSummary",
   "title": "Blocks/Dashboard/DashboardExecutiveSummary",
   "surface": "app",
-  "summary": "An executive summary dashboard: one page a lead reads to see how the quarter went. A page heading with the quarter Select and Export sits over a scorecard row of six StatTiles (revenue, monthly active users, net revenue retention, NPS, uptime and cost per request), each with its delta against last quarter and a Hint that defines it. Below, a trend grid of small multiples, one ChartCard per metric with a compact Chart (Area or Line) over the last 12 months and a Tag with the twelve-month change, shares one active index so hovering a month moves the crosshair on every card. A side column holds the goals, a Card of goal bars where each goal shows its label, a StatusIndicator (On track, At risk, Off track), a Meter of current against target and both figures, and the commentary, a Card of Item rows with the author Avatar, role, date and the note itself. Built from `Avatar`, `Button`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Meter`, `Select`, `Skeleton`, `StatTile`, `StatusIndicator`, `Tag` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+  "summary": "How the quarter went, on one page for a lead: a scorecard, twelve-month trends, goals against their targets and notes from the leads. Use it to report results against goals. For a total split into its parts use `dashboard/dashboard-breakdown`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -24,7 +24,9 @@
   "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
   "primary": {
     "name": "Default",
-    "file": "dashboard-executive-summary.vue"
+    "summary": "The quarter with its results. Start here for a scorecard with goals and notes.",
+    "file": "dashboard-executive-summary.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -36,19 +38,19 @@
   "variants": [
     {
       "name": "Loading",
-      "summary": "While the quarter loads, the tiles and charts render their own Skeleton and the goals and commentary hold Skeleton rows, so the page does not reflow when data arrives.",
+      "summary": "Use while the quarter loads: pass `loading`. The tiles, charts, goals and notes hold a Skeleton.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Empty",
-      "summary": "A quarter with nothing reported. The tiles show a dash with no delta, and one bordered page-level EmptyState names the quarter and offers the next later one in place of the trend cards, goals and commentary.",
+      "summary": "Use when the quarter has no results yet: one empty state names it and offers the next later quarter.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The request for the quarter failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
+      "summary": "Use when the quarter could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     }

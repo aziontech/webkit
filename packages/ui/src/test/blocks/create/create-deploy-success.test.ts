@@ -2,14 +2,25 @@ import { fireEvent, render, screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import CreateDeploySuccess from '../../../../blocks/create/create-deploy-success/create-deploy-success.vue'
+import {
+  sampleDeployment,
+  sampleNextSteps,
+  sampleResources
+} from '../../../../blocks/create/create-deploy-success/sample'
 import DeploySuccessCli from '../../../../blocks/create/create-deploy-success/variants/cli-created.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
+const sampleProps = {
+  deployment: sampleDeployment,
+  resources: sampleResources,
+  nextSteps: sampleNextSteps
+}
+
 describe('create-deploy-success', () => {
   it('links the domain and repository as values, Add custom domain as a plain action link and the next steps with `IntegrationCard`s', async () => {
-    const view = render(CreateDeploySuccess)
+    const view = render(CreateDeploySuccess, { props: sampleProps })
     const domain = screen.getByRole('link', { name: /web-app-k3x9q2\.example\.com/ })
     expect(domain.getAttribute('target')).toBe('_blank')
     expect(domain.getAttribute('rel')).toBe('noopener noreferrer')
@@ -30,7 +41,7 @@ describe('create-deploy-success', () => {
   })
 
   it('names the Git source once, in the deployment card, not in the lead', () => {
-    render(CreateDeploySuccess)
+    render(CreateDeploySuccess, { props: sampleProps })
     expect(screen.getByText('You deployed a new resource.')).toBeTruthy()
     expect(screen.queryByText(/\bSource:/)).toBeNull()
     expect(screen.getAllByRole('link', { name: /acme\/web-app/ })).toHaveLength(1)
@@ -53,7 +64,7 @@ describe('create-deploy-success', () => {
   })
 
   it('draws no empty preview tile and stacks the next steps one per row', () => {
-    const view = render(CreateDeploySuccess)
+    const view = render(CreateDeploySuccess, { props: sampleProps })
     const heading = screen.getByRole('heading', { name: 'web-app' })
     const card = heading.closest('[data-testid="card"]') as HTMLElement
     expect(card.querySelector('[aria-hidden="true"] .az-globe')).toBeNull()
@@ -68,6 +79,7 @@ describe('create-deploy-success', () => {
     const step = { icon: 'az az-box', title: 'Open the store', description: 'Go to the store.' }
     const view = render(CreateDeploySuccess, {
       props: {
+        ...sampleProps,
         deployment: {
           name: 'acme-store',
           created: 'Created 2 minutes ago',
@@ -102,10 +114,24 @@ describe('create-deploy-success', () => {
 
   it('renames its heading and actions through labels', () => {
     render(CreateDeploySuccess, {
-      props: { labels: { title: 'Recurso implantado', manageService: 'Gerenciar serviço' } }
+      props: {
+        ...sampleProps,
+        labels: { title: 'Recurso implantado', manageService: 'Gerenciar serviço' }
+      }
     })
     expect(screen.getByRole('heading', { level: 1, name: 'Recurso implantado' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Gerenciar serviço' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Next steps' })).toBeTruthy()
+  })
+})
+
+describe('create-deploy-success with no data', () => {
+  it('keeps the heading and the way on, and hides the parts it has no record for', async () => {
+    const view = render(CreateDeploySuccess)
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Resources' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Next steps' })).toBeNull()
+    expect(view.container.textContent).not.toContain('web-app')
+    await expectNoA11yViolations(view.container as HTMLElement)
   })
 })

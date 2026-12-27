@@ -86,7 +86,7 @@ export function useFunctionTestRun(
   const copy = options.copy ?? FUNCTION_COPY
   const activeTab = ref<FunctionEditorTab>('code')
   const activeDocument = ref<FunctionEditorDocument>('code')
-  const selectedSpan = ref('origin')
+  const selectedSpan = ref('')
   const resultsHeight = ref(380)
   const resultsExpanded = ref(true)
 

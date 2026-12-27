@@ -5,7 +5,7 @@
     type DeployProgressDialogItem,
     type DeployProgressDialogStatus
   } from '../create-deploy-progress-dialog.vue'
-  import { sampleHandoffFailure, sampleHandoffTargets } from '../sample'
+  import { sampleHandoffFailure, sampleHandoffTargets, sampleResourceName } from '../sample'
 
   const STEP_MS = 1400
 
@@ -51,6 +51,7 @@
 <template>
   <CreateDeployProgressDialog
     :items="sampleHandoffTargets"
+    :resource-name="sampleResourceName"
     :statuses="statuses"
     :messages="messages"
     @retry="onRetry"

@@ -8,6 +8,7 @@ import CreateOrganizationForm from '../../../../blocks/create/create-page/parts/
 import CreatePurgeForm from '../../../../blocks/create/create-page/parts/create-purge-form.vue'
 import CreateServiceForm from '../../../../blocks/create/create-page/parts/create-service-form.vue'
 import CreateZoneForm from '../../../../blocks/create/create-page/parts/create-zone-form.vue'
+import { sampleZoneValues } from '../../../../blocks/create/create-page/sample'
 import CreateOrganization from '../../../../blocks/create/create-page/variants/create-organization.vue'
 import CreatePurge from '../../../../blocks/create/create-page/variants/create-purge.vue'
 import CreateService from '../../../../blocks/create/create-page/variants/create-service.vue'
@@ -27,6 +28,8 @@ afterEach(() => {
 
 const recordRows = () =>
   within(screen.getByRole('list', { name: 'Imported records' })).queryAllByRole('listitem')
+const zoneProps = { defaultValues: sampleZoneValues }
+
 describe('create-page', () => {
   it('links the brand and the Domains crumb to homeHref and listHref', () => {
     const defaults = render(SinglePageCreate)
@@ -330,8 +333,8 @@ describe('create-page zone import', () => {
     await nextTick()
   }
 
-  it('starts blank with empty defaults, and reads quotes, TTL units, owner-less lines and groups', async () => {
-    const view = render(CreateZoneForm, { props: { defaultValues: {} } })
+  it('starts blank, and reads quotes, TTL units, owner-less lines and groups', async () => {
+    const view = render(CreateZoneForm)
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('')
     expect(screen.queryByRole('list', { name: 'Imported records' })).toBeNull()
     await pasteZone([
@@ -366,7 +369,7 @@ describe('create-page zone import', () => {
   })
 
   it('keeps a later import when Undo puts back a removed record or a discarded import', async () => {
-    render(CreateZoneForm)
+    render(CreateZoneForm, { props: zoneProps })
     const undo = async (message: string) => {
       const note = (await screen.findByText(message, {}, wait)).closest(
         '[data-toast-id]'
@@ -619,7 +622,7 @@ describe('create-page form parts data contract', () => {
   })
 
   it('emits the zone, the organization and the service with their values', async () => {
-    const zone = render(CreateZoneForm)
+    const zone = render(CreateZoneForm, { props: zoneProps })
     await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     const [, zoneValues] = (
       zone.emitted('submit') as [[Event, { domain: string; records: unknown[] }]]
@@ -711,5 +714,22 @@ describe('create-page links', () => {
     })
     expect(service.container.querySelector('a[href="/app"]')).toBeTruthy()
     expect(service.container.querySelector('a[href="/app/services"]')).toBeTruthy()
+  })
+})
+
+describe('create-page with no data', () => {
+  it('shows no sample zone, owner, organization or account', async () => {
+    const page = render(SinglePageCreate)
+    expect(page.container.innerHTML).not.toContain('name@example.com')
+    page.unmount()
+    const zone = render(CreateZoneForm)
+    expect(screen.queryByRole('heading', { name: 'Records' })).toBeNull()
+    zone.unmount()
+    const organization = render(CreateOrganizationForm)
+    expect(screen.queryByRole('heading', { name: 'Owner' })).toBeNull()
+    expect(organization.container.textContent).not.toContain('Jane Doe')
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'Acme Inc.')
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(organization.emitted('submit')).toHaveLength(1)
   })
 })

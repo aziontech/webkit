@@ -1,4 +1,4 @@
-# WAF tuning
+# ViewWafTuning
 
 The Tuning tab of a WAF rule set. It shows the requests the rule set matched, grouped by the rule that matched them, with enough context (hits, top addresses, countries and paths) for the user to tell an attack from a false positive, and turns the legitimate ones into allowed rules with a recorded reason.
 
@@ -14,7 +14,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - A plain list of records to browse and act on one at a time: use `view/view-table`.
 - Charts of attack volume over time: use `dashboard/dashboard-security`.
-- Editing the allowed rules once created: an `edit-resource` form on the Allowed rules tab.
+- Editing the allowed rules once created: an `edit/edit-resource` form on the Allowed rules tab.
 
 ## Building blocks
 
@@ -40,7 +40,7 @@ Allow rules emits `allow`; the page sets `allowing` while the request runs. Succ
 
 ## Data
 
-The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the sample matches the block renders when `matches` is left out (and never while `loading` or `error` is set). The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
+The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the matches the preview and the variants pass. With `matches` left out the page says the rule set matched nothing. The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
 
 | Prop                  | Type                    | What it does                                                                                                                                                   |
 | --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,6 +54,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
 | `defaultSearch`       | `string`                | The free-text filter the table opens with.                                                                                                                     |
+| `labels`              | `WafTuningLabels`       | Copy that replaces the English defaults, key by key.                                                                                                           |
 
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |
@@ -66,6 +67,8 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useCreateAllowedRules, useWafMatches } from '@/api'
   import ViewWafTuning, { type WafTuningAllowPayload } from './view-waf-tuning.vue'
 
   const range = ref<'1h' | '24h' | '7d'>('24h')
@@ -93,7 +96,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 
@@ -133,7 +136,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Default: the matches passed in `matches` (the sample when it is left out), minimum 100 hits.
+- Default: the matches passed in `matches`, minimum 100 hits.
 - Allow: `defaultSelectedKeys` checks two rules and `defaultOpen` opens the dialog.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.

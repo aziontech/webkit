@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import DashboardConfigurable from '../../../../blocks/dashboard/dashboard-configurable/dashboard-configurable.vue'
 import ConfigurableEmpty from '../../../../blocks/dashboard/dashboard-configurable/variants/empty.vue'
+import { configurableSample } from './sample-props'
 
 afterEach(() => cleanup())
 
 describe('dashboard/dashboard-configurable', () => {
-  it('renders the sources it is given instead of the sample', async () => {
+  it('renders the sources it is given and nothing else', async () => {
     const view = render(DashboardConfigurable, {
       props: { sources: [{ id: 'acme-store', name: 'acme-store', value: 1200 }] }
     })
@@ -16,11 +17,13 @@ describe('dashboard/dashboard-configurable', () => {
   })
 
   it('is a page with the one h1 by default, and a section with an h2, no boundary and no Edit layout at headingLevel 2', () => {
-    const page = render(DashboardConfigurable)
+    const page = render(DashboardConfigurable, { props: configurableSample })
     expect(page.getByRole('heading', { level: 1, name: 'Traffic overview' })).toBeTruthy()
     expect(page.container.firstElementChild?.hasAttribute('data-page')).toBe(true)
     cleanup()
-    const section = render(DashboardConfigurable, { props: { headingLevel: 2 } })
+    const section = render(DashboardConfigurable, {
+      props: { ...configurableSample, headingLevel: 2 }
+    })
     expect(section.getByRole('heading', { level: 2, name: 'Traffic overview' })).toBeTruthy()
     expect(section.queryByRole('heading', { level: 1 })).toBeNull()
     expect(section.container.firstElementChild?.hasAttribute('data-page')).toBe(false)
@@ -29,7 +32,7 @@ describe('dashboard/dashboard-configurable', () => {
 
   it('emits editing and the reset layout through its models', async () => {
     const view = render(DashboardConfigurable, {
-      props: { layout: [{ id: 'latency', span: 12 }] }
+      props: { ...configurableSample, layout: [{ id: 'latency', span: 12 }] }
     })
     await fireEvent.click(view.getByRole('button', { name: 'Edit layout' }))
     expect(view.emitted<unknown[]>('update:editing')?.[0]).toEqual([true])
@@ -77,6 +80,7 @@ describe('dashboard/dashboard-configurable', () => {
   it('renames its heading, cards and controls through labels', () => {
     const view = render(DashboardConfigurable, {
       props: {
+        ...configurableSample,
         labels: {
           title: 'Visão geral do tráfego',
           editLayout: 'Editar layout',
@@ -93,6 +97,7 @@ describe('dashboard/dashboard-configurable', () => {
   it('moves a card with Move up and Move down while editing', async () => {
     const view = render(DashboardConfigurable, {
       props: {
+        ...configurableSample,
         layout: [
           { id: 'requests', span: 12 },
           { id: 'latency', span: 12 }
@@ -108,7 +113,7 @@ describe('dashboard/dashboard-configurable', () => {
   })
 
   it('keeps focus on the moved card, and on the edit button after a reset', async () => {
-    const view = render(DashboardConfigurable, { props: { editing: true } })
+    const view = render(DashboardConfigurable, { props: { ...configurableSample, editing: true } })
     const press = async (name: string) => {
       const button = view.getByRole('button', { name })
       button.focus()

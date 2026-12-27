@@ -3,6 +3,7 @@
   import { ref } from 'vue'
 
   import AccountActivityHistory from '../account-activity-history.vue'
+  import { sampleEvents, sampleNow } from '../sample'
 
   const range = ref<DateRangeValue>({
     type: 'relative',
@@ -13,5 +14,9 @@
 </script>
 
 <template>
-  <AccountActivityHistory v-model:range="range" />
+  <AccountActivityHistory
+    v-model:range="range"
+    :events="sampleEvents"
+    :now="sampleNow"
+  />
 </template>

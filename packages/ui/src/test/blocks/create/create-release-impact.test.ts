@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest'
 import type { ReleaseImpactResource } from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
 import CreateReleaseImpact from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
 import ChooseSettingsPage from '../../../../blocks/create/create-release-impact/parts/choose-settings-page.vue'
-import { sampleResources } from '../../../../blocks/create/create-release-impact/sample'
+import {
+  sampleImpact,
+  sampleResources,
+  sampleSelectedSettings,
+  sampleSettingsGroups
+} from '../../../../blocks/create/create-release-impact/sample'
 import ReleaseImpactSettings from '../../../../blocks/create/create-release-impact/variants/choose-settings.vue'
 import PickResource from '../../../../blocks/create/create-release-impact/variants/pick-resource.vue'
 import { toast, toastStore } from '../../../components/feedback/toast'
@@ -12,9 +17,12 @@ import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
+const sampleProps = { resources: sampleResources, impact: sampleImpact }
+const settingsProps = { groups: sampleSettingsGroups, defaultSelected: sampleSelectedSettings }
+
 describe('create-release-impact', () => {
   it('shows Computing impact as progress, not as a blocker, while Deploy stays available', () => {
-    const view = render(CreateReleaseImpact, { props: { loading: true } })
+    const view = render(CreateReleaseImpact, { props: { ...sampleProps, loading: true } })
     const computing = view.getByTestId('create-release-impact__computing')
     expect(computing.textContent).toContain('Computing impact…')
     expect(computing.querySelector('[data-slot="spinner"]')).toBeTruthy()
@@ -24,7 +32,7 @@ describe('create-release-impact', () => {
   })
 
   it('names each resource card and shows the fixed resource names as text, not fields', async () => {
-    const view = render(CreateReleaseImpact)
+    const view = render(CreateReleaseImpact, { props: sampleProps })
     expect(screen.getByRole('heading', { level: 1, name: 'Review and deploy' })).toBeTruthy()
     const regions = screen.getAllByRole('region')
     expect(regions.length).toBeGreaterThan(1)
@@ -52,6 +60,7 @@ describe('create-release-impact', () => {
     ]
     const view = render(CreateReleaseImpact, {
       props: {
+        ...sampleProps,
         resources,
         impact: [
           {
@@ -90,6 +99,7 @@ describe('create-release-impact', () => {
   it('emits retry from the unavailable impact and shows the failed run from deployError', async () => {
     const view = render(CreateReleaseImpact, {
       props: {
+        ...sampleProps,
         error: 'The impact could not be read.',
         deployError: 'edge-policy was refused.'
       }
@@ -105,6 +115,7 @@ describe('create-release-impact', () => {
   it('marks the refused resource on its card and focuses its Version on Edit', async () => {
     render(CreateReleaseImpact, {
       props: {
+        ...sampleProps,
         deployError: 'edge-policy was refused.',
         failedResource: 'edge-policy',
         failedReason: 'A rule points at an integration that does not exist.'
@@ -164,6 +175,7 @@ describe('create-release-impact links and cancel', () => {
     const [service, policy] = sampleResources
     const view = render(CreateReleaseImpact, {
       props: {
+        ...sampleProps,
         resources: [missing(service, '/services/web-app/versions'), missing(policy, undefined)]
       }
     })
@@ -173,32 +185,36 @@ describe('create-release-impact links and cancel', () => {
   })
 
   it('emits cancel from the review and the settings steps instead of linking away', async () => {
-    const view = render(CreateReleaseImpact)
+    const view = render(CreateReleaseImpact, { props: sampleProps })
     const cancel = view.getByRole('button', { name: 'Cancel' })
     expect(cancel.tagName).toBe('BUTTON')
     expect(cancel.getAttribute('href')).toBeNull()
     await fireEvent.click(cancel)
     expect(view.emitted<unknown[]>('cancel')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     view.unmount()
-    const settings = render(ChooseSettingsPage)
+    const settings = render(ChooseSettingsPage, { props: settingsProps })
     await fireEvent.click(settings.getByRole('button', { name: 'Cancel' }))
     expect(settings.emitted('cancel')).toHaveLength(1)
   })
 
   it('links Cancel to cancelHref when one is given, on both steps', () => {
-    const view = render(CreateReleaseImpact, { props: { cancelHref: '/services/web-app' } })
+    const view = render(CreateReleaseImpact, {
+      props: { ...sampleProps, cancelHref: '/services/web-app' }
+    })
     expect(view.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe(
       '/services/web-app'
     )
     view.unmount()
-    const settings = render(ChooseSettingsPage, { props: { cancelHref: '/services/web-app' } })
+    const settings = render(ChooseSettingsPage, {
+      props: { ...settingsProps, cancelHref: '/services/web-app' }
+    })
     expect(settings.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe(
       '/services/web-app'
     )
   })
 
   it('emits continue with the selected Deployment Settings', async () => {
-    const view = render(ChooseSettingsPage)
+    const view = render(ChooseSettingsPage, { props: settingsProps })
     await fireEvent.click(view.getByRole('button', { name: /Continue/ }))
     const [event, ids] = view.emitted<[MouseEvent, string[]]>('continue')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
@@ -219,14 +235,14 @@ describe('create-release-impact reach', () => {
     [{ truncated: true }, 'on at least 3 projects in Production and Preview'],
     [{}, 'on 3 projects in Production and Preview']
   ])('confirms with what is known about the reach: %o', async (props, sentence) => {
-    render(CreateReleaseImpact, { props })
+    render(CreateReleaseImpact, { props: { ...sampleProps, ...props } })
     const text = await confirmText()
     expect(text).toContain(sentence)
     expect(text).not.toContain('0 projects')
   })
 
   it('gives no project count in the success alert while the impact is unknown', () => {
-    render(CreateReleaseImpact, { props: { deployed: true, error: 'Not read.' } })
+    render(CreateReleaseImpact, { props: { ...sampleProps, deployed: true, error: 'Not read.' } })
     expect(screen.getByText(/Release deployed\. .* serve traffic now\./)).toBeTruthy()
     expect(screen.queryByText(/0 projects/)).toBeNull()
   })
@@ -236,6 +252,7 @@ describe('create-release-impact reach', () => {
     const versions = [{ id: 'AB2C9D1E', current: true, builtAt: '2026-11-07T12:00:00Z' }]
     const view = render(CreateReleaseImpact, {
       props: {
+        ...sampleProps,
         resources: [
           service,
           { ...policy, groups: service.groups },
@@ -270,7 +287,7 @@ describe('create-release-impact reach', () => {
 
 describe('create-release-impact run and resource picker', () => {
   it('raises the loading toast while the run is in flight and leaves the outcome to the page', async () => {
-    const view = render(CreateReleaseImpact, { props: { deploying: true } })
+    const view = render(CreateReleaseImpact, { props: { ...sampleProps, deploying: true } })
     expect(await screen.findByText('Deploying release…')).toBeTruthy()
     await view.rerender({ deploying: false, deployed: true })
     expect(screen.getByText(/Release deployed\./)).toBeTruthy()
@@ -281,7 +298,7 @@ describe('create-release-impact run and resource picker', () => {
 
   it('leaves a toast it did not raise alone while its run starts and ends', async () => {
     toast.info('Someone else', { id: 'release-impact-run', duration: 0 })
-    const view = render(CreateReleaseImpact, { props: { deploying: true } })
+    const view = render(CreateReleaseImpact, { props: { ...sampleProps, deploying: true } })
     await view.rerender({ deploying: false, deployed: true })
     expect(await screen.findByText('Someone else')).toBeTruthy()
     toast.dismiss('release-impact-run')
@@ -295,14 +312,14 @@ describe('create-release-impact run and resource picker', () => {
   })
 
   it('shows no Resource picker without resourceOptions', () => {
-    render(CreateReleaseImpact)
+    render(CreateReleaseImpact, { props: sampleProps })
     expect(screen.queryByRole('combobox', { name: 'Resource' })).toBeNull()
   })
 })
 
 describe('create-release-impact keyboard', () => {
   it('opens the deploy confirmation on Command Enter', async () => {
-    render(CreateReleaseImpact)
+    render(CreateReleaseImpact, { props: sampleProps })
     const deploy = screen.getByRole('button', { name: /Deploy release/ })
     expect(deploy.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
     expect(pressShortcut('Enter').defaultPrevented).toBe(true)
@@ -312,6 +329,7 @@ describe('create-release-impact keyboard', () => {
   it('renames its heading, impact and actions through labels', () => {
     render(CreateReleaseImpact, {
       props: {
+        ...sampleProps,
         labels: { title: 'Revisar e implantar', impact: 'Impacto', cancel: 'Cancelar' }
       }
     })
@@ -319,5 +337,34 @@ describe('create-release-impact keyboard', () => {
     expect(screen.getByRole('heading', { name: 'Impacto' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Resources' })).toBeTruthy()
+  })
+})
+
+describe('create-release-impact with no data', () => {
+  it('says there is nothing to release and keeps Deploy release off', async () => {
+    const view = render(CreateReleaseImpact)
+    expect(screen.getByText('Nothing to release yet')).toBeTruthy()
+    const deploy = screen.getByRole('button', { name: /Deploy release/ }) as HTMLButtonElement
+    expect(deploy.disabled).toBe(true)
+    for (const { name } of sampleResources) expect(view.container.textContent).not.toContain(name)
+    await expectNoA11yViolations(view.container as HTMLElement)
+  })
+
+  it('says there is no Deployment Setting to select, with none preselected', async () => {
+    render(ChooseSettingsPage)
+    expect(await screen.findByText('No Deployment Settings yet')).toBeTruthy()
+    expect(screen.getByText('0 selected')).toBeTruthy()
+  })
+
+  it('keeps two resources of one type apart', async () => {
+    const [service] = sampleResources
+    const other = { ...service, name: 'api-gateway' } as ReleaseImpactResource
+    const view = render(CreateReleaseImpact, { props: { resources: [service, other] } })
+    await view.rerender({ resources: [other, service] })
+    const names = view
+      .getAllByTestId('release-resource-card__resource')
+      .map((entry) => entry.textContent)
+    expect(names[0]).toContain('api-gateway')
+    expect(names[1]).toContain('web-app')
   })
 })

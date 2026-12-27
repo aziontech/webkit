@@ -5,6 +5,7 @@ import type {
   DetailCustomerCustomer,
   DetailCustomerEvent,
   DetailCustomerNote,
+  DetailCustomerProps,
   DetailCustomerSatisfaction,
   DetailCustomerTicket
 } from './detail-customer.vue'
@@ -147,3 +148,12 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     at: '2026-11-24T09:30:00Z'
   }
 ]
+
+export const sampleCustomerPage = {
+  customer: sampleCustomer,
+  satisfaction: sampleSatisfaction,
+  tickets: sampleTickets,
+  activity: sampleActivity,
+  notes: sampleNotes,
+  now: sampleNow
+} satisfies DetailCustomerProps

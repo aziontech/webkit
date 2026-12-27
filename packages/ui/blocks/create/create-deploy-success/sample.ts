@@ -102,3 +102,57 @@ export const sampleCliNextSteps: DeploySuccessNextStep[] = [
     href: '/services/new?resource=analytics-app'
   }
 ]
+
+export const sampleUploadedDeployment: DeploySuccessDeployment = {
+  name: 'landing-page',
+  created: 'Created just now',
+  domain: 'landing-page-m4t7wz.example.com',
+  url: 'https://landing-page-m4t7wz.example.com',
+  addDomainHref: '/services/1482736088/settings?name=landing-page'
+}
+
+export const sampleUploadedResources: DeploySuccessResource[] = [
+  {
+    key: 'service',
+    kind: 'Service',
+    icon: 'az az-server',
+    name: 'landing-page',
+    state: 'created',
+    reference: '1482736088'
+  },
+  {
+    key: 'storage',
+    kind: 'Storage',
+    icon: 'az az-inbox',
+    name: 'landing-page-assets',
+    state: 'created',
+    reference: '8 files, 420 KB'
+  }
+]
+
+export const sampleBoundResources: DeploySuccessResource[] = [
+  {
+    key: 'service',
+    kind: 'Service',
+    icon: 'az az-server',
+    name: 'web-app',
+    state: 'created',
+    reference: '1482736015'
+  },
+  {
+    key: 'project',
+    kind: 'Project',
+    icon: 'az az-box',
+    name: 'web-app',
+    state: 'bound',
+    reference: '1739204418'
+  },
+  {
+    key: 'certificate',
+    kind: 'Certificate',
+    icon: 'az az-lock',
+    name: 'example.com wildcard',
+    state: 'bound',
+    reference: '*.example.com'
+  }
+]

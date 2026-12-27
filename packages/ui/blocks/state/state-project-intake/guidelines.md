@@ -1,4 +1,4 @@
-# Project intake
+# StateProjectIntake
 
 The surfaces a project passes through when the user drops it on the page. The user's job is to deploy a folder they already have without filling in a form: a drop target fills the page body and says what will happen, with Choose a folder and Choose files buttons for anyone not dragging (a phone, which has no folder picker, shows only Choose files); once it is dropped, a full-screen Initializing overlay lists the received files with their status until the upload is done and the deploy takes over.
 
@@ -38,13 +38,14 @@ A danger `Alert` above the list says how many files failed and what to do, with 
 
 ## Data
 
-The block fetches and uploads nothing: it hands the chosen files to the page and renders the upload the page reports back. `ProjectIntakeUpload` and `ProjectIntakeProps` are exported from `state-project-intake.vue`, and `sample.ts` holds the two sample uploads the Initializing and UploadError variants pass.
+The block fetches and uploads nothing: it hands the chosen files to the page and renders the upload the page reports back. `ProjectIntakeUpload` and `ProjectIntakeProps` are exported from `state-project-intake.vue`, and `sample.ts` holds the uploads the variants pass.
 
 | Prop          | Type                    | What it does                                                                                                  |
 | ------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `uploads`     | `ProjectIntakeUpload[]` | The files of the upload, in order, with their status and progress. Set, the overlay replaces the drop target. |
 | `title`       | `string`                | The drop target's heading (`Drop or choose your project to deploy it`).                                       |
 | `description` | `string`                | What the drop target accepts.                                                                                 |
+| `labels`      | `ProjectIntakeLabels`   | Copy that replaces the English defaults, key by key.                                                          |
 
 | Event    | Payload          | When                                                                                                                                          |
 | -------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,6 +57,7 @@ To go live, start the upload on `select` and pass its progress back:
 
 ```vue
 <script setup lang="ts">
+  import { useProjectUpload } from '@/api'
   import StateProjectIntake from './state-project-intake.vue'
 
   const { uploads, start, retry, cancel } = useProjectUpload()
@@ -64,9 +66,9 @@ To go live, start the upload on `select` and pass its progress back:
 <template>
   <StateProjectIntake
     :uploads="uploads"
-    @select="(event, files) => start(files)"
-    @retry="(event, id) => retry(id)"
-    @cancel="(event, id) => cancel(id)"
+    @select="(_event, files) => start(files)"
+    @retry="(_event, id) => retry(id)"
+    @cancel="(_event, id) => cancel(id)"
   />
 </template>
 ```
@@ -91,7 +93,7 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `project-intake-copy.ts`; pass `labels` with any key (`{ chooseFiles: 'Escolher arquivos' }`) to replace it.
-- **Drop heading:** what the drop does, one line: `Drop your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
+- **Drop heading:** what the drop does, one line: `Drop or choose your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
 - **Drop lead:** what is accepted, full sentences: `A project folder, or the files inside one. We detect what it is built with.`
 - **Overlay heading:** one word for the phase: `Initializing`; `Upload paused` while a file has failed, with the danger `Alert` as the only summary of the failure. The `UploadProgress` header is the one place that counts the files; while paused it follows the heading: `Paused: 2 of 5 uploaded, 1 failed`.
 - **Overlay progress:** what is happening and how far, with a period: `Setting up your deployment. 2 of 5 files.`
@@ -111,6 +113,7 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 
 - DropZone: `uploads` left out; the drop target fills the page body with the drop message, Choose a folder and Choose files.
 - Initializing: `uploads` set; the overlay mid-upload, two files uploaded, the third uploading, two queued, each row with its status in words, path and size.
+- LargeDrop: `uploads` holds more than 50 files; only the ones still moving are listed, at most 50, and the summary keeps the full count.
 - UploadError: `uploads` holds a file with `status: 'error'`; one file failed, its row shows the reason and Try again, and a danger `Alert` above the list sums it up with Try again.
 
 ## Related

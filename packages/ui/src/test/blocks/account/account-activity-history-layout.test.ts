@@ -5,6 +5,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import AccountActivityHistory from '../../../../blocks/account/account-activity-history/account-activity-history.vue'
+import { sampleEvents, sampleNow } from '../../../../blocks/account/account-activity-history/sample'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountActivityHistory, {
+    ...options,
+    props: { events: sampleEvents, now: sampleNow, ...options.props }
+  })
 
 afterEach(async () => {
   cleanup()
@@ -26,8 +33,8 @@ describe('account/account-activity-history layout', () => {
   it('keeps the column widths when rows load, match nothing or show', async () => {
     await page.viewport(1280, 1600)
     const layouts = []
-    for (const props of [{}, { loading: true }, { defaultText: 'kubernetes' }]) {
-      const view = render(AccountActivityHistory, { props })
+    for (const props of [{}, { events: [], loading: true }, { defaultText: 'kubernetes' }]) {
+      const view = renderPage({ props })
       await settle()
       layouts.push(headerBoxes(view.container))
       cleanup()
@@ -38,7 +45,7 @@ describe('account/account-activity-history layout', () => {
   })
 
   it('shows no pager when no event matches', async () => {
-    const view = render(AccountActivityHistory, { props: { defaultText: 'kubernetes' } })
+    const view = renderPage({ props: { defaultText: 'kubernetes' } })
     await settle()
     expect(view.container.textContent).not.toMatch(/Showing 0/)
     expect(view.container.querySelector('[data-testid="data-table-pagination"]')).toBeNull()
@@ -46,7 +53,7 @@ describe('account/account-activity-history layout', () => {
 
   it('keeps the sorted Date column in view on a tablet', async () => {
     await page.viewport(768, 900)
-    const view = render(AccountActivityHistory)
+    const view = renderPage()
     await settle()
     const date = [...view.container.querySelectorAll<HTMLElement>('th')].find((cell) =>
       cell.textContent?.includes('Date')
@@ -61,7 +68,7 @@ describe('account/account-activity-history layout', () => {
       await page.viewport(390, 900)
       document.documentElement.dir = dir
       try {
-        const view = render(AccountActivityHistory)
+        const view = renderPage()
         await settle()
         const scroller = view.container.querySelector<HTMLElement>('table')!.parentElement!
         expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth)

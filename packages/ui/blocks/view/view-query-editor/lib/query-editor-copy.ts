@@ -1,6 +1,7 @@
 const rows = (count: number) => (count === 1 ? 'row' : 'rows')
 
 export const QUERY_EDITOR_COPY = {
+  fallbackName: 'Database',
   tabTables: 'Tables',
   tabEditor: 'Editor',
   showTables: 'Tables',
@@ -73,6 +74,8 @@ export const QUERY_EDITOR_COPY = {
   templatesDescription: 'Pick a snippet to load it into the editor.',
   searchTemplatesPlaceholder: 'Search templates',
   searchTemplatesAriaLabel: 'Search templates',
+  noTemplatesYet: 'No templates yet',
+  noTemplatesYetDescription: 'Snippets added for this database show here.',
   noTemplatesMatch: (query: string) => `No templates match “${query}”`,
   noTemplatesDescription: 'Try another name or statement.',
   clearSearch: 'Clear search',

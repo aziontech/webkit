@@ -19,7 +19,6 @@
     isFiltered,
     type RecordListProps
   } from '../detail-version-lists'
-  import { sampleDeviceGroups } from '../sample'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -63,14 +62,7 @@
     { accessorKey: 'userAgent', header: copy.value.columnUserAgent, grow: 2 },
     { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
   ])
-  const {
-    records: groups,
-    drawerOpen,
-    editingId,
-    editing,
-    openRecord,
-    sent
-  } = useRecordList(props, () => sampleDeviceGroups)
+  const { records: groups, drawerOpen, editingId, editing, openRecord, sent } = useRecordList(props)
 
   const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)

@@ -1,4 +1,4 @@
-# AI chat shell
+# ShellAiChat
 
 The frame of a product whose main surface is a conversation with an assistant. The reader comes to ask, read the answer and come back to an earlier chat, so the shell gives the chat the whole screen and keeps the chats one click away. It is `AppLayout`, composed once in the app around the chat page: the layout owns the rail, the drawer on a phone and the single `main`; the chat page owns the thread and the composer.
 
@@ -38,18 +38,19 @@ The default slot, inside the `main`: the `ai/ai-chat` page with its own history 
 
 ## Data
 
-The block fetches nothing. The chats, projects and account are props; a prop left out renders `sample.ts` (the chats and projects never while `loading` or `error` is set). Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
+The block fetches nothing. The chats, projects and account are props; a prop left out shows its empty state, never a sample: no chats, no projects, no account at the foot of the rail. `variants/preview.vue` passes the records of `sample.ts`. Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
 
-| Prop                 | Type                           | What it does                                                                                                                     |
-| -------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `chats`              | `ConversationHistoryItem[]`    | The reader's conversations, any order.                                                                                           |
-| `projects`           | `ConversationHistoryProject[]` | The projects listed above the conversations.                                                                                     |
-| `account`            | `ShellAiChatAccount`           | The signed-in account at the foot of the rail: name, email and plan.                                                             |
-| `now`                | `string`                       | The reference time for the history groups and ages. Left out, the current time, or the sample clock while the sample chats show. |
-| `loading`            | `boolean`                      | The history is loading: the rail holds placeholder rows.                                                                         |
-| `error`              | `string`                       | Why the history could not load, shown in place of the chats.                                                                     |
-| `v-model:active-key` | `string \| null`               | The open chat; New chat clears it.                                                                                               |
-| `labels`             | `ShellAiChatLabels`            | Copy that replaces the English defaults, key by key.                                                                             |
+| Prop                 | Type                           | What it does                                                                                                                                     |
+| -------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chats`              | `ConversationHistoryItem[]`    | The reader's conversations, any order.                                                                                                           |
+| `projects`           | `ConversationHistoryProject[]` | The projects listed above the conversations.                                                                                                     |
+| `account`            | `ShellAiChatAccount`           | The signed-in account at the foot of the rail: name, email and plan. Left out, as while the session loads, the rail shows none.                  |
+| `pickers`            | `ShellAiChatPickers`           | What the model picker of the stand-in welcome offers: `providers`, `models`, `modes` and the first choices. Left out, the welcome has no picker. |
+| `now`                | `string`                       | The reference time for the history groups and ages. Left out, the current time.                                                                  |
+| `loading`            | `boolean`                      | The history is loading: the rail holds placeholder rows.                                                                                         |
+| `error`              | `string`                       | Why the history could not load, shown in place of the chats.                                                                                     |
+| `v-model:active-key` | `string \| null`               | The open chat; New chat clears it.                                                                                                               |
+| `labels`             | `ShellAiChatLabels`            | Copy that replaces the English defaults, key by key.                                                                                             |
 
 | Event            | Payload          | When                                                       |
 | ---------------- | ---------------- | ---------------------------------------------------------- |
@@ -69,8 +70,8 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 ## Don't
 
-- Add a header bar with a title on desktop: the chat's own floating controls carry the title.
-- Put console navigation in this rail: the console uses `shell/shell-console`.
+- Don't add a header bar with a title on desktop: the chat's own floating controls carry the title.
+- Don't put console navigation in this rail: the console uses `shell/shell-console`.
 
 ## Copy
 
@@ -87,7 +88,10 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 ## States
 
-- Welcome: the primary state, the rail with the sample chats and the stand-in welcome in the `main`.
+- Welcome: the primary state, the rail with the person's chats and the stand-in welcome in the `main`.
+- Loading: `loading`; the rail holds placeholder rows and the composer works.
+- NoChats: an empty `chats`; the history says there are no conversations.
+- Error: `error` with the reason; Try again emits `retry`.
 - With a chat open: `v-model:activeKey` marks the chat in the rail; the app renders the thread in the default slot.
 - Rail collapsed or phone: the top row with Open chats and New chat; the rail is out of the layout or a drawer.
 

@@ -4,7 +4,9 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   billingPeriod: 'Billing period',
   monthly: 'Monthly',
   yearly: 'Yearly',
-  currentPlan: 'Current Plan',
+  currentPlan: 'Current plan',
+  noPlans: 'No plans to compare',
+  noPlansDescription: 'No other plan is available to this account right now.',
 
   upgradeTitle: (plan: string) => `Upgrade to ${plan}`,
   upgrade: 'Upgrade',
@@ -20,10 +22,13 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   renewalNote: (yearly: boolean) =>
     `Taxes are calculated from the address below and shown on the invoice. The plan renews ${yearly ? 'every year' : 'every month'} on the day you upgrade; cancel any time from Billing.`,
   total: 'Total',
+  noCharges: 'The price of this upgrade is not available yet.',
 
   paymentMethod: 'Payment method',
   endingIn: (last4: string) => `Ending in ${last4}`,
   change: 'Change',
+  noCard: 'No card on file',
+  addCard: 'Add card',
   declinedAlert: (current: string) =>
     `The card was declined, so the account is still on ${current}. Check the number or use another card, then select Upgrade again.`,
   selectPlaceholder: 'Select an option',

@@ -5,6 +5,8 @@ import { defineComponent, effectScope, h, ref } from 'vue'
 import { useDeployRun } from '../../../../blocks/create/create-deploy-drawer/composables/use-deploy-run'
 import CreateDeployDrawer from '../../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
 import {
+  sampleDefaultValues,
+  sampleDeployTargets,
   sampleResourceDeployments,
   sampleResources,
   sampleTargetsByEnvironment
@@ -20,9 +22,11 @@ import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
+const sampleProps = { ...sampleDeployTargets, defaultValues: sampleDefaultValues }
+
 describe('create-deploy-drawer', () => {
   it('opens domains through Link in a new tab and names the version and overflow controls', async () => {
-    render(CreateDeployDrawer)
+    render(CreateDeployDrawer, { props: sampleProps })
     await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
     const dialog = await screen.findByRole('dialog')
     const external = within(dialog)
@@ -55,7 +59,7 @@ describe('create-deploy-drawer', () => {
         versions: [{ id: 'B1', name: 'B1', author: 'Jane Doe', createdAt: '2026-11-10T11:00:00Z' }]
       }
     ]
-    const view = render(CreateDeployDrawer, { props: { open: true, resources } })
+    const view = render(CreateDeployDrawer, { props: { ...sampleProps, open: true, resources } })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('acme-store')).toBeTruthy()
     expect(within(dialog).queryByText('web-app')).toBeNull()
@@ -72,7 +76,7 @@ describe('create-deploy-drawer', () => {
 
   it('shows the load error it is given, emits retry and keeps Deploy disabled', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, error: 'The deploy targets could not be loaded.' }
+      props: { ...sampleProps, open: true, error: 'The deploy targets could not be loaded.' }
     })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('The deploy targets could not be loaded.')).toBeTruthy()
@@ -85,7 +89,11 @@ describe('create-deploy-drawer', () => {
 
   it('shows the build it is given in place of the resources', async () => {
     render(CreateDeployDrawer, {
-      props: { open: true, build: { name: 'acme-store', version: 'C7', elapsed: 4 } }
+      props: {
+        ...sampleProps,
+        open: true,
+        build: { name: 'acme-store', version: 'C7', elapsed: 4 }
+      }
     })
     const dialog = await screen.findByRole('dialog', { name: 'Build and deployment' })
     expect(within(dialog).getByText('C7')).toBeTruthy()
@@ -119,7 +127,7 @@ const pressSubmitShortcut = (target: Element) =>
 describe('create-deploy-drawer keyboard', () => {
   it('moves focus into the drawer and deploys with Cmd or Ctrl Enter', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleProps, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
@@ -131,7 +139,7 @@ describe('create-deploy-drawer keyboard', () => {
   })
 
   it('ends the footer with Cancel then Deploy, and Cancel closes without deploying', async () => {
-    const view = render(CreateDeployDrawer, { props: { open: true } })
+    const view = render(CreateDeployDrawer, { props: { ...sampleProps, open: true } })
     const dialog = await screen.findByRole('dialog')
     const footer = dialog.querySelector('[data-testid="panel-footer"]') as HTMLElement
     const buttons = within(footer).getAllByRole('button')
@@ -145,7 +153,11 @@ describe('create-deploy-drawer keyboard', () => {
 
   it('ignores the shortcut while a build runs', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, build: { name: 'acme-store', version: 'C7', elapsed: 4 } }
+      props: {
+        ...sampleProps,
+        open: true,
+        build: { name: 'acme-store', version: 'C7', elapsed: 4 }
+      }
     })
     const dialog = await screen.findByRole('dialog')
     pressSubmitShortcut(dialog)
@@ -216,7 +228,7 @@ describe('create-deploy-drawer#Dependencies', () => {
 
   it('renames its sections and footer through labels', async () => {
     render(CreateDeployDrawer, {
-      props: { open: true, labels: { cancel: 'Cancelar', project: 'Projeto' } }
+      props: { ...sampleProps, open: true, labels: { cancel: 'Cancelar', project: 'Projeto' } }
     })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
@@ -257,7 +269,7 @@ describe('create-deploy-drawer useDeployRun', () => {
 describe('create-deploy-drawer leave guard', () => {
   it('asks before Cancel drops a changed choice, and Discard closes with the choices reset', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleProps, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog', { name: 'Deploy' })
     await fireEvent.click(within(dialog).getByRole('radio', { name: /^Preview/ }))
@@ -272,7 +284,7 @@ describe('create-deploy-drawer leave guard', () => {
 
   it('keeps the drawer open on Keep editing', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleProps, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog', { name: 'Deploy' })
     await fireEvent.click(within(dialog).getByRole('radio', { name: /^Preview/ }))
@@ -288,7 +300,7 @@ describe('create-deploy-drawer leave guard', () => {
 
 describe('create-deploy-drawer targets', () => {
   it('renders no trigger when trigger is false and opens through v-model:open', async () => {
-    const view = render(CreateDeployDrawer, { props: { trigger: false } })
+    const view = render(CreateDeployDrawer, { props: { ...sampleProps, trigger: false } })
     expect(screen.queryByRole('button', { name: 'Deploy' })).toBeNull()
     await view.rerender({ open: true })
     expect(await screen.findByRole('dialog', { name: 'Deploy' })).toBeTruthy()
@@ -307,6 +319,7 @@ describe('create-deploy-drawer targets', () => {
   it('emits no project when the drawer has none', async () => {
     const view = render(CreateDeployDrawer, {
       props: {
+        ...sampleProps,
         open: true,
         resources: sampleResources,
         environments: sampleResourceDeployments,
@@ -331,7 +344,7 @@ describe('create-deploy-drawer multi-target handoff', () => {
   it('emits handoff with the targets after submit and closes on a multi-target deploy', async () => {
     const targets = sampleTargetsByEnvironment.Production!
     const view = render(CreateDeployDrawer, {
-      props: { targets, open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleProps, targets, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
@@ -346,6 +359,7 @@ describe('create-deploy-drawer multi-target handoff', () => {
   it('emits no handoff for a single target', async () => {
     const view = render(CreateDeployDrawer, {
       props: {
+        ...sampleProps,
         targets: sampleTargetsByEnvironment.Preview,
         open: true,
         'onUpdate:open': () => undefined
@@ -381,7 +395,7 @@ describe('create-deploy-drawer multi-target handoff', () => {
 
 describe('create-deploy-drawer long lists', () => {
   it('narrows the loaded domains and emits load-domains with the project and its group', async () => {
-    const view = render(CreateDeployDrawer, { props: { open: true } })
+    const view = render(CreateDeployDrawer, { props: { ...sampleProps, open: true } })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.click(within(dialog).getByRole('button', { name: '35 more domains' }))
     const search = await screen.findByRole('textbox', { name: 'Search domains' })
@@ -400,7 +414,7 @@ describe('create-deploy-drawer long lists', () => {
   })
 
   it('narrows the loaded versions and emits load-versions with the resource key', async () => {
-    const view = render(CreateDeployDrawer, { props: { open: true } })
+    const view = render(CreateDeployDrawer, { props: { ...sampleProps, open: true } })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Change version of web-app' }))
     const search = await screen.findByRole('textbox', { name: 'Search versions' })
@@ -452,7 +466,7 @@ describe('create-deploy-drawer records that arrive late', () => {
   }
 
   it('applies the defaults when loading ends on an open drawer, and leaves it clean', async () => {
-    const view = render(CreateDeployDrawer, { props: { open: true, ...pending } })
+    const view = render(CreateDeployDrawer, { props: { ...sampleProps, open: true, ...pending } })
     const dialog = await screen.findByRole('dialog')
     await view.rerender(loaded)
     const production = await within(dialog).findByRole<HTMLInputElement>('radio', {
@@ -488,7 +502,9 @@ describe('create-deploy-drawer records that arrive late', () => {
   })
 
   it('keeps a choice the user already made through a refetch', async () => {
-    const view = render(CreateDeployDrawer, { props: { open: true, ...pending, ...loaded } })
+    const view = render(CreateDeployDrawer, {
+      props: { ...sampleProps, open: true, ...pending, ...loaded }
+    })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.click(within(dialog).getByRole('radio', { name: /Staging/ }))
     await view.rerender({ loading: true })
@@ -499,7 +515,7 @@ describe('create-deploy-drawer records that arrive late', () => {
 
   it('never deploys without a target, and says why', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, ...pending, resources: [service], loading: false }
+      props: { ...sampleProps, open: true, ...pending, resources: [service], loading: false }
     })
     const dialog = await screen.findByRole('dialog')
     const deploy = within(dialog).getByRole('button', { name: 'Deploy' })
@@ -520,7 +536,9 @@ describe('create-deploy-drawer records that arrive late', () => {
       ...loaded,
       resources: [{ ...service, total: 3, versions: versions.slice(0, count) }]
     })
-    const view = render(CreateDeployDrawer, { props: { open: true, ...pending, ...props(2) } })
+    const view = render(CreateDeployDrawer, {
+      props: { ...sampleProps, open: true, ...pending, ...props(2) }
+    })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.click(within(dialog).getByRole('button', { name: /^Change version of / }))
     const search = await screen.findByRole<HTMLInputElement>('textbox', {
@@ -530,5 +548,15 @@ describe('create-deploy-drawer records that arrive late', () => {
     await view.rerender(props(3))
     expect(search.isConnected).toBe(true)
     expect(search.value).toBe('jane')
+  })
+})
+
+describe('create-deploy-drawer with no data', () => {
+  it('says there is nowhere to deploy and nothing bound, with no sample record', async () => {
+    render(CreateDeployDrawer, { props: { open: true } })
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Nowhere to deploy yet')).toBeTruthy()
+    expect(within(dialog).getByText('Nothing is bound here yet.')).toBeTruthy()
+    for (const { name } of sampleResources) expect(dialog.textContent).not.toContain(name)
   })
 })

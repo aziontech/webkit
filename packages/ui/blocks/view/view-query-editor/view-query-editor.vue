@@ -22,7 +22,6 @@
   import TableDefinition from './parts/table-definition.vue'
   import TablesSidebar from './parts/tables-sidebar.vue'
   import TemplatesDrawer from './parts/templates-drawer.vue'
-  import { sampleDatabaseName, sampleHistory, sampleSql, sampleTables } from './sample'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -49,11 +48,11 @@
   export type QueryEditorLabels = Partial<QueryEditorCopy>
 
   export interface QueryEditorProps {
-    /** The database name, the page's visually hidden h1 above the tabs. */
+    /** The database name, the page's visually hidden h1 above the tabs. Left out, a generic title. */
     name?: string
-    /** The database tables with their rows. Left out, the sample renders; pass an empty list for a database with none. */
+    /** The database tables with their rows. Left out or empty, the page says there are no tables yet. */
     tables?: QueryEditorTable[]
-    /** Past queries, newest first. Left out, the sample renders. */
+    /** Past queries, newest first. Left out or empty, the history says there are no queries yet. */
     history?: QueryEditorHistoryEntry[]
     /** What the last query returned; left out, Results is ready to execute. */
     result?: QueryEditorResult | null
@@ -69,7 +68,7 @@
     defaultTableView?: QueryEditorTableView
     /** Rows selected when the page opens, by row key. */
     defaultSelectedKeys?: string[]
-    /** The SQL quick templates the drawer offers. Left out, the sample renders. */
+    /** The SQL quick templates the drawer offers. Left out or empty, the drawer says there are none. */
     templates?: QueryEditorTemplate[]
     /** The SQL quick templates drawer starts open. */
     defaultTemplatesOpen?: boolean
@@ -90,7 +89,7 @@
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
-    name: sampleDatabaseName,
+    name: '',
     tables: undefined,
     history: undefined,
     result: undefined,
@@ -128,7 +127,7 @@
 
   const activeTab = defineModel<QueryEditorTab>('tab', { default: 'tables' })
   const selectedTableId = defineModel<string | null>('table', { default: null })
-  const editorSql = defineModel<string>('sql', { default: sampleSql })
+  const editorSql = defineModel<string>('sql', { default: '' })
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
@@ -144,10 +143,7 @@
   const tablesUnavailable = computed(() => props.tablesUnavailableReason !== '')
   const tableList = ref<QueryEditorTable[]>([])
   const selectedTable = useQueryEditorTables(
-    () =>
-      tablesUnavailable.value
-        ? []
-        : (props.tables ?? (props.loading || props.error ? [] : sampleTables)),
+    () => (tablesUnavailable.value ? [] : (props.tables ?? [])),
     tableList,
     selectedTableId
   )
@@ -189,9 +185,7 @@
     rows: (event, table, rows) => emit('delete-rows', event, { table, rows })
   })
 
-  const { historyList, removeHistory } = useQueryEditorHistory(
-    () => props.history ?? (props.loading || props.error ? [] : sampleHistory)
-  )
+  const { historyList, removeHistory } = useQueryEditorHistory(() => props.history ?? [])
   const running = computed(() => props.running)
   const templatesOpen = ref(props.defaultTemplatesOpen)
   const results = computed<QueryEditorResult | null>(() =>
@@ -244,7 +238,7 @@
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
-    <h1 class="sr-only">{{ name }}</h1>
+    <h1 class="sr-only">{{ name || copy.fallbackName }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
         v-for="tab in tabs"

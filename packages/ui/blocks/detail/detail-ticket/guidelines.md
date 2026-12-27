@@ -1,4 +1,4 @@
-# Ticket detail
+# DetailTicket
 
 The support agent's view of one ticket. An agent reads the conversation with the customer, answers it or leaves a note for the team, sets the ticket's status, priority, group, assignee and tags, and checks who asked and what happened so far. It follows the Zendesk Agent Workspace, the Freshdesk ticket page and the Help Scout conversation, on the house detail page. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb and the `main`.
 
@@ -18,7 +18,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `StatusIndicator`, `PriorityTag`, `Countdown`, `Skeleton` (required)
 
-`PageHeader` at the small size: the subject is the page's only h1. Its `meta` slot holds the ticket number (`#4812`), the status as a `StatusIndicator` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success, the colours of the inbox), a small `PriorityTag` and the next SLA target as a small `Countdown` labelled `Next reply`, paused while the ticket is Pending or On hold and gone once it is Solved. While the ticket loads the title reads `Ticket` and a `Skeleton` line stands in for the meta. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render; with a live ticket and no `now` the countdown reads the real clock.
+`PageHeader` at the small size: the subject is the page's only h1. Its `meta` slot holds the ticket number (`#4812`), the status as a `StatusIndicator` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success, the colours of the inbox), a small `PriorityTag` and the next SLA target as a small `Countdown` labelled `Next reply`, paused while the ticket is Pending or On hold and gone once it is Solved. While the ticket loads the title reads `Ticket` and a `Skeleton` line stands in for the meta. `ConfigProvider` only fixes the clock (`now`) for a preview, a test or a server render; with no `now` the countdown reads the real clock.
 
 ### B. Header actions — `Avatar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `IconButton` (required)
 
@@ -52,27 +52,32 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 A danger `Alert` with Try again takes the place of the page body; the header stays with the title `Ticket`.
 
+### J. Not found — `EmptyState` (conditional)
+
+With no `ticket`, no `loading` and no `error`, the header keeps the title `Ticket` and an `EmptyState` reads Ticket not found.
+
 ## Data
 
-The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the sample ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock the block renders when those props are left out (none of it while `loading` or `error` is set). `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
+The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock `variants/preview.vue` passes; the block never reads it. `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
 
-| Prop         | Type                     | What it does                                                                       |
-| ------------ | ------------------------ | ---------------------------------------------------------------------------------- |
-| `ticket`     | `DetailTicketTicket`     | The ticket: subject, status, priority, type, group, assignee, tags, next SLA.      |
-| `messages`   | `DetailTicketMessage[]`  | The conversation, oldest first: replies, notes and events.                         |
-| `requester`  | `DetailTicketRequester`  | The customer who asked.                                                            |
-| `activity`   | `DetailTicketActivity[]` | The ticket's history, newest first, each with its day label.                       |
-| `agents`     | `DetailTicketAgent[]`    | The agents to assign, mention and copy, with presence.                             |
-| `viewers`    | `DetailTicketAgent[]`    | The other agents who have the ticket open now; `[]` hides the indicator.           |
-| `responses`  | `DetailTicketResponse[]` | The saved replies Insert response offers.                                          |
-| `groups`     | `string[]`               | The groups the ticket can move to.                                                 |
-| `tagOptions` | `string[]`               | The tags the Tags field offers.                                                    |
-| `draft`      | `DetailTicketDraft`      | The composer's mode, Cc, text and files, two-way with `v-model:draft`.             |
-| `now`        | `Date`                   | A fixed clock for a test or a server render. Leave it out in the app.              |
-| `loading`    | `boolean`                | The ticket is loading.                                                             |
-| `error`      | `string`                 | Why the ticket did not load, shown in the danger `Alert` with Try again.           |
-| `sending`    | `boolean`                | The draft is being sent; the composer is busy.                                     |
-| `sendError`  | `string`                 | Why the last send failed, shown in the composer with Try again; the draft is kept. |
+| Prop         | Type                     | What it does                                                                                              |
+| ------------ | ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `ticket`     | `DetailTicketTicket`     | The ticket: subject, status, priority, type, group, assignee, tags, next SLA; left out, Ticket not found. |
+| `messages`   | `DetailTicketMessage[]`  | The conversation, oldest first: replies, notes and events.                                                |
+| `requester`  | `DetailTicketRequester`  | The customer who asked; left out, no Requester card.                                                      |
+| `activity`   | `DetailTicketActivity[]` | The ticket's history, newest first, each with its day label.                                              |
+| `agents`     | `DetailTicketAgent[]`    | The agents to assign, mention and copy, with presence.                                                    |
+| `viewers`    | `DetailTicketAgent[]`    | The other agents who have the ticket open now; `[]` hides the indicator.                                  |
+| `responses`  | `DetailTicketResponse[]` | The saved replies Insert response offers.                                                                 |
+| `groups`     | `string[]`               | The groups the ticket can move to.                                                                        |
+| `tagOptions` | `string[]`               | The tags the Tags field offers.                                                                           |
+| `draft`      | `DetailTicketDraft`      | The composer's mode, Cc, text and files, two-way with `v-model:draft`.                                    |
+| `now`        | `Date`                   | A fixed clock for a test or a server render. Leave it out in the app.                                     |
+| `loading`    | `boolean`                | The ticket is loading.                                                                                    |
+| `error`      | `string`                 | Why the ticket did not load, shown in the danger `Alert` with Try again.                                  |
+| `sending`    | `boolean`                | The draft is being sent; the composer is busy.                                                            |
+| `sendError`  | `string`                 | Why the last send failed, shown in the composer with Try again; the draft is kept.                        |
+| `labels`     | `DetailTicketLabels`     | Copy that replaces the English defaults, key by key.                                                      |
 
 | Event             | Payload                                      | When                                                                                                |
 | ----------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -89,10 +94,23 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { useTicket, useTicketReply } from '@/api'
   import DetailTicket from './detail-ticket.vue'
 
-  const { ticket, messages, requester, activity, agents, viewers, pending, error, refresh } =
-    useTicket()
+  const {
+    ticket,
+    messages,
+    requester,
+    activity,
+    agents,
+    viewers,
+    groups,
+    tagOptions,
+    responses,
+    pending,
+    error,
+    refresh
+  } = useTicket()
   const { draft, sending, sendError, send } = useTicketReply()
   const loadError = 'The ticket could not be loaded. Nothing was changed; try again.'
 </script>
@@ -104,19 +122,22 @@ To go live, render the block from a page that owns the requests and pass what th
     :messages="messages ?? []"
     :requester="requester"
     :activity="activity ?? []"
-    :agents="agents"
+    :agents="agents ?? []"
     :viewers="viewers ?? []"
+    :groups="groups ?? []"
+    :tag-options="tagOptions ?? []"
+    :responses="responses ?? []"
     :loading="pending"
     :error="error ? loadError : ''"
     :sending="sending"
     :send-error="sendError"
-    @send="(event, payload) => send(payload)"
+    @send="(_event, payload) => send(payload)"
     @retry="refresh"
   />
 </template>
 ```
 
-After a send succeeds, clear the draft, append the message and confirm in a toast; after a failure, keep the draft and set `sendError`. Then delete `sample.ts` and its import.
+After a send succeeds, clear the draft, append the message and confirm in a toast; after a failure, keep the draft and set `sendError`. Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 ## Do
 
@@ -157,9 +178,10 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 
 ## States
 
-- Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the sample clock fixed.
+- Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the clock fixed by the preview.
 - Loading: the ticket is loading (`loading`); skeletons in the header, the thread, the properties, the requester and the activity, and a disabled composer.
 - Error: the ticket did not load (`error` is set); a danger Alert with the message and Try again.
+- NotFound: no `ticket`, no `loading` and no `error`; the title Ticket with no actions over Ticket not found.
 - Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is disabled, so the draft stays in place and cannot change.
 - SendError: the reply was not sent (`sendError` with a draft); the Alert with Try again above the kept draft.
 - Solved: the ticket is solved (`ticket.status` is Solved); no countdown, and Reopen in place of the composer.

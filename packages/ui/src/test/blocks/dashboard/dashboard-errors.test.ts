@@ -13,6 +13,7 @@ import Security from '../../../../blocks/dashboard/dashboard-security/dashboard-
 import ServiceMonitoring from '../../../../blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue'
 import Switcher from '../../../../blocks/dashboard/dashboard-switcher/dashboard-switcher.vue'
 import { useToastRegion } from '../../toast-region'
+import { executiveSample, switcherSample } from './sample-props'
 
 useToastRegion()
 
@@ -32,11 +33,18 @@ const dashboards = {
   Switcher
 }
 
+const given: Record<string, object> = {
+  Executive: { quarters: executiveSample.quarters },
+  Switcher: { views: switcherSample.views }
+}
+
 describe('dashboard blocks · a failed period', () => {
   it.each(Object.entries(dashboards))(
     '%s shows one danger alert with one Try again, and only quiet tiles and wordless card bands',
-    async (_name, Dashboard) => {
-      const view = render(Dashboard, { props: { error: 'The API answered 503.' } })
+    async (name, Dashboard) => {
+      const view = render(Dashboard, {
+        props: { ...given[name], error: 'The API answered 503.' }
+      })
       const alerts = view.container.querySelectorAll(
         '[data-testid="alert"], [data-testid$="__error"]'
       )

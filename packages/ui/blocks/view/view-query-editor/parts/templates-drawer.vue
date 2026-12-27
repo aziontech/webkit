@@ -11,18 +11,17 @@
   import { computed, ref, watch } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
-  import { sampleTemplates } from '../sample'
   import type { QueryEditorTemplate } from '../types'
 
   export interface TemplatesDrawerProps {
-    /** The templates to offer. Left out, the sample renders. */
+    /** The templates to offer. Left out or empty, the drawer says there are none. */
     templates?: QueryEditorTemplate[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TemplatesDrawerProps>(), {
-    templates: undefined,
+    templates: () => [],
     labels: () => ({})
   })
 
@@ -36,12 +35,11 @@
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
-  const templateList = computed(() => props.templates ?? sampleTemplates)
   const templateQuery = ref('')
   const filteredTemplates = computed(() => {
     const term = templateQuery.value.trim().toLowerCase()
-    if (!term) return templateList.value
-    return templateList.value.filter(
+    if (!term) return props.templates
+    return props.templates.filter(
       (template) =>
         template.title.toLowerCase().includes(term) ||
         template.description.toLowerCase().includes(term)
@@ -77,6 +75,7 @@
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <Input
+            v-if="templates.length"
             v-model="templateQuery"
             size="large"
             class="w-full"
@@ -120,6 +119,9 @@
             v-else
             size="medium"
             :count="filteredTemplates.length"
+            :empty-title="copy.noTemplatesYet"
+            :empty-description="copy.noTemplatesYetDescription"
+            empty-icon="az az-code"
             :filtered="templateQuery.trim() !== ''"
             :no-match="copy.noTemplatesMatch(templateQuery)"
             :no-match-description="copy.noTemplatesDescription"

@@ -1,5 +1,5 @@
 import { toast } from '@aziontech/ui/toast'
-import { type Ref, ref, toValue, watch } from 'vue'
+import { ref, toValue, watch } from 'vue'
 
 import type { BillingPaymentMethod } from '../account-billing.vue'
 import type { BillingCopy } from '../billing-copy'
@@ -8,10 +8,6 @@ import { methodLabel } from '../billing-format'
 export type BillingMethodActionType = 'set-default' | 'remove'
 
 export interface UseBillingMethodActionsOptions {
-  /** The cards the table shows, changed in place with the sample. */
-  rows: Ref<BillingPaymentMethod[]>
-  /** The app passed its own data: actions emit and wait for `pending`. */
-  dataMode: () => boolean
   /** The app is carrying out the last action. */
   pending: () => boolean
   /** Why the last action failed. */
@@ -72,21 +68,8 @@ export function useBillingMethodActions(
     succeed(action.type, action.method)
   })
 
-  const run = (type: BillingMethodActionType, event: Event, method: BillingPaymentMethod) => {
-    if (options.dataMode()) {
-      sendAndWait(type, event, method)
-      return
-    }
-    options.rows.value =
-      type === 'set-default'
-        ? options.rows.value.map((item) => ({ ...item, default: item.id === method.id }))
-        : options.rows.value.filter((item) => item.id !== method.id)
-    succeed(type, method)
-    options.send(type, event, method)
-  }
-
   return {
-    setDefault: (event, method) => run('set-default', event, method),
-    remove: (event, method) => run('remove', event, method)
+    setDefault: (event, method) => sendAndWait('set-default', event, method),
+    remove: (event, method) => sendAndWait('remove', event, method)
   }
 }

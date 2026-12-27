@@ -17,6 +17,8 @@ import {
   sampleCacheSetting,
   sampleDataStream,
   sampleDeployableDomains,
+  sampleDeployableEnvironments,
+  sampleDeployableRecord,
   sampleDeployableResource,
   samplePolicy,
   sampleProject,
@@ -24,7 +26,6 @@ import {
   sampleWafRuleSet
 } from '../../../../blocks/edit/edit-resource/sample'
 import CacheSettings from '../../../../blocks/edit/edit-resource/variants/cache-settings.vue'
-import DangerZone from '../../../../blocks/edit/edit-resource/variants/danger-zone.vue'
 import DataStream from '../../../../blocks/edit/edit-resource/variants/data-stream.vue'
 import DeployableSettings from '../../../../blocks/edit/edit-resource/variants/deployable-settings.vue'
 import DestinationError from '../../../../blocks/edit/edit-resource/variants/destination-error.vue'
@@ -32,7 +33,6 @@ import PolicySettings from '../../../../blocks/edit/edit-resource/variants/polic
 import Preview from '../../../../blocks/edit/edit-resource/variants/preview.vue'
 import Protocols from '../../../../blocks/edit/edit-resource/variants/protocols.vue'
 import ResourceSettings from '../../../../blocks/edit/edit-resource/variants/resource-settings.vue'
-import Saving from '../../../../blocks/edit/edit-resource/variants/saving.vue'
 import StaleRecord from '../../../../blocks/edit/edit-resource/variants/stale-record.vue'
 import WafSettings from '../../../../blocks/edit/edit-resource/variants/waf-settings.vue'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
@@ -73,8 +73,7 @@ describe('edit-resource#ResourceSettings list', () => {
 describe('edit-resource locked modules', () => {
   it.each([
     ['Preview', Preview],
-    ['StaleRecord', StaleRecord],
-    ['DangerZone', DangerZone]
+    ['StaleRecord', StaleRecord]
   ])('%s tags the locked module title with Upgrade to Pro', (_name, block) => {
     const view = render(block)
     const tags = Array.from(
@@ -141,32 +140,11 @@ describe('edit-resource#StaleRecord', () => {
   })
 })
 
-describe('edit-resource#DangerZone', () => {
-  it('ends the page with the Danger zone and asks for the name before deleting', async () => {
-    const view = render(DangerZone)
-    await fireEvent.click(view.getByTestId('danger-zone-delete'))
-    const dialog = await waitFor(() => {
-      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
-      expect(el).not.toBeNull()
-      return el!
-    })
-    const confirm = Array.from(dialog.querySelectorAll('button')).find(
-      (el) => el.textContent?.trim() === 'Delete web-app'
-    )!
-    expect(view.getByTestId('danger-zone-delete').textContent?.trim()).toBe('Delete project')
-    expect(confirm.hasAttribute('disabled')).toBe(true)
-    expect(dialog.textContent).toContain(
-      'The project will be deleted, along with its domains and deployments.'
-    )
-    expect(within(dialog).getByRole('link', { name: 'Help Center' })).toBeTruthy()
-    await fireEvent.update(dialog.querySelector('input')!, 'web-app')
-    await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
-  })
-})
-
-describe('edit-resource#Saving', () => {
+describe('edit-resource saving', () => {
   it('holds every field read-only, not disabled, while the save is in flight', async () => {
-    const view = render(Saving)
+    const view = render(PolicySettingsPage, {
+      props: { record: samplePolicy, defaultDraft: { debugRules: true }, loading: true }
+    })
     const name = (await screen.findByRole('textbox', { name: 'Name' })) as HTMLInputElement
     expect(name.readOnly).toBe(true)
     expect(name.disabled).toBe(false)
@@ -423,7 +401,7 @@ describe('edit/edit-resource DataStream', () => {
   })
 
   it('hands a valid stream to the app and waits for its answer before it commits', async () => {
-    const view = render(DataStreamPage)
+    const view = render(DataStreamPage, { props: { stream: sampleDataStream } })
     const name = await waitFor(() => {
       const field = document.querySelector<HTMLInputElement>('input#data-stream-name')
       expect(field).not.toBeNull()
@@ -450,7 +428,9 @@ describe('edit/edit-resource DataStream', () => {
   })
 
   it('reports a refused test record on the destination and keeps the edits', async () => {
-    const view = render(DataStreamPage, { props: { loading: false, error: '' } })
+    const view = render(DataStreamPage, {
+      props: { stream: sampleDataStream, loading: false, error: '' }
+    })
     const name = await waitFor(() => {
       const field = document.querySelector<HTMLInputElement>('input#data-stream-name')
       expect(field).not.toBeNull()
@@ -601,7 +581,10 @@ describe('edit-resource settings pages data contract', () => {
 
   it('keeps the save bar while the app saves, and keeps the edits when the save fails', async () => {
     const view = render(ResourceSettingsPage, {
-      props: { onSubmit: () => void view.rerender({ loading: true }) }
+      props: {
+        record: sampleAccessList,
+        onSubmit: () => void view.rerender({ loading: true })
+      }
     })
     await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'branch-ranges')
     await fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
@@ -617,6 +600,7 @@ describe('edit-resource settings pages data contract', () => {
   it('lands the policy save when the app ends it without an error', async () => {
     const view = render(PolicySettingsPage, {
       props: {
+        record: samplePolicy,
         defaultDraft: { debugRules: true },
         onSubmit: () => void view.rerender({ loading: true })
       }
@@ -646,7 +630,9 @@ describe('edit-resource settings pages data contract', () => {
   })
 
   it('adds a domain in a drawer, checks it, and sends the domains with the save', async () => {
-    const view = render(DeployableSettingsPage, { props: { pageTabs: false } })
+    const view = render(DeployableSettingsPage, {
+      props: { record: sampleDeployableRecord, pageTabs: false }
+    })
     expect(view.queryByRole('tablist')).toBeNull()
     expect(view.queryByRole('heading', { level: 1 })).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Add domain' }))
@@ -721,7 +707,13 @@ describe('edit-resource#DeployableSettings inside the app tabs', () => {
       defineComponent({
         render: () =>
           h(ConsoleLayout, null, {
-            default: () => h(DeployableSettingsPage, { pageTabs: false, showBreadcrumb })
+            default: () =>
+              h(DeployableSettingsPage, {
+                record: sampleDeployableRecord,
+                environments: sampleDeployableEnvironments,
+                pageTabs: false,
+                showBreadcrumb
+              })
           })
       })
     render(page(true))
@@ -775,8 +767,10 @@ describe('edit-resource settings pages failures and late records', () => {
     root.querySelector<HTMLInputElement>('input[aria-label="Name"]') as HTMLInputElement
 
   it.each(pages)('says why the %s save failed and saves again on Try again', async (...page) => {
-    const [, component] = page
-    const view = render(component as typeof PolicySettingsPage)
+    const [, component, sample] = page
+    const view = render(component as typeof PolicySettingsPage, {
+      props: { record: sample as never }
+    })
     await fireEvent.update(nameOf(view.container), 'renamed')
     await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
     await view.rerender({ loading: true })
@@ -799,6 +793,9 @@ describe('edit-resource settings pages failures and late records', () => {
     async (...page) => {
       const [, component, sample] = page
       const view = render(component as typeof PolicySettingsPage)
+      expect(view.getByTestId('edit-resource__no-record')).toBeTruthy()
+      expect(view.container.textContent).not.toContain(sample.name)
+      await view.rerender({ record: { ...sample } as never })
       await fireEvent.update(nameOf(view.container), 'edited')
       await view.rerender({ record: { ...sample, name: 'late-record' } as never })
       await waitFor(() => expect(nameOf(view.container).value).toBe('late-record'))
@@ -810,12 +807,42 @@ describe('edit-resource settings pages failures and late records', () => {
 
   it('fills the Protocols form with a record that arrives later', async () => {
     const view = render(ProtocolsPage)
+    expect(view.getByTestId('edit-resource__no-record')).toBeTruthy()
+    expect(view.queryByRole('switch')).toBeNull()
     await view.rerender({ record: { ...sampleProtocolSettings, useHttps: false } })
     await waitFor(() =>
       expect(
         screen.getByRole('switch', { name: 'HTTPS support' }).getAttribute('aria-checked')
       ).toBe('false')
     )
+  })
+})
+
+describe('edit-resource settings pages with no account data', () => {
+  it('shows the data stream page as nothing to edit with no stream', async () => {
+    const view = render(DataStreamPage)
+    expect(view.getByTestId('edit-resource__no-record')).toBeTruthy()
+    expect(view.container.textContent).not.toContain(sampleDataStream.name)
+    await view.rerender({ stream: sampleDataStream })
+    await waitFor(() => expect(view.queryByTestId('edit-resource__no-record')).toBeNull())
+  })
+
+  it('leaves the environment switcher out with no environments', async () => {
+    const view = render({
+      render: () =>
+        h(ConsoleLayout, null, {
+          default: () => h(DeployableSettingsPage, { record: sampleDeployableRecord })
+        })
+    })
+    await screen.findByRole('textbox', { name: 'Name' })
+    expect(view.queryByRole('combobox', { name: 'Switch environment' })).toBeNull()
+  })
+
+  it('hands Deploy to the app', async () => {
+    const view = render(DeployableSettingsPage, { props: { record: sampleDeployableRecord } })
+    await fireEvent.click(view.getByRole('button', { name: 'Deploy' }))
+    const [[event]] = view.emitted('deploy') as [[Event]]
+    expect(event).toBeInstanceOf(Event)
   })
 })
 

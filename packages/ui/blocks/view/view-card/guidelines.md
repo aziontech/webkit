@@ -1,4 +1,4 @@
-# Card view
+# ViewCard
 
 The first-level index of one resource type, as a list or as cards: the list by default, the cards one choice away in the preferences. The user lands here from the sidebar to find a resource they recognise by its name and a few fields (its status, domain, region, traffic), narrow the list by those fields, open one, or select several and act on them together. One `useCollection` call holds the filter, the sort, the page, the selection across pages and the saved preferences, so the page is one heading over one band: the controls row, the list or the cards, and the pagination.
 
@@ -66,7 +66,7 @@ When `error` is set, a danger `Alert` with that message and Try again (which emi
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
 
 | Prop              | Type                      | What it does                                                                                                                                 |
 | ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,6 +75,7 @@ The block takes its records through props and emits every action; it fetches not
 | `error`           | `string`                  | Why the load failed, shown in the danger `Alert` with Try again that replaces the cards.                                                     |
 | `defaultText`     | `string`                  | Search text the filter starts with, shown as a free-text token.                                                                              |
 | `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it.                                            |
+| `labels`          | `CardViewLabels`          | Copy that replaces the English defaults, key by key.                                                                                         |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
@@ -88,6 +89,7 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { useApplications } from '@/api'
   import ViewCard from './view-card.vue'
 
   const { data, pending, error, refresh } = useApplications()
@@ -104,14 +106,14 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 
 - Run the whole list on one `useCollection` call with `selection: { mode: 'multiple' }` and bind `cardListProps`, `paginationProps`, `propertyFilterProps` and `preferencesProps` with `v-bind`.
 - Keep the controls row, the cards and the pagination in one band at the group gap; the heading sits one section step above.
 - Name every card with the resource's glyph and its name in the `header` slot, underlined on card hover, and pass `applicationHref` so the name opens the resource's page; keep its fields to the few that tell one item from another.
-- Render the fields from `preferences.columns`, so the order and visibility set in the dialog reach every card.
+- Render the fields from `preferences.columns`, so the order and visibility set in the Columns menu reach every row and card.
 - Count the selection in the bulk action's label and disable it at zero.
 - Put every Delete behind the confirmation dialog, with the count in its title and the names in its body.
 - Set `url: true` so the tokens and the page live in the query string, and give the list a `storageKey` of its own.
@@ -135,7 +137,7 @@ Then delete `sample.ts` and its import.
 - **Create action:** `Create <object>` in sentence case, e.g. "Create application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter applications".
 - **Bulk action:** the verb, then the count in parentheses, e.g. "Delete", "Delete (3)".
-- **Field labels:** one or two words, sentence case, no colon, e.g. "Status", "Domain", "Region", "Requests in 24h", "Owner". Preferences title: "Card preferences".
+- **Field labels:** one or two words, sentence case, no colon, e.g. "Status", "Domain", "Region", "Requests in 24h", "Owner".
 - **Delete dialog:** title `Delete <n> applications`, consequence `The selected applications will be deleted, along with their domains and settings:` followed by the names, prompt `Type <name> to confirm.` for one, `Type delete to confirm.` for several, actions `Cancel` and `Delete applications` (singular for one).
 - **No match:** "No matching applications", then "No application matches these filters.", and the action "Clear filters".
 - **Empty:** title states the fact, e.g. "No applications yet"; description is one sentence with what to do, e.g. "Create an application to start serving traffic."
@@ -148,15 +150,15 @@ Then delete `sample.ts` and its import.
 - Select all items is a visible, labelled checkbox, not an icon; its state is mixed when part of the page is selected.
 - Field labels and values are a `dl`, so each value is read with its label; status is a `StatusIndicator` with text, never color alone.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder, and the match count is announced after each change.
-- Focus order follows reading order: heading actions, filter, Delete, Preferences, Select all items, each card's checkbox, pagination.
+- Focus order follows reading order: heading actions, filter, Delete, Columns, View settings, Select all items, each card's checkbox, pagination.
 - The delete dialog traps focus, names itself by its title, labels its input by the prompt and returns focus to Delete (n) when it closes.
-- The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
+- The Columns menu and the View settings popover return focus to their trigger when they close.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - Cards are reached with Tab (each card's checkbox); Space toggles the focused checkbox. Delete deletes nothing on its own: select the cards, then Delete (n) asks before it deletes.
 
 ## States
 
-- Default: applications exist; the cards show them with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching applications with Clear filters.
+- Default: applications exist; the list shows them (Cards is one choice away in the view settings), with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching applications with Clear filters.
 - Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`) in the shape of the cards: a title bar, one label and value pair per shown field (`:loading-fields="shownFields.length"`) and the select-all row kept, so the grid does not reflow when the cards arrive.
 - Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Try again takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create application replaces the cards.

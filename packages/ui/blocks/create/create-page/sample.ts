@@ -15,3 +15,9 @@ export const sampleZoneValues = {
 }
 
 export const sampleZoneFile = 'example.com.zone'
+
+export const sampleAccount = 'name@example.com'
+
+export const sampleOwner = { name: 'Jane Doe', email: 'jane.doe@example.com' }
+
+export const sampleOrganizations: string[] = ['Acme Inc.', 'Acme Labs']

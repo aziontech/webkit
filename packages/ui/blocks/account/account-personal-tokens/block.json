@@ -3,7 +3,7 @@
   "name": "AccountPersonalTokens",
   "title": "Blocks/Account/AccountPersonalTokens",
   "surface": "app",
-  "summary": "The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table `CollectionControls` row (its filter over name, description and status, Refresh, Download CSV and the preferences) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`, and optional scope fields as `MultiSelect`s); a failed create shows a danger `Alert` in the drawer. The new secret appears once in the SecretOnce part: a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "The Personal tokens page of the account settings. A person creates a credential for a script or the CLI, copies its secret the one time it shows, and revokes the ones that leaked or are no longer needed. Use it for secrets shown once; for values shown again use `edit/edit-variables`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -38,7 +38,9 @@
   ],
   "primary": {
     "name": "Default",
-    "file": "account-personal-tokens.vue"
+    "summary": "The list of tokens with Create personal token. Start here.",
+    "file": "account-personal-tokens.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -51,36 +53,36 @@
   "variants": [
     {
       "name": "Empty",
-      "summary": "No token yet: the heading stays and a flush card with an EmptyState and Create personal token replaces the controls row and the table.",
+      "summary": "Use when the person has no token: pass `[]`. The page explains tokens and offers the one Create.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "NoMatch",
-      "summary": "A search that matches no token: the filter keeps the token, Create token stays, and the table's ListState says No matching tokens with Clear filters.",
+      "summary": "Use to check a search that hides every token: the filter stays and Clear filters brings them back.",
       "file": "variants/no-match.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.",
+      "summary": "Use while the first request runs: pass `loading` with no tokens. A refresh keeps the rows on screen.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The list could not load: a danger Alert with Try again in place of the table; Try again loads the tokens.",
+      "summary": "Use when the list could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     },
     {
       "name": "Created",
-      "summary": "Right after Create: the one-time reveal Dialog with the warning, the masked secret with show and copy, and a confirmation that the token was copied.",
+      "summary": "Use right after a create request returns: pass the new token in `v-model:secret` to show it once.",
       "file": "variants/created.vue"
     },
     {
       "name": "ScopedCredentials",
-      "summary": "Storage-style credentials: the create drawer adds a Scope group with a MultiSelect for buckets and one for permissions, the values travel in `scopes`, and rows offer Delete only, no Revoke.",
+      "summary": "Use for credentials limited to some resources, such as storage buckets: pass `scope-fields`, and `:revocable=\"false\"` when they can only be deleted.",
       "file": "variants/scoped-credentials.vue",
       "stability": "preview"
     }

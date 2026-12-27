@@ -1,4 +1,4 @@
-# Service monitoring dashboard
+# DashboardServiceMonitoring
 
 The page an on-call engineer keeps open: is every service up, how fast is it answering, how many
 requests fail, and which alerts are open right now. One tile per service states its p95 latency and
@@ -81,7 +81,7 @@ rail's `ListState`, which also holds its loading rows.
 
 ### L. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each known service's tile shows a dash over a neutral `Could not load` band (one gray band stands for the row when no service is known yet), so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each known service's tile shows a dash over a neutral `Could not load` band (one gray band stands for the row when no service is known yet), so one failed request reads as one problem instead of a wall of red banners.
 
 ### M. Jump to the open alerts — `Link` (required below `xl`)
 
@@ -90,11 +90,11 @@ Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` un
 
 ### N. Opened clock — `ConfigProvider` (required)
 
-A `ConfigProvider` around the rail sets the moment the Opened times count from: the fixed sample clock while the block shows its sample alerts, and the real clock once the app passes its own `alerts`.
+A `ConfigProvider` around the rail sets the moment the Opened times count from: the `now` prop when the page passes one, else the real clock.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`, and `sample.ts` holds the sample services, series and alerts the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop / model     | Type                               | What it does                                                                                                                                                       |
 | ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -102,6 +102,7 @@ The block takes its records through props and emits every action; it fetches not
 | `latency`        | `ServiceMonitoringSeriesData`      | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart.                                                                   |
 | `errorRate`      | `ServiceMonitoringSeriesData`      | The `Status 4xx` and `Status 5xx` lines over the window.                                                                                                           |
 | `alerts`         | `ServiceMonitoringAlert[]`         | The open alerts in the rail, each with `openedAt` as an ISO 8601 string. Pass `[]` for `No open alerts`.                                                           |
+| `now`            | `Date`                             | The moment the Opened times count from. Left out, the real clock.                                                                                                  |
 | `loading`        | `boolean`                          | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable.                                                         |
 | `error`          | `string`                           | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                |
 | `labels`         | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`).                                                                                |
@@ -116,6 +117,7 @@ Each alert row links to `/alerts/<id>`; point it at your alert page. To go live,
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useServiceMetrics } from '@/api'
   import DashboardServiceMonitoring, {
     type ServiceMonitoringWindow
   } from './dashboard-service-monitoring.vue'
@@ -138,7 +140,7 @@ Each alert row links to `/alerts/<id>`; point it at your alert page. To go live,
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 

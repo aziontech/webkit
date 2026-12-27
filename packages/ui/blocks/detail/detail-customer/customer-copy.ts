@@ -8,6 +8,9 @@ export const CUSTOMER_COPY = {
   newTicket: 'New ticket',
   loadErrorTitle: 'Could not load this customer',
   retry: 'Try again',
+  notFoundTitle: 'Customer not found',
+  notFoundDescription:
+    'The customer may have been deleted or merged, or the link may be out of date.',
   tabTickets: 'Tickets',
   tabActivity: 'Activity',
   tabNotes: 'Notes',

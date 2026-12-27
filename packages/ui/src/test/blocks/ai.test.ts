@@ -1,9 +1,11 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
+import type { Component } from 'vue'
 
 import AiActionApproval from '../../../blocks/ai/ai-action-approval/ai-action-approval.vue'
 import {
+  sampleApprovalProps,
   sampleDeleteMessages,
   sampleDeniedMessages,
   sampleFailedMessages,
@@ -12,6 +14,7 @@ import {
 } from '../../../blocks/ai/ai-action-approval/sample'
 import AiChat from '../../../blocks/ai/ai-chat/ai-chat.vue'
 import AiChatDrawer from '../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
+import { sampleDrawerProps } from '../../../blocks/ai/ai-chat-drawer/sample'
 import type { AiChatInterrupt, AiChatMessage, AiChatToolCallPart } from '../../utils/ai-chat'
 
 afterEach(() => cleanup())
@@ -120,6 +123,7 @@ describe('ai', () => {
     const resolved: boolean[] = []
     const view = render(AiActionApproval, {
       props: {
+        ...sampleApprovalProps,
         interrupts: [
           {
             kind: 'tool-approval',
@@ -149,9 +153,12 @@ describe('ai', () => {
     expect(view.emitted('stop')).toHaveLength(1)
   })
 
-  it('ai-chat-drawer and ai-action-approval show the full composer by default', async () => {
-    for (const block of [AiChatDrawer, AiActionApproval]) {
-      const view = render(block)
+  it('ai-chat-drawer and ai-action-approval show the full composer when the app passes its options', async () => {
+    for (const [block, props] of [
+      [AiChatDrawer, sampleDrawerProps],
+      [AiActionApproval, sampleApprovalProps]
+    ] as const) {
+      const view = render(block as Component, { props: { ...props } })
       const box = view.getByTestId('prompt-input__box')
       const buttons = within(box).getAllByRole('button')
       expect(buttons[0]).toHaveAccessibleName('Attach files')
@@ -485,10 +492,9 @@ describe('ai', () => {
 
   it('ai-action-approval rewords its heading and composer through labels', () => {
     const view = render(AiActionApproval, {
-      props: { labels: { heading: 'Assistente de IA', contextStorefront: 'loja-virtual' } }
+      props: { ...sampleApprovalProps, labels: { heading: 'Assistente de IA' } }
     })
     expect(view.getByRole('heading', { name: 'Assistente de IA' })).toBeTruthy()
-    expect(view.container.innerHTML).toContain('loja-virtual')
     expect(view.getByRole('log', { name: 'Conversation with the AI assistant' })).toBeTruthy()
   })
 })

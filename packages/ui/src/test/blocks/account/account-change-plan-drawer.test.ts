@@ -3,9 +3,30 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountChangePlanDrawer from '../../../../blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue'
+import {
+  sampleAccountAddress,
+  sampleCardLast4,
+  sampleCharges,
+  samplePlans,
+  sampleUpgradeFeatures
+} from '../../../../blocks/account/account-change-plan-drawer/sample'
 import Checkout from '../../../../blocks/account/account-change-plan-drawer/variants/checkout.vue'
+import NoCard from '../../../../blocks/account/account-change-plan-drawer/variants/no-card.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountChangePlanDrawer, {
+    ...options,
+    props: {
+      plans: samplePlans,
+      upgradeFeatures: sampleUpgradeFeatures,
+      charges: sampleCharges,
+      accountAddress: sampleAccountAddress,
+      cardLast4: sampleCardLast4,
+      ...options.props
+    }
+  })
 
 useToastRegion()
 
@@ -25,7 +46,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement
 describe('account-change-plan-drawer', () => {
   it('rewords the drawers through labels', async () => {
-    const view = render(AccountChangePlanDrawer, {
+    const view = renderPage({
       props: { labels: { changePlan: 'Alterar plano', currentPlan: 'Plano atual' } }
     })
     await fireEvent.click(view.getByRole('button', { name: 'Alterar plano' }))
@@ -38,14 +59,14 @@ describe('account-change-plan-drawer', () => {
   })
 
   it('drops its own Change plan button when the page opens it through v-model:open', async () => {
-    const view = render(AccountChangePlanDrawer, { props: { showTrigger: false } })
+    const view = renderPage({ props: { showTrigger: false } })
     expect(view.queryByRole('button', { name: 'Change plan' })).toBeNull()
     await view.rerender({ showTrigger: false, open: true })
     await waitFor(() => expect(dialog()).not.toBeNull())
   })
 
   it('lists each tier with PlanFeatureList', async () => {
-    const view = render(AccountChangePlanDrawer)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
     const panel = await waitFor(() => {
       expect(dialog()).not.toBeNull()
@@ -57,8 +78,8 @@ describe('account-change-plan-drawer', () => {
     expect(grid.className).not.toMatch(/grid-cols/)
   })
 
-  it('heads every tier with its plan name and shows Current Plan once, as a tag', async () => {
-    const view = render(AccountChangePlanDrawer)
+  it('heads every tier with its plan name and shows Current plan once, as a tag', async () => {
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
     const panel = await waitFor(() => {
       expect(dialog()).not.toBeNull()
@@ -71,7 +92,7 @@ describe('account-change-plan-drawer', () => {
       'Enterprise'
     ])
     const free = cards[0]!
-    expect(free.querySelector('[data-testid="tag"]')?.textContent).toContain('Current Plan')
+    expect(free.querySelector('[data-testid="tag"]')?.textContent).toContain('Current plan')
     expect(free.querySelectorAll('button')).toHaveLength(0)
     expect(cards[1]!.querySelector('[data-slot="plan-price"]')?.textContent).toContain('$20')
     expect(
@@ -144,6 +165,7 @@ describe('account-change-plan-drawer', () => {
             }
           }
         ],
+        accountAddress: sampleAccountAddress,
         cardLast4: '4242'
       }
     })
@@ -170,7 +192,7 @@ describe('account-change-plan-drawer', () => {
   })
 
   it('changes the card through PaymentCardForm, checking it before Update', async () => {
-    const view = render(AccountChangePlanDrawer, {
+    const view = renderPage({
       props: { upgradeOpen: true, cardLast4: '4242' }
     })
     const panel = await waitFor(() => {
@@ -199,7 +221,7 @@ describe('account-change-plan-drawer', () => {
 
   describe('a card kept with Update', () => {
     const openWithNewCard = async () => {
-      const view = render(AccountChangePlanDrawer, {
+      const view = renderPage({
         props: { upgradeOpen: true, cardLast4: '4242', cardBrand: 'amex' }
       })
       const panel = await waitFor(() => {
@@ -267,12 +289,44 @@ describe('account-change-plan-drawer', () => {
   })
 
   it('opens the card form under the declined alert, with the number focused', async () => {
-    const view = render(AccountChangePlanDrawer, { props: { upgradeOpen: true } })
+    const view = renderPage({ props: { upgradeOpen: true } })
     await waitFor(() => expect(dialog()).not.toBeNull())
     await view.rerender({ declined: true })
     await waitFor(() => expect(dialog()?.textContent).toContain('The card was declined'))
     await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Card number/)))
     expect(view.getByLabelText(/^Card number/).getAttribute('aria-invalid')).not.toBe('true')
+  })
+})
+
+describe('account-change-plan-drawer with no data', () => {
+  it('shows the empty plan drawer and no sample plan when the page passes nothing', async () => {
+    const view = render(AccountChangePlanDrawer)
+    await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
+    await waitFor(() => expect(dialog()?.textContent).toContain('No plans to compare'))
+    expect(dialog()?.textContent).not.toContain('Enterprise')
+  })
+
+  it('names no card, address or price in the upgrade drawer when the page passes nothing', async () => {
+    render(AccountChangePlanDrawer, { props: { upgradeOpen: true, plans: [] } })
+    await waitFor(() => expect(dialog()?.textContent).toContain('No card on file'))
+    expect(dialog()?.textContent).toContain('The price of this upgrade is not available yet.')
+    expect(dialog()?.textContent).not.toContain('8888')
+    expect(dialog()?.textContent).not.toContain('Use the same information as my account')
+    expect(dialog()?.querySelector<HTMLInputElement>('[name="postalCode"]')?.value).toBe('')
+  })
+})
+
+describe('account-change-plan-drawer#NoCard', () => {
+  it('asks for a card before Upgrade', async () => {
+    const view = render(NoCard)
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('No card on file')
+      return dialog() as HTMLElement
+    })
+    expect(buttonByText('Add card', panel)).toBeTruthy()
+    await fireEvent.click(buttonByText('Upgrade', panel))
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Card number/)))
+    await expectNoA11yViolations(panel)
   })
 })
 

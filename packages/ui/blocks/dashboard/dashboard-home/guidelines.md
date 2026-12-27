@@ -1,4 +1,4 @@
-# Home dashboard
+# DashboardHome
 
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
@@ -48,7 +48,7 @@ for Recents), the same `ListState` that holds the panel's loading rows.
 
 ### C. Failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### D. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
@@ -93,11 +93,11 @@ opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
 | Prop                 | Type                              | What it does                                                                                                                                            |
 | -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `userName`           | `string`                          | The first name in the greeting.                                                                                                                         |
+| `userName`           | `string`                          | The first name in the greeting. Left out, the greeting stands alone.                                                                                    |
 | `greeting`           | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                                         |
 | `tiles`              | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit`, the `hint` sentence and `inverse` when a rise is bad. Four or five; left out, the four default tiles. |
 | `metrics`            | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                                              |
@@ -110,8 +110,9 @@ The block takes its figures and rows through props and emits every action; it fe
 | `labels`             | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                                                    |
 | `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                                                     |
 | `error`              | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                     |
+| `comparison`         | `string`                          | What every usage delta compares against, read beside it.                                                                                                |
 
-Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
+With all four lists left out or `[]` (an account that owns nothing), the page becomes the first-access screen. Pass `loading` until the lists arrive, so it never flashes.
 
 | Slot      | What it holds                                                                                                                                                                                                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -130,6 +131,7 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
 <script setup lang="ts">
   import { ref } from 'vue'
 
+  import { isRegistered, useHome } from '@/api'
   import DashboardHome, { type HomeDashboardDomainAvailability } from './dashboard-home.vue'
 
   const { data, pending, error, refresh } = useHome()
@@ -157,7 +159,7 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
     :metrics="data?.usage"
     :workloads="data?.workloads ?? []"
     :applications="data?.applications ?? []"
-    :domains="data?.domains ?? []"
+    :domains="data?.domains ?? null"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
     :checking-domain="checking"
@@ -171,13 +173,12 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
 
 Keep the `latest` guard: a slow answer for an earlier domain must not replace the one on screen. Answer a failed check too, with `error`, or the popover stays on `Checking`.
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one
+against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 Home gathers several sources, and per the review only some of them are v6 REST resources: the
 usage figures come from GraphQL, and Domains is not a v6 resource.
@@ -263,4 +264,4 @@ whose workloads, applications and recents are all empty opens the first-access s
 - `state/state-first-use`: the state-first-use state of one resource list.
 - `dashboard/dashboard-analytics`: where usage detail lives.
 - `dashboard/dashboard-configurable`: the traffic dashboard Home can hold in its default slot.
-- `account/account-onboarding-form`: a new account lands here straight from it. The coding agent setup card it used to show lives in the console sidebar of `shell/shell-console`.
+- `account/account-onboarding-form`: a new account lands here straight from it. The coding agent setup card lives in the console sidebar of `shell/shell-console`.

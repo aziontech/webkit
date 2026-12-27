@@ -1,4 +1,4 @@
-# Production checklist
+# DetailProductionChecklist
 
 A service that is live on its generated hostname is not yet ready for real traffic. This card tells the user what stands between the service and production (a custom domain, a security policy, custom error pages), how many of those gates are done and which one to take next. It expands into a drawer where each gate explains itself and offers its action, and it shrinks to a single line once every gate is done.
 
@@ -37,21 +37,22 @@ One small `Item` per gate, rendered as a full-width button: the gate's icon, its
 
 A large right-side `Drawer` that the expand button and every row open. `PanelHeader` repeats the title with the progress `Tag` and one sentence on where the service stands, beside the drawer's own close button; `PanelBody` lists every gate as a medium inline `Item` (no padding of its own, so the steps line up with the drawer title) with its description and, under the text, either its outlined action `Button` or, once done, a Done `Tag` with what it now serves; `PanelFooter` ends with a primary Done `Button` that closes it.
 
-### F. Load states — `Skeleton`, `Alert` (required)
+### F. Load and empty states — `Skeleton`, `Alert`, `EmptyState` (required)
 
-While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Try again `Button` (it emits `retry`) takes the place of the rows. The sample gates never show in either state.
+While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Try again `Button` (it emits `retry`) takes the place of the rows. With no gates and no request in flight, the card holds a small `EmptyState` ("No steps yet"), with no tag and no expand button.
 
 ## Data
 
-The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the sample gates the block renders when `steps` is left out (and never while `loading` or `error` is set).
+The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the gates `variants/preview.vue` passes. The block never reads it: with `steps` left out it shows its empty state.
 
 | Prop           | Type                        | What it does                                                                                                       |
 | -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `steps`        | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags.                                    |
+| `steps`        | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags. Left out or `[]`, the empty state. |
 | `defaultOpen`  | `boolean`                   | Opens the drawer on mount, as the expand button or a row does.                                                     |
 | `v-model:open` | `boolean`                   | Whether the drawer is open; bind it to open or close the drawer from the page (a route flag, after `step-action`). |
 | `loading`      | `boolean`                   | The gates are loading: the card holds skeleton rows, without the tag or the expand button.                         |
 | `error`        | `string`                    | Why the gates could not load: a danger `Alert` with Try again in place of the rows.                                |
+| `labels`       | `ProductionChecklistLabels` | Copy that replaces the English defaults, key by key.                                                               |
 
 | Event         | Payload         | When                                                                             |
 | ------------- | --------------- | -------------------------------------------------------------------------------- |
@@ -64,6 +65,8 @@ To go live, render the block from the Overview tab that knows which gates are do
 
 ```vue
 <script setup lang="ts">
+  import { useRouter } from 'vue-router'
+  import { useServiceReadiness } from '@/api'
   import DetailProductionChecklist, {
     type ProductionChecklistStep
   } from './detail-production-checklist.vue'
@@ -83,7 +86,7 @@ To go live, render the block from the Overview tab that knows which gates are do
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 ## Do
 
@@ -123,7 +126,8 @@ Then delete `sample.ts` and its import.
 
 - Card: `steps` with some gates done; the card lists every gate with the count in its tag, and the expand button and every row open the drawer.
 - Success: `steps` with every gate done; the tag reads Ready for Production and the rows are gone.
-- Loading: `loading`; skeleton rows in the card, no sample, no tag.
+- Loading: `loading`; skeleton rows in the card, no tag.
+- Empty: `steps` is `[]` or left out; the card keeps its title over "No steps yet", with no tag and no expand button.
 - Error: `error`; a danger `Alert` with Try again in the card, which emits `retry`.
 - DrawerDetail: `defaultOpen`, as when the expand button opened the right-side drawer with every step, its description and its action or its Done tag and note, over a Done footer; a card row opens the same drawer.
 

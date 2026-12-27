@@ -6,10 +6,14 @@
 
   import {
     sampleApprovedMessages,
+    sampleContexts,
     sampleDeniedMessages,
     sampleFailedMessages,
     sampleMessages,
-    sampleRunningMessages
+    sampleModels,
+    sampleModes,
+    sampleRunningMessages,
+    sampleToolOptions
   } from '../blocks/ai-action-approval.sample'
   import AiActionApproval from '../blocks/ai-action-approval.vue'
   import { answerFor } from '../lib/assistant'
@@ -114,6 +118,12 @@
           :messages="conversation"
           :loading="loading"
           :voice="false"
+          :models="sampleModels"
+          :modes="sampleModes"
+          :contexts="sampleContexts"
+          :tool-options="sampleToolOptions"
+          model-key="auto"
+          context-key="storefront"
           @approve="runDeploy"
           @deny="onDeny"
           @stop="onStop"

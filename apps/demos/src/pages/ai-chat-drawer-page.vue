@@ -14,7 +14,17 @@
     sampleDiagnosisFields,
     sampleGenerativeActions
   } from '../blocks/ai-chat.sample'
-  import { sampleSuggestions } from '../blocks/ai-chat-drawer.sample'
+  import {
+    sampleAccessModes,
+    sampleContexts,
+    sampleModels,
+    sampleModes,
+    sampleProviders,
+    sampleSuggestions,
+    sampleToggles,
+    sampleTools,
+    sampleWorkload
+  } from '../blocks/ai-chat-drawer.sample'
   import AiChatDrawer from '../blocks/ai-chat-drawer.vue'
   import AiChatStructuredFields from '../blocks/ai-chat-drawer-ai-chat-structured-fields.vue'
   import AiChatMetricsView from '../blocks/ai-chat-metrics-view.vue'
@@ -135,6 +145,16 @@
     v-model:model-key="modelKey"
     v-model:tool-keys="toolKeys"
     :labels="LABELS"
+    :workload="sampleWorkload"
+    :providers="sampleProviders"
+    :models="sampleModels"
+    :modes="sampleModes"
+    :contexts="sampleContexts"
+    :toggles="sampleToggles"
+    :access-modes="sampleAccessModes"
+    :tool-options="sampleTools"
+    context-key="storefront"
+    :favorite-keys="['gemini-4-neon', 'claude-opus-4-5']"
     :messages="messages"
     :suggestions="suggestions"
     :loading="isLoading"

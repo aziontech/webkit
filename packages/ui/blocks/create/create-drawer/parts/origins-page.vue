@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -17,12 +18,24 @@
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
+  /** An origin a resource fetches content from. */
+  export interface DrawerOrigin {
+    /** Origin id. */
+    id: string
+    /** Origin name. */
+    name: string
+    /** How the resource connects to it: https, http or match. */
+    protocol: string
+  }
+
   const props = withDefaults(
     defineProps<{
+      /** The origins of the resource, before any is added here. Empty, the page says so. */
+      defaultOrigins?: DrawerOrigin[]
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
-    { labels: () => ({}) }
+    { defaultOrigins: () => [], labels: () => ({}) }
   )
 
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
@@ -41,11 +54,8 @@
   const regionLabel = (value: string) =>
     regions.value.find((option) => option.value === value)?.label ?? ''
 
-  const origins = ref([
-    { id: 'origin-1', name: 'storefront-bucket', protocol: 'https' },
-    { id: 'origin-2', name: 'legacy-cms', protocol: 'http' }
-  ])
-  let nextOrigin = 3
+  const origins = ref<DrawerOrigin[]>([...props.defaultOrigins])
+  let nextOrigin = 0
 
   const drawerOpen = ref(false)
   const blankForm = {
@@ -86,7 +96,7 @@
   const submit = () => {
     if (!validate()) return
     origins.value = [
-      { id: `origin-${nextOrigin++}`, name: form.name.trim(), protocol: form.protocol },
+      { id: `new-origin-${(nextOrigin += 1)}`, name: form.name.trim(), protocol: form.protocol },
       ...origins.value
     ]
     drawerOpen.value = false
@@ -122,7 +132,20 @@
       </template>
     </PageHeader>
 
-    <ul class="layout-section-start flex flex-col gap-(--spacing-xs)">
+    <div
+      v-if="!origins.length"
+      class="layout-section-start"
+    >
+      <EmptyState
+        bordered
+        :title="copy.noOrigins"
+        :description="copy.noOriginsDescription"
+      />
+    </div>
+    <ul
+      v-else
+      class="layout-section-start flex flex-col gap-(--spacing-xs)"
+    >
       <li
         v-for="origin in origins"
         :key="origin.id"

@@ -4,7 +4,7 @@
   import { computed } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import type { SummaryUsage } from '../sample'
+  import type { SummaryUsage } from '../summary-types'
 
   export interface SummaryUsageCardProps {
     /** The usage figures of the month, each a label and a formatted value. */

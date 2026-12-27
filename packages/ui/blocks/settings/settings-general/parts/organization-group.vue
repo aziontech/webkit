@@ -77,6 +77,7 @@
             </div>
           </SettingsRow>
           <SettingsRow
+            v-if="form.organizationId"
             :title="copy.organizationId"
             :description="copy.organizationIdDescription"
           >

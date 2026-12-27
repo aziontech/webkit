@@ -1,3 +1,5 @@
+import type { WaitingRoomSettings } from './parts/configure-page.vue'
+import type { SolutionIntegration, SolutionRelease } from './parts/solution-page.vue'
 import type { MarketplaceContext, MarketplaceIntegration } from './view-marketplace.vue'
 
 export const sampleApplications: string[] = ['storefront', 'checkout', 'docs', 'api']
@@ -141,7 +143,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
   )
 ]
 
-export const sampleSolution = {
+export const sampleSolution: SolutionIntegration = {
   id: 'waiting-room',
   name: 'Waiting Room',
   vendor: 'Acme',
@@ -149,10 +151,13 @@ export const sampleSolution = {
   context: 'Application',
   version: '1.4.0',
   updated: 'Oct 30, 2026',
-  description: 'Queue visitors during a traffic surge and let them in as capacity frees up.'
+  description: 'Queue visitors during a traffic surge and let them in as capacity frees up.',
+  overview:
+    'When the requests per second pass the capacity you set, new visitors see a queue page with their place and the estimated wait. Visitors already inside are never queued.',
+  needs: ["Read the visitor's session cookie.", 'Answer requests with the queue page.']
 }
 
-export const sampleSolutionChangelog = [
+export const sampleSolutionChangelog: SolutionRelease[] = [
   {
     version: '1.4.0',
     date: 'Oct 30, 2026',
@@ -180,7 +185,7 @@ export const sampleSolutionInstalls = [
 
 export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'api']
 
-export const sampleWaitingRoomSettings = {
+export const sampleWaitingRoomSettings: WaitingRoomSettings = {
   enabled: true,
   capacity: '400',
   title: 'You are in line',

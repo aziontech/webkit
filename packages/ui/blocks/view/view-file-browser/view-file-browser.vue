@@ -85,9 +85,9 @@
   export type FileBrowserLabels = Partial<FileBrowserCopy>
 
   export interface FileBrowserProps {
-    /** The storage name, the page heading and the first crumb. Left out, the sample name. */
+    /** The storage name, the page heading and the first crumb. Left out, the storage root. */
     storageName?: string
-    /** The entries of the open folder. Left out, the sample folder at the path renders. */
+    /** The entries of the open folder. Left out or empty, the folder is empty. */
     entries?: FileBrowserEntry[]
     /** Every folder path the Move dialog offers. Left out, the folders among the entries. */
     destinations?: string[]
@@ -181,8 +181,6 @@
     storageName: () => props.storageName,
     entries: () => props.entries,
     destinations: () => props.destinations,
-    loading: () => props.loading,
-    error: () => props.error,
     sorting,
     path,
     selectedKeys,

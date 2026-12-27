@@ -12,11 +12,10 @@
 
   import { BUCKET_LIST_COPY, type BucketListCopy } from '../lib/bucket-list-copy'
   import { bucketColumnsOf, bucketPropertiesOf, type StorageBucket } from '../lib/buckets'
-  import { sampleBuckets } from '../sample'
   import BucketTable from './bucket-table.vue'
 
   export interface BucketListProps {
-    /** The buckets to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The buckets to list; filtered, sorted and paged in the browser. Left out or empty, the page says there are no buckets yet. */
     buckets?: StorageBucket[]
     /** A request is in flight: with no buckets it is the first load, with buckets a refresh. */
     loading?: boolean
@@ -52,12 +51,7 @@
 
   const copy = computed<BucketListCopy>(() => ({ ...BUCKET_LIST_COPY, ...props.labels }))
 
-  const removed = ref<string[]>([])
-  const items = computed<StorageBucket[]>(() => {
-    if (props.buckets) return props.buckets
-    if (props.loading || props.error) return []
-    return sampleBuckets.filter((bucket) => !removed.value.includes(bucket.name))
-  })
+  const items = computed<StorageBucket[]>(() => props.buckets ?? [])
 
   const {
     paginationProps,
@@ -102,9 +96,6 @@
     const bucket = pendingDelete.value
     if (!bucket || props.deleting) return
     emit('delete', event, bucket)
-    if (props.buckets !== undefined) return
-    removed.value = [...removed.value, bucket.name]
-    deleteOpen.value = false
   }
 
   watch(items, (next) => {

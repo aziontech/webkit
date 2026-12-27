@@ -17,10 +17,11 @@
   import type { CountryOption } from '../countries'
   import { FORM_COPY, type FormCopy } from '../form-copy'
   import {
+    blankProfileAccount,
     type ProfileAccountErrors,
     type ProfileAccountForm,
-    sampleProfileAccount
-  } from '../sample'
+    type ProfileSourceControl
+  } from '../lib/profile-account'
   import ProfileAddressGroup from './profile-address-group.vue'
   import ProfileAppearanceGroup from './profile-appearance-group.vue'
   import ProfileCompanyGroup from './profile-company-group.vue'
@@ -29,7 +30,7 @@
   import ProfileSourceControlGroup from './profile-source-control-group.vue'
 
   export interface ProfileProps {
-    /** The saved account; the form opens on it and Discard returns to it. Left out, the sample renders. */
+    /** The saved account; the form opens on it and Discard returns to it. Left out, the form opens blank. */
     profile?: ProfileAccountForm
     /** The first load is in flight: Skeleton rows stand in for the sections. */
     loading?: boolean
@@ -45,17 +46,20 @@
     labels?: Partial<FormCopy>
     /** The Country choices; left out, every ISO 3166 country named in the page locale. */
     countries?: CountryOption[]
+    /** The source-control providers and their connections; left out, GitHub, GitLab and Bitbucket, none connected. */
+    sourceControls?: ProfileSourceControl[]
   }
 
   const props = withDefaults(defineProps<ProfileProps>(), {
-    profile: () => sampleProfileAccount,
+    profile: () => blankProfileAccount,
     loading: false,
     error: '',
     saving: false,
     saveError: '',
     deleting: false,
     labels: () => ({}),
-    countries: undefined
+    countries: undefined,
+    sourceControls: undefined
   })
 
   const emit = defineEmits<{
@@ -245,7 +249,10 @@
                     </template>
                   </Card>
                 </SettingsGroup>
-                <ProfileSourceControlGroup :labels="labels" />
+                <ProfileSourceControlGroup
+                  :labels="labels"
+                  :source-controls="sourceControls"
+                />
                 <ProfileAppearanceGroup :labels="labels" />
                 <SettingsGroup
                   :label="copy.dangerZone"
@@ -267,6 +274,7 @@
                             variant="danger"
                             size="medium"
                             icon="az az-trash"
+                            :disabled="!savedName"
                             @click="openDelete"
                           />
                         </SettingsRow>

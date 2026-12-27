@@ -50,13 +50,13 @@
     cause?: string
     /** The answer to What can I do; never an account action, the visitor has no account. */
     advice?: string
-    /** The host the visitor asked for. */
+    /** The host the visitor asked for; empty hides it, and Go to home page opens the root of the address the page is on. */
     host?: string
-    /** The ID of the request, to quote to the site owner. */
+    /** The ID of the request, to quote to the site owner; empty hides it. */
     requestId?: string
-    /** When the request was answered, as an ISO string. */
+    /** When the request was answered, as an ISO string; empty hides it. */
     time?: string
-    /** The Azion data center that answered: its place, then its code (Ashburn, US (IAD)). */
+    /** The Azion data center that answered: its place, then its code (Ashburn, US (IAD)); empty hides it. */
     location?: string
     /** The state of each hop of the request path. */
     path?: StateEdgeErrorPagePath
@@ -72,10 +72,10 @@
     title: '',
     cause: '',
     advice: '',
-    host: 'www.example.com',
-    requestId: '8f3c91ab2e4d7a10',
-    time: '2026-11-18T14:02:11Z',
-    location: 'Ashburn, US (IAD)',
+    host: '',
+    requestId: '',
+    time: '',
+    location: '',
     path: undefined,
     recovery: 'retry',
     labels: () => ({})
@@ -112,7 +112,7 @@
       key: 'azion',
       type: copy.value.azionType,
       icon: 'az az-azion',
-      name: props.location,
+      name: props.location || copy.value.azionName,
       message: copy.value.azionMessage,
       ...path.value.azion
     },
@@ -120,7 +120,7 @@
       key: 'application',
       type: copy.value.applicationType,
       icon: 'az az-applications',
-      name: props.host,
+      name: props.host || copy.value.applicationName,
       message: copy.value.applicationMessage,
       ...path.value.application
     }
@@ -140,7 +140,10 @@
     { from: 'azion', to: 'application' }
   ]
 
-  const homeHref = computed(() => `https://${props.host}/`)
+  const homeHref = computed(() => (props.host ? `https://${props.host}/` : '/'))
+  const hasDetails = computed(() =>
+    Boolean(props.requestId || props.time || props.location || props.host)
+  )
 
   const onRetry = (event: MouseEvent) => {
     emit('retry', event)
@@ -228,12 +231,18 @@
         />
       </div>
 
-      <div class="border-t border-(--border-default) pt-(--spacing-lg)">
+      <div
+        v-if="hasDetails"
+        class="border-t border-(--border-default) pt-(--spacing-lg)"
+      >
         <KeyValueList
           :columns="2"
           :aria-label="copy.requestDetails"
         >
-          <KeyValueList.Item :label="copy.requestId">
+          <KeyValueList.Item
+            v-if="requestId"
+            :label="copy.requestId"
+          >
             <bdi class="text-label-code-sm text-(--text-default)">{{ requestId }}</bdi>
             <CopyButton
               :value="requestId"
@@ -242,16 +251,28 @@
               size="small"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.time">
+          <KeyValueList.Item
+            key="key-value-list.item-2"
+            v-if="time"
+            :label="copy.time"
+          >
             <Timestamp
               :value="time"
               format="utc"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.dataCenter">
+          <KeyValueList.Item
+            key="key-value-list.item-3"
+            v-if="location"
+            :label="copy.dataCenter"
+          >
             <bdi>{{ location }}</bdi>
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.host">
+          <KeyValueList.Item
+            key="key-value-list.item-4"
+            v-if="host"
+            :label="copy.host"
+          >
             <bdi>{{ host }}</bdi>
           </KeyValueList.Item>
         </KeyValueList>

@@ -7,6 +7,8 @@ export const SCHEMA_COPY = {
   tableColumnsOf: (table: string) => `Columns of ${table}`,
   tableRowCount: (count: number) => plural(count, 'Row', 'Rows'),
   tableActions: 'Table actions',
+  noTables: 'No tables yet',
+  noTablesDescription: 'Create a table to define its columns and insert rows.',
   addColumn: 'Add column',
   insertRow: 'Insert row',
   createTable: 'Create table',
@@ -78,7 +80,7 @@ export const SCHEMA_COPY = {
   notNullDescription: 'Require a value in every row.',
 
   createTableDescription: (database: string) =>
-    `Define the table name and its columns in ${database}, or start from a CSV file. Drag a column's grip, or focus it and use the arrow keys, to reorder.`,
+    `Define the table name and its columns${database ? ` in ${database}` : ''}, or start from a CSV file. Drag a column's grip, or focus it and use the arrow keys, to reorder.`,
   generalGroup: 'General',
   generalGroupHint: 'Names the table inside this database.',
   createFailed: (error: string) =>

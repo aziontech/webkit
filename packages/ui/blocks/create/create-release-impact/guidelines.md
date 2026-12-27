@@ -1,4 +1,4 @@
-# Release impact
+# CreateReleaseImpact
 
 The Review and deploy page of a release that carries several resources at once: a service, the policy in front of it, its storage, its error page and every dependency they reference. The user is about to put all of it into traffic and needs to see, before deploying, which version of each resource goes out, which dependencies go with it, and every Deployment Setting, environment and project the release reaches. One Deploy release at the foot commits it, after one confirmation.
 
@@ -25,7 +25,9 @@ The page opens with a large `PageHeader` (its `h1` reads Review and deploy) and 
 
 When a run ends, one `Alert` above the columns says how it ended: `severity="danger"` with what was refused and that nothing changed in traffic, or `severity="success"` with what serves now. Both carry **Edit** and **Redeploy** in the `action` slot. While the page is on screen the page `Alert` is the outcome: the run store (`@aziontech/ui/use-async-run`) dismisses the loading toast instead of raising an outcome toast, so nothing covers the docked bar and the user never meets the same message twice. When the user has left the page or the tab is hidden, the store raises the outcome toast (a failure stays until closed) with **Edit** and **Redeploy**.
 
-### C. Resource cards — `Card`, `Switch`, `Tag`, `Tooltip` (required)
+### C. Resource cards — `Card`, `Switch`, `Tag`, `Tooltip`, `EmptyState` (required)
+
+With no `resources` a bordered `EmptyState` says there is nothing to release yet, and Deploy release is disabled.
 
 One flush `Card` per resource (a named `section`, its `header` slot holding the type, the tags and the switch), in the order of the request path (service, policy, storage, error page). The header has the type icon and label and, on the end side, a Required `Tag` (warning), a Read-only `Tag` with a lock when the release keeps the active version, or an include `Switch` named by `aria-label` and explained by a `Tooltip` ("Leave edge-policy out of this release"). A left-out resource collapses to one sentence saying what keeps serving.
 
@@ -42,7 +44,7 @@ A box under the resource fields headed Dependencies with a count `Badge`. A `typ
 The right column, sticky from `xl`. The `Card` header has the title Impact and, once ready, a small `ToggleGroup` named Impact view with Tree and Flow.
 
 - **Tree**: a nested list: each Deployment Setting with its domain count, its environments with their project count, and the projects with theirs. Rails are drawn with logical borders, so they mirror under RTL. It is a static read-out, not `Tree`: `Tree` is an interactive `role="tree"` (arrow keys, expand and select), and a tree role with nothing to operate would announce controls that do nothing. Use `Tree` once the impact becomes navigable.
-- **Flow**: the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: `FlowDiagram` still carries `aria-required-parent` and `aria-required-children` findings, and this view has nothing to connect beyond one level.
+- **Flow**: the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: this view has nothing to connect beyond one level.
 - **Loading**: Computing impact… with a `Spinner` and three `Skeleton` lines; the region is `aria-busy` and the page announcer (`useAnnouncer`) reads it once.
 - **Unavailable**: a warning `Alert` saying the impact is unknown, how many settings are selected, and Try again. Deploying stays possible.
 - **Partial**: the list was truncated: a warning `Alert` above the tree.
@@ -53,9 +55,9 @@ The `Card` footer sums the reach in one sentence: projects, environments and Dep
 
 `SaveBar variant="docked"` at the bottom of the page: the hint on the start side, replaced by the blocker with a warning icon when there is one, so each sits on one line; on the end side Cancel (outlined; it emits `cancel` and, when `cancelHref` is given, also links there, to the resource the release started from) and Deploy release (primary, cloud icon). Deploy release opens a `ConfirmDialog` (`variant="primary"`) titled "Deploy this release?" that lists every resource and version and the reach. Confirm closes it and emits `deploy`; the parent sets `deploying`, then `deployed` or `deployError`, and the block shows the run as an async action (`state/state-async-submit`): the block starts the run in the package run store (`useAsyncRun().startRun` under an id unique to this page instance, so it only ever updates or dismisses its own toast, never one another page or a second instance raised), whose loading toast ("Deploying release…", with "It keeps running if you leave.") follows the run; when it ends the page `Alert` takes over with **Edit** and **Redeploy** while the page is on screen, and the outcome toast reports it anywhere else. Leaving the page never dismisses the run's toast; an app that settles the run after the page is gone finds it in `useAsyncRun().running` (kind `deploy`, label `release`). Never View deployments. On a phone the hint is hidden and Cancel and Deploy release share one row, so the bar stays short. This page body raises its toasts only through the run store; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
-### Before the review: choosing the Deployment Settings
+#### Before the review: choosing the Deployment Settings
 
-When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with transparent Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `StatusIndicator`, one sentence and a link to activate it. A search with no match shows a medium `ListState` no-match state with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
+When the release starts from the settings rather than from a service, a ChooseSettings step comes first, with the same page frame and footer. One sentence says what a Deployment Setting binds and that picking one deploys into everything that uses it. Below it, a large search `Input` counting the settings, and on the end side the number selected with ghost Select all and Clear. The settings are horizontal `Field` choice cards with a `Checkbox`, grouped under a small heading (Your Deployment Settings, Managed): the name with a Shared (warning) or Managed `Tag`, the policy line, up to three environment `Tag`s and an `OverflowCount` chip (+N) that names the rest from the keyboard and to screen readers, and the workloads it affects, a `Skeleton` while that count loads. An inactive setting cannot be picked: it sits in its own group as a dashed note with an Inactive `StatusIndicator`, one sentence and a link to activate it. A search with no match shows a medium `ListState` no-match state with Clear search. Continue (primary) stays disabled, with the reason in the footer hint, until one setting is selected; it emits `continue` with `(event, settingIds)` and the app moves to the review. Cancel emits `cancel`, and links to `cancelHref` when one is given.
 
 ### H. Shortcut keycap — `Kbd` (optional)
 
@@ -63,11 +65,11 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the release and its impact through props and emits every action; it fetches nothing and runs no deploy of its own. `ReleaseImpactResource`, `ReleaseImpactSettings` and `ReleaseImpactProps` (with the version, dependency, environment and project types) are exported from `create-release-impact.vue`, and `sample.ts` holds the sample resources and Deployment Settings the block renders when `resources` or `impact` is left out (the impact sample never renders while `loading` or `error` is set). The switches and version selects edit a local copy of `resources`; `deploy` carries the included resources at the versions picked.
+The block takes the release and its impact through props and emits every action; it fetches nothing and runs no deploy of its own. `ReleaseImpactResource`, `ReleaseImpactSettings` and `ReleaseImpactProps` (with the version, dependency, environment and project types) are exported from `create-release-impact.vue`, and `sample.ts` holds the sample resources and Deployment Settings. The block never reads the sample: the variants import it and pass it as props. `resources` and `impact` default to `[]`. The switches and version selects edit a local copy of `resources`; `deploy` carries the included resources at the versions picked.
 
 | Prop               | Type                            | What it does                                                                                                 |
 | ------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `resources`        | `ReleaseImpactResource[]`       | The resource cards; a resource with no `versions` blocks the deploy.                                         |
+| `resources`        | `ReleaseImpactResource[]`       | The resource cards; a resource with no `versions` blocks the deploy. Empty, there is nothing to release.     |
 | `impact`           | `ReleaseImpactSettings[]`       | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).           |
 | `loading`          | `boolean`                       | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact….      |
 | `error`            | `string`                        | Why the impact could not be read, shown in the warning alert with Try again. The release can still deploy.   |
@@ -80,6 +82,7 @@ The block takes the release and its impact through props and emits every action;
 | `cancelHref`       | `string`                        | Where Cancel links: the resource the release started from. Left out, Cancel is a button that emits `cancel`. |
 | `resourceOptions`  | `ReleaseImpactResourceOption[]` | The resources the release can start from; given, a Resource `Select` heads the page.                         |
 | `v-model:resource` | `string`                        | The resource picked in that `Select`; the page loads its resources and impact when it changes.               |
+| `labels`           | `ReleaseImpactLabels`           | Copy that replaces the English defaults, key by key.                                                         |
 
 | Event    | Payload              | When                                                                          |
 | -------- | -------------------- | ----------------------------------------------------------------------------- |
@@ -88,12 +91,13 @@ The block takes the release and its impact through props and emits every action;
 | `edit`   | `(event)`            | Edit in the outcome alert; the alert closes and focus moves to Resources.     |
 | `cancel` | `(event)`            | Cancel in the footer; the app goes back to where the release started.         |
 
-`parts/choose-settings-page.vue` (the ChooseSettings step) takes `cancelHref` too and emits `cancel` with `(event)` and `continue` with `(event, settingIds)`, the ids of the selected Deployment Settings.
+`parts/choose-settings-page.vue` (the ChooseSettings step) takes `groups` (`ReleaseImpactSettingsGroup[]`, the Deployment Settings under their headings; empty, it says there are none yet), `default-selected` (the ids selected when it opens) and `cancelHref`, and emits `cancel` with `(event)` and `continue` with `(event, settingIds)`, the ids of the selected Deployment Settings.
 
 To go live, render the block from a page that owns the release, the impact request and the run:
 
 ```vue
 <script setup lang="ts">
+  import { useDeployRelease, useRelease, useReleaseImpact } from '@/api'
   import CreateReleaseImpact from './create-release-impact.vue'
 
   const { release } = useRelease()
@@ -114,12 +118,12 @@ To go live, render the block from a page that owns the release, the impact reque
     :deployed="done"
     :deploy-error="failure ?? ''"
     @retry="refresh"
-    @deploy="(event, resources) => run(resources)"
+    @deploy="(_event, resources) => run(resources)"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and every import of it.
 
 ## Do
 
@@ -134,7 +138,7 @@ Then delete `sample.ts` and its import.
 - Don't hide shared dependencies; changing one changes it everywhere in the release.
 - Don't confirm twice: the page is the review, the `ConfirmDialog` is the only step before the run. Deploying one service or one project is `create/create-deploy-drawer`, which confirms nothing after Deploy; this page is only for a release of several resources.
 - Don't keep the user on the page while it runs; the run reports wherever they are.
-- Don't draw the Flow view with `FlowDiagram` until its list semantics pass axe.
+- Don't draw the Flow view with `FlowDiagram`; plain lists and cards say the same one level.
 
 ## Copy
 

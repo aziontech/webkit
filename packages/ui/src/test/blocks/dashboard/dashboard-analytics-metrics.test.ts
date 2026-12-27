@@ -6,6 +6,7 @@ import type { Period, Product } from '../../../../blocks/dashboard/dashboard-ana
 import { statusClassProperties } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
 import MetricsPage from '../../../../blocks/dashboard/dashboard-analytics/parts/metrics-page.vue'
 import SearchTable from '../../../../blocks/dashboard/dashboard-analytics/parts/search-table.vue'
+import { metricsSample } from './sample-props'
 
 afterEach(() => cleanup())
 
@@ -26,9 +27,7 @@ const period: Period = {
   label: 'Last hour',
   begin: '2026-12-06T10:00:00',
   end: '2026-12-06T11:00:00',
-  comparison: 'vs previous hour',
-  scale: 1,
-  labels: ['10:00', '10:30']
+  comparison: 'vs previous hour'
 }
 
 const product: Product = {
@@ -38,13 +37,12 @@ const product: Product = {
   dataset: 'workloadMetrics',
   measure: 'requests',
   tiles: [
-    { id: 'requests', label: 'Requests', description: '', format: 'count', base: 1 },
+    { id: 'requests', label: 'Requests', description: '', format: 'count' },
     {
       id: 'errors',
       label: 'Errors',
       description: 'Requests that failed.',
-      format: 'count',
-      base: 1
+      format: 'count'
     }
   ],
   panels: [
@@ -55,13 +53,13 @@ const product: Product = {
       aggregation: 'Sum',
       format: 'count',
       form: 'area',
-      series: [{ id: 'requests', name: 'Requests', base: 1 }]
+      series: [{ id: 'requests', name: 'Requests' }]
     }
   ]
 }
 
 describe('dashboard/dashboard-analytics Metrics', () => {
-  it('renders the products, periods and figures it is given instead of the sample', () => {
+  it('renders the products, periods and figures it is given and nothing else', () => {
     const view = render(MetricsPage, {
       props: {
         products: [product],
@@ -69,7 +67,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
         period: '1h',
         product: 'edge',
         data: {
-          labels: period.labels,
+          labels: ['10:00', '10:30'],
           tiles: { requests: { value: 4200, delta: 5, trend: [1, 2] } },
           panels: { requests: [{ id: 'requests', name: 'Requests', values: [10, 20] }] },
           breakdowns: {}
@@ -83,7 +81,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
   })
 
   it('emits view-events with the product, period and filter tokens on screen', async () => {
-    const view = render(MetricsPage, { props: { period: '1h' } })
+    const view = render(MetricsPage, { props: { ...metricsSample, period: '1h' } })
     await fireEvent.click(view.getByTestId('metrics-page__view-events'))
     const [event, filters] = view.emitted<unknown[]>('view-events')![0]!
     expect(event).toBeInstanceOf(MouseEvent)
@@ -99,6 +97,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
   it('binds the filter bar tokens to v-model:filters', () => {
     const view = render(MetricsPage, {
       props: {
+        ...metricsSample,
         filters: {
           tokens: [{ propertyKey: 'domain', operator: '=', value: 'api.example.com' }],
           operation: 'and'
@@ -131,16 +130,16 @@ describe('dashboard/dashboard-analytics Metrics', () => {
   })
 
   it('offers Custom range in the Period Select and shows a range picker for it', async () => {
-    const view = render(MetricsPage, { props: { period: 'custom' } })
+    const view = render(MetricsPage, { props: { ...metricsSample, period: 'custom' } })
     await waitFor(() => expect(view.getByTestId('period-header__range')).toBeTruthy())
     expect(view.getByRole('combobox', { name: 'Period' }).textContent).toContain('Custom range')
   })
 
   it('shows a filter bar of the fields it is given, and hides it with none', () => {
-    const view = render(MetricsPage)
+    const view = render(MetricsPage, { props: metricsSample })
     expect(view.getByRole('combobox', { name: 'Filter Applications metrics' })).toBeTruthy()
     view.unmount()
-    const bare = render(MetricsPage, { props: { filterProperties: [] } })
+    const bare = render(MetricsPage, { props: { ...metricsSample, filterProperties: [] } })
     expect(bare.queryByRole('combobox', { name: /Filter .* metrics/ })).toBeNull()
   })
 
@@ -163,7 +162,10 @@ describe('dashboard/dashboard-analytics Metrics', () => {
 
   it('marks its root and reads its strings from labels', () => {
     const view = render(MetricsPage, {
-      props: { labels: { viewInEvents: 'Abrir em Events', realTimeMetrics: 'Métricas' } }
+      props: {
+        ...metricsSample,
+        labels: { viewInEvents: 'Abrir em Events', realTimeMetrics: 'Métricas' }
+      }
     })
     expect(
       view.container.querySelector('[data-block="dashboard/dashboard-analytics"]')
@@ -186,6 +188,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
   it('reads a loaded breakdown with no rows as no traffic, not as a filter miss', () => {
     const view = render(MetricsPage, {
       props: {
+        ...metricsSample,
         view: 'status-codes',
         data: { labels: [], tiles: {}, panels: {}, breakdowns: { 'status-upstream': [] } }
       }
@@ -198,6 +201,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
     const copied = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     const view = render(MetricsPage, {
       props: {
+        ...metricsSample,
         period: 'custom',
         range: {
           type: 'absolute',
@@ -223,7 +227,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
   })
 
   it('disables Copy query on a figure the API has no field for', async () => {
-    const view = render(MetricsPage, { props: { product: 'functions' } })
+    const view = render(MetricsPage, { props: { ...metricsSample, product: 'functions' } })
     await openMenu(view, 'Errors')
     expect(menuItem('Copy query').getAttribute('aria-disabled')).toBe('true')
   })

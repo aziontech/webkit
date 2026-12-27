@@ -13,7 +13,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
-  import { computed, ref, shallowRef } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { HUB_COPY, type HubCopy } from './hub-copy'
   import RepositoryList from './parts/repository-list.vue'
@@ -40,11 +40,11 @@
   export interface CreateHubProps {
     /** The connected GitHub accounts; empty, the connect state shows. */
     accounts?: CreateHubAccount[]
-    /** The repositories of the selected scope. Left out, the sample loads and renders. */
+    /** The repositories of the selected scope, most recently pushed first. Empty, the list says so. */
     repositories?: CreateHubRepository[]
-    /** The template sections. Left out, the sample loads and renders. */
+    /** The template sections, Recommended first. Empty, the gallery says so. */
     templates?: CreateHubTemplateSection[]
-    /** The time the repository dates count from. Left out, the real time, or the sample clock with the sample repositories. */
+    /** The time the repository dates count from. Left out, the real time. */
     now?: string | number | Date
     /** The GitHub authorization is in flight; Continue with GitHub spins. */
     connecting?: boolean
@@ -66,7 +66,7 @@
     providersHref?: string
     /** Where a project the account already has is imported; left out, the link is not shown. */
     projectsHref?: string
-    /** The signed-in account shown at the bar's end. */
+    /** The signed-in account shown at the bar's end; empty, a neutral avatar. */
     accountName?: string
     /** Photo URL of the signed-in account; replaces the initials. */
     accountSrc?: string
@@ -76,8 +76,8 @@
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
     accounts: () => [],
-    repositories: undefined,
-    templates: undefined,
+    repositories: () => [],
+    templates: () => [],
     now: undefined,
     connecting: false,
     connectError: '',
@@ -89,7 +89,7 @@
     homeHref: '/home',
     providersHref: '',
     projectsHref: '',
-    accountName: 'name@example.com',
+    accountName: '',
     accountSrc: '',
     templateHref: undefined
   })
@@ -114,28 +114,7 @@
   const filePicker = useFilePicker({ multiple: true })
   const folderPicker = useFilePicker({ directory: true })
 
-  const accounts = computed(() => props.accounts)
   const activeScope = computed(() => scope.value || props.accounts[0]?.value || '')
-  const sample = shallowRef<typeof import('./sample')>()
-  if (props.repositories === undefined || props.templates === undefined)
-    import('./sample').then((module) => (sample.value = module))
-
-  const sampleRepos = computed(() => props.repositories === undefined)
-  const repos = computed<CreateHubRepository[]>(
-    () =>
-      props.repositories ??
-      (props.loading || props.error ? [] : (sample.value?.sampleRepositories ?? []))
-  )
-  const listLoading = computed(
-    () => props.loading || (sampleRepos.value && !props.error && !sample.value)
-  )
-  const clock = computed(
-    () => props.now ?? (sampleRepos.value ? sample.value?.sampleNow : undefined)
-  )
-  const sections = computed<CreateHubTemplateSection[] | undefined>(
-    () => props.templates ?? sample.value?.sampleTemplates
-  )
-
   const onSelectScope = (value: string) => {
     if (!value || value === activeScope.value) return
     scope.value = value
@@ -145,7 +124,7 @@
     props.accounts.find((account) => account.value === activeScope.value)
   )
   const filteredRepos = computed(() =>
-    searchRepositories(repos.value, search.value, activeAccount.value)
+    searchRepositories(props.repositories, search.value, activeAccount.value)
   )
   const clearSearch = () => {
     search.value = ''
@@ -162,7 +141,7 @@
 <template>
   <ConfigProvider
     data-block="create/create-hub"
-    :now="clock"
+    :now="now"
   >
     <div class="flex h-dvh flex-col bg-(--bg-canvas)">
       <AppHeader :aria-label="copy.headerLabel">
@@ -377,7 +356,7 @@
                       :repositories="filteredRepos"
                       :query="search"
                       :scope="activeScope"
-                      :loading="listLoading"
+                      :loading="loading"
                       :error="error"
                       :labels="labels"
                       @import="
@@ -392,7 +371,7 @@
               </section>
 
               <TemplateGallery
-                :sections="sections"
+                :sections="templates"
                 :template-href="templateHref"
                 :labels="labels"
               />

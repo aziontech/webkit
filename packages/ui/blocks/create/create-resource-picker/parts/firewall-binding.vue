@@ -14,13 +14,13 @@
   import { usePagedList } from '../composables/use-paged-list'
   import type { ResourcePickerOption } from '../create-resource-picker.vue'
   import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from '../resource-picker-copy'
-  import { sampleFirewallModules as firewallModules, sampleFirewalls } from '../sample'
+  import PickerFirstPage from './picker-first-page.vue'
   import PickerWireRows from './picker-wire-rows.vue'
 
   export interface FirewallBindingProps {
-    /** The resource the firewall protects; a new firewall's name starts from it. Left out, the sample renders. */
+    /** The resource the firewall protects; a new firewall's name starts from it. Empty, the name starts blank. */
     projectName?: string
-    /** The firewalls that can be bound; searched and paged in the browser. Left out, the sample renders. */
+    /** The firewalls that can be bound; searched and paged in the browser. Empty, the band only creates a new one. */
     firewalls?: ResourcePickerOption[]
     /** The next page is loading: skeleton rows follow the visible ones and Load more spins. */
     loading?: boolean
@@ -31,8 +31,8 @@
   }
 
   const props = withDefaults(defineProps<FirewallBindingProps>(), {
-    projectName: 'web-app',
-    firewalls: undefined,
+    projectName: '',
+    firewalls: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -65,13 +65,19 @@
     { label: copy.value.newFirewall, value: 'new' }
   ])
 
+  const choosable = computed(() => props.firewalls.length > 0 || props.loading)
+
+  const shownMode = computed<string>({
+    get: () => (choosable.value ? mode.value : 'new'),
+    set: (next) => {
+      mode.value = next
+    }
+  })
+
   const usePicker = () => {
     const message = computed(() => props.error)
     const loading = computed(() => props.loading)
-    const { showMore, ...list } = usePagedList(
-      () => props.firewalls ?? sampleFirewalls,
-      selectedKey
-    )
+    const { showMore, ...list } = usePagedList(() => props.firewalls, selectedKey)
 
     const loadMore = (event: MouseEvent) => {
       if (loading.value || !list.remaining.value) return
@@ -79,7 +85,9 @@
       emit('load-more', event)
     }
 
-    return reactive({ ...list, chosen: selectedKey, message, loading, loadMore })
+    const firstPage = computed(() => loading.value && !props.firewalls.length)
+
+    return reactive({ ...list, firstPage, chosen: selectedKey, message, loading, loadMore })
   }
 
   const firewallPicker = usePicker()
@@ -90,9 +98,9 @@
   }
 
   watch(
-    [bound, mode],
+    [bound, shownMode],
     () => {
-      if (bound.value && mode.value === 'new' && !name.value)
+      if (bound.value && shownMode.value === 'new' && !name.value && props.projectName)
         name.value = `${props.projectName}-firewall`
     },
     { immediate: true }
@@ -130,15 +138,22 @@
             <div class="border-t border-(--border-default)">
               <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md) pb-0">
                 <ToggleGroup
-                  v-model="mode"
+                  v-if="choosable"
+                  v-model="shownMode"
                   :options="firewallModes"
                   size="large"
                   fluid
                   :aria-label="copy.firewallSourceLabel"
                 />
+                <p
+                  v-else
+                  class="text-body-sm text-(--text-muted)"
+                >
+                  {{ copy.noFirewallYet }}
+                </p>
 
                 <div
-                  v-if="mode === 'new'"
+                  v-if="shownMode === 'new'"
                   class="pb-(--spacing-md)"
                 >
                   <Field
@@ -164,7 +179,7 @@
               </div>
 
               <div
-                v-if="mode === 'existing'"
+                v-if="shownMode === 'existing'"
                 class="min-w-0 pt-(--spacing-md)"
               >
                 <div
@@ -194,74 +209,77 @@
                 </div>
 
                 <div class="border-t border-(--border-default)">
-                  <div
-                    role="radiogroup"
-                    :aria-label="copy.firewallsLabel"
-                  >
-                    <Item.List>
-                      <Item
-                        v-for="option in firewallPicker.visible"
-                        :key="option.value"
-                        size="small"
-                        clickable
-                        role="radio"
-                        @keydown="onRadioListKeydown"
-                        :aria-checked="option.value === firewallPicker.chosen"
-                        :tabindex="
-                          radioListTabIndex(
-                            option.value,
-                            firewallPicker.chosen,
-                            firewallPicker.visible.map((entry) => entry.value)
-                          )
-                        "
-                        @click="firewallPicker.chosen = option.value"
-                      >
-                        <Item.Media>
-                          <span
-                            class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
-                          >
+                  <PickerFirstPage v-if="firewallPicker.firstPage" />
+                  <template v-else>
+                    <div
+                      role="radiogroup"
+                      :aria-label="copy.firewallsLabel"
+                    >
+                      <Item.List>
+                        <Item
+                          v-for="option in firewallPicker.visible"
+                          :key="option.value"
+                          size="small"
+                          clickable
+                          role="radio"
+                          @keydown="onRadioListKeydown"
+                          :aria-checked="option.value === firewallPicker.chosen"
+                          :tabindex="
+                            radioListTabIndex(
+                              option.value,
+                              firewallPicker.chosen,
+                              firewallPicker.visible.map((entry) => entry.value)
+                            )
+                          "
+                          @click="firewallPicker.chosen = option.value"
+                        >
+                          <Item.Media>
+                            <span
+                              class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
+                            >
+                              <i
+                                class="az az-firewall text-body-md leading-none text-(--text-default)"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </Item.Media>
+                          <Item.Content>
+                            <Item.Title>{{ option.label }}</Item.Title>
+                            <Item.Description>{{ option.description }}</Item.Description>
+                          </Item.Content>
+                          <Item.Actions>
                             <i
-                              class="az az-firewall text-body-md leading-none text-(--text-default)"
+                              v-if="option.value === firewallPicker.chosen"
+                              class="az az-circle-on shrink-0 text-(--text-default)"
                               aria-hidden="true"
                             />
-                          </span>
-                        </Item.Media>
-                        <Item.Content>
-                          <Item.Title>{{ option.label }}</Item.Title>
-                          <Item.Description>{{ option.description }}</Item.Description>
-                        </Item.Content>
-                        <Item.Actions>
-                          <i
-                            v-if="option.value === firewallPicker.chosen"
-                            class="az az-circle-on shrink-0 text-(--text-default)"
-                            aria-hidden="true"
-                          />
-                          <i
-                            v-else
-                            class="az az-circle shrink-0 text-(--text-muted)"
-                            aria-hidden="true"
-                          />
-                        </Item.Actions>
-                      </Item>
+                            <i
+                              v-else
+                              class="az az-circle shrink-0 text-(--text-muted)"
+                              aria-hidden="true"
+                            />
+                          </Item.Actions>
+                        </Item>
 
-                      <PickerWireRows
-                        v-if="firewallPicker.loading"
-                        :count="firewallPicker.nextBatch"
+                        <PickerWireRows
+                          v-if="firewallPicker.loading"
+                          :count="firewallPicker.nextBatch"
+                        />
+                      </Item.List>
+                    </div>
+
+                    <div class="px-(--spacing-sm) py-(--spacing-2xs) empty:hidden">
+                      <ListState
+                        size="small"
+                        :count="firewallPicker.visible.length"
+                        :filtered="Boolean(firewallPicker.query.trim())"
+                        :no-match="copy.firewallNoMatch(firewallPicker.query)"
+                        :more-rows="firewallPicker.remaining > 0"
+                        :loading-more="firewallPicker.loading"
+                        @load-more="firewallPicker.loadMore"
                       />
-                    </Item.List>
-                  </div>
-
-                  <div class="px-(--spacing-sm) py-(--spacing-2xs) empty:hidden">
-                    <ListState
-                      size="small"
-                      :count="firewallPicker.visible.length"
-                      :filtered="Boolean(firewallPicker.query.trim())"
-                      :no-match="copy.firewallNoMatch(firewallPicker.query)"
-                      :more-rows="firewallPicker.remaining > 0"
-                      :loading-more="firewallPicker.loading"
-                      @load-more="firewallPicker.loadMore"
-                    />
-                  </div>
+                    </div>
+                  </template>
                 </div>
               </div>
 
@@ -276,7 +294,7 @@
                 </h3>
                 <Item.List>
                   <SettingsRow
-                    v-for="module in firewallModules"
+                    v-for="module in copy.firewallModuleList"
                     :key="module.key"
                     :title="module.title"
                     :description="module.description"

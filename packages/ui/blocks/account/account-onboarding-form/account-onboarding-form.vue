@@ -15,14 +15,13 @@
   import { useCreateOutcome } from './composables/use-create-outcome'
   import { cardOnFileOf, useUpgradeDraft } from './composables/use-upgrade-draft'
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form-copy'
-  import { accentColorsOf, onboardingStepsOf } from './onboarding-form-data'
+  import { accentColorsOf, blankAccount, onboardingStepsOf } from './onboarding-form-data'
   import OnboardingHeader from './parts/onboarding-header.vue'
   import OrganizationPreview from './parts/organization-preview.vue'
   import OrganizationStep from './parts/organization-step.vue'
   import PlanStep from './parts/plan-step.vue'
   import ProfileStep from './parts/profile-step.vue'
   import UpgradeDrawer from './parts/upgrade-drawer.vue'
-  import { sampleAccount, samplePlans } from './sample'
 
   /** How often a paid plan is billed. */
   export type OnboardingFormBillingPeriod = 'monthly' | 'yearly'
@@ -83,7 +82,7 @@
     avatar?: string
     /** The account address the upgrade drawer reuses by default. */
     address: OnboardingFormAddress
-    /** Last four digits of the card on file. */
+    /** Last four digits of the card on file; empty when there is none, and the upgrade asks for a card. */
     cardLast4: string
     /** Brand of the card on file; Visa when left out. */
     cardBrand?: PaymentBrandId
@@ -125,9 +124,9 @@
   export type OnboardingFormLabels = Partial<OnboardingFormCopy>
 
   export interface OnboardingFormProps {
-    /** The signed-in account. Left out, the sample renders. */
+    /** The signed-in account. Left out, the preview names nobody and the upgrade asks for a card and an address. */
     account?: OnboardingFormAccount
-    /** The plans of the plan step. Left out, the sample renders. */
+    /** The plans of the plan step. Left out, the step shows its empty state. */
     plans?: OnboardingFormPlan[]
     /** Answers the form opens with, such as a draft restored from storage. */
     defaultValues?: OnboardingFormDraft
@@ -142,8 +141,8 @@
   }
 
   const props = withDefaults(defineProps<OnboardingFormProps>(), {
-    account: undefined,
-    plans: undefined,
+    account: () => blankAccount,
+    plans: () => [],
     defaultValues: () => ({}),
     loading: false,
     error: '',
@@ -160,10 +159,6 @@
 
   const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
-  const account = computed(() => props.account ?? sampleAccount)
-  const plans = computed(() => props.plans ?? samplePlans)
-  const email = computed(() => account.value.email)
-
   const fullName = ref(props.defaultValues.fullName ?? '')
   const organizationName = ref(props.defaultValues.organizationName ?? '')
   const accent = ref(props.defaultValues.accent ?? 'orange')
@@ -179,23 +174,23 @@
   const planSubmitted = ref(false)
   const period = ref<OnboardingFormBillingPeriod>('yearly')
   const editing = ref(false)
-  const card = ref(cardOnFileOf(account.value))
-  const address = reactive({ useAccountInformation: true, ...account.value.address })
+  const card = ref(cardOnFileOf(props.account))
+  const address = reactive({ useAccountInformation: true, ...props.account.address })
   const {
     answers: upgradeAnswers,
     start: startUpgradeDraft,
     confirm: confirmUpgradeDraft,
     clear: clearUpgrade
-  } = useUpgradeDraft(() => account.value, { period, card, editing, address })
+  } = useUpgradeDraft(() => props.account, { period, card, editing, address })
 
   const upgrade = computed(() =>
-    pendingPlanId.value ? plans.value.find((item) => item.value === pendingPlanId.value) : undefined
+    pendingPlanId.value ? props.plans.find((item) => item.value === pendingPlanId.value) : undefined
   )
 
   const selectPlan = (value: string | undefined) => {
     if (!value) return
     planSubmitted.value = false
-    if (!plans.value.find((item) => item.value === value)?.charge) {
+    if (!props.plans.find((item) => item.value === value)?.charge) {
       plan.value = value
       clearUpgrade()
       return
@@ -462,6 +457,7 @@
             v-model:address="address"
             :open="upgradeOpen"
             :upgrade="upgrade"
+            :account-information="account !== blankAccount"
             :labels="labels"
             @update:open="onOpenChange"
             @confirm="confirmUpgrade"
@@ -471,7 +467,7 @@
         <OrganizationPreview
           :preview-name="previewName"
           :owner-name="ownerName"
-          :email="email"
+          :email="account.email"
           :avatar="account.avatar"
           :accent-colors="accentColors"
           :labels="labels"

@@ -2,6 +2,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import ProtocolsPage from '../parts/protocols-page.vue'
+  import { sampleProtocolSettings, sampleRevocationLists, sampleTrustedCas } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -19,6 +20,9 @@
 
 <template>
   <ProtocolsPage
+    :record="sampleProtocolSettings"
+    :trusted-cas="sampleTrustedCas"
+    :revocation-lists="sampleRevocationLists"
     :loading="loading"
     @submit="onSubmit"
   />

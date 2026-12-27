@@ -6,10 +6,18 @@ import { formatSql } from '../../../../blocks/view/view-query-editor/lib/format-
 import { QUERY_EDITOR_COPY } from '../../../../blocks/view/view-query-editor/lib/query-editor-copy'
 import CreateDatabasePage from '../../../../blocks/view/view-query-editor/parts/create-database-page.vue'
 import ImportCsvPage from '../../../../blocks/view/view-query-editor/parts/import-csv-page.vue'
+import {
+  sampleCsvOnStart,
+  sampleDatabaseName,
+  sampleHistory,
+  sampleSql,
+  sampleTables,
+  sampleTablesWithEvents,
+  sampleTemplates
+} from '../../../../blocks/view/view-query-editor/sample'
 import CreateDatabase from '../../../../blocks/view/view-query-editor/variants/create-database.vue'
 import ImportCsv from '../../../../blocks/view/view-query-editor/variants/import-csv.vue'
 import QueryEditorQuery from '../../../../blocks/view/view-query-editor/variants/query.vue'
-import TableData from '../../../../blocks/view/view-query-editor/variants/table-data.vue'
 import Templates from '../../../../blocks/view/view-query-editor/variants/templates.vue'
 import ViewQueryEditor, {
   type QueryEditorTable
@@ -18,6 +26,19 @@ import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use
 import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const viewQueryEditorProps = {
+  name: sampleDatabaseName,
+  tables: sampleTables,
+  history: sampleHistory,
+  sql: sampleSql,
+  templates: sampleTemplates
+}
+const eventsTableProps = {
+  ...viewQueryEditorProps,
+  tables: sampleTablesWithEvents,
+  table: 'tbl-events'
+}
 
 const labelOf = (button: Element) => {
   const copy = button.cloneNode(true) as Element
@@ -95,6 +116,7 @@ describe('view/view-query-editor Import data from CSV', () => {
   it('offers the templates it is given and puts the picked one in the editor (A8-B04-8)', async () => {
     const view = render(ViewQueryEditor, {
       props: {
+        ...viewQueryEditorProps,
         defaultTemplatesOpen: true,
         templates: [
           {
@@ -119,7 +141,7 @@ describe('view/view-query-editor Import data from CSV', () => {
   })
 
   it('focuses Filter rows on / with nothing focused', async () => {
-    const view = render(TableData)
+    const view = render(ViewQueryEditor, { props: eventsTableProps })
     const field = await waitFor(() => view.getByRole('textbox', { name: 'Filter rows' }))
     ;(document.activeElement as HTMLElement | null)?.blur()
     await fireEvent.keyDown(document.body, { key: '/' })
@@ -253,7 +275,7 @@ describe('view/view-query-editor empty table drop', () => {
 
 describe('view/view-query-editor block', () => {
   it('marks the open table as pressed and NULL cells with data-null', () => {
-    const view = render(ViewQueryEditor)
+    const view = render(ViewQueryEditor, { props: viewQueryEditorProps })
     const options = Array.from(
       view.container.querySelectorAll<HTMLElement>('[data-slot="item"][aria-pressed]')
     ).map((item) => [item.textContent?.trim(), item.getAttribute('aria-pressed')])
@@ -276,6 +298,7 @@ describe('view/view-query-editor block', () => {
   it('translates the page and its parts through labels', () => {
     const view = render(ViewQueryEditor, {
       props: {
+        ...viewQueryEditorProps,
         labels: {
           tabEditor: 'Consultas',
           tablesTitle: 'Tabelas',
@@ -380,6 +403,7 @@ describe('view/view-query-editor data contract', () => {
   it('emits run with the statement and shows the result it is given', async () => {
     const view = render(ViewQueryEditor, {
       props: {
+        ...viewQueryEditorProps,
         tab: 'editor',
         sql: 'SELECT 1;',
         result: { type: 'message', text: 'Statement executed.' }
@@ -434,7 +458,9 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 
 describe('view/view-query-editor keyboard', () => {
   it('runs the query on Command Enter from the SQL editor', async () => {
-    const view = render(ViewQueryEditor, { props: { tab: 'editor', sql: 'SELECT 1;' } })
+    const view = render(ViewQueryEditor, {
+      props: { ...viewQueryEditorProps, tab: 'editor', sql: 'SELECT 1;' }
+    })
     const run = view.getByRole('button', { name: 'Run query' })
     expect(run.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
     const editor = view.getByRole('textbox', { name: 'SQL editor' })
@@ -447,7 +473,9 @@ describe('view/view-query-editor keyboard', () => {
   })
 
   it('runs the query once on Command Enter from inside Monaco, which swallows the key', async () => {
-    const view = render(ViewQueryEditor, { props: { tab: 'editor', sql: 'SELECT 1;' } })
+    const view = render(ViewQueryEditor, {
+      props: { ...viewQueryEditorProps, tab: 'editor', sql: 'SELECT 1;' }
+    })
     const host = view.getByTestId('code-editor__monaco')
     const monacoInput = document.createElement('textarea')
     monacoInput.addEventListener('keydown', (event) => event.stopPropagation())
@@ -464,7 +492,7 @@ describe('view/view-query-editor keyboard', () => {
 
   it('does not run on Command Enter while a query is in flight', () => {
     const view = render(ViewQueryEditor, {
-      props: { tab: 'editor', sql: 'SELECT 1;', running: true }
+      props: { ...viewQueryEditorProps, tab: 'editor', sql: 'SELECT 1;', running: true }
     })
     pressShortcut('Enter')
     expect(view.emitted('run')).toBeUndefined()
@@ -589,7 +617,7 @@ describe('view/view-query-editor toolbar controls', () => {
     )
 
   it('sorts the rows by a column in either direction, and clears the sort', async () => {
-    const view = render(TableData)
+    const view = render(ViewQueryEditor, { props: eventsTableProps })
     const table = view.getAllByRole('table')[0]!
     const before = firstColumn(table)
     await userEvent.click(view.getByRole('button', { name: 'Sort' }))
@@ -603,7 +631,11 @@ describe('view/view-query-editor toolbar controls', () => {
 
   it('formats the query and says so', async () => {
     const view = render(ViewQueryEditor, {
-      props: { tab: 'editor', sql: 'select id, name from customers where id = 1;' }
+      props: {
+        ...viewQueryEditorProps,
+        tab: 'editor',
+        sql: 'select id, name from customers where id = 1;'
+      }
     })
     await userEvent.click(view.getByRole('button', { name: 'Prettify' }))
     expect(view.emitted('update:sql')?.at(-1)).toEqual([
@@ -671,7 +703,11 @@ describe('view/view-query-editor results and history (A9-B07-2, A9-B07-11)', () 
 
   it('says a SELECT returned no rows instead of Ready to execute', async () => {
     const view = render(ViewQueryEditor, {
-      props: { tab: 'editor', result: { type: 'rows', columns: ['id'], rows: [] } }
+      props: {
+        ...viewQueryEditorProps,
+        tab: 'editor',
+        result: { type: 'rows', columns: ['id'], rows: [] }
+      }
     })
     expect(view.container.textContent).toContain('No rows returned')
     expect(view.container.textContent).not.toContain('Ready to execute')
@@ -681,7 +717,9 @@ describe('view/view-query-editor results and history (A9-B07-2, A9-B07-11)', () 
 
   it('tells a history search miss from an empty history and clears it', async () => {
     await page.viewport(1280, 900)
-    const view = render(ViewQueryEditor, { props: { tab: 'editor', history } })
+    const view = render(ViewQueryEditor, {
+      props: { ...viewQueryEditorProps, tab: 'editor', history }
+    })
     await userEvent.fill(view.getByRole('textbox', { name: 'Search queries' }), 'zzz')
     await waitFor(() => expect(view.container.textContent).toContain('No queries match “zzz”'))
     expect(view.container.textContent).not.toContain('No queries yet')
@@ -693,7 +731,9 @@ describe('view/view-query-editor results and history (A9-B07-2, A9-B07-11)', () 
 
   it('closes the panel on a phone when a past query is picked or run', async () => {
     await page.viewport(414, 896)
-    const view = render(ViewQueryEditor, { props: { tab: 'editor', history } })
+    const view = render(ViewQueryEditor, {
+      props: { ...viewQueryEditorProps, tab: 'editor', history }
+    })
     const reopen = () => view.findByRole('button', { name: 'History' })
     await fireEvent.click(await reopen())
     await fireEvent.click(await view.findByText(history[1]!.sql))
@@ -710,7 +750,14 @@ describe('view/view-query-editor results and history (A9-B07-2, A9-B07-11)', () 
 
 describe('view/view-query-editor import drawer lock (A9-B07-3)', () => {
   it('stays open on Escape, with no Close, while the rows are inserted', async () => {
-    const view = render(ImportCsvPage, { props: { defaultOpen: true, importing: true } })
+    const view = render(ImportCsvPage, {
+      props: {
+        tables: sampleTables,
+        defaultCsv: sampleCsvOnStart,
+        defaultOpen: true,
+        importing: true
+      }
+    })
     await waitFor(() => expect(drawer()).not.toBeNull())
     await fireEvent.keyDown(drawer(), { key: 'Escape' })
     expect(within(drawer()).queryByRole('button', { name: 'Close' })).toBeNull()
@@ -729,5 +776,20 @@ describe('view/view-query-editor delete table copy (A9-B07-14)', () => {
     const { deleteTableDescription } = QUERY_EDITOR_COPY
     expect(deleteTableDescription({ name: 'events', rows: [{}] })).toContain('its 1 row are')
     expect(deleteTableDescription({ name: 'events', rows: [{}, {}] })).toContain('its 2 rows are')
+  })
+})
+
+describe('view/view-query-editor with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewQueryEditor)
+    await waitFor(() => expect(view.container.textContent).toContain('No tables yet'))
+    expect(view.container.textContent).not.toContain('customers')
+    expect(view.container.textContent).not.toContain('orders-eu')
+  })
+
+  it('says there are no templates, with no search over an empty list', async () => {
+    render(ViewQueryEditor, { props: { tab: 'editor', defaultTemplatesOpen: true } })
+    await waitFor(() => expect(drawer()?.textContent).toContain('No templates yet'))
+    expect(drawer().querySelector('input')).toBeNull()
   })
 })

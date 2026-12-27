@@ -19,10 +19,91 @@ import {
 
 import { checkDataStream } from './lib/data-stream-checks'
 import type { ResourceCopy } from './lib/resource-copy'
-import { sampleDataStream } from './sample'
 import type { FieldProblems } from './use-deploy-on-save'
 
-export type DataStreamRecord = typeof sampleDataStream
+/** A header sent with every record of a standard destination. */
+export interface DataStreamHeader {
+  /** The header name. */
+  name: string
+  /** Its value. */
+  value: string
+}
+
+/** A data stream, as the form edits it. */
+export interface DataStreamRecord {
+  /** The stream name. */
+  name: string
+  /** Whether the stream collects records. */
+  active: boolean
+  /** What the records describe: applications, functions, firewall or activity. */
+  source: string
+  /** Every workload (all) or the listed ones (filtered). */
+  scope: string
+  /** The listed workloads, one per line. */
+  workloads: string
+  /** Whether only a share of the records is collected. */
+  sampling: boolean
+  /** That share, as a percentage. */
+  samplingRate: number
+  /** The template that shapes each record; custom edits its own data set. */
+  template: string
+  /** The name of the custom template. */
+  templateName: string
+  /** The custom data set, as a JSON object. */
+  dataSet: string
+  /** Where the records go: standard, kafka, s3 or analytics. */
+  connector: string
+  /** The address a standard destination posts to. */
+  url: string
+  /** How the records are written in the body. */
+  payloadFormat: string
+  /** What separates the records. */
+  lineSeparator: string
+  /** The headers sent with each request. */
+  headers: DataStreamHeader[]
+  /** The Kafka servers, separated by commas. */
+  bootstrapServers: string
+  /** The Kafka topic. */
+  topic: string
+  /** The storage bucket. */
+  bucket: string
+  /** The storage region. */
+  region: string
+  /** The storage access key. */
+  accessKey: string
+  /** The storage secret key. */
+  secretKey: string
+  /** The address of the log analytics service. */
+  analyticsUrl: string
+  /** Its API key. */
+  apiKey: string
+}
+
+export const blankDataStream = (): DataStreamRecord => ({
+  name: '',
+  active: false,
+  source: '',
+  scope: 'all',
+  workloads: '',
+  sampling: false,
+  samplingRate: 0,
+  template: '',
+  templateName: '',
+  dataSet: '',
+  connector: '',
+  url: '',
+  payloadFormat: '',
+  lineSeparator: '',
+  headers: [],
+  bootstrapServers: '',
+  topic: '',
+  bucket: '',
+  region: '',
+  accessKey: '',
+  secretKey: '',
+  analyticsUrl: '',
+  apiKey: ''
+})
 
 /** A data stream field that holds text. */
 export type DataStreamTextField = {
@@ -54,7 +135,7 @@ export interface DataStreamContext {
 
 /** What the page reads from the app and hands back to it. */
 export interface DataStreamOptions {
-  /** The saved stream the form opens on; left out, the sample. */
+  /** The saved stream the form opens on; left out, every field is empty. */
   stream?: () => DataStreamRecord | undefined
   /** The save is in flight. */
   loading: () => boolean
@@ -138,7 +219,7 @@ const followSavedStream = (
   )
 
 export function provideDataStream(options: DataStreamOptions): DataStreamContext {
-  const savedStream = () => options.stream?.() ?? sampleDataStream
+  const savedStream = () => options.stream?.() ?? blankDataStream()
   const form = reactive(copyOf(savedStream()))
   const saving = computed(() => options.loading())
   const leave = guardDataStream(form, saving, () => save())

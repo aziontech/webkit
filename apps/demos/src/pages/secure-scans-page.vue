@@ -2,6 +2,12 @@
   import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { nextTick, ref } from 'vue'
 
+  import {
+    sampleSources,
+    sampleSubmissions,
+    sampleSummary,
+    sampleVerdictSplit
+  } from '../blocks/dashboard-scan-results.sample'
   import DashboardScanResults, {
     type ScanResultsVerdict
   } from '../blocks/dashboard-scan-results.vue'
@@ -25,6 +31,10 @@
 <template>
   <DashboardScanResults
     v-model:query="query"
+    :summary="sampleSummary"
+    :verdict-split="sampleVerdictSplit"
+    :sources="sampleSources"
+    :submissions="sampleSubmissions"
     :loading="loading"
     @refresh="refresh()"
     @retry="refresh()"

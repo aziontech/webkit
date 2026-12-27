@@ -13,9 +13,9 @@
     sampleSummaryRange,
     sampleSummaryTemplates,
     sampleSummaryUsage,
-    sampleSummaryZones,
-    type SummaryZone
+    sampleSummaryZones
   } from '../sample'
+  import type { SummaryZone } from '../summary-types'
 
   const messages: Record<SummaryZoneAction, (name: string) => string> = {
     view: HOME_COPY.zoneOpening,

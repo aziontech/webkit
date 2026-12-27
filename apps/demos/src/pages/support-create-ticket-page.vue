@@ -2,6 +2,7 @@
   import { computed, nextTick, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { sampleTagOptions } from '../blocks/create-ticket.sample'
   import CreateTicket, {
     type CreateTicketCreated,
     type CreateTicketPayload,
@@ -58,6 +59,8 @@
     :contacts="contacts"
     :groups="createTicketGroups"
     :agents="createTicketAgents"
+    :tag-options="sampleTagOptions"
+    account-name="jane.doe@example.com"
     :default-values="defaultValues"
     :submitting="submitting"
     :created="created"

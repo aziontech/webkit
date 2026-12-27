@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <SettingsCannedResponses :responses="[]" />
+  <SettingsCannedResponses />
 </template>

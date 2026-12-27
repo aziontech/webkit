@@ -5,19 +5,24 @@
   import StatTile from '@aziontech/ui/stat-tile'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref } from 'vue'
+  import { computed } from 'vue'
 
   import { HEALTH_SCORE_COPY, type HealthScoreCopy } from '../health-score-copy'
-  import { type RealUserVital, sampleFractions, sampleTrends, sampleVitals } from '../sample'
+  import { type RealUserTrends, type RealUserVital, realUserVitals } from '../real-user-vitals'
 
   export interface RealUserPageProps {
+    /** The values of each figure over the period, one per interval. A figure left out reads as a dash. */
+    trends?: RealUserTrends
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HealthScoreCopy>
   }
 
   const props = withDefaults(defineProps<RealUserPageProps>(), {
+    trends: () => ({}),
     labels: () => ({})
   })
+
+  const period = defineModel<string>('period', { default: '24h' })
 
   const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
 
@@ -41,22 +46,13 @@
       ? formatNumber(Math.round(value))
       : formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-  const period = ref('24h')
-
   const periodLabel = (value: string) =>
     periods.value.find((entry) => entry.value === value)?.label ?? copy.value.last24Hours
 
   const windowLabel = computed(() => periodLabel(period.value))
 
-  const trends = computed(() =>
-    sampleTrends.map((panel) => {
-      const [min, max] = panel.range
-      const values = sampleFractions(`${panel.label}:${period.value}`, 24).map(
-        (u) => Math.round((min + u * (max - min)) * 100) / 100
-      )
-      return { ...panel, values, latest: values.at(-1) ?? null }
-    })
-  )
+  const recorded = (values: (number | null)[]) =>
+    values.filter((value): value is number => value !== null)
 
   const median = (values: number[]) => {
     const sorted = [...values].sort((a, b) => a - b)
@@ -64,17 +60,25 @@
     return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2
   }
 
+  const figureOf = (vital: RealUserVital, values: number[]) => {
+    if (!values.length) return null
+    return vital.id === 'sessions' ? values.reduce((sum, value) => sum + value, 0) : median(values)
+  }
+
   const figures = computed(() =>
-    sampleVitals.map((vital) => {
-      const values = trends.value.find((panel) => panel.id === vital.id)?.values ?? []
-      if (!values.length) return { ...vital, value: null }
-      const total = values.reduce((sum, value) => sum + value, 0)
-      return { ...vital, value: vital.id === 'sessions' ? total : median(values) }
+    realUserVitals(copy.value).map((vital) => {
+      const values = props.trends[vital.id] ?? []
+      return {
+        ...vital,
+        values,
+        value: figureOf(vital, recorded(values)),
+        latest: values.at(-1) ?? null
+      }
     })
   )
 
   const rating = (
-    vital: Omit<RealUserVital, 'value'> & { value: number | null }
+    vital: RealUserVital & { value: number | null }
   ): { label: string; severity: TagSeverity } | null => {
     if (!vital.thresholds || vital.value === null) return null
     const [good, poor] = vital.thresholds
@@ -145,7 +149,7 @@
 
         <ul class="grid grid-cols-1 gap-(--spacing-md) @min-[48rem]/dashboard:grid-cols-2">
           <li
-            v-for="panel in trends"
+            v-for="panel in figures"
             :key="panel.id"
             class="flex min-w-0 flex-col"
           >

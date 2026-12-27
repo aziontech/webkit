@@ -1,4 +1,4 @@
-# Resource picker
+# CreateResourcePicker
 
 The band a create flow uses when the resource being created needs another resource that may already exist. The user either reuses one of theirs or makes a new one on the spot, and answers it in one place: an Existing / New choice, then a searchable, paged list of what exists or the few fields that create a new one. The chosen row is marked, every search and load is announced, and a missing answer is flagged above the list where it is seen first. When the binding itself is optional (a firewall in front of a project), the same band sits behind an opt-in switch row and unfolds in place when it is turned on.
 
@@ -47,16 +47,17 @@ A `ListState` at `size="small"` under the list and outside the `radiogroup`: Loa
 
 ## Data
 
-The block takes its resources through props, keeps the answer in `v-model`s and emits Load more; it fetches nothing. `ResourcePickerOption`, `ResourcePickerMode` and `ResourcePickerProps` are exported from `create-resource-picker.vue`, and `sample.ts` holds the sample projects the block renders when `projects` is left out (and never while `loading` or `error` is set).
+The block takes its resources through props, keeps the answer in `v-model`s and emits Load more; it fetches nothing. `ResourcePickerOption`, `ResourcePickerMode` and `ResourcePickerProps` are exported from `create-resource-picker.vue`, and `sample.ts` holds the sample projects and firewalls. The block never reads the sample: the variants import it and pass it as props.
 
-| Prop / model   | Type                     | What it does                                                                                                  |
-| -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `projects`     | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. Pass `[]` when none exist. |
-| `loading`      | `boolean`                | The next page is loading: skeleton rows follow the visible ones and Load more spins.                          |
-| `error`        | `string`                 | The required message, shown under the search above the list, or under the Name field in New.                  |
-| `v-model`      | `string`                 | The `value` of the chosen resource.                                                                           |
-| `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.  |
-| `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                    |
+| Prop / model   | Type                     | What it does                                                                                                                                  |
+| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects`     | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. `[]` (the default): none exist, and the card opens on New. |
+| `loading`      | `boolean`                | The next page is loading: skeleton rows follow the visible ones and Load more spins. With no `projects` yet, a skeleton of the first page.    |
+| `error`        | `string`                 | The required message, shown under the search above the list, or under the Name field in New.                                                  |
+| `v-model`      | `string`                 | The `value` of the chosen resource.                                                                                                           |
+| `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.                                  |
+| `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                                                    |
+| `labels`       | `ResourcePickerLabels`   | Copy that replaces the English defaults, key by key.                                                                                          |
 
 | Event       | Payload   | When                                                            |
 | ----------- | --------- | --------------------------------------------------------------- |
@@ -67,13 +68,14 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | -------- | ------------------- | --------------------------------------------------------------------------------- |
 | `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
-The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page. The answer comes through its models: `v-model:bound` (the opt-in switch), `v-model:mode` (`existing` or `new`), `v-model:selected-key` (the chosen firewall), `v-model:name` and `v-model:module-keys` (the new firewall's name and the modules turned on, `['waf']` by default). `project-name` is the resource it protects; the new name starts from it.
+The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (empty, the Existing / New choice is hidden, one line says a new firewall is created and the band only creates one), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page. The answer comes through its models: `v-model:bound` (the opt-in switch), `v-model:mode` (`existing` or `new`), `v-model:selected-key` (the chosen firewall), `v-model:name` and `v-model:module-keys` (the new firewall's name and the modules turned on, `['waf']` by default). `project-name` is the resource it protects; the new name starts from it, and starts blank without it.
 
 To go live, render the block from the create flow that owns the request and the answer:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useProjects } from '@/api'
   import CreateResourcePicker from './create-resource-picker.vue'
 
   const { data, pending } = useProjects()
@@ -95,7 +97,7 @@ To go live, render the block from the create flow that owns the request and the 
 </template>
 ```
 
-Then delete `sample.ts` and its import. Set `error` when Next is pressed with nothing chosen and clear it once the user answers.
+Then delete `sample.ts` and every import of it. Set `error` when Next is pressed with nothing chosen and clear it once the user answers.
 
 ## Do
 
@@ -144,16 +146,15 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 - Existing: `projects` holds resources; the toggle sits on Existing with the `v-model` row chosen in the first batch.
 - New: `mode` is `new` (the user switched to New); the list gives way to the Name field with the allowed characters as helper text.
-- Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins.
+- Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins. When the first page is still loading (`loading` with no `projects`), the card stays on Existing and a skeleton of the first page shows, never the Empty state.
 - Required: `error` holds the required message after Next was pressed with nothing chosen; the required message sits under the search, above the list.
 - OwnCreateFlow: New with the `#create` slot filled; a Create project button emits `create` and the app opens its own flow.
-- Empty: `projects` is `[]`, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
+- Empty: `projects` is `[]` or left out, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
 - OptionalBinding: the Protect with a firewall switch is on and New firewall is selected; the Name is prefilled from the project and the Firewall modules list has DDoS Protection locked on.
 
 ## Related
 
-- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
-- `create/create-wizard`: the step wizard whose Where it runs chooser follows the same list rules.
+- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment; its Where it runs chooser follows the same list rules.
 - `state/state-form-validation`: how required and invalid messages appear on submit.
 - `Item`: the selectable row the list is built from; see `skills/azion-ui-form`.
 - `ToggleGroup`: the Existing / New segment; see `skills/azion-ui-create-surface`.

@@ -3,6 +3,7 @@
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
   import DataTableEmpty from '@aziontech/ui/data-table-empty'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import Link from '@aziontech/ui/link'
@@ -15,12 +16,6 @@
   import { computed, reactive, ref, watch } from 'vue'
 
   import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
-  import {
-    sampleSolution,
-    sampleSolutionApplications,
-    sampleSolutionChangelog,
-    sampleSolutionInstalls
-  } from '../sample'
 
   /** An application that runs the integration, at the version it has. */
   export interface SolutionInstall {
@@ -52,14 +47,26 @@
     needs: string[]
   }
 
+  /** One version of the integration, for the Changelog tab. */
+  export interface SolutionRelease {
+    /** The version number. */
+    version: string
+    /** When it was published, as display text. */
+    date: string
+    /** What changed, one line each. */
+    notes: string[]
+  }
+
   const props = withDefaults(
     defineProps<{
-      /** The integration. Left out, the Waiting Room sample renders with its Usage and Changelog tabs. */
+      /** The integration. Left out, the page says the integration was not found. */
       integration?: SolutionIntegration
-      /** The applications that run the integration. Left out, the sample renders. */
+      /** The applications that run the integration. */
       installs?: SolutionInstall[]
-      /** The applications it can be installed on. Left out, the ones in `installs`, or the sample without `integration`. */
+      /** The applications it can be installed on. Left out, the ones in `installs`. */
       applications?: string[]
+      /** The published versions, newest first; with none, the Changelog tab is not shown. */
+      changelog?: SolutionRelease[]
       /** The application an install or update is running on; empty when none runs. */
       running?: string
       /** Copy that replaces the English defaults, key by key. */
@@ -67,8 +74,9 @@
     }>(),
     {
       integration: undefined,
-      installs: undefined,
+      installs: () => [],
       applications: undefined,
+      changelog: () => [],
       running: '',
       labels: () => ({})
     }
@@ -79,34 +87,21 @@
     install: [application: string, updating: boolean]
   }>()
 
+  defineSlots<{
+    /** How to set the integration up; left out, the Usage tab is not shown. */
+    usage?(): unknown
+  }>()
+
   const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
 
-  const guided = computed(() => !props.integration)
-  const integration = computed<SolutionIntegration>(
-    () =>
-      props.integration ?? {
-        ...sampleSolution,
-        overview: copy.value.solutionOverview,
-        needs: [copy.value.needsCookie, copy.value.needsQueuePage]
-      }
-  )
-  const changelog = sampleSolutionChangelog
-
-  const installs = computed(
-    () => props.installs ?? (props.integration ? [] : sampleSolutionInstalls)
-  )
   const applications = computed(
-    () =>
-      props.applications ??
-      (props.integration
-        ? installs.value.map((item) => item.application)
-        : sampleSolutionApplications)
+    () => props.applications ?? props.installs.map((item) => item.application)
   )
   const installedVersion = (app: string) =>
-    installs.value.find((item) => item.application === app)?.version
+    props.installs.find((item) => item.application === app)?.version
   const outdated = (app: string) => {
     const version = installedVersion(app)
-    return Boolean(version) && version !== integration.value.version
+    return Boolean(version) && version !== props.integration?.version
   }
   const options = computed(() =>
     applications.value.map((app) => ({
@@ -150,7 +145,6 @@
 
   const HEADING_CLASS = 'm-0 text-title-sm text-(--text-default)'
   const TEXT_CLASS = 'm-0 text-body-sm text-(--text-default)'
-  const CODE_CLASS = 'text-label-code-sm text-(--text-default)'
 </script>
 
 <template>
@@ -160,8 +154,8 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        :title="integration.name"
-        :description="integration.description"
+        :title="integration?.name ?? copy.solutionNotFoundTitle"
+        :description="integration?.description"
       >
         <template #breadcrumbs>
           <nav :aria-label="copy.breadcrumb">
@@ -172,7 +166,10 @@
             />
           </nav>
         </template>
-        <template #actions>
+        <template
+          v-if="integration"
+          #actions
+        >
           <Button
             :label="copy.documentation"
             :aria-label="copy.documentationAriaLabel"
@@ -186,6 +183,22 @@
       </PageHeader>
 
       <div
+        v-if="!integration"
+        class="layout-section-start"
+      >
+        <Card :padded="false">
+          <template #default>
+            <EmptyState
+              size="medium"
+              icon="az az-marketplace"
+              :title="copy.solutionNotFoundTitle"
+              :description="copy.solutionNotFoundDescription"
+            />
+          </template>
+        </Card>
+      </div>
+      <div
+        v-else
         class="layout-section-start grid min-w-0 grid-cols-1 gap-(--layout-section-gap) lg:grid-cols-[minmax(0,1fr)_var(--container-2xs)]"
       >
         <Tabs v-model="activeTab">
@@ -195,13 +208,13 @@
               :label="copy.tabOverview"
             />
             <Tabs.Trigger
-              v-if="guided"
+              v-if="$slots.usage"
               key="usage"
               value="usage"
               :label="copy.tabUsage"
             />
             <Tabs.Trigger
-              v-if="guided"
+              v-if="changelog.length"
               key="changelog"
               value="changelog"
               :label="copy.tabChangelog"
@@ -230,35 +243,14 @@
               </div>
             </Tabs.Content>
             <Tabs.Content
-              v-if="guided"
+              v-if="$slots.usage"
               key="usage"
               value="usage"
             >
-              <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
-                <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">{{ copy.setCapacity }}</h2>
-                  <p :class="TEXT_CLASS">
-                    {{ copy.setCapacityBefore }}
-                    <code :class="CODE_CLASS">capacity</code>
-                    {{ copy.setCapacityAfter }}
-                  </p>
-                </section>
-                <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">{{ copy.fasterTitle }}</h2>
-                  <p :class="TEXT_CLASS">
-                    {{ copy.fasterBefore }}
-                    <code :class="CODE_CLASS">session_minutes</code>
-                    {{ copy.fasterAfter }}
-                  </p>
-                </section>
-                <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">{{ copy.testIt }}</h2>
-                  <p :class="TEXT_CLASS">{{ copy.testItBody }}</p>
-                </section>
-              </div>
+              <slot name="usage" />
             </Tabs.Content>
             <Tabs.Content
-              v-if="guided"
+              v-if="changelog.length"
               key="changelog"
               value="changelog"
             >

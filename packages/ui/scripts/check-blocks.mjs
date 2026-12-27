@@ -7,7 +7,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { checkBlockCodeNames } from './lib/block-code-names.mjs'
 import { blockTestKeys, checkDataContract } from './lib/block-data.mjs'
 import { checkBlockMarks } from './lib/block-root.mjs'
+import { checkBlockStandard } from './lib/block-standard.mjs'
 import { readBlocks } from './lib/blocks.mjs'
+import { checkGuidelineContracts } from './lib/guideline-contract.mjs'
+import { checkGuidelineTexts } from './lib/guideline-text.mjs'
 import {
   checkGuidelines,
   checkToastRegion,
@@ -22,6 +25,8 @@ const BASELINE_PATH = resolve(SCRIPT_DIR, 'blocks-baseline.json')
 const PENDING_PATH = resolve(SCRIPT_DIR, 'guidelines-baseline.json')
 const DATA_BASELINE_PATH = resolve(SCRIPT_DIR, 'blocks-data-baseline.json')
 const BLOCK_TESTS_DIR = resolve(SCRIPT_DIR, '../src/test/blocks')
+const PACKAGE_PATH = resolve(SCRIPT_DIR, '../package.json')
+const BLOCKS_DIR = resolve(SCRIPT_DIR, '../blocks')
 const DATA_MESSAGES = {
   'variant-copy':
     'the VARIANT variant repeats 90 % or more of the primary SFC. Import the primary and pass it other props or slots.',
@@ -229,13 +234,17 @@ async function main() {
   const pending = existsSync(PENDING_PATH) ? JSON.parse(readFileSync(PENDING_PATH, 'utf-8')) : []
   const guidelines = checkBlockGuidelines(blocks, { pending, only })
   for (const n of [...metadata.notes, ...guidelines.notes]) process.stdout.write(`ℹ ${n}\n`)
+  const exportKeys = Object.keys(JSON.parse(readFileSync(PACKAGE_PATH, 'utf-8')).exports)
   const errors = [
     ...(warnIntents ? metadata.errors : [...metadata.errors, ...metadata.warnings]),
     ...guidelines.errors,
+    ...checkGuidelineContracts(blocks, BLOCKS_DIR),
+    ...checkGuidelineTexts(blocks, exportKeys),
     ...checkSummaryComponents(blocks),
     ...checkToastRegions(blocks),
     ...checkBlockCodeNames(blocks),
-    ...checkBlockMarks(blocks)
+    ...checkBlockMarks(blocks),
+    ...checkBlockStandard(blocks, BLOCKS_DIR)
   ]
   if (warnIntents) {
     for (const w of metadata.warnings) process.stdout.write(`⚠ ${w}\n`)
@@ -287,7 +296,7 @@ async function main() {
   }
   if (errors.length || regressions.length) {
     process.stderr.write(
-      '\nEvery block in packages/ui/blocks is a screen the AI copies: it needs intents in block.json, real skills, a guidelines.md whose building blocks and states match the SFC and block.json, a page, variants and local parts, lib modules and composables that pass the consumer lint, no Toaster outside an app root (blocks/shell), no block code name (AccountBilling) in text a person reads, and a data contract: typed props in, events out, sample records in a separate file, variants that import the primary instead of copying it.\n'
+      '\nEvery block in packages/ui/blocks is a screen the AI copies: it needs intents in block.json, real skills, a guidelines.md whose building blocks and states match the SFC and block.json, whose Props, Events and Slots tables name exactly what the page declares, and whose text names real components and nothing npm does not ship, a page, variants and local parts, lib modules and composables that pass the consumer lint, no Toaster outside an app root (blocks/shell), no block code name (AccountBilling) in text a person reads, and a data contract: typed props in, events out, sample records in a separate file that only variants read, variants that import the primary instead of copying it, 3 to 10 of them, and a short summary.\n'
     )
     process.exit(1)
   }

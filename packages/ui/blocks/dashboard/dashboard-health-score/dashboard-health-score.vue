@@ -15,13 +15,6 @@
   import { HEALTH_SCORE_COPY, type HealthScoreCopy } from './health-score-copy'
   import HourlyScoreCard from './parts/hourly-score-card.vue'
   import OpenIncidentsCard from './parts/open-incidents-card.vue'
-  import {
-    sampleApplications,
-    sampleHourly,
-    sampleIncidents,
-    sampleLocations,
-    sampleOverall
-  } from './sample'
 
   /** The period every region reads. */
   export type HealthScorePeriod = '1h' | '24h' | '7d'
@@ -90,15 +83,15 @@
   export type HealthScoreDashboardLabels = Partial<HealthScoreCopy>
 
   export interface HealthScoreDashboardProps {
-    /** The overall score and its line. Left out, the sample renders. */
+    /** The overall score and its line. Left out, the score reads as a dash and the chart shows its empty state. */
     overall?: HealthScoreOverall
-    /** Score per application, with its top cause in the name. Left out, the sample renders. */
+    /** Score per application, with its top cause in the name. Left out, the card shows its empty state. */
     applications?: BarListItem[]
-    /** Score per location, with its top cause in the name. Left out, the sample renders. */
+    /** Score per location, with its top cause in the name. Left out, the card shows its empty state. */
     locations?: BarListItem[]
-    /** One tracker row per application. Left out, the sample renders. */
+    /** One tracker row per application. Left out, the card shows its empty state. */
     hourly?: HealthScoreHourlyRow[]
-    /** The incidents still open; pass an empty list when none is. Left out, the sample renders. */
+    /** The incidents still open. Left out, the card says none is open. */
     incidents?: HealthScoreIncident[]
     /** The period is loading. */
     loading?: boolean
@@ -109,11 +102,11 @@
   }
 
   const props = withDefaults(defineProps<HealthScoreDashboardProps>(), {
-    overall: undefined,
-    applications: undefined,
-    locations: undefined,
-    hourly: undefined,
-    incidents: undefined,
+    overall: () => ({ score: null, band: null, cause: '', labels: [], series: [] }),
+    applications: () => [],
+    locations: () => [],
+    hourly: () => [],
+    incidents: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -124,16 +117,6 @@
   }>()
 
   const period = defineModel<HealthScorePeriod>('period', { default: '24h' })
-
-  const blocked = computed(() => props.loading || props.error !== '')
-  const noScore: HealthScoreOverall = { score: null, band: null, cause: '', labels: [], series: [] }
-  const overall = computed(() => props.overall ?? (blocked.value ? noScore : sampleOverall))
-  const applications = computed(
-    () => props.applications ?? (blocked.value ? [] : sampleApplications)
-  )
-  const locations = computed(() => props.locations ?? (blocked.value ? [] : sampleLocations))
-  const hourly = computed(() => props.hourly ?? (blocked.value ? [] : sampleHourly))
-  const incidents = computed(() => props.incidents ?? (blocked.value ? [] : sampleIncidents))
 
   const activeIndex = ref<number | null>(null)
 

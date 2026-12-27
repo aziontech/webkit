@@ -1,4 +1,4 @@
-# Single page create
+# CreatePage
 
 The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to where the user came from. After Create the user lands on the new resource, never back on this page (see After Create).
 
@@ -75,7 +75,7 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 | `title`, `description` | `string`                    | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
 | `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title).               |
 | `backLabel`            | `string`                    | The name of the header Back (empty reads Back to domains).                                                                          |
-| `account`              | `string`                    | The signed-in account, the avatar label.                                                                                            |
+| `account`              | `string`                    | The signed-in account, the avatar label; empty, a neutral avatar.                                                                   |
 | `homeHref`, `listHref` | `string`                    | Where the header `Brand` leads (default `/home`) and where the module crumb leads (default `/domains`).                             |
 | `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                            |
 | `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                          |
@@ -87,6 +87,10 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 | `create`  | `(event)`         | Save on valid fields of the default slot; the app already holds their `values`.    |
 | `cancel`  | `(event)`         | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
 | `account` | `(event)`         | The account avatar in the header is clicked.                                       |
+
+| Slot      | Props                   | What it does                                                                      |
+| --------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `default` | `{ disabled: boolean }` | Your own sections in place of the Create domain fields; Save then emits `create`. |
 
 ### Your own fields
 
@@ -106,7 +110,7 @@ The Create domain fields (`parts/create-domain-fields.vue`) are the default cont
   @cancel="toList"
 >
   <template #default="{ disabled }">
-    <SettingsGroup label="General">…</SettingsGroup>
+    <SettingsGroup label="General"><Input v-model="bucket.name" aria-label="Name" :disabled="disabled" /></SettingsGroup>
   </template>
 </CreatePage>
 ```
@@ -119,6 +123,7 @@ To go live, render the block from a page that owns the request:
   import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { useCreateDomain } from '@/api'
   import CreatePage, { type CreatePageValues } from './create-page.vue'
 
   const route = useRoute()
@@ -153,9 +158,8 @@ To go live, render the block from a page that owns the request:
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one
+against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 Each form ends in one create request, sent by the page that renders the block when the form
 submits; the block validates and shows the pending and failed states. The variant parts
@@ -163,8 +167,12 @@ submits; the block validates and shows the pending and failed states. The varian
 `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by
 `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and
 `cancel`; the variant files stand in for the request and its toast. `CreateZoneForm` takes `default-values`
-(`CreateZoneValues`, the records included; pass `{}` to start blank, left out the sample renders) and
-`records-source`, the file name its Records hint shows.
+(`CreateZoneValues`, the records included; left out, it starts blank) and
+`records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner`
+(`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is
+hidden) and `taken-names`, the organizations the user already belongs to: one of them is refused on
+submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the
+sample records, account and owner; no form reads it, the variants pass it as props.
 
 | Variant / event           | API v6 (per the review)                   | Method                      |
 | ------------------------- | ----------------------------------------- | --------------------------- |
@@ -183,7 +191,7 @@ CreatePurge maps its form onto the purge request:
 | `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet                                                                       |
 
 A create route with no create endpoint, or no form the API can fill, has no guideline or
-`state/*` block yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+`state/*` block yet.
 
 ## Do
 
@@ -236,7 +244,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and the discard confirm in a toast with Undo, which puts back what was removed and keeps anything imported since. Import in the bar and a paste into Domain name both read a BIND zone file, skip the SOA and nameserver records, keep a quoted `;`, read `$TTL` and record TTLs with units (`1h30m`), lines that reuse the previous owner and values grouped in parentheses, fill an empty Name and Domain name from `$ORIGIN`, and confirm in a toast; a file with no records raises an error toast. The list previews the first 50 records with an "and N more" line, and a re-import skips records already listed.
 - CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with an Owner `Tag` and an Active `StatusIndicator`, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast that names the organization, or in the danger `Alert` of section H with Try again.
 - CreatePurge: a Target band of radio choice cards for the Purge type (the layer is always the cache, so it has no control), an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
-- CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each a `SettingsGroup`, in the same `CreationFrame` as the other forms (page offset, section gap and centred `SaveBar` with Cancel and Save).
+- CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each a `SettingsGroup`, in the same `CreationFrame` as the other forms (page offset, section gap and centred `SaveBar` with Cancel and Save). The groups are General, Delivery settings, Origins, Cache expiration policies and Debug rules; HTTP port 80 is preselected, HTTPS ports are disabled until a protocol with HTTPS is chosen, and the host header is prefilled with `${host}`.
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.
 
 ## Related

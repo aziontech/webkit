@@ -8,7 +8,6 @@ import type {
   ServiceMonitoringService,
   ServiceMonitoringWindow
 } from './dashboard-service-monitoring.vue'
-import { sampleAlerts, sampleErrorRate, sampleLatency, sampleNow, sampleServices } from './sample'
 import type { ServiceMonitoringCopy } from './service-monitoring-copy'
 
 const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
@@ -28,8 +27,6 @@ export interface UseDashboardServiceMonitoringReturn {
   errorRate: ComputedRef<ServiceMonitoringSeriesData>
   /** The alerts still open. */
   alerts: ComputedRef<ServiceMonitoringAlert[]>
-  /** The moment the alert times count from: the sample clock with the sample alerts, else the real one. */
-  clock: ComputedRef<Date | undefined>
   /** What a tile's delta compares against. */
   deltaLabel: ComputedRef<string>
   /** Formats a latency in milliseconds. */
@@ -43,16 +40,10 @@ export function useDashboardServiceMonitoring(
   timeWindow: Ref<ServiceMonitoringWindow>,
   copy: () => ServiceMonitoringCopy
 ): UseDashboardServiceMonitoringReturn {
-  const blocked = computed(() => !!source().loading || !!source().error)
-  const services = computed(() => source().services ?? (blocked.value ? [] : sampleServices))
-  const latency = computed(
-    () => source().latency ?? (blocked.value ? noSeries : sampleLatency[timeWindow.value])
-  )
-  const errorRate = computed(
-    () => source().errorRate ?? (blocked.value ? noSeries : sampleErrorRate[timeWindow.value])
-  )
-  const alerts = computed(() => source().alerts ?? (blocked.value ? [] : sampleAlerts))
-  const clock = computed(() => (alerts.value === sampleAlerts ? sampleNow : undefined))
+  const services = computed(() => source().services ?? [])
+  const latency = computed(() => source().latency ?? noSeries)
+  const errorRate = computed(() => source().errorRate ?? noSeries)
+  const alerts = computed(() => source().alerts ?? [])
 
   const deltaLabel = computed(() => copy()[deltaKeys[timeWindow.value]])
 
@@ -65,5 +56,5 @@ export function useDashboardServiceMonitoring(
     return `${fixed(value, digits)}%`
   }
 
-  return { services, latency, errorRate, alerts, clock, deltaLabel, formatLatency, formatRate }
+  return { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate }
 }

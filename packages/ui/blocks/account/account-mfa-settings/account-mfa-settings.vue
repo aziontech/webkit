@@ -12,7 +12,6 @@
 
   import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from './mfa-settings-copy'
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
-  import { sampleMembers } from './sample'
 
   /** One person of the account and their second factor. */
   export interface MfaSettingsMember {
@@ -36,7 +35,7 @@
   export type MfaSettingsLabels = Partial<MfaSettingsCopy>
 
   export interface MfaSettingsProps {
-    /** The people to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The people to list; filtered, sorted and paged in the browser. Left out, the list is empty. */
     members?: MfaSettingsMember[]
     /** A request is in flight: with no people it is the first load, with people a refresh. */
     loading?: boolean
@@ -47,7 +46,7 @@
   }
 
   const props = withDefaults(defineProps<MfaSettingsProps>(), {
-    members: undefined,
+    members: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -64,12 +63,9 @@
 
   const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
 
-  const source = computed<MfaSettingsMember[]>(
-    () => props.members ?? (props.loading || props.error ? [] : sampleMembers)
-  )
   const items = ref<MfaSettingsMember[]>([])
   watch(
-    source,
+    () => props.members,
     (next) => {
       items.value = [...next]
     },

@@ -5,6 +5,11 @@ import DetailDnsZone from '../../../../blocks/detail/detail-dns-zone/detail-dns-
 import { DNS_ZONE_COPY } from '../../../../blocks/detail/detail-dns-zone/dns-zone-copy'
 import { parseZoneFile } from '../../../../blocks/detail/detail-dns-zone/dns-zone-file'
 import ImportZoneFileDrawer from '../../../../blocks/detail/detail-dns-zone/parts/import-zone-file-drawer.vue'
+import {
+  sampleRecords,
+  sampleZone,
+  sampleZoneFile
+} from '../../../../blocks/detail/detail-dns-zone/sample'
 import ImportZoneFile from '../../../../blocks/detail/detail-dns-zone/variants/import-zone-file.vue'
 import Records from '../../../../blocks/detail/detail-dns-zone/variants/records.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -47,6 +52,7 @@ describe('detail/detail-dns-zone', () => {
     const view = render(DetailDnsZone, {
       props: {
         tab: 'records',
+        zone: sampleZone,
         records: [
           {
             id: '500001',
@@ -76,6 +82,8 @@ describe('detail/detail-dns-zone', () => {
     const view = render(DetailDnsZone, {
       props: {
         tab: 'records',
+        zone: sampleZone,
+        records: sampleRecords,
         createDisabledReason: 'Adding records is coming soon.',
         editDisabledReason: 'Editing records is coming soon.'
       }
@@ -95,17 +103,22 @@ describe('detail/detail-dns-zone', () => {
   })
 
   it('shows the empty state for no records and the alert for an error', async () => {
-    const view = render(DetailDnsZone, { props: { tab: 'records', records: [] } })
+    const view = render(DetailDnsZone, { props: { tab: 'records', zone: sampleZone, records: [] } })
     await waitFor(() => expect(view.container.textContent).toContain('No records yet'))
     await fireEvent.click(buttonByText('Import zone file', view.container as HTMLElement))
     expect(view.emitted<unknown[]>('import')).toHaveLength(1)
-    await view.rerender({ tab: 'records', records: [], error: 'Could not load the records.' })
+    await view.rerender({
+      tab: 'records',
+      zone: sampleZone,
+      records: [],
+      error: 'Could not load the records.'
+    })
     expect(view.container.textContent).toContain('Could not load the records.')
     expect(view.container.textContent).not.toContain('No records yet')
   })
 
   it('emits submit with the edited settings instead of faking a save', async () => {
-    const view = render(DetailDnsZone)
+    const view = render(DetailDnsZone, { props: { zone: sampleZone } })
     await fireEvent.update(view.getByRole('textbox', { name: 'Name' }), 'edge-zone')
     await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
     expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
@@ -117,7 +130,7 @@ describe('detail/detail-dns-zone', () => {
   })
 
   it('moves focus to the first invalid field when a save fails', async () => {
-    const view = render(DetailDnsZone)
+    const view = render(DetailDnsZone, { props: { zone: sampleZone } })
     const name = view.getByRole('textbox', { name: 'Name' })
     await fireEvent.update(name, '')
     const save = await view.findByRole('button', { name: 'Save' })
@@ -131,7 +144,7 @@ describe('detail/detail-dns-zone', () => {
   })
 
   it('sets the DNSSEC values beside their title, stacking only on narrow rows', () => {
-    const view = render(DetailDnsZone)
+    const view = render(DetailDnsZone, { props: { zone: sampleZone } })
     for (const name of ['Key tag', 'Algorithm', 'Digest type', 'Digest']) {
       const row = view.getByRole('textbox', { name }).closest('[data-row-variant]')
       expect(row?.getAttribute('data-row-variant')).toBe('field')
@@ -140,10 +153,33 @@ describe('detail/detail-dns-zone', () => {
   })
 
   it('sizes each copy button to its large field', () => {
-    const view = render(DetailDnsZone)
+    const view = render(DetailDnsZone, { props: { zone: sampleZone } })
     for (const name of ['Copy Key tag', 'Copy Digest', 'Copy nameserver 1']) {
       expect(view.getByRole('button', { name }).getAttribute('data-size')).toBe('large')
     }
+  })
+
+  it('says the zone was not found when it gets none, with no sample data', () => {
+    const view = render(DetailDnsZone)
+    expect(view.container.textContent).toContain('Zone not found')
+    expect(view.queryByRole('tab')).toBeNull()
+    expect(view.container.textContent).not.toContain('main-zone')
+  })
+
+  it('keeps the tabs and loads or fails Main settings while it has no zone', async () => {
+    const view = render(DetailDnsZone, { props: { loading: true } })
+    expect(view.getByRole('tab', { name: 'Records' })).toBeTruthy()
+    expect(view.queryByRole('textbox', { name: 'Name' })).toBeNull()
+    await view.rerender({ loading: false, error: 'Could not load the zone.' })
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('opens the import drawer blank, with nothing ready', async () => {
+    render(ImportZoneFileDrawer, { props: { open: true, records: [] } })
+    const drawer = await screen.findByRole('dialog', { name: 'Import zone file' })
+    expect(within(drawer).getByText('No records to preview')).toBeTruthy()
+    expect(within(drawer).getByRole('button', { name: 'Import 0 records' })).toBeDisabled()
   })
 
   it('offers table preferences instead of a hand-made columns popover', () => {
@@ -253,7 +289,9 @@ describe('detail-dns-zone#ImportZoneFile', () => {
       weight: null,
       description: ''
     }
-    const view = render(ImportZoneFileDrawer, { props: { open: true, records: [record] } })
+    const view = render(ImportZoneFileDrawer, {
+      props: { open: true, records: [record], defaultText: sampleZoneFile }
+    })
     const drawer = await screen.findByRole('dialog', { name: 'Import zone file' })
     await fireEvent.click(within(drawer).getByRole('button', { name: 'Import 5 records' }))
     const [rows] = view.emitted<[{ id: string }[]]>('update:records')[0]!
@@ -264,6 +302,7 @@ describe('detail-dns-zone#ImportZoneFile', () => {
   it('rewords its tabs, settings and records through labels', () => {
     const view = render(DetailDnsZone, {
       props: {
+        zone: sampleZone,
         labels: {
           tabMainSettings: 'Configurações',
           generalLabel: 'Geral',

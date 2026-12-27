@@ -8,14 +8,32 @@ import AccountBilling, {
   type BillingInvoice
 } from '../../../../blocks/account/account-billing/account-billing.vue'
 import {
+  sampleInvoices,
   samplePaymentInformation,
   samplePaymentMethods,
-  sampleSubscription
+  sampleSubscription,
+  sampleUpdatedAt,
+  sampleUsage
 } from '../../../../blocks/account/account-billing/sample'
 import NoMatch from '../../../../blocks/account/account-billing/variants/no-match.vue'
+import PaymentMethods from '../../../../blocks/account/account-billing/variants/payment-methods.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { ptBR } from '../../../locales/pt-BR'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountBilling, {
+    ...options,
+    props: {
+      subscription: sampleSubscription,
+      invoices: sampleInvoices,
+      paymentMethods: samplePaymentMethods,
+      paymentInformation: samplePaymentInformation,
+      usage: sampleUsage,
+      updatedAt: sampleUpdatedAt,
+      ...options.props
+    }
+  })
 
 useToastRegion()
 
@@ -30,7 +48,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement
 describe('account/account-billing', () => {
   it('rewords the page, its tabs and its parts through labels', () => {
-    const view = render(AccountBilling, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Cobrança',
@@ -46,7 +64,7 @@ describe('account/account-billing', () => {
   })
 
   it('repeats a status other than Paid in the invoice cell for a phone', () => {
-    const view = render(AccountBilling, { props: { tab: 'invoices' } })
+    const view = renderPage({ props: { tab: 'invoices' } })
     const summaries = [
       ...view.container.querySelectorAll<HTMLElement>('[data-slot="narrow-summary"]')
     ].map((summary) => summary.textContent?.trim())
@@ -55,7 +73,7 @@ describe('account/account-billing', () => {
   })
 
   it('opens on Plan and keeps the invoices on their own tab', async () => {
-    const view = render(AccountBilling)
+    const view = renderPage()
     expect(view.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
       'Plan',
       'Invoices',
@@ -72,7 +90,7 @@ describe('account/account-billing', () => {
   })
 
   it('emits change-plan, and opens the Update payment information drawer from Update', async () => {
-    const view = render(AccountBilling)
+    const view = renderPage()
     await fireEvent.click(buttonByText('Change plan'))
     expect(view.emitted<unknown[]>('change-plan')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     await fireEvent.click(view.getByRole('tab', { name: 'Payment methods' }))
@@ -83,7 +101,7 @@ describe('account/account-billing', () => {
   })
 
   it('shows the plan, its usage strip and opens the usage page', async () => {
-    const view = render(AccountBilling)
+    const view = renderPage()
     const card = view.getByTestId('billing-plan-cards')
     expect(card.textContent).toContain('Pro plan')
     expect(view.getByTestId('billing-plan-cards__note').textContent).toContain(
@@ -118,7 +136,7 @@ describe('account/account-billing', () => {
   })
 
   it('names each invoice download after its invoice', () => {
-    const view = render(AccountBilling, { props: { tab: 'invoices' } })
+    const view = renderPage({ props: { tab: 'invoices' } })
     const link = view.getByRole('link', { name: 'Download invoice INV-A12401' })
     expect(link.getAttribute('href')).toBe('https://example.com/invoices/INV-A12401.pdf')
     expect(link.getAttribute('download')).toBe('INV-A12401.pdf')
@@ -255,7 +273,7 @@ describe('account/account-billing', () => {
   })
 
   it('emits refresh instead of faking a reload', async () => {
-    const view = render(AccountBilling, { props: { tab: 'invoices' } })
+    const view = renderPage({ props: { tab: 'invoices' } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh billing data' }))
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(2)
@@ -263,7 +281,7 @@ describe('account/account-billing', () => {
   })
 
   it('drops the Updated time while loading and after an error, and keeps it with data', () => {
-    const ready = render(AccountBilling)
+    const ready = renderPage()
     expect(ready.container.textContent).toContain('Updated ')
     ready.unmount()
     const loading = render(AccountBilling, { props: { loading: true } })
@@ -324,7 +342,7 @@ describe('account/account-billing', () => {
     (dialog() as HTMLElement).querySelector('button[type="submit"]') as HTMLButtonElement
 
   it('adds a payment method in a drawer over the tab, never on another page', async () => {
-    const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
+    const view = renderPage({ props: { tab: 'payment-methods' } })
     await fireEvent.click(view.getByRole('button', { name: 'Add payment method' }))
     const drawer = await waitFor(() => {
       expect(dialog()?.textContent).toContain('Make this the default card')
@@ -343,13 +361,12 @@ describe('account/account-billing', () => {
       holder: 'Jane Doe',
       expiry: '08/29'
     })
-    await waitFor(() =>
-      expect(view.getByRole('button', { name: /Actions for Visa •••• 4242/ })).toBeTruthy()
-    )
+    await waitFor(() => expect(dialog()).toBeNull())
+    expect(view.queryByRole('button', { name: /Actions for Visa •••• 4242/ })).toBeNull()
   })
 
   it('updates the payment information in a drawer opened with the saved values', async () => {
-    const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
+    const view = renderPage({ props: { tab: 'payment-methods' } })
     await fireEvent.click(view.getByRole('button', { name: 'Update' }))
     const email = await waitFor(() => {
       const found = field('billing-information-email')
@@ -364,6 +381,11 @@ describe('account/account-billing', () => {
     await waitFor(() =>
       expect(view.emitted<unknown[]>('update-payment-information')).toHaveLength(1)
     )
+    await waitFor(() => expect(dialog()).toBeNull())
+    expect(view.container.textContent).toContain('billing@example.com')
+    await view.rerender({
+      paymentInformation: { ...samplePaymentInformation, email: 'finance@example.com' }
+    })
     await waitFor(() => expect(view.container.textContent).toContain('finance@example.com'))
   })
 
@@ -432,6 +454,30 @@ describe('account/account-billing', () => {
     expect(dialog()?.textContent).not.toContain(failure)
     await fireEvent.click(submitIn())
     await waitFor(() => expect(dialog()?.textContent).toContain(failure))
+  })
+
+  it('shows the empty states and no sample data when the page passes nothing', async () => {
+    const view = render(AccountBilling)
+    expect(view.getByText('No plan yet')).toBeTruthy()
+    expect(view.queryByTestId('billing-plan-cards__usage')).toBeNull()
+    await fireEvent.click(view.getByRole('tab', { name: 'Invoices' }))
+    await waitFor(() => expect(view.container.textContent).toContain('No invoices yet'))
+    await fireEvent.click(view.getByRole('tab', { name: 'Payment methods' }))
+    await waitFor(() => expect(view.getByRole('table', { name: 'Payment methods' })).toBeTruthy())
+    expect(view.container.textContent).not.toContain('billing@example.com')
+    expect(view.container.textContent).not.toContain('Acme Inc.')
+  })
+
+  it('answers Set as default on the preview page the way an app does', async () => {
+    const view = render(PaymentMethods)
+    await fireEvent.click(view.getByRole('button', { name: /Actions for Visa •••• 4431/ }))
+    await fireEvent.click(
+      await waitFor(() => view.getByRole('menuitem', { name: 'Set as default' }))
+    )
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('Visa •••• 4431 is now the default.')
+    )
+    expect(view.getByText('Acme Inc.').closest('tr')?.textContent).toContain('Default')
   })
 
   it('never reports a failed card action as done when a later request ends', async () => {

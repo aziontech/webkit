@@ -5,11 +5,12 @@ import { userEvent } from 'vitest/browser'
 import DashboardAlerts from '../../../../blocks/dashboard/dashboard-alerts/dashboard-alerts.vue'
 import OpenAlertTable from '../../../../blocks/dashboard/dashboard-alerts/parts/open-alert-table.vue'
 import AlertsDashboardEmpty from '../../../../blocks/dashboard/dashboard-alerts/variants/empty.vue'
+import { alertsSample } from './sample-props'
 
 afterEach(() => cleanup())
 
 describe('dashboard/dashboard-alerts', () => {
-  it('renders the records it is given instead of the sample', async () => {
+  it('renders the records it is given and nothing else', async () => {
     const view = render(DashboardAlerts, {
       props: {
         kpis: { open: { value: 7, delta: null } },
@@ -39,6 +40,7 @@ describe('dashboard/dashboard-alerts', () => {
   it('rewords the page through labels', () => {
     const view = render(DashboardAlerts, {
       props: {
+        ...alertsSample,
         labels: {
           title: 'Alertas',
           openBySeverity: 'Abertos por severidade',
@@ -76,7 +78,7 @@ describe('dashboard/dashboard-alerts', () => {
   })
 
   it('takes the chart days as periods', () => {
-    const view = render(DashboardAlerts, { props: { periods: [], series: [] } })
+    const view = render(DashboardAlerts, { props: { ...alertsSample, periods: [], series: [] } })
     expect(view.container.textContent).toContain('No alerts in this period')
   })
 
@@ -93,7 +95,7 @@ describe('dashboard/dashboard-alerts', () => {
   })
 
   it('loads Highest risk with as many skeleton rows as it shows, and tiles that keep their delta line', async () => {
-    const loaded = render(DashboardAlerts)
+    const loaded = render(DashboardAlerts, { props: alertsSample })
     const tableOf = (root: HTMLElement) =>
       within(root).getByRole('table', { name: /Highest risk/ }) as HTMLElement
     const bodyRows = (table: HTMLElement) =>
@@ -118,6 +120,7 @@ describe('dashboard/dashboard-alerts', () => {
   it('filters Open alerts by the query it is given, and clears it from the no-match state', async () => {
     const view = render(DashboardAlerts, {
       props: {
+        ...alertsSample,
         filterable: true,
         query: {
           tokens: [{ propertyKey: 'entity', operator: '=', value: 'reporting-api' }],
@@ -143,7 +146,7 @@ describe('dashboard/dashboard-alerts', () => {
   })
 
   it('shows no filter unless it is filterable', () => {
-    const view = render(DashboardAlerts)
+    const view = render(DashboardAlerts, { props: alertsSample })
     expect(view.container.querySelector('[data-testid="property-filter"]')).toBeNull()
   })
 
@@ -162,14 +165,14 @@ describe('dashboard/dashboard-alerts', () => {
   })
 
   it('lets the ghost period trigger size to its label instead of a fixed box', () => {
-    const view = render(DashboardAlerts)
+    const view = render(DashboardAlerts, { props: alertsSample })
     const wrapper = view.getByRole('combobox', { name: 'Period' }).closest('div.shrink-0')
     expect(wrapper).not.toBeNull()
     expect(wrapper!.className).not.toMatch(/\bw-(?:\d|full)/)
   })
 
   it('emits the period the reader picks', async () => {
-    const view = render(DashboardAlerts)
+    const view = render(DashboardAlerts, { props: alertsSample })
     await userEvent.click(view.getByRole('combobox', { name: 'Period' }))
     const option = await waitFor(() => {
       const found = Array.from(document.querySelectorAll('[role="option"]')).find(
@@ -213,12 +216,13 @@ describe('dashboard/dashboard-alerts', () => {
       { id: 'critical' as const, count: 0 },
       { id: 'high' as const, count: 0 }
     ]
-    const view = render(DashboardAlerts, { props: { openByLevel: levels } })
+    const view = render(DashboardAlerts, { props: { ...alertsSample, openByLevel: levels } })
     expect(view.container.textContent).not.toContain('NaN')
     await waitFor(() => expect(view.container.textContent).toContain('No open alerts'))
     cleanup()
     const quiet = render(DashboardAlerts, {
       props: {
+        ...alertsSample,
         kpis: {},
         series: [],
         openByLevel: levels,

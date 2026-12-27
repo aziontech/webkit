@@ -1,7 +1,11 @@
 <script setup lang="ts">
+  import { sampleViews } from '../sample'
   import ViewTicketInbox from '../view-ticket-inbox.vue'
 </script>
 
 <template>
-  <ViewTicketInbox error="The tickets could not be loaded. Nothing was changed; try again." />
+  <ViewTicketInbox
+    :views="sampleViews"
+    error="The tickets could not be loaded. Nothing was changed; try again."
+  />
 </template>

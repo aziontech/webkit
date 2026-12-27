@@ -146,7 +146,16 @@
     "workEmail": "Work email",
     "createPasswordPlaceholder": "Create a password",
     "haveAccount": "Already have an account?",
-    "verifySent": "We sent a verification link to {address}. Check your inbox or spam folder and follow the instructions."
+    "verifySent": "We sent a verification link to {address}. Check your inbox or spam folder and follow the instructions.",
+    "verifySentNoAddress": "We sent you a verification link. Check your inbox or spam folder and follow the instructions.",
+    "resentNoAddress": "We sent another link.",
+    "appCodeDescriptionNoAccount": "The 6-digit code your authenticator app shows.",
+    "mfaKeyMissing": "We could not load the setup key. Reload the page to try again.",
+    "qrCodeLabelNoAccount": "QR code to add this account to an authenticator app",
+    "mfaEnabledNoCodes": "Multi-factor authentication is on.",
+    "deviceTitleNoClient": "Connect a device",
+    "authorizeMissingTitle": "Authorization request not found",
+    "authorizeMissing": "This request is incomplete or has expired. Go back to the app and connect it again."
   },
   "invite": {
     "title": "Join {organization} on Azion",
@@ -166,7 +175,9 @@
     "retry": "Try again",
     "returnToSignIn": "Return to sign in",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "missingTitle": "Invitation not found",
+    "missing": "Check that you opened the whole link from the email, or ask the person who invited you to send a new one."
   },
   "tokenSignIn": {
     "form": "Sign in with a personal token",

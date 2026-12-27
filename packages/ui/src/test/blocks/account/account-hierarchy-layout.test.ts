@@ -5,6 +5,22 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import AccountHierarchy from '../../../../blocks/account/account-hierarchy/account-hierarchy.vue'
+import {
+  sampleCurrentId,
+  sampleResources,
+  sampleRoleBindings
+} from '../../../../blocks/account/account-hierarchy/sample'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountHierarchy, {
+    ...options,
+    props: {
+      resources: sampleResources,
+      currentId: sampleCurrentId,
+      roleBindings: sampleRoleBindings,
+      ...options.props
+    }
+  })
 
 afterEach(async () => {
   cleanup()
@@ -25,7 +41,7 @@ describe('account/account-hierarchy layout', () => {
   ] as const)('keeps the name of the current workspace at %ipx (%s)', async (width, dir) => {
     await page.viewport(width, 900)
     document.documentElement.dir = dir
-    const view = render(AccountHierarchy)
+    const view = renderPage()
     await settle()
     const nameWidth = (id: string, name: string) => {
       const row = view.container.querySelector<HTMLElement>(`[data-tree-row="${id}"]`)!

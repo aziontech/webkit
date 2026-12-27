@@ -5,7 +5,7 @@
   import { ref } from 'vue'
 
   import AiChatDrawer from '../ai-chat-drawer.vue'
-  import { sampleGenerativeMessages, sampleGenerativeTools } from '../sample'
+  import { sampleDrawerProps, sampleGenerativeMessages, sampleGenerativeTools } from '../sample'
 
   const messages = ref<AiChatMessage[]>(sampleGenerativeMessages)
 
@@ -29,6 +29,7 @@
 
 <template>
   <AiChatDrawer
+    v-bind="sampleDrawerProps"
     :messages="messages"
     :tools="sampleGenerativeTools"
   >

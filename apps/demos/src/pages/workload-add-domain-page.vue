@@ -3,6 +3,7 @@
   import { onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { sampleDomainOptions } from '../blocks/create-drawer.sample'
   import CreateDrawer, { type CreateDrawerSubmission } from '../blocks/create-drawer.vue'
   import { domainDetails } from '../lib/domains'
   import { addDomain } from '../lib/products'
@@ -46,6 +47,7 @@
     <CreateDrawer
       v-model:open="open"
       v-model:environment-open="environmentOpen"
+      v-bind="sampleDomainOptions"
       :loading="saving"
       @submit="onSubmit"
     >

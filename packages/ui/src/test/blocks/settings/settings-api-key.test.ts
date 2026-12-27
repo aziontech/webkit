@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { h } from 'vue'
 
+import { sampleGroups, sampleSavedKeys } from '../../../../blocks/settings/settings-api-key/sample'
 import SettingsApiKey from '../../../../blocks/settings/settings-api-key/settings-api-key.vue'
 import Empty from '../../../../blocks/settings/settings-api-key/variants/empty.vue'
 import NoAccess from '../../../../blocks/settings/settings-api-key/variants/no-access.vue'
@@ -11,6 +12,12 @@ import Saving from '../../../../blocks/settings/settings-api-key/variants/saving
 import Testing from '../../../../blocks/settings/settings-api-key/variants/testing.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(SettingsApiKey, {
+    ...options,
+    props: { groups: sampleGroups, savedKeys: sampleSavedKeys, ...options.props }
+  })
 
 const groups = [
   {
@@ -64,7 +71,7 @@ const openMenu = async (root: Element, label: string) => {
 
 describe('settings/settings-api-key', () => {
   it('renders the sample: sections, statuses and only the masked tails', async () => {
-    const view = render(SettingsApiKey)
+    const view = renderPage()
     expect(view.getByRole('heading', { level: 1, name: 'Integration keys' })).toBeTruthy()
     expect(view.getByRole('heading', { level: 2, name: 'AI models' })).toBeTruthy()
     expect(view.getByRole('list', { name: 'AI models' })).toBeTruthy()
@@ -85,6 +92,13 @@ describe('settings/settings-api-key', () => {
     expect(first(row(view.container, 'gemini'), 'Add key for Google Gemini')).toBeTruthy()
     expect(view.container.querySelector('input')).toBeNull()
     await expectNoA11yViolations(view.container)
+  })
+
+  it('shows its empty state and no sample provider when the page passes nothing', () => {
+    const view = render(SettingsApiKey)
+    expect(view.getByText('No integrations to connect')).toBeTruthy()
+    expect(view.queryByRole('list')).toBeNull()
+    expect(view.container.textContent).not.toContain('OpenAI')
   })
 
   it('offers Add key on every row when no key is saved', async () => {
@@ -299,7 +313,7 @@ describe('settings/settings-api-key', () => {
   })
 
   it('carries data-block on its root', () => {
-    const view = render(SettingsApiKey)
+    const view = renderPage()
     expect(view.container.querySelector('[data-block="settings/settings-api-key"]')).toBeTruthy()
   })
 

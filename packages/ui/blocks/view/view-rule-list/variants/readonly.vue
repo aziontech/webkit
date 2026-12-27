@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { sampleApplicationRules } from '../sample'
   import ViewRuleList from '../view-rule-list.vue'
 
   const reason =
@@ -7,6 +8,7 @@
 
 <template>
   <ViewRuleList
+    :rules="sampleApplicationRules"
     readonly
     :readonly-reason="reason"
   />

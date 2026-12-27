@@ -3,7 +3,7 @@
   import { computed } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { sampleAccounts, sampleNow } from '../blocks/create-hub.sample'
+  import { sampleAccounts, sampleNow, sampleTemplates } from '../blocks/create-hub.sample'
   import CreateHub, { type CreateHubTemplate } from '../blocks/create-hub.vue'
   import {
     addGithubAccount,
@@ -63,6 +63,7 @@
     home-href="/console"
     :accounts="accounts"
     :repositories="repositories"
+    :templates="sampleTemplates"
     :now="sampleNow"
     projects-href="/console/create/import"
     :account-name="account.name"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import CreateWizard from '../create-wizard.vue'
-  import { sampleStages } from '../sample'
+  import { sampleStages, sampleWizard } from '../sample'
 
   const values = {
     name: 'office-ranges',
@@ -10,6 +10,7 @@
 
 <template>
   <CreateWizard
+    v-bind="sampleWizard"
     default-step="review"
     default-policy="acme-staging"
     :default-values="values"

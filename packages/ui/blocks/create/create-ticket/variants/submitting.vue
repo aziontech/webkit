@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import CreateTicket from '../create-ticket.vue'
-  import { sampleValues } from '../sample'
+  import { sampleDirectory, sampleValues } from '../sample'
 </script>
 
 <template>
   <CreateTicket
+    v-bind="sampleDirectory"
     :default-values="sampleValues"
     submitting
   />

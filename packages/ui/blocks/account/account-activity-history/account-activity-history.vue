@@ -20,7 +20,6 @@
   import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
   import ActivityTable from './parts/activity-table.vue'
   import ActivityTimeline from './parts/activity-timeline.vue'
-  import { sampleEvents, sampleNow } from './sample'
   import { useAccountActivityHistory } from './use-account-activity-history'
 
   /** What kind of change an event records. */
@@ -48,9 +47,9 @@
   export type ActivityHistoryLabels = Partial<ActivityHistoryCopy>
 
   export interface ActivityHistoryProps {
-    /** The events to list; the period, the filter, the sort and the pages run in the browser. Left out, the sample renders. */
+    /** The events to list; the period, the filter, the sort and the pages run in the browser. Left out, the page shows no activity. */
     events?: ActivityHistoryEvent[]
-    /** The moment relative periods and the relative times count from. Left out, the sample clock with the sample, the real clock with your events. */
+    /** The moment relative periods and the relative times count from. Left out, the real clock. */
     now?: Date
     /** A request is in flight: with no events it is the first load, with events a refresh. */
     loading?: boolean
@@ -65,7 +64,7 @@
   }
 
   const props = withDefaults(defineProps<ActivityHistoryProps>(), {
-    events: undefined,
+    events: () => [],
     now: undefined,
     loading: false,
     error: '',
@@ -85,9 +84,6 @@
 
   const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 
-  const entries = computed<ActivityHistoryEvent[]>(
-    () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
-  )
   const errorKind = computed(() => resourceErrorKind(props.error))
   const errorMessage = computed(() => resourceErrorMessage(props.error))
   const errorState = computed(() =>
@@ -103,7 +99,6 @@
           description: copy.value.notFoundDescription
         }
   )
-  const usesSample = computed(() => !props.events && !props.loading && !props.error)
   const readAt = ref(0)
   onMounted(() => {
     readAt.value = Date.now()
@@ -111,18 +106,17 @@
   watch([() => props.events, range], () => {
     readAt.value = Date.now()
   })
-  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
-  const referenceTime = computed(() => clock.value?.getTime() ?? readAt.value)
+  const referenceTime = computed(() => props.now?.getTime() ?? readAt.value)
 
   const { relativeOptions, inRange, widenLabel, widenRange } = useAccountActivityHistory({
     range,
-    entries,
+    entries: () => props.events,
     referenceTime,
     copy
   })
 
   const optionsOf = (key: 'category' | 'user') =>
-    [...new Set(entries.value.map((entry) => entry[key]))].sort().map((value) => ({ value }))
+    [...new Set(props.events.map((entry) => entry[key]))].sort().map((value) => ({ value }))
 
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'event', label: copy.value.event },
@@ -187,7 +181,7 @@
 <template>
   <ConfigProvider
     data-block="account/account-activity-history"
-    :now="clock"
+    :now="now"
     :data-layout-fill="view === 'timeline' ? '' : undefined"
     class="flex h-full flex-1 flex-col"
   >

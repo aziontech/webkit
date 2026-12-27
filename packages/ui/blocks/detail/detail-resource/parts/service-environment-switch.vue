@@ -6,22 +6,32 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import { serviceEnvironments as environments } from '../sample'
+
+  /** One environment the switch lists. */
+  export interface ServiceEnvironmentOption {
+    /** The environment name. */
+    name: string
+    /** Its deployment policy, shown as a tag. */
+    policy: string
+  }
 
   export interface ServiceEnvironmentSwitchProps {
+    /** The environments the menu lists. */
+    environments?: ServiceEnvironmentOption[]
     /** The service name, the last crumb before the environment. */
     service: string
     /** Where the Services crumb links. */
     listHref?: string
-    /** Where the service crumb links. */
+    /** Where the service crumb links; empty, the crumb is text. */
     serviceHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ServiceEnvironmentSwitchProps>(), {
+    environments: () => [],
     listHref: '/services',
-    serviceHref: '/services/1020655',
+    serviceHref: '',
     labels: () => ({})
   })
 
@@ -37,8 +47,8 @@
   const environmentQuery = ref('')
   const environmentMatches = computed(() => {
     const needle = environmentQuery.value.trim().toLowerCase()
-    if (!needle) return environments
-    return environments.filter((option) => option.name.toLowerCase().includes(needle))
+    if (!needle) return props.environments
+    return props.environments.filter((option) => option.name.toLowerCase().includes(needle))
   })
 </script>
 
@@ -46,7 +56,7 @@
   <ConsoleLayout.Breadcrumb
     :items="[
       { label: copy.breadcrumbServices, href: listHref },
-      { label: service, href: serviceHref }
+      { label: service, href: serviceHref || undefined }
     ]"
   >
     <Select

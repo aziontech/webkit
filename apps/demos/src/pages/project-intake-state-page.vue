@@ -51,7 +51,7 @@
     const name = freeName(projectName)
     const resource = createResource({ name, domain: `${name}.example.com`, dnssec: false })
     toast.success(`${name} uploaded.`, { closable: true })
-    deployRun.start({ id: resource.id, name, domain: resource.domain })
+    deployRun.start({ id: resource.id, name, domain: resource.domain, scope: 'acme' })
     router.push(`/console/resources/${resource.id}/deploy`)
   }
 

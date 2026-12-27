@@ -1,4 +1,4 @@
-# Alerts dashboard
+# DashboardAlerts
 
 The page a security or operations lead opens to triage: what is open, how severe it is, what kind of
 alert it is and which entities are involved. It leads with the open counts, shows how many alerts were
@@ -75,7 +75,7 @@ alerts. The word is always visible; color never carries severity alone.
 
 ### J. Empty regions — `EmptyState`, `Button` (required)
 
-When the whole period is empty, the tiles print `0` (zero is the truth, never a dash) and one
+When the whole period is empty, pass every `kpis` value as `0`: the tiles print `0` (zero is the truth; a metric left out reads as a dash) and one
 bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 days`, what fills the
 page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing.
 When only some regions are empty, each renders its own empty state with a reason and the next step:
@@ -107,15 +107,15 @@ so it is a `TableCellStatus` (a severity dot and the word), separate from severi
 
 ### N. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### O. Opened clock — `ConfigProvider` (required)
 
-A `ConfigProvider` inside the page boundary sets the moment the Opened times count from: the `now` prop when the app passes one, the fixed sample clock while the block shows its sample alerts, and the real clock once the app passes its own `alerts`.
+A `ConfigProvider` inside the page boundary sets the moment the Opened times count from: the `now` prop when the page passes one, else the real clock.
 
 ## Data
 
-The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop             | Type                          | What it does                                                                                                                                   |
 | ---------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -126,7 +126,7 @@ The block takes its figures and records through props and emits every action; it
 | `types`          | `BarListItem[]`               | Alerts raised in the period, by type.                                                                                                          |
 | `entities`       | `AlertsDashboardEntity[]`     | The Highest risk rows. `[]` shows No entities at risk yet.                                                                                     |
 | `alerts`         | `AlertsDashboardAlert[]`      | The Open alerts rows. `[]` shows No open alerts.                                                                                               |
-| `now`            | `Date`                        | The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts.                    |
+| `now`            | `Date`                        | The moment the Opened times count from. Left out, the real clock.                                                                              |
 | `filterable`     | `boolean`                     | Shows the filter above Open alerts. Default `false`.                                                                                           |
 | `loading`        | `boolean`                     | The period is loading; every region shows its skeleton.                                                                                        |
 | `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band            |
@@ -144,6 +144,8 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useAlertsSummary } from '@/api'
   import DashboardAlerts from './dashboard-alerts.vue'
 
   const period = ref('30d')
@@ -167,7 +169,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -209,7 +211,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-security` (ByActor): every request and its outcome, not only alerts.
-- `dashboard/dashboard-security`: blocked traffic and the rules that block it.
+- `dashboard/dashboard-security`: blocked traffic and the rules that block it; its ByActor variant shows every request and its outcome, not only alerts.
 - `dashboard/dashboard-service-monitoring`: threshold alerts beside service health.
 - `SeverityTag`: the one severity scale the page shares.

@@ -21,9 +21,12 @@ import ViewCustomPages from '../../../../blocks/view/view-custom-pages/view-cust
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 
+const viewCustomPagesProps = { customPages: sampleCustomPages }
+const customPageFormProps = { customPage: sampleCustomPage }
+
 describe('view/view-custom-pages block', () => {
   it('lists the sample custom pages with their status codes and connector', async () => {
-    const view = render(ViewCustomPages)
+    const view = render(ViewCustomPages, { props: viewCustomPagesProps })
     await waitFor(() => expect(view.container.textContent).toContain('acme-store-errors'))
     expect(view.container.textContent).toContain('site-assets')
     expect(view.container.querySelector('a[href="/connectors/1742115"]')).not.toBeNull()
@@ -49,19 +52,22 @@ describe('view/view-custom-pages block', () => {
 
   it('replaces copy through labels on the page and the form', async () => {
     const view = render(ViewCustomPages, {
-      props: { labels: { title: 'Error pages', createCustomPage: 'New error page' } }
+      props: {
+        ...viewCustomPagesProps,
+        labels: { title: 'Error pages', createCustomPage: 'New error page' }
+      }
     })
     await waitFor(() => expect(view.getByRole('heading', { name: 'Error pages' })).toBeTruthy())
     expect(view.getByRole('button', { name: 'New error page' })).toBeTruthy()
     view.unmount()
     const form = render(CustomPageForm, {
-      props: { mode: 'create', labels: { addPage: 'Add error page' } }
+      props: { ...customPageFormProps, mode: 'create', labels: { addPage: 'Add error page' } }
     })
     expect(form.getByRole('button', { name: 'Add error page' })).toBeTruthy()
   })
 
   it('emits row-action with the record for Edit', async () => {
-    const view = render(ViewCustomPages)
+    const view = render(ViewCustomPages, { props: viewCustomPagesProps })
     await waitFor(() => expect(view.container.textContent).toContain('maintenance'))
     await fireEvent.click(view.getByRole('button', { name: /maintenance/ }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Edit' })))
@@ -121,7 +127,7 @@ describe('view/view-custom-pages block', () => {
     const hooks: LeaveGuardHook[] = []
     const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
     try {
-      const view = render(CustomPageForm)
+      const view = render(CustomPageForm, { props: customPageFormProps })
       const field = view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement
       await fireEvent.update(field, 'renamed-errors')
       const leaving = hooks[0]!({ path: '/workloads' }, { path: '/current' })
@@ -240,4 +246,18 @@ describe('view/view-custom-pages settings without a record (A9-B06-13)', () => {
       expect(view.queryByRole('button', { name: 'Discard' })).toBeNull()
     }
   )
+})
+
+describe('view/view-custom-pages with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewCustomPages)
+    await waitFor(() => expect(view.container.textContent).toContain('No custom pages yet'))
+    expect(view.container.textContent).not.toContain('acme-store-errors')
+  })
+
+  it('opens a blank form for a left-out custom page', () => {
+    const view = render(CustomPageForm)
+    expect(view.container.textContent).toContain('Custom Page')
+    expect(view.container.textContent).not.toContain('30418')
+  })
 })

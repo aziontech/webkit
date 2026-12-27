@@ -16,24 +16,19 @@
     type DeployTemplateTemplate
   } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import {
-    type DeployFormSetting,
-    sampleIntegration,
-    sampleIntegrationService,
-    sampleIntegrationSettings
-  } from '../sample'
+  import type { DeployFormSetting } from '../types'
   import { useSeededValues } from '../use-seeded-values'
   import DeployFooter from './deploy-footer.vue'
   import DiscardDialog from './discard-dialog.vue'
 
   export interface InstallIntegrationPageProps {
-    /** The integration to add. Left out, the sample renders. */
+    /** The integration to add. Left out, the page says there is nothing to add. */
     template?: DeployTemplateTemplate
-    /** The service it is added to. Left out, the sample renders. */
+    /** The service it is added to. */
     service?: string
-    /** The settings it asks for; `originAddress` and `hostHeader` fill the What gets added preview. Left out, the sample renders. */
+    /** The settings it asks for; `originAddress` and `hostHeader` fill the What gets added preview. */
     settings?: DeployFormSetting[]
-    /** The signed-in account, the avatar label. Left out, the sample renders. */
+    /** The signed-in account, the avatar label; empty, a neutral avatar. */
     account?: string
     /** Photo URL of the signed-in account; replaces the initials. */
     accountSrc?: string
@@ -47,9 +42,9 @@
 
   const props = withDefaults(defineProps<InstallIntegrationPageProps>(), {
     template: undefined,
-    service: undefined,
-    settings: undefined,
-    account: undefined,
+    service: '',
+    settings: () => [],
+    account: '',
     accountSrc: '',
     homeHref: undefined,
     crumbHref: '',
@@ -68,12 +63,10 @@
   }>()
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
-  const serviceName = computed(() => props.service ?? sampleIntegrationService)
-  const originName = computed(() => `${serviceName.value}-origin`)
-  const settings = computed(() => props.settings ?? sampleIntegrationSettings)
+  const originName = computed(() => (props.service ? `${props.service}-origin` : 'origin'))
 
   const { values, seed } = useSeededValues<Record<string, string>>(() =>
-    Object.fromEntries(settings.value.map((setting) => [setting.name, setting.defaultValue]))
+    Object.fromEntries(props.settings.map((setting) => [setting.name, setting.defaultValue]))
   )
   const submitted = ref(false)
 
@@ -112,7 +105,7 @@
 
   const install = (event: MouseEvent | KeyboardEvent) => {
     submitted.value = true
-    if (settings.value.some(isMissing)) {
+    if (props.settings.some(isMissing)) {
       focusFirstInvalid(panelEl.value)
       return
     }
@@ -122,7 +115,7 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: () => copy.value.addTo(serviceName.value),
+    label: () => copy.value.addTo(props.service),
     group: () => copy.value.shortcutGroup,
     element: panelEl,
     handler: install
@@ -140,7 +133,7 @@
 <template>
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
-    :template="template ?? sampleIntegration"
+    :template="template"
     :account="account"
     :account-src="accountSrc"
     :home-href="homeHref"
@@ -148,6 +141,7 @@
     :labels="labels"
     @back="onLeave"
     @account="(event: MouseEvent) => emit('account', event)"
+    @browse="(event: MouseEvent) => emit('browse', event)"
   >
     <template #details>
       <span class="truncate text-body-2xs text-(--text-muted)">{{ copy.addsTo }}</span>
@@ -156,7 +150,7 @@
           class="az az-server text-[length:inherit] leading-none"
           aria-hidden="true"
         />
-        {{ serviceName }}
+        {{ service }}
       </span>
     </template>
     <template #default>
@@ -203,7 +197,7 @@
             <p
               class="border-b border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
             >
-              {{ copy.landsOn(serviceName) }}
+              {{ copy.landsOn(service) }}
             </p>
 
             <div
@@ -270,7 +264,7 @@
 
           <template #footer>
             <DeployFooter
-              :label="copy.addTo(serviceName)"
+              :label="copy.addTo(service)"
               :labels="labels"
               @deploy="install"
             />

@@ -5,7 +5,12 @@
   import { computed, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { type ResourceVersionRow, sampleResource } from '../blocks/detail-resource.sample'
+  import {
+    buildRepository,
+    buildToken,
+    type ResourceVersionRow,
+    sampleResource
+  } from '../blocks/detail-resource.sample'
   import ResourceDetail, {
     type ResourceDetailResource,
     type ResourceDetailTab
@@ -150,6 +155,9 @@
       <ResourceBuildTab
         :connected="build.connected"
         :settings="build.settings"
+        :repository="buildRepository"
+        :token="buildToken"
+        framework="Next.js"
         :saving="saving"
         @connect="onConnect"
         @disconnect="disconnecting = true"

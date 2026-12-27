@@ -29,7 +29,6 @@
     metricProducts,
     type Period,
     type Product,
-    sampleMetricsFilters,
     statusClassProperties,
     timeQuery
   } from '../metrics-data'
@@ -45,13 +44,13 @@
   import TileList from './tile-list.vue'
 
   export interface MetricsPageProps {
-    /** The product tabs, each with its tiles, panels and dashboards. Left out, the sample products. */
+    /** The product tabs, each with its tiles, panels and dashboards. Left out, Applications, Functions, Firewall, DNS and Data stream. */
     products?: Product[]
     /** The periods of the Period Select. Left out, Last hour to Last 30 days. */
     periods?: Period[]
-    /** What the page loaded for the product, dashboard and period on screen. Left out, seeded sample figures. */
+    /** What the page loaded for the product, dashboard and period on screen. Left out, the tiles read as dashes and the cards show their empty state. */
     data?: MetricsPageData
-    /** Fields the filter bar offers; empty hides the bar. Left out, the sample domain, status and country fields. */
+    /** Fields the filter bar offers; empty or left out hides the bar. */
     filterProperties?: FilteringProperty[]
     /** Adds Custom range to the Period Select, bound to v-model:range. */
     customRange?: boolean
@@ -67,7 +66,7 @@
     products: undefined,
     periods: undefined,
     data: undefined,
-    filterProperties: undefined,
+    filterProperties: () => [],
     customRange: true,
     loading: false,
     error: '',
@@ -95,7 +94,6 @@
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
   const productList = computed(() => props.products ?? metricProducts(copy.value))
   const periodList = computed(() => props.periods ?? metricPeriods(copy.value))
-  const filterFields = computed(() => props.filterProperties ?? sampleMetricsFilters(copy.value))
   const classProperties = computed(() => statusClassProperties(copy.value))
   const statusFormOptions = computed(() => statusForms(copy.value))
 
@@ -104,7 +102,7 @@
   const figures = useMetricsFigures({
     products: () => productList.value,
     periods: () => periodList.value,
-    data: () => props.data ?? (props.loading || props.error ? blankData : undefined),
+    data: () => props.data ?? blankData,
     product: activeProduct,
     view,
     period,
@@ -266,9 +264,9 @@
           @update:model-value="selectView"
         />
         <PropertyFilter
-          v-if="filterFields.length"
+          v-if="filterProperties.length"
           v-model:query="filters"
-          :properties="filterFields"
+          :properties="filterProperties"
           :free-text="false"
           :aria-label="copy.filterProductMetrics(currentProduct.label)"
           :placeholder="copy.filterMetricsPlaceholder"

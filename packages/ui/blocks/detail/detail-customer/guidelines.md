@@ -21,9 +21,9 @@ The page a support agent opens to learn who is asking: how to reach the customer
 
 A medium `PageHeader` titled with the customer's name, the page's only h1, and their organization as the description. The icon slot holds a square medium `Avatar` with the initials (or the photo), decorative because the title names the person. The actions, in this order: Edit (outline), More actions (an outline `IconButton` with the ellipsis glyph inside `DropdownMenu.Trigger`, its `Tooltip` inside the trigger) opening one group with Merge customer, Export data and Delete customer, and New ticket (primary) on the outer edge. The three sit in one wrapping row, so on a phone they stay side by side instead of stretching to three full-width rows.
 
-### B. Sample clock — `ConfigProvider`
+### B. Fixed clock — `ConfigProvider`
 
-The page body renders inside a `ConfigProvider` that inherits the app's own (its locale and catalogs). While the sample renders, or when the app passes `now`, it fixes the clock to `now` and reads dates in UTC, so countdowns, relative times and the day headings read the same in every preview and on the server. With real data and no `now` the clock and the time zone are the app's.
+The page body renders inside a `ConfigProvider` that inherits the app's own (its locale and catalogs). When the page passes `now`, it fixes the clock to `now` and reads dates in UTC, so countdowns, relative times and the day headings read the same in every preview and on the server. With no `now` the clock and the time zone are the app's.
 
 ### C. States — `Skeleton`, `Alert`
 
@@ -31,7 +31,7 @@ While loading the title reads Customer, `Skeleton`s stand in for the avatar and 
 
 ### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the sample opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the preview opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 
@@ -55,31 +55,32 @@ The internal notes, oldest first, as a `MessageThread` of `type="note"` items wr
 
 ## Data
 
-The block takes the customer and their history through props, owns the open tab and the note draft as models, and emits its actions; it fetches nothing. `DetailCustomerCustomer`, `DetailCustomerSatisfaction`, `DetailCustomerTicket`, `DetailCustomerEvent`, `DetailCustomerNote` and `DetailCustomerProps` are exported from `detail-customer.vue`, and `sample.ts` holds the sample customer the block renders when they are left out.
+The block takes the customer and their history through props, owns the open tab and the note draft as models, and emits its actions; it fetches nothing. `DetailCustomerCustomer`, `DetailCustomerSatisfaction`, `DetailCustomerTicket`, `DetailCustomerEvent`, `DetailCustomerNote` and `DetailCustomerProps` are exported from `detail-customer.vue`, and `sample.ts` holds the customer `variants/preview.vue` passes; the block never reads it.
 
-| Prop / model           | Type                                 | What it does                                                                                                |
-| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `customer`             | `DetailCustomerCustomer`             | Name, email, phone, time zone, language, organization and its link, tags, customer since, photo.            |
-| `satisfaction`         | `DetailCustomerSatisfaction`         | The average score and how many surveys were answered.                                                       |
-| `tickets`              | `DetailCustomerTicket[]`             | The customer's tickets, open ones first; `[]` shows the empty state.                                        |
-| `activity`             | `DetailCustomerEvent[]`              | Account events, newest first; grouped by day on screen.                                                     |
-| `notes`                | `DetailCustomerNote[]`               | Internal notes, oldest first.                                                                               |
-| `now`                  | `string \| number \| Date`           | A fixed reference time; leave it out in an app so the countdowns read the real clock.                       |
-| `loading`              | `boolean`                            | Skeletons in place of the data; the sample never shows.                                                     |
-| `error`                | `string`                             | Why the load failed, shown in the Alert with Try again.                                                     |
-| `saving`               | `boolean`                            | A note is being saved; Add note shows its loading state.                                                    |
-| `editDisabledReason`   | `string`                             | Why editing the customer is unavailable; set, Edit stays focusable, disabled, with this text as its reason. |
-| `mergeDisabledReason`  | `string`                             | Why merging is unavailable; set, Merge in More actions is disabled with this text as its reason.            |
-| `deleteDisabledReason` | `string`                             | Why deleting is unavailable; set, Delete in More actions is disabled with this text as its reason.          |
-| `v-model:tab`          | `'tickets' \| 'activity' \| 'notes'` | The open tab, Tickets by default; bind it to the route to deep-link a tab.                                  |
-| `v-model:draft`        | `string`                             | The note being written; clear it after the note is saved.                                                   |
+| Prop / model           | Type                                 | What it does                                                                                                                   |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `customer`             | `DetailCustomerCustomer`             | Name, email, phone, time zone, language, organization and its link, tags, customer since, photo; left out, Customer not found. |
+| `satisfaction`         | `DetailCustomerSatisfaction`         | The average score and how many surveys were answered.                                                                          |
+| `tickets`              | `DetailCustomerTicket[]`             | The customer's tickets, open ones first; left out or `[]`, the empty state.                                                    |
+| `activity`             | `DetailCustomerEvent[]`              | Account events, newest first; grouped by day on screen.                                                                        |
+| `notes`                | `DetailCustomerNote[]`               | Internal notes, oldest first.                                                                                                  |
+| `now`                  | `string \| number \| Date`           | A fixed reference time; leave it out in an app so the countdowns read the real clock.                                          |
+| `loading`              | `boolean`                            | Skeletons in place of the data.                                                                                                |
+| `error`                | `string`                             | Why the load failed, shown in the Alert with Try again.                                                                        |
+| `saving`               | `boolean`                            | A note is being saved; Add note shows its loading state.                                                                       |
+| `editDisabledReason`   | `string`                             | Why editing the customer is unavailable; set, Edit stays focusable, disabled, with this text as its reason.                    |
+| `mergeDisabledReason`  | `string`                             | Why merging is unavailable; set, Merge in More actions is disabled with this text as its reason.                               |
+| `deleteDisabledReason` | `string`                             | Why deleting is unavailable; set, Delete in More actions is disabled with this text as its reason.                             |
+| `v-model:tab`          | `'tickets' \| 'activity' \| 'notes'` | The open tab, Tickets by default; bind it to the route to deep-link a tab.                                                     |
+| `v-model:draft`        | `string`                             | The note being written; clear it after the note is saved.                                                                      |
+| `labels`               | `DetailCustomerLabels`               | Copy that replaces the English defaults, key by key.                                                                           |
 
 | Event             | Payload           | When                                                                                                            |
 | ----------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
 | `open-ticket`     | `(event, ticket)` | A ticket subject is activated; prevent the default and route to the ticket in a single-page app.                |
 | `new-ticket`      | `(event)`         | New ticket, in the heading or the empty state; open the create flow for this customer.                          |
 | `edit`            | `(event)`         | Edit; open the customer's edit page.                                                                            |
-| `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`.                     |
+| `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` in a `ConfirmDialog`.                      |
 | `add-note`        | `(event, text)`   | Add note (or `⌘ Enter` in the field) with a non-empty field; save it, append it to `notes` and clear the draft. |
 | `retry`           | `(event)`         | Try again in the error state; load the customer again.                                                          |
 
@@ -88,7 +89,9 @@ To go live, render the block from a page that owns the requests and the route:
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
 
+  import { saveNote, useCustomer } from '@/api'
   import DetailCustomer, { type DetailCustomerTicket } from './detail-customer.vue'
 
   const route = useRoute()
@@ -102,7 +105,7 @@ To go live, render the block from a page that owns the requests and the route:
     event.preventDefault()
     router.push(`/tickets/${ticket.id}`)
   }
-  const addNote = async (_event: MouseEvent, text: string) => {
+  const addNote = async (_event: MouseEvent | KeyboardEvent, text: string) => {
     saving.value = true
     await saveNote(route.params.customerId, text)
     saving.value = false
@@ -128,7 +131,7 @@ To go live, render the block from a page that owns the requests and the route:
 </template>
 ```
 
-Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app never passes `now`.
+Then delete `sample.ts` and `variants/` (nothing else imports the sample), and `parts/customer-clock.vue` if the app never passes `now`.
 
 ## Do
 
@@ -143,7 +146,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 - Don't color a ticket status or a priority without its word; `TableCellStatus` and `PriorityTag` carry both.
 - Don't put a ticket's conversation on this page; the subject opens the ticket.
 - Don't prefill the note field or disable Add note while it is empty; show the error instead.
-- Don't show the sample while loading or failed, and don't wrap real data in a fixed clock.
+- Don't wrap real data in a fixed clock: leave `now` out in an app.
 - Don't add a count to a tab label; the table and the timeline already say how many.
 
 ## Copy
@@ -176,6 +179,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 - Notes: `tab="notes"`, two internal notes and the Add a note field.
 - NoTickets: a customer created today, no phone and no tags, No ratings yet, the No tickets yet empty state with New ticket and one activity event.
 - Loading: `loading`, the Customer title, skeletons in the heading and the details, skeleton rows in the table, the actions disabled.
+- NotFound: no `customer`, no `loading` and no `error`, the Customer title with no actions over Customer not found.
 - Error: `error`, the Customer title and a danger Alert with Try again in place of the details and tabs.
 
 ## Related

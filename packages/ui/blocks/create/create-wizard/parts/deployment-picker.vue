@@ -17,7 +17,6 @@
     wireWidths
   } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { deploymentModes } from '../sample'
 
   export interface DeploymentPickerProps {
     /** The names the service, deployment and domain get. */
@@ -51,7 +50,7 @@
 
           <ToggleGroup
             v-model="form.deploymentMode"
-            :options="deploymentModes"
+            :options="copy.deploymentModes"
             size="large"
             fluid
             :aria-label="copy.deploymentModeLabel"
@@ -199,6 +198,7 @@
                 size="small"
                 :count="deploymentPicker.visible.length"
                 :filtered="Boolean(deploymentPicker.query.trim())"
+                :empty-title="copy.noDeployments"
                 :no-match="copy.noDeploymentMatch(deploymentPicker.query)"
                 :more-rows="deploymentPicker.remaining > 0"
                 :loading-more="deploymentPicker.loading"

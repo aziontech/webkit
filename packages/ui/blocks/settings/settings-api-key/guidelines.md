@@ -1,4 +1,4 @@
-# Settings API key
+# SettingsApiKey
 
 The place a reader connects the external services the workspace uses with their own API keys: AI model providers (bring your own key), source control, observability tools, or any other third-party integration. Every supported provider is a row, grouped by what it does, so the reader sees at a glance which ones are connected, which key works and which needs attention. They add a key in a drawer, test, replace or remove it from the row's menu, and never see a key again after it is saved; only its masked tail says which key is in place. The block stores nothing and calls no provider: it emits `save`, `test` and `remove`, and the app's key store does the work (a backend integration store, or TanStack AI's `useByok` for browser-held model keys). It is a page body for `ConsoleLayout`, rendered in the layout's default slot; the same body fits a settings tab.
 
@@ -43,7 +43,7 @@ Remove key opens a `variant="danger"` `ConfirmDialog` that names the provider an
 
 ## Data
 
-The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the page renders when `groups` and `savedKeys` are left out (`props.savedKeys ?? sampleSavedKeys`: `loading` and `error` here are a save, not a load, so they do not empty the list).
+The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the preview passes, and the page never imports it: with no `groups` it says No integrations to connect, and with no `savedKeys` every row offers Add key.
 
 | Prop          | Type                       | What it does                                                                                                                                            |
 | ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ The block takes the provider sections, the saved keys' masked tails and the save
 | `savedKeys`   | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty.                                           |
 | `loading`     | `boolean`                  | A save is in flight: the key drawer locks and its submit button spins.                                                                                  |
 | `error`       | `string`                   | Why the save failed, shown in the key drawer's `Alert`.                                                                                                 |
-| `loadError`   | `ResourceErrorInput`       | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Try again; the sample does not render.                |
+| `loadError`   | `ResourceErrorInput`       | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Try again.                                            |
 | `labels`      | `SettingsApiKeyLabels`     | Copy that replaces the English defaults from `api-key-copy.ts`, key by key.                                                                             |
 | `storageNote` | `string`                   | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage).                   |
 
@@ -74,6 +74,13 @@ To go live with a platform integration store, bind `groups`, `savedKeys` and the
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import {
+    deleteIntegrationKey,
+    integrationGroups,
+    loadIntegrationKeys,
+    saveIntegrationKey,
+    testIntegrationKey
+  } from '@/api'
   import SettingsApiKey, {
     type SettingsApiKeySavedKey,
     type SettingsApiKeySaveValue
@@ -135,7 +142,7 @@ To go live with a platform integration store, bind `groups`, `savedKeys` and the
 </template>
 ```
 
-For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same events to `defineByok()` / `useByok(byok)` (`byok.update`, `byok.unlock`, `byok.clear`), await `byok.ready()` before rendering so the rows do not flash Add key, pass `title="Model provider keys"` and one group of model providers, and set `storage-note="Saved in this browser only and sent with your own requests to the provider."`. For a single-integration screen such as GitHub settings, pass one group with one provider and a tailored `title` and `description`. Then delete `sample.ts` and its import.
+For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same events to `defineByok()` / `useByok(byok)` (`byok.update`, `byok.unlock`, `byok.clear`), await `byok.ready()` before rendering so the rows do not flash Add key, pass `title="Model provider keys"` and one group of model providers, and set `storage-note="Saved in this browser only and sent with your own requests to the provider."`. For a single-integration screen such as GitHub settings, pass one group with one provider and a tailored `title` and `description`. Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -178,7 +185,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 
 ## States
 
-- Saved: the default props; OpenAI and GitHub connected, Anthropic rejected, Datadog not tested, the other providers with Add key.
+- Saved: `groups` and `savedKeys` as an app passes them; OpenAI and GitHub connected, Anthropic rejected, Datadog not tested, the other providers with Add key.
 - Empty: `savedKeys` is `[]`; every row offers Add key.
 - Saving: `loading` with the Anthropic drawer open (`v-model:editingKey`) and a typed replacement key (`v-model:apiKey`); the field and Cancel lock and Replace key spins.
 - Testing: Datadog's entry has `status="running"`; its row reads Testing with a spinner and Test key is locked in its menu.

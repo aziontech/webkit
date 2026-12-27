@@ -23,6 +23,7 @@
 
 <template>
   <CreatePurgeForm
+    account="name@example.com"
     :key="started"
     class="max-h-(--demo-viewport-height)"
     :loading="purge.loading.value"

@@ -4,22 +4,30 @@ import { cleanup, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import ConnectorsPreview from '../../../../blocks/view/view-connectors/variants/preview.vue'
 import ConnectorsSettings from '../../../../blocks/view/view-connectors/variants/settings.vue'
-import ViewConnectors from '../../../../blocks/view/view-connectors/view-connectors.vue'
 import CustomPagesSettings from '../../../../blocks/view/view-custom-pages/variants/settings.vue'
+import { sampleCategories, sampleFields } from '../../../../blocks/view/view-events-explorer/sample'
+import EventsExplorerPreview from '../../../../blocks/view/view-events-explorer/variants/preview.vue'
 import ViewEventsExplorer from '../../../../blocks/view/view-events-explorer/view-events-explorer.vue'
 import FileBrowserUploading from '../../../../blocks/view/view-file-browser/variants/uploading.vue'
 import ConfigurePage from '../../../../blocks/view/view-marketplace/parts/configure-page.vue'
-import NetworkListDetail from '../../../../blocks/view/view-network-lists/parts/network-list-detail.vue'
+import { sampleWaitingRoomSettings } from '../../../../blocks/view/view-marketplace/sample'
+import NetworkListDetail from '../../../../blocks/view/view-network-lists/variants/detail.vue'
+import { sampleTablesWithEvents } from '../../../../blocks/view/view-query-editor/sample'
 import QueryEditorQuery from '../../../../blocks/view/view-query-editor/variants/query.vue'
-import TableData from '../../../../blocks/view/view-query-editor/variants/table-data.vue'
 import TablesUnavailable from '../../../../blocks/view/view-query-editor/variants/tables-unavailable.vue'
-import RevocationListDetail from '../../../../blocks/view/view-revocation-lists/parts/revocation-list-detail.vue'
+import ViewQueryEditor from '../../../../blocks/view/view-query-editor/view-query-editor.vue'
 import RevocationListFacts from '../../../../blocks/view/view-revocation-lists/parts/revocation-list-facts.vue'
-import { sampleReferenceTime } from '../../../../blocks/view/view-revocation-lists/sample'
+import {
+  sampleReferenceTime,
+  sampleRevocationLists
+} from '../../../../blocks/view/view-revocation-lists/sample'
+import RevocationListDetail from '../../../../blocks/view/view-revocation-lists/variants/detail.vue'
 import ViewRevocationLists from '../../../../blocks/view/view-revocation-lists/view-revocation-lists.vue'
 import TicketInboxLoading from '../../../../blocks/view/view-ticket-inbox/variants/loading.vue'
 import WafAllow from '../../../../blocks/view/view-waf-tuning/variants/allow.vue'
+import WafTuningPreview from '../../../../blocks/view/view-waf-tuning/variants/preview.vue'
 import ViewWafTuning from '../../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
 
 afterEach(async () => {
@@ -102,7 +110,9 @@ describe('view blocks — right-to-left values', () => {
 
   it('keeps table data and query history in code order in right-to-left', async () => {
     document.documentElement.dir = 'rtl'
-    const data = render(TableData)
+    const data = render(ViewQueryEditor, {
+      props: { tables: sampleTablesWithEvents, table: 'tbl-events' }
+    })
     await settle()
     const path = data.getAllByText('/pricing')[0]!
     expect(getComputedStyle(path).direction).toBe('ltr')
@@ -119,12 +129,14 @@ describe('view blocks — right-to-left values', () => {
 
 describe('view blocks — column widths', () => {
   it('view/view-events-explorer cuts no header while loading and keeps the loaded widths', async () => {
-    const loading = render(ViewEventsExplorer, { props: { loading: true } })
+    const loading = render(ViewEventsExplorer, {
+      props: { fields: sampleFields, categories: sampleCategories, loading: true }
+    })
     await settle()
     const before = headers(loading.container).filter((cell) => cell.text)
     expect(before.filter((cell) => cell.cut).map((cell) => cell.text)).toEqual([])
     cleanup()
-    const loaded = render(ViewEventsExplorer)
+    const loaded = render(EventsExplorerPreview)
     await settle()
     const after = headers(loaded.container).filter((cell) => cell.text)
     for (const cell of before) {
@@ -135,7 +147,7 @@ describe('view blocks — column widths', () => {
 
   it('view/view-events-explorer lets the source wrap instead of cutting it on a phone', async () => {
     await page.viewport(390, 844)
-    const view = render(ViewEventsExplorer)
+    const view = render(EventsExplorerPreview)
     await settle()
     const sources = await vi.waitFor(() => {
       const found = [...view.container.querySelectorAll<HTMLElement>('td .text-body-xs')]
@@ -152,7 +164,7 @@ describe('view blocks — column widths', () => {
     const before = headers(loading.container).filter((cell) => cell.text)
     expect(before.filter((cell) => cell.cut).map((cell) => cell.text)).toEqual([])
     cleanup()
-    const loaded = render(ViewWafTuning)
+    const loaded = render(WafTuningPreview)
     await settle()
     const after = headers(loaded.container).filter((cell) => cell.text)
     for (const name of ['Hits', 'Top IP addresses', 'Top countries', 'Top paths']) {
@@ -184,7 +196,7 @@ describe('view blocks — column widths', () => {
 
   it('view/view-connectors leaves the target host readable at tablet width', async () => {
     await page.viewport(768, 900)
-    const view = render(ViewConnectors)
+    const view = render(ConnectorsPreview)
     await settle()
     const target = [...view.container.querySelectorAll<HTMLElement>('th')].find(
       (cell) => cell.textContent?.trim() === 'Target'
@@ -225,7 +237,7 @@ describe('view blocks — states', () => {
 
   it('view/view-revocation-lists reads its next updates on the block clock', async () => {
     const view = render(ViewRevocationLists, {
-      props: { now: new Date(sampleReferenceTime) }
+      props: { revocationLists: sampleRevocationLists, now: new Date(sampleReferenceTime) }
     })
     await settle()
     const row = [...view.container.querySelectorAll('tbody tr')].find((tr) =>
@@ -260,7 +272,7 @@ describe('view blocks — states', () => {
   })
 
   it('view/view-marketplace puts the configure form in the form column, its settings rows on one edge', async () => {
-    const view = render(ConfigurePage)
+    const view = render(ConfigurePage, { props: { settings: sampleWaitingRoomSettings } })
     await settle()
     const form = view.container.querySelector<HTMLElement>('form')!
     expect(form.getBoundingClientRect().width).toBeLessThan(1100)

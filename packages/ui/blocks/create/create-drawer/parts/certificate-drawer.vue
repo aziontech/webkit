@@ -16,7 +16,6 @@
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
-  import { sampleCertificateValues } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
@@ -44,14 +43,14 @@
     defineProps<{
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
-      /** The values every open starts from; `{}` opens blank. Left out, the sample renders. */
+      /** The values every open starts from. Left out, it opens blank. */
       defaultValues?: Partial<CertificateForm>
       /** The moment the expiry is counted from. Left out, the ConfigProvider's `now`, else the clock when the drawer opens. */
       now?: string | number | Date
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
-    { loading: false, defaultValues: undefined, now: undefined, labels: () => ({}) }
+    { loading: false, defaultValues: () => ({}), now: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -102,7 +101,7 @@
     (isOpen) => {
       if (!isOpen) return
       openedAt.value = Date.now()
-      Object.assign(form, blankForm(), props.defaultValues ?? sampleCertificateValues)
+      Object.assign(form, blankForm(), props.defaultValues)
       submitted.value = false
       nextTick(() => guard.commit())
     },

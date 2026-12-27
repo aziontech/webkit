@@ -9,6 +9,7 @@
   import { RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
   import {
     productionSteps,
+    serviceEnvironments,
     serviceTargets,
     serviceTopology
   } from '../blocks/detail-resource.sample'
@@ -24,6 +25,11 @@
   import ServiceOverviewTab from '../blocks/detail-resource-service-overview-tab.vue'
   import TopologyChanges from '../blocks/detail-resource-topology-changes.vue'
   import { RESOURCE_COPY as SETTINGS_COPY } from '../blocks/edit-resource.resource-copy'
+  import {
+    sampleDeployableRevocationLists,
+    sampleDeployableTrustedCas,
+    sampleLinkedEnvironments
+  } from '../blocks/edit-resource.sample'
   import type { DeployableResourceRecord } from '../blocks/edit-resource.use-deployable-settings'
   import DeployableAddDomainDrawer from '../blocks/edit-resource-deployable-add-domain-drawer.vue'
   import DeployableSettingsPage from '../blocks/edit-resource-deployable-settings-page.vue'
@@ -94,6 +100,7 @@
     const link = { value: host, copyable: true, href: `https://${host}` }
     const record = resource.value
     return {
+      ...serviceTopology,
       domains: {
         ...serviceTopology.domains,
         title: custom.value[0] ?? host,
@@ -238,6 +245,7 @@
     <ServiceEnvironmentSwitch
       v-model:environment="environment"
       :service="service.name"
+      :environments="serviceEnvironments"
       list-href="/console/resources"
       :service-href="path"
       :labels="TRAIL_LABELS"
@@ -290,7 +298,11 @@
       :show-breadcrumb="false"
       :loading="saving"
       :deleting="deleting"
+      :linked-environments="sampleLinkedEnvironments"
+      :trusted-cas="sampleDeployableTrustedCas"
+      :revocation-lists="sampleDeployableRevocationLists"
       :labels="SETTINGS_LABELS"
+      @manage-deployment-settings="router.push(ENVIRONMENTS)"
       @submit="onSave"
       @delete="onDelete"
     />

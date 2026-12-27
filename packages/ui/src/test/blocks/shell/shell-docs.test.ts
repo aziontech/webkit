@@ -14,6 +14,7 @@ import AgentGuide from '../../../../blocks/shell/shell-docs/variants/agent-guide
 import AgentSetup from '../../../../blocks/shell/shell-docs/variants/agent-setup.vue'
 import Article from '../../../../blocks/shell/shell-docs/variants/article.vue'
 import Landing from '../../../../blocks/shell/shell-docs/variants/landing.vue'
+import Preview from '../../../../blocks/shell/shell-docs/variants/preview.vue'
 import Reference from '../../../../blocks/shell/shell-docs/variants/reference.vue'
 import Topic from '../../../../blocks/shell/shell-docs/variants/topic.vue'
 
@@ -29,13 +30,28 @@ const pages: [string, Component][] = [
 ]
 
 const inShell = (page: Component) =>
-  render(defineComponent({ render: () => h(DocsShell, null, { default: () => h(page) }) }))
+  render(defineComponent({ render: () => h(Preview, null, { default: () => h(page) }) }))
 
 const outlineLinks = (rail: HTMLElement) =>
   within(rail)
     .getAllByRole('link')
     .filter((link) => link.getAttribute('href')?.startsWith('#'))
     .map((link) => link.textContent?.trim())
+
+describe('shell/shell-docs with no data', () => {
+  it('shows no sample tree, footer links or status', () => {
+    const view = render(DocsShell)
+    expect(view.getByRole('main')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('All systems operational')
+    expect(view.container.textContent).not.toContain('Rules Engine')
+    expect(within(view.getByRole('contentinfo')).queryAllByRole('listitem')).toHaveLength(0)
+  })
+
+  it('renders no page for a path missing from the tree', () => {
+    const view = render(TopicPage, { props: { href: '/docs/unknown', topics: sampleTopics } })
+    expect(view.container.querySelector('article')).toBeNull()
+  })
+})
 
 describe('shell/shell-docs footer', () => {
   it('links each footer entry to the href it is given and reports only the status it is given', () => {
@@ -161,7 +177,7 @@ describe('shell/shell-docs marks the page you are on in the rail', () => {
   })
 
   it('the stand-in page marks Getting started', async () => {
-    render(DocsShell)
+    render(Preview)
     await waitFor(() => expect(current()).toContain('Getting started'))
   })
 })
@@ -196,7 +212,7 @@ describe('shell/shell-docs topics', () => {
   })
 
   it('renders one topic with its parent chain, its child pages and its neighbours', () => {
-    const view = render(TopicPage, { props: { href: '/docs/applications' } })
+    const view = render(TopicPage, { props: { href: '/docs/applications', topics: sampleTopics } })
     const crumbs = view.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(crumbs).getByRole('link', { name: 'Reference' }).getAttribute('href')).toBe(
       '/docs/reference'
@@ -216,7 +232,11 @@ describe('shell/shell-docs topics', () => {
 
   it('leaves out the section list on a page with no children, and rewords through labels', () => {
     const view = render(TopicPage, {
-      props: { href: '/docs/templates/hono', labels: { topicRelatedHeading: 'Veja também' } }
+      props: {
+        href: '/docs/templates/hono',
+        topics: sampleTopics,
+        labels: { topicRelatedHeading: 'Veja também' }
+      }
     })
     expect(view.queryByText('In this section')).toBeNull()
     expect(view.getByText('Veja também')).toBeTruthy()

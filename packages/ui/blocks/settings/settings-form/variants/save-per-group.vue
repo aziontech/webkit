@@ -9,6 +9,7 @@
     type NotificationsGroupCardProps,
     type NotificationsGroupValues
   } from '../parts/notifications-group-card.vue'
+  import { sampleGeneralGroup } from '../sample'
 
   /** Which group a Save sent, and its values. */
   export type SavePerGroupSubmit =
@@ -23,7 +24,7 @@
   }
 
   const props = withDefaults(defineProps<SavePerGroupProps>(), {
-    general: () => ({}),
+    general: () => ({ values: sampleGeneralGroup }),
     notifications: () => ({})
   })
 

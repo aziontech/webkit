@@ -4,8 +4,23 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
 
+import {
+  sampleAccount,
+  sampleChats,
+  sampleNow,
+  samplePickers,
+  sampleProjects
+} from '../../../../blocks/shell/shell-ai-chat/sample'
 import ShellAiChat from '../../../../blocks/shell/shell-ai-chat/shell-ai-chat.vue'
 import { expectNoA11yViolations } from '../../axe'
+
+const data = {
+  chats: sampleChats,
+  projects: sampleProjects,
+  account: sampleAccount,
+  pickers: samplePickers,
+  now: sampleNow
+}
 
 beforeEach(async () => {
   await page.viewport(1280, 900)
@@ -19,7 +34,7 @@ afterEach(async () => {
 
 describe('shell/shell-ai-chat', () => {
   it('renders the rail with the chats, one main with the welcome composer and no header bar', async () => {
-    const view = render(ShellAiChat)
+    const view = render(ShellAiChat, { props: data })
     const rail = view.getByRole('navigation', { name: 'Azion AI' })
     expect(within(rail).getByText('Purge the cache after a deploy')).toBeTruthy()
     expect(within(rail).getAllByRole('button', { name: 'New chat' })).toHaveLength(1)
@@ -32,6 +47,14 @@ describe('shell/shell-ai-chat', () => {
     await expectNoA11yViolations(view.container)
   })
 
+  it('shows no sample chat, account or model when nothing is passed', () => {
+    const view = render(ShellAiChat)
+    expect(view.queryByText('Purge the cache after a deploy')).toBeNull()
+    expect(view.queryByTestId('shell-ai-chat__account')).toBeNull()
+    expect(view.container.textContent).not.toContain('Gemini')
+    expect(view.getByRole('heading', { level: 1 })).toHaveTextContent('What can I help with?')
+  })
+
   it('opens a chat through v-model:activeKey and clears it with New chat', async () => {
     const activeKey = ref<string | null>(null)
     const created: string[] = []
@@ -39,6 +62,7 @@ describe('shell/shell-ai-chat', () => {
       defineComponent({
         setup: () => () =>
           h(ShellAiChat, {
+            ...data,
             activeKey: activeKey.value,
             'onUpdate:activeKey': (value: string | null) => (activeKey.value = value),
             onNewChat: () => created.push('new')
@@ -60,7 +84,7 @@ describe('shell/shell-ai-chat', () => {
 
   it('shows Open chats and New chat in a top row on a phone, where the rail is a drawer', async () => {
     await page.viewport(414, 896)
-    const view = render(ShellAiChat)
+    const view = render(ShellAiChat, { props: data })
     const bar = await view.findByTestId('shell-ai-chat__bar')
     await userEvent.click(within(bar).getByRole('button', { name: 'Open chats' }))
     const drawer = await screen.findByRole('dialog', { name: 'Chats' })
@@ -83,7 +107,7 @@ describe('shell/shell-ai-chat', () => {
   })
 
   it('emits the account item the reader picks', async () => {
-    const view = render(ShellAiChat)
+    const view = render(ShellAiChat, { props: data })
     await userEvent.click(view.getByRole('button', { name: 'Account menu' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
     expect(view.emitted<unknown[]>('account-select')?.[0]?.[1]).toBe('settings')
@@ -100,6 +124,7 @@ describe('shell/shell-ai-chat', () => {
   it('marks its root and reads every visible string from labels', () => {
     const view = render(ShellAiChat, {
       props: {
+        ...data,
         labels: {
           brand: 'Acme AI',
           greeting: (name: string) => `Hello, ${name}`,
@@ -113,7 +138,7 @@ describe('shell/shell-ai-chat', () => {
     expect(view.getByRole('textbox', { name: 'Write to the assistant' })).toBeTruthy()
   })
 
-  it('takes its records as props and hides the sample while the history loads', () => {
+  it('takes its records as props', () => {
     const view = render(ShellAiChat, {
       props: {
         chats: [{ id: 'x1', title: 'Set up a domain', updatedAt: '2026-12-03T11:00:00Z' }],

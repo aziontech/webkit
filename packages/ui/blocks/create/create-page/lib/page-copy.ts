@@ -2,7 +2,7 @@ export const PAGE_COPY = {
   console: 'Console',
   home: 'Azion home',
   accountSettings: 'Account settings',
-  account: 'name@example.com',
+  account: '',
   shortcutGroup: 'Page',
   cancel: 'Cancel',
   save: 'Save',

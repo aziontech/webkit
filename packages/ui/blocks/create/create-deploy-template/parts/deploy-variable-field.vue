@@ -10,7 +10,7 @@
 
   import type { DeployTemplateLabels } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import type { DeployFormVariable } from '../sample'
+  import type { DeployFormVariable } from '../types'
 
   export interface DeployVariableFieldProps {
     /** The variable the template asks for. */

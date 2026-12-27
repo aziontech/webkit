@@ -3,7 +3,7 @@
   "name": "EditSchema",
   "title": "Blocks/Edit/EditSchema",
   "surface": "app",
-  "summary": "The schema editing surface of a SQL database table, taken from the design sample's SQL database pages and the Console Kit's alter column and truncate dialogs: a flush `Card` holding the table's definition as a `DataTable` (column, type `Tag`, constraints, a Change type row menu) under a toolbar with the table name, its row count, Add column, the primary Insert row and a Table actions menu (Create table, Truncate table). Create table is a large right `Drawer` with the table Name and an `AttributeEditor` of column rows (reorderable by grip, Move up and down or Alt+Arrow; name, type `Select` with a search field and the type's glyph, default value, Primary `Checkbox`), validated on submit for an empty or malformed name, duplicate column names and no named column; the server's name conflict comes back as a danger `Alert` in the General section and on the field, per the state-form-validation rule. Add column is a large drawer with Name, Type, Default value and Primary key and Not null `Switch`es (a primary key forces Not null). Insert row is a large drawer with one `Field` per column, the auto-generated key disabled and NOT NULL columns required. Change type is a large drawer, since picking the new type is an edit, that warns the table is rebuilt and shows the statements that will run in a read-only `CodeEditor`; Truncate table is a `ConfirmDialog` with the statement and the typed table name. Each drawer's submit is the bare verb (Create, Add, Insert) so it never repeats the button behind it. Every change runs async and ends in a toast whose actions fit the table (Insert row, Add column, Change again, Insert another), never a deploy action. The Create table drawer also imports a CSV (`FileDropzone`, `FileTokenGroup` token, columns from the header with guessed types, a five-row preview) and adds foreign keys in a second `AttributeEditor` (column, referenced table and column, On delete). A page body for ConsoleLayout.",
+  "summary": "The schema page of a SQL database: a table's columns, with drawers to create a table, add a column, insert a row or change a type, and a confirmed truncate. Use it to change the structure without SQL. To run queries and read results use view/view-query-editor; to create any other item use create/create-drawer.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -36,7 +36,9 @@
   ],
   "primary": {
     "name": "CreateTable",
-    "file": "edit-schema.vue"
+    "summary": "The Create table drawer over the table's columns. Start here for any database.",
+    "file": "edit-schema.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -61,33 +63,39 @@
   "variants": [
     {
       "name": "AddColumn",
-      "summary": "The Add column drawer over the customers definition, filled with phone as varchar; Primary key and Not null switches below, with Not null locked on while Primary key is on.",
+      "summary": "Use to open on Add column: pass `dialog=\"column\"`.",
       "file": "variants/add-column.vue"
     },
     {
       "name": "InsertRow",
-      "summary": "The Insert row drawer for customers after Insert was pressed with email empty: one field per column in table order, id generated and disabled, created_at falling back to now(), and email invalid because it is NOT NULL.",
+      "summary": "Use to open on Insert row, here with a required value missing: pass `dialog=\"row\"`.",
       "file": "variants/insert-row.vue"
     },
     {
       "name": "ChangeType",
-      "summary": "The Change type drawer for email: a warning that the table is rebuilt, the New type select, and the BEGIN … COMMIT statements that will run in a read-only CodeEditor; the danger Change type submit is disabled until the type differs.",
+      "summary": "Use to open on Change type, with the statements that will run: pass `dialog=\"alter\"`.",
       "file": "variants/change-type.vue"
     },
     {
       "name": "TruncateTable",
-      "summary": "The Truncate customers dialog: a warning, the row count that goes, the TRUNCATE TABLE statement and a field that must match the table name before the danger button enables.",
+      "summary": "Use to confirm removing every row with the typed table name: pass `dialog=\"truncate\"`.",
       "file": "variants/truncate-table.vue"
     },
     {
       "name": "ImportCsv",
-      "summary": "Create table started from a CSV: subscribers.csv as a `FileTokenGroup` token, the columns rebuilt from its header with guessed types, a five-row `DataTable` preview, and a foreign key from customer_id to customers.id with On delete Cascade.",
+      "summary": "Use to create a table from a CSV file, with its foreign keys.",
       "file": "variants/import-csv.vue"
     },
     {
       "name": "Error",
-      "summary": "Create table came back from the server: a table named customers already exists, so a danger Alert in the General section says nothing else was lost and the Name field is invalid with the same reason; the columns stay as they were.",
+      "summary": "Use when the server refuses the new table: pass `error`, and the form is kept.",
       "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use for a database with no tables: an empty state offers Create table.",
+      "file": "variants/empty.vue",
       "visual": true
     }
   ]

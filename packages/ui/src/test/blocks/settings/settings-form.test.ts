@@ -5,6 +5,10 @@ import { defineComponent, ref } from 'vue'
 
 import { countryCodes, countryOptions } from '../../../../blocks/settings/settings-form/countries'
 import ProfilePage from '../../../../blocks/settings/settings-form/parts/profile-page.vue'
+import {
+  sampleProfile,
+  sampleProfileAccount
+} from '../../../../blocks/settings/settings-form/sample'
 import SettingsForm from '../../../../blocks/settings/settings-form/settings-form.vue'
 import Profile from '../../../../blocks/settings/settings-form/variants/profile.vue'
 import Failed from '../../../../blocks/settings/settings-form/variants/profile-error.vue'
@@ -12,6 +16,12 @@ import Loading from '../../../../blocks/settings/settings-form/variants/profile-
 import SaveError from '../../../../blocks/settings/settings-form/variants/save-error.vue'
 import Saving from '../../../../blocks/settings/settings-form/variants/saving.vue'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(SettingsForm, { ...options, props: { profile: sampleProfile, ...options.props } })
+
+const renderProfile = (options: { props?: Record<string, unknown> } = {}) =>
+  render(ProfilePage, { ...options, props: { profile: sampleProfileAccount, ...options.props } })
 
 useToastRegion()
 
@@ -21,7 +31,7 @@ describe('settings/settings-form · Profile', () => {
     const view = render(Profile)
     expect(view.getByRole('combobox', { name: 'Country' }).textContent).toContain('United States')
     view.unmount()
-    const narrowed = render(ProfilePage, {
+    const narrowed = renderProfile({
       props: { countries: [{ label: 'Estados Unidos', value: 'us' }] }
     })
     expect(narrowed.getByRole('combobox', { name: 'Country' }).textContent).toContain(
@@ -37,7 +47,7 @@ describe('settings/settings-form · Profile', () => {
   })
 
   it('takes the state and city as text for any country and clears them when the country changes', async () => {
-    const view = render(ProfilePage, {
+    const view = renderProfile({
       props: {
         countries: [
           { label: 'United States', value: 'us' },
@@ -57,7 +67,7 @@ describe('settings/settings-form · Profile', () => {
   })
 
   it('locks the address fields while saving and rewords their titles', () => {
-    const view = render(ProfilePage, {
+    const view = renderProfile({
       props: { saving: true, labels: { state: 'Estado', city: 'Cidade' } }
     })
     expect(view.getByRole('combobox', { name: 'Country' })).toHaveAttribute('data-disabled')
@@ -108,7 +118,7 @@ describe('settings/settings-form · Profile', () => {
   })
 
   it('emits delete and closes the dialog only once the deletion ends', async () => {
-    const view = render(ProfilePage)
+    const view = renderProfile()
     await fireEvent.click(view.getByRole('button', { name: 'Delete account' }))
     const dialog = await view.findByRole('alertdialog', { name: 'Delete account' })
     await userEvent.type(within(dialog).getByRole('textbox'), 'Acme')
@@ -125,8 +135,8 @@ describe('settings/settings-form · Profile', () => {
     const view = render(
       defineComponent({
         components: { ProfilePage },
-        setup: () => ({ pageEl }),
-        template: '<ProfilePage ref="pageEl" />'
+        setup: () => ({ pageEl, profile: sampleProfileAccount }),
+        template: '<ProfilePage ref="pageEl" :profile="profile" />'
       })
     )
     expect(await pageEl.value?.confirmLeave()).toBe(true)
@@ -166,7 +176,9 @@ describe('settings/settings-form · Profile', () => {
     const failed = render(Failed)
     expect(failed.container.textContent).toContain('The profile could not be loaded.')
     failed.unmount()
-    const page = render(ProfilePage, { props: { error: 'The profile could not be loaded.' } })
+    const page = render(ProfilePage, {
+      props: { profile: sampleProfileAccount, error: 'The profile could not be loaded.' }
+    })
     await fireEvent.click(page.getByRole('button', { name: 'Try again' }))
     expect(page.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     await page.rerender({ error: '' })
@@ -176,13 +188,13 @@ describe('settings/settings-form · Profile', () => {
 
 describe('settings/settings-form', () => {
   it('renders each topic as a section heading', () => {
-    const view = render(SettingsForm)
+    const view = renderPage()
     for (const name of ['General', 'Preferences', 'Notifications'])
       expect(view.getByRole('heading', { level: 2, name })).toBeTruthy()
   })
 
   it('rewords its headings and actions through labels', async () => {
-    const view = render(SettingsForm, {
+    const view = renderPage({
       props: { labels: { general: 'Geral', preferences: 'Preferências', discard: 'Descartar' } }
     })
     expect(view.getByRole('heading', { level: 2, name: 'Geral' })).toBeTruthy()
@@ -193,7 +205,7 @@ describe('settings/settings-form', () => {
   })
 
   it('rewords the profile page and its groups through labels', () => {
-    const view = render(ProfilePage, {
+    const view = renderProfile({
       props: { labels: { dangerZone: 'Zona de perigo', companyInformation: 'Empresa' } }
     })
     expect(view.container.textContent).toContain('Zona de perigo')
@@ -202,7 +214,7 @@ describe('settings/settings-form', () => {
   })
 
   it('mounts the save bar only once the form changes, then emits and saves', async () => {
-    const view = render(SettingsForm)
+    const view = renderPage()
     expect(view.queryByTestId('save-bar')).toBeNull()
     await fireEvent.update(view.getByLabelText('Email'), 'alex.morgan@example.com')
     const save = (await view.findByRole('button', { name: 'Save' })) as HTMLButtonElement
@@ -219,7 +231,20 @@ describe('settings/settings-form', () => {
     await waitFor(() => expect(view.queryByTestId('save-bar')).toBeNull())
   })
 
-  it('opens on the profile it is given instead of the sample', () => {
+  it('opens blank, with no sample text, when the page passes nothing', () => {
+    const view = render(SettingsForm)
+    expect((view.getByLabelText('Full name') as HTMLInputElement).value).toBe('')
+    expect(view.queryByTestId('save-bar')).toBeNull()
+    view.unmount()
+    const profile = render(ProfilePage)
+    expect(profile.getByRole('textbox', { name: 'Account name' })).toHaveProperty('value', '')
+    expect(profile.queryByTestId('profile-general-group__client-id')).toBeNull()
+    expect(profile.getByRole('link', { name: 'Connect GitHub' })).toBeTruthy()
+    expect(profile.getByRole('button', { name: 'Delete account' })).toBeDisabled()
+    expect(profile.container.textContent).not.toMatch(/jane-doe|9757a/)
+  })
+
+  it('opens on the profile it is given', () => {
     const view = render(SettingsForm, {
       props: {
         profile: {
@@ -241,6 +266,7 @@ describe('settings/settings-form', () => {
   it('shows the save error in the save bar, not a toast over it, and Save retries', async () => {
     const view = render(SettingsForm, {
       props: {
+        profile: sampleProfile,
         defaultDraft: { email: 'alex.morgan@example.com' },
         error: "The request didn't reach the server. Your changes are kept."
       }
@@ -285,7 +311,7 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 
 describe('settings/settings-form save shortcut', () => {
   it('drops the failure on Discard, so the next edit starts clean', async () => {
-    const view = render(SettingsForm, { props: { defaultDraft: { fullName: 'Jane Doe' } } })
+    const view = renderPage({ props: { defaultDraft: { fullName: 'Jane Doe' } } })
     const failure = () => view.queryByTestId('save-bar')?.querySelector('[role="alert"]') ?? null
     await view.rerender({ loading: true })
     await view.rerender({ loading: false, error: "The request didn't reach the server." })
@@ -301,7 +327,7 @@ describe('settings/settings-form save shortcut', () => {
   })
 
   it('leaves Command S to the browser while clean and saves on it once the form changes', async () => {
-    const view = render(SettingsForm)
+    const view = renderPage()
     expect(pressShortcut('s').defaultPrevented).toBe(false)
     expect(view.emitted('submit')).toBeUndefined()
     const email = view.getByLabelText('Email') as HTMLInputElement
@@ -322,7 +348,7 @@ describe('settings/settings-form save shortcut', () => {
   })
 
   it('saves the Profile on Command S and leaves the browser save alone when clean', async () => {
-    const view = render(ProfilePage)
+    const view = renderProfile()
     expect(pressShortcut('s').defaultPrevented).toBe(false)
     const name = view.getByRole('textbox', { name: 'Account name' }) as HTMLInputElement
     await fireEvent.update(name, 'Acme Labs')

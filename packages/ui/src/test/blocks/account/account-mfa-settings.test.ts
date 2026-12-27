@@ -2,7 +2,11 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import MfaManagement from '../../../../blocks/account/account-mfa-settings/account-mfa-settings.vue'
+import { sampleMembers } from '../../../../blocks/account/account-mfa-settings/sample'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(MfaManagement, { ...options, props: { members: sampleMembers, ...options.props } })
 
 useToastRegion()
 
@@ -15,7 +19,7 @@ const button = (root: HTMLElement, label: string) =>
   ) as HTMLButtonElement
 describe('account/account-mfa-settings', () => {
   it('rewords the page and the table through labels', () => {
-    const view = render(MfaManagement, {
+    const view = renderPage({
       props: { labels: { title: 'Autenticação multifator', enabled: 'Ativado', retry: 'Tentar' } }
     })
     expect(view.getByText('Autenticação multifator')).toBeTruthy()
@@ -24,7 +28,7 @@ describe('account/account-mfa-settings', () => {
   })
 
   it('warns about password-only people and confirms before requiring MFA', async () => {
-    const view = render(MfaManagement)
+    const view = renderPage()
     expect(view.container.textContent).toMatch(/2 of 5 people sign in with a password only/)
     await fireEvent.click(view.getByRole('switch', { name: 'Require MFA' }))
     await waitFor(() => expect(dialog()).not.toBeNull())
@@ -36,7 +40,7 @@ describe('account/account-mfa-settings', () => {
   })
 
   it('confirms before it stops requiring MFA, and changes nothing on Cancel', async () => {
-    const view = render(MfaManagement, { props: { required: true } })
+    const view = renderPage({ props: { required: true } })
     const toggle = view.getByRole('switch', { name: 'Require MFA' })
     await fireEvent.click(toggle)
     await waitFor(() => expect(dialog()).not.toBeNull())
@@ -98,6 +102,13 @@ describe('account/account-mfa-settings', () => {
     )
   })
 
+  it('says there is nobody yet, never a sample, when no people are passed', async () => {
+    const view = render(MfaManagement)
+    expect(await view.findByText('No people yet')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Avery Stone')
+    expect(view.container.textContent).not.toMatch(/sign in with a password only/)
+  })
+
   it('disables the Switch and shows the error with Try again when the load failed', async () => {
     const view = render(MfaManagement, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
@@ -108,7 +119,7 @@ describe('account/account-mfa-settings', () => {
   })
 
   it('filters people by MFA status under the view-table controls row', async () => {
-    const view = render(MfaManagement)
+    const view = renderPage()
     expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Download CSV' })).not.toBeDisabled()
     const input = view.getByRole('combobox', { name: 'Filter people' })
@@ -119,7 +130,7 @@ describe('account/account-mfa-settings', () => {
   })
 
   it('shows an EmptyState with Clear filters when no person matches', async () => {
-    const view = render(MfaManagement)
+    const view = renderPage()
     const input = view.getByRole('combobox', { name: 'Filter people' })
     await fireEvent.update(input, 'nobody-here')
     await fireEvent.keyDown(input, { key: 'Enter' })

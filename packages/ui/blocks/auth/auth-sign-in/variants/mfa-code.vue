@@ -5,6 +5,7 @@
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import MfaCodeCard, { type MfaCodeCardProps, type MfaCodeValue } from '../parts/mfa-code-card.vue'
   import SignInFrame from '../parts/sign-in-frame.vue'
+  import { mfaAccount } from '../sample'
 
   export interface MfaCodeProps extends MfaCodeCardProps {
     /** Where the product mark leads. */
@@ -14,7 +15,7 @@
   }
 
   const props = withDefaults(defineProps<MfaCodeProps>(), {
-    account: '',
+    account: mfaAccount,
     otherAccountHref: '/login',
     loading: false,
     error: '',

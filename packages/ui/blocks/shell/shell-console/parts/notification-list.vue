@@ -7,7 +7,7 @@
   import { computed, ref } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
-  import type { ShellConsoleNotification, ShellConsoleNotificationKind } from '../sample'
+  import type { ShellConsoleNotification, ShellConsoleNotificationKind } from '../console-types'
 
   const props = withDefaults(
     defineProps<{

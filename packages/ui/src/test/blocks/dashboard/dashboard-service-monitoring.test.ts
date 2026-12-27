@@ -6,13 +6,14 @@ import ServiceMonitoring, {
 } from '../../../../blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue'
 import { sampleServices } from '../../../../blocks/dashboard/dashboard-service-monitoring/sample'
 import { useToastRegion } from '../../toast-region'
+import { monitoringSample } from './sample-props'
 
 useToastRegion()
 
 afterEach(() => cleanup())
 describe('dashboard/dashboard-service-monitoring', () => {
   it('titles the page and drives every tile from the one window in the header', async () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     expect(view.getByRole('heading', { level: 1, name: 'Service monitoring' })).toBeTruthy()
     expect(view.getAllByRole('radiogroup').length).toBe(1)
     expect(view.container.textContent).toContain('p95 vs previous 24 hours')
@@ -21,7 +22,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
   })
 
   it('prints the latency unit apart from the figure and hides the delta of a service that is down', () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     const tiles = [...view.container.querySelectorAll('li')]
     const tileOf = (name: string) => tiles.find((li) => li.textContent?.includes(name))!
     const prod = tileOf('web-app-prod')
@@ -34,20 +35,20 @@ describe('dashboard/dashboard-service-monitoring', () => {
   })
 
   it('names the open alerts rail once and keeps no tab stop on a list that does not scroll', () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     expect(view.getAllByRole('complementary', { name: 'Open alerts' })).toHaveLength(1)
     expect(view.queryByRole('region', { name: 'Open alerts' })).toBeNull()
     expect(view.getByTestId('open-alerts__list').hasAttribute('tabindex')).toBe(false)
   })
 
   it('links every open alert to its page', () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     const link = view.getByRole('link', { name: /Status 5xx above 5%/ })
     expect(link.getAttribute('href')).toBe('/alerts/stage-5xx')
   })
 
   it('links to the open alerts from under the header, where a phone sees it first', () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     const jump = view.getByRole('link', { name: /^\d+ open alerts?$/ })
     const target = jump.getAttribute('href')!.slice(1)
     expect(document.getElementById(target)?.tagName).toBe('ASIDE')
@@ -55,7 +56,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
     expect(header.compareDocumentPosition(jump) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('renders the services and alerts it is given instead of the sample', async () => {
+  it('renders the services and alerts it is given and nothing else', async () => {
     const services: ServiceMonitoringService[] = [
       {
         id: 'checkout',
@@ -85,7 +86,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
   })
 
   it('counts the sample alerts from the sample clock', () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     expect(view.getByTestId('open-alerts__list').textContent).toContain('Opened 12 minutes ago')
   })
 
@@ -99,6 +100,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
     const hourAgo = new Date(Date.now() - 3_600_000).toISOString()
     const view = render(ServiceMonitoring, {
       props: {
+        services: monitoringSample.services,
         alerts: [
           { ...alert, id: 'a', openedAt: hourAgo },
           { ...alert, id: 'b', openedAt: '12 minutes ago' }
@@ -124,7 +126,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
   })
 
   it('emits the window it switches to', async () => {
-    const view = render(ServiceMonitoring)
+    const view = render(ServiceMonitoring, { props: monitoringSample })
     await fireEvent.click(view.getByRole('radio', { name: '1h' }))
     expect(view.emitted('update:window')?.at(-1)).toEqual(['1h'])
   })
@@ -132,6 +134,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
   it('rewords its title, charts and rail through labels', () => {
     const view = render(ServiceMonitoring, {
       props: {
+        ...monitoringSample,
         labels: {
           title: 'Monitoramento de serviços',
           latencyTitle: 'Latência',

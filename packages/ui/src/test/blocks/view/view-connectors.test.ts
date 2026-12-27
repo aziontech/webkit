@@ -19,9 +19,12 @@ import ViewConnectors from '../../../../blocks/view/view-connectors/view-connect
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 
+const viewConnectorsProps = { connectors: sampleConnectors }
+const connectorFormProps = { connector: sampleConnector }
+
 describe('view/view-connectors block', () => {
   it('lists the sample connectors with the labels of their API codes', async () => {
-    const view = render(ViewConnectors)
+    const view = render(ViewConnectors, { props: viewConnectorsProps })
     await waitFor(() => expect(view.container.textContent).toContain('acme-store-origin'))
     const text = view.container.textContent ?? ''
     expect(text).toContain('Object Storage')
@@ -135,7 +138,10 @@ describe('view/view-connectors block', () => {
     expect(view.getByRole('button', { name: 'Criar conector' })).toBeTruthy()
     view.unmount()
     const form = render(ConnectorForm, {
-      props: { mode: 'create', labels: { nameTitle: 'Nome', errorName: 'Informe um nome.' } }
+      props: {
+        mode: 'create',
+        labels: { nameTitle: 'Nome', errorName: 'Informe um nome.' }
+      }
     })
     await fireEvent.submit(form.container.querySelector('form')!)
     await waitFor(() => expect(form.container.textContent).toContain('Informe um nome.'))
@@ -143,7 +149,7 @@ describe('view/view-connectors block', () => {
   })
 
   it('shows the save bar once a setting changes, and Discard restores it', async () => {
-    const view = render(ConnectorForm)
+    const view = render(ConnectorForm, { props: connectorFormProps })
     const name = view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement
     await fireEvent.update(name, 'renamed-origin')
     const discard = await waitFor(() => view.getByRole('button', { name: 'Discard' }))
@@ -155,7 +161,7 @@ describe('view/view-connectors block', () => {
     const hooks: LeaveGuardHook[] = []
     const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
     try {
-      const view = render(ConnectorForm)
+      const view = render(ConnectorForm, { props: connectorFormProps })
       const field = view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement
       await fireEvent.update(field, 'renamed-origin')
       const leaving = hooks[0]!({ path: '/workloads' }, { path: '/current' })
@@ -277,4 +283,18 @@ describe('view/view-connectors settings without a record (A9-B06-13)', () => {
       expect(view.queryByRole('button', { name: 'Discard' })).toBeNull()
     }
   )
+})
+
+describe('view/view-connectors with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewConnectors)
+    await waitFor(() => expect(view.container.textContent).toContain('No connectors yet'))
+    expect(view.container.textContent).not.toContain('api-gateway')
+  })
+
+  it('opens a blank form for a left-out connector', () => {
+    const view = render(ConnectorForm)
+    expect(view.container.textContent).toContain('Connector')
+    expect(view.container.textContent).not.toContain('1742108')
+  })
 })

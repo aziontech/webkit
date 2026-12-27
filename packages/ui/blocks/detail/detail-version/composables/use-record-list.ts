@@ -12,7 +12,7 @@ import {
 import type { RecordListProps } from '../detail-version-lists'
 
 export interface UseRecordListReturn<T> {
-  /** The records the table shows: the prop, or the sample when it is left out. */
+  /** The records the table shows; none when the prop is left out. */
   records: ComputedRef<T[]>
   /** Whether the record drawer is open. */
   drawerOpen: WritableComputedRef<boolean>
@@ -27,10 +27,9 @@ export interface UseRecordListReturn<T> {
 }
 
 export function useRecordList<T extends { id: string }>(
-  props: RecordListProps<T>,
-  sample: () => T[]
+  props: RecordListProps<T>
 ): UseRecordListReturn<T> {
-  const records = computed(() => props.records ?? (props.loading ? [] : sample()))
+  const records = computed(() => props.records ?? [])
   const open = ref(false)
   const editingId = ref('')
   const pending = ref(false)

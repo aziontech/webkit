@@ -15,7 +15,7 @@
   import { computed, reactive, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import { buildCommandDefaults, buildRepository, buildSettingsSample, buildToken } from '../sample'
+  import { BUILD_COMMAND_DEFAULTS, BUILD_SETTINGS_DEFAULTS } from '../resource-defaults'
   import type { BuildBranchRowMatch } from './build-branch-row.vue'
   import BuildCommandRow from './build-command-row.vue'
   import BuildTokenGroup from './build-token-group.vue'
@@ -55,8 +55,14 @@
   export interface ResourceBuildTabProps {
     /** A repository is connected: the Git repository band lists it with its branches instead of the connect card. */
     connected?: boolean
-    /** The stored build settings the form starts from; a later value replaces them, and unsaved edits stay. Left out, the sample settings. */
+    /** The stored build settings the form starts from; a later value replaces them, and unsaved edits stay. Left out, the defaults of a new resource. */
     settings?: ResourceBuildSettings
+    /** The connected repository, owner and name. */
+    repository?: string
+    /** The framework preset the build runs with; empty hides its row. */
+    framework?: string
+    /** The API token the build deploys with; empty hides its band. */
+    token?: string
     /** A save is in flight; the parent sets it while it stores the settings, and the settings count as saved when it turns false. */
     saving?: boolean
     /** Where Manage connected providers leads; empty hides the link. */
@@ -68,6 +74,9 @@
   const props = withDefaults(defineProps<ResourceBuildTabProps>(), {
     connected: false,
     settings: undefined,
+    repository: '',
+    framework: '',
+    token: '',
     saving: false,
     providersHref: '',
     labels: () => ({})
@@ -78,10 +87,9 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const FRAMEWORK_PRESET = 'Next.js'
 
-  const stored = computed(() => JSON.stringify({ ...buildSettingsSample, ...props.settings }))
-  const form = reactive<ResourceBuildSettings>({ ...buildSettingsSample, ...props.settings })
+  const stored = computed(() => JSON.stringify({ ...BUILD_SETTINGS_DEFAULTS, ...props.settings }))
+  const form = reactive<ResourceBuildSettings>({ ...BUILD_SETTINGS_DEFAULTS, ...props.settings })
   const guard = useLeaveGuard(() => form, {
     scope: 'tab',
     onDiscard: (saved) => Object.assign(form, saved)
@@ -152,7 +160,7 @@
           <div class="layout-section-start flex min-w-0 flex-col">
             <ResourceBuildRepository
               :settings="form"
-              :repository="buildRepository"
+              :repository="repository"
               :connected="connected"
               :saving="saving"
               :providers-href="providersHref"
@@ -180,6 +188,7 @@
                       <legend class="sr-only">{{ copy.buildConfiguration }}</legend>
                       <Item.List>
                         <SettingsRow
+                          v-if="framework"
                           :title="copy.frameworkPreset"
                           :description="copy.frameworkPresetDescription"
                         >
@@ -190,7 +199,7 @@
                                 class="w-full"
                               >
                                 <Input
-                                  :model-value="FRAMEWORK_PRESET"
+                                  :model-value="framework"
                                   size="large"
                                   readonly
                                   :aria-label="copy.frameworkPreset"
@@ -205,7 +214,7 @@
                           v-model:override="form.buildCommandOverride"
                           :title="copy.buildCommand"
                           :hint="copy.resourceBuildCommandDescription"
-                          :default-command="buildCommandDefaults.buildCommand"
+                          :default-command="BUILD_COMMAND_DEFAULTS.buildCommand"
                           :override-label="copy.overrideBuildCommand"
                           :labels="labels"
                         />
@@ -215,7 +224,7 @@
                           v-model:override="form.deployCommandOverride"
                           :title="copy.deployCommand"
                           :hint="copy.deployCommandDescription"
-                          :default-command="buildCommandDefaults.deployCommand"
+                          :default-command="BUILD_COMMAND_DEFAULTS.deployCommand"
                           :override-label="copy.overrideDeployCommand"
                           :labels="labels"
                         />
@@ -227,7 +236,8 @@
             </SettingsGroup>
 
             <BuildTokenGroup
-              :token="buildToken"
+              v-if="token"
+              :token="token"
               :labels="labels"
             />
           </div>

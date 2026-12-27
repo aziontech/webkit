@@ -5,14 +5,27 @@
   import { useEventQueryRange } from '../composables/use-event-query-range'
   import { useSavedQueries } from '../composables/use-saved-queries'
   import QueryToolbar from '../parts/query-toolbar.vue'
-  import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
+  import {
+    sampleCategories,
+    sampleEvents,
+    sampleFields,
+    sampleNow,
+    sampleQuery,
+    sampleRecentQueries,
+    sampleSavedQueries
+  } from '../sample'
   import ViewEventsExplorer from '../view-events-explorer.vue'
 
   const timeZone = ref('UTC')
   const refreshInterval = ref(300)
-  const timeRange = useEventQueryRange()
-  const eventQuery = useEventQuery(timeRange)
-  const savedQueries = useSavedQueries(eventQuery)
+  const timeRange = useEventQueryRange(sampleNow)
+  const eventQuery = useEventQuery(timeRange, {
+    events: sampleEvents,
+    fields: sampleFields,
+    initialQuery: sampleQuery,
+    recentQueries: sampleRecentQueries()
+  })
+  const savedQueries = useSavedQueries(eventQuery, sampleSavedQueries())
   const { filters, page, matchesAppliedQuery } = eventQuery
   const loading = ref(false)
   let refreshTimer: ReturnType<typeof setTimeout> | undefined

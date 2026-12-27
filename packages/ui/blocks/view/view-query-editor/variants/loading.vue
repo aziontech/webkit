@@ -1,10 +1,11 @@
 <script setup lang="ts">
-  import { sampleTables } from '../sample'
+  import { sampleDatabaseName, sampleTables } from '../sample'
   import ViewQueryEditor from '../view-query-editor.vue'
 </script>
 
 <template>
   <ViewQueryEditor
+    :name="sampleDatabaseName"
     :tables="sampleTables"
     loading
   />

@@ -6,6 +6,7 @@
   import CreateOrganizationForm, {
     type CreateOrganizationValues
   } from '../parts/create-organization-form.vue'
+  import { sampleOrganizations, sampleOwner } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -25,6 +26,8 @@
 
 <template>
   <CreateOrganizationForm
+    :owner="sampleOwner"
+    :taken-names="sampleOrganizations"
     :loading="loading"
     @submit="onSubmit"
   />

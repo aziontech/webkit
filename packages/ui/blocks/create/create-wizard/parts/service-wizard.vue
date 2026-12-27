@@ -20,12 +20,6 @@
     slug
   } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import {
-    deployments as sampleDeployments,
-    originFieldsByType,
-    platformDomainSuffix,
-    projects as sampleProjects
-  } from '../sample'
   import DeploymentPicker from './deployment-picker.vue'
   import ProjectPickerCard from './project-picker-card.vue'
   import ProjectSettings from './project-settings.vue'
@@ -35,10 +29,16 @@
   import WizardFrame from './wizard-frame.vue'
 
   export interface ServiceWizardProps {
-    /** The projects the Project step offers; a new array re-renders the picker. Left out, the sample renders. */
+    /** The projects the Project step offers; a new array re-renders the picker. Empty, the step says there is none yet. */
     projects?: ServiceWizardOption[]
-    /** The deployments Use existing offers; a new array re-renders the picker. Left out, the sample renders. */
+    /** The deployments Use existing offers; a new array re-renders the picker. Empty, the list says there is none yet. */
     deployments?: ServiceWizardOption[]
+    /** The error pages Advanced can bind. Empty, the select is disabled. */
+    errorPages?: ServiceWizardOption[]
+    /** The storage locations a Storage origin can read from. */
+    storageLocations?: ServiceWizardOption[]
+    /** The end of every free platform domain, with its leading dot. */
+    platformDomainSuffix?: string
     /** The next page of a list is loading: its Load more spins and placeholder rows show. */
     loadingMore?: ServiceWizardPickerList | ''
     /** The create request is in flight: the wizard locks and Create and deploy spins. */
@@ -51,15 +51,18 @@
     listHref?: string
     /** Where the brand in the header links. */
     homeHref?: string
-    /** The account shown at the end of the header. Left out, the sample account shows. */
+    /** The account shown at the end of the header. Left out, a neutral avatar shows. */
     accountName?: string
     /** Replaces the built-in message of the leave dialog. */
     leaveDescription?: string
   }
 
   const props = withDefaults(defineProps<ServiceWizardProps>(), {
-    projects: undefined,
-    deployments: undefined,
+    projects: () => [],
+    deployments: () => [],
+    errorPages: () => [],
+    storageLocations: () => [],
+    platformDomainSuffix: '.azion.app',
     loadingMore: '',
     loading: false,
     error: '',
@@ -94,9 +97,7 @@
   }
 
   const usePicker = (list: ServiceWizardPickerList, initial: ServiceWizardPickerInitial = {}) => {
-    const options = computed<ServiceWizardOption[]>(
-      () => props[list] ?? (list === 'projects' ? sampleProjects : sampleDeployments)
-    )
+    const options = computed<ServiceWizardOption[]>(() => props[list])
     const query = ref('')
     const chosen = ref(initial.chosen ?? '')
     const message = ref(initial.message ?? '')
@@ -175,9 +176,10 @@
       deployment: input ? input + '-deployment' : '',
       domain:
         form.domainType === 'own'
-          ? form.domainHost.trim().toLowerCase() || (input ? input + platformDomainSuffix : '')
+          ? form.domainHost.trim().toLowerCase() ||
+            (input ? input + props.platformDomainSuffix : '')
           : input
-            ? input + platformDomainSuffix
+            ? input + props.platformDomainSuffix
             : ''
     }
   })
@@ -189,7 +191,7 @@
   const boundTitle = computed(() =>
     projectMode.value === 'new'
       ? boundName.value
-      : labelFor(props.projects ?? sampleProjects)(projectPicker.chosen) || boundName.value
+      : labelFor(props.projects)(projectPicker.chosen) || boundName.value
   )
 
   const projectSummary = computed(() => {
@@ -198,7 +200,7 @@
     return copy.value.projectSummaryNew
   })
 
-  const originFields = computed(() => originFieldsByType[scratch.origin.type])
+  const originFields = computed(() => copy.value.originFields[scratch.origin.type])
 
   const checkScratch = () => {
     if (scratch.cache.images.enabled && !scratch.cache.images.values.extensions?.trim()) {
@@ -322,6 +324,7 @@
         <ProjectSettings
           v-model:scratch="scratch"
           :project-mode="projectMode"
+          :storage-locations="storageLocations"
           :errors="errors"
           :labels="labels"
         />
@@ -370,6 +373,7 @@
           v-model:form="form"
           :errors="errors"
           :names="names"
+          :platform-domain-suffix="platformDomainSuffix"
           :labels="labels"
         />
 
@@ -389,6 +393,8 @@
           v-model:form="form"
           v-model:advanced-open="advancedOpen"
           :names="names"
+          :error-pages="errorPages"
+          :platform-domain-suffix="platformDomainSuffix"
           :labels="labels"
         />
       </div>

@@ -9,8 +9,7 @@
 
   import { useProjectCardCopy } from '../composables/use-project-card-copy'
   import type { DeployDrawerCopy } from '../lib/deploy-drawer-copy'
-  import type { DeployDrawerBoundProject } from '../sample'
-  import type { DeployDrawerProject } from '../types'
+  import type { DeployDrawerBoundProject, DeployDrawerProject } from '../types'
   import ProjectMedia from './project-media.vue'
 
   export interface BoundProjectCardProps {
@@ -20,7 +19,7 @@
     boundProjects: DeployDrawerBoundProject[]
     /** The picked project is the one last deployed to. */
     lastUsed?: boolean
-    /** The service the projects serve, named over the project list. */
+    /** The service the projects serve, named over the project list; empty, it reads this service. */
     serviceName?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeployDrawerCopy>
@@ -28,7 +27,7 @@
 
   const props = withDefaults(defineProps<BoundProjectCardProps>(), {
     lastUsed: false,
-    serviceName: 'web-app',
+    serviceName: '',
     labels: () => ({})
   })
 

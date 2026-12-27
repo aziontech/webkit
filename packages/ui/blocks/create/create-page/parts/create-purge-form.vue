@@ -33,6 +33,8 @@
     loading?: boolean
     /** Why the purge request failed, shown in an inline error with Try again under the page title. */
     error?: string
+    /** The signed-in account, the avatar label; empty shows a neutral avatar. */
+    account?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
     /** Where the Home breadcrumb links. */
@@ -42,6 +44,7 @@
   const props = withDefaults(defineProps<CreatePurgeFormProps>(), {
     loading: false,
     error: '',
+    account: '',
     homeHref: '/home',
     labels: () => ({})
   })
@@ -151,6 +154,7 @@
 <template>
   <CreationFrame
     :home-href="homeHref"
+    :account-label="account"
     data-block="create/create-page"
     :back-label="copy.backToRealTimePurge"
     :breadcrumb="breadcrumb"

@@ -4,6 +4,7 @@
 
   import {
     samplePartialItems,
+    sampleResourceName,
     sampleRunningItems
   } from '../blocks/create-deploy-progress-dialog.sample'
   import CreateDeployProgressDialog, {
@@ -104,6 +105,7 @@
   <CreateDeployProgressDialog
     v-model:open="open"
     :items="items"
+    :resource-name="sampleResourceName"
     :statuses="statuses"
     :messages="messages"
     @retry="onRetry"

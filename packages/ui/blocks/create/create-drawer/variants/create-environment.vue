@@ -6,7 +6,7 @@
   import CreateEnvironmentDrawer, {
     type CreateEnvironmentValues
   } from '../parts/create-environment-drawer.vue'
-  import { sampleEnvironments } from '../sample'
+  import { sampleCertificates, sampleConnectedEnvironments, sampleEnvironments } from '../sample'
 
   const open = ref(false)
   const loading = ref(false)
@@ -41,6 +41,8 @@
     v-model:open="open"
     v-model:environment-open="environmentOpen"
     :environments="environments"
+    :connected-environments="sampleConnectedEnvironments"
+    :certificates="sampleCertificates"
     :loading="loading"
     :environment-loading="environmentLoading"
     @submit="onSubmit"

@@ -1,10 +1,10 @@
-# Settings general
+# SettingsGeneral
 
 The general settings page of an organization: what it is called, how the console looks for the person reading it, and how times and dates read. The reader opens it to rename the organization, copy its ID, or set its language and region, changes one or two values and saves them as one unit. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the breadcrumbs, the ⌘K palette and the `<main>`.
 
 ## When to use
 
-- Use settings-general for the first page of an organization's settings: its name, ID, website and accent colour, the theme, and the language and region.
+- Use settings-general for the first page of an organization's settings: its name, ID, website and accent color, the theme, and the language and region.
 - An onboarding step that asks for the same values can reuse its parts; the accent row is a `ColorSwatchPicker` and the theme row a `ThemePicker`.
 
 ## When not to use
@@ -26,7 +26,7 @@ Three `SettingsGroup`s, each with a `hint` and an `anchor` over a flush `Card :p
 
 ### C. Organization — `Input`, `FieldError`, `CopyText`, `InputGroup`, `ColorSwatchPicker`, `Tag` (required)
 
-Organization name is a large required `Input`; its row carries `required`, so the title ends in `*` (REQ-1), with no Required tag. Organization ID is a `CopyText`: the value in the code face with its copy button, read only, so it never looks like a field. Website is an `InputGroup` with an `https://` addon and `dir="ltr"`, optional and empty until set. Accent color is a `ColorSwatchPicker` of six swatches ordered by hue, named by `aria-label`; it depends on sales, so its title carries an accent `small` `Tag` labelled Upgrade to Pro (UPGRADE-1).
+Organization name is a large required `Input`; its row carries `required`, so the title ends in `*`, with no Required tag. Organization ID is a `CopyText`: the value in the code face with its copy button, read only, so it never looks like a field. Website is an `InputGroup` with an `https://` addon and `dir="ltr"`, optional and empty until set. Accent color is a `ColorSwatchPicker` of six swatches ordered by hue, named by `aria-label`; it depends on sales, so its title carries an accent `small` `Tag` labelled Upgrade to Pro.
 
 ### D. Appearance — `ThemePicker`, `Switch` (required)
 
@@ -50,11 +50,11 @@ Leaving with edits opens the unsaved-changes `ConfirmDialog` from `useLeaveGuard
 
 ## Data
 
-The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the page opens on when `settings` is left out. Every visible string, the choice labels included (accent colours, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
+The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the preview passes, and the page never imports it: with no `settings` the form opens blank, with the neutral choices of `general-defaults.ts` and no Organization ID row. Every visible string, the choice labels included (accent colors, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
 
 | Prop                | Type                            | What it does                                                                                                                  |
 | ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `settings`          | `GeneralSettings`               | The saved values the form opens on and compares against; a new value resets the form to it.                                   |
+| `settings`          | `GeneralSettings`               | The saved values the form opens on and compares against; a new value resets the form to it. Left out, the form opens blank.   |
 | `defaultDraft`      | `Partial<GeneralSettings>`      | Unsaved edits the form opens with on top of `settings`, so it starts dirty.                                                   |
 | `loading`           | `boolean`                       | The first load is in flight: Skeleton rows replace the groups.                                                                |
 | `error`             | `string`                        | Why the first load failed, in a danger Alert with Try again.                                                                  |
@@ -70,14 +70,14 @@ The page takes the saved settings and the requests' state through props and emit
 | `retry`   | `(event)`         | Try again after a failed first load.                          |
 | `discard` | `(event)`         | Discard; the draft is already back to `settings`.             |
 
-To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and delete `sample.ts` and its import.
+To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and render it once the settings arrive (`loading` until then). Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
 - Keep preferences that apply immediately (Theme, Keyboard shortcuts) out of Save, and say so in the group hint.
 - Mark a required row with `required` on its `SettingsRow`, which puts `*` after its title.
 - Validate on Save only, show the error at its field and move focus to the first field in error.
-- Pass accent colours that read on both themes, and name every swatch.
+- Pass accent colors that read on both themes, and name every swatch.
 
 ## Don't
 
@@ -104,7 +104,7 @@ To go live, render the page from a route that owns the requests, bind `theme` an
 
 ## States
 
-- Saved: the saved settings and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
+- Saved: `settings` as an app passes them and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
 - Loading: `loading`; Skeleton cards in place of the groups.
 - Error: `error`; a danger Alert with Try again in place of the groups.
 - SaveError: `saveError` with an edited time zone (`defaultDraft`); the reason beside Save, which retries.

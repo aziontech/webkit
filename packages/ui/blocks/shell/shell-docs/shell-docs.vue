@@ -20,14 +20,6 @@
 
   import { DOCS_COPY, type DocsCopy } from './docs-copy'
   import { ShellDocsInjectionKey } from './injection-key'
-  import {
-    sampleFooterColumns,
-    sampleNavigation,
-    sampleOutlineGroups,
-    sampleSections,
-    sampleSocials,
-    sampleStatus
-  } from './sample'
 
   /** One link of a footer column. */
   export interface ShellDocsFooterLink {
@@ -80,17 +72,17 @@
   export type ShellDocsLabels = Partial<DocsCopy>
 
   export interface ShellDocsProps {
-    /** The top-bar sections. Left out, the sample sections render. */
+    /** The top-bar sections. Left out, the bar shows none. */
     sections?: DocLayoutSection[]
-    /** The sidebar tree. Left out, the sample docs tree renders. */
+    /** The sidebar tree. Left out, the rail has no rows. */
     navigation?: DocLayoutNavGroup[]
-    /** The link groups under the table of contents. Left out, the sample groups render. */
+    /** The link groups under the table of contents. Left out, none show. */
     outlineGroups?: DocTableOfContentsGroup[]
-    /** The footer's link columns. Left out, the sample columns render. */
+    /** The footer's link columns. Left out, none show. */
     footerColumns?: ShellDocsFooterColumn[]
-    /** The footer's social profiles. Left out, the sample profiles render. */
+    /** The footer's social profiles. Left out, none show. */
     socials?: ShellDocsSocial[]
-    /** The system status the footer reports, from the app's status source. Left out, the sample status renders; null shows none. */
+    /** The system status the footer reports, from the app's status source. Left out or null, none shows. */
     status?: ShellDocsStatus | null
     /** The languages the footer's picker offers. Left out or empty, English and Portuguese (Brazil) render. */
     languages?: LanguageSelectOption[]
@@ -99,12 +91,12 @@
   }
 
   const props = withDefaults(defineProps<ShellDocsProps>(), {
-    sections: () => sampleSections,
-    navigation: () => sampleNavigation,
-    outlineGroups: () => sampleOutlineGroups,
-    footerColumns: () => sampleFooterColumns,
-    socials: () => sampleSocials,
-    status: () => sampleStatus,
+    sections: () => [],
+    navigation: () => [],
+    outlineGroups: () => [],
+    footerColumns: () => [],
+    socials: () => [],
+    status: null,
     languages: () => [],
     labels: () => ({})
   })
@@ -116,7 +108,7 @@
   const language = defineModel<string>('language', { default: 'en' })
 
   const slots = defineSlots<{
-    /** The page body: the route's article; the sample guide stands in for RouterView. */
+    /** The page body: the route's article; a stand-in guide renders while it is empty. */
     default?(): unknown
     /** Palette groups of the app, listed before the navigation pages. */
     search?(props: { query: string }): unknown

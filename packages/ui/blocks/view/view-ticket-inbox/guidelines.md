@@ -1,4 +1,4 @@
-# Ticket inbox
+# ViewTicketInbox
 
 The support agent's inbox. An agent opens a saved view (their own open tickets, the unassigned queue, what is overdue), scans what needs an answer first, opens a ticket, and moves several tickets at once: assigns them, changes their status, merges duplicates or closes them. It follows Zendesk views, the Freshdesk ticket list and the Help Scout mailbox, on the house list page. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -17,7 +17,7 @@ The support agent's inbox. An agent opens a saved view (their own open tickets, 
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Tickets` and one sentence. The one action is the primary medium Create ticket. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render; with live tickets and no `now` the countdowns read the real clock.
+Title `Tickets` and one sentence. The one action is the primary medium Create ticket. `ConfigProvider` only fixes the clock (`now`) for a test, a preview or a server render; with no `now` the countdowns read the real clock.
 
 ### B. Views and filter — `Select`, `CollectionControls` (required)
 
@@ -25,7 +25,7 @@ The controls band (`parts/inbox-controls.vue`). A `Select` labelled View leads i
 
 ### C. Bulk actions — `SelectionBar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
 
-`parts/ticket-bulk-actions.vue`, a `SelectionBar` docked at the bottom of the list while tickets are selected (decision SEL-1): `3 selected` (spoken through the shared announcer), `Select all 12 tickets` in its `#start` once the whole page is ticked and more match (`selectAllMatching`), Clear selection, then, in `#actions`, Assign (an agent menu, each agent with their avatar and presence), Change status (the five statuses), Merge (disabled with a reason under two tickets) and Close. Every label counts the selection: `Assign (3)`. Merge and Close ask first, in a `ConfirmDialog`: Merge lists the selected tickets in a `RadioGroup` named Ticket to keep (the first one picked by default) and confirms with `Merge 3 tickets`; Close confirms with `Close 3 tickets`. Assign and Change status act on the pick. The menus open upward, away from the bottom edge. An action emits `bulk-action`, clears the selection and returns focus to the table's header checkbox; the app saves, refreshes the list and confirms in a toast.
+`parts/ticket-bulk-actions.vue`, a `SelectionBar` docked at the bottom of the list while tickets are selected: `3 selected` (spoken through the shared announcer), `Select all 12 tickets` in its `#start` once the whole page is ticked and more match (`selectAllMatching`), Clear selection, then, in `#actions`, Assign (an agent menu, each agent with their avatar and presence), Change status (the five statuses), Merge (disabled with a reason under two tickets) and Close. Every label counts the selection: `Assign (3)`. Merge and Close ask first, in a `ConfirmDialog`: Merge lists the selected tickets in a `RadioGroup` named Ticket to keep (the first one picked by default) and confirms with `Merge 3 tickets`; Close confirms with `Close 3 tickets`. Assign and Change status act on the pick. The menus open upward, away from the bottom edge. An action emits `bulk-action`, clears the selection and returns focus to the table's header checkbox; the app saves, refreshes the list and confirms in a toast.
 
 ### D. Ticket table — `Card`, `DataTable`, `DataTablePagination`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `useCollection` (required)
 
@@ -41,7 +41,7 @@ A danger `Alert` with Try again takes the table's place; the controls stay, disa
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the sample tickets, views, agents and clock the block renders when `tickets`, `views` and `agents` are left out (none of it while `loading` is set, and only the views while `error` is set: the views load before the tickets, so the View select keeps naming the view that failed); `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators; `statusLabel` reads each status's words from the copy catalog (`statusNew` … `statusSolved`), so the status cell, the Change status menu and the Status filter values translate through `labels` while `status` stays the English key.
+The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the tickets, views, agents and clock the preview and the variants pass; with `tickets` left out the page says You're all caught up. Keep passing `views` while `error` is set: the views load before the tickets, so the View select keeps naming the view that failed; `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators; `statusLabel` reads each status's words from the copy catalog (`statusNew` … `statusSolved`), so the status cell, the Change status menu and the Status filter values translate through `labels` while `status` stays the English key.
 
 | Prop                  | Type                  | What it does                                                                                                    |
 | --------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -54,6 +54,7 @@ The block takes its records through props and emits every action; it fetches not
 | `error`               | `string`              | Why the load failed, shown in the danger `Alert` with Try again.                                                |
 | `defaultQuery`        | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the inbox already filtered.                               |
 | `defaultSelectedKeys` | `string[]`            | Ticket numbers selected on mount.                                                                               |
+| `labels`              | `TicketInboxLabels`   | Copy that replaces the English defaults, key by key.                                                            |
 
 | Event            | Payload                               | When                                                                                                                    |
 | ---------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -68,6 +69,7 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { useTicketInbox } from '@/api'
   import ViewTicketInbox from './view-ticket-inbox.vue'
 
   const { viewKey, tickets, views, agents, pending, error, refresh, runBulk, openTicket } =
@@ -83,15 +85,15 @@ To go live, render the block from a page that owns the requests and pass what th
     :agents="agents"
     :loading="pending"
     :error="error ? loadError : ''"
-    @open="(event, ticket) => openTicket(ticket.id)"
-    @bulk-action="(event, payload) => runBulk(payload)"
+    @open="(_event, ticket) => openTicket(ticket.id)"
+    @bulk-action="(_event, payload) => runBulk(payload)"
     @refresh="refresh"
     @retry="refresh"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import. A queue too large for the browser moves to `useCollection` server mode (`fetch`), which pages and filters on the server.
+Then you may delete `sample.ts` with the variants: the page imports neither. A queue too large for the browser moves to `useCollection` server mode (`fetch`), which pages and filters on the server.
 
 ## Do
 
@@ -126,7 +128,7 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 
 ## States
 
-- Default: My open tickets with four tickets, one overdue, one paused, two unread, the sample clock fixed; views, filter, sorting, selection, bulk actions and paging wired.
+- Default: My open tickets with four tickets, one overdue, one paused, two unread, the clock fixed with `now`; views, filter, sorting, selection, bulk actions and paging wired.
 - Empty: My open tickets holds no ticket (`tickets` is `[]`); You're all caught up with Show all open tickets.
 - Loading: the first load (`loading` with no tickets); the disabled controls and the table's loading rows.
 - Error: the tickets did not load (`error` is set); a danger Alert with the message and Try again.

@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import TopBarCreation from '../../../../blocks/top-bar/top-bar-creation/top-bar-creation.vue'
 
+const account = { name: 'Jane Doe', email: 'jane.doe@example.com' }
+
 afterEach(() => cleanup())
 describe('top-bar/top-bar-creation', () => {
   it('makes the back control a link to the list it came from', () => {
@@ -37,6 +39,12 @@ describe('top-bar/top-bar-creation', () => {
     expect(href).toBe('/resources')
   })
 
+  it('shows no account when none is passed', () => {
+    const view = render(TopBarCreation)
+    expect(view.queryByRole('button', { name: /Account menu$/ })).toBeNull()
+    expect(view.container.textContent).not.toContain('Amy Chen')
+  })
+
   it('shows the account photo when the user has one', () => {
     const photo = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
     const view = render(TopBarCreation, {
@@ -53,7 +61,7 @@ describe('top-bar/top-bar-creation', () => {
   })
 
   it('emits account-select with the chosen menu item', async () => {
-    const view = render(TopBarCreation)
+    const view = render(TopBarCreation, { props: { account } })
     await fireEvent.click(view.getByRole('button', { name: /Account menu$/ }))
     const logout = await waitFor(() => {
       const item = Array.from(document.body.querySelectorAll('[role="menuitem"]')).find((el) =>

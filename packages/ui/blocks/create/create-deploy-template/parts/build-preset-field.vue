@@ -5,7 +5,6 @@
 
   import type { DeployTemplateLabels } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import { samplePresets } from '../sample'
 
   export interface BuildPresetFieldProps {
     /** The preset found in the project; empty when nothing in it names a framework. */
@@ -34,7 +33,7 @@
   <Field>
     <Field.Label>{{ copy.presetLabel }}</Field.Label>
     <Select
-      :options="samplePresets"
+      :options="copy.presets"
       v-model="preset"
       size="large"
       :placeholder="copy.presetPlaceholder"

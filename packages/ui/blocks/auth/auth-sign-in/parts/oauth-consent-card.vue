@@ -8,8 +8,8 @@
   import { computed, ref, useId } from 'vue'
 
   import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import { oauthClient, oauthScopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
+  import RequestMissingCard from './request-missing-card.vue'
   import ScopeList, { type AuthScope } from './scope-list.vue'
   import SignedInAs, { type AuthAccount } from './signed-in-as.vue'
 
@@ -31,11 +31,11 @@
   export type OauthConsentResult = '' | 'allowed' | 'denied'
 
   export interface OauthConsentCardProps {
-    /** The app that asks for access; left out, the sample app. */
+    /** The app that asks for access; left out, the card says the request was not found. */
     client?: AuthOauthClient
-    /** The signed-in account; left out, the sample account. */
+    /** The signed-in account; left out, no account shows. */
     account?: AuthAccount
-    /** The permissions the app asks for; left out, the sample scopes. */
+    /** The permissions the app asks for; left out, no list shows. */
     scopes?: AuthScope[]
     /** The app is recording the answer: the pressed button spins and the other locks. */
     loading?: boolean
@@ -50,9 +50,9 @@
   }
 
   const props = withDefaults(defineProps<OauthConsentCardProps>(), {
-    client: () => oauthClient,
-    account: () => signedInAccount,
-    scopes: () => oauthScopes,
+    client: undefined,
+    account: undefined,
+    scopes: () => [],
     loading: false,
     error: '',
     result: '',
@@ -92,7 +92,15 @@
 </script>
 
 <template>
-  <AuthCard wide>
+  <RequestMissingCard
+    v-if="!client"
+    :title="copy.authorizeMissingTitle"
+    :description="copy.authorizeMissing"
+  />
+  <AuthCard
+    v-else
+    wide
+  >
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
       :aria-labelledby="titleId"
@@ -151,12 +159,14 @@
       </Alert>
 
       <SignedInAs
+        v-if="account"
         :account="account"
         :copy="copy"
         :disabled="!!pending || settled"
       />
 
       <ScopeList
+        v-if="scopes.length"
         :heading-id="scopesId"
         :client="client.name"
         :copy="copy"

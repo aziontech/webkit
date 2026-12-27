@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import DetailVersion from '../detail-version.vue'
-  import { sampleVersions } from '../sample'
+  import { sampleVersionPage, sampleVersions } from '../sample'
 
   const versions = sampleVersions.map((entry) =>
     entry.state === 'deployed' ? { ...entry, state: 'ready' as const } : entry
@@ -11,6 +11,7 @@
 
 <template>
   <DetailVersion
+    v-bind="sampleVersionPage"
     version-id="AEO25I38"
     :versions="versions"
     :live-unknown-reason="reason"

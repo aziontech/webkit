@@ -29,6 +29,8 @@
   }
 
   export interface AddRecordDrawerProps {
+    /** The zone the record belongs to, such as example.com: read in the description and shown after the name. Left out, neither names it. */
+    zone?: string
     /** The record to edit: the drawer reads Edit record with its values and a Save button. Left out, it adds a new one. */
     record?: AddRecordValues | null
     /** Renders the Add record button that opens the drawer; false when the page opens it through `v-model:open`. */
@@ -40,6 +42,7 @@
   }
 
   const props = withDefaults(defineProps<AddRecordDrawerProps>(), {
+    zone: '',
     record: null,
     trigger: true,
     loading: false,
@@ -54,7 +57,16 @@
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
   const uid = useId()
 
-  const zoneSuffix = '.example.com'
+  const drawerDescription = computed(() => {
+    if (props.record) {
+      return props.zone
+        ? copy.value.editRecordDescriptionIn(props.zone)
+        : copy.value.editRecordDescription
+    }
+    return props.zone
+      ? copy.value.addRecordDescriptionIn(props.zone)
+      : copy.value.addRecordDescription
+  })
 
   const defaultRecordType = computed(() => ({
     value: 'A',
@@ -162,7 +174,7 @@
     data-block="create/create-drawer"
     :open="open"
     :title="editing ? copy.editRecord : copy.addRecord"
-    :description="editing ? copy.editRecordDescription : copy.addRecordDescription"
+    :description="drawerDescription"
     :mode="editing ? 'edit' : 'create'"
     :shortcut-label="editing ? copy.editRecord : copy.addRecord"
     :labels="labels"
@@ -207,7 +219,7 @@
               :placeholder="copy.recordNamePlaceholder"
               @update:model-value="errors.name = ''"
             />
-            <InputGroup.Addon>{{ zoneSuffix }}</InputGroup.Addon>
+            <InputGroup.Addon v-if="zone">.{{ zone }}</InputGroup.Addon>
           </InputGroup>
           <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
           <Field.Description v-else>

@@ -62,14 +62,16 @@
   export type ServiceMonitoringDashboardLabels = Partial<ServiceMonitoringCopy>
 
   export interface ServiceMonitoringDashboardProps {
-    /** One tile per service. Left out, the sample renders. */
+    /** One tile per service. Left out, the page shows no tiles. */
     services?: ServiceMonitoringService[]
-    /** Latency percentiles over the window. Left out, the sample renders. */
+    /** Latency percentiles over the window. Left out, the card shows its empty state. */
     latency?: ServiceMonitoringSeriesData
-    /** Error rates over the window. Left out, the sample renders. */
+    /** Error rates over the window. Left out, the card shows its empty state. */
     errorRate?: ServiceMonitoringSeriesData
-    /** The alerts still open; pass an empty list when none is. Left out, the sample renders. */
+    /** The alerts still open; empty or left out, the rail says none is open. */
     alerts?: ServiceMonitoringAlert[]
+    /** The moment the alert times count from. Left out, the real clock. */
+    now?: Date
     /** The metrics for the window are loading. */
     loading?: boolean
     /** Why the metrics could not load; one danger alert under the heading shows it with Try again and every card shows a quiet band. */
@@ -83,6 +85,7 @@
     latency: undefined,
     errorRate: undefined,
     alerts: undefined,
+    now: undefined,
     loading: false,
     error: '',
     labels: () => ({})
@@ -101,7 +104,7 @@
     ...props.labels
   }))
 
-  const { services, latency, errorRate, alerts, clock, deltaLabel, formatLatency, formatRate } =
+  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
     useDashboardServiceMonitoring(
       () => props,
       timeWindow,
@@ -192,7 +195,7 @@
 
     <div class="layout-boundary-inline shrink-0 pb-(--layout-boundary-end) xl:contents">
       <ConfigProvider
-        :now="clock"
+        :now="now"
         class="layout-column xl:contents"
       >
         <OpenAlerts

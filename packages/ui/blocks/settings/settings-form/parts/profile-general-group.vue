@@ -8,8 +8,8 @@
   import SettingsRow from '@aziontech/ui/settings-row'
 
   import { useFormCopy } from '../composables/use-form-copy'
+  import type { ProfileAccountErrors, ProfileAccountForm } from '../lib/profile-account'
   import type { ProfileGroupProps } from '../lib/profile-group'
-  import type { ProfileAccountErrors, ProfileAccountForm } from '../sample'
 
   const props = withDefaults(defineProps<ProfileGroupProps>(), { labels: () => ({}) })
   const form = defineModel<ProfileAccountForm>('form', { required: true })
@@ -49,6 +49,7 @@
             </div>
           </SettingsRow>
           <SettingsRow
+            v-if="form.clientId"
             :title="copy.clientId"
             :description="copy.clientIdDescription"
           >

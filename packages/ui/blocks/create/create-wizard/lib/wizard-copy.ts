@@ -1,8 +1,14 @@
+import type {
+  ServiceWizardCachePolicy,
+  ServiceWizardOriginField,
+  ServiceWizardOriginType
+} from './service-wizard'
+
 export const WIZARD_COPY = {
   console: 'Console',
   home: 'Azion home',
   accountSettings: 'Account settings',
-  account: 'Jane Doe',
+  account: '',
   shortcutGroup: 'Page',
   nextStep: 'Next step',
   required: 'This field is required.',
@@ -61,11 +67,12 @@ export const WIZARD_COPY = {
   countriesPlaceholder: 'US\nCA',
   countriesHelper: 'One or more countries, one two-letter ISO 3166-1 code per line, such as US.',
 
-  choosePolicy: 'Choose a policy to continue',
+  choosePolicy: 'Select a policy to continue',
   findPolicy: 'Find policy',
   policies: 'Policies',
   moduleOffTag: 'IP Filtering Off',
   morePolicies: (count: number) => `${count} more. Type to narrow the list.`,
+  noPolicies: 'No policies yet. Create one, or continue without it.',
   noPolicyMatch: (query: string) => `No policy matches “${query}”.`,
   createPolicy: 'Create policy',
   continueWithoutPolicy: 'Continue without a policy',
@@ -130,6 +137,7 @@ export const WIZARD_COPY = {
   projectNameHint: 'Lowercase letters, numbers, and hyphens.',
   searchProjects: 'Search projects',
   projects: 'Projects',
+  noProjects: 'No projects yet. Create one with New project.',
   noProjectMatch: (query: string) =>
     `No project matches “${query}”. Create one instead, or clear the search.`,
 
@@ -142,6 +150,7 @@ export const WIZARD_COPY = {
     'Created with the service, on the default settings. Change them from Deployments once it exists.',
   searchDeployments: 'Search deployments',
   deployments: 'Deployments',
+  noDeployments: 'No deployments yet. One can be created with the service.',
   noDeploymentMatch: (query: string) =>
     `No deployment matches “${query}”. Create one instead, or clear the search.`,
 
@@ -151,6 +160,8 @@ export const WIZARD_COPY = {
     'Where the project fetches from when the cache does not already hold the answer. Add one now, or bind one later.',
   originTypeHint:
     'Decides what the origin is addressed by: a host, a storage location, or a region.',
+
+  noStorageLocations: 'No storage location yet. Create one first, or select another type.',
 
   advanced: 'Advanced',
   advancedHint:
@@ -192,7 +203,140 @@ export const WIZARD_COPY = {
   environmentHint: 'Which environment this binding lands on.',
   environmentHelper: 'The domain answers on the environment it is bound to.',
   certificate: 'Certificate',
-  certificateHint: 'One certificate per service, not per domain on it.'
+  certificateHint: 'One certificate per service, not per domain on it.',
+
+  projectModes: [
+    { label: 'Existing project', value: 'existing' },
+    { label: 'New project', value: 'new' }
+  ],
+  cachePolicies: [
+    {
+      value: 'images',
+      label: 'Image caching',
+      description:
+        'Caches images for a long TTL and ignores the query string, so one object serves every variation of the same file.',
+      fields: [
+        {
+          name: 'extensions',
+          label: 'Extension matches',
+          placeholder: 'jpg, jpeg, png, gif, webp, avif, svg, ico, bmp, tiff',
+          required: true,
+          description:
+            'Comma-separated. The policy applies to requests whose path ends in one of them.'
+        }
+      ]
+    },
+    {
+      value: 'files-optimization',
+      label: 'File optimization',
+      description:
+        'Caches static assets and compresses them on the way out. The template carries the TTLs and the cache key.',
+      fields: []
+    }
+  ] as ServiceWizardCachePolicy[],
+  originTypes: [
+    { value: 'http', label: 'HTTP', description: 'An origin server, reached by host name.' },
+    {
+      value: 'storage',
+      label: 'Storage',
+      description: 'A storage location in this workspace, read by name and prefix.'
+    },
+    {
+      value: 'live-ingest',
+      label: 'Live Ingest',
+      description: 'A region a live stream is ingested from.'
+    }
+  ],
+  originFields: {
+    http: [
+      {
+        kind: 'text',
+        name: 'address',
+        label: 'Origin address',
+        placeholder: 'origin.example.com',
+        required: true,
+        description: 'The host the project fetches from. No scheme.'
+      },
+      {
+        kind: 'text',
+        name: 'path',
+        label: 'Path',
+        placeholder: '/',
+        description: 'Prefixed to the request path before it reaches the origin.'
+      },
+      {
+        kind: 'text',
+        name: 'uriPrefix',
+        label: 'Apply when $uri starts with',
+        placeholder: '/api',
+        description: 'Leave it empty to send every request to this origin.'
+      }
+    ],
+    storage: [
+      {
+        kind: 'select',
+        name: 'location',
+        label: 'Location',
+        placeholder: 'Select a location',
+        options: [],
+        required: true,
+        description: 'A storage location in this workspace.'
+      },
+      {
+        kind: 'text',
+        name: 'prefix',
+        label: 'Prefix',
+        placeholder: 'assets/',
+        description: 'The folder inside the location the origin reads from.'
+      }
+    ],
+    'live-ingest': [
+      {
+        kind: 'select',
+        name: 'region',
+        label: 'Region',
+        placeholder: 'Select a region',
+        options: [
+          { value: 'br-east-1', label: 'br-east-1, South America' },
+          { value: 'us-east-1', label: 'us-east-1, North America' }
+        ],
+        required: true,
+        description: 'Where the stream is ingested. Select the one closest to the broadcaster.'
+      }
+    ]
+  } as Record<ServiceWizardOriginType, ServiceWizardOriginField[]>,
+  domainTypes: [
+    { label: 'Free platform domain', value: 'platform' },
+    { label: 'Your own domain', value: 'own' }
+  ],
+  deploymentModes: [
+    { label: 'Create one', value: 'auto' },
+    { label: 'Use existing', value: 'existing' }
+  ],
+  environmentOptions: [
+    {
+      value: 'Production',
+      label: 'Production',
+      description: 'Live traffic. One version serves the domain, and deploying replaces it.'
+    },
+    {
+      value: 'Preview',
+      label: 'Preview',
+      description:
+        'Every other branch. Each version keeps its own URL, so a build can be read before it is live.'
+    }
+  ],
+  certificateOptions: [
+    { value: 'lets_encrypt', label: 'Let’s Encrypt' },
+    { value: 'shared_san', label: 'Shared SAN' },
+    { value: 'own', label: 'A certificate you upload' }
+  ],
+  tlsVersionOptions: [
+    { value: 'tls_1_0', label: 'TLS 1.0' },
+    { value: 'tls_1_1', label: 'TLS 1.1' },
+    { value: 'tls_1_2', label: 'TLS 1.2' },
+    { value: 'tls_1_3', label: 'TLS 1.3' }
+  ]
 }
 
 export type WizardCopy = typeof WIZARD_COPY

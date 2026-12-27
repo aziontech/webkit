@@ -3,7 +3,7 @@
   "name": "TopBarAuth",
   "title": "Blocks/TopBar/TopBarAuth",
   "surface": "app",
-  "summary": "The console bar for the signed-out and onboarding screens: sign in, sign up, password recovery and the first-run steps. A `AppHeader` in its default `content` placement with the brand at the start and one outlined Documentation button at the end. There is no navigation, no search and no account control, because there is no session to act on yet. Built from `AppHeader`, `Button` and `Brand`.",
+  "summary": "The bar of the screens people see before they are signed in: sign in, sign up, password recovery and the first setup steps. It holds the brand and a link to the documentation, and nothing that needs a session. Once people are signed in use `shell/shell-console`; in a create flow use `top-bar/top-bar-creation`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -27,6 +27,7 @@
   "skills": ["azion-ui-navigation", "azion-ui-layout"],
   "primary": {
     "name": "Default",
+    "summary": "The only state: the bar never changes between signed-out steps.",
     "file": "top-bar-auth.vue"
   },
   "files": ["auth-copy.ts"],

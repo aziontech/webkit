@@ -7,7 +7,6 @@ import {
 import { computed, type ComputedRef, ref, watch } from 'vue'
 
 import type { CardCopy } from './card-copy'
-import { sampleApplications } from './sample'
 import type { CardViewApplication, CardViewProps } from './view-card.vue'
 
 /** A field a card can show, as label and value. */
@@ -94,9 +93,7 @@ export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): 
   const fields = computed(() => fieldsOf(copy()))
   const properties = computed(() => propertiesOf(copy()))
   const columns = computed(() => columnsOf(copy()))
-  const applications = computed<CardViewApplication[]>(
-    () => source().applications ?? (source().loading || source().error ? [] : sampleApplications)
-  )
+  const applications = computed<CardViewApplication[]>(() => source().applications ?? [])
   const items = ref<CardViewApplication[]>([])
   watch(
     applications,

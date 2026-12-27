@@ -2,14 +2,17 @@
   import { computed, nextTick, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
-  import { samplePolicy, samplePolicyModules, samplePolicyTabs } from '../sample'
+  import { policyModules, policyTabs } from '../lib/resource-options'
   import { useSettingsDraft } from '../use-settings-draft'
   import PolicyGroups, { type PolicySettingsRecord } from './policy-groups.vue'
+  import SettingsNoRecord from './settings-no-record.vue'
   import SettingsTabPage from './settings-tab-page.vue'
 
   export interface PolicySettingsPageProps {
-    /** The saved policy the form opens on. Left out, the sample renders. */
+    /** The saved policy the form opens on. Left out, an empty state takes the form's place. */
     record?: PolicySettingsRecord
+    /** The project the policy protects, shown read-only under General; left out, the row is not shown. */
+    projectName?: string
     /** Unsaved edits the form opens with, so the save bar is up. */
     defaultDraft?: Partial<PolicySettingsRecord>
     /** The save is in flight: the fields turn read-only, Discard locks and Save spins. */
@@ -22,6 +25,7 @@
 
   const props = withDefaults(defineProps<PolicySettingsPageProps>(), {
     record: undefined,
+    projectName: '',
     defaultDraft: () => ({}),
     loading: false,
     error: '',
@@ -33,7 +37,13 @@
     submit: [event: Event, values: PolicySettingsRecord]
   }>()
 
-  const record = computed(() => props.record ?? samplePolicy)
+  const NO_POLICY: PolicySettingsRecord = {
+    name: '',
+    active: false,
+    debugRules: false,
+    modules: []
+  }
+  const record = computed<PolicySettingsRecord>(() => props.record ?? NO_POLICY)
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -72,8 +82,9 @@
   <SettingsTabPage
     data-block="edit/edit-resource"
     v-model:tab="activeTab"
-    :tabs="samplePolicyTabs"
-    :name="record.name"
+    :tabs="policyTabs(copy)"
+    :name="record.name || copy.settingsTitle"
+    :empty="!props.record"
     :title="copy.settingsTitle"
     :description="copy.policyDescription"
     docs-href="https://example.com/docs/security-policies"
@@ -84,7 +95,15 @@
     @save="save"
     @discard="discard"
   >
-    <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
+    <SettingsNoRecord
+      v-if="!props.record"
+      :heading-level="2"
+      :labels="labels"
+    />
+    <fieldset
+      v-else
+      class="m-0 flex min-w-0 flex-col border-0 p-0"
+    >
       <legend class="sr-only">{{ copy.settingsTitle }}</legend>
       <PolicyGroups
         ref="groupsEl"
@@ -92,7 +111,8 @@
         v-model:active="form.active"
         v-model:debug-rules="form.debugRules"
         v-model:selected-keys="form.modules"
-        :modules="samplePolicyModules"
+        :modules="policyModules(copy)"
+        :project-name="projectName"
         :name-invalid="nameError"
         :readonly="saving"
         :labels="labels"

@@ -3,7 +3,7 @@
   "name": "AccountDeploymentSettings",
   "title": "Blocks/Account/AccountDeploymentSettings",
   "surface": "app",
-  "summary": "The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then `Tabs` with three tabs: Deployment Settings (first), Services and Service defaults, whose trigger is marked dirty while the defaults have unsaved changes; `v-model:tab` picks the open one. Service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` (Single, Versioned or Always latest, which deploys every build and serves one environment) and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). Services: a `PropertyFilter` over Service, Deployment Setting and Environment, as on the lists, beside the service count and a warning `Tag` with how many share a setting (a `ListState` no-match state with Clear filters when nothing matches) and, in a flush `Card`, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table `CollectionControls` row (its filter, Refresh, Download CSV and the preferences) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; the first load of the services and no services draw one `ListState`; a 403 shows the permission state and a 404 not found. With your data, create, edit, clone and delete emit and their toasts wait for the app's `pending` and `actionError`; with the sample they apply at once. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "How every deploy in the account routes, on three tabs: the Deployment Settings, the environments of each service with the setting they publish with, and the defaults of the next service. Use it for account-wide deployment policies; for the settings of one service use `edit/edit-resource#DeployableSettings`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -21,7 +21,16 @@
     "configurações de deploy",
     "padrões de deploy",
     "política de deploy",
-    "vincular ambiente"
+    "vincular ambiente",
+    "build deployment settings",
+    "deploy configuration",
+    "workload deployment defaults",
+    "build settings",
+    "create deployment settings",
+    "deployment settings drawer",
+    "configurações de build",
+    "implantação",
+    "criar configuração de deploy"
   ],
   "products": ["Deployments"],
   "skills": [
@@ -33,10 +42,13 @@
   ],
   "primary": {
     "name": "Default",
-    "file": "account-deployment-settings.vue"
+    "summary": "Use as the starting page: five settings, one of them shared by two services, four services to rebind, and create, edit, clone and delete wired.",
+    "file": "account-deployment-settings.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
+    "sample-requests.ts",
     "deployment-policies.ts",
     "use-setting-actions.ts",
     "deployment-settings-copy.ts",
@@ -50,25 +62,25 @@
   "variants": [
     {
       "name": "UnsavedChanges",
-      "summary": "Opens on Service defaults with the binding policy changed from Strict to Flexible: the tab shows its unsaved dot and the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.",
+      "summary": "Use while the defaults differ from the saved ones: Service defaults shows its unsaved dot and a SaveBar with Discard and Save.",
       "file": "variants/unsaved-changes.vue",
       "visual": true
     },
     {
       "name": "Empty",
-      "summary": "An account with no service yet: the Services tab shows its `ListState` empty state and the Deployment Settings table holds only Default.",
+      "summary": "Use for an account with no service yet: the Services tab shows its empty state and the table holds only Default.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.",
+      "summary": "Use on the first load: Skeletons in place of the default Selects and the services, and loading rows in the table.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The page data did not load (`loadError`): a danger `Alert`, The deployment settings didn't load., with the reason and Try again (`retry`) replaces the tabs; a 403 shows the permission state and a 404 not found instead. No sample shows.",
+      "summary": "Use when the page data did not load: a danger alert with the reason and Try again replaces the tabs; a 403 or a 404 shows its own state instead.",
       "file": "variants/error.vue",
       "visual": true,
       "stability": "preview"

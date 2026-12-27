@@ -1,8 +1,11 @@
 <script setup lang="ts">
   import CreateTicket from '../create-ticket.vue'
-  import { sampleCreated } from '../sample'
+  import { sampleCreated, sampleDirectory } from '../sample'
 </script>
 
 <template>
-  <CreateTicket :created="sampleCreated" />
+  <CreateTicket
+    v-bind="sampleDirectory"
+    :created="sampleCreated"
+  />
 </template>

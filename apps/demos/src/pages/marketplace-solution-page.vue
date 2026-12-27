@@ -3,10 +3,15 @@
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { sampleApplications } from '../blocks/view-marketplace.sample'
+  import {
+    sampleApplications,
+    sampleSolution,
+    sampleSolutionChangelog
+  } from '../blocks/view-marketplace.sample'
   import SolutionPage, {
     type SolutionIntegration
   } from '../blocks/view-marketplace-parts-solution-page.vue'
+  import WaitingRoomUsage from '../blocks/view-marketplace-waiting-room-usage.vue'
   import {
     applicationPath,
     findSolution,
@@ -25,7 +30,8 @@
 
   const described = computed<SolutionIntegration | undefined>(() => {
     const found = solution.value
-    if (!found || found.configurable) return undefined
+    if (!found) return undefined
+    if (found.configurable) return sampleSolution
     return {
       ...found,
       context: CONTEXTS[found.context],
@@ -83,8 +89,15 @@
     :integration="described"
     :installs="solutionInstalls(solution.id)"
     :applications="sampleApplications"
+    :changelog="solution.configurable ? sampleSolutionChangelog : []"
     :running="solutionRunning(solution.id)"
     @install="onInstall"
-  />
+  >
+    <template
+      v-if="solution.configurable"
+      #usage
+      ><WaitingRoomUsage
+    /></template>
+  </SolutionPage>
   <NotFoundPage v-else />
 </template>

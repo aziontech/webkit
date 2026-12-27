@@ -35,6 +35,7 @@ export const RESOURCE_COPY = {
   status: 'Status',
   lastModified: 'Last modified',
   created: 'Created',
+  activeVersion: 'Active version',
   source: 'Source',
   framework: 'Framework',
   environment: 'Environment',

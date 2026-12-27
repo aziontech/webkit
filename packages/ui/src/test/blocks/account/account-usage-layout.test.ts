@@ -5,6 +5,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import AccountUsage from '../../../../blocks/account/account-usage/account-usage.vue'
+import { sampleLimits, samplePlan } from '../../../../blocks/account/account-usage/sample'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountUsage, {
+    ...options,
+    props: { limits: sampleLimits, plan: samplePlan, ...options.props }
+  })
 
 afterEach(() => {
   cleanup()
@@ -17,7 +24,7 @@ describe('account/account-usage layout', () => {
     async (dir) => {
       await page.viewport(1280, 900)
       document.documentElement.dir = dir
-      const view = render(AccountUsage)
+      const view = renderPage()
       for (const item of view.getAllByTestId('usage-bands__item')) {
         const [included, percent] = [...item.querySelectorAll('p bdi')]
           .slice(-2)

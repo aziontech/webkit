@@ -6,8 +6,9 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import type { ShellConsoleNotification } from '../console-types'
   import NotificationList from '../parts/notification-list.vue'
-  import { sampleNotifications, sampleShellConsole, type ShellConsoleNotification } from '../sample'
+  import { sampleNotifications, sampleShellConsole } from '../sample'
   import ShellConsole from '../shell-console.vue'
 
   const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()

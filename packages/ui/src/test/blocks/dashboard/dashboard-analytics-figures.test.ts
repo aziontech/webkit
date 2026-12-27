@@ -6,51 +6,65 @@ import {
   metricProducts,
   overviewHighlights as highlightsFor,
   overviewSummary as summaryFor,
-  type PanelSeries,
-  seededFigure,
-  seededSeries,
   statusClassProperties
 } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
+import type { MetricsPageData } from '../../../../blocks/dashboard/dashboard-analytics/metrics-figures'
+import {
+  sampleMetricsData,
+  sampleOverviewData
+} from '../../../../blocks/dashboard/dashboard-analytics/sample-metrics'
 
 const periods = metricPeriods(ANALYTICS_COPY)
 const products = metricProducts(ANALYTICS_COPY)
 const overviewHighlights = highlightsFor(ANALYTICS_COPY)
 const overviewSummary = summaryFor(ANALYTICS_COPY)
 
-type Plotted = { series: PanelSeries[]; rate?: boolean }
-type Figure = { id: string; base: number; rate?: boolean }
+type Figure = { id: string; rate?: boolean }
+type Plot = { id: string; rate?: boolean }
+type Figures = Pick<MetricsPageData, 'tiles' | 'panels'>
 
 const sum = (values: readonly (number | null)[]) =>
   values.reduce<number>((total, value) => total + (value ?? 0), 0)
 
-function expectOneFigure(prefix: string, tiles: Figure[], plots: Plotted[]) {
-  for (const period of periods) {
+function expectOneFigure(
+  prefix: string,
+  tiles: Figure[],
+  plots: Plot[],
+  figures: (period: string) => Figures
+) {
+  for (const { value: period } of periods) {
+    const data = figures(period)
     const charted = new Map<string, number>()
     for (const plot of plots) {
-      for (const series of seededSeries(prefix, plot.series, period, plot.rate)) {
-        const total = sum(series.values)
-        const seen = charted.get(series.id)
-        if (seen !== undefined) expect(total, `${prefix} ${series.id} ${period.value}`).toBe(seen)
-        charted.set(series.id, total)
+      for (const series of data.panels[plot.id]!) {
+        const total = sum(series.values as (number | null)[])
+        const id = String(series.id)
+        const seen = charted.get(id)
+        if (seen !== undefined) expect(total, `${prefix} ${id} ${period}`).toBe(seen)
+        charted.set(id, total)
       }
     }
     for (const tile of tiles) {
       const plotted = charted.get(tile.id)
       if (plotted === undefined || tile.rate) continue
-      const { value } = seededFigure(`${prefix}:${tile.id}:${period.value}`, tile.base, period)
-      expect(value, `${prefix} tile ${tile.id} ${period.value}`).toBe(plotted)
+      expect(data.tiles[tile.id]!.value, `${prefix} tile ${tile.id} ${period}`).toBe(plotted)
     }
   }
 }
 
-describe('dashboard/dashboard-analytics figures', () => {
+describe('dashboard/dashboard-analytics sample figures', () => {
   it.each(products.map((product) => [product.id, product] as const))(
     '%s: a tile and every chart that plots the same series show one figure',
-    (_id, product) => expectOneFigure(product.id, product.tiles, product.panels)
+    (id, product) =>
+      expectOneFigure(id, product.tiles, product.panels, (period) =>
+        sampleMetricsData(ANALYTICS_COPY, id, period)
+      )
   )
 
   it('Metrics overview: a tile and every chart that plots the same series show one figure', () => {
-    expectOneFigure('overview', overviewSummary, overviewHighlights)
+    expectOneFigure('overview', overviewSummary, overviewHighlights, (period) =>
+      sampleOverviewData(ANALYTICS_COPY, period)
+    )
   })
 
   it('draws each status class in one colour on every chart', () => {

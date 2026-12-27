@@ -1,4 +1,4 @@
-# Composition dashboard
+# DashboardBreakdown
 
 The page that answers "what is this total made of, and how did the mix move?". The block's example is
 the organization's monthly spend: the total and its three largest categories first, then the mix over
@@ -31,7 +31,7 @@ Title `Cost breakdown` with one sentence on what it shows. Its actions hold the 
 
 The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined Download CSV beside it; a header row never mixes the field outline with the toolbar outline.
 
-`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. It sits next to Download CSV in the header actions.
+`Last 12 months`, `Last 6 months` or `This year`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. It sits next to Download CSV in the header actions.
 
 ### C. Export — `Button` (optional)
 
@@ -100,11 +100,11 @@ resource (`web-app share of total`). The bar is a visual aid; the number is the 
 
 ### P. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
-The block takes its figures and records through props and emits every action; it fetches nothing. `BreakdownDashboardProps` and the record types (`BreakdownDashboardKpis`, `BreakdownDashboardContributor`) are exported from `dashboard-breakdown.vue`, and `sample.ts` holds the sample year the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its figures and records through props and emits every action; it fetches nothing. `BreakdownDashboardProps` and the record types (`BreakdownDashboardKpis`, `BreakdownDashboardContributor`) are exported from `dashboard-breakdown.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop             | Type                              | What it does                                                                                                                           |
 | ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -128,6 +128,8 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useSpendBreakdown } from '@/api'
   import DashboardBreakdown from './dashboard-breakdown.vue'
 
   const period = ref('12m')
@@ -149,7 +151,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 

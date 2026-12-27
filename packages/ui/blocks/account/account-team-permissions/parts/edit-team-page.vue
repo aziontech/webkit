@@ -3,6 +3,7 @@
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
+  import EmptyState from '@aziontech/ui/empty-state'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -18,7 +19,6 @@
 
   import { validateTeam } from '../lib/team-form'
   import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
-  import { sampleAccountUsers, sampleEditedTeam } from '../sample'
   import TeamLeaveDialog from './team-leave-dialog.vue'
   import TeamMembersGroup from './team-members-group.vue'
   import TeamPermissionsField from './team-permissions-field.vue'
@@ -43,9 +43,9 @@
   }
 
   export interface EditTeamPageProps {
-    /** The saved team; the form opens on it, and a new one after a save resets what Discard returns to. Left out, the sample renders. */
+    /** The saved team; the form opens on it, and a new one after a save resets what Discard returns to. Left out, the page says the team was not found. */
     team?: EditTeamRecord
-    /** The users of the account the Add member picker lists. Left out, the sample renders. */
+    /** The users of the account the Add member picker lists. Left out, the picker has nobody to add. */
     users?: EditTeamUser[]
     /** The save is in flight: the form locks and Save spins. */
     saving?: boolean
@@ -57,7 +57,7 @@
 
   const props = withDefaults(defineProps<EditTeamPageProps>(), {
     team: undefined,
-    users: undefined,
+    users: () => [],
     saving: false,
     deleting: false,
     labels: () => ({})
@@ -72,9 +72,15 @@
 
   const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const accountUsers = computed(() => props.users ?? sampleAccountUsers)
 
-  const saved = computed(() => props.team ?? sampleEditedTeam)
+  const BLANK_TEAM: EditTeamRecord = {
+    name: '',
+    description: '',
+    active: true,
+    permissions: [],
+    members: []
+  }
+  const saved = computed(() => props.team ?? BLANK_TEAM)
 
   const form = reactive({
     name: saved.value.name,
@@ -143,9 +149,48 @@
     class="flex min-h-full flex-col"
   >
     <ConsoleLayout.Breadcrumb
-      :items="[{ label: copy.title, href: '/settings/teams' }, { label: saved.name }]"
+      :items="[
+        { label: copy.title, href: '/settings/teams' },
+        { label: team?.name ?? copy.editTitle }
+      ]"
     />
-    <div class="flex min-h-0 flex-1 flex-col">
+    <div
+      v-if="!team"
+      class="layout-column-form layout-boundary flex flex-1 flex-col"
+    >
+      <PageHeader
+        :title="copy.editTitle"
+        size="small"
+      />
+      <div class="layout-section-start flex flex-1 flex-col">
+        <Card
+          :padded="false"
+          class="flex-1"
+          data-testid="account-team-permissions__not-found"
+        >
+          <EmptyState
+            size="medium"
+            class="flex-1"
+            icon="az az-search"
+            :title="copy.teamNotFoundTitle"
+            :description="copy.teamNotFoundDescription"
+          >
+            <template #actions>
+              <Button
+                :label="copy.backToTeams"
+                variant="secondary"
+                size="small"
+                href="/settings/teams"
+              />
+            </template>
+          </EmptyState>
+        </Card>
+      </div>
+    </div>
+    <div
+      v-else
+      class="flex min-h-0 flex-1 flex-col"
+    >
       <form
         class="flex min-h-0 flex-1 flex-col"
         aria-labelledby="edit-team-title"
@@ -221,7 +266,7 @@
               <TeamMembersGroup
                 v-model="members"
                 v-model:error="errors.member"
-                :users="accountUsers"
+                :users="users"
                 :labels="labels"
               />
 

@@ -65,6 +65,8 @@ export const sampleFolders: Record<string, FileBrowserEntry[]> = {
   'logs/': files({ 'access.log': 2.4 * MB, 'error.log': 128 * KB })
 }
 
+export const sampleDestinations: string[] = Object.keys(sampleFolders).filter(Boolean)
+
 export const sampleTransfers: FileBrowserTransfer[] = [
   { id: 'u-1', name: 'index.html', size: 6175, status: 'success', target: '' },
   { id: 'u-2', name: 'app.js', size: 248_320, status: 'running', progress: 46, target: '' },

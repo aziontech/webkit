@@ -26,16 +26,10 @@
   import VersionExternalTab from './parts/version-external-tab.vue'
   import VersionHistory from './parts/version-history.vue'
   import VersionLeaveDialog from './parts/version-leave-dialog.vue'
+  import VersionNotFound from './parts/version-not-found.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import VersionTabPanel from './parts/version-tab-panel.vue'
   import VersionTrail from './parts/version-trail.vue'
-  import {
-    sampleNow,
-    sampleResource,
-    sampleRevertDiff,
-    sampleSettings,
-    sampleVersions
-  } from './sample'
   import type {
     VersionDetailAction,
     VersionDetailActionId,
@@ -60,13 +54,13 @@
   export type VersionDetailLabels = Partial<VersionCopy>
 
   export interface VersionDetailProps {
-    /** The resource; left out, the sample resource renders. */
+    /** The resource, in the trail and the page links. */
     resource?: VersionDetailResource
-    /** Every version, newest first; left out, the sample versions render. */
+    /** Every version, newest first; left out or empty with no `loading` or `error`, the page says Version not found. */
     versions?: VersionDetailVersion[]
     /** The settings as last saved, the baseline of the leave guard; left out, a save commits the edited ones. */
     savedSettings?: VersionDetailSettings
-    /** The diff the revert dialog shows; left out, the sample diff renders. */
+    /** The diff the revert dialog shows; left out, the dialog asks without one. */
     revertDiff?: VersionDetailRevertDiff
     /** The environments; when set, the trail starts with an environment crumb and the switcher tags the versions they serve. Left out, the page has no environment pieces. */
     environments?: VersionDetailEnvironment[]
@@ -88,9 +82,9 @@
     breadcrumbs?: VersionDetailCrumb[]
     /** The records and request state of the list tabs the page renders when their slot is left out. */
     lists?: VersionDetailLists
-    /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
+    /** A fixed reference time for the relative times; left out, the real clock reads. */
     now?: string | number | Date
-    /** True while the versions load: with none yet, the resource page wire stands in for the workspace, never the sample. */
+    /** True while the versions load: with none yet, the resource page wire stands in for the workspace. */
     loading?: boolean
     /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Try again. */
     error?: ResourceErrorInput
@@ -104,7 +98,7 @@
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
     resource: undefined,
-    versions: undefined,
+    versions: () => [],
     savedSettings: undefined,
     revertDiff: undefined,
     environments: undefined,
@@ -149,7 +143,7 @@
   const historyExpanded = defineModel<boolean>('historyOpen', { default: false })
   const environment = defineModel<string>('environment', { default: '' })
   const settings = defineModel<VersionDetailSettings>('settings', {
-    default: () => ({ ...sampleSettings, modules: { ...sampleSettings.modules } })
+    default: () => ({ name: '', active: false, modules: {} })
   })
 
   defineSlots<{
@@ -166,19 +160,18 @@
   }>()
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
-  const resource = computed(() => props.resource ?? sampleResource)
-  const versions = computed(
-    () => props.versions ?? (props.loading || props.error ? [] : sampleVersions)
+  const resource = computed<VersionDetailResource>(
+    () => props.resource ?? { name: '', href: '/resources' }
   )
+  const versions = computed<VersionDetailVersion[]>(() => props.versions)
   const blocked = computed(() => !!props.error || (props.loading && !versions.value.length))
-  const revertDiff = computed(() => props.revertDiff ?? sampleRevertDiff)
+  const missing = computed(() => !blocked.value && !versions.value.length)
   const environments = computed(() => props.environments ?? [])
   const { viewed, version, earlier, newBuild, toDeploy } = useViewedVersion({
     versions: () => versions.value,
     versionId: () => versionId.value,
     liveUnknownReason: () => props.liveUnknownReason
   })
-  const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const viewedState = computed<VersionDetailState>(() =>
     props.building && isEditableState(viewed.value.state) ? 'building' : viewed.value.state
   )
@@ -263,10 +256,15 @@
     class="flex h-dvh min-h-0 flex-col"
   >
     <ConfigProvider
-      :now="clock"
+      :now="now"
       class="min-h-0 flex-1"
     >
-      <h1 class="sr-only">{{ copy.versionHeadingNamed(viewed.name) }}</h1>
+      <h1
+        v-if="!missing"
+        class="sr-only"
+      >
+        {{ copy.versionHeadingNamed(viewed.name) }}
+      </h1>
       <template v-if="blocked">
         <ConsoleLayout.Breadcrumb :items="crumbs" />
         <ResourceErrorState
@@ -281,6 +279,16 @@
           :label="copy.loadingVersion"
         />
       </template>
+      <div
+        v-else-if="missing"
+        class="flex h-full min-h-0 flex-col"
+      >
+        <VersionNotFound
+          :version-id="versionId"
+          :resource="resource"
+          :labels="labels"
+        />
+      </div>
       <div
         v-else
         class="flex h-full min-h-0 flex-col"

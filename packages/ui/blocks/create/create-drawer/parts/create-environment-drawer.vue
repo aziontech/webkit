@@ -11,6 +11,7 @@
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import CreateDrawer, {
+    type CreateDrawerCertificate,
     type CreateDrawerDeploymentPolicy,
     type CreateDrawerEnvironment,
     type CreateDrawerSubmission
@@ -24,7 +25,6 @@
     robotsPolicies,
     type RobotsPolicy
   } from '../lib/environment-options'
-  import { sampleEnvironments } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
@@ -43,8 +43,12 @@
 
   const props = withDefaults(
     defineProps<{
-      /** Every environment of the account. Left out, the sample renders. */
+      /** Every environment of the account; a new one cannot repeat a name. */
       environments?: CreateDrawerEnvironment[]
+      /** Environments the resource already publishes to. */
+      connectedEnvironments?: string[]
+      /** Certificates that can serve an own domain. */
+      certificates?: CreateDrawerCertificate[]
       /** The Add domain save is in flight. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
       /** The Create environment save is in flight. The app adds the environment to `environments` and closes it through `v-model:environment-open`. */
@@ -52,7 +56,14 @@
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
-    { environments: undefined, loading: false, environmentLoading: false, labels: () => ({}) }
+    {
+      environments: () => [],
+      connectedEnvironments: () => [],
+      certificates: () => [],
+      loading: false,
+      environmentLoading: false,
+      labels: () => ({})
+    }
   )
 
   const emit = defineEmits<{
@@ -70,7 +81,6 @@
   const cidrPlaceholder = '203.0.113.0/24'
   const branchPlaceholder = 'main'
   const submitting = computed(() => props.loading)
-  const environmentOptions = computed(() => props.environments ?? sampleEnvironments)
 
   const onSubmit = (event: Event, values: CreateDrawerSubmission) => emit('submit', event, values)
 
@@ -127,7 +137,7 @@
     const name = environment.name.trim()
     environmentErrors.name = !name
       ? copy.value.required
-      : environmentOptions.value.some((option) => option.label.toLowerCase() === name.toLowerCase())
+      : props.environments.some((option) => option.label.toLowerCase() === name.toLowerCase())
         ? copy.value.environmentExists
         : ''
     environmentErrors.cidrs = ''
@@ -160,7 +170,9 @@
     data-block="create/create-drawer"
     v-model:open="open"
     v-model:environment-open="environmentOpen"
-    :environments="environmentOptions"
+    :environments="environments"
+    :connected-environments="connectedEnvironments"
+    :certificates="certificates"
     :loading="submitting"
     :labels="labels"
     @submit="onSubmit"

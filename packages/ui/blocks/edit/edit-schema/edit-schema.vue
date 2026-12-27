@@ -11,7 +11,6 @@
   import InsertRowDrawer from './parts/insert-row-drawer.vue'
   import SchemaColumnsTable from './parts/schema-columns-table.vue'
   import TruncateTableDialog from './parts/truncate-table-dialog.vue'
-  import { sampleDatabase, sampleTables } from './sample'
 
   /** One column of an existing table. */
   export interface SchemaEditorColumn {
@@ -99,9 +98,9 @@
   export type SchemaEditorDialog = 'create' | 'column' | 'row' | 'alter' | 'truncate' | 'none'
 
   export interface SchemaEditorProps {
-    /** The database's tables. Left out, the sample renders. */
+    /** The database's tables; empty or left out, an empty state offers Create table. */
     tables?: SchemaEditorTable[]
-    /** The database name the drawers and messages name. Left out, the sample name. */
+    /** The database name the Create table drawer names. */
     database?: string
     /** A change is in flight: the open drawer or dialog locks and its submit spins. When it turns off with no error, the change is applied and the success toast shows. */
     loading?: boolean
@@ -167,8 +166,7 @@
   const tableName = defineModel<string>('table', { default: '' })
 
   const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
-  const database = computed(() => props.database || sampleDatabase)
-  const source = computed<SchemaEditorTable[]>(() => props.tables ?? sampleTables)
+  const source = computed<SchemaEditorTable[]>(() => props.tables ?? [])
   const items = ref<SchemaEditorTable[]>([])
   watch(
     source,
@@ -192,7 +190,7 @@
   const pending = ref<PendingChange | null>(null)
   const dialogOpen = (kind: SchemaEditorDialog) =>
     computed({
-      get: () => dialog.value === kind,
+      get: () => dialog.value === kind && (kind === 'create' || Boolean(table.value)),
       set: (open: boolean) => {
         if (open) dialog.value = kind
         else if (dialog.value === kind) dialog.value = 'none'
@@ -396,6 +394,7 @@
       :labels="labels"
       @add-column="openColumn"
       @insert-row="openRow"
+      @create-table="createOpen = true"
       @table-action="onTableAction"
       @column-action="(_event, value, name) => onColumnAction(value, { name })"
     />

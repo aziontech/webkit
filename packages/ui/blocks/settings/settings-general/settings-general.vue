@@ -14,10 +14,10 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { GENERAL_COPY, type GeneralCopy } from './general-copy'
+  import { blankGeneralSettings } from './general-defaults'
   import AppearanceGroup from './parts/appearance-group.vue'
   import OrganizationGroup from './parts/organization-group.vue'
   import RegionGroup from './parts/region-group.vue'
-  import { sampleGeneralSettings } from './sample'
 
   /** Copy that replaces the English defaults, key by key. */
   export type SettingsGeneralLabels = Partial<GeneralCopy>
@@ -30,7 +30,7 @@
     organizationId: string
     /** The organization's website, without the protocol; empty when not set. */
     website: string
-    /** The accent colour value. */
+    /** The accent color value. */
     accentColor: string
     /** The console language, a BCP 47 tag. */
     language: string
@@ -51,7 +51,7 @@
   }
 
   export interface SettingsGeneralProps {
-    /** The saved settings; the form opens on them and Discard returns to them. Left out, the sample renders. */
+    /** The saved settings; the form opens on them and Discard returns to them. Left out, the form opens blank. */
     settings?: GeneralSettings
     /** Unsaved edits the form opens with on top of the settings, so it starts dirty. */
     defaultDraft?: Partial<GeneralSettings>
@@ -90,7 +90,7 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<GeneralCopy>(() => ({ ...GENERAL_COPY, ...props.labels }))
-  const saved = computed<GeneralSettings>(() => props.settings ?? sampleGeneralSettings)
+  const saved = computed<GeneralSettings>(() => props.settings ?? blankGeneralSettings)
   const form = reactive<GeneralSettings>({ ...saved.value })
   const errors = reactive<GeneralSettingsErrors>({ organizationName: '', website: '' })
   const SAVE_TOAST = 'general-settings-save'

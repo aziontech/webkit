@@ -20,6 +20,8 @@ export const TEMPLATE_BROWSER_COPY = {
   unavailableDescription:
     'The catalog shows here once it loads. You can still deploy from your own repository.',
   importFromGit: 'Import from Git',
+  emptyTitle: 'No templates yet',
+  emptyDescription: 'Templates show here once the catalog has one.',
   noMatchTitle: 'No matching templates',
   noMatchDescription: 'No template matches this search. Remove a filter to widen the results.',
   clearFilters: 'Clear filters',

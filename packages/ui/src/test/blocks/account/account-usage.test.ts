@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
 import AccountUsage from '../../../../blocks/account/account-usage/account-usage.vue'
-import { sampleLimits } from '../../../../blocks/account/account-usage/sample'
+import { sampleLimits, samplePlan } from '../../../../blocks/account/account-usage/sample'
 import Empty from '../../../../blocks/account/account-usage/variants/empty.vue'
 import ErrorState from '../../../../blocks/account/account-usage/variants/error.vue'
 import Loading from '../../../../blocks/account/account-usage/variants/loading.vue'
@@ -11,11 +11,17 @@ import NoSubscription from '../../../../blocks/account/account-usage/variants/no
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
 
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountUsage, {
+    ...options,
+    props: { limits: sampleLimits, plan: samplePlan, ...options.props }
+  })
+
 afterEach(() => cleanup())
 
 describe('account/account-usage', () => {
   it('bands the limits by product family and names the plan', async () => {
-    const view = render(AccountUsage)
+    const view = renderPage()
     const bands = view.getAllByTestId('usage-bands__band')
     expect(bands.map((band) => band.querySelector('h2')?.textContent?.trim())).toEqual([
       'Build',
@@ -31,7 +37,7 @@ describe('account/account-usage', () => {
   it('writes usage with Latin digits in a locale that has its own', () => {
     const view = render(ConfigProvider, {
       props: { locale: 'ar-EG' },
-      slots: { default: () => h(AccountUsage) }
+      slots: { default: () => h(AccountUsage, { limits: sampleLimits, plan: samplePlan }) }
     })
     const text = view.getAllByTestId('usage-bands__item').map((item) => item.textContent)
     expect(
@@ -43,7 +49,7 @@ describe('account/account-usage', () => {
   })
 
   it('colours a bar blue inside the limit and yellow near it', () => {
-    const view = render(AccountUsage)
+    const view = renderPage()
     const storage = view.getByRole('progressbar', { name: 'Object Storage used' })
     expect(storage.getAttribute('aria-valuenow')).toBe('88')
     expect(storage.closest('[data-severity]')?.getAttribute('data-severity')).toBe('warning')
@@ -62,8 +68,14 @@ describe('account/account-usage', () => {
     expect(bands[0]?.querySelector('h2')?.textContent?.trim()).toBe('Plan limits')
   })
 
-  it('emits change-plan from the heading', async () => {
+  it('says there is no plan, never a sample, when nothing is passed', () => {
     const view = render(AccountUsage)
+    expect(view.getByTestId('account-usage__no-subscription')).toBeTruthy()
+    expect(view.container.textContent).not.toContain(sampleLimits[0]!.label)
+  })
+
+  it('emits change-plan from the heading', async () => {
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
     expect(view.emitted<unknown[]>('change-plan')).toHaveLength(1)
   })
@@ -101,7 +113,7 @@ describe('account/account-usage', () => {
 
 describe('account/account-usage labels', () => {
   it('rewords the page and its bands through labels', () => {
-    const view = render(AccountUsage, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Uso',

@@ -1,4 +1,4 @@
-# Product page
+# PageProduct
 
 A product page, in the eight-band product pattern of rule `azion-ui-site-pages` (SD-22). The whole page is data: one `SitePage` renders the page JSON the Azion site writes, `{ hero, sections }`, where each entry is `{ _id, props }` and `_id` is the section's name. Compose it as a route inside the `shell/shell-site` layout, which owns the bar, the footer and the single `<main>`.
 
@@ -9,7 +9,7 @@ A product page, in the eight-band product pattern of rule `azion-ui-site-pages` 
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the `azion-ui-site-pages` rule lists the pages and their sections).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -29,6 +29,14 @@ Takes the page JSON through the block's `page` prop and renders it: the opening 
 8. `closing-call-to-action-section` `variant: 'primary'`: the category's closing band
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
+
+## Data
+
+The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
+
+| Prop   | Type            | What it does                                                                                  |
+| ------ | --------------- | --------------------------------------------------------------------------------------------- |
+| `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
 
 ## Do
 

@@ -1,4 +1,4 @@
-# Creation bar
+# TopBarCreation
 
 The top bar of the focused creation shell: create, import and deploy-template flows that run without the navigation rail. Edit and settings pages are not flows: they stay in the console shell (`shell/shell-console`). The user is doing one task with a start and an end, so the bar gives them a linear way out (the back button and the breadcrumb to the list the flow started from) and keeps their identity visible (the avatar), and nothing else. No search, no Create, no Agent: the flow is the only thing on screen.
 
@@ -34,7 +34,7 @@ Where the flow lives: the module with an `href`, then the current page with none
 
 ### E. Account — `DropdownMenu` + `AppHeaderAccount` (required)
 
-The signed-in user, inside a button labelled `Account menu` that opens the account `DropdownMenu`: name and email on top, Account settings, then Docs and Log out. It stays on every screen of the flow, including terminal ones, so the user never looks signed out. This is the one top bar in the console that carries the account (shell pattern SHELL-AC-1): inside `shell/shell-console` the account lives at the foot of the navigation and its header never shows it; a creation flow drops the navigation, so the account moves up into this bar, at the end, and moves back to the foot of the navigation when the flow returns to the shell.
+The signed-in user, inside a button labelled `Account menu` that opens the account `DropdownMenu`: name and email on top, Account settings, then Docs and Log out. It stays on every screen of the flow, including terminal ones, so the user never looks signed out. This is the one top bar in the console that carries the account: inside `shell/shell-console` the account lives at the foot of the navigation and its header never shows it; a creation flow drops the navigation, so the account moves up into this bar, at the end, and moves back to the foot of the navigation when the flow returns to the shell.
 
 ### F. Hint — `Tooltip` (required)
 
@@ -42,16 +42,16 @@ Names the icon-only back link with the same text as its `aria-label` (`Back to r
 
 ## Data
 
-The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the sample user the bar renders when `account` is left out.
+The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the user the preview passes. With `account` left out the bar shows no avatar and no menu, never a sample.
 
-| Prop         | Type                 | What it does                                                                           |
-| ------------ | -------------------- | -------------------------------------------------------------------------------------- |
-| `account`    | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. |
-| `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens.        |
-| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                             |
-| `homeHref`   | `string`             | Where the brand goes (`/home`).                                                        |
-| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.             |
-| `labels`     | `CreationBarLabels`  | Copy that replaces the English defaults, key by key.                                   |
+| Prop         | Type                 | What it does                                                                                                               |
+| ------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `account`    | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. Left out, the bar shows no account. |
+| `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens.                                            |
+| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                                                                 |
+| `homeHref`   | `string`             | Where the brand goes (`/home`).                                                                                            |
+| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.                                                 |
+| `labels`     | `CreationBarLabels`  | Copy that replaces the English defaults, key by key.                                                                       |
 
 | Event            | Payload          | When                                                                |
 | ---------------- | ---------------- | ------------------------------------------------------------------- |
@@ -65,6 +65,7 @@ To go live, pass the session's user and the list the flow started from:
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
 
+  import { useSession } from '@/api'
   import TopBarCreation from './top-bar-creation.vue'
 
   const router = useRouter()
@@ -73,7 +74,7 @@ To go live, pass the session's user and the list the flow started from:
     event.preventDefault()
     router.push(href)
   }
-  const onAccount = (event: Event, value: unknown) => {
+  const onAccount = (_event: Event, value: unknown) => {
     if (value === 'logout') signOut()
   }
 </script>
@@ -91,7 +92,7 @@ To go live, pass the session's user and the list the flow started from:
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts`: the bar does not import it.
 
 ## Do
 
@@ -102,6 +103,7 @@ Then delete `sample.ts` and its import.
 
 ## Don't
 
+- Don't leave `account` out once the session is known: the avatar tells people they are still signed in.
 - Don't render the navigation rail or a second header under this one.
 - Don't add Create, search or the Agent button: they invite the user to start a second task.
 - Don't make the last crumb a link.

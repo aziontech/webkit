@@ -7,6 +7,7 @@
     type CreateServiceProps,
     type CreateServiceValues
   } from '../parts/create-service-form.vue'
+  import { sampleAccount } from '../sample'
 
   withDefaults(defineProps<Pick<CreateServiceProps, 'validated'>>(), { validated: false })
 
@@ -26,6 +27,7 @@
 
 <template>
   <CreateServiceForm
+    :account="sampleAccount"
     data-block="create/create-page"
     :validated="validated"
     :loading="loading"

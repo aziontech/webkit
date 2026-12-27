@@ -34,7 +34,7 @@
   }
 
   const props = withDefaults(defineProps<GeneralGroupCardProps>(), {
-    values: () => ({ fullName: 'Alex Morgan', language: 'en' }),
+    values: () => ({ fullName: '', language: 'en' }),
     defaultDraft: () => ({}),
     loading: false,
     error: '',

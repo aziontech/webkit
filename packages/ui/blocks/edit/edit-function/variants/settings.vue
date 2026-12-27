@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import EditFunction from '../edit-function.vue'
+  import { sampleService } from '../sample'
 </script>
 
 <template>
-  <EditFunction tab="settings" />
+  <EditFunction
+    :service="sampleService"
+    tab="settings"
+  />
 </template>

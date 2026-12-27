@@ -1,4 +1,4 @@
-# Activity history
+# AccountActivityHistory
 
 The account's audit log. An admin or a security reviewer answers "who did this, from where, and when": a token that was revoked, a role that changed, a sign-in that failed, a plan that was upgraded. They narrow the log by period, category, person and address, read the newest events first, copy an IP address into another tool, and export what they found. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -17,7 +17,7 @@ The account's audit log. An admin or a security reviewer answers "who did this, 
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Activity history` and one sentence that says what is logged and how long it is kept. The only action is the outlined Documentation button: the log is read-only. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the relative periods and times read the same everywhere; with live data and no `now` they read the real clock.
+Title `Activity history` and one sentence that says what is logged and how long it is kept. The only action is the outlined Documentation button: the log is read-only. `ConfigProvider` only fixes the clock (`now`) for a fixed set of events, a test or a server render, so the relative periods and times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Filter — `PropertyFilter` (required)
 
@@ -35,7 +35,7 @@ Refresh and Download CSV as outlined icon buttons in tooltips, then `CollectionP
 
 One `useCollection` over the events in the period, sorted by Date descending, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Event (sentence in past tense naming the object; the one flexible column, so it fills the card at the same width whether the rows are loading, filtered out or shown, and wraps to two lines on a phone), Date through `TableCellTime` (relative, exact time on the tooltip; second, so the sorted column and the time each event happened stay in view on a tablet without scrolling sideways), Category as a `TableCellCategory` with one icon per category (Sign-in, Security, Deploy, Users, Billing): a category is not a status, so it never borrows the info, warning, success or brand colours, User, and IP address (left to right, with a `CopyButton` named `Copy IP address`). The pager shows only while rows match: a no-match table shows its empty state alone.
 
-### E2. Event timeline — `ScrollArea`, `Timeline`, `Button`, `CopyButton` (optional)
+#### Event timeline — `ScrollArea`, `Timeline`, `Button`, `CopyButton` (optional)
 
 `view="timeline"` reads the same matching events as a `Timeline` grouped by day, newest first, for a reader who follows a sequence rather than sorting columns. Each item shows the event as its title, the user as the actor, the time of day, the category icon as the marker, and a line with the category and the IP address with `Copy IP address`. The timeline sits on the page, not in a card, and fills the height left under the controls: the page root carries `data-layout-fill`, so `ConsoleLayout` gives it the main's height, and a `ScrollArea` with `fade` scrolls the events, fading the top and bottom edges only while there is more to scroll. The first 20 events show; while more match, an outlined Load more at the end of the list adds the next 20. The filter and the period still apply, Download CSV still exports every matching event, and `CollectionPreferences` goes, since a timeline has no columns or page size.
 
@@ -49,17 +49,18 @@ A danger `Alert` with Try again takes the table's place; the controls stay so th
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the events and the fixed clock the preview passes. With `events` left out the page shows no activity, never a sample.
 
 | Prop          | Type                     | What it does                                                                                                                                                                                                                                                         |
 | ------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.                                                                                                                                                                |
-| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                                                                                                                                                                                  |
+| `now`         | `Date`                   | The moment relative periods count back from; pass the request time. Left out, the real clock.                                                                                                                                                                        |
 | `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.                                                                                                                                                          |
 | `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh.                                                                                                                                                       |
 | `error`       | `ResourceErrorInput`     | Why the load failed, shown in the danger `Alert` with Try again that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                      |
 | `view`        | `'table' \| 'timeline'`  | `table` (default) sorts and pages the events; `timeline` groups them by day with Load more.                                                                                                                                                                          |
+| `labels`      | `ActivityHistoryLabels`  | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                 |
 
 | Event          | Payload   | When                                                  |
 | -------------- | --------- | ----------------------------------------------------- |
@@ -71,6 +72,7 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { useActivity } from '@/api'
   import AccountActivityHistory from './account-activity-history.vue'
 
   const { data, range, requestedAt, pending, error, refresh } = useActivity()
@@ -90,7 +92,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 

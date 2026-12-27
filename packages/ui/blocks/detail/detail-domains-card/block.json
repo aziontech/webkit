@@ -4,7 +4,7 @@
   "title": "Blocks/Detail/DetailDomainsCard",
   "surface": "app",
   "kind": "fragment",
-  "summary": "The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one category chip, its deployment policy as text, its certificate as a verified glyph and text, and a row actions menu, over a footer that counts them and adds one. Rendered in the Domains section of a resource’s Settings tab, where an environment-less domain leaves its Environment and Policy cells empty and the count reads domain or domains. Built from `Card`, `DataTable`, `TableCellCategory`, `TableCellActions` and `Button`.",
+  "summary": "The domains one resource answers on, with the environment, policy and certificate of each, and one action to add another. Use it as a section of a Settings tab for a short list the resource owns; for a list that needs search, filters or pages use `view/view-table`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -27,25 +27,27 @@
   "skills": ["azion-ui-tables"],
   "primary": {
     "name": "Default",
-    "file": "detail-domains-card.vue"
+    "summary": "The card with its domains. Start here for a short list of records a resource owns.",
+    "file": "detail-domains-card.vue",
+    "preview": "variants/preview.vue"
   },
   "files": ["sample.ts", "domains-card-copy.ts"],
   "variants": [
     {
       "name": "Loading",
-      "summary": "The domains are loading: the card keeps its footer and the table shows its loading rows with aria-busy.",
+      "summary": "Use while the domains load: the table shows its loading rows and the footer keeps Add domain.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Empty",
-      "summary": "A resource with no domains: the table shows its empty state and the footer counts 0 domains beside Add domain.",
+      "summary": "Use when the resource has no domains: pass `[]`. The footer's Add domain stays the one way to add.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The domains could not load: the table's failed state shows the message with Try again inside the card, and the footer keeps Add domain at its end.",
+      "summary": "Use when the domains could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     }

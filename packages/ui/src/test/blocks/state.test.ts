@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { sampleService } from '../../../blocks/state/state-async-submit/sample'
 import AsyncSubmit from '../../../blocks/state/state-async-submit/state-async-submit.vue'
 import { sampleReloadedOrigins } from '../../../blocks/state/state-form-validation/sample'
 import FormValidation from '../../../blocks/state/state-form-validation/state-form-validation.vue'
@@ -11,7 +12,7 @@ import { announced } from '../announcer'
 afterEach(() => cleanup())
 describe('state state-async-submit and state-form-validation', () => {
   it('async-submit: no simulation panel, Deploy emits deploy and loading shows the run', async () => {
-    const view = render(AsyncSubmit)
+    const view = render(AsyncSubmit, { props: { service: sampleService } })
     expect(view.queryByRole('complementary', { name: 'Scenario simulation' })).toBeNull()
     expect(view.getByRole('heading', { level: 1, name: 'Deploy web-app' })).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: 'Deploy' }))

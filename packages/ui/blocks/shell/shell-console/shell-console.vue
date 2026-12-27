@@ -16,10 +16,10 @@
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './console-copy'
+  import type { ShellConsoleSwitchAccount } from './console-types'
   import ConsoleAccountMenu from './parts/console-account-menu.vue'
   import ConsoleHeaderActions from './parts/console-header-actions.vue'
   import ConsoleSidebarFoot from './parts/console-sidebar-foot.vue'
-  import type { ShellConsoleSwitchAccount } from './sample'
 
   /** A page the search palette lists under Recents. */
   export interface ShellConsoleRecent {

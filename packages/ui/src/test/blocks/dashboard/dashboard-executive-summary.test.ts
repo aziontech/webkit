@@ -6,13 +6,14 @@ import { trendMinimum } from '../../../../blocks/dashboard/dashboard-executive-s
 import { sampleNotes } from '../../../../blocks/dashboard/dashboard-executive-summary/sample'
 import ExecutiveSummaryEmpty from '../../../../blocks/dashboard/dashboard-executive-summary/variants/empty.vue'
 import { useToastRegion } from '../../toast-region'
+import { executiveSample } from './sample-props'
 
 useToastRegion()
 
 afterEach(() => cleanup())
 
 describe('dashboard/dashboard-executive-summary', () => {
-  it('renders the records it is given instead of the sample', async () => {
+  it('renders the records it is given and nothing else', async () => {
     const view = render(DashboardExecutiveSummary, {
       props: {
         goals: [
@@ -48,7 +49,7 @@ describe('dashboard/dashboard-executive-summary', () => {
   })
 
   it('writes Cost per request in dollars, like Revenue', async () => {
-    const view = render(DashboardExecutiveSummary)
+    const view = render(DashboardExecutiveSummary, { props: executiveSample })
     const tile = Array.from(view.container.querySelectorAll('[data-testid="stat-tile"]')).find(
       (node) => node.textContent?.includes('Cost per request')
     ) as HTMLElement
@@ -70,7 +71,7 @@ describe('dashboard/dashboard-executive-summary', () => {
   })
 
   it('emits export and downloads the quarter', async () => {
-    const view = render(DashboardExecutiveSummary)
+    const view = render(DashboardExecutiveSummary, { props: executiveSample })
     await fireEvent.click(view.getByRole('button', { name: 'Export' }))
     expect(view.emitted('export')).toHaveLength(1)
     await waitFor(() =>
@@ -81,6 +82,7 @@ describe('dashboard/dashboard-executive-summary', () => {
   it('takes its quarters as data and names them through their labels', async () => {
     const view = render(DashboardExecutiveSummary, {
       props: {
+        ...executiveSample,
         quarter: '2026-t3',
         quarters: [
           { value: '2026-t4', label: 'T4 2026' },
@@ -125,6 +127,7 @@ describe('dashboard/dashboard-executive-summary', () => {
   it('rewords the page and its cards through labels', () => {
     const view = render(DashboardExecutiveSummary, {
       props: {
+        ...executiveSample,
         labels: { title: 'Resumo executivo', commentary: 'Comentários', export: 'Exportar' }
       }
     })
@@ -146,6 +149,7 @@ describe('dashboard/dashboard-executive-summary', () => {
   it('draws a retention under 100% above the axis start', async () => {
     const view = render(DashboardExecutiveSummary, {
       props: {
+        ...executiveSample,
         periods: ['Jul', 'Aug', 'Sep'],
         trends: { retention: { values: [96, 97, 98], change: null } }
       }

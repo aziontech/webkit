@@ -3,7 +3,7 @@
   import { onBeforeUnmount, ref } from 'vue'
 
   import ImportCsvPage from '../parts/import-csv-page.vue'
-  import { sampleTablesWithSubscribers } from '../sample'
+  import { sampleCsvOnStart, sampleDatabaseName, sampleTablesWithSubscribers } from '../sample'
   import type { QueryEditorRow, QueryEditorTable } from '../view-query-editor.vue'
 
   const ROWS_TOAST = 'query-editor-rows'
@@ -57,6 +57,9 @@
 <template>
   <ImportCsvPage
     default-open
+    table="tbl-subscribers"
+    :name="sampleDatabaseName"
+    :default-csv="sampleCsvOnStart"
     :tables="tables"
     :importing="importing"
     @import-rows="onImportRows"

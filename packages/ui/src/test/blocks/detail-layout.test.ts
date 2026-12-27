@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import DetailCustomer from '../../../blocks/detail/detail-customer/detail-customer.vue'
+import { sampleCustomerPage } from '../../../blocks/detail/detail-customer/sample'
 import DomainsCardError from '../../../blocks/detail/detail-domains-card/variants/error.vue'
 import EnvironmentNoDeployments from '../../../blocks/detail/detail-environment/variants/no-deployments.vue'
 import EnvironmentSaveError from '../../../blocks/detail/detail-environment/variants/save-error.vue'
@@ -13,7 +14,8 @@ import ChecklistDrawer from '../../../blocks/detail/detail-production-checklist/
 import Application from '../../../blocks/detail/detail-resource/variants/application.vue'
 import FirstDeploy from '../../../blocks/detail/detail-resource/variants/first-deploy.vue'
 import ServiceOverview from '../../../blocks/detail/detail-resource/variants/service-overview.vue'
-import FunctionsInstances from '../../../blocks/detail/detail-version/variants/functions-instances.vue'
+import DetailVersion from '../../../blocks/detail/detail-version/detail-version.vue'
+import { sampleVersionPage } from '../../../blocks/detail/detail-version/sample'
 import LiveUnknown from '../../../blocks/detail/detail-version/variants/live-unknown.vue'
 import { useToastRegion } from '../toast-region'
 
@@ -39,7 +41,7 @@ describe('detail blocks layout', () => {
     async (dir) => {
       await page.viewport(768, 900)
       document.documentElement.dir = dir
-      const view = render(DetailCustomer)
+      const view = render(DetailCustomer, { props: sampleCustomerPage })
       await settle()
       const link = within(view.getByRole('table')).getByRole('link', { name: /certificate error/ })
       const cell = link.closest('td') as HTMLElement
@@ -153,7 +155,9 @@ describe('detail blocks layout', () => {
   })
 
   it('never clips the descenders of a truncated code cell', async () => {
-    const view = render(FunctionsInstances)
+    const view = render(DetailVersion, {
+      props: { ...sampleVersionPage, tab: 'functions-instances' }
+    })
     await settle()
     const cells = [...view.container.querySelectorAll<HTMLElement>('td span.truncate')].filter(
       (cell) => getComputedStyle(cell).fontFamily.toLowerCase().includes('mono')

@@ -1,20 +1,23 @@
-import type { ChartColor, ChartSeries } from '@aziontech/ui/chart'
+import type { ChartColor } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { FilteringProperty } from '@aziontech/ui/property-filter'
 
 import type { AnalyticsCopy } from './analytics-copy'
-import { comparedPeriod, comparedPeriods, type MetricFormat, metricQuery } from './analytics-report'
+import { comparedPeriods, type MetricFormat, metricQuery, periodRange } from './analytics-report'
 
 export type PanelForm = 'area' | 'line' | 'stacked'
 
 export interface Period {
+  /** The period key. */
   value: string
+  /** The label the Select shows. */
   label: string
-  begin: string
-  end: string
+  /** The comparison label of every delta. */
   comparison: string
-  scale: number
-  labels: string[]
+  /** Start of the window of the copied queries, as an ISO timestamp. Left out, counted back from now. */
+  begin?: string
+  /** End of the window of the copied queries, as an ISO timestamp. Left out, now. */
+  end?: string
 }
 
 export interface Tile {
@@ -22,7 +25,6 @@ export interface Tile {
   label: string
   description: string
   format: MetricFormat
-  base: number
   rate?: boolean
   inverse?: boolean
 }
@@ -30,7 +32,6 @@ export interface Tile {
 export interface PanelSeries {
   id: string
   name: string
-  base: number
   color?: ChartColor
 }
 
@@ -59,7 +60,6 @@ export interface Breakdown {
   hint: string
   search: string
   columns: TableColumn[]
-  rows: BreakdownRow[]
   classes?: boolean
 }
 
@@ -94,69 +94,6 @@ const breakdownColumn = (
   principal: id === 'status' || id === 'remoteAddress'
 })
 
-const statusRows: BreakdownRow[] = [
-  [200, 200, 1284310],
-  [304, 304, 214880],
-  [200, 0, 182410],
-  [404, 404, 41620],
-  [301, 301, 28940],
-  [206, 206, 19330],
-  [403, 0, 12780],
-  [302, 302, 8210],
-  [401, 401, 5140],
-  [502, 502, 3410],
-  [499, 0, 2960],
-  [503, 503, 1870],
-  [429, 0, 1420],
-  [500, 500, 960],
-  [504, 504, 410]
-].map(([status, upstreamStatus, requests]) => ({
-  id: `${status}-${upstreamStatus}`,
-  status: String(status),
-  upstreamStatus: upstreamStatus ? String(upstreamStatus) : '—',
-  requests: requests ?? 0
-}))
-
-const addressRows: BreakdownRow[] = [
-  ['203.0.113.10', 'AS64496 Cloud provider', 'United States', 'California', 84120],
-  ['198.51.100.212', 'AS64497 Residential ISP', 'United States', 'Texas', 61870],
-  ['192.0.2.77', 'AS64498 Cloud provider', 'United States', 'Virginia', 48310],
-  ['203.0.113.142', 'AS64499 Mobile carrier', 'Canada', 'Ontario', 37940],
-  ['198.51.100.9', 'AS64496 Cloud provider', 'Germany', 'Hesse', 29660],
-  ['192.0.2.2', 'AS64500 Content network', 'United States', 'California', 22180],
-  ['203.0.113.88', 'AS64501 Residential ISP', 'United Kingdom', 'England', 18420],
-  ['198.51.100.48', 'AS64496 Cloud provider', 'India', 'Maharashtra', 12870],
-  ['192.0.2.12', 'AS64502 Transit network', 'Netherlands', 'North Holland', 9350],
-  ['203.0.113.5', 'AS64501 Residential ISP', 'United Kingdom', 'Scotland', 7210],
-  ['198.51.100.1', 'AS64503 Search crawler', 'United States', 'Oregon', 6480],
-  ['192.0.2.20', 'AS64504 Search crawler', 'United States', 'Washington', 4120]
-].map(([remoteAddress, asn, country, region, requests]) => ({
-  id: String(remoteAddress),
-  remoteAddress: remoteAddress ?? '',
-  asn: asn ?? '',
-  country: country ?? '',
-  region: region ?? '',
-  requests: requests ?? 0
-}))
-
-const sourceRows: BreakdownRow[] = [
-  ['203.0.113.233', 'AS64505 Hosting provider', 'Netherlands', 'SQL injection', 9120],
-  ['198.51.100.47', 'AS64506 Anonymizing proxy', 'Germany', 'Cross-site scripting', 7640],
-  ['192.0.2.159', 'AS64507 Unmanaged network', 'Romania', 'Path traversal', 6210],
-  ['203.0.113.172', 'AS64505 Hosting provider', 'Netherlands', 'Bad bots', 5480],
-  ['198.51.100.139', 'AS64508 VPN service', 'Seychelles', 'SQL injection', 4360],
-  ['192.0.2.221', 'AS64509 Research scanner', 'United States', 'Bad bots', 3790],
-  ['198.51.100.130', 'AS64510 Cloud provider', 'United States', 'Path traversal', 2810],
-  ['192.0.2.23', 'AS64511 Residential ISP', 'United States', 'Cross-site scripting', 1960]
-].map(([remoteAddress, asn, country, threat, requests]) => ({
-  id: String(remoteAddress),
-  remoteAddress: remoteAddress ?? '',
-  asn: asn ?? '',
-  country: country ?? '',
-  threat: threat ?? '',
-  requests: requests ?? 0
-}))
-
 const statusBreakdown = (copy: AnalyticsCopy): Breakdown => ({
   id: 'status-upstream',
   title: copy.statusUpstream,
@@ -167,8 +104,7 @@ const statusBreakdown = (copy: AnalyticsCopy): Breakdown => ({
     breakdownColumn('status', copy.status),
     breakdownColumn('upstreamStatus', copy.upstreamStatus),
     breakdownColumn('requests', copy.requests, 'end')
-  ],
-  rows: statusRows
+  ]
 })
 
 const addressBreakdown = (copy: AnalyticsCopy): Breakdown => ({
@@ -182,8 +118,7 @@ const addressBreakdown = (copy: AnalyticsCopy): Breakdown => ({
     breakdownColumn('country', copy.country),
     breakdownColumn('region', copy.region),
     breakdownColumn('requests', copy.requests, 'end')
-  ],
-  rows: addressRows
+  ]
 })
 
 const sourceBreakdown = (copy: AnalyticsCopy): Breakdown => ({
@@ -197,8 +132,7 @@ const sourceBreakdown = (copy: AnalyticsCopy): Breakdown => ({
     breakdownColumn('country', copy.country),
     breakdownColumn('threat', copy.mainThreat),
     breakdownColumn('requests', copy.deniedRequests, 'end')
-  ],
-  rows: sourceRows
+  ]
 })
 
 export const statusClassProperties = (copy: AnalyticsCopy): FilteringProperty[] => [
@@ -210,100 +144,7 @@ export const statusClassProperties = (copy: AnalyticsCopy): FilteringProperty[] 
   }
 ]
 
-export const sampleMetricsFilters = (copy: AnalyticsCopy): FilteringProperty[] => [
-  {
-    key: 'domain',
-    label: copy.domain,
-    options: [{ value: 'store.example.com' }, { value: 'api.example.com' }]
-  },
-  {
-    key: 'statusClass',
-    label: copy.statusClassFilter,
-    options: ['2', '3', '4', '5'].map((value) => ({ value: copy.classShort(value) }))
-  },
-  {
-    key: 'country',
-    label: copy.country,
-    options: ['Brazil', 'Germany', 'Japan', 'United States'].map((value) => ({ value }))
-  }
-]
-
-const periodWindows: Omit<Period, 'label' | 'comparison'>[] = [
-  {
-    value: '1h',
-    begin: '2026-11-14T13:30:00Z',
-    end: '2026-11-14T14:30:00Z',
-    scale: 1 / 24,
-    labels: [
-      '13:35',
-      '13:40',
-      '13:45',
-      '13:50',
-      '13:55',
-      '14:00',
-      '14:05',
-      '14:10',
-      '14:15',
-      '14:20',
-      '14:25',
-      '14:30'
-    ]
-  },
-  {
-    value: '24h',
-    begin: '2026-11-13T14:00:00Z',
-    end: '2026-11-14T14:00:00Z',
-    scale: 1,
-    labels: [
-      '16:00',
-      '18:00',
-      '20:00',
-      '22:00',
-      '00:00',
-      '02:00',
-      '04:00',
-      '06:00',
-      '08:00',
-      '10:00',
-      '12:00',
-      '14:00'
-    ]
-  },
-  {
-    value: '7d',
-    begin: '2026-11-04T00:00:00Z',
-    end: '2026-11-10T23:59:59Z',
-    scale: 7,
-    labels: ['Nov 4', 'Nov 5', 'Nov 6', 'Nov 7', 'Nov 8', 'Nov 9', 'Nov 10']
-  },
-  {
-    value: '30d',
-    begin: '2026-10-12T00:00:00Z',
-    end: '2026-11-10T23:59:59Z',
-    scale: 30,
-    labels: [
-      'Oct 12',
-      'Oct 15',
-      'Oct 18',
-      'Oct 21',
-      'Oct 24',
-      'Oct 27',
-      'Oct 30',
-      'Nov 2',
-      'Nov 5',
-      'Nov 8'
-    ]
-  }
-]
-
-export const metricPeriods = (copy: AnalyticsCopy): Period[] => {
-  const compared = comparedPeriods(copy)
-  return periodWindows.map((window) => ({
-    ...window,
-    label: comparedPeriod(compared, window.value).label,
-    comparison: comparedPeriod(compared, window.value).comparison
-  }))
-}
+export const metricPeriods = (copy: AnalyticsCopy): Period[] => comparedPeriods(copy)
 
 type TileExtra = Pick<Tile, 'rate' | 'inverse'>
 
@@ -312,25 +153,24 @@ const tile = (
   label: string,
   description: string,
   format: MetricFormat,
-  base: number,
   extra: TileExtra = {}
-): Tile => ({ id, label, description, format, base, ...extra })
+): Tile => ({ id, label, description, format, ...extra })
 
-type SeriesEntry = [id: string, name: string, base: number, color?: ChartColor]
+type SeriesEntry = [id: string, name: string, color?: ChartColor]
 
 const seriesOf = (entries: SeriesEntry[]): PanelSeries[] =>
-  entries.map(([id, name, base, color]) => ({ id, name, base, ...(color ? { color } : {}) }))
+  entries.map(([id, name, color]) => ({ id, name, ...(color ? { color } : {}) }))
 
 const panel = (fields: Omit<Panel, 'series'>, entries: SeriesEntry[]): Panel => ({
   ...fields,
   series: seriesOf(entries)
 })
 
-const statusSeries = (copy: AnalyticsCopy, base5xx: number): SeriesEntry[] => [
-  ['2xx', copy.statusClass('2xx'), 1700000, 1],
-  ['3xx', copy.statusClass('3xx'), 240000, 2],
-  ['4xx', copy.statusClass('4xx'), 60000, 'warning'],
-  ['5xx', copy.statusClass('5xx'), base5xx, 'danger']
+const statusSeries = (copy: AnalyticsCopy): SeriesEntry[] => [
+  ['2xx', copy.statusClass('2xx'), 1],
+  ['3xx', copy.statusClass('3xx'), 2],
+  ['4xx', copy.statusClass('4xx'), 'warning'],
+  ['5xx', copy.statusClass('5xx'), 'danger']
 ]
 
 const sum = (copy: AnalyticsCopy, id: string, title: string, hint: string) => ({
@@ -341,10 +181,10 @@ const sum = (copy: AnalyticsCopy, id: string, title: string, hint: string) => ({
 })
 
 const applicationsTiles = (copy: AnalyticsCopy): Tile[] => [
-  tile('requests', copy.requests, copy.applicationsRequestsHint, 'count', 2000000),
-  tile('data', copy.dataTransferred, copy.applicationsDataHint, 'bytes', 9000000000),
-  tile('hit-ratio', copy.cacheHitRatio, copy.cacheHitRatioHint, 'percentage', 88, { rate: true }),
-  tile('5xx', copy.status5xx, copy.status5xxHint, 'count', 6000, { inverse: true })
+  tile('requests', copy.requests, copy.applicationsRequestsHint, 'count'),
+  tile('data', copy.dataTransferred, copy.applicationsDataHint, 'bytes'),
+  tile('hit-ratio', copy.cacheHitRatio, copy.cacheHitRatioHint, 'percentage', { rate: true }),
+  tile('5xx', copy.status5xx, copy.status5xxHint, 'count', { inverse: true })
 ]
 
 const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
@@ -354,7 +194,7 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'area'
     },
-    [['requests', copy.requests, 2000000]]
+    [['requests', copy.requests]]
   ),
   panel(
     {
@@ -363,7 +203,7 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'bytes',
       form: 'area'
     },
-    [['data', copy.dataTransferred, 9000000000]]
+    [['data', copy.dataTransferred]]
   ),
   panel(
     {
@@ -372,7 +212,7 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'stacked'
     },
-    statusSeries(copy, 6000)
+    statusSeries(copy)
   ),
   panel(
     {
@@ -382,8 +222,8 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'stacked'
     },
     [
-      ['hits', copy.hits, 1750000],
-      ['misses', copy.misses, 250000]
+      ['hits', copy.hits],
+      ['misses', copy.misses]
     ]
   )
 ]
@@ -419,10 +259,10 @@ const applications = (copy: AnalyticsCopy): Product => ({
 })
 
 const functionsTiles = (copy: AnalyticsCopy): Tile[] => [
-  tile('invocations', copy.invocations, copy.invocationsHint, 'count', 640000),
-  tile('errors', copy.errors, copy.functionErrorsHint, 'count', 900, { inverse: true }),
-  tile('duration', copy.durationP95, copy.durationP95Hint, 'ms', 42, { rate: true, inverse: true }),
-  tile('compute', copy.computeTime, copy.computeTimeHint, 'seconds', 14000)
+  tile('invocations', copy.invocations, copy.invocationsHint, 'count'),
+  tile('errors', copy.errors, copy.functionErrorsHint, 'count', { inverse: true }),
+  tile('duration', copy.durationP95, copy.durationP95Hint, 'ms', { rate: true, inverse: true }),
+  tile('compute', copy.computeTime, copy.computeTimeHint, 'seconds')
 ]
 
 const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
@@ -432,7 +272,7 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'area'
     },
-    [['invocations', copy.invocations, 640000]]
+    [['invocations', copy.invocations]]
   ),
   panel(
     {
@@ -441,7 +281,7 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'area'
     },
-    [['errors', copy.errors, 900]]
+    [['errors', copy.errors]]
   ),
   panel(
     {
@@ -455,8 +295,8 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
       rate: true
     },
     [
-      ['p50', copy.p50, 18],
-      ['p95', copy.p95, 42]
+      ['p50', copy.p50],
+      ['p95', copy.p95]
     ]
   ),
   panel(
@@ -466,7 +306,7 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'seconds',
       form: 'area'
     },
-    [['compute', copy.computeTime, 14000]]
+    [['compute', copy.computeTime]]
   )
 ]
 
@@ -481,10 +321,10 @@ const functions = (copy: AnalyticsCopy): Product => ({
 })
 
 const firewallTiles = (copy: AnalyticsCopy): Tile[] => [
-  tile('inspected', copy.requestsInspected, copy.requestsInspectedHint, 'count', 1900000),
-  tile('denied', copy.denied, copy.deniedHint, 'count', 42000, { inverse: true }),
-  tile('limited', copy.rateLimited, copy.rateLimitedHint, 'count', 8600, { inverse: true }),
-  tile('threats', copy.threats, copy.threatsHint, 'count', 3100, { inverse: true })
+  tile('inspected', copy.requestsInspected, copy.requestsInspectedHint, 'count'),
+  tile('denied', copy.denied, copy.deniedHint, 'count', { inverse: true }),
+  tile('limited', copy.rateLimited, copy.rateLimitedHint, 'count', { inverse: true }),
+  tile('threats', copy.threats, copy.threatsHint, 'count', { inverse: true })
 ]
 
 const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
@@ -496,8 +336,8 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'stacked'
     },
     [
-      ['allowed', copy.allowed, 1850000],
-      ['denied', copy.denied, 42000, 'danger']
+      ['allowed', copy.allowed],
+      ['denied', copy.denied, 'danger']
     ]
   ),
   panel(
@@ -508,10 +348,10 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'line'
     },
     [
-      ['sqli', copy.sqlInjection, 1200],
-      ['xss', copy.crossSiteScripting, 900],
-      ['traversal', copy.pathTraversal, 600],
-      ['bots', copy.badBots, 400]
+      ['sqli', copy.sqlInjection],
+      ['xss', copy.crossSiteScripting],
+      ['traversal', copy.pathTraversal],
+      ['bots', copy.badBots]
     ]
   ),
   panel(
@@ -521,7 +361,7 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'area'
     },
-    [['limited', copy.rateLimited, 8600]]
+    [['limited', copy.rateLimited]]
   ),
   panel(
     {
@@ -529,7 +369,7 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'area'
     },
-    [['inspected', copy.requestsInspected, 1900000]]
+    [['inspected', copy.requestsInspected]]
   )
 ]
 
@@ -557,24 +397,19 @@ const firewall = (copy: AnalyticsCopy): Product => ({
   panels: firewallPanels(copy)
 })
 
-const recordTypes: [type: string, base: number][] = [
-  ['A', 3100000],
-  ['AAAA', 1400000],
-  ['CNAME', 500000],
-  ['TXT', 200000]
-]
+const recordTypes = ['A', 'AAAA', 'CNAME', 'TXT']
 
 const dnsTiles = (copy: AnalyticsCopy): Tile[] => [
-  tile('queries', copy.queries, copy.queriesHint, 'count', 5200000),
-  tile('nxdomain', copy.nxdomain, copy.nxdomainHint, 'count', 74000, { inverse: true }),
-  tile('servfail', copy.servfail, copy.servfailHint, 'count', 410, { inverse: true }),
-  tile('latency', copy.responseTime, copy.responseTimeHint, 'ms', 4, { rate: true, inverse: true })
+  tile('queries', copy.queries, copy.queriesHint, 'count'),
+  tile('nxdomain', copy.nxdomain, copy.nxdomainHint, 'count', { inverse: true }),
+  tile('servfail', copy.servfail, copy.servfailHint, 'count', { inverse: true }),
+  tile('latency', copy.responseTime, copy.responseTimeHint, 'ms', { rate: true, inverse: true })
 ]
 
 const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     { ...sum(copy, 'queries', copy.queries, copy.queriesPanelHint), format: 'count', form: 'area' },
-    [['queries', copy.queries, 5200000]]
+    [['queries', copy.queries]]
   ),
   panel(
     {
@@ -584,9 +419,9 @@ const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'line'
     },
     [
-      ['noerror', copy.noError, 5100000],
-      ['nxdomain', copy.nxdomain, 74000],
-      ['servfail', copy.servfail, 410]
+      ['noerror', copy.noError],
+      ['nxdomain', copy.nxdomain],
+      ['servfail', copy.servfail]
     ]
   ),
   panel(
@@ -596,7 +431,7 @@ const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'stacked'
     },
-    recordTypes.map(([type, base]) => [type.toLowerCase(), type, base])
+    recordTypes.map((type) => [type.toLowerCase(), type])
   ),
   panel(
     {
@@ -609,7 +444,7 @@ const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'line',
       rate: true
     },
-    [['latency', copy.responseTime, 4]]
+    [['latency', copy.responseTime]]
   )
 ]
 
@@ -624,12 +459,12 @@ const dns = (copy: AnalyticsCopy): Product => ({
 })
 
 const dataStreamTiles = (copy: AnalyticsCopy): Tile[] => [
-  tile('collected', copy.recordsCollected, copy.recordsCollectedHint, 'count', 3600000),
-  tile('delivered', copy.recordsDelivered, copy.recordsDeliveredHint, 'count', 3580000),
-  tile('failures', copy.deliveryFailures, copy.deliveryFailuresHint, 'count', 120, {
+  tile('collected', copy.recordsCollected, copy.recordsCollectedHint, 'count'),
+  tile('delivered', copy.recordsDelivered, copy.recordsDeliveredHint, 'count'),
+  tile('failures', copy.deliveryFailures, copy.deliveryFailuresHint, 'count', {
     inverse: true
   }),
-  tile('lag', copy.deliveryLag, copy.deliveryLagHint, 'ms', 850, { rate: true, inverse: true })
+  tile('lag', copy.deliveryLag, copy.deliveryLagHint, 'ms', { rate: true, inverse: true })
 ]
 
 const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
@@ -641,8 +476,8 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'line'
     },
     [
-      ['collected', copy.collected, 3600000],
-      ['delivered', copy.delivered, 3580000]
+      ['collected', copy.collected],
+      ['delivered', copy.delivered]
     ]
   ),
   panel(
@@ -652,7 +487,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'count',
       form: 'area'
     },
-    [['failures', copy.deliveryFailures, 120]]
+    [['failures', copy.deliveryFailures]]
   ),
   panel(
     {
@@ -661,7 +496,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
       format: 'bytes',
       form: 'area'
     },
-    [['bytes', copy.dataDelivered, 4200000000]]
+    [['bytes', copy.dataDelivered]]
   ),
   panel(
     {
@@ -674,7 +509,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
       form: 'line',
       rate: true
     },
-    [['lag', copy.deliveryLag, 850]]
+    [['lag', copy.deliveryLag]]
   )
 ]
 
@@ -700,7 +535,6 @@ export interface SummaryTile {
   id: string
   label: string
   format: MetricFormat
-  base: number
   rate?: boolean
   inverse?: boolean
 }
@@ -708,7 +542,6 @@ export interface SummaryTile {
 export interface HighlightSeries {
   id: string
   name: string
-  base: number
   color?: ChartColor
 }
 
@@ -728,12 +561,12 @@ export interface Highlight {
 }
 
 export const overviewSummary = (copy: AnalyticsCopy): SummaryTile[] => [
-  { id: 'requests', label: copy.requests, format: 'count', base: 2040000 },
-  { id: 'data', label: copy.dataTransferred, format: 'bytes', base: 9200000000 },
-  { id: 'offload', label: copy.cacheOffload, format: 'percentage', base: 82, rate: true },
-  { id: '5xx', label: copy.status5xx, format: 'count', base: 6600, inverse: true },
-  { id: 'denied', label: copy.requestsDenied, format: 'count', base: 49000, inverse: true },
-  { id: 'invocations', label: copy.functionInvocations, format: 'count', base: 610000 }
+  { id: 'requests', label: copy.requests, format: 'count' },
+  { id: 'data', label: copy.dataTransferred, format: 'bytes' },
+  { id: 'offload', label: copy.cacheOffload, format: 'percentage', rate: true },
+  { id: '5xx', label: copy.status5xx, format: 'count', inverse: true },
+  { id: 'denied', label: copy.requestsDenied, format: 'count', inverse: true },
+  { id: 'invocations', label: copy.functionInvocations, format: 'count' }
 ]
 
 type HighlightFields = Pick<Highlight, 'id' | 'title' | 'hint' | 'format' | 'form' | 'groupBy'>
@@ -771,7 +604,7 @@ const trafficHighlights = (copy: AnalyticsCopy): Highlight[] => [
       format: 'count',
       form: 'area'
     },
-    [['requests', copy.requests, 2040000]]
+    [['requests', copy.requests]]
   ),
   highlight(
     applicationsSource(copy, 'overview'),
@@ -784,8 +617,8 @@ const trafficHighlights = (copy: AnalyticsCopy): Highlight[] => [
       form: 'stacked'
     },
     [
-      ['hits', copy.hits, 1750000],
-      ['misses', copy.misses, 250000]
+      ['hits', copy.hits],
+      ['misses', copy.misses]
     ]
   )
 ]
@@ -801,7 +634,7 @@ const statusHighlights = (copy: AnalyticsCopy): Highlight[] => [
       format: 'count',
       form: 'stacked'
     },
-    statusSeries(copy, 6600)
+    statusSeries(copy)
   ),
   highlight(
     applicationsSource(copy, 'status-codes'),
@@ -813,7 +646,7 @@ const statusHighlights = (copy: AnalyticsCopy): Highlight[] => [
       format: 'count',
       form: 'area'
     },
-    [['5xx', copy.status5xx, 6600, 'danger']]
+    [['5xx', copy.status5xx, 'danger']]
   )
 ]
 
@@ -830,8 +663,8 @@ export const overviewHighlights = (copy: AnalyticsCopy): Highlight[] => [
       form: 'stacked'
     },
     [
-      ['allowed', copy.allowed, 1850000],
-      ['denied', copy.denied, 49000, 'danger']
+      ['allowed', copy.allowed],
+      ['denied', copy.denied, 'danger']
     ]
   ),
   ...statusHighlights(copy),
@@ -844,32 +677,9 @@ export const overviewHighlights = (copy: AnalyticsCopy): Highlight[] => [
       format: 'count',
       form: 'area'
     },
-    [['invocations', copy.invocations, 610000]]
+    [['invocations', copy.invocations]]
   )
 ]
-
-const seeded = (seed: string, length: number): number[] => {
-  let h = 0x811c9dc5
-  for (const char of seed) {
-    h ^= char.charCodeAt(0)
-    h = Math.imul(h, 0x01000193) >>> 0
-  }
-  return Array.from({ length }, () => {
-    h ^= h << 13
-    h ^= h >>> 17
-    h ^= h << 5
-    h >>>= 0
-    return (h % 1000) / 1000
-  })
-}
-
-const seriesValues = (seed: string, base: number, period: Period, rate?: boolean): number[] => {
-  const perPoint = rate ? base : (base * period.scale * 12) / period.labels.length
-  return seeded(seed, period.labels.length).map((u) => {
-    const value = perPoint * (0.78 + u * 0.44)
-    return rate ? Math.round(value * 10) / 10 : Math.round(value)
-  })
-}
 
 const apiFields: Record<string, string> = {
   asn: 'geolocAsn',
@@ -892,6 +702,11 @@ const breakdownDatasetFields = [
   'upstreamAddr'
 ]
 
+const periodWindow = ({ value, begin, end }: Period) => {
+  const counted = periodRange(value)
+  return { begin: begin ?? counted.begin, end: end ?? counted.end }
+}
+
 export const timeQuery = (
   dataset: string,
   measure: string,
@@ -904,8 +719,7 @@ export const timeQuery = (
     limit: 10000,
     groupBy,
     orderBy: 'ts_ASC',
-    begin: period.begin,
-    end: period.end
+    ...periodWindow(period)
   })
 
 export const breakdownQuery = (product: Product, breakdown: Breakdown, period: Period): string => {
@@ -924,36 +738,6 @@ export const breakdownQuery = (product: Product, breakdown: Breakdown, period: P
       ? fields.filter((field) => breakdownDatasetFields.includes(field))
       : fields,
     orderBy: 'sum_DESC',
-    begin: period.begin,
-    end: period.end
+    ...periodWindow(period)
   })
-}
-
-export const seededSeries = (
-  prefix: string,
-  series: readonly PanelSeries[],
-  period: Period,
-  rate?: boolean
-): ChartSeries[] =>
-  series.map((entry) => ({
-    id: entry.id,
-    name: entry.name,
-    ...(entry.color ? { color: entry.color } : {}),
-    values: seriesValues(`${prefix}:${entry.id}:${period.value}`, entry.base, period, rate)
-  }))
-
-export const seededFigure = (
-  seed: string,
-  base: number,
-  period: Period,
-  rate?: boolean
-): { trend: number[]; value: number; delta: number } => {
-  const trend = seriesValues(seed, base, period, rate)
-  const total = trend.reduce((sum, point) => sum + point, 0)
-  const [swing] = seeded(`${seed}:delta`, 1)
-  return {
-    trend,
-    value: rate ? total / trend.length : total,
-    delta: Math.round(((swing ?? 0.5) * 30 - 15) * 100) / 100
-  }
 }

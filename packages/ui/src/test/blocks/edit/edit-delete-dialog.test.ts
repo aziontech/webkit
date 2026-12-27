@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import DeleteWithConfirmation from '../../../../blocks/edit/edit-delete-dialog/edit-delete-dialog.vue'
 import DeleteFailed from '../../../../blocks/edit/edit-delete-dialog/variants/error.vue'
+import DeleteRefused from '../../../../blocks/edit/edit-delete-dialog/variants/error-retry.vue'
 import SettingsRow from '../../../../blocks/edit/edit-delete-dialog/variants/settings-row.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -26,7 +27,7 @@ describe('edit/edit-delete-dialog', () => {
     ) as HTMLButtonElement
 
   it('emits delete with the name, locks while loading, then closes', async () => {
-    const view = render(DeleteWithConfirmation)
+    const view = render(DeleteWithConfirmation, { props: { name: 'resource-01' } })
     await userEvent.click(view.getByRole('button', { name: 'Delete resource' }))
     const panel = await confirmPanel()
     const input = panel.querySelector('input') as HTMLInputElement
@@ -55,7 +56,28 @@ describe('edit/edit-delete-dialog', () => {
     expect((view.emitted('delete') as [Event, string][])[0][1]).toBe('acme-store')
   })
 
-  it('Failed: shows the reason in a danger alert', async () => {
+  it('keeps Delete disabled with no name, and shows no sample', async () => {
+    const view = render(DeleteWithConfirmation, { props: { open: true } })
+    const panel = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(found).toBeTruthy()
+      return found as HTMLElement
+    })
+    expect(deleteButton(panel).disabled).toBe(true)
+    expect(panel.querySelector('input')).toBeNull()
+    expect(panel.textContent).not.toContain('resource-01')
+    expect(view.emitted('delete')).toBeUndefined()
+  })
+
+  it('ErrorRetry: keeps the typed confirmation so the delete can run again', async () => {
+    render(DeleteRefused)
+    const panel = await confirmPanel()
+    expect(panel.textContent).toContain('resource-01 was not deleted.')
+    await fireEvent.update(panel.querySelector('input') as HTMLInputElement, 'resource-01')
+    expect(deleteButton(panel).disabled).toBe(false)
+  })
+
+  it('Error: shows the reason in a danger alert', async () => {
     render(DeleteFailed)
     const panel = await waitFor(() => {
       const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
@@ -81,7 +103,7 @@ describe('edit/edit-delete-dialog', () => {
   })
 
   it('keeps the dialog and the typed name when the delete is refused', async () => {
-    const view = render(DeleteWithConfirmation, { props: { open: true } })
+    const view = render(DeleteWithConfirmation, { props: { name: 'resource-01', open: true } })
     const panel = await confirmPanel()
     const input = panel.querySelector('input') as HTMLInputElement
     await fireEvent.update(input, 'resource-01')
@@ -94,7 +116,9 @@ describe('edit/edit-delete-dialog', () => {
   })
 
   it('names the noun in the title, the trigger and Delete, and in the generic consequence', async () => {
-    const view = render(DeleteWithConfirmation, { props: { noun: 'WAF rule' } })
+    const view = render(DeleteWithConfirmation, {
+      props: { name: 'resource-01', noun: 'WAF rule' }
+    })
     await userEvent.click(view.getByRole('button', { name: 'Delete WAF rule' }))
     const panel = await confirmPanel()
     expect(panel.querySelector('[data-testid="confirm-dialog__title"]')?.textContent).toContain(
@@ -111,7 +135,11 @@ describe('edit/edit-delete-dialog', () => {
 
   it('reads its own consequence sentence when one is passed', async () => {
     render(DeleteWithConfirmation, {
-      props: { open: true, consequence: 'The bucket and all its files will be deleted.' }
+      props: {
+        name: 'resource-01',
+        open: true,
+        consequence: 'The bucket and all its files will be deleted.'
+      }
     })
     const panel = await confirmPanel()
     expect(panel.textContent).toContain('The bucket and all its files will be deleted.')
@@ -124,7 +152,7 @@ describe('edit/edit-delete-dialog', () => {
       action: (noun: string) => `Excluir ${noun}`,
       warning: 'Esta ação é permanente.'
     }
-    render(DeleteWithConfirmation, { props: { open: true, labels } })
+    render(DeleteWithConfirmation, { props: { name: 'resource-01', open: true, labels } })
     const panel = await confirmPanel()
     expect(panel.textContent).toContain('Excluir recurso')
     expect(panel.textContent).toContain('Esta ação é permanente.')
@@ -136,7 +164,12 @@ describe('edit/edit-delete-dialog', () => {
       helpCenter: 'Central de Ajuda'
     }
     render(DeleteWithConfirmation, {
-      props: { open: true, labels, docsHref: 'https://example.com/help/delete' }
+      props: {
+        name: 'resource-01',
+        open: true,
+        labels,
+        docsHref: 'https://example.com/help/delete'
+      }
     })
     const panel = await confirmPanel()
     const link = Array.from(panel.querySelectorAll('a')).find(

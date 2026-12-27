@@ -5,6 +5,7 @@ import DetailTicket, {
   type DetailTicketPropertyChange,
   type DetailTicketSendPayload
 } from '../../../../blocks/detail/detail-ticket/detail-ticket.vue'
+import { sampleTicketPage } from '../../../../blocks/detail/detail-ticket/sample'
 import DetailTicketError from '../../../../blocks/detail/detail-ticket/variants/error.vue'
 import DetailTicketInternalNote from '../../../../blocks/detail/detail-ticket/variants/internal-note.vue'
 import DetailTicketLoading from '../../../../blocks/detail/detail-ticket/variants/loading.vue'
@@ -17,7 +18,7 @@ const draft = (body: string) => ({ mode: 'reply' as const, cc: [], body, files: 
 
 describe('detail/detail-ticket block', () => {
   it('renders the sample ticket with the subject as the only h1, without axe violations', async () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     const headings = view.container.querySelectorAll('h1')
     expect(headings).toHaveLength(1)
     expect(headings[0].textContent).toContain('Custom domain returns a certificate error')
@@ -27,8 +28,23 @@ describe('detail/detail-ticket block', () => {
     await expectNoA11yViolations(view.container as HTMLElement)
   })
 
-  it('keeps a space between the To label and the recipient name', () => {
+  it('says the ticket was not found and shows no sample when it is given nothing', () => {
     const view = render(DetailTicket)
+    expect(view.container.textContent).toContain('Ticket not found')
+    expect(view.container.textContent).not.toContain('#4812')
+    expect(view.container.textContent).not.toContain('Alex Morgan')
+    expect(view.queryByRole('button', { name: 'Merge' })).toBeNull()
+  })
+
+  it('keeps the group and the assignee of a ticket whose lists were left out', () => {
+    const { ticket } = sampleTicketPage
+    const view = render(DetailTicket, { props: { ticket } })
+    expect(view.getByRole('combobox', { name: 'Group' }).textContent).toContain(ticket.group)
+    expect(view.getByRole('combobox', { name: 'Assignee' }).textContent).toContain(ticket.assignee)
+  })
+
+  it('keeps a space between the To label and the recipient name', () => {
+    const view = render(DetailTicket, { props: sampleTicketPage })
     const recipient = Array.from(view.container.querySelectorAll('p')).find((node) =>
       node.textContent?.trim().startsWith('To:')
     )
@@ -38,14 +54,14 @@ describe('detail/detail-ticket block', () => {
   })
 
   it('shows the photo the requester and the agents have on their messages', () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     const avatars = [...view.container.querySelectorAll('article [data-slot="avatar"]')]
     expect(avatars).toHaveLength(3)
     for (const avatar of avatars) expect(avatar.querySelector('img')).not.toBeNull()
   })
 
   it('collapses the middle of a long thread and keeps the first two and last three', () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     const thread = view.getByRole('list', { name: 'Ticket 4812 conversation' })
     expect(thread.textContent).toContain('Show 5 earlier messages')
     expect(thread.textContent).toContain('Safari still shows the old certificate')
@@ -54,7 +70,7 @@ describe('detail/detail-ticket block', () => {
 
   it('emits send with the draft, event first, and Send stays disabled on an empty draft', async () => {
     const view = render(DetailTicket, {
-      props: { draft: draft(''), 'onUpdate:draft': () => undefined }
+      props: { ...sampleTicketPage, draft: draft(''), 'onUpdate:draft': () => undefined }
     })
     const send = view.getByRole('button', { name: 'Send' }) as HTMLButtonElement
     expect(send.disabled).toBe(true)
@@ -72,7 +88,11 @@ describe('detail/detail-ticket block', () => {
 
   it('shows the Command Enter key on the Send button itself and names it there', () => {
     const view = render(DetailTicket, {
-      props: { draft: draft('The new certificate is live.'), 'onUpdate:draft': () => undefined }
+      props: {
+        ...sampleTicketPage,
+        draft: draft('The new certificate is live.'),
+        'onUpdate:draft': () => undefined
+      }
     })
     const send = view.getByRole('button', { name: 'Send' })
     expect(send.getAttribute('aria-keyshortcuts')).toBeTruthy()
@@ -80,7 +100,7 @@ describe('detail/detail-ticket block', () => {
   })
 
   it('switches the composer to Internal note and says it is private in words', async () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     await fireEvent.click(view.getByRole('radio', { name: 'Internal note' }))
     await waitFor(() =>
       expect(view.container.textContent).toContain('Only your team can see internal notes.')
@@ -96,7 +116,7 @@ describe('detail/detail-ticket block', () => {
   })
 
   it('emits property-change with the field and value when the status changes', async () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     await fireEvent.click(view.getByRole('combobox', { name: 'Status' }))
     const option = await waitFor(() => {
       const found = Array.from(document.body.querySelectorAll('[role=option]')).find(
@@ -111,7 +131,7 @@ describe('detail/detail-ticket block', () => {
   })
 
   it('emits open-customer and merge with their subjects', async () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     const profile = view.getByRole('link', { name: 'View customer profile' })
     expect(profile.getAttribute('href')).toBe('/customers/cus_1042')
     await fireEvent.click(profile)
@@ -161,7 +181,10 @@ describe('detail/detail-ticket block', () => {
 
   it('rewords its panels and actions through labels', () => {
     const view = render(DetailTicket, {
-      props: { labels: { propertiesTitle: 'Propriedades', merge: 'Mesclar', statusOpen: 'Aberto' } }
+      props: {
+        ...sampleTicketPage,
+        labels: { propertiesTitle: 'Propriedades', merge: 'Mesclar', statusOpen: 'Aberto' }
+      }
     })
     expect(view.container.textContent).toContain('Propriedades')
     expect(view.getByRole('button', { name: 'Mesclar' })).toBeTruthy()

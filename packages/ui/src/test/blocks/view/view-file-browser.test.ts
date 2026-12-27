@@ -8,11 +8,23 @@ import {
 } from '../../../../blocks/view/view-file-browser/azion-storage'
 import BucketList from '../../../../blocks/view/view-file-browser/parts/bucket-list.vue'
 import MoveSelectionBar from '../../../../blocks/view/view-file-browser/parts/move-selection-bar.vue'
-import { sampleBuckets } from '../../../../blocks/view/view-file-browser/sample'
+import {
+  sampleBuckets,
+  sampleDestinations,
+  sampleFolders,
+  sampleStorageName
+} from '../../../../blocks/view/view-file-browser/sample'
 import Buckets from '../../../../blocks/view/view-file-browser/variants/buckets.vue'
 import EmptyFolder from '../../../../blocks/view/view-file-browser/variants/empty.vue'
 import InsideAFolder from '../../../../blocks/view/view-file-browser/variants/inside-a-folder.vue'
+import Preview from '../../../../blocks/view/view-file-browser/variants/preview.vue'
 import ViewFileBrowser from '../../../../blocks/view/view-file-browser/view-file-browser.vue'
+
+const viewFileBrowserProps = {
+  storageName: sampleStorageName,
+  entries: sampleFolders[''],
+  destinations: sampleDestinations
+}
 
 const readsLeftToRight = (el: Element, first: string, last: string): boolean => {
   const text = el.firstChild as Text
@@ -98,6 +110,7 @@ describe('view/view-file-browser block', () => {
   it('renames its toolbar and columns through labels', () => {
     const view = render(ViewFileBrowser, {
       props: {
+        ...viewFileBrowserProps,
         labels: {
           addToFiles: 'Adicionar arquivos',
           columnName: 'Nome',
@@ -128,18 +141,24 @@ describe('view/view-file-browser block', () => {
   })
 
   it('opens a folder from its name button and goes back up from the parent row', async () => {
-    const view = render(ViewFileBrowser)
+    const view = render(ViewFileBrowser, { props: viewFileBrowserProps })
     await fireEvent.click(view.getByRole('button', { name: 'logs/' }))
+    expect(view.emitted('update:path')?.at(-1)).toEqual(['logs/'])
+    await view.rerender({ entries: sampleFolders['logs/'] })
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('access.log'))
     await fireEvent.click(view.getByRole('button', { name: '..' }))
+    await view.rerender({ entries: sampleFolders[''] })
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
   })
 
   it('clears the filter when a folder opens, so its files show', async () => {
-    const view = render(ViewFileBrowser, { props: { defaultSearch: 'logs' } })
+    const view = render(ViewFileBrowser, {
+      props: { ...viewFileBrowserProps, defaultSearch: 'logs' }
+    })
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toEqual(['logs/']))
     expect(view.container.querySelector('[data-testid$="__token"]')).not.toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'logs/' }))
+    await view.rerender({ entries: sampleFolders['logs/'] })
     await waitFor(() =>
       expect(firstCells(view.container as HTMLElement)).toEqual(['..', 'access.log', 'error.log'])
     )
@@ -185,7 +204,7 @@ describe('view/view-file-browser block', () => {
   })
 
   it('tells a filter miss apart from an empty folder and clears it', async () => {
-    const view = render(ViewFileBrowser)
+    const view = render(ViewFileBrowser, { props: viewFileBrowserProps })
     await userEvent.type(view.getByRole('combobox', { name: 'Filter files' }), 'kubernetes{Enter}')
     await waitFor(() => expect(view.getByText('No matching files')).toBeTruthy())
     expect(view.queryByText('This folder is empty')).toBeNull()
@@ -246,7 +265,7 @@ describe('view/view-file-browser block', () => {
   it('keeps names, sizes and times reading left to right in a right-to-left page', async () => {
     document.documentElement.dir = 'rtl'
     try {
-      const view = render(ViewFileBrowser)
+      const view = render(ViewFileBrowser, { props: viewFileBrowserProps })
       const size = await waitFor(() => view.getAllByText('64 B')[0]!)
       expect(readsLeftToRight(size, '64', 'B')).toBe(true)
       expect(size.getAttribute('data-slot')).toBe('file-size')
@@ -273,7 +292,9 @@ describe('view/view-file-browser block', () => {
   it('emits move with the selected files and the destination from the Move dialog', async () => {
     const view = render(ViewFileBrowser, {
       props: {
+        ...viewFileBrowserProps,
         path: '20260622162046/',
+        entries: sampleFolders['20260622162046/'],
         selectedKeys: ['index.html', '404.html'],
         movable: true,
         defaultMoveOpen: true
@@ -292,7 +313,9 @@ describe('view/view-file-browser block', () => {
   it('opens Move with focus on the files, not on the folder field, so its list stays shut', async () => {
     render(ViewFileBrowser, {
       props: {
+        ...viewFileBrowserProps,
         path: '20260622162046/',
+        entries: sampleFolders['20260622162046/'],
         selectedKeys: ['index.html', '404.html'],
         movable: true,
         defaultMoveOpen: true
@@ -393,12 +416,12 @@ describe('view/view-file-browser bucket list (decision 21)', () => {
     expect(bucket.name).toBe('docs-site')
   })
 
-  it('removes a sample bucket after its typed confirmation', async () => {
-    const view = render(BucketList)
+  it('asks for the bucket name, then leaves the row until the app drops it', async () => {
+    const view = render(BucketList, { props: { buckets: sampleBuckets } })
     await fireEvent.click(await openDelete('staging-uploads'))
     const [, bucket] = view.emitted('delete')!.at(-1) as [Event, { name: string }]
     expect(bucket.name).toBe('staging-uploads')
-    await waitFor(() => expect(bucketNames()).not.toContain('staging-uploads'))
+    expect(bucketNames()).toContain('staging-uploads')
   })
 
   it('closes the dialog once the app drops the bucket it was asked to delete', async () => {
@@ -455,7 +478,7 @@ describe('view/view-file-browser New folder', () => {
   }
 
   it('validates the name on submit and emits create-folder with the open path', async () => {
-    const view = render(ViewFileBrowser, { props: { path: 'site/' } })
+    const view = render(ViewFileBrowser, { props: { ...viewFileBrowserProps, path: 'site/' } })
     const drawer = await openNewFolder(view)
     const create = within(drawer).getByRole('button', { name: 'Create folder' })
     await userEvent.click(create)
@@ -475,7 +498,7 @@ describe('view/view-file-browser New folder', () => {
   })
 
   it('keeps the drawer open with folderError and closes it on a clean end', async () => {
-    const view = render(ViewFileBrowser)
+    const view = render(ViewFileBrowser, { props: viewFileBrowserProps })
     const drawer = await openNewFolder(view)
     await userEvent.type(within(drawer).getByRole('textbox', { name: 'Folder name' }), 'logs')
     await userEvent.click(within(drawer).getByRole('button', { name: 'Create folder' }))
@@ -492,7 +515,7 @@ describe('view/view-file-browser New folder', () => {
 
 describe('view/view-file-browser Upload and Move drawers (F13-RF-INT-5)', () => {
   it('opens Upload files as a drawer that closes on Cancel when nothing is picked', async () => {
-    const view = render(ViewFileBrowser, { props: { path: 'site/' } })
+    const view = render(ViewFileBrowser, { props: { ...viewFileBrowserProps, path: 'site/' } })
     await userEvent.click(view.getAllByRole('button', { name: 'Add to files' })[0]!)
     const drawer = await waitFor(() => view.getByRole('dialog', { name: 'Upload files' }))
     expect(drawer.getAttribute('data-slot')).toBe('drawer-content')
@@ -504,7 +527,9 @@ describe('view/view-file-browser Upload and Move drawers (F13-RF-INT-5)', () => 
   it('opens Move as a drawer and asks before it drops a typed destination', async () => {
     const view = render(ViewFileBrowser, {
       props: {
+        ...viewFileBrowserProps,
         path: '20260622162046/',
+        entries: sampleFolders['20260622162046/'],
         selectedKeys: ['index.html', '404.html'],
         movable: true,
         defaultMoveOpen: true
@@ -521,5 +546,26 @@ describe('view/view-file-browser Upload and Move drawers (F13-RF-INT-5)', () => 
     )
     await waitFor(() => expect(view.queryByRole('dialog', { name: 'Move 2 files' })).toBeNull())
     expect(view.emitted('move')).toBeUndefined()
+  })
+})
+
+describe('view/view-file-browser with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewFileBrowser)
+    await waitFor(() => expect(view.container.textContent).toContain('This folder is empty'))
+    expect(view.container.textContent).not.toContain('acme-assets')
+    expect(view.container.textContent).not.toContain('robots.txt')
+  })
+
+  it('shows an account with no buckets', () => {
+    const view = render(BucketList)
+    expect(view.container.textContent).toContain('No buckets yet')
+    expect(view.container.textContent).not.toContain('docs-site')
+  })
+
+  it('opens a folder of the listing the app serves (Preview)', async () => {
+    const view = render(Preview)
+    await fireEvent.click(view.getByRole('button', { name: 'logs/' }))
+    await waitFor(() => expect(view.container.textContent).toContain('access.log'))
   })
 })

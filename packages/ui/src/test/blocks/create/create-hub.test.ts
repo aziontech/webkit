@@ -3,10 +3,15 @@ import { fireEvent, render, screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 
 import CreateHub from '../../../../blocks/create/create-hub/create-hub.vue'
-import { sampleAccounts, sampleRepositories } from '../../../../blocks/create/create-hub/sample'
+import {
+  sampleAccounts,
+  sampleRepositories,
+  sampleTemplates
+} from '../../../../blocks/create/create-hub/sample'
 import CreateHubConnected from '../../../../blocks/create/create-hub/variants/connected.vue'
 import CreateHubConnecting from '../../../../blocks/create/create-hub/variants/connecting.vue'
 import CreateHubNoMatch from '../../../../blocks/create/create-hub/variants/no-match.vue'
+import CreateHubPreview from '../../../../blocks/create/create-hub/variants/preview.vue'
 import CreateHubRepositoriesEmpty from '../../../../blocks/create/create-hub/variants/repositories-empty.vue'
 import CreateHubRepositoriesError from '../../../../blocks/create/create-hub/variants/repositories-error.vue'
 import CreateHubLoading from '../../../../blocks/create/create-hub/variants/repositories-loading.vue'
@@ -27,7 +32,7 @@ const importNames = () =>
 
 describe('create-hub', () => {
   it('links every template tile and keeps the heading outline, with no button roles', async () => {
-    const view = render(CreateHub)
+    const view = render(CreateHubPreview)
     expect(await screen.findByRole('link', { name: 'Static Site' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'Start from template' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 3, name: 'Recommended' })).toBeTruthy()
@@ -43,7 +48,7 @@ describe('create-hub', () => {
   })
 
   it('filters the templates and offers Clear search when nothing matches', async () => {
-    render(CreateHub)
+    render(CreateHubPreview)
     await screen.findByRole('link', { name: 'Static Site' })
     const search = screen.getByRole('textbox', { name: 'Search templates' })
     await fireEvent.update(search, 'zzz')
@@ -161,15 +166,18 @@ describe('create-hub', () => {
     }
   )
 
-  it('never shows the no-templates state while the sample templates load', async () => {
+  it('shows the empty states and no sample when it is given no data', async () => {
     const view = render(CreateHub)
-    expect(listStates(view.container)).toEqual([])
-    const seen: (string | null)[] = []
-    const observer = new MutationObserver(() => seen.push(...listStates(view.container)))
-    observer.observe(view.container, { childList: true, subtree: true })
-    expect(await screen.findByRole('link', { name: 'Static Site' })).toBeTruthy()
-    observer.disconnect()
-    expect(seen).toEqual([])
+    expect(await screen.findByText('No templates yet')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Continue with GitHub' })).toBeTruthy()
+    expect(listStates(view.container)).toEqual(['empty'])
+    await view.rerender({ accounts: [{ label: 'acme', value: 'acme' }] })
+    expect(await screen.findByText('No repositories yet')).toBeTruthy()
+    expect(listStates(view.container)).toEqual(['empty', 'empty'])
+    for (const { name } of sampleRepositories)
+      expect(view.container.textContent).not.toContain(name)
+    for (const { title } of sampleTemplates.flatMap((section) => section.items))
+      expect(screen.queryByRole('link', { name: title })).toBeNull()
   })
 
   it('announces loading through the page announcer and hides the skeletons', () => {
@@ -224,12 +232,6 @@ describe('create-hub', () => {
     const view = render(CreateHubRepositoriesError)
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy()
     await expectNoA11yViolations(view.container as HTMLElement)
-  })
-
-  it('holds the skeleton until the sample loads, then lists the sample repositories', async () => {
-    render(CreateHub, { props: { accounts: sampleAccounts } })
-    expect(announced()).toContain('Loading repositories')
-    expect(await screen.findByRole('button', { name: 'Import docs-site' })).toBeTruthy()
   })
 
   it('renders the repositories it is given and emits import with the repository', async () => {
@@ -338,6 +340,7 @@ describe('create-hub', () => {
     render(CreateHub, {
       props: {
         accounts: sampleAccounts,
+        repositories: sampleRepositories,
         labels: {
           title: 'Comece um novo projeto',
           import: 'Importar',

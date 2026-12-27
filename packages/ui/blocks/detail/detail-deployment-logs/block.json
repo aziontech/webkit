@@ -3,7 +3,7 @@
   "name": "DetailDeploymentLogs",
   "title": "Blocks/Detail/DetailDeploymentLogs",
   "surface": "app",
-  "summary": "The deploy logs of a build or deploy run with known steps, wherever it is shown: `LogViewer.Steps` lists the pipeline as an Accordion of steps, each with its status glyph and the status in words for assistive technology, its title and its time, with its sentence and its own LogViewer inside the open step, or every line as one continuous LogViewer in the Complete view, with a flush Progress on the bottom edge while it runs. On its own its toolbar row reports the step count and the step in flight, or the run status, the time and the Phased or Complete switch once it has settled. In a create flow (InCreateFlow) it sits in a Card titled Deployment that opens on a cloning splash (a source tile, a marching dashed connector and a large destination tile) with a Cloning StatusIndicator, and once a run fails the card header carries the view switch and its footer Edit and Redeploy. On a deployment page (DeploymentDetail, DeploymentError, DeploymentQueued) it is the Deployment logs card under a status banner and the Deployment details card. Built from `LogViewer` (`LogViewer.Steps`), `Card`, `StatusIndicator`, `ToggleGroup` and `Button`; the deployment pages add `Tag`, `Alert`, `Accordion`, `Avatar`, `KeyValueList`, `TableCellLink`, `Timestamp`, `DropdownMenu`, `IconButton` and `Tooltip`. The deployment pages are page bodies for ConsoleLayout.",
+  "summary": "The logs of a build or deploy run with known steps, as it streams and once it settles: each step with its status, time and own log, or every line as one log. Used on its own, in a create flow card and on a deployment page. For a long run the user leaves and comes back to, use `state/state-async-submit`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -39,7 +39,9 @@
   "skills": ["azion-ui-states", "azion-ui-errors", "azion-ui-layout"],
   "primary": {
     "name": "Running",
-    "file": "detail-deployment-logs.vue"
+    "summary": "A run in flight, open on the step that runs. Use it while the pipeline streams.",
+    "file": "detail-deployment-logs.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -54,40 +56,34 @@
   "variants": [
     {
       "name": "Success",
-      "summary": "A run that went live: every step checked, the last one open, a Completed StatusIndicator with Deployed in 42s and the view switch in the Logs row, and copy on every step log.",
+      "summary": "A run that went live. Use it when every step has finished.",
       "file": "variants/success.vue"
     },
     {
       "name": "Error",
-      "summary": "A run whose routing rules were rejected: that step is open on its error output with a Failed StatusIndicator and the reason in full, the steps behind it read Skipped, and the Logs row names the failed step beside the view switch.",
+      "summary": "A run that failed, open on the failed step. Use it when a step has an error, so the user reads why.",
       "file": "variants/error.vue",
       "visual": true
     },
     {
       "name": "ContinuousLog",
-      "summary": "The Complete view of a finished run: every line the pipeline printed as one continuous LogViewer with its copy button.",
+      "summary": "The Complete view: every line as one log. Use it when the user reads or copies the whole output, of a finished or a failed run.",
       "file": "variants/continuous-log.vue"
     },
     {
-      "name": "ContinuousLogError",
-      "summary": "The Complete view of the failed run: the lines up to the error, as one LogViewer, nothing from the steps that never ran.",
-      "file": "variants/continuous-log-error.vue",
-      "visual": true
-    },
-    {
       "name": "InCreateFlow",
-      "summary": "Deploy was just pressed in a create flow: the Deployment Card with a Cloning StatusIndicator in its header, opening on the cloning splash (the Git provider tile, a dashed connector marching toward a large destination tile, still under reduced motion) with one polite screen-reader line naming the repository and the scope; the steps replace the splash as the first one starts.",
+      "summary": "The create flow card on its cloning splash. Use it from the moment Deploy is pressed.",
       "file": "variants/in-create-flow.vue"
     },
     {
       "name": "InCreateFlowError",
-      "summary": "The create-flow card after the routing rules were rejected: the Deployment header swaps the status for the Phased or Complete switch, the Logs row names the failed step, that step is open on its error output with a Failed StatusIndicator, the steps behind it read Skipped, and the card footer offers Edit (back to the form, values kept) and Redeploy.",
+      "summary": "The create flow card after a failure, with Edit and Redeploy. Use it when the run of a create flow fails.",
       "file": "variants/in-create-flow-error.vue",
       "visual": true
     },
     {
       "name": "DeploymentDetail",
-      "summary": "A deployment that went live: the success banner, the Deployment details card with every fact and its Deployment Settings band for Default, and the Deployment logs card with the run duration and the Phased or Complete switch over the steps.",
+      "summary": "The page of a deployment that serves traffic. Use it when the user opens a finished deployment.",
       "file": "variants/deployment-detail.vue",
       "preview": {
         "layout": "fullscreen",
@@ -96,7 +92,7 @@
     },
     {
       "name": "DeploymentError",
-      "summary": "A deployment the rules rejected: the danger banner with Redeploy, Visit disabled until the deployment is live, and the Deployment logs card with the Error status, open on the failed step with the rest skipped.",
+      "summary": "The page of a deployment that failed, with Redeploy. Use it when nothing was deployed.",
       "file": "variants/deployment-error.vue",
       "preview": {
         "layout": "fullscreen",
@@ -106,7 +102,7 @@
     },
     {
       "name": "DeploymentQueued",
-      "summary": "A deployment waiting for a runner: the info banner, Visit disabled until the deployment is live, the Deployment details card with Queued as its status and Not started as its duration, and the Deployment logs card with a Queued `StatusIndicator` in its header and the `LogViewer` loading state (Waiting for a runner…) in place of the steps, with no Phased or Complete switch.",
+      "summary": "The page of a deployment that waits for a runner. Use it before the first step starts.",
       "file": "variants/deployment-queued.vue",
       "preview": {
         "layout": "fullscreen",
@@ -115,14 +111,14 @@
     },
     {
       "name": "Loading",
-      "summary": "The steps are loading: the Deployment logs heading over skeleton lines; the sample run never shows.",
+      "summary": "The steps on their first load. Use it while the request for the run is in flight.",
       "file": "variants/loading.vue",
       "visual": true,
       "stability": "preview"
     },
     {
       "name": "LoadError",
-      "summary": "The steps could not load: the Deployment logs heading over a danger Alert with Try again, which emits retry.",
+      "summary": "The steps could not load. Use it when the request fails and the user can try again.",
       "file": "variants/load-error.vue",
       "visual": true,
       "stability": "preview"

@@ -12,7 +12,6 @@ import type {
   ConfigurableDashboardChartId,
   ConfigurableDashboardProps
 } from './dashboard-configurable.vue'
-import { sampleLabels, sampleSeries, sampleSources } from './sample'
 
 /** How a card draws its data. */
 export type ConfigurableDashboardCardVariant = 'area' | 'donut' | 'line' | 'bar' | 'bar-list'
@@ -107,9 +106,9 @@ export function useDashboardConfigurable(
   })
 
   const blocked = computed(() => !!source().loading || !!source().error)
-  const periods = computed(() => source().periods ?? (blocked.value ? [] : sampleLabels))
-  const chartSeries = computed(() => source().series ?? (blocked.value ? {} : sampleSeries))
-  const sources = computed(() => source().sources ?? (blocked.value ? [] : sampleSources))
+  const periods = computed(() => source().periods ?? [])
+  const chartSeries = computed(() => source().series ?? {})
+  const sources = computed(() => source().sources ?? [])
   const nothing = computed(
     () =>
       !blocked.value &&

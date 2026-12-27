@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
-import { sampleTicketsOf } from '../../../../blocks/view/view-ticket-inbox/sample'
+import {
+  sampleAgents,
+  sampleNow,
+  sampleTicketsOf,
+  sampleViews
+} from '../../../../blocks/view/view-ticket-inbox/sample'
 import TicketInboxEmpty from '../../../../blocks/view/view-ticket-inbox/variants/empty.vue'
 import TicketInboxError from '../../../../blocks/view/view-ticket-inbox/variants/error.vue'
 import TicketInboxFiltered from '../../../../blocks/view/view-ticket-inbox/variants/filtered.vue'
@@ -11,6 +16,13 @@ import ViewTicketInbox, {
   type TicketInboxTicket
 } from '../../../../blocks/view/view-ticket-inbox/view-ticket-inbox.vue'
 import { expectNoA11yViolations } from '../../axe'
+
+const viewTicketInboxProps = {
+  tickets: sampleTicketsOf('my-open'),
+  views: sampleViews,
+  agents: sampleAgents,
+  now: sampleNow
+}
 
 const ticket: TicketInboxTicket = {
   id: '9001',
@@ -37,6 +49,7 @@ describe('view/view-ticket-inbox block', () => {
   it('renames its heading, filter and columns through labels', () => {
     const view = render(ViewTicketInbox, {
       props: {
+        ...viewTicketInboxProps,
         labels: {
           createTicket: 'Criar ticket',
           filterAriaLabel: 'Filtrar tickets',
@@ -51,7 +64,7 @@ describe('view/view-ticket-inbox block', () => {
   })
 
   it('lists the sample view, most urgent SLA first, without axe violations', async () => {
-    const view = render(ViewTicketInbox)
+    const view = render(ViewTicketInbox, { props: viewTicketInboxProps })
     await waitFor(() => expect(subjects(view.container).length).toBe(4))
     expect(subjects(view.container)[0]).toContain('Custom domain returns a certificate error')
     expect(view.container.textContent).toContain('Unread:')
@@ -107,7 +120,7 @@ describe('view/view-ticket-inbox block', () => {
 
   it('asks before Close, then emits the bulk action and clears the selection', async () => {
     const view = render(ViewTicketInbox, {
-      props: { defaultSelectedKeys: ['4812', '4821', '4833'] }
+      props: { ...viewTicketInboxProps, defaultSelectedKeys: ['4812', '4821', '4833'] }
     })
     await waitFor(() => expect(view.container.textContent).toContain('3 selected'))
     await fireEvent.click(view.getByRole('button', { name: 'Close (3)' }))
@@ -122,7 +135,7 @@ describe('view/view-ticket-inbox block', () => {
 
   it('docks the selection in a SelectionBar whose Clear selection returns focus to the table', async () => {
     const view = render(ViewTicketInbox, {
-      props: { defaultSelectedKeys: ['4812', '4821', '4833'] }
+      props: { ...viewTicketInboxProps, defaultSelectedKeys: ['4812', '4821', '4833'] }
     })
     const bar = await waitFor(() => view.getByRole('group', { name: 'Bulk actions' }))
     expect(bar.closest('[data-slot="selection-bar"]')).not.toBeNull()
@@ -135,7 +148,7 @@ describe('view/view-ticket-inbox block', () => {
 
   it('asks which ticket Merge keeps and emits it as the value', async () => {
     const view = render(ViewTicketInbox, {
-      props: { defaultSelectedKeys: ['4812', '4821', '4833'] }
+      props: { ...viewTicketInboxProps, defaultSelectedKeys: ['4812', '4821', '4833'] }
     })
     await waitFor(() => expect(view.container.textContent).toContain('3 selected'))
     await fireEvent.click(view.getByRole('button', { name: 'Merge (3)' }))
@@ -155,7 +168,7 @@ describe('view/view-ticket-inbox block', () => {
   })
 
   it('switches the view through the View select and emits update:viewKey', async () => {
-    const view = render(ViewTicketInbox)
+    const view = render(ViewTicketInbox, { props: viewTicketInboxProps })
     expect(view.getByRole('combobox', { name: 'View' }).textContent).toContain(
       'My open tickets (4)'
     )
@@ -219,10 +232,20 @@ describe('view/view-ticket-inbox refresh and single close (A9-B07-5, A9-B07-14)'
   })
 
   it('names one ticket in the singular when it closes', async () => {
-    const view = render(ViewTicketInbox, { props: { defaultSelectedKeys: ['4812'] } })
+    const view = render(ViewTicketInbox, {
+      props: { ...viewTicketInboxProps, defaultSelectedKeys: ['4812'] }
+    })
     await fireEvent.click(await waitFor(() => view.getByRole('button', { name: 'Close (1)' })))
     const dialog = await waitFor(() => screen.getByRole('alertdialog', { name: 'Close 1 ticket' }))
     expect(within(dialog).getByRole('button', { name: 'Close 1 ticket' })).toBeTruthy()
     expect(dialog.textContent).not.toContain('They leave')
+  })
+})
+
+describe('view/view-ticket-inbox with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewTicketInbox)
+    await waitFor(() => expect(view.container.textContent).toContain("You're all caught up"))
+    expect(view.container.textContent).not.toContain('Custom domain returns')
   })
 })

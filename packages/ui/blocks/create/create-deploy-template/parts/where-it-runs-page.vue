@@ -7,26 +7,39 @@
   import { onRadioListFocusKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { type ComponentPublicInstance, computed, nextTick, ref } from 'vue'
 
-  import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
+  import CreateDeployTemplate, {
+    type DeployTemplateLabels,
+    type DeployTemplateTemplate
+  } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import { sampleServices } from '../sample'
+  import type { DeployTemplateService } from '../types'
 
   export interface WhereItRunsPageProps {
+    /** The template to deploy. Left out, the page says there is nothing to deploy. */
+    template?: DeployTemplateTemplate
+    /** The services the project can deploy to. Empty, only Create service and Continue without a service are offered. */
+    services?: DeployTemplateService[]
+    /** The signed-in account, the avatar label; empty, a neutral avatar. */
+    account?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployTemplateLabels
   }
 
-  const props = withDefaults(defineProps<WhereItRunsPageProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<WhereItRunsPageProps>(), {
+    template: undefined,
+    services: () => [],
+    account: '',
+    labels: () => ({})
+  })
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
-  const services = sampleServices
   const VISIBLE = 6
 
   const phase = ref<'where' | 'connect'>('where')
   const service = ref('')
   const serviceName = computed(
-    () => services.find((option) => option.value === service.value)?.label || service.value
+    () => props.services.find((option) => option.value === service.value)?.label || service.value
   )
   const query = ref('')
   const creating = ref(false)
@@ -36,8 +49,8 @@
 
   const matches = computed(() => {
     const term = query.value.trim().toLowerCase()
-    if (!term) return services
-    return services.filter((option) =>
+    if (!term) return props.services
+    return props.services.filter((option) =>
       [option.label, option.description].some((field) => field.toLowerCase().includes(term))
     )
   })
@@ -89,6 +102,8 @@
   <CreateDeployTemplate
     ref="pageEl"
     data-block="create/create-deploy-template"
+    :template="template"
+    :account="account"
     :service="serviceName"
     :labels="labels"
   >
@@ -217,7 +232,7 @@
                     v-else-if="!matches.length"
                     class="px-(--spacing-md) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                   >
-                    {{ copy.noServiceMatch(query.trim()) }}
+                    {{ query.trim() ? copy.noServiceMatch(query.trim()) : copy.noServices }}
                   </p>
 
                   <Item

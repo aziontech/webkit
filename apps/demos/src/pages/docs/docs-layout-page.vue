@@ -5,6 +5,14 @@
   import { copyText } from '@aziontech/ui/utils/clipboard'
   import { useRouter } from 'vue-router'
 
+  import {
+    sampleFooterColumns,
+    sampleNavigation,
+    sampleOutlineGroups,
+    sampleSections,
+    sampleSocials,
+    sampleStatus
+  } from '../../blocks/shell-docs.sample'
   import ShellDocs from '../../blocks/shell-docs.vue'
   import { docsSearchSections } from '../../lib/docs'
   import { articleMarkdown, openMarkdown } from '../../lib/docs-markdown'
@@ -39,6 +47,12 @@
     <ShellDocs
       v-model:language="settings.locale"
       :languages="LOCALES"
+      :sections="sampleSections"
+      :navigation="sampleNavigation"
+      :outline-groups="sampleOutlineGroups"
+      :footer-columns="sampleFooterColumns"
+      :socials="sampleSocials"
+      :status="sampleStatus"
       @search-select="onSearchSelect"
     >
       <RouterView @action-click="onArticleAction" />

@@ -4,7 +4,7 @@
   "title": "Blocks/Account/AccountPaymentMethodCard",
   "surface": "app",
   "kind": "fragment",
-  "summary": "The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update. The drawer disables it while the upgrade is submitting. The form's values are a `v-model`, `v-model:dirty` reports a changed form, and while editing `useLeaveGuard` asks before a route change drops it. Built from `Card`, `PaymentCardForm` (number, expiry and security code, name on card, country), `Alert`, `Button`, `ConfirmDialog` and `PaymentBrand` (the monochrome card-brand plate in theme tokens).",
+  "summary": "The Payment method card of a checkout or upgrade drawer: the card on file in one row, with Change to replace it in place. It is a card, not a page. For the whole plan change use `account/account-change-plan-drawer`, which has its own payment card.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -28,7 +28,9 @@
   "skills": ["azion-ui-form", "azion-ui-errors"],
   "primary": {
     "name": "Default",
-    "file": "account-payment-method-card.vue"
+    "summary": "The card on file with Change. Start here.",
+    "file": "account-payment-method-card.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -39,13 +41,25 @@
   ],
   "variants": [
     {
+      "name": "NoCard",
+      "summary": "Use when the account has no card: leave `card` out. The row offers Add card, which opens the form.",
+      "file": "variants/no-card.vue",
+      "visual": true
+    },
+    {
       "name": "Editing",
-      "summary": "After Change: `PaymentCardForm` (card number, expiry and security code, name on card, country) over the PCI notice, with Cancel and Update stacked below sm.",
+      "summary": "Use to open the card form in place of the row, as Change does: set `v-model:editing`.",
       "file": "variants/editing.vue"
     },
     {
+      "name": "Declined",
+      "summary": "Use when the payment service refused the new card: pass the message in `error`; the form stays open.",
+      "file": "variants/declined.vue",
+      "visual": true
+    },
+    {
       "name": "Disabled",
-      "summary": "While the upgrade submits, the Change action is disabled.",
+      "summary": "Use while the hosting drawer submits: pass `disabled`, so nobody changes the card mid-request.",
       "file": "variants/disabled.vue"
     }
   ]

@@ -34,7 +34,6 @@
   } from './lib/connector-resource'
   import { CONNECTORS_COPY, type ConnectorsCopy } from './lib/connectors-copy'
   import ConnectorRowActions from './parts/connector-row-actions.vue'
-  import { sampleConnectors } from './sample'
 
   /** What the connector sends requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. */
   export type ViewConnectorsType = 'http' | 'storage' | 'live_ingest'
@@ -66,7 +65,7 @@
   export type ViewConnectorsLabels = Partial<ConnectorsCopy>
 
   export interface ViewConnectorsProps {
-    /** The connectors to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The connectors to list; filtered, sorted and paged in the browser. Left out, the empty state shows. */
     connectors?: ViewConnectorsRecord[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
@@ -109,9 +108,7 @@
   const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
   const definition = computed(() => connectorResourceOf(copy.value))
 
-  const source = computed<ViewConnectorsRecord[]>(
-    () => props.connectors ?? (props.fetch || props.loading || props.error ? [] : sampleConnectors)
-  )
+  const source = computed<ViewConnectorsRecord[]>(() => props.connectors ?? [])
   const items = ref<ViewConnectorsRecord[]>([])
   watch(source, (next) => (items.value = [...next]), { immediate: true })
 
@@ -217,9 +214,6 @@
     const connector = pending.value
     if (!connector || props.deleting) return
     emit('delete', event, connector)
-    if (props.connectors !== undefined || props.fetch) return
-    items.value = items.value.filter((item) => item.id !== connector.id)
-    deleteOpen.value = false
   }
 
   watch(

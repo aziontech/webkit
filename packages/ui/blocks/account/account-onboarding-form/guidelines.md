@@ -1,4 +1,4 @@
-# Onboarding form
+# AccountOnboardingForm
 
 The `/signup/onboarding` screen, frame included. A new user has an account but no organization yet, and needs to create one with as few questions as possible: one step at a time in a card (organization, plan, profile), with a live wireframe beside it from `lg` showing the app the organization will open into, named and colored by what they type. It is a full page with its own focused header: the app routes it outside `ConsoleLayout`, never into the layout's default slot.
 
@@ -69,16 +69,18 @@ The usage and role questions as `RadioGroup` cards, a `Field.Label` choice card 
 
 ## Data
 
-The block takes the signed-in account, the plans and the create request's state through props and emits the answers; it fetches nothing and fakes no request. `OnboardingFormValues`, `OnboardingFormPlan`, `OnboardingFormAccount` and `OnboardingFormProps` are exported from `account-onboarding-form.vue`, and `sample.ts` holds the sample account and plans the block renders when `account` or `plans` is left out. The form keeps its own draft across the three steps.
+The block takes the signed-in account, the plans and the create request's state through props and emits the answers; it fetches nothing and fakes no request. `OnboardingFormValues`, `OnboardingFormPlan`, `OnboardingFormAccount` and `OnboardingFormProps` are exported from `account-onboarding-form.vue`, and `sample.ts` holds the account and plans the preview passes. The page never imports it: with no `plans` the plan step says so, and with no `account` the upgrade asks for a card and an address. The form keeps its own draft across the three steps.
 
-| Prop            | Type                    | What it does                                                                                                                                                        |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`       | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file (`cardLast4`, and `cardBrand` when it is not a Visa). |
-| `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly.                                  |
-| `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                                        |
-| `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                                         |
-| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows.               |
-| `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Try again; the answers are kept.                                                             |
+| Prop            | Type                    | What it does                                                                                                                                                                                                                                                            |
+| --------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`       | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file (`cardLast4`, and `cardBrand` when it is not a Visa). With `cardLast4` empty the upgrade says No card on file and opens the card form before it confirms. |
+| `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly. Left out, the step shows No plans to choose from.                                                                                    |
+| `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                                                                                                                                            |
+| `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                                                                                                                                             |
+| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows.                                                                                                                   |
+| `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Try again; the answers are kept.                                                                                                                                                                 |
+| `autofocus`     | `boolean`               | Focus the open step's first field when the screen mounts; turn off when the form is embedded in a longer page.                                                                                                                                                          |
+| `labels`        | `OnboardingFormLabels`  | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                    |
 
 | Event         | Payload           | When                                                                                                                                                                                                                                                                                                   |
 | ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -91,6 +93,7 @@ To go live, render the block from a route that owns the request and pass what it
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { createOrganization, useAccount, usePlans } from '@/api'
   import AccountOnboardingForm, { type OnboardingFormValues } from './account-onboarding-form.vue'
 
   const { data: account } = useAccount()
@@ -124,7 +127,7 @@ To go live, render the block from a route that owns the request and pass what it
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -161,6 +164,8 @@ Then delete `sample.ts` and its import.
 - Organization: step 1 of 3 (`step` is `0`, the default), name fields and the organization mark.
 - Plan: step 2 of 3 (`step` is `1`), the plans as rows; Free selects directly, Pro or Enterprise opens the upgrade drawer and selects only once Upgrade is pressed. The drawer is the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the charge, the payment method and the billing address); keep its fields and copy identical to that block rather than diverging.
 - Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Try again.
+- Creating: the create request runs (`loading`) on step 3; the questions, Back and Cancel setup lock and Create organization spins.
+- Error: the create request failed (`error`) on step 3; the danger `Alert` with the reason and Try again, with the answers kept.
 
 ## Related
 

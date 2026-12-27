@@ -2,6 +2,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import PolicySettingsPage from '../parts/policy-settings-page.vue'
+  import { samplePolicy, samplePolicyProjectName } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -19,6 +20,8 @@
 
 <template>
   <PolicySettingsPage
+    :record="samplePolicy"
+    :project-name="samplePolicyProjectName"
     :loading="loading"
     @submit="onSubmit"
   />

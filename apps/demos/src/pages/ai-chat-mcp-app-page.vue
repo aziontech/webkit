@@ -8,6 +8,7 @@
   import AiChat from '../blocks/ai-chat.vue'
   import {
     chatComposer,
+    chatOptions,
     chatPath,
     chatThread,
     chatTitleOf,
@@ -93,6 +94,7 @@
     :home="HOME"
   >
     <AiChat
+      v-bind="chatOptions"
       :key="chatView"
       :history="false"
       :labels="labels"

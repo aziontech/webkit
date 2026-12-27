@@ -1,4 +1,4 @@
-# Edit resource
+# EditResource
 
 The settings page of one existing resource. The user comes here to change how the resource is named, what it runs with and whether it is active, review the change, and commit it or throw it away. Every field sits in a labeled section of the form column, and one save band appears only once something has changed, so the page reads as the resource's current state until the user edits it. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the resource breadcrumb, the ⌘K palette and the `main`; the save band sticks to the bottom of the layout's scrolling region.
 
@@ -37,7 +37,7 @@ A setting the user cannot change here (a paid module, a module that is always on
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
-Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region (it is the sibling of the `layout-column-form` column, never inside it, so its border and fill span the region) with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. On every settings page a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved." ("The settings weren't saved." on the other pages), with the reason and Try again; the deploys of CacheSettings and Protocols report it in their run toast.
+Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region (it is the sibling of the `layout-column-form` column, never inside it, so its border and fill span the region) with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). The account settings pages end with the same band. While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. On every settings page a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved." ("The settings weren't saved." on the other pages), with the reason and Try again; the deploys of CacheSettings and Protocols report it in their run toast.
 
 ### F. Conditional fields — `SettingsRow`, `Input`, `FieldError` (optional)
 
@@ -57,7 +57,7 @@ A setting with a side effect beyond this resource carries a warning `Alert` abov
 
 ### J. Changed elsewhere — `Alert`, `ConfirmDialog`, `Button`, `SaveBar` (optional)
 
-When the record was saved by someone else after the form opened, a warning `Alert` sits between the heading and the first section: a bold "Changed elsewhere." lead, one sentence that says nothing was lost and what Save will do, and a secondary Reload button in its action slot. Save does not overwrite silently: it opens a `ConfirmDialog` (kind `primary`) with Go back and Overwrite and save. Reload swaps the edits for the saved values and the notice becomes an info `Alert` "Edits discarded." with Undo, which brings the edits back. The save bar's hint and Discard label follow the notice ("Saving overwrites the version saved elsewhere.", "Discard and reload"). This is the state-form-validation rule (`state/state-form-validation`, SectionRejected) applied to an edit: one message above the form, the recovery action on it.
+When the record was saved by someone else after the form opened, a warning `Alert` sits between the heading and the first section: a bold "Changed elsewhere." lead, one sentence that says nothing was lost and what Save will do, and a secondary Reload button in its action slot. Save does not overwrite silently: it opens a `ConfirmDialog` (`variant="primary"`) with Go back and Overwrite and save. Reload swaps the edits for the saved values and the notice becomes an info `Alert` "Edits discarded." with Undo, which brings the edits back. The save bar's hint and Discard label follow the notice ("Saving overwrites the version saved elsewhere.", "Discard and reload"). This is the state-form-validation rule (`state/state-form-validation`, SectionRejected) applied to an edit: one message above the form, the recovery action on it.
 
 ### K. Danger zone — `SettingsGroup`, `Card`, `SettingsRow`, `Button`, `Input` (optional)
 
@@ -69,11 +69,11 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ### M. Nothing to edit — `EmptyState` (required)
 
-With no `resource` passed, a medium `EmptyState` takes the form's place: "No project to edit" and one sentence saying to open a project.
+With no `resource` passed, a medium `EmptyState` takes the form's place: "No project to edit" and one sentence saying to open a project. The other settings pages do the same with no `record` (or no `stream`): `parts/settings-no-record.vue` shows "No settings to edit", with no heading, no tabs and no save bar, until the record arrives.
 
 ## Data
 
-ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the project the preview passes. With `resource` left out, an empty state takes the form's place ("No project to edit"), never a sample. StaleRecord passes `defaultDraft` and `stale`, and DangerZone fills the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (the `sample.ts` record when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. A new `record` resets the form, so a record that arrives late or a refetch after the save shows as it was saved. The form becomes the new baseline when `loading` turns off with no `error`; with an `error` it keeps the edits and raises a `toast` error, "The settings weren't saved.", with the reason and Try again. `ProtocolsPage` also takes the account's `trustedCas` and emits `upload-certificate` (`event`, `{ name, pem }`) from the Upload certificate drawer: the app stores the certificate, which stays picked and listed by its name until `trustedCas` holds it. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), and emits `delete` (`event`). The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
+ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the project the preview passes. With `resource` left out, an empty state takes the form's place ("No project to edit"), never a sample. StaleRecord passes `defaultDraft` and `stale`; a Danger zone goes in the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (an empty state when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. A new `record` resets the form, so a record that arrives late or a refetch after the save shows as it was saved. The form becomes the new baseline when `loading` turns off with no `error`; with an `error` it keeps the edits and raises a `toast` error, "The settings weren't saved.", with the reason and Try again. `ProtocolsPage` also takes the account's `trustedCas` and `revocationLists` (both empty when left out) and emits `upload-certificate` (`event`, `{ name, pem }`) from the Upload certificate drawer: the app stores the certificate, which stays picked and listed by its name until `trustedCas` holds it. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), the account's `trustedCas` and `revocationLists`, the `linkedEnvironments` of the Deployment Settings table, and `environments` with `v-model:environment` for the switcher, which is hidden with no environments. It emits `delete`, `deploy`, `manage-deployment-settings` and `add-environment` (each `event`). `PolicySettingsPage` takes `projectName`, the project the policy belongs to; its row is hidden when it is left out. The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
 
 | Prop           | Type                           | What it does                                                                                                                           |
 | -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,6 +99,7 @@ To go live, render the block from a page that owns the request:
 
 ```vue
 <script setup lang="ts">
+  import { useProject, useSaveProject } from '@/api'
   import EditResource, { type EditResourceProject } from './edit-resource.vue'
 
   const { data } = useProject()
@@ -117,13 +118,12 @@ To go live, render the block from a page that owns the request:
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and every import of it.
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one
+against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 Each settings variant reads one record and saves it back; the page that renders the block sends
 the requests and drives `loading` and `error`.
@@ -166,7 +166,7 @@ here yet, never a form whose Save goes nowhere.
 - Show the save bar only while the form differs from the saved record.
 - Hold every field read-only while saving, not disabled: the values stay readable at full contrast and no field can change under the save.
 - Give every section a short hint that says what it controls, and an anchor so a link can land on it.
-- Keep locked settings visible, disabled, with the reason and the way to unlock them.
+- Keep locked settings visible, with a `readonly` switch, the reason and the way to unlock them.
 - Put destructive actions in a Danger zone section at the end, never in the save bar.
 - Check every field when Save is pressed and show errors only then; see `skills/azion-ui-errors`.
 - Put the choice that decides other fields first, and show only the fields that choice needs.
@@ -215,7 +215,7 @@ here yet, never a form whose Save goes nowhere.
 
 - The form has an `aria-label` and its `fieldset` a visually hidden `legend` with the same words, e.g. "Main settings".
 - Every `Input` and `Switch` has an `aria-label` matching its row title.
-- A disabled `Switch` keeps its `Tooltip`, so keyboard and pointer users can still read why it is locked.
+- A locked `Switch` is `readonly` and keeps its `Tooltip`, so keyboard and pointer users can still read why it is locked.
 - External links open in a new tab with `rel="noopener noreferrer"` and an icon marked `aria-hidden="true"`.
 - The save bar enters after the form in reading order and its motion respects reduced motion.
 - An invalid field points at its `FieldError` through `aria-describedby`; on Save the first invalid field takes the focus.
@@ -231,19 +231,18 @@ here yet, never a form whose Save goes nowhere.
 ## States
 
 - ProjectSettings: a project's Settings tab, under the resource's five tabs, with General, Modules and Subscription modules from `resource` (an empty state when left out); the save bar is hidden until an edit. Save emits `submit`; `loading` holds the fields read-only and spins Save, and `error` set when it ends raises the error toast with Try again.
-- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`. The domains are part of the form: Add domain opens a `Drawer` (a host name, checked for its shape and for a domain the resource already answers on) and adds a row with no environment yet; Edit on a row opens the same `Drawer` on its host name; Remove on a row asks, then drops it from the form. Each makes the form dirty, and all go out with the save. Save checks the Name, a port per protocol that is on and the Trusted CA of mutual authentication, opens Advanced settings when the problem is there and focuses the first field in error; turning HTTPS off turns HTTP/3 and mutual authentication off.
-- PolicySettings: a security policy's Settings tab with General, Modules with one locked on, Debug rules and Status.
+- DeployableSettings: a deployable resource's Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar, with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`. The domains are part of the form: Add domain opens a `Drawer` (a host name, checked for its shape and for a domain the resource already answers on) and adds a row with no environment yet; Edit on a row opens the same `Drawer` on its host name; Remove on a row asks, then drops it from the form. Each makes the form dirty, and all go out with the save. Save checks the Name, a port per protocol that is on and the Trusted CA of mutual authentication, opens Advanced settings when the problem is there and focuses the first field in error; turning HTTPS off turns HTTP/3 and mutual authentication off.
+- PolicySettings: a security policy's Settings tab, with the Documentation action in the heading, General, Modules with one locked on, Debug rules and Status.
 - WafSettings: a WAF rule set's Main settings tab with General, Status (Active and the Blocking or Learning Mode `Select`) and Threats, one row per threat family with a Sensitivity `Select` beside its `Switch`; the Sensitivity is disabled while its threat is off, and Save confirms in a toast.
-- ResourceSettings: a first-level resource with no tabs at its own settings route; Save checks every field before it commits.
-- UnsavedChanges: after one edit; the save bar is up with Discard and Save.
-- Saving: while the request is in flight; every field is read-only, so none can change under the save, Save is loading and Discard is disabled.
-- DataStream: a data stream from `stream` (the sample when left out) at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save checks every field and emits `submit` with the stream; the app sends one test record and passes `loading` while it runs and `error` when the destination refuses it, which raises the section `Alert` of the state-form-validation rule.
+- ResourceSettings: a first-level resource with no tabs at its own settings route, drawn from the same field list as its create page (here an access list, whose entries field follows the selected type); Save checks every field before it commits.
+- UnsavedChanges: after one edit; the save bar is up with Discard and Save, the Settings tab carries the dirty dot, and switching tabs opens the Unsaved changes dialog.
+- Saving (every settings page with `loading`): while the request is in flight; every field is read-only, so none can change under the save, Save is loading and Discard is disabled.
+- DataStream: a data stream from `stream` (an empty state when left out) at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save checks every field and emits `submit` with the stream; the app sends one test record and passes `loading` while it runs and `error` when the destination refuses it, which raises the section `Alert` of the state-form-validation rule.
 - DestinationError: the destination refused the test record (`error`); the danger Alert with Send test record sits above Destination, the first field of the chosen connector (the URL here) is invalid with the reason, and every other edit stays.
 - StaleRecord: the form holds edits and the record changed elsewhere; the warning notice with Reload is up, Save asks before overwriting, Reload turns the notice into Edits discarded with Undo.
-- DangerZone: the settings end with the Danger zone; Delete project opens the typed-name confirmation, enabled only on a match, loading while the delete runs.
+- Danger zone (the `sections` slot, or built into DeployableSettings): the settings end with the Danger zone; Delete project opens the typed-name confirmation, enabled only on a match, loading while the delete runs.
 - CacheSettings: one cache setting of an application; General, Browser cache, Edge cache and the collapsed Advanced cache key. Rows that only apply under a switch or an override sit one level in (`SettingsRow` `depth`). An edge TTL under 60 seconds and an empty allowlist or denylist are field errors with their reason, focused on Save. Save deploys and reports through the state-async-submit toast with Edit and Redeploy.
 - Protocols: the protocol settings of a workload; ports per protocol, TLS version and cipher suite, then Mutual authentication. Mutual authentication stays off, with a helper line saying why, until HTTPS is on; once on it shows the mode as `Field` choice cards, the trusted CA picker (search, expiry beside each certificate, Upload certificate in its action row opening a `Drawer`) and the revocation lists. The drawer refuses a name the account already uses. Save checks a port per protocol and a CA, then deploys through the state-async-submit toast with Edit and Redeploy.
-- UnsavedChanges (leave guard): the Settings tab carries the dirty dot, and switching tabs while dirty opens the Unsaved changes dialog.
 
 ## Settings that deploy
 

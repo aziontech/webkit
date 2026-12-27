@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import VariablesList, {
   type VariablesSavePayload
 } from '../../../../blocks/edit/edit-variables/edit-variables.vue'
+import { sampleNow, sampleVariables } from '../../../../blocks/edit/edit-variables/sample'
 import NetworkList from '../../../../blocks/edit/edit-variables/variants/network-list.vue'
 import PasteEnv from '../../../../blocks/edit/edit-variables/variants/paste-env.vue'
 import { announced } from '../../announcer'
@@ -27,6 +28,7 @@ const buttonIn = (root: Document | HTMLElement, text: string) =>
   ) as HTMLButtonElement
 
 const wait = { timeout: 4000 }
+const sample = { variables: sampleVariables, now: sampleNow }
 
 afterEach(() => {
   document.documentElement.style.overflow = ''
@@ -132,7 +134,7 @@ describe('variables#PasteEnv', () => {
 
 describe('variables#List', () => {
   it('ends the drawer footer with Cancel then Save, and Cancel closes it', async () => {
-    render(VariablesList)
+    render(VariablesList, { props: sample })
     const { panel } = await openCreate()
     const footer = panel.querySelector('[data-testid="panel-footer"]') as HTMLElement
     expect(Array.from(footer.querySelectorAll('button')).map(visibleText)).toEqual([
@@ -144,7 +146,7 @@ describe('variables#List', () => {
   })
 
   it('draws the key and value fields with InputGroupInput and uppercases the key', async () => {
-    render(VariablesList)
+    render(VariablesList, { props: sample })
     const { key, value } = await openCreate()
     expect(key.dataset.testid).toBe('input-group-input')
     expect(value.dataset.testid).toBe('input-group-input')
@@ -153,7 +155,7 @@ describe('variables#List', () => {
   })
 
   it('raises a success toast after creating a variable', async () => {
-    render(VariablesList)
+    render(VariablesList, { props: sample })
     const { panel, key, value } = await openCreate()
     await userEvent.type(key, 'NEW_KEY')
     await userEvent.type(value, 'on')
@@ -163,7 +165,9 @@ describe('variables#List', () => {
   })
 
   it('keeps the drawer open with a danger alert when the save fails', async () => {
-    render(VariablesList, { props: { saveError: 'EditVariables not saved. You are offline.' } })
+    render(VariablesList, {
+      props: { ...sample, saveError: 'EditVariables not saved. You are offline.' }
+    })
     const { panel, key, value } = await openCreate()
     await userEvent.type(key, 'NEW_KEY')
     await userEvent.type(value, 'on')
@@ -235,6 +239,12 @@ describe('variables data contract', () => {
   it('shows the state-first-use empty state for an empty list', async () => {
     render(VariablesList, { props: { variables: [] } })
     await waitFor(() => expect(document.body.textContent).toContain('No variables yet'))
+  })
+
+  it('shows the empty state with no variables, never the sample', async () => {
+    const view = render(VariablesList)
+    await waitFor(() => expect(view.getByText('No variables yet')).toBeTruthy())
+    expect(document.body.textContent).not.toContain('API_BASE_URL')
   })
 
   it('emits refresh instead of faking a reload', async () => {
@@ -422,7 +432,7 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 
 describe('edit-variables keyboard', () => {
   it('submits the create drawer on Command Enter from a field', async () => {
-    const { emitted } = render(VariablesList)
+    const { emitted } = render(VariablesList, { props: sample })
     const { panel, key, value } = await openCreate()
     const save = Array.from(panel.querySelectorAll('button')).find(
       (button) => visibleText(button) === 'Save'
@@ -444,7 +454,7 @@ describe('edit-variables Download CSV', () => {
     })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     try {
-      const { container } = render(VariablesList)
+      const { container } = render(VariablesList, { props: sample })
       await userEvent.click(container.querySelector('[aria-label="Download CSV"]') as HTMLElement)
       await waitFor(() => expect(file).toBeDefined())
       const csv = await file!.text()
@@ -483,7 +493,7 @@ describe('edit-variables views and Upload', () => {
   }
 
   it('stays on JSON with the typed text while it cannot be read', async () => {
-    render(VariablesList)
+    render(VariablesList, { props: sample })
     const { panel } = await openCreate()
     await userEvent.click(view(panel, 'JSON'))
     await waitFor(() => expect(jsonField(panel)).not.toBeNull())
@@ -501,7 +511,7 @@ describe('edit-variables views and Upload', () => {
   })
 
   it('names the lines an uploaded file had to skip', async () => {
-    render(VariablesList)
+    render(VariablesList, { props: sample })
     const { panel } = await openCreate()
     const skipped = () => panel.querySelector('[data-testid="edit-variables__skipped-lines"]')
     await upload(panel, 'api_token=example')
@@ -518,7 +528,9 @@ describe('edit-variables views and Upload', () => {
 
 describe('edit-variables save failure', () => {
   it('opens the next drawer without the failure of the last save', async () => {
-    render(VariablesList, { props: { saveError: 'Variables not saved. You are offline.' } })
+    render(VariablesList, {
+      props: { ...sample, saveError: 'Variables not saved. You are offline.' }
+    })
     const { panel, key, value } = await openCreate()
     await userEvent.type(key, 'NEW_KEY')
     await userEvent.type(value, 'on')

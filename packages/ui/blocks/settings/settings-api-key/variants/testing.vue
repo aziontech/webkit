@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { sampleSavedKeys } from '../sample'
+  import { sampleGroups, sampleSavedKeys } from '../sample'
   import SettingsApiKey from '../settings-api-key.vue'
 
   const savedKeys = sampleSavedKeys.map((entry) =>
@@ -8,5 +8,8 @@
 </script>
 
 <template>
-  <SettingsApiKey :saved-keys="savedKeys" />
+  <SettingsApiKey
+    :groups="sampleGroups"
+    :saved-keys="savedKeys"
+  />
 </template>

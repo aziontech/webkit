@@ -4,9 +4,26 @@ import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountUsers from '../../../../blocks/account/account-users/account-users.vue'
+import {
+  sampleInviteTeams,
+  sampleTeams,
+  sampleUsers
+} from '../../../../blocks/account/account-users/sample'
 import EditRole from '../../../../blocks/account/account-users/variants/edit-role.vue'
 import Invite from '../../../../blocks/account/account-users/variants/invite.vue'
+import Preview from '../../../../blocks/account/account-users/variants/preview.vue'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountUsers, {
+    ...options,
+    props: {
+      users: sampleUsers,
+      teams: sampleTeams,
+      inviteTeams: sampleInviteTeams,
+      ...options.props
+    }
+  })
 
 useToastRegion()
 
@@ -24,7 +41,7 @@ const button = (root: HTMLElement, label: string) =>
   ) as HTMLButtonElement
 describe('account/account-users', () => {
   it('rewords the page and the table through labels', () => {
-    const view = render(AccountUsers, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Usuários',
@@ -40,7 +57,7 @@ describe('account/account-users', () => {
   })
 
   it('names roles and statuses through labels in the table, the filter, the search and the role picker', async () => {
-    const view = render(AccountUsers, {
+    const view = renderPage({
       props: {
         labels: { roleDeveloper: 'Pessoa desenvolvedora', statusInvited: 'Convidado' }
       }
@@ -69,7 +86,7 @@ describe('account/account-users', () => {
   })
 
   it('opens the profile on a row click as it does on Enter, but not from a control in the row', async () => {
-    const view = render(AccountUsers)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Actions for Avery Stone' }))
     await waitFor(() => view.getByRole('menuitem', { name: 'View profile' }))
     expect(dialog()).toBeNull()
@@ -102,8 +119,8 @@ describe('account/account-users', () => {
     expect(view.getByRole('button', { name: 'Actions for new.person@example.com' })).toBeTruthy()
   })
 
-  it('commits a Teams change once, when the picker closes, with one toast', async () => {
-    const view = render(AccountUsers)
+  it('commits a Teams change once, when the picker closes, and leaves the toast to the page', async () => {
+    const view = renderPage()
     const trigger = view.getByRole('combobox', { name: 'Teams of Priya Nair' })
     await fireEvent.click(trigger)
     const option = (name: string) =>
@@ -119,11 +136,31 @@ describe('account/account-users', () => {
     await waitFor(() => expect(view.emitted('teams-change')).toHaveLength(1))
     const [[payload]] = view.emitted('teams-change') as [[{ teams: string[] }]]
     expect(payload.teams).toEqual(['developers', 'security', 'finance', 'support'])
+    expect(document.querySelectorAll('[data-testid="toast-title"]')).toHaveLength(0)
+  })
+
+  it('toasts a Teams change once on the preview page, and Undo puts the teams back', async () => {
+    const view = render(Preview)
+    const trigger = view.getByRole('combobox', { name: 'Teams of Priya Nair' })
+    const before = trigger.textContent
+    await userEvent.click(trigger)
+    await userEvent.click(await view.findByRole('option', { name: 'Security' }))
+    await userEvent.keyboard('{Escape}')
     const shown = () =>
       Array.from(document.querySelectorAll('[data-testid="toast-title"]')).filter((title) =>
         title.textContent?.includes('Teams updated for Priya Nair')
       )
     await waitFor(() => expect(shown()).toHaveLength(1))
+    await waitFor(() => expect(trigger.textContent).not.toBe(before))
+    await waitFor(() => expect(button(document.body, 'Undo')).toBeTruthy())
+    await userEvent.click(button(document.body, 'Undo'))
+    await waitFor(() => expect(trigger.textContent).toBe(before))
+  })
+
+  it('shows the empty table and no sample person when the page passes nothing', async () => {
+    const view = render(AccountUsers)
+    expect(await view.findByText('No users yet')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Avery Stone')
   })
 
   it('asks for the role in the invite form and shows its hint', async () => {
@@ -163,7 +200,7 @@ describe('account/account-users', () => {
   })
 
   it('opens the profile from the row menu and offers Edit role for everyone but the owner', async () => {
-    const view = render(AccountUsers)
+    const view = renderPage()
     expect(view.getByRole('columnheader', { name: /Email/ })).toBeTruthy()
     expect(view.getByRole('columnheader', { name: /Role/ })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Download CSV' })).toBeTruthy()
@@ -224,7 +261,7 @@ describe('account/account-users', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
     view.unmount()
-    const list = render(AccountUsers)
+    const list = renderPage()
     await fireEvent.click(list.getByRole('button', { name: 'Refresh' }))
     expect(list.emitted('refresh')).toHaveLength(1)
   })
@@ -300,17 +337,17 @@ describe('account/account-users', () => {
     expect(dialog()!.getAttribute('data-slot')).toBe('drawer-content')
   })
 
-  it('deactivates and reactivates a person from the row menu, rewording the toast through labels', async () => {
+  it('deactivates and reactivates a person from the row menu, and leaves the toast to the page', async () => {
     const success = vi.spyOn(toast, 'success')
-    const view = render(AccountUsers, {
+    const view = renderPage({
       props: {
-        labels: { deactivate: 'Desativar', deactivated: (name: string) => `${name} desativado.` }
+        labels: { deactivate: 'Desativar' }
       }
     })
     await fireEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Desativar' })))
     await waitFor(() => expect(view.emitted('deactivate')?.length).toBe(1))
-    expect(success.mock.calls.at(-1)?.[0]).toBe('Jordan Reyes desativado.')
+    expect(success).not.toHaveBeenCalled()
     success.mockRestore()
   })
 })

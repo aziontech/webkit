@@ -1,4 +1,4 @@
-# Source files
+# DetailSource
 
 The source files of a version or a deployment, laid out like a code host. The user is here to read a file, change one and save it, or see what this version changes against the one before it. The page is full width: the file tree on the left, in a pane they can resize or close, and the open file on the right, under a bar that names its path and holds its actions. It is a page body for `ConsoleLayout`: the root carries `data-layout-fill`, so the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and the tree and the file scroll on their own.
 
@@ -34,7 +34,7 @@ A folder opens as a list, like a storage bucket: a `Table` with Name, Lines (Cha
 
 ## Data
 
-The block takes its files through props and emits Save changes; it fetches nothing. `DetailSourceFile`, `DetailSourceChange`, `DetailSourceProps`, `DetailSourceLabels` and the view types are exported from `detail-source.vue`, and `sample.ts` holds the sample files and changes the block renders when `files` is left out. A file's `original` decides its place in Diff: left out (or equal to `code`) it is unchanged and hidden, empty it is added, any other text it is modified.
+The block takes its files through props and emits Save changes; it fetches nothing. `DetailSourceFile`, `DetailSourceChange`, `DetailSourceProps`, `DetailSourceLabels` and the view types are exported from `detail-source.vue`, and `sample.ts` holds the files `variants/preview.vue` passes. The block never reads it: with `files` left out the tree and the file pane show their empty states. A file's `original` decides its place in Diff: left out (or equal to `code`) it is unchanged and hidden, empty it is added, any other text it is modified.
 
 | Prop / model           | Type                   | What it does                                                                      |
 | ---------------------- | ---------------------- | --------------------------------------------------------------------------------- |
@@ -97,6 +97,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 - Readonly: `readonly` with files that carry `original`, Read with Copy and View changes and no Edit.
 - Folder: a crumb or a folder clicked, the folder's entries in the list and its counts in the bar.
 - Loading: `loading`, the tree and the body draw their loading wires.
+- Empty: `files` is `[]` or left out, the tree reads No files and the body No file open.
 - Error: `error` set, the tree shows the message with Try again and the body has no file.
 
 ## Related

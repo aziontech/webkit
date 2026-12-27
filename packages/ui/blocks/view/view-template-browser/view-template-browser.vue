@@ -13,7 +13,6 @@
   import TemplateLoadingSection from './parts/template-loading-section.vue'
   import TemplatePreviewDrawer from './parts/template-preview-drawer.vue'
   import TemplateSection from './parts/template-section.vue'
-  import { sampleTemplates } from './sample'
 
   /** Where a template is grouped in the catalog. */
   export type TemplateBrowserCategory = 'frameworks' | 'starters' | 'functions'
@@ -55,7 +54,7 @@
   export type TemplateBrowserLabels = Partial<TemplateBrowserCopy>
 
   export interface TemplateBrowserProps {
-    /** The catalog; filtered in the browser. Left out, the sample renders. */
+    /** The catalog; filtered in the browser. Left out, the empty state shows. */
     templates?: TemplateBrowserTemplate[]
     /** The catalog is loading: the filter disables and skeleton tiles hold the layout. */
     loading?: boolean
@@ -89,15 +88,13 @@
   defineSlots<{
     /** The catalog's page header; left out, the block's own title, description and Documentation link. */
     header(): unknown
-    /** The previewed template's README, in the documentation type scale; left out, the preview of your own templates shows no README. */
+    /** The previewed template's README, in the documentation type scale; left out, the preview shows no README. */
     readme(props: { template: TemplateBrowserTemplate }): unknown
   }>()
 
   const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
 
-  const templates = computed<TemplateBrowserTemplate[]>(
-    () => props.templates ?? (props.loading || props.error ? [] : sampleTemplates)
-  )
+  const templates = computed<TemplateBrowserTemplate[]>(() => props.templates ?? [])
   const blocked = computed(() => props.loading || props.error !== '')
 
   const properties = computed(() => [
@@ -117,7 +114,7 @@
     }
   ])
 
-  const { items, propertyFilterProps, status, filtersActive, clearFilters } = useCollection({
+  const { items, propertyFilterProps, filtersActive, clearFilters } = useCollection({
     items: templates,
     filtering: { fields: ['title', 'description'] },
     propertyFiltering: {
@@ -205,7 +202,7 @@
           enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
           <div
-            v-if="loading || (!error && status === 'no-match')"
+            v-if="loading || (!error && !items.length)"
             class="flex flex-1 flex-col justify-center"
           >
             <ListState
@@ -214,6 +211,9 @@
               :loading="loading"
               :loading-label="copy.loadingAriaLabel"
               :count="items.length"
+              :empty-title="copy.emptyTitle"
+              :empty-description="copy.emptyDescription"
+              empty-icon="az az-layout-grid"
               :filtered="filtersActive"
               :no-match="copy.noMatchTitle"
               :no-match-description="copy.noMatchDescription"
@@ -288,7 +288,7 @@
       v-if="selected"
       v-model:open="previewOpen"
       :template="selected"
-      :show-readme="!props.templates || Boolean($slots.readme)"
+      :show-readme="Boolean($slots.readme)"
       :labels="labels"
     >
       <template

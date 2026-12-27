@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
@@ -29,7 +30,6 @@
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
   import ResourcePicker from './parts/resource-picker.vue'
-  import { sampleImpact, sampleResources } from './sample'
   import type {
     ReleaseImpactResource,
     ReleaseImpactResourceOption,
@@ -52,9 +52,9 @@
   export type ReleaseImpactLabels = Partial<ReleaseImpactCopy>
 
   export interface ReleaseImpactProps {
-    /** The resources the release deploys; switches and version picks edit a local copy. Left out, the sample renders. */
+    /** The resources the release deploys; switches and version picks edit a local copy. Left out or empty, the page says there is nothing to release. */
     resources?: ReleaseImpactResource[]
-    /** The Deployment Settings the release reaches, with their environments and projects. Left out, the sample renders. */
+    /** The Deployment Settings the release reaches, with their environments and projects. Left out or empty, the Impact card says no projects deploy with it yet. */
     impact?: ReleaseImpactSettings[]
     /** The impact is being computed. */
     loading?: boolean
@@ -81,8 +81,8 @@
   }
 
   const props = withDefaults(defineProps<ReleaseImpactProps>(), {
-    resources: undefined,
-    impact: undefined,
+    resources: () => [],
+    impact: () => [],
     loading: false,
     error: '',
     truncated: false,
@@ -115,15 +115,11 @@
 
   const cards = ref<ReleaseImpactResource[]>([])
   watch(
-    () => props.resources ?? sampleResources,
+    () => props.resources,
     (next) => {
       cards.value = next.map(cloneResource)
     },
     { immediate: true }
-  )
-
-  const impactTree = computed<ReleaseImpactSettings[]>(
-    () => props.impact ?? (props.loading || props.error ? [] : sampleImpact)
   )
 
   const impactState = computed<ReleaseImpactState>(() => {
@@ -153,22 +149,20 @@
   )
 
   const projects = computed(() =>
-    impactTree.value.flatMap((settings) =>
+    props.impact.flatMap((settings) =>
       settings.environments.flatMap((environment) => environment.projects)
     )
   )
 
   const environments = computed(() =>
-    impactTree.value.flatMap((settings) =>
-      settings.environments.map((environment) => environment.name)
-    )
+    props.impact.flatMap((settings) => settings.environments.map((environment) => environment.name))
   )
 
   const impactSummary = computed(() =>
     copy.value.impactSummary(
       copy.value.projectsCount(projects.value.length),
       copy.value.environmentsCount(environments.value.length),
-      copy.value.settingsCount(impactTree.value.length)
+      copy.value.settingsCount(props.impact.length)
     )
   )
 
@@ -179,7 +173,9 @@
 
   const computing = computed(() => impactState.value === 'loading')
 
-  const canDeploy = computed(() => !deploying.value && !missing.value.length)
+  const canDeploy = computed(
+    () => !deploying.value && !missing.value.length && included.value.length > 0
+  )
 
   const { formatList } = useLocale()
 
@@ -319,9 +315,17 @@
               {{ copy.resources }}
             </h2>
 
+            <EmptyState
+              v-if="!cards.length"
+              bordered
+              icon="az az-box"
+              :heading-level="3"
+              :title="copy.noResources"
+              :description="copy.noResourcesDescription"
+            />
             <ReleaseResourceCard
               v-for="(card, index) in cards"
-              :key="card.type"
+              :key="`${card.type}-${card.name}`"
               :card="card"
               :deploying="deploying"
               :failure="refused && card.name === failedResource ? failedReason : ''"
@@ -337,7 +341,7 @@
             <ReleaseImpactPanel
               v-model:view="impactView"
               :state="impactState"
-              :tree="impactTree"
+              :tree="impact"
               :summary="impactSummary"
               :projects="projects"
               :environments="environments"

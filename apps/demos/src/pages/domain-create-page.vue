@@ -36,6 +36,7 @@
 
 <template>
   <CreatePage
+    account="name@example.com"
     class="max-h-(--demo-viewport-height)"
     :loading="saving"
     :labels="LABELS"

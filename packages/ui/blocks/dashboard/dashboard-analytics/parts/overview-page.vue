@@ -16,10 +16,10 @@
     metricPeriods,
     overviewHighlights,
     overviewSummary,
-    seededFigure,
-    seededSeries,
+    type Period,
     timeQuery
   } from '../metrics-data'
+  import { type OverviewPageData, tileFigure } from '../metrics-figures'
   import ExpandedDialog from './expanded-dialog.vue'
   import MetricCard from './metric-card.vue'
   import PeriodHeader from './period-header.vue'
@@ -27,6 +27,10 @@
   import TileList from './tile-list.vue'
 
   export interface OverviewPageProps {
+    /** What the page loaded for the period on screen: `labels`, `tiles` by tile id and `panels` by card id. Left out, the tiles read as dashes and the cards show their empty state. */
+    data?: OverviewPageData
+    /** The periods of the Period Select. Left out, Last hour to Last 30 days. */
+    periods?: Period[]
     /** The figures are reloading after a Refresh; every chart holds its previous render at reduced opacity. */
     refetching?: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -34,20 +38,23 @@
   }
 
   const props = withDefaults(defineProps<OverviewPageProps>(), {
+    data: () => ({ labels: [], tiles: {}, panels: {} }),
+    periods: undefined,
     refetching: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
+  const period = defineModel<string>('period', { default: '24h' })
+
   const { formatNumber, locale } = useLocale()
   const formatters = metricFormatters(formatNumber, () => locale.value)
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
-  const periods = computed(() => metricPeriods(copy.value))
+  const periodList = computed(() => props.periods ?? metricPeriods(copy.value))
   const highlights = computed(() => overviewHighlights(copy.value))
 
-  const period = ref('24h')
   const activeIndex = ref<number | null>(null)
   const forms = ref<Record<string, string>>(
     Object.fromEntries(
@@ -65,18 +72,16 @@
   const expandedId = ref(highlights.value[0]?.id ?? '')
 
   const currentPeriod = computed(
-    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]!
+    () =>
+      periodList.value.find((entry) => entry.value === period.value) ??
+      periodList.value[1] ??
+      periodList.value[0]!
   )
 
   const tiles = computed(() =>
     overviewSummary(copy.value).map((tile) => ({
       ...tile,
-      ...seededFigure(
-        `overview:${tile.id}:${currentPeriod.value.value}`,
-        tile.base,
-        currentPeriod.value,
-        tile.rate
-      ),
+      ...tileFigure(props.data, tile.id),
       formatValue: formatters[tile.format]
     }))
   )
@@ -84,15 +89,14 @@
   const cards = computed(() =>
     highlights.value.map((highlight) => ({
       ...highlight,
-      series: seededSeries('overview', highlight.series, currentPeriod.value)
+      series: props.data.panels[highlight.id] ?? []
     }))
   )
 
   watch(
-    () => forms.value['status'],
-    (form) => {
-      const status = highlights.value.find((highlight) => highlight.id === 'status')
-      if (status) hidden.value['status'] = hiddenForStatusForm(form ?? '', status.series)
+    [() => forms.value['status'], () => props.data.panels['status'] ?? []] as const,
+    ([form, series]) => {
+      hidden.value['status'] = hiddenForStatusForm(form ?? '', series)
     },
     { immediate: true }
   )
@@ -115,7 +119,7 @@
         query: timeQuery(card.dataset, card.measure, currentPeriod.value, card.groupBy),
         filename: `${card.id}-${currentPeriod.value.value}.csv`,
         columns: seriesColumns(card.series, copy.value),
-        rows: () => seriesRows(card.series, currentPeriod.value.labels)
+        rows: () => seriesRows(card.series, props.data.labels)
       },
       copy.value
     )
@@ -131,7 +135,7 @@
         v-model:period="period"
         :title="copy.realTimeMetrics"
         :description="copy.overviewDescription"
-        :options="periods"
+        :options="periodList"
         refreshable
         :refetching="refetching"
         :labels="labels"
@@ -161,6 +165,7 @@
             :hint="card.hint"
             :forms="formsOf(card.id)"
             fit="xl"
+            :export-disabled="card.series.length === 0"
             :footer-label="copy.openDashboard(card.product)"
             :footer-href="card.href"
             :labels="labels"
@@ -171,7 +176,7 @@
               v-model:active-index="activeIndex"
               v-model:hidden-series="hidden[card.id]"
               :series="card.series"
-              :categories="currentPeriod.labels"
+              :categories="data.labels"
               :format-value="formatters[card.format]"
               :bar="forms[card.id] !== 'line'"
               :stacked="card.series.length > 1"
@@ -196,7 +201,7 @@
       <SeriesChart
         v-model:hidden-series="hidden[expandedCard.id]"
         :series="expandedCard.series"
-        :categories="currentPeriod.labels"
+        :categories="data.labels"
         :format-value="formatters[expandedCard.format]"
         :bar="forms[expandedCard.id] !== 'line'"
         :stacked="expandedCard.series.length > 1"

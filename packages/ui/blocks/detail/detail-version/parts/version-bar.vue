@@ -24,7 +24,7 @@
     /** The version a revert replaces: the deployed one. */
     version: VersionDetailVersion
     /** What the revert changes. */
-    revertDiff: VersionDetailRevertDiff
+    revertDiff?: VersionDetailRevertDiff
     /** A new version is being copied from the viewed one. */
     creating: boolean
     /** A revert to the viewed version is running. */
@@ -42,6 +42,7 @@
   }
 
   const props = withDefaults(defineProps<VersionBarProps>(), {
+    revertDiff: undefined,
     newBuild: false,
     liveUnknownReason: '',
     labels: () => ({})
@@ -210,6 +211,7 @@
       @confirm="(event: MouseEvent) => confirm(event, 'revert')"
     >
       <RevertDiff
+        v-if="revertDiff"
         :revert-diff="revertDiff"
         :deployed-name="version.name"
         :labels="labels"

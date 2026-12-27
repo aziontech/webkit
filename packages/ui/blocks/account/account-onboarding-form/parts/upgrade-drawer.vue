@@ -32,6 +32,8 @@
     defineProps<{
       open: boolean
       upgrade: OnboardingFormPlan | undefined
+      /** The page passed an account whose address the billing address can take. */
+      accountInformation: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<OnboardingFormCopy>
     }>(),
@@ -148,6 +150,7 @@
 
                 <UpgradeAddressCard
                   v-model:address="address"
+                  :account-information="accountInformation"
                   :labels="labels"
                 />
               </div>

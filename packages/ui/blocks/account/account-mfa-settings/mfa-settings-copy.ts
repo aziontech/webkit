@@ -46,6 +46,8 @@ export const MFA_SETTINGS_COPY = {
   actions: 'Actions',
   resetMfa: 'Reset MFA',
   sendReminder: 'Send setup reminder',
+  emptyTitle: 'No people yet',
+  emptyDescription: 'People appear here with their MFA status once they join the account.',
   noMatchTitle: 'No matching people',
   noMatchDescription: 'No person matches these filters.',
   clearFilters: 'Clear filters'

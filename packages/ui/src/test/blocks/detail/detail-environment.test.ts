@@ -6,7 +6,8 @@ import DetailEnvironment from '../../../../blocks/detail/detail-environment/deta
 import { isAllowlistEntry } from '../../../../blocks/detail/detail-environment/lib/environment-vocabulary'
 import {
   sampleDomains,
-  sampleEnvironment
+  sampleEnvironment,
+  sampleEnvironmentPage
 } from '../../../../blocks/detail/detail-environment/sample'
 import Loading from '../../../../blocks/detail/detail-environment/variants/loading.vue'
 import NoDeployments from '../../../../blocks/detail/detail-environment/variants/no-deployments.vue'
@@ -29,8 +30,15 @@ const saveButton = () =>
   })
 
 describe('detail/detail-environment block', () => {
-  it('sums up what serves, who can reach it and how it deploys', async () => {
+  it('says the environment was not found and shows no sample when it is given nothing', () => {
     const view = render(DetailEnvironment)
+    expect(view.getByRole('heading', { level: 1 }).textContent).toContain('Environment not found')
+    expect(view.container.textContent).not.toContain('staging')
+    expect(view.container.textContent).not.toContain('acme-store')
+  })
+
+  it('sums up what serves, who can reach it and how it deploys', async () => {
+    const view = render(DetailEnvironment, { props: sampleEnvironmentPage })
     const text = () => view.container.textContent ?? ''
     expect(view.container.querySelector('h1')!.textContent).toBe('staging')
     expect(text()).toContain('Deploying AZ4K9QPL')
@@ -42,7 +50,7 @@ describe('detail/detail-environment block', () => {
   })
 
   it('links the service and the Deployment Setting to their real pages', () => {
-    const view = render(DetailEnvironment)
+    const view = render(DetailEnvironment, { props: sampleEnvironmentPage })
     const link = (name: string) => view.getByRole('link', { name: new RegExp(name) })
     expect(link('acme-store$').getAttribute('href')).toBe('/services/1020655')
     expect(link('acme-store-build').getAttribute('href')).toBe('/settings/build-deployment')
@@ -51,6 +59,7 @@ describe('detail/detail-environment block', () => {
   it('reads the deployment and domain status words from the catalog', async () => {
     const view = render(DetailEnvironment, {
       props: {
+        ...sampleEnvironmentPage,
         labels: { deploymentReady: 'Pronto', domainPendingValidation: 'Validação pendente' }
       }
     })
@@ -80,7 +89,7 @@ describe('detail/detail-environment block', () => {
   })
 
   it('validates the settings on save and emits the values once they pass', async () => {
-    const view = render(DetailEnvironment, { props: { tab: 'settings' } })
+    const view = render(DetailEnvironment, { props: { ...sampleEnvironmentPage, tab: 'settings' } })
     const root = view.container
     await fireEvent.update(byLabel(root, 'Allowed addresses'), '203.0.113.0/24\n192.0.2.300')
     await fireEvent.click(await saveButton())
@@ -103,6 +112,7 @@ describe('detail/detail-environment block', () => {
   it('keeps the edits and shows the error when the save fails', async () => {
     const view = render(DetailEnvironment, {
       props: {
+        ...sampleEnvironmentPage,
         tab: 'settings',
         draft: { deploymentPolicy: 'single_version' },
         saveError: 'The API answered 503.'
@@ -117,7 +127,7 @@ describe('detail/detail-environment block', () => {
   })
 
   it('keeps edits across tabs, moves the baseline after a save and discards back to it', async () => {
-    const view = render(DetailEnvironment, { props: { tab: 'settings' } })
+    const view = render(DetailEnvironment, { props: { ...sampleEnvironmentPage, tab: 'settings' } })
     const root = view.container
     await fireEvent.update(byLabel(root, 'Name'), 'qa')
     await view.rerender({ tab: 'overview' })
@@ -143,7 +153,7 @@ describe('detail/detail-environment block', () => {
   })
 
   it('opens Settings when saving from Overview', async () => {
-    const view = render(DetailEnvironment, { props: { tab: 'settings' } })
+    const view = render(DetailEnvironment, { props: { ...sampleEnvironmentPage, tab: 'settings' } })
     await fireEvent.update(byLabel(view.container, 'Name'), '')
     await view.rerender({ tab: 'overview' })
     const form = view.container.querySelector('form')!
@@ -154,7 +164,8 @@ describe('detail/detail-environment block', () => {
   it('asks before leaving with edits through confirmLeave', async () => {
     const pageEl = ref<{ confirmLeave: () => Promise<boolean> } | null>(null)
     const Host = defineComponent({
-      setup: () => () => h(DetailEnvironment, { tab: 'settings', ref: pageEl })
+      setup: () => () =>
+        h(DetailEnvironment, { ...sampleEnvironmentPage, tab: 'settings', ref: pageEl })
     })
     const view = render(Host)
     const page = () => pageEl.value!
@@ -171,7 +182,7 @@ describe('detail/detail-environment block', () => {
   })
 
   it('registers the settings draft with the shared leave guard', async () => {
-    const view = render(DetailEnvironment, { props: { tab: 'settings' } })
+    const view = render(DetailEnvironment, { props: { ...sampleEnvironmentPage, tab: 'settings' } })
     expect(hasUnsavedChanges()).toBe(false)
     await fireEvent.update(byLabel(view.container, 'Name'), 'qa')
     await waitFor(() => expect(hasUnsavedChanges()).toBe(true))
@@ -180,7 +191,7 @@ describe('detail/detail-environment block', () => {
   })
 
   it('emits deployment-click when a run is clicked', async () => {
-    const view = render(DetailEnvironment)
+    const view = render(DetailEnvironment, { props: sampleEnvironmentPage })
     const row = await waitFor(() => {
       const el = Array.from(view.container.querySelectorAll<HTMLElement>('[data-focus-row]')).find(
         (node) => node.textContent?.includes('AZ4K2MNB')
@@ -195,7 +206,9 @@ describe('detail/detail-environment block', () => {
   })
 
   it('names the domains in the delete dialog and emits delete after the phrase', async () => {
-    const view = render(DetailEnvironment, { props: { tab: 'settings', deleteOpen: true } })
+    const view = render(DetailEnvironment, {
+      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true }
+    })
     const dialog = await waitFor(() => {
       const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
       expect(el).not.toBeNull()
@@ -213,7 +226,9 @@ describe('detail/detail-environment block', () => {
     const deleted = () =>
       toastStore.toasts.find((entry) => entry.id === 'delete-environment-result')
     toastStore.dismiss()
-    const view = render(DetailEnvironment, { props: { tab: 'settings', deleteOpen: true } })
+    const view = render(DetailEnvironment, {
+      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true }
+    })
     await view.rerender({ deleting: true })
     await view.rerender({ deleting: false })
     expect(view.emitted('update:deleteOpen')?.at(-1)).toEqual([false])
@@ -221,14 +236,14 @@ describe('detail/detail-environment block', () => {
     toastStore.dismiss()
     view.unmount()
     const quiet = render(DetailEnvironment, {
-      props: { tab: 'settings', deleteOpen: true, notify: false }
+      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true, notify: false }
     })
     await quiet.rerender({ deleting: true })
     await quiet.rerender({ deleting: false })
     expect(quiet.emitted('update:deleteOpen')?.at(-1)).toEqual([false])
     expect(deleted()).toBeUndefined()
     const refused = render(DetailEnvironment, {
-      props: { tab: 'settings', deleteOpen: true, deleting: true }
+      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true, deleting: true }
     })
     await refused.rerender({ deleting: false, deleteError: 'Domains still route here.' })
     expect(refused.emitted('update:deleteOpen')).toBeUndefined()
@@ -238,6 +253,7 @@ describe('detail/detail-environment block', () => {
   it('keeps Delete focusable with its reason when the app forbids it', () => {
     const view = render(DetailEnvironment, {
       props: {
+        ...sampleEnvironmentPage,
         tab: 'settings',
         deleteDisabledReason: "A service's only environment can't be deleted."
       }
@@ -294,7 +310,10 @@ describe('detail/detail-environment block', () => {
 
   it('replaces its copy through labels', () => {
     const view = render(DetailEnvironment, {
-      props: { labels: { tabOverview: 'Summary', deployments: 'Recent runs' } }
+      props: {
+        ...sampleEnvironmentPage,
+        labels: { tabOverview: 'Summary', deployments: 'Recent runs' }
+      }
     })
     expect(view.getByRole('tab', { name: /Summary/ })).toBeTruthy()
     expect(view.container.textContent).toContain('Recent runs')

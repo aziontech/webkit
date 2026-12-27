@@ -1,4 +1,4 @@
-# Function editor
+# EditFunction
 
 The editing page of a service whose behavior lives in source code. The user writes and saves the code, sets the default arguments every instance of the service starts with (a JSON object, the API's `default_args`), and adjusts the service's settings. The editor fills the page so the code has room, and one save bar commits code, arguments and settings together. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the Services breadcrumb, the ⌘K palette and the `main`. The editor pins its own panes, so its root carries `data-layout-fill`: the layout's `main` stops scrolling and the root fills it (`h-dvh` only sizes a standalone preview).
 
@@ -35,7 +35,7 @@ A `CodeEditor` with `fill` and `pad-line-numbers` takes the pane: zero-padded li
 
 Variant TestRun only: it renders the block and fills its `editor-actions` and `code-panel` slots, adding `ResizableHandle`, `StatusIndicator`, `CopyButton`, `KeyValueList`, `Trace`, `LogViewer` and `LogViewerContent` to the page.
 
-In TestRun the Code document becomes a vertical `ResizableRoot`: the editor is the flexible pane, and the Test run pane under it has a `basis`, a minimum and a maximum height and collapses past its minimum, so the editor can take the whole height back. The pane scrolls on its own and reads top to bottom like the invocation page of the design sample. Below `md` the split is dropped: the handle hides, the editor keeps 60% of the screen height and the pane takes its full content height, so the editor and the whole result read in one scroll instead of a pane the user must find a scroll in:
+In TestRun the Code document becomes a vertical `ResizableRoot`: the editor is the flexible pane, and the Test run pane under it has a `basis`, a minimum and a maximum height and collapses past its minimum, so the editor can take the whole height back. The pane scrolls on its own and reads top to bottom like `detail/detail-invocations`. Below `md` the split is dropped: the handle hides, the editor keeps 60% of the screen height and the pane takes its full content height, so the editor and the whole result read in one scroll instead of a pane the user must find a scroll in:
 
 1. The heading Test run, a `StatusIndicator` (Completed, or Running with its loading dot), the run ID in code type with a `CopyButton`.
 2. The request that triggered the run and one line on its outcome (the status code and what happened).
@@ -75,21 +75,21 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service the block renders when `service` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests), `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
+The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the service and the test run the variants pass. With `service` left out and nothing loading or failed, the page shows the not-found empty state, never a sample. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests). The pane takes the last run as `run` (`FunctionTestRun`: `id`, `request`, `result`, `details`, `spans`, `lines`) and says no test has run yet when it is left out; set the composable's `selectedSpan` to open the trace on a span, `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-| Prop               | Type                             | What it does                                                                                             |
-| ------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and `defaultArgs` (the API's `default_args` object). |
-| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                              |
-| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                    |
-| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                   |
-| `loading`          | `boolean`                        | The service is loading: skeletons hold the open tab, and no editor or save bar mounts.                   |
-| `error`            | `string \| ResourceError`        | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Try again).         |
-| `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts.  |
-| `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                        |
-| `notify`           | `boolean`                        | Raises the saved toast, `true` by default; pass `false` when the page raises its own.                    |
-| `pageTabs`         | `boolean`                        | Draws the tab bar and hidden `h1`, `true` by default; `false` renders the body alone in the app's tabs.  |
-| `labels`           | `Partial<FunctionCopy>`          | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key.                           |
+| Prop               | Type                             | What it does                                                                                                                                                |
+| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and `defaultArgs` (the API's `default_args` object); left out while nothing loads, the not-found state. |
+| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                                                                                 |
+| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                                                                       |
+| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                                                                      |
+| `loading`          | `boolean`                        | The service is loading: skeletons hold the open tab, and no editor or save bar mounts.                                                                      |
+| `error`            | `string \| ResourceError`        | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Try again).                                                            |
+| `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts.                                                     |
+| `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                                                                           |
+| `notify`           | `boolean`                        | Raises the saved toast, `true` by default; pass `false` when the page raises its own.                                                                       |
+| `pageTabs`         | `boolean`                        | Draws the tab bar and hidden `h1`, `true` by default; `false` renders the body alone in the app's tabs.                                                     |
+| `labels`           | `Partial<FunctionCopy>`          | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key.                                                                              |
 
 | Event          | Payload           | When                                                                                                     |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
@@ -108,6 +108,7 @@ To go live, render the block from a page that owns the request:
 
 ```vue
 <script setup lang="ts">
+  import { useFunction, useSaveFunction } from '@/api'
   import EditFunction from './edit-function.vue'
 
   const { service, pending: loading, error: loadError, refresh } = useFunction()
@@ -122,13 +123,13 @@ To go live, render the block from a page that owns the request:
     :saving="pending"
     :save-error="error ? 'Not saved. Check your connection and save again.' : ''"
     @retry="refresh"
-    @submit="(event, values) => run(values)"
+    @submit="(_event, values) => run(values)"
     @discard="reset"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and every import of it.
 
 ## Do
 
@@ -183,7 +184,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
 - LoadError: `error`: the service failed to load; a danger `Alert` with the message and Try again holds the open tab.
 - Forbidden: `error` with status 403: the no-access `EmptyState` holds the open tab.
-- NotFound: `error` with status 404: the gone `EmptyState` holds the open tab.
+- NotFound: `error` with status 404, or no `service` once nothing loads: the gone `EmptyState` holds the open tab.
 - Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only.
 
 ## Related

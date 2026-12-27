@@ -10,6 +10,9 @@ export const RELEASE_IMPACT_COPY = {
   edit: 'Edit',
   redeploy: 'Redeploy',
   resources: 'Resources',
+  noResources: 'Nothing to release yet',
+  noResourcesDescription:
+    'Start the release from a resource that has a version to deploy, and it is listed here.',
   deployHint: 'Deploying puts every included resource into traffic at the version shown.',
   cancel: 'Cancel',
   confirmTitle: 'Deploy this release?',
@@ -96,6 +99,8 @@ export const RELEASE_IMPACT_COPY = {
   selectedCount: (count: number) => `${count} selected`,
   selectAll: 'Select all',
   clear: 'Clear',
+  noSettings: 'No Deployment Settings yet',
+  noSettingsDescription: 'Create one in the account settings, and it can be selected here.',
   noSettingsMatch: 'No Deployment Settings match',
   noMatchDescription: (query: string) => `Nothing is named like “${query}”.`,
   clearSearch: 'Clear search',

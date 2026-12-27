@@ -11,7 +11,6 @@ import {
 } from 'vue'
 
 import type { ResourceCopy } from './lib/resource-copy'
-import { sampleProtocolSettings, sampleTrustedCas } from './sample'
 import {
   type DeployToastText,
   type FieldProblems,
@@ -20,7 +19,45 @@ import {
   type UseDeployOnSaveReturn
 } from './use-deploy-on-save'
 
-export type ProtocolSettingsRecord = typeof sampleProtocolSettings
+/** The protocol settings of a workload, as the form edits them. */
+export interface ProtocolSettingsRecord {
+  /** The ports that answer HTTP. */
+  httpPorts: number[]
+  /** Whether the workload answers HTTPS. */
+  useHttps: boolean
+  /** The ports that answer HTTPS. */
+  httpsPorts: number[]
+  /** Whether the workload answers HTTP/3. */
+  useHttp3: boolean
+  /** The ports that answer HTTP/3. */
+  http3Ports: number[]
+  /** The lowest TLS version accepted. */
+  minimumTls: string
+  /** The cipher suite offered. */
+  cipherSuite: string
+  /** Whether clients present a certificate. */
+  mtls: boolean
+  /** What happens when that certificate cannot be verified: enforce or permissive. */
+  mtlsMode: string
+  /** The id of the trusted CA certificate. */
+  trustedCa: string
+  /** The ids of the revocation lists. */
+  crl: string[]
+}
+
+export const NO_PROTOCOLS: ProtocolSettingsRecord = {
+  httpPorts: [],
+  useHttps: false,
+  httpsPorts: [],
+  useHttp3: false,
+  http3Ports: [],
+  minimumTls: 'tls_1_3',
+  cipherSuite: 'modern-2025',
+  mtls: false,
+  mtlsMode: 'enforce',
+  trustedCa: '',
+  crl: []
+}
 
 /** A certificate the person uploaded, for the app to store. */
 export interface ProtocolsCertificateUpload {
@@ -110,7 +147,7 @@ function useTrustedCas(
 export function provideProtocolsSettings(
   copy: MaybeRefOrGetter<ResourceCopy>,
   request: SettingsRequest<ProtocolSettingsRecord>,
-  accountCas: () => ProtocolsTrustedCa[] = () => sampleTrustedCas
+  accountCas: () => ProtocolsTrustedCa[] = () => []
 ): ProtocolsSettingsContext {
   const draft = useDeployOnSave(request, {
     toastId: 'protocols-deploy',

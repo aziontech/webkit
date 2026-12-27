@@ -21,6 +21,13 @@ import { sampleServices } from '../../../blocks/dashboard/dashboard-service-moni
 import ServiceMonitoringLoading from '../../../blocks/dashboard/dashboard-service-monitoring/variants/loading.vue'
 import SwitcherLoading from '../../../blocks/dashboard/dashboard-switcher/variants/loading.vue'
 import { useToastRegion } from '../toast-region'
+import {
+  analyticsSample,
+  breakdownSample,
+  executiveSample,
+  monitoringSample,
+  securitySample
+} from './dashboard/sample-props'
 
 useToastRegion()
 
@@ -81,12 +88,12 @@ describe('dashboard blocks', () => {
 })
 
 describe.each([
-  ['dashboard-analytics', Analytics],
-  ['dashboard-analytics#Usage', AnalyticsUsage],
-  ['dashboard-security', Security]
-])('dashboard/%s period', (_name, Block) => {
+  ['dashboard-analytics', Analytics, analyticsSample],
+  ['dashboard-analytics#Usage', AnalyticsUsage, {}],
+  ['dashboard-security', Security, securitySample]
+])('dashboard/%s period', (_name, Block, props) => {
   it('drives the delta comparison from the Period Select in the header', async () => {
-    const view = render(Block)
+    const view = render(Block, { props })
     expect(view.container.textContent).toContain('vs previous 24 hours')
     await userEvent.click(view.getByRole('combobox', { name: 'Period' }))
     const option = await waitFor(() => {
@@ -106,20 +113,20 @@ describe('dashboard exports', () => {
   it.each([['dashboard-breakdown', Composition, 'More options for Current split']])(
     '%s exports a card as CSV from its menu',
     async (_name, Block, trigger) => {
-      const view = render(Block)
+      const view = render(Block, { props: breakdownSample })
       await pickMenuOption(view.getByRole('button', { name: trigger }), 'Download CSV')
       await waitFor(() => expect(document.body.textContent).toContain('CSV exported.'))
     }
   )
 
   it('exports from the page header buttons', async () => {
-    const composition = render(Composition)
+    const composition = render(Composition, { props: breakdownSample })
     await fireEvent.click(composition.getByRole('button', { name: 'Download CSV' }))
     await waitFor(() =>
       expect(document.body.textContent).toContain('spend-by-category-last-12-months.csv')
     )
     composition.unmount()
-    const executive = render(Executive)
+    const executive = render(Executive, { props: executiveSample })
     await fireEvent.click(executive.getByRole('button', { name: 'Export' }))
     await waitFor(() =>
       expect(document.body.textContent).toContain('executive-summary-2026-q3.csv')
@@ -135,7 +142,7 @@ describe('dashboard exports', () => {
 })
 
 describe('dashboard/dashboard-analytics data', () => {
-  it('renders the hosts and figures it is given instead of the sample', async () => {
+  it('renders the hosts and figures it is given and nothing else', async () => {
     const view = render(Analytics, {
       props: {
         kpis: { requests: { value: 1234, delta: null, trend: [] } },
@@ -148,7 +155,7 @@ describe('dashboard/dashboard-analytics data', () => {
   })
 
   it('disables Download CSV on a card with no data and keeps the sample out while loading', async () => {
-    const empty = render(Analytics, { props: { hosts: [] } })
+    const empty = render(Analytics, { props: { ...analyticsSample, hosts: [] } })
     await waitFor(() => expect(empty.container.textContent).toContain('No traffic yet'))
     empty.unmount()
     const loading = render(Analytics, { props: { loading: true } })
@@ -168,7 +175,7 @@ describe('dashboard/dashboard-analytics data', () => {
   })
 
   it('emits update:period when the Period Select changes', async () => {
-    const view = render(Analytics, { props: { period: '24h' } })
+    const view = render(Analytics, { props: { ...analyticsSample, period: '24h' } })
     await userEvent.click(view.getByRole('combobox', { name: 'Period' }))
     const option = await waitFor(() => {
       const found = Array.from(document.querySelectorAll('[role="option"]')).find(
@@ -233,7 +240,7 @@ describe('dashboard/dashboard-analytics Copy query', () => {
 
 describe('dashboard/dashboard-analytics data shapes', () => {
   it('offers an Errors view of Status codes that hides 2xx and 3xx so 4xx and 5xx get the scale', async () => {
-    const view = render(Analytics)
+    const view = render(Analytics, { props: analyticsSample })
     const toggle = view.getByRole('radiogroup', { name: 'Chart form for Status codes' })
     await fireEvent.click(within(toggle).getByRole('radio', { name: 'Errors' }))
     const card = toggle.closest('[data-testid="chart-card"]') as HTMLElement
@@ -278,6 +285,7 @@ describe('dashboard/dashboard-analytics data shapes', () => {
   it('keeps the figures while refetching and marks every chart as refetching', async () => {
     const view = render(Analytics, {
       props: {
+        ...analyticsSample,
         refetching: true,
         hosts: [{ id: 'store', host: 'store.example.com', service: 'Acme Store', requests: 42 }]
       }
@@ -303,6 +311,7 @@ describe('dashboard/dashboard-analytics data shapes', () => {
   it('takes null gaps in a trend and sets the KPI tiles as the cells of one group', () => {
     const view = render(Analytics, {
       props: {
+        ...analyticsSample,
         kpis: {
           requests: { value: 1234, delta: 2, trend: [1, null, 3, 4] },
           'data-transferred': { value: 99, delta: null, trend: [] }
@@ -372,6 +381,7 @@ describe('the load states of the dashboard blocks', () => {
   it('draws a placeholder band on a loaded tile with no trend beside tiles with sparklines', async () => {
     const breakdown = render(Composition, {
       props: {
+        ...breakdownSample,
         kpis: {
           total: { value: 1200, delta: 2, trend: [1000, 1100, 1200] },
           compute: { value: 400, delta: null, trend: [] },
@@ -387,6 +397,7 @@ describe('the load states of the dashboard blocks', () => {
 
     const security = render(Security, {
       props: {
+        ...securitySample,
         summary: {
           blocked: { value: 12, delta: 3, trend: [10, 11, 12] },
           inspected: { value: 900, delta: null, trend: [] },
@@ -400,6 +411,7 @@ describe('the load states of the dashboard blocks', () => {
 
     const monitoring = render(ServiceMonitoring, {
       props: {
+        ...monitoringSample,
         services: sampleServices.map((service, index) =>
           index ? service : { ...service, trend: [] }
         )

@@ -96,7 +96,9 @@ describe('settings/settings-form · save per group and per card', () => {
   })
 
   it('validates General before it emits', async () => {
-    const view = render(GeneralGroupCard)
+    const view = render(GeneralGroupCard, {
+      props: { values: { fullName: 'Alex Morgan', language: 'en' } }
+    })
     await fireEvent.update(view.getByLabelText('Full name'), '')
     await fireEvent.click(view.getByRole('button', { name: 'Save' }))
     expect(view.emitted('submit')).toBeUndefined()

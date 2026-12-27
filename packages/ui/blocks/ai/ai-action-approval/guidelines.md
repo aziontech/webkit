@@ -1,4 +1,4 @@
-# AI action approval
+# AiActionApproval
 
 The moment an assistant needs permission. The reader asked for something that changes their account (a deployment, a purge, a deletion) and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
 
@@ -18,9 +18,9 @@ The moment an assistant needs permission. The reader asked for something that ch
 
 ## Building blocks
 
-### A. Conversation frame — `Conversation`, `PromptInput`
+### A. Conversation frame — `Conversation`, `EmptyState`, `PromptInput`
 
-The thread and its composer, as in `ai/ai-chat`: a quiet title row with no divider, and the `PromptInput` pill floating in the `#composer` of `Conversation`, with the alert of unsent decisions above it. The pill holds the Attach "+" at the start (`attachable`, on by default: up to 4 images or PDFs of 10 MB each, sent as TanStack AI's multimodal content) and Dictate before Send. Dictate (`PromptInputDictateButton`) writes speech into the prompt with the browser's speech recognition and hides itself where the browser has none; an app that runs its own transcriber swaps in `PromptInputDictateButton` with `transcriber="app"` and writes the text itself. While an approved action runs, the composer shows Stop, which emits `stop`; the page cancels the run with `stop()` of `useChat`.
+The thread and its composer, as in `ai/ai-chat`: a quiet title row with no divider, and the `PromptInput` pill floating in the `#composer` of `Conversation`, with the alert of unsent decisions above it. The pill holds the Attach "+" at the start (`attachable`, on by default: up to 4 images or PDFs of 10 MB each, sent as TanStack AI's multimodal content) and Dictate before Send. Dictate (`PromptInputDictateButton`) writes speech into the prompt with the browser's speech recognition and hides itself where the browser has none; an app that runs its own transcriber swaps in `PromptInputDictateButton` with `transcriber="app"` and writes the text itself. While an approved action runs, the composer shows Stop, which emits `stop`; the page cancels the run with `stop()` of `useChat`. With no `messages`, an `EmptyState` says there is nothing to approve.
 
 ### B. Request — `ChatMessage`
 
@@ -52,24 +52,30 @@ A `structured-output` part draws as a JSON `CodeBlock`: the progressive `partial
 
 ## Data
 
-The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `structured-output`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. Parts it does not draw (images, audio) are skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local; the composer's settings are models the app owns: `v-model:modelKey`, `v-model:modeKey`, `v-model:contextKey`, `v-model:toolKeys` and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
+The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `structured-output`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. Parts it does not draw (images, audio) are skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local; the composer's settings are models the app owns.
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
 
-| Prop              | Type                           | What it does                                                                                                                                                                                            |
-| ----------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `messages`        | `AiChatMessage[]`              | The conversation, oldest first, as `useChat` returns it. Left out, the sample deployment renders.                                                                                                       |
-| `loading`         | `boolean`                      | `isLoading` from `useChat`: the last response thinks, then streams, and the composer shows Stop.                                                                                                        |
-| `error`           | `string \| Error`              | `error` from `useChat` shows the standard sentence on the last response with Try again; a string shows that sentence instead.                                                                           |
-| `tools`           | `Record<string, AiChatTool>`   | How each tool reads, by name: `title` for the call, `question`, `description`, `approveLabel`, `variant`, `confirmationPhrase` and `editable` for its approval card.                                    |
-| `interrupts`      | `interrupts` of `useChat`      | The pending approvals and questions; the approve button and Deny resolve the one whose `toolCallId` matches the call, a generic one asks its question, and an unbound one asks it for the app to route. |
-| `interruptErrors` | `interruptErrors` of `useChat` | Decisions that were not sent: an alert with the reason, and Try again when one is retryable.                                                                                                            |
-| `attachable`      | `boolean`                      | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`.                                                                                                 |
-| `voice`           | `boolean`                      | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`.                                                                                              |
-| `models`          | `PromptInputMenuOption[]`      | The models of the model picker; left out, the sample models. The choice is `v-model:modelKey`.                                                                                                          |
-| `modes`           | `PromptInputMenuOption[]`      | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`.                                                                                                    |
-| `contexts`        | `PromptInputMenuOption[]`      | The projects of the context picker; left out, the sample projects. The choice is `v-model:contextKey`.                                                                                                  |
-| `toolOptions`     | `PromptInputMenuOption[]`      | The tools the "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`.                                                                                                 |
+| Prop                   | Type                           | What it does                                                                                                                                                                                            |
+| ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `messages`             | `AiChatMessage[]`              | The conversation, oldest first, as `useChat` returns it. Left out, an empty state shows.                                                                                                                |
+| `loading`              | `boolean`                      | `isLoading` from `useChat`: the last response thinks, then streams, and the composer shows Stop.                                                                                                        |
+| `error`                | `string \| Error`              | `error` from `useChat` shows the standard sentence on the last response with Try again; a string shows that sentence instead.                                                                           |
+| `tools`                | `Record<string, AiChatTool>`   | How each tool reads, by name: `title` for the call, `question`, `description`, `approveLabel`, `variant`, `confirmationPhrase` and `editable` for its approval card.                                    |
+| `interrupts`           | `interrupts` of `useChat`      | The pending approvals and questions; the approve button and Deny resolve the one whose `toolCallId` matches the call, a generic one asks its question, and an unbound one asks it for the app to route. |
+| `interruptErrors`      | `interruptErrors` of `useChat` | Decisions that were not sent: an alert with the reason, and Try again when one is retryable.                                                                                                            |
+| `attachable`           | `boolean`                      | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`.                                                                                                 |
+| `voice`                | `boolean`                      | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`.                                                                                              |
+| `models`               | `PromptInputMenuOption[]`      | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`.                                                                                           |
+| `modes`                | `PromptInputMenuOption[]`      | The effort levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`.                                                                                                |
+| `contexts`             | `PromptInputMenuOption[]`      | The projects of the context picker; left out, the composer has no context picker. The choice is `v-model:contextKey`.                                                                                   |
+| `toolOptions`          | `PromptInputMenuOption[]`      | The tools the "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`.                                                                                                   |
+| `labels`               | `AiActionApprovalLabels`       | Copy that replaces the English defaults, key by key.                                                                                                                                                    |
+| `v-model:model-key`    | `string`                       | The model chosen in the composer, one of `models`.                                                                                                                                                      |
+| `v-model:mode-key`     | `string`                       | The effort mode chosen in the composer, one of `modes`.                                                                                                                                                 |
+| `v-model:context-key`  | `string`                       | The project chosen in the composer footer, one of `contexts`.                                                                                                                                           |
+| `v-model:tool-keys`    | `string[]`                     | The tools turned on in the composer, in `toolOptions` order.                                                                                                                                            |
+| `v-model:voice-active` | `boolean`                      | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it.                                                                          |
 
 | Event              | Payload                     | When                                                                                                                                              |
 | ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -131,7 +137,7 @@ export async function POST(request: Request) {
 </template>
 ```
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model (`src/lib/assistant-model.ts`), no server and no key.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
 
 ## Do
 
@@ -173,6 +179,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## States
 
+- Empty: `messages` left out or `[]`; an `EmptyState` says nothing waits for approval and what to ask for.
 - Pending: the deployment call in `approval-requested`, waiting for Deny or Deploy; Deploy emits `approve` and resolves the matching interrupt, and the run goes on.
 - Irreversible: a domain deletion whose tool has `variant: 'danger'` and `confirmationPhrase` in `tools`, so Delete enables only after the domain name is typed.
 - Running: the call approved (`approval.approved: true`) and still running under the card, with `loading`, so the composer shows Stop.

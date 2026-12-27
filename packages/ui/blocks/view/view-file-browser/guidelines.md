@@ -1,4 +1,4 @@
-# File browser
+# ViewFileBrowser
 
 The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The page opens on the folder path with Add to files beside it, then the controls row every list uses, then the files. The bucket opens from the list of storages, a `view/view-table` page.
 
@@ -58,7 +58,7 @@ The root's `select` event hands the option and the row to the page: Open enters 
 
 ### I. Empty folder — `EmptyState`, `SplitButton` (required)
 
-When the search is set, the table's `#empty` slot holds a medium `ListState`, No matching files, with a secondary Clear filters; otherwise it holds a medium `EmptyState` with one sentence and a secondary Add to files `SplitButton` with the same options as the toolbar's. The path header stays above both, so the user can still go back up.
+When the search is set, the table's `#empty` slot holds a medium `ListState`, No matching files, with a secondary Clear filters; otherwise it holds a medium `EmptyState` with one sentence and a secondary Add to files `SplitButton` with the same options as the header's. The path header stays above both, so the user can still go back up.
 
 ### J. Upload — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 
@@ -70,7 +70,7 @@ A second `FileDropzone variant="overlay"` sits inside the `section` that holds t
 
 Shown while `transfers` holds files; `transferOperation` says whether they upload or move.
 
-Every transfer (upload, move) runs in one floating `UploadProgress` at the inline-end bottom corner, so the person can keep browsing, change folder or open another resource while it runs. While it shows, the page reserves its height below the table (`use-transfer-space.ts` measures the card), so the pagination and the last rows are never under it, on a phone above all. The header counts finished files over one overall bar (`Uploading 2 of 5 files`), each row carries its bar, Cancel while it runs or waits (uploads only), Try again when it failed with the reason under the name; Cancel, Try again and Close emit `cancel-transfer`, `retry-transfer` and `close-transfer`, and the page updates `transfers`. Files land in the table as the page adds them to `entries`, not at the end. Close appears when everything finished and returns focus to Add to files (or to the toolbar, after a move). After an upload the card offers Open folder, which opens the `target` of the finished files.
+Every transfer (upload, move) runs in one floating `UploadProgress` at the inline-end bottom corner, so the person can keep browsing, change folder or open another resource while it runs. While it shows, the page reserves its height below the table (`use-transfer-space.ts` measures the card), so the pagination and the last rows are never under it, on a phone above all. The header counts finished files over one overall bar (`Uploading 2 of 5 files`), each row carries its bar, Cancel while it runs or waits (uploads only), Try again when it failed with the reason under the name; Cancel, Try again and Close emit `cancel-transfer`, `retry-transfer` and `close-transfer`, and the page updates `transfers`. Files land in the table as the page adds them to `entries`, not at the end. Close appears when everything finished and returns focus to Add to files (or to the controls row, after a move). After an upload the card offers Open folder, which opens the `target` of the finished files.
 
 When a transfer finishes the page reports it with a toast as well as the card, because the card may be collapsed or the person may be elsewhere. Its actions fit the files, never a deploy action: after a clean upload or move, `Open folder` (sets `path` to the destination); after a partial upload, a danger toast `1 of 5 files weren't uploaded.` that says where the rest went and offers `Try failed again`. Storage objects are not deployed, so the state-async-submit Edit and Redeploy pair does not apply. Each of these toasts passes `position: 'top-end'` so it never covers the transfer card, whatever corner the app's region defaults to.
 
@@ -84,9 +84,9 @@ The Buckets part is the Object Storage list page, the same shape as `view/view-t
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, `composables/use-file-table-view.ts` holds the table preferences, `composables/use-file-filter.ts` the filter and `composables/use-add-to-files.ts` the Add to files dialogs, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the path header, the page drop zone, the search row with its columns menu and view settings, the selection bar, the name cell, the row menu, the empty folder, the upload, move and delete dialogs, the new folder drawer and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds the storage the preview and the variants browse. With `entries` left out the folder is empty, never a sample; the page owns `path` and passes the entries of each folder as it opens. `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, `composables/use-file-table-view.ts` holds the table preferences, `composables/use-file-filter.ts` the filter and `composables/use-add-to-files.ts` the Add to files dialogs, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the path header, the page drop zone, the search row with its columns menu and view settings, the selection bar, the name cell, the row menu, the empty folder, the upload, move and delete dialogs, the new folder drawer and the transfer card.
 
-The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, `buckets` renders `sampleBuckets` and a confirmed delete removes the row; passed, the parent removes it and closes the dialog by ending `deleting` with no `deleteError`.
+The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
 | Prop / model            | Type                    | What it does                                                                                                            |
 | ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -126,7 +126,8 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 <script setup lang="ts">
   import { ref, watch } from 'vue'
 
-  import { type AzionStorageObject, toFileBrowserEntries } from './azion-storage'
+  import { api } from '@/api'
+  import { type AzionStorageObject, toFileBrowserEntries } from './view-file-browser.azion-storage'
   import ViewFileBrowser, { type FileBrowserEntry } from './view-file-browser.vue'
 
   const bucket = 'acme-assets'
@@ -173,13 +174,12 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 </template>
 ```
 
-`api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then delete `sample.ts` and its import.
+`api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one
+against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 | Prop / event        | API v6 (per the review)                                        | Method                        |
 | ------------------- | -------------------------------------------------------------- | ----------------------------- |
@@ -211,7 +211,7 @@ did not get.
 
 ## Do
 
-- Keep the storage name, search, path and Add to files inside the table toolbar, on the same surface as the rows.
+- Keep the path and Add to files in the header row, and the filter in the controls row under it, both above the card, as on every list.
 - Sort folders before files, keep `..` first under any sort, and sort Size and Last modified on numbers, never on display strings.
 - Show the path as a `Breadcrumb` and keep the `..` row while inside a folder.
 - Use one Add to files `SplitButton` for every way of adding content.
@@ -224,12 +224,12 @@ did not get.
 
 ## Don't
 
-- Don't add a `PageHeader` above the card; the toolbar is the header. Only the Buckets list page has one.
+- Don't add a `PageHeader` above the card; the path row is the header. Only the Buckets list page has one.
 - Don't list buckets as folders of one file browser; a bucket has a region and a size the folder row cannot show.
 - Don't split Upload file and New folder into two primary buttons.
 - Don't give the `..` row a row menu, a size or an author.
 - Don't let the table scroll the page sideways; on a phone the grid scrolls sideways inside its card, never the page.
-- Don't replace the toolbar with a full-page empty state when a folder is empty; only the table area changes.
+- Don't replace the header and controls rows with a full-page empty state when a folder is empty; only the table area changes.
 - Don't block the page with a modal progress dialog while files upload or move.
 - Don't offer View deployments, Edit or Redeploy after a storage transfer; nothing is deployed.
 - Don't drop a refused file silently, and don't send a file the drawer marked as refused.
@@ -238,7 +238,7 @@ did not get.
 
 - **Translate or reword through `labels`:** every string lives in `lib/file-browser-copy.ts`; pass `labels` with any key (`{ addToFiles: 'Adicionar arquivos' }`) to replace it.
 - **Storage name:** the resource name as created, e.g. "acme-assets"; never prefixed with the type.
-- **Search:** placeholder names the scope, e.g. "Search in folder".
+- **Filter:** placeholder and name "Filter files".
 - **Add action:** "Add to files", with options "Upload file" and "New folder".
 - **Row menu:** one verb per option, e.g. "Open", "Download", "Delete"; the trigger is named "Actions for <file>".
 - **Delete dialog:** title and confirm `Delete file` or `Delete folder`, consequence `The selected folder will be deleted, along with all its files.`, prompt `Type <name> to confirm.`
@@ -258,8 +258,8 @@ did not get.
 - Every icon-only button has an `aria-label`; file and folder glyphs carry `aria-hidden="true"`, so the name cell reads as the name alone.
 - The `Breadcrumb` crumbs are links the keyboard reaches in order; the last crumb is the current folder.
 - Folder and `..` names are buttons, so a keyboard user opens a folder or goes up with Tab and Enter; the row click is the pointer shortcut and the Open option in the row menu repeats it.
-- Focus order follows reading order: search, Refresh, Download CSV, Columns, path, Add to files, the rows.
-- `/` focuses the folder search from anywhere on the page, except while typing in a field.
+- Focus order follows reading order: path, Add to files, filter, Refresh, Download CSV, Columns, view settings, the rows.
+- `/` focuses the filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the focused folder or file (or goes up from `..`), Space selects a file when moving is on, and Delete or Backspace opens the delete dialog for a file or folder. After a delete, focus lands on the next row.
 - `TableCellTime` names the author and reads the absolute time to screen readers.
 - The drop overlay is `aria-hidden`: dragging is a pointer path, and Add to files with Browse files is the keyboard path to the same upload.
@@ -270,7 +270,7 @@ did not get.
 
 ## States
 
-- Default: the storage root (`path` is empty) with folders first, then files, and the full toolbar.
+- Default: the storage root (`path` is empty) with folders first, then files, with the header and controls rows.
 - InsideAFolder: `path` is a build folder; the crumb gains the folder, a `..` row leads back up and files show glyph, size, editor and age.
 - Uploading: `transfers` holds a running upload in the floating card; Add to files opens the upload drawer and the page drop overlay adds more.
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
@@ -278,7 +278,7 @@ did not get.
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move drawer is open and Move emits `move`.
 - Loading: `loading` with no `entries`; the path and the controls row stay, Refresh spins and the table shows its loading rows.
 - New folder (any variant): New folder in Add to files opens the drawer; `creatingFolder` spins Create folder, `folderError` keeps it open with the reason under the name, and a clean end closes it.
-- Buckets: the bucket list part with the sample buckets; a name opens the bucket's files at `bucketsHref` plus the name.
+- Buckets: the bucket list part with its `buckets`; a name opens the bucket's files at `bucketsHref` plus the name.
 - NoMatch: `defaultSearch="kubernetes"`, a filter that matches nothing in the folder; the table says No matching files with Clear filters.
 
 ## Related

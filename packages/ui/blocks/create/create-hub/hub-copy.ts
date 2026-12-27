@@ -41,6 +41,8 @@ export const HUB_COPY = {
   templatesTitle: 'Start from template',
   searchTemplates: 'Search templates',
   templateResults: 'Start from template results',
+  emptyTemplates: 'No templates yet',
+  emptyTemplatesDescription: 'Import a repository, or upload a file or a folder.',
   noTemplates: 'No templates match',
   noTemplatesDescription: (query: string) => `Nothing is named like “${query}”.`
 }

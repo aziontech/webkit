@@ -4,7 +4,7 @@
   "title": "Blocks/Detail/DetailCustomer",
   "surface": "app",
   "stability": "preview",
-  "summary": "The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization as a `TableCellLink`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `TableCellLink`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Try again. The sample renders under a `ConfigProvider` with a fixed clock.",
+  "summary": "The profile of one customer, for the support agent about to answer them: how to reach them, how happy they are, and their tickets, activity and internal notes in tabs. Use it for people who contact support; for members of your own team use `account/account-users`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -37,7 +37,9 @@
   ],
   "primary": {
     "name": "Tickets",
-    "file": "detail-customer.vue"
+    "summary": "The profile on its Tickets tab. Start here for any customer or contact.",
+    "file": "detail-customer.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -51,29 +53,35 @@
   "variants": [
     {
       "name": "Activity",
-      "summary": "The Activity tab: a `Timeline` with one group per day, newest first, each event with its marker, actor and time (ticket opened, replied, merged, rated, solved).",
+      "summary": "Use to open the page on what happened to the account: pass `activity` as the tab.",
       "file": "variants/activity.vue"
     },
     {
       "name": "Notes",
-      "summary": "The Notes tab: the internal notes agents left on the customer as a `MessageThread` of notes, oldest first, then the Add a note field and the Add note button.",
+      "summary": "Use to open the page on the notes agents left: pass `notes` as the tab.",
       "file": "variants/notes.vue"
     },
     {
       "name": "NoTickets",
-      "summary": "A customer created today: no phone and no tags, No ratings yet, the Tickets tab showing the No tickets yet empty state with New ticket, and one activity event.",
+      "summary": "Use for a new customer: no phone, no tags, no ratings and no tickets, each with its own empty text.",
       "file": "variants/no-tickets.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "While the customer loads: the Customer title with skeletons for the avatar and organization, the actions disabled, skeleton values in the details, and skeleton rows in the tickets table.",
+      "summary": "Use while the customer loads: pass `loading`. The actions wait and skeletons hold the data.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
+      "name": "NotFound",
+      "summary": "Use when no customer has the ID: leave `customer` out, and the page says it was not found.",
+      "file": "variants/not-found.vue",
+      "visual": true
+    },
+    {
       "name": "Error",
-      "summary": "The customer failed to load: the Customer title with no actions and a danger `Alert` with Try again in place of the details and tabs.",
+      "summary": "Use when the customer could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     }

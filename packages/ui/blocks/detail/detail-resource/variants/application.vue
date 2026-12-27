@@ -11,8 +11,10 @@
   import { RESOURCE_COPY, resourceTabsOf } from '../resource-copy'
   import {
     application as sampleApplication,
+    applicationDeployments,
     applicationTargets,
-    applicationTopology
+    applicationTopology,
+    applicationVersions
   } from '../sample'
   import { useTopologyStaging } from '../use-topology-staging'
 
@@ -88,6 +90,8 @@
       v-model="activeTab"
       v-model:open-keys="expanded"
       :application="current"
+      :versions="applicationVersions"
+      :deployments="applicationDeployments"
       topology-description="How a request reaches this application in Production. Bind or remove a firewall or a function here; the change is staged until you deploy."
       :nodes="nodes"
       :staged-count="stagedCount"

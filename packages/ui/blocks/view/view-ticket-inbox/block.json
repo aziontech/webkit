@@ -4,7 +4,7 @@
   "title": "Blocks/View/ViewTicketInbox",
   "surface": "app",
   "stability": "preview",
-  "summary": "The support agent's ticket inbox: a `PageHeader` with Create ticket over one `CollectionControls` band (a `Select` of saved views with their counts, such as My open tickets (4), Unassigned (3) and Overdue (2, needs action), in its `leading` slot; its filter over status, priority, assignee, group, channel and tag, with free text over subject, requester and number; Refresh and the preferences, with no Download) and a `DataTable` of the view's tickets on `useCollection`, most urgent SLA first: a selection checkbox, Subject as a `TableCellLink` with an unread mark, the requester `Avatar`, name and number under it, Status as `TableCellStatus`, `PriorityTag`, the assignee `Avatar` with presence, the next SLA as a `Countdown` (paused while Pending or On hold) and Updated as `TableCellTime`; Group and Channel are hidden columns. Selecting tickets opens a bulk bar in the controls band: the count, Select all N tickets, Clear selection, Assign and Change status as menus (`DropdownMenuRoot`), Merge (two or more; a `ConfirmDialog` asks which ticket to keep) and Close (confirmed with the count), each label counting the selection. A row click or Enter opens the ticket. A view with no tickets says You're all caught up and offers all open tickets, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Try again. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "The inbox a support team works from: saved views with their counts, one filter, and tickets sorted by the next deadline, with bulk assign, status, merge and close. Use it for a queue several people share. For the conversation of one ticket, use `detail/detail-ticket`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -36,7 +36,9 @@
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
   "primary": {
     "name": "Default",
-    "file": "view-ticket-inbox.vue"
+    "summary": "The tickets of one view, most urgent first. Start here.",
+    "file": "view-ticket-inbox.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -50,30 +52,30 @@
   "variants": [
     {
       "name": "Empty",
-      "summary": "My open tickets holds no ticket: the heading and controls stay, and a flush EmptyState says You're all caught up, with Show all open tickets.",
+      "summary": "Use when the view holds no ticket: pass `[]`. The page offers all open tickets.",
       "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "Loading",
-      "summary": "The first load: the filter and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+      "summary": "Use while the first request runs: pass `loading` with no tickets.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
       "name": "Error",
-      "summary": "The tickets could not load: the disabled controls stay and a danger Alert with Try again takes the table's place.",
+      "summary": "Use when the tickets could not load: pass the message in `error`, and answer `retry`.",
       "file": "variants/error.vue",
       "visual": true
     },
     {
       "name": "Filtered",
-      "summary": "A Channel = Phone filter on My open tickets hides every ticket: the table shows No matching tickets with Clear filters.",
+      "summary": "Use to open the inbox already filtered: pass the query in `defaultQuery`. This one matches nothing.",
       "file": "variants/filtered.vue"
     },
     {
       "name": "Selected",
-      "summary": "Three tickets selected: the selection bar docked at the bottom counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).",
+      "summary": "Use to act on several tickets at once: the selection bar offers Assign, Change status, Merge and Close.",
       "file": "variants/selected.vue",
       "visual": true
     }

@@ -1,4 +1,4 @@
-# Template browser
+# ViewTemplateBrowser
 
 The catalog of templates a person starts a project from. They arrive from the creation hub or a "Start from a template" link, already knowing roughly what they want (a framework, a kind of site, a small function) and needing to find it, check what it contains and start the deploy. The page is one heading over one band: a single search and filter control, then the templates grouped by category. A tile opens a preview drawer with the facts and the README, and the drawer's Deploy hands off to the deploy template flow, which owns the run and its outcome.
 
@@ -48,7 +48,7 @@ Under the description, a two-column `KeyValueList` named "Template details": Fra
 
 ### G. README — `Card`, `DocProse` (optional)
 
-A `section` labelled by its "README" heading, with the template's README, given through the `readme` slot (which receives the `template`), in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. With your own `templates` and no `readme` slot the section is not shown; the sample README shows only with the sample catalog. The sample README starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
+A `section` labelled by its "README" heading, with the template's README, given through the `readme` slot (which receives the `template`), in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. With no `readme` slot the section is not shown. `parts/starter-readme.vue` is a README to start from, the one the preview passes. It starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
 
 ### H. Loading catalog — `Card`, `Skeleton` (required)
 
@@ -60,7 +60,7 @@ When `error` is set, the search stays, disabled, and the sections give way to a 
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the sample catalog the block renders when `templates` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the catalog the preview and the variants pass. With `templates` left out the page says No templates yet.
 
 | Prop             | Type                        | What it does                                                                                               |
 | ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -70,11 +70,12 @@ The block takes its records through props and emits every action; it fetches not
 | `importHref`     | `string`                    | Where Import from Git leads when the catalog could not load; `/create/import` when left out.               |
 | `defaultText`    | `string`                    | Search text the filter starts with, shown as a free-text token.                                            |
 | `defaultPreview` | `string`                    | Id of the template whose preview drawer starts open, once the catalog has loaded.                          |
+| `labels`         | `TemplateBrowserLabels`     | Copy that replaces the English defaults, key by key.                                                       |
 
-| Slot     | Props          | What it does                                                                                  |
-| -------- | -------------- | --------------------------------------------------------------------------------------------- |
-| `header` |                | Replaces the page heading.                                                                    |
-| `readme` | `{ template }` | The previewed template's README; left out, the preview of your own templates shows no README. |
+| Slot     | Props          | What it does                                                            |
+| -------- | -------------- | ----------------------------------------------------------------------- |
+| `header` |                | Replaces the page heading.                                              |
+| `readme` | `{ template }` | The previewed template's README; left out, the preview shows no README. |
 
 | Event    | Payload             | When                                     |
 | -------- | ------------------- | ---------------------------------------- |
@@ -85,10 +86,12 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { useTemplates } from '@/api'
+  import TemplateReadme from '@/components/template-readme.vue'
   import ViewTemplateBrowser from './view-template-browser.vue'
 
   const { data, pending, error, refresh } = useTemplates()
-  const loadError = "Could not load templates. Check your connection and retry."
+  const loadError = "Could not load templates. Check your connection and try again."
 </script>
 
 <template>
@@ -105,7 +108,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-`TemplateReadme` is your component that renders the repository's README as HTML; give each template its `repositoryUrl` for View repository. Then delete `sample.ts` and its import.
+`TemplateReadme` is your component that renders the repository's README as HTML; give each template its `repositoryUrl` for View repository. Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 
@@ -135,7 +138,7 @@ To go live, render the block from a page that owns the request and pass what it 
 - **Tile:** the template name as its owner writes it, e.g. "Next.js Starter"; a description of one sentence, under two lines.
 - **Drawer actions:** "View repository", "Deploy".
 - **No match:** "No matching templates", then "No template matches this search. Remove a filter to widen the results.", and "Clear filters".
-- **Failure:** "Could not load templates. Check your connection and retry." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
+- **Failure:** "Could not load templates. Check your connection and try again." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -151,9 +154,10 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ## States
 
-- Default: `templates`, or the sample; the catalog is loaded; the filter, the three category sections of tiles and the preview drawer are wired, and filtering to nothing shows No matching templates with Clear filters.
+- Default: `templates` given; the catalog is loaded; the filter, the three category sections of tiles and the preview drawer are wired, and filtering to nothing shows No matching templates with Clear filters.
 - Preview: `defaultPreview="next-starter"`; the drawer is open on Next.js Starter with its details, the README, View repository and Deploy.
 - NoMatch: `defaultText="kubernetes"`; the search "kubernetes" matches nothing; the token stays and the empty state offers Clear filters.
+- Empty: `templates` is `[]`; the page says No templates yet, with no category section.
 - Loading: `loading`; the filter is disabled and two sections of `Skeleton` tiles (mark, name, two lines, tag) hold the layout in a band that is `aria-busy` and named Loading templates.
 - Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Could not load templates with Try again, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 

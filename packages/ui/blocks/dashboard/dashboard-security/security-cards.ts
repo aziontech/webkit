@@ -3,7 +3,7 @@ import { toast } from '@aziontech/ui/toast'
 import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
 
-import type { SecurityCardId, SecurityPeriodRange } from './dashboard-security.vue'
+import type { SecurityCardId, SecurityPeriod, SecurityPeriodRange } from './dashboard-security.vue'
 import type { SecurityCopy } from './security-copy'
 
 /** The fixed part of one card: its title, its query and its CSV columns. */
@@ -87,6 +87,17 @@ export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, Securi
         id: column.id ?? ''
       }))
     }
+  }
+}
+
+const HOUR = 3_600_000
+const periodHours: Record<SecurityPeriod, number> = { '1h': 1, '24h': 24, '7d': 168, '30d': 720 }
+
+export const securityRange = (period: SecurityPeriod): SecurityPeriodRange => {
+  const end = new Date()
+  return {
+    begin: new Date(end.getTime() - periodHours[period] * HOUR).toISOString(),
+    end: end.toISOString()
   }
 }
 

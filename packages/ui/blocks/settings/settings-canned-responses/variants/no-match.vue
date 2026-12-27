@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import type { PropertyFilterQuery } from '@aziontech/ui/use-collection'
 
+  import { sampleNow, samplePlaceholders, sampleResponses } from '../sample'
   import SettingsCannedResponses from '../settings-canned-responses.vue'
 
   const query: PropertyFilterQuery = {
@@ -13,5 +14,10 @@
 </script>
 
 <template>
-  <SettingsCannedResponses :default-query="query" />
+  <SettingsCannedResponses
+    :responses="sampleResponses"
+    :placeholders="samplePlaceholders"
+    :now="sampleNow"
+    :default-query="query"
+  />
 </template>

@@ -128,5 +128,5 @@ export const hasPanel = (tab: VersionDetailTab, slotted: boolean) =>
 
 export const defaultTrail = (resource: { name: string; href: string }, copy: VersionCopy) => [
   { label: copy.resourcesCrumb, href: '/resources' },
-  { label: resource.name, href: resource.href }
+  ...(resource.name ? [{ label: resource.name, href: resource.href }] : [])
 ]

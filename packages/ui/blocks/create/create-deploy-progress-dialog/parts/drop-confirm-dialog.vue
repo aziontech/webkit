@@ -16,9 +16,18 @@
     DEPLOY_PROGRESS_DIALOG_COPY,
     type DeployProgressDialogCopy
   } from '../deploy-progress-dialog-copy'
-  import { sampleDroppedFiles } from '../sample'
+
+  /** One dropped file. */
+  export interface DeployProgressDialogFile {
+    /** The path inside the folder. */
+    path: string
+    /** Its size in bytes. */
+    size: number
+  }
 
   export interface DropConfirmDialogProps {
+    /** The dropped files; the first 100 are listed. */
+    files?: DeployProgressDialogFile[]
     /** How many Deployment Settings production deploys with. */
     count: number
     /** The resource the dropped files deploy to. */
@@ -28,7 +37,8 @@
   }
 
   const props = withDefaults(defineProps<DropConfirmDialogProps>(), {
-    resourceName: 'web-app',
+    files: () => [],
+    resourceName: '',
     labels: () => ({})
   })
 
@@ -48,13 +58,13 @@
   }))
 
   const FILE_LIMIT = 100
-  const shownFiles = sampleDroppedFiles.slice(0, FILE_LIMIT)
-  const hiddenFileCount = sampleDroppedFiles.length - shownFiles.length
+  const shownFiles = computed(() => props.files.slice(0, FILE_LIMIT))
+  const hiddenFileCount = computed(() => props.files.length - shownFiles.value.length)
 
   const manifest = computed(() =>
     copy.value.dropManifest(
-      sampleDroppedFiles.length,
-      formatFileSize(sampleDroppedFiles.reduce((total, file) => total + file.size, 0))
+      props.files.length,
+      formatFileSize(props.files.reduce((total, file) => total + file.size, 0))
     )
   )
 
@@ -78,7 +88,11 @@
         <div class="flex flex-col gap-(--spacing-md)">
           <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate text-body-sm text-(--text-default)">{{ resourceName }}</span>
+              <span
+                v-if="resourceName"
+                class="truncate text-body-sm text-(--text-default)"
+                >{{ resourceName }}</span
+              >
               <Tag
                 :label="copy.dropEnvironment"
                 severity="neutral"
@@ -107,6 +121,7 @@
               </div>
             </div>
             <ul
+              v-if="files.length"
               :aria-label="copy.droppedFiles"
               tabindex="0"
               :class="FILE_LIST_CLASS"
@@ -154,6 +169,7 @@
           variant="primary"
           size="medium"
           icon="az az-cloud-upload"
+          :disabled="!files.length"
           @click="emit('deploy')"
         />
       </PanelFooter>

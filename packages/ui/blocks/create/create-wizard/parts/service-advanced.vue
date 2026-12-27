@@ -8,13 +8,21 @@
   import Switch from '@aziontech/ui/switch'
   import { computed } from 'vue'
 
-  import { labelFor, type ServiceWizardForm, type ServiceWizardNames } from '../lib/service-wizard'
+  import {
+    labelFor,
+    type ServiceWizardForm,
+    type ServiceWizardNames,
+    type ServiceWizardOption
+  } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { errorPages, platformDomainSuffix, tlsVersions } from '../sample'
 
   export interface ServiceAdvancedProps {
     /** The names the service, deployment and domain get. */
     names: ServiceWizardNames
+    /** The error pages the service can bind. */
+    errorPages: ServiceWizardOption[]
+    /** The end of every free platform domain, with its leading dot. */
+    platformDomainSuffix: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WizardCopy>
   }
@@ -50,11 +58,11 @@
               >
             </div>
             <Select
-              :options="tlsVersions"
+              :options="copy.tlsVersionOptions"
               v-model="form.minimumTlsVersion"
               size="large"
               class="w-full"
-              :display-value="labelFor(tlsVersions)"
+              :display-value="labelFor(copy.tlsVersionOptions)"
             >
               <Select.Trigger
                 id="minimum-tls-version"
@@ -73,6 +81,7 @@
               v-model="form.errorPage"
               size="large"
               :placeholder="copy.errorPagePlaceholder"
+              :disabled="!errorPages.length"
             >
               <Select.Trigger />
               <Select.Content />

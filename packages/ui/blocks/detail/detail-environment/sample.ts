@@ -1,4 +1,5 @@
 import type {
+  DetailEnvironmentProps,
   DetailEnvironmentRecord,
   EnvironmentDeployment,
   EnvironmentDomain
@@ -76,3 +77,10 @@ export const sampleDomains: EnvironmentDomain[] = [
     status: 'pending'
   }
 ]
+
+export const sampleEnvironmentPage = {
+  environment: sampleEnvironment,
+  deployments: sampleDeployments,
+  domains: sampleDomains,
+  environmentNames: sampleEnvironmentNames
+} satisfies DetailEnvironmentProps

@@ -1,4 +1,4 @@
-# Create unavailable
+# StateCreateUnavailable
 
 What a create route shows when the resource cannot be created there: the app has no form for the kind yet, or the API has no create endpoint. The page keeps the route's heading and says what cannot be done here, why, and what is still possible.
 
@@ -40,15 +40,16 @@ A `Via CLI` row with the command in a read-only monospace `Input` and a `CopyBut
 
 `CreateUnavailableProps` is exported from `state-create-unavailable.vue`; the block fetches nothing.
 
-| Prop               | Type     | What it does                                          |
-| ------------------ | -------- | ----------------------------------------------------- |
-| `title`            | `string` | The page heading.                                     |
-| `emptyTitle`       | `string` | What cannot be done here.                             |
-| `emptyDescription` | `string` | Why, and what the person can still do.                |
-| `command`          | `string` | The Via CLI command (`azion deploy`); empty hides it. |
-| `backHref`         | `string` | The list (`/resources`).                              |
-| `backLabel`        | `string` | The way back (`Back to Resources`).                   |
-| `docsHref`         | `string` | Documentation, in a new tab.                          |
+| Prop               | Type                      | What it does                                          |
+| ------------------ | ------------------------- | ----------------------------------------------------- |
+| `title`            | `string`                  | The page heading.                                     |
+| `emptyTitle`       | `string`                  | What cannot be done here.                             |
+| `emptyDescription` | `string`                  | Why, and what the person can still do.                |
+| `command`          | `string`                  | The Via CLI command (`azion deploy`); empty hides it. |
+| `backHref`         | `string`                  | The list (`/resources`).                              |
+| `backLabel`        | `string`                  | The way back (`Back to Resources`).                   |
+| `docsHref`         | `string`                  | Documentation, in a new tab.                          |
+| `labels`           | `CreateUnavailableLabels` | Copy that replaces the English defaults, key by key.  |
 
 | Event  | Payload   | When                                          |
 | ------ | --------- | --------------------------------------------- |

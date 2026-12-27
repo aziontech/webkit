@@ -3,7 +3,7 @@
   import { onBeforeUnmount, ref } from 'vue'
 
   import EditTeamPage, { type EditTeamRecord } from '../parts/edit-team-page.vue'
-  import { sampleEditedTeam } from '../sample'
+  import { sampleAccountUsers, sampleEditedTeam } from '../sample'
 
   const team = ref<EditTeamRecord>(sampleEditedTeam)
   const saving = ref(false)
@@ -41,6 +41,7 @@
 <template>
   <EditTeamPage
     :team="team"
+    :users="sampleAccountUsers"
     :saving="saving"
     :deleting="deleting"
     @submit="onSubmit"

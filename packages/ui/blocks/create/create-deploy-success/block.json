@@ -6,7 +6,7 @@
   "keyboard": {
     "entry": "page"
   },
-  "summary": "The outcome screen a create flow ends on, in the terminal column of the wizard page: a heading with its lead; the deployment card with the service name with a Live StatusIndicator and its creation time, Visit site, the domain with Add custom domain, and the repository with its branch; the Resources list that tags each row Created or Bound; Next steps as `IntegrationCard`s that open the docs or carry on in the console; Get started with the CLI or GitHub Actions for a resource made from the CLI; and the Manage service button (Manage resource when nothing serves it yet). Any create flow can end on it, with its own title. Built from `Card`, `IntegrationCard`, `StatusIndicator`, `Tag`, `Button`, `TableCellLink`, `Item`, `ToggleGroup` and `CodeBlock`.",
+  "summary": "The screen a create flow ends on. It says the resource is live and where, lists what the flow created or bound, and offers next steps and one way to manage the resource. Use it when a deploy or a CLI create has just finished. While the run is still going, stay on `detail/detail-deployment-logs`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -26,7 +26,9 @@
   "skills": ["azion-ui-states", "azion-ui-microcopy"],
   "primary": {
     "name": "Default",
-    "file": "create-deploy-success.vue"
+    "summary": "Use when a flow deployed a resource from a Git source: the card shows the domain and the repository.",
+    "file": "create-deploy-success.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",
@@ -39,8 +41,18 @@
   "variants": [
     {
       "name": "CliCreated",
-      "summary": "A resource made from the CLI that nothing serves yet: no deployment card, the resource as the only row, next steps that deploy it here (Recommended) or on a new service, and Get started with the CLI and GitHub Actions paths.",
+      "summary": "Use when the CLI made the resource and nothing serves it yet: pass `deployment` as `null` and set `getStarted`.",
       "file": "variants/cli-created.vue"
+    },
+    {
+      "name": "Uploaded",
+      "summary": "Use when the project came from an upload: a `deployment` with no `source` shows no repository row.",
+      "file": "variants/uploaded.vue"
+    },
+    {
+      "name": "BoundResources",
+      "summary": "Use when the flow only bound resources that already existed: every row is tagged Bound.",
+      "file": "variants/bound-resources.vue"
     }
   ]
 }

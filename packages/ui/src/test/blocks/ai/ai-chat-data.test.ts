@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import AiActionApproval from '../../../../blocks/ai/ai-action-approval/ai-action-approval.vue'
 import AiChat from '../../../../blocks/ai/ai-chat/ai-chat.vue'
 import type { AiChatProject, AiChatThread } from '../../../../blocks/ai/ai-chat/lib/ai-chat-history'
+import { sampleChatProps } from '../../../../blocks/ai/ai-chat/sample'
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
 import { toast } from '../../../components/feedback/toast'
 import { useToastRegion } from '../../toast-region'
@@ -129,14 +130,16 @@ describe('ai/ai-chat composer settings', () => {
   })
 
   it('reports the switches turned on in the effort menu', async () => {
-    const view = render(AiChat)
+    const view = render(AiChat, { props: sampleChatProps })
     const panel = await openModelPicker(view)
     await userEvent.click(within(panel).getByRole('switch', { name: 'Ultracode' }))
     expect(view.emitted('update:toggleKeys')).toEqual([[['ultracode']]])
   })
 
   it('leaves out the switches when the toggles list is empty', async () => {
-    const panel = await openModelPicker(render(AiChat, { props: { toggles: [] } }))
+    const panel = await openModelPicker(
+      render(AiChat, { props: { ...sampleChatProps, toggles: [] } })
+    )
     expect(within(panel).getByRole('list', { name: 'Effort' })).toBeTruthy()
     expect(within(panel).queryByRole('switch', { name: 'Ultracode' })).toBeNull()
   })
@@ -151,9 +154,12 @@ describe('ai/ai-chat composer settings', () => {
   })
 
   it('leaves out the context picker when the contexts list is empty', () => {
-    const view = render(AiChat, { props: { contexts: [] } })
+    const view = render(AiChat, { props: { ...sampleChatProps, contexts: [] } })
     expect(view.queryByTestId('prompt-input-context-picker')).toBeNull()
-    expect(render(AiChat).getAllByTestId('prompt-input-context-picker').length).toBeGreaterThan(0)
+    expect(
+      render(AiChat, { props: sampleChatProps }).getAllByTestId('prompt-input-context-picker')
+        .length
+    ).toBeGreaterThan(0)
   })
 
   it('starts voice without a canned panel and reports it through v-model:voiceActive', async () => {
@@ -231,5 +237,17 @@ describe('ai/ai-action-approval composer', () => {
       props: { contexts: [{ value: 'web-app', label: 'web-app' }], contextKey: 'web-app' }
     })
     expect(view.container.textContent).toContain('web-app')
+  })
+})
+
+describe('ai blocks with no data', () => {
+  it.each([
+    ['ai-chat', AiChat],
+    ['ai-action-approval', AiActionApproval]
+  ])('%s shows no conversation, model or context of its own', (_, block) => {
+    const view = render(block)
+    expect(view.queryByTestId('prompt-input-model-picker')).toBeNull()
+    expect(view.queryByTestId('prompt-input-context-picker')).toBeNull()
+    expect(view.container.textContent).not.toMatch(/storefront|Claude|GPT/i)
   })
 })

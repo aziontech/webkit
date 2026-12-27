@@ -9,15 +9,30 @@ import BuildDeployment, {
 } from '../../../../blocks/account/account-deployment-settings/account-deployment-settings.vue'
 import { DEPLOYMENT_SETTINGS_COPY } from '../../../../blocks/account/account-deployment-settings/deployment-settings-copy'
 import {
+  sampleCurrentUser,
+  sampleDefaults,
   sampleServices,
   sampleSettings
 } from '../../../../blocks/account/account-deployment-settings/sample'
 import Empty from '../../../../blocks/account/account-deployment-settings/variants/empty.vue'
 import LoadError from '../../../../blocks/account/account-deployment-settings/variants/error.vue'
 import Loading from '../../../../blocks/account/account-deployment-settings/variants/loading.vue'
+import Preview from '../../../../blocks/account/account-deployment-settings/variants/preview.vue'
 import UnsavedChanges from '../../../../blocks/account/account-deployment-settings/variants/unsaved-changes.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(BuildDeployment, {
+    ...options,
+    props: {
+      settings: sampleSettings,
+      services: sampleServices,
+      defaults: sampleDefaults,
+      currentUser: sampleCurrentUser,
+      ...options.props
+    }
+  })
 
 useToastRegion()
 
@@ -46,7 +61,7 @@ const openTab = async (view: ReturnType<typeof render>, name: string) => {
 
 describe('account/account-deployment-settings', () => {
   it('gives the free height to the open tab only', async () => {
-    const view = render(BuildDeployment, { props: { services: sampleServices } })
+    const view = renderPage({ props: { services: sampleServices } })
     const panels = view.container.querySelectorAll('[role="tabpanel"]')
     expect(panels.length).toBe(3)
     panels.forEach((panel) => expect(panel.classList.contains('flex-1')).toBe(false))
@@ -58,13 +73,13 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('links a service name only when serviceHref is set', async () => {
-    const plain = render(BuildDeployment, { props: { services: sampleServices } })
+    const plain = renderPage({ props: { services: sampleServices } })
     await openTab(plain, 'Services')
     await waitFor(() => expect(plain.getByText('storefront')).toBeTruthy())
     expect(plain.queryByRole('link', { name: /storefront/ })).toBeNull()
     plain.unmount()
 
-    const linked = render(BuildDeployment, {
+    const linked = renderPage({
       props: {
         services: sampleServices,
         serviceHref: (service: DeploymentSettingsService) => `/applications/${service.id}`
@@ -76,7 +91,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('rewords the page through labels', () => {
-    const view = render(BuildDeployment, {
+    const view = renderPage({
       props: {
         labels: {
           title: 'Build e implantação',
@@ -93,7 +108,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('splits the page into Deployment Settings, Services and Service defaults tabs', async () => {
-    const view = render(BuildDeployment)
+    const view = renderPage()
     expect(view.getAllByRole('tab').map((tab) => visibleText(tab))).toEqual([
       'Deployment Settings',
       'Services',
@@ -112,7 +127,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('isolates every service count, so right-to-left keeps the number before the word', () => {
-    const view = render(BuildDeployment, { props: { tab: 'services' } })
+    const view = renderPage({ props: { tab: 'services' } })
     const counts = [...view.container.querySelectorAll<HTMLElement>('span')].filter(
       (span) => span.children.length === 0 && /^\d+ services?$/.test(span.textContent?.trim() ?? '')
     )
@@ -121,7 +136,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('keeps the info alert to what the page description does not say', () => {
-    const view = render(BuildDeployment)
+    const view = renderPage()
     const text = view.container.textContent ?? ''
     expect(text).toContain('A Deployment Setting holds a binding policy')
     expect(text.match(/Point two environments/g)).toHaveLength(1)
@@ -137,7 +152,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('emits save with the values and hides the SaveBar once the save ends', async () => {
-    const view = render(BuildDeployment, { props: { defaultDraft: { bindingPolicy: 'FLEXIBLE' } } })
+    const view = renderPage({ props: { defaultDraft: { bindingPolicy: 'FLEXIBLE' } } })
     await fireEvent.click(buttonByText('Save', view.container as HTMLElement)!)
     expect(view.emitted<unknown[]>('save')?.[0]?.[1]).toEqual({
       bindingPolicy: 'FLEXIBLE',
@@ -154,7 +169,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('names and confirms the settings that Apply to existing rewrites before it saves', async () => {
-    const view = render(BuildDeployment, {
+    const view = renderPage({
       props: { defaultDraft: { bindingPolicy: 'FLEXIBLE', applyToExisting: true } }
     })
     expect(view.container.textContent).toMatch(
@@ -169,7 +184,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('keeps the edits and toasts the error when the save fails', async () => {
-    const view = render(BuildDeployment, {
+    const view = renderPage({
       props: { defaultDraft: { bindingPolicy: 'FLEXIBLE' }, saving: true }
     })
     await view.rerender({
@@ -319,13 +334,14 @@ describe('account/account-deployment-settings', () => {
     const loading = render(Loading)
     expect(loading.container.textContent).not.toContain('legacy-rollout')
     loading.unmount()
-    const view = render(BuildDeployment)
+    const view = renderPage()
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
   })
 
-  it('rebinds an environment to a matching setting and marks it shared', async () => {
-    const view = render(BuildDeployment, { props: { tab: 'services' } })
+  it('rebinds an environment, and the preview page toasts it as shared', async () => {
+    const view = render(Preview)
+    await openTab(view, 'Services')
     const trigger = await waitFor(() =>
       view.getByRole('combobox', { name: 'Deployment Setting for status-page Production' })
     )
@@ -338,15 +354,37 @@ describe('account/account-deployment-settings', () => {
       )
     )
     expect(view.getAllByText('Shared by 3 Services').length).toBeGreaterThan(0)
+  })
+
+  it('shows a rebind at once, emits bind and leaves the toast to the page', async () => {
+    const view = renderPage({ props: { tab: 'services' } })
+    await userEvent.click(
+      await waitFor(() =>
+        view.getByRole('combobox', { name: 'Deployment Setting for status-page Production' })
+      )
+    )
+    await userEvent.click(await view.findByRole('option', { name: 'storefront-production' }))
+    await waitFor(() => expect(view.emitted('bind')).toHaveLength(1))
     expect(view.emitted<unknown[]>('bind')?.[0]?.[0]).toEqual({
       serviceId: 'svc-status',
       environment: 'Production',
       settingId: 'ds-storefront'
     })
+    expect(view.getAllByText('Shared by 3 Services').length).toBeGreaterThan(0)
+    expect(document.body.textContent).not.toContain('now publishes with')
+  })
+
+  it('shows the empty states and no sample data when the page passes nothing', async () => {
+    const view = render(BuildDeployment)
+    expect(await view.findByText('No Deployment Settings yet')).toBeTruthy()
+    await openTab(view, 'Services')
+    expect(await view.findByText('No services yet')).toBeTruthy()
+    for (const { name } of [...sampleSettings, ...sampleServices])
+      if (name !== 'Default') expect(view.container.textContent).not.toContain(name)
   })
 
   it('shows the ListState no-match state with Clear filters when no service matches', async () => {
-    const view = render(BuildDeployment, { props: { tab: 'services' } })
+    const view = renderPage({ props: { tab: 'services' } })
     const search = await waitFor(() => view.getByRole('combobox', { name: 'Filter services' }))
     await fireEvent.update(search, 'no-such-service')
     await fireEvent.keyDown(search, { key: 'Enter' })
@@ -359,7 +397,7 @@ describe('account/account-deployment-settings', () => {
 
   it('creates a Deployment Setting from the drawer after the name is filled', async () => {
     const data = { settings: sampleSettings, services: sampleServices }
-    const view = render(BuildDeployment, { props: data })
+    const view = renderPage({ props: data })
     await fireEvent.click(buttonByText('Create deployment setting', view.container as HTMLElement)!)
     await waitFor(() => expect(dialog()).not.toBeNull())
     expect(dialog()!.textContent).toContain('Create deployment setting')
@@ -386,7 +424,7 @@ describe('account/account-deployment-settings', () => {
   })
 
   it('offers no row actions on Default and asks before deleting a setting', async () => {
-    const view = render(BuildDeployment)
+    const view = renderPage()
     expect(view.queryByRole('button', { name: 'Actions for Default' })).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Actions for legacy-rollout' }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Delete' })))
@@ -420,7 +458,7 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 
 describe('account/account-deployment-settings save shortcut', () => {
   it('saves on Command S while the defaults have changes', async () => {
-    const view = render(BuildDeployment, { props: { defaultDraft: { bindingPolicy: 'FLEXIBLE' } } })
+    const view = renderPage({ props: { defaultDraft: { bindingPolicy: 'FLEXIBLE' } } })
     const save = buttonByText('Save', view.container as HTMLElement)!
     expect(save.getAttribute('aria-keyshortcuts')).toBe('Meta+S Control+S')
     expect(save.querySelector('[data-testid="kbd"]')?.classList).toContain(
@@ -434,7 +472,7 @@ describe('account/account-deployment-settings save shortcut', () => {
   })
 
   it('does nothing on Command S while the defaults are unchanged', async () => {
-    const view = render(BuildDeployment)
+    const view = renderPage()
     const event = pressShortcut('s')
     expect(event.defaultPrevented).toBe(false)
     expect(view.emitted('save')).toBeUndefined()

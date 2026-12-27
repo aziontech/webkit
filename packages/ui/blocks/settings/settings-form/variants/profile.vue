@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import ProfilePage, { type ProfileProps } from '../parts/profile-page.vue'
+  import { sampleProfileAccount, sampleSourceControls } from '../sample'
 
-  const props = defineProps<ProfileProps>()
+  const props = withDefaults(defineProps<ProfileProps>(), {
+    profile: () => sampleProfileAccount,
+    sourceControls: () => sampleSourceControls
+  })
 </script>
 
 <template>

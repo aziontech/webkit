@@ -1,3 +1,4 @@
+import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type {
   AiChatMessage,
   AiChatPart,
@@ -164,3 +165,37 @@ export const sampleDeleteMessages: AiChatMessage[] = [
     }
   ])
 ]
+
+export const sampleModels: PromptInputMenuOption[] = [
+  { value: 'auto', label: 'Auto', description: 'Decides how long to think' },
+  { value: 'fast', label: 'Fast', description: 'Answers right away' },
+  { value: 'thinking', label: 'Thinking', description: 'Thinks longer for harder questions' }
+]
+
+export const sampleModes: PromptInputMenuOption[] = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' }
+]
+
+export const sampleContexts: PromptInputMenuOption[] = [
+  { value: 'storefront', label: 'storefront', description: 'Workload, Production' },
+  { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
+]
+
+export const sampleToolOptions: PromptInputMenuOption[] = [
+  { value: 'web-search', label: 'Web search', icon: 'az az-globe' },
+  { value: 'deep-research', label: 'Deep research', icon: 'az az-lightbulb' },
+  { value: 'create-image', label: 'Create image', icon: 'az az-image' }
+]
+
+export const sampleApprovalProps = {
+  messages: sampleMessages,
+  tools: sampleTools,
+  models: sampleModels,
+  modes: sampleModes,
+  contexts: sampleContexts,
+  toolOptions: sampleToolOptions,
+  modelKey: 'auto',
+  contextKey: 'storefront'
+}

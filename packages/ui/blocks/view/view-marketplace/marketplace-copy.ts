@@ -118,11 +118,9 @@ export const MARKETPLACE_COPY = {
   tabUsage: 'Usage',
   tabChangelog: 'Changelog',
   tabApplications: 'Applications',
-  solutionOverview:
-    'When the requests per second pass the capacity you set, new visitors see a queue page with their place and the estimated wait. Visitors already inside are never queued.',
+  solutionNotFoundTitle: 'Integration not found',
+  solutionNotFoundDescription: 'It may have left the marketplace, or the link may be out of date.',
   whatItNeeds: 'What it needs',
-  needsCookie: "Read the visitor's session cookie.",
-  needsQueuePage: 'Answer requests with the queue page.',
   setCapacity: 'Set the capacity',
   setCapacityBefore: 'Open Configure on the application and set',
   setCapacityAfter:

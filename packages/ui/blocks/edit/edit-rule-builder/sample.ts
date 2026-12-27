@@ -1,6 +1,11 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
-import type { RuleBuilderRule } from './edit-rule-builder.vue'
+import type {
+  RuleBuilderPhase,
+  RuleBuilderPolicy,
+  RuleBuilderRule,
+  RuleBuilderSources
+} from './edit-rule-builder.vue'
 
 export const sampleRule: RuleBuilderRule = {
   name: 'Docs rewrite',
@@ -19,7 +24,7 @@ export const sampleRule: RuleBuilderRule = {
   active: true
 }
 
-export const samplePolicies = [
+const samplePolicies: RuleBuilderPolicy[] = [
   { value: '4021884', label: 'auth-check', scope: 'request' },
   { value: '4021885', label: 'rate-limit', scope: 'request' },
   { value: '4021886', label: 'geo-routing', scope: 'request' },
@@ -27,13 +32,13 @@ export const samplePolicies = [
   { value: '4021890', label: 'security-headers', scope: 'any' }
 ]
 
-export const sampleNetworkLists: SelectOptionItem[] = [
+const sampleNetworkLists: SelectOptionItem[] = [
   { value: '3301', label: 'office-ips' },
   { value: '3302', label: 'blocked-countries' },
   { value: '3303', label: 'partner-asns' }
 ]
 
-export const sampleSources: Record<string, SelectOptionItem[]> = {
+const sampleOptions: Record<string, SelectOptionItem[]> = {
   'cache-settings': [
     { value: 'cs-default', label: 'Default Cache' },
     { value: 'cs-static', label: 'Static Assets' }
@@ -47,4 +52,29 @@ export const sampleSources: Record<string, SelectOptionItem[]> = {
     { value: '7710026', label: 'legacy-cms' },
     { value: '7710027', label: 'docs-static' }
   ]
+}
+
+export const sampleRuleSources: RuleBuilderSources = {
+  options: sampleOptions,
+  policies: samplePolicies,
+  networkLists: sampleNetworkLists
+}
+
+export const sampleFirewallPhases: RuleBuilderPhase[] = [
+  {
+    value: 'request',
+    label: 'Firewall',
+    description: 'Runs on every request, before the application answers it.'
+  }
+]
+
+export const sampleFirewallRule: RuleBuilderRule = {
+  name: 'Block countries',
+  description: 'Refuses requests from the blocked countries list.',
+  phase: 'request',
+  criteria: [
+    [{ join: null, variable: '${remote_addr}', operator: 'is-in-list', argument: '3302' }]
+  ],
+  behaviors: [{ type: 'deny' }],
+  active: true
 }

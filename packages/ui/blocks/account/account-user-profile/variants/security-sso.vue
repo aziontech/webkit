@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import AccountUserProfile from '../account-user-profile.vue'
-  import { sampleSecurityPolicy } from '../sample'
-  import type { UserProfileSecurityPolicy } from '../user-profile-model'
+  import { useSampleProfile } from '../sample-requests'
 
-  const securityPolicy: UserProfileSecurityPolicy = {
-    ...sampleSecurityPolicy,
+  const { page, on } = useSampleProfile()
+  page.securityPolicy = {
+    ...page.securityPolicy,
     ssoManaged: true,
     ssoProvider: 'Okta',
     mfaEnabled: true,
@@ -14,7 +14,8 @@
 
 <template>
   <AccountUserProfile
+    v-bind="page"
     active-tab="security"
-    :security-policy="securityPolicy"
+    v-on="on"
   />
 </template>

@@ -13,7 +13,7 @@
     backLabel: string
     /** The trail beside the brand: the module, then the page title. */
     breadcrumb: BreadcrumbItemData[]
-    /** The signed-in account, the avatar label. */
+    /** The signed-in account, the avatar label; empty shows a neutral avatar. */
     accountLabel?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>

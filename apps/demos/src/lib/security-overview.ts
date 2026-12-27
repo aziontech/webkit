@@ -1,6 +1,8 @@
 import type { BarListItem } from '@aziontech/ui/bar-list'
 
 import {
+  sampleAttention,
+  sampleCardChanges,
   sampleCategories,
   sampleCountries,
   sampleMatchedRequests,
@@ -8,6 +10,8 @@ import {
   sampleSummary
 } from '../blocks/dashboard-security.sample'
 import type {
+  SecurityAttentionEntry,
+  SecurityCardChanges,
   SecurityMatchedRequests,
   SecurityMetric,
   SecurityPeriod,
@@ -35,6 +39,8 @@ export interface SecurityFigures {
   categories: BarListItem[]
   countries: BarListItem[]
   sourceIps: SecuritySourceIp[]
+  attention: SecurityAttentionEntry[]
+  changes: SecurityCardChanges
   range: SecurityPeriodRange
 }
 
@@ -70,6 +76,8 @@ export function securityFigures(period: SecurityPeriod): SecurityFigures {
     categories: items(sampleCategories),
     countries: items(sampleCountries),
     sourceIps: sampleSourceIps.map((row) => ({ ...row, requests: scale(row.requests) })),
+    attention: sampleAttention,
+    changes: sampleCardChanges,
     range: {
       begin: new Date(begin).toISOString(),
       end: new Date(PERIOD_END - 1000).toISOString()

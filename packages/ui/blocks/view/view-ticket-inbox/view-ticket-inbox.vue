@@ -36,7 +36,6 @@
   import TicketAssigneeCell from './parts/ticket-assignee-cell.vue'
   import TicketBulkActions from './parts/ticket-bulk-actions.vue'
   import TicketSubjectCell from './parts/ticket-subject-cell.vue'
-  import { sampleAgents, sampleNow, sampleTicketsOf, sampleViews } from './sample'
 
   /** Where a ticket stands in its lifecycle. */
   export type TicketInboxStatus = 'New' | 'Open' | 'Pending' | 'On hold' | 'Solved'
@@ -121,13 +120,13 @@
   export type TicketInboxLabels = Partial<TicketInboxCopy>
 
   export interface TicketInboxProps {
-    /** The tickets of the active view; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The tickets of the active view; filtered, sorted and paged in the browser. Left out, the caught-up state shows. */
     tickets?: TicketInboxTicket[]
-    /** The saved views with their counts. Left out, the sample views render. */
+    /** The saved views with their counts; with none, the picker is disabled. */
     views?: TicketInboxView[]
-    /** The agents Assign offers. Left out, the sample agents render. */
+    /** The agents Assign offers. */
     agents?: TicketInboxAgent[]
-    /** A fixed moment the SLA countdowns and relative times read (a test, a server render). Left out, the real clock; the sample uses its own. */
+    /** A fixed moment the SLA countdowns and relative times read (a test, a server render). Left out, the real clock. */
     now?: Date
     /** A request is in flight: with no tickets it is the first load, with tickets a refresh. */
     loading?: boolean
@@ -143,8 +142,8 @@
 
   const props = withDefaults(defineProps<TicketInboxProps>(), {
     tickets: undefined,
-    views: undefined,
-    agents: undefined,
+    views: () => [],
+    agents: () => [],
     now: undefined,
     loading: false,
     error: '',
@@ -165,20 +164,10 @@
 
   const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 
-  const fallback = <T>(sample: T[]): T[] => (props.loading || props.error ? [] : sample)
-  const items = computed<TicketInboxTicket[]>(
-    () => props.tickets ?? fallback(sampleTicketsOf(viewKey.value))
-  )
-  const viewList = computed<TicketInboxView[]>(
-    () => props.views ?? (props.loading ? [] : sampleViews)
-  )
-  const clock = computed(
-    () => props.now ?? (props.tickets || props.loading || props.error ? undefined : sampleNow)
-  )
-  const agentList = computed<TicketInboxAgent[]>(() => props.agents ?? fallback(sampleAgents))
-  const activeView = computed(() => viewList.value.find((view) => view.key === viewKey.value))
+  const items = computed<TicketInboxTicket[]>(() => props.tickets ?? [])
+  const activeView = computed(() => props.views.find((view) => view.key === viewKey.value))
   const offerAllOpen = computed(
-    () => viewKey.value !== 'all-open' && viewList.value.some((view) => view.key === 'all-open')
+    () => viewKey.value !== 'all-open' && props.views.some((view) => view.key === 'all-open')
   )
 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
@@ -188,7 +177,7 @@
   )
 
   const properties = computed<FilteringProperty[]>(() =>
-    ticketPropertiesOf(copy.value, items.value, agentList.value)
+    ticketPropertiesOf(copy.value, items.value, props.agents)
   )
 
   const columns = computed<TableColumn[]>(() => ticketColumnsOf(copy.value))
@@ -259,7 +248,7 @@
 <template>
   <ConfigProvider
     data-block="view/view-ticket-inbox"
-    :now="clock"
+    :now="now"
     class="flex flex-1 flex-col"
   >
     <div class="layout-boundary flex flex-1 flex-col">
@@ -286,7 +275,7 @@
           <header class="@container/controls flex min-w-0 flex-col gap-(--spacing-xs)">
             <InboxControls
               v-model:view-key="viewKey"
-              :views="viewList"
+              :views="views"
               :property-filter-props="propertyFilterProps"
               :preferences-props="preferencesProps"
               :loading="loading"
@@ -420,7 +409,7 @@
             :selected-count="selectedCount"
             :total-count="totalCount"
             :can-select-all="canSelectAll"
-            :agents="agentList"
+            :agents="agents"
             :statuses="TICKET_STATUSES"
             :tickets="selectedItems"
             :labels="labels"

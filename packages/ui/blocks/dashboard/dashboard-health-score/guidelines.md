@@ -1,4 +1,4 @@
-# Health score dashboard
+# DashboardHealthScore
 
 The page that answers "how well does this work for the people who use it, and where is it worst?".
 Experience is reduced to one score out of 100 with three bands (Good at 80 or more, Fair from 50 to 79,
@@ -110,11 +110,11 @@ A timing has no "previous period" the reader acts on here, so these tiles carry 
 
 ### O. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`, and `sample.ts` holds the sample score, rankings, hourly rows and incidents the block renders when a data prop is left out (and never while `loading` or `error` is set). The RealUser variant is a separate page and keeps its own sample figures.
+The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop / model     | Type                         | What it does                                                                                                                                                             |
 | ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -132,11 +132,20 @@ The block takes its records through props and emits every action; it fetches not
 | ------- | --------- | ------------------------------------ |
 | `retry` | `(event)` | Try again in the page's error alert. |
 
+**Real-user monitoring (`parts/real-user-page.vue`).** The RealUser variant is a separate page with its own props; `RealUserTrends` is exported from `real-user-vitals.ts`.
+
+| Prop / model     | Type                         | What it does                                                                                                                                          |
+| ---------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trends`         | `RealUserTrends`             | The hourly values of each vital in the period, by vital id. The tiles read their median (their sum for `sessions`). A vital left out reads as a dash. |
+| `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                                  |
+| `v-model:period` | `string`                     | The selected period (`1h`, `24h`, `7d`, `30d`); refetch when it changes. Defaults to `24h`.                                                           |
+
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useExperienceScore } from '@/api'
   import DashboardHealthScore, { type HealthScorePeriod } from './dashboard-health-score.vue'
 
   const period = ref<HealthScorePeriod>('24h')
@@ -158,7 +167,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 

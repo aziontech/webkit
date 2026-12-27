@@ -2,6 +2,7 @@
   import { ref } from 'vue'
 
   import DetailTicket, { type DetailTicketDraft } from '../detail-ticket.vue'
+  import { sampleTicketPage } from '../sample'
 
   const draft = ref<DetailTicketDraft>({
     mode: 'note',
@@ -12,5 +13,8 @@
 </script>
 
 <template>
-  <DetailTicket v-model:draft="draft" />
+  <DetailTicket
+    v-bind="sampleTicketPage"
+    v-model:draft="draft"
+  />
 </template>

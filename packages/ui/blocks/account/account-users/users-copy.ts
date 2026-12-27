@@ -93,6 +93,8 @@ export const USERS_COPY = {
   reactivate: 'Reactivate',
   removeFromAccount: 'Remove from account',
   noMatchTitle: 'No matching users',
+  emptyTitle: 'No users yet',
+  emptyDescription: 'Invite the first person and choose the teams that give them access.',
   noMatchDescription: 'No user matches these filters.',
   clearFilters: 'Clear filters'
 }

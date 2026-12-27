@@ -3,6 +3,7 @@
   import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import { sampleApplications } from '../blocks/view-marketplace.sample'
   import ViewMarketplace, { type MarketplaceInstall } from '../blocks/view-marketplace.vue'
   import MarketplaceHeader from '../components/marketplace-header.vue'
   import { useDemoState } from '../lib/demo-state'
@@ -47,6 +48,7 @@
 <template>
   <ViewMarketplace
     :integrations="state === 'empty' ? [] : integrations"
+    :applications="sampleApplications"
     :loading="loading"
     :load-error="loadError"
     :installing="installing"

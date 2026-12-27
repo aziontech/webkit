@@ -1,4 +1,4 @@
-# Page wires
+# StatePageSkeleton
 
 The skeleton wires an app paints while a page is still arriving. The user's job does not change while they wait: they need to see the shape of the page they asked for, so the wire draws the real page's grid with `Skeleton` bands inside the same `Card` frames, and nothing shifts when the content lands. The set covers the Home overview, the first-access Home, and the whole shell while an expired session signs out, drawn over the family of page it covers (list, detail, create form or Home).
 
@@ -38,14 +38,17 @@ Panels of rows use `Item.List` with `Item size="small"` and `Item.Content`, the 
 
 The wire shows no records and fetches nothing: the page renders it while its own request is pending and swaps in the real page when the data lands. `PageSkeletonProps` is exported from `state-page-skeleton.vue`.
 
-| Prop    | Type     | What it does                                                                                                       |
-| ------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `label` | `string` | What is loading, announced through the page announcer when the skeleton shows; `Loading the overview.` by default. |
+| Prop     | Type                 | What it does                                                                                                       |
+| -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `label`  | `string`             | What is loading, announced through the page announcer when the skeleton shows; `Loading the overview.` by default. |
+| `labels` | `PageSkeletonLabels` | Copy that replaces the English defaults, key by key.                                                               |
 
 The wire emits no events. To go live, render it in place of the page while the page's request is pending:
 
 ```vue
 <script setup lang="ts">
+  import { useOverview } from '@/api'
+  import HomeOverview from '@/pages/home-overview.vue'
   import StatePageSkeleton from './state-page-skeleton.vue'
 
   const { data, pending } = useOverview()

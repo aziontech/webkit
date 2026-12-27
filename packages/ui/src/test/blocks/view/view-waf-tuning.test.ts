@@ -10,6 +10,8 @@ import ViewWafTuning from '../../../../blocks/view/view-waf-tuning/view-waf-tuni
 import { useShortcutList } from '../../../composables/use-shortcuts'
 import { useToastRegion } from '../../toast-region'
 
+const viewWafTuningProps = { matches: sampleMatches }
+
 const labelOf = (button: Element) => {
   const copy = button.cloneNode(true) as Element
   copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
@@ -22,6 +24,7 @@ describe('view/view-waf-tuning block', () => {
   it('renames its heading, filter and columns through labels', () => {
     const view = render(ViewWafTuning, {
       props: {
+        ...viewWafTuningProps,
         labels: {
           title: 'Ajuste',
           searchAriaLabel: 'Filtrar requisições',
@@ -36,7 +39,7 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('says No matching rules with one Clear filters for a filter miss', async () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: viewWafTuningProps })
     await userEvent.type(
       view.getByRole('combobox', { name: 'Filter matched requests' }),
       'kubernetes{Enter}'
@@ -50,7 +53,9 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('opens with the free-text filter of defaultSearch (NoMatch)', async () => {
-    const view = render(ViewWafTuning, { props: { defaultSearch: 'kubernetes' } })
+    const view = render(ViewWafTuning, {
+      props: { ...viewWafTuningProps, defaultSearch: 'kubernetes' }
+    })
     await waitFor(() => expect(view.getByText('No matching rules')).toBeTruthy())
   })
 
@@ -68,7 +73,7 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('focuses Filter matched requests on / with nothing focused', async () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: viewWafTuningProps })
     const field = await waitFor(() =>
       view.getByRole('combobox', { name: 'Filter matched requests' })
     )
@@ -78,7 +83,7 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('reads Allow selected while nothing is checked', () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: viewWafTuningProps })
     const allow = view.getByRole('button', { name: 'Allow selected' })
     expect(allow.hasAttribute('disabled')).toBe(true)
   })
@@ -119,7 +124,7 @@ describe('view/view-waf-tuning block', () => {
   })
 
   it('emits refresh from the Refresh button', async () => {
-    const view = render(ViewWafTuning)
+    const view = render(ViewWafTuning, { props: viewWafTuningProps })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh matched requests' }))
     const [event] = view.emitted('refresh')![0] as [MouseEvent]
     expect(event).toBeInstanceOf(MouseEvent)
@@ -127,7 +132,7 @@ describe('view/view-waf-tuning block', () => {
 
   it('emits allow with the checked rules and the reason, then closes when allowing ends', async () => {
     const view = render(ViewWafTuning, {
-      props: { defaultSelectedKeys: ['1005', '1201'], defaultOpen: true }
+      props: { ...viewWafTuningProps, defaultSelectedKeys: ['1005', '1201'], defaultOpen: true }
     })
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement
@@ -180,7 +185,7 @@ describe('view/view-waf-tuning shortcut list (A8-B04-10)', () => {
         setup: () => {
           const { groups } = useShortcutList()
           listed = () => groups.value.flatMap((group) => group.items.map((item) => item.label))
-          return () => h(ViewWafTuning)
+          return () => h(ViewWafTuning, viewWafTuningProps)
         }
       })
     )
@@ -203,7 +208,9 @@ describe('view/view-waf-tuning filter, export and selection (A9-B07-14, A9-B07-1
   })
 
   it('turns Download CSV off when the filter matches no rule', () => {
-    const view = render(ViewWafTuning, { props: { defaultSearch: 'kubernetes' } })
+    const view = render(ViewWafTuning, {
+      props: { ...viewWafTuningProps, defaultSearch: 'kubernetes' }
+    })
     expect(isOff(view.getByRole('button', { name: 'Download CSV' }))).toBe(true)
   })
 
@@ -232,5 +239,13 @@ describe('view/view-waf-tuning filter, export and selection (A9-B07-14, A9-B07-1
     widest.unmount()
     const shorter = render(ViewWafTuning, { props: { matches: [], range: '24h' } })
     await waitFor(() => expect(shorter.container.textContent).toContain('Widen the time range'))
+  })
+})
+
+describe('view/view-waf-tuning with no data passed', () => {
+  it('shows the empty state, never the sample', async () => {
+    const view = render(ViewWafTuning)
+    await waitFor(() => expect(view.container.textContent).toContain('No matches in the'))
+    expect(view.container.textContent).not.toContain('SQL injection')
   })
 })

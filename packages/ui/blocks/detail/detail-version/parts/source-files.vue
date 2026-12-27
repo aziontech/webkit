@@ -14,18 +14,22 @@
   import { matchesQuery } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
-  import { emptyFilter, filterProperties, isFiltered } from '../detail-version-lists'
   import {
+    emptyFilter,
+    filterProperties,
+    isFiltered,
     isSourceFolder as isFolder,
-    sampleBucket as bucket,
-    sampleSourceTree as tree,
     type SourceTree
-  } from '../sample'
+  } from '../detail-version-lists'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
 
   export interface SourceFilesProps {
+    /** Name of the bucket the version serves its files from; empty leaves out its links. */
+    bucket?: string
+    /** The files and folders at the root of the bucket. */
+    files?: SourceTree
     /** The version is not an editable draft: no Upload files. */
     readonly?: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -33,6 +37,8 @@
   }
 
   const props = withDefaults(defineProps<SourceFilesProps>(), {
+    bucket: '',
+    files: () => ({}),
     readonly: false,
     labels: () => ({})
   })
@@ -47,6 +53,7 @@
   }>()
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const bucketName = computed(() => props.bucket || copy.value.bucketFallback)
 
   type FileRow = {
     id: string
@@ -82,7 +89,7 @@
 
   const folderPath = ref<string[]>([])
   const currentFolder = computed<SourceTree>(() => {
-    let node: SourceTree = tree
+    let node: SourceTree = props.files
     for (const segment of folderPath.value) {
       const next = node[segment]
       if (!isFolder(next)) return {}
@@ -138,7 +145,7 @@
     if (row.kind === 'folder') folderPath.value = [...folderPath.value, row.name]
   }
   const pathCrumbs = computed(() => [
-    { label: bucket, href: '0' },
+    { label: bucketName.value, href: '0' },
     ...folderPath.value.map((segment, index) => ({ label: segment, href: String(index + 1) }))
   ])
   const onCrumb = (event: MouseEvent, href: string) => {
@@ -152,7 +159,7 @@
   const upload = (event: MouseEvent) => {
     emit('upload', event)
     if (event.defaultPrevented) return
-    toast.info(copy.value.uploadFiles, { description: copy.value.uploadNote(bucket) })
+    toast.info(copy.value.uploadFiles, { description: copy.value.uploadNote(bucketName.value) })
   }
   const properties = computed(() => filterProperties(fileColumns.value, rows.value))
   const filtered = computed(() => isFiltered(query.value))
@@ -177,7 +184,7 @@
       <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <ListTabHeader
           :title="copy.sourceTitle"
-          :description="copy.sourceDescription(bucket)"
+          :description="copy.sourceDescription(bucketName)"
           :action-label="readonly ? '' : copy.uploadFiles"
           action-icon="az az-upload"
           @action="upload"
@@ -189,8 +196,8 @@
             :filter-label="copy.filterInFolder"
             :properties="properties"
             :table="tableEl"
-            csv-filename="web-app-source.csv"
-            :storage-href="`/object-storage/${bucket}`"
+            csv-filename="source.csv"
+            :storage-href="bucket ? `/object-storage/${bucket}` : ''"
             :labels="labels"
             @refresh="(event) => emit('refresh', event)"
             @columns="(event) => emit('columns', event)"
@@ -260,7 +267,7 @@
                     icon="az az-object-storage"
                     :title="copy.noSourceFiles"
                     :description="
-                      readonly ? copy.emptyBucketReadonly(bucket) : copy.emptyBucket(bucket)
+                      readonly ? copy.emptyBucketReadonly(bucketName) : copy.emptyBucket(bucketName)
                     "
                   >
                     <template #actions>
@@ -273,6 +280,8 @@
                         @click="upload"
                       />
                       <Button
+                        key="button-2"
+                        v-if="bucket"
                         :label="copy.openBucket"
                         variant="ghost"
                         size="medium"

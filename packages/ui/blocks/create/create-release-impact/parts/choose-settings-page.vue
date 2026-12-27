@@ -14,9 +14,13 @@
   import { computed, onMounted, ref, watch } from 'vue'
 
   import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
-  import { type ReleaseImpactDeploymentSetting, sampleSettingsGroups as groups } from '../sample'
+  import type { ReleaseImpactDeploymentSetting, ReleaseImpactSettingsGroup } from '../types'
 
   export interface ChooseSettingsPageProps {
+    /** The Deployment Settings to pick from, grouped. Left out or empty, the step says there is none yet. */
+    groups?: ReleaseImpactSettingsGroup[]
+    /** The ids selected when the step opens. */
+    defaultSelected?: string[]
     /** Where Cancel goes: the resource the release started from. Left out, Cancel is a button that only emits `cancel`. */
     cancelHref?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -24,6 +28,8 @@
   }
 
   const props = withDefaults(defineProps<ChooseSettingsPageProps>(), {
+    groups: () => [],
+    defaultSelected: () => [],
     cancelHref: undefined,
     labels: () => ({})
   })
@@ -40,7 +46,7 @@
   const ENVIRONMENT_LIMIT = 3
 
   const search = ref('')
-  const selected = ref<string[]>(['storefront-shared'])
+  const selected = ref<string[]>([...props.defaultSelected])
 
   const { announce, prepare } = useAnnouncer()
   onMounted(prepare)
@@ -49,11 +55,11 @@
     (count) => announce(copy.value.selectedCount(count))
   )
 
-  const total = groups.reduce((sum, group) => sum + group.items.length, 0)
+  const total = computed(() => props.groups.reduce((sum, group) => sum + group.items.length, 0))
 
   const visibleGroups = computed(() => {
     const query = search.value.trim().toLowerCase()
-    return groups
+    return props.groups
       .map((group) => ({
         ...group,
         items: group.items.filter((entry) => entry.name.toLowerCase().includes(query))
@@ -151,6 +157,8 @@
             size="medium"
             :count="visibleGroups.length"
             :filtered="search.trim() !== ''"
+            :empty-title="copy.noSettings"
+            :empty-description="copy.noSettingsDescription"
             :no-match="copy.noSettingsMatch"
             :no-match-description="copy.noMatchDescription(search)"
           >

@@ -6,7 +6,7 @@
     type DeployProgressDialogItem
   } from '../create-deploy-progress-dialog.vue'
   import DropConfirmDialog from '../parts/drop-confirm-dialog.vue'
-  import { sampleDropItems } from '../sample'
+  import { sampleDropItems, sampleDroppedFiles, sampleResourceName } from '../sample'
 
   const STEP_MS = 1400
 
@@ -61,6 +61,7 @@
   <CreateDeployProgressDialog
     v-model:open="open"
     :items="items"
+    :resource-name="sampleResourceName"
     @retry="onRetry"
     @redeploy="onRedeploy"
   >
@@ -77,6 +78,8 @@
 
   <DropConfirmDialog
     v-model:open="dropOpen"
+    :files="sampleDroppedFiles"
+    :resource-name="sampleResourceName"
     :count="items.length"
     @deploy="deployDropped"
   />

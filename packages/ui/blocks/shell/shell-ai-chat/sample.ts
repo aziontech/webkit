@@ -5,13 +5,7 @@ import type {
 } from '@aziontech/ui/conversation-history'
 import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 
-export interface ShellAiChatAccount {
-  name: string
-  email: string
-  plan: string
-  /** The person's photo URL; empty shows the initials. */
-  avatar?: string
-}
+import type { ShellAiChatAccount, ShellAiChatPickers } from './shell-ai-chat.vue'
 
 export const sampleNow = '2026-12-03T12:00:00Z'
 
@@ -49,13 +43,13 @@ export const sampleChats: ConversationHistoryItem[] = [
   { id: 'c5', title: 'Compare Object Storage pricing', updatedAt: '2026-11-21T15:05:00Z' }
 ]
 
-export const sampleProviders: PromptInputMenuOption[] = [
+const sampleProviders: PromptInputMenuOption[] = [
   { value: 'google', label: 'Google', icon: 'az-color az-gemini' },
   { value: 'anthropic', label: 'Anthropic', icon: 'az-color az-claude' },
   { value: 'openai', label: 'OpenAI', icon: 'az-color az-openai' }
 ]
 
-export const sampleModels: PromptInputMenuOption[] = [
+const sampleModels: PromptInputMenuOption[] = [
   { value: 'gemini-4', label: 'Gemini 4 Neon', provider: 'google' },
   { value: 'gemini-flash', label: 'Gemini 3.8 Flash', provider: 'google' },
   { value: 'claude-opus', label: 'Claude Opus 4.5', provider: 'anthropic' },
@@ -63,8 +57,17 @@ export const sampleModels: PromptInputMenuOption[] = [
   { value: 'gpt', label: 'GPT-5.2', provider: 'openai' }
 ]
 
-export const sampleModes: PromptInputMenuOption[] = [
+const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
   { value: 'medium', label: 'Medium', description: 'Recommended', severity: 'success' },
   { value: 'high', label: 'High' }
 ]
+
+export const samplePickers: ShellAiChatPickers = {
+  providers: sampleProviders,
+  models: sampleModels,
+  modes: sampleModes,
+  model: 'gemini-4',
+  mode: 'medium',
+  favorites: ['gemini-4', 'claude-opus']
+}

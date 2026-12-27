@@ -5,9 +5,15 @@ import { userEvent } from 'vitest/browser'
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
 import CertificateDrawer from '../../../../blocks/create/create-drawer/parts/certificate-drawer.vue'
-import DeploymentSettingsDrawer from '../../../../blocks/create/create-drawer/parts/deployment-settings-drawer.vue'
+import CustomPagesPage from '../../../../blocks/create/create-drawer/parts/custom-pages-page.vue'
 import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
 import OriginsPage from '../../../../blocks/create/create-drawer/parts/origins-page.vue'
+import {
+  sampleCertificateValues,
+  sampleDomainOptions,
+  sampleFunctionInstances,
+  sampleFunctions
+} from '../../../../blocks/create/create-drawer/sample'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
 import EditDomain from '../../../../blocks/create/create-drawer/variants/edit-domain.vue'
@@ -53,6 +59,8 @@ afterEach(() => {
 const dialogs = () => Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'))
 
 const lastDialog = () => dialogs()[dialogs().length - 1] as HTMLElement
+const instanceProps = { instances: sampleFunctionInstances, functions: sampleFunctions }
+
 describe('create-drawer#Certificate', () => {
   it('reads the pasted certificate and flags the missing private key only after Save', async () => {
     render(Certificate)
@@ -110,15 +118,17 @@ describe('create-drawer#Certificate', () => {
 })
 
 describe('create-drawer#Certificate live data', () => {
-  it('opens blank with empty defaults', async () => {
-    render(CertificateDrawer, { props: { defaultValues: {} } })
+  it('opens blank with no defaults', async () => {
+    render(CertificateDrawer)
     const panel = await openDrawer(/Create certificate/)
     expect(within(panel).getByRole<HTMLInputElement>('textbox', { name: /^Name\b/ }).value).toBe('')
     expect(panel.querySelector('textarea')?.value).toBe('')
   })
 
   it('counts the expiry from now, and an expired certificate stops Save', async () => {
-    const view = render(CertificateDrawer, { props: { now: '2026-12-22T00:00:00Z' } })
+    const view = render(CertificateDrawer, {
+      props: { now: '2026-12-22T00:00:00Z', defaultValues: sampleCertificateValues }
+    })
     const panel = await openDrawer(/Create certificate/)
     expect(panel.textContent).toContain('Valid for 709 more days')
     await view.rerender({ now: '2029-01-01T00:00:00Z' })
@@ -137,7 +147,7 @@ describe('create-drawer#Certificate live data', () => {
 
 describe('create-drawer', () => {
   it('marks the fields required up front and shows Field.Error alerts after an empty submit', async () => {
-    render(CreateInDrawer)
+    render(CreateInDrawer, { props: sampleDomainOptions })
     await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ })
@@ -156,7 +166,7 @@ describe('create-drawer', () => {
 
   it('emits the values on a valid save and closes when the page sets open', async () => {
     const view = render(CreateInDrawer, {
-      props: { open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleDomainOptions, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog')
     await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
@@ -179,7 +189,7 @@ describe('create-drawer', () => {
   })
 
   it('closes at once on Escape while the form is clean', async () => {
-    render(CreateInDrawer)
+    render(CreateInDrawer, { props: sampleDomainOptions })
     await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     await screen.findByRole('dialog')
     await userEvent.keyboard('{Escape}')
@@ -188,7 +198,7 @@ describe('create-drawer', () => {
   })
 
   it('asks before Escape discards typed input, and keeps it on Keep editing', async () => {
-    render(CreateInDrawer)
+    render(CreateInDrawer, { props: sampleDomainOptions })
     await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ }) as HTMLInputElement
@@ -203,7 +213,7 @@ describe('create-drawer', () => {
   })
 
   it('closes the drawer when the user discards the typed input', async () => {
-    const view = render(CreateInDrawer)
+    const view = render(CreateInDrawer, { props: sampleDomainOptions })
     await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
@@ -215,7 +225,7 @@ describe('create-drawer', () => {
   })
 
   it('ends the footer with Cancel then the primary action, and Cancel goes through the guard', async () => {
-    const view = render(CreateInDrawer)
+    const view = render(CreateInDrawer, { props: sampleDomainOptions })
     await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     const footer = dialog.querySelector('[data-testid="panel-footer"]') as HTMLElement
@@ -233,7 +243,10 @@ describe('create-drawer', () => {
 
   it('renames its title, field and Cancel through labels', async () => {
     render(CreateInDrawer, {
-      props: { labels: { title: 'Adicionar domínio', domain: 'Domínio', cancel: 'Cancelar' } }
+      props: {
+        ...sampleDomainOptions,
+        labels: { title: 'Adicionar domínio', domain: 'Domínio', cancel: 'Cancelar' }
+      }
     })
     await fireEvent.click(screen.getByRole('button', { name: 'Adicionar domínio' }))
     const dialog = await screen.findByRole('dialog')
@@ -245,6 +258,7 @@ describe('create-drawer', () => {
   it('lists the environments it is given instead of the sample', async () => {
     render(CreateInDrawer, {
       props: {
+        ...sampleDomainOptions,
         defaultOpen: true,
         environments: [{ value: 'Canary', label: 'Canary', deploymentPolicy: 'versioned_urls' }]
       }
@@ -259,7 +273,9 @@ describe('create-drawer', () => {
     const environments = [
       { value: 'Production', label: 'Production', deploymentPolicy: 'single_version' as const }
     ]
-    const view = render(CreateInDrawer, { props: { defaultOpen: true, environments } })
+    const view = render(CreateInDrawer, {
+      props: { ...sampleDomainOptions, defaultOpen: true, environments }
+    })
     const dialog = await screen.findByRole('dialog')
     const select = within(dialog).getByRole('combobox', { name: /Environment/ })
     await fireEvent.click(select)
@@ -282,6 +298,7 @@ describe('create-drawer', () => {
     })
     const view = render(CreateInDrawer, {
       props: {
+        ...sampleDomainOptions,
         defaultOpen: true,
         mode: 'edit',
         environments: [],
@@ -327,6 +344,7 @@ describe('create-drawer', () => {
   it('emits submit again from Try again in the error alert', async () => {
     const view = render(CreateInDrawer, {
       props: {
+        ...sampleDomainOptions,
         defaultOpen: true,
         defaultValues: { domain: 'acme-store', environment: 'Production' },
         error: "acme-store.azion.app wasn't added."
@@ -342,6 +360,7 @@ describe('create-drawer', () => {
   it('locks the form while loading and does not emit', async () => {
     const view = render(CreateInDrawer, {
       props: {
+        ...sampleDomainOptions,
         defaultOpen: true,
         loading: true,
         defaultValues: { domain: 'acme-store', environment: 'Production' }
@@ -499,6 +518,7 @@ describe('create-drawer#FunctionInstance', () => {
   it('takes its functions, shows JSON only for a function with no schema, and keeps the drawer with the error', async () => {
     const view = render(FunctionInstanceDrawer, {
       props: {
+        ...instanceProps,
         instances: [
           { id: 'i-1', name: 'edge-auth', functionId: 'fn-auth', args: { realm: 'api' } }
         ],
@@ -529,7 +549,7 @@ describe('create-drawer#FunctionInstance', () => {
   })
 
   it('blocks Save on invalid JSON until the JSON or a field replaces it', async () => {
-    const view = render(FunctionInstanceDrawer)
+    const view = render(FunctionInstanceDrawer, { props: instanceProps })
     await fireEvent.click(screen.getByRole('button', { name: 'Edit resize-product-images' }))
     const drawer = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
@@ -619,7 +639,7 @@ describe('create-drawer#FunctionInstance load states', () => {
   })
 
   it('emits edit with the instance and fills the form once the load ends', async () => {
-    const view = render(FunctionInstanceDrawer)
+    const view = render(FunctionInstanceDrawer, { props: instanceProps })
     await fireEvent.click(screen.getByRole('button', { name: 'Edit eu-storefront' }))
     const [event, instance] = view.emitted<unknown[]>('edit')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
@@ -642,6 +662,7 @@ describe('create-drawer#FunctionInstance load states', () => {
   ])('picks the failed load state by status %i, without Try again', async (status, title, kind) => {
     render(FunctionInstanceDrawer, {
       props: {
+        ...instanceProps,
         open: true,
         editKey: 'instance-1',
         instanceError: { status, detail: 'Request failed.' }
@@ -679,7 +700,7 @@ const pressSubmitShortcut = (target: Element) =>
 describe('create-drawer keyboard', () => {
   it('opens with the cursor in the first field and submits with Cmd or Ctrl Enter', async () => {
     const view = render(CreateInDrawer, {
-      props: { open: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleDomainOptions, open: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog')
     const environment = within(dialog).getByRole('combobox', { name: /Environment/ })
@@ -699,7 +720,7 @@ describe('create-drawer keyboard', () => {
 
   it('ignores the shortcut while the save is in flight', async () => {
     const view = render(CreateInDrawer, {
-      props: { open: true, loading: true, 'onUpdate:open': () => undefined }
+      props: { ...sampleDomainOptions, open: true, loading: true, 'onUpdate:open': () => undefined }
     })
     const dialog = await screen.findByRole('dialog')
     pressSubmitShortcut(dialog)
@@ -777,28 +798,11 @@ describe('create-drawer variant parts are props in, events out (A7-R6-3)', () =>
     const [, values] = view.emitted<[Event, typeof record]>('submit')[0]!
     expect(values).toEqual({ ...record, value: 'app.example.com' })
   })
-
-  it('DeploymentSettings emits the submit event first and the values second', async () => {
-    const view = render(DeploymentSettingsDrawer, { props: { open: true } })
-    const drawer = await waitFor(() => {
-      expect(dialog()).not.toBeNull()
-      return dialog() as HTMLElement
-    })
-    await userEvent.type(
-      within(drawer).getByRole('textbox', { name: /^Name/ }),
-      'production-settings'
-    )
-    await userEvent.click(buttonIn(drawer, 'Add'))
-    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
-    const [event, values] = view.emitted<[Event, { name: string }]>('submit')[0]!
-    expect(event).toBeInstanceOf(Event)
-    expect(values).toMatchObject({ name: 'production-settings' })
-  })
 })
 
 describe('create-drawer hostnames and sections', () => {
   it('keeps the record name and its zone suffix in LTR order in every direction', async () => {
-    render(AddRecordDrawer, { props: { open: true } })
+    render(AddRecordDrawer, { props: { zone: 'example.com', open: true } })
     const drawer = await waitFor(() => {
       expect(dialog()).not.toBeNull()
       return dialog() as HTMLElement
@@ -808,7 +812,7 @@ describe('create-drawer hostnames and sections', () => {
   })
 
   it('keeps the domain and its platform suffix in LTR order', async () => {
-    render(CreateInDrawer, { props: { open: true } })
+    render(CreateInDrawer, { props: { ...sampleDomainOptions, open: true } })
     const drawer = await waitFor(() => {
       expect(dialog()).not.toBeNull()
       return dialog() as HTMLElement
@@ -827,5 +831,38 @@ describe('create-drawer hostnames and sections', () => {
     for (const name of ['General', 'Connection', 'Options'])
       expect(within(drawer).getByRole('heading', { name })).toBeTruthy()
     expect(drawer.querySelectorAll('[data-slot="settings-group"]')).toHaveLength(3)
+  })
+})
+
+describe('create-drawer with no data', () => {
+  it('offers no sample environment or certificate, and keeps the free certificate', async () => {
+    render(CreateInDrawer, { props: { defaultOpen: true } })
+    const drawer = await screen.findByRole('dialog')
+    await fireEvent.click(within(drawer).getByRole('radio', { name: /my own/i }))
+    const certificate = await within(drawer).findByRole('combobox', { name: /Certificate/ })
+    expect(certificate.textContent).toContain('Free platform certificate')
+    await fireEvent.click(within(drawer).getByRole('combobox', { name: /Environment/ }))
+    expect(await screen.findByTestId('select-content__action')).toBeTruthy()
+    expect(screen.queryByRole('option', { name: 'Production' })).toBeNull()
+  })
+
+  it('says each list is empty in the instance, origin and page parts', () => {
+    const instances = render(FunctionInstanceDrawer)
+    expect(screen.getByText('No function instances yet')).toBeTruthy()
+    instances.unmount()
+    const origins = render(OriginsPage)
+    expect(screen.getByText('No origins yet')).toBeTruthy()
+    origins.unmount()
+    render(CustomPagesPage)
+    expect(screen.getByText('No custom pages yet')).toBeTruthy()
+  })
+
+  it('names no zone in Add record until it is given one', async () => {
+    const view = render(AddRecordDrawer, { props: { open: true } })
+    const drawer = await screen.findByRole('dialog')
+    expect(within(drawer).getByText(/^A new record in this zone/)).toBeTruthy()
+    await view.rerender({ zone: 'example.org' })
+    expect(within(drawer).getByText(/^A new record in example\.org/)).toBeTruthy()
+    expect(within(drawer).getByText('.example.org')).toBeTruthy()
   })
 })

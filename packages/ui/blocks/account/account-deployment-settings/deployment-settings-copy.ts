@@ -109,7 +109,7 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   servicesDestination: 'Services',
   settingFor: (service: string, environment: string) =>
     `Deployment Setting for ${service} ${environment}`,
-  linkedAutomatically: 'Linked Automatically',
+  linkedAutomatically: 'Linked automatically',
   sharedReach: (count: number) => `Shared by ${count} ${count === 1 ? 'Service' : 'Services'}`,
   servicesPages: 'Services pages',
 
@@ -128,6 +128,8 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   actions: 'Actions',
   edit: 'Edit',
   clone: 'Clone',
+  noSettings: 'No Deployment Settings yet',
+  noSettingsDescription: 'Create one to choose how an environment publishes its versions.',
   noMatchingSettings: 'No matching Deployment Settings',
   noMatchingSettingsDescription: 'No setting matches these filters.',
   clearFilters: 'Clear filters',

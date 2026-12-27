@@ -2,6 +2,13 @@
   import { onScopeDispose, ref } from 'vue'
 
   import DeployableSettingsPage from '../parts/deployable-settings-page.vue'
+  import {
+    sampleDeployableEnvironments,
+    sampleDeployableRecord,
+    sampleDeployableRevocationLists,
+    sampleDeployableTrustedCas,
+    sampleLinkedEnvironments
+  } from '../sample'
 
   const loading = ref(false)
   const deleting = ref(false)
@@ -30,6 +37,11 @@
 
 <template>
   <DeployableSettingsPage
+    :record="sampleDeployableRecord"
+    :environments="sampleDeployableEnvironments"
+    :linked-environments="sampleLinkedEnvironments"
+    :trusted-cas="sampleDeployableTrustedCas"
+    :revocation-lists="sampleDeployableRevocationLists"
     :loading="loading"
     :deleting="deleting"
     @submit="onSubmit"

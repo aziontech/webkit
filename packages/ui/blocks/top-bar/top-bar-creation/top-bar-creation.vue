@@ -9,7 +9,6 @@
   import { computed } from 'vue'
 
   import { CREATION_COPY, type CreationCopy } from './creation-copy'
-  import { sampleAccount } from './sample'
 
   /** Copy that replaces the English defaults, key by key. */
   export type CreationBarLabels = Partial<CreationCopy>
@@ -28,7 +27,7 @@
   export type CreationBarCrumb = BreadcrumbItemData
 
   export interface CreationBarProps {
-    /** The signed-in user. Left out, the sample renders. */
+    /** The signed-in user. Left out, as while the session loads, the bar shows no account. */
     account?: CreationBarAccount
     /** Where the back control goes; empty hides it, as on the terminal screens. */
     backHref?: string
@@ -58,8 +57,6 @@
   }>()
 
   const copy = computed<CreationCopy>(() => ({ ...CREATION_COPY, ...props.labels }))
-
-  const account = computed(() => props.account ?? sampleAccount)
 
   const back = computed(() => props.backLabel || copy.value.backToResources)
 
@@ -132,6 +129,7 @@
       <AppHeader.Center />
       <AppHeader.End>
         <DropdownMenu
+          v-if="account"
           side="bottom"
           align="end"
           @select="(event, value) => emit('account-select', event, value)"

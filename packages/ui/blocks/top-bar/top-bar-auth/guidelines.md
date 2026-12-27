@@ -1,4 +1,4 @@
-# Auth bar
+# TopBarAuth
 
 The top bar of every signed-out and first-run screen: sign in, sign up, password recovery and the onboarding steps. The user has no session yet, so the bar has one job: say where they are (Azion) and offer the one way out that needs no account, the documentation. Everything a signed-in bar carries (navigation, search, Create, the account avatar) is left out because there is nothing to act on.
 
@@ -31,10 +31,11 @@ One outlined, medium button with the book icon and an `href` to the docs. It is 
 
 The bar shows no records and fetches nothing; a real app sets only where its two links go. `AuthBarProps` is exported from `top-bar-auth.vue`.
 
-| Prop       | Type     | What it does                        |
-| ---------- | -------- | ----------------------------------- |
-| `homeHref` | `string` | Where the brand goes (`/home`).     |
-| `docsHref` | `string` | Where Documentation goes (`/docs`). |
+| Prop       | Type            | What it does                                         |
+| ---------- | --------------- | ---------------------------------------------------- |
+| `homeHref` | `string`        | Where the brand goes (`/home`).                      |
+| `docsHref` | `string`        | Where Documentation goes (`/docs`).                  |
+| `labels`   | `AuthBarLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event  | Payload   | When                                                              |
 | ------ | --------- | ----------------------------------------------------------------- |

@@ -12,12 +12,6 @@
   import EnvironmentSettingsSkeleton from './parts/environment-settings-skeleton.vue'
   import EnvironmentSummaryCard from './parts/environment-summary-card.vue'
   import EnvironmentTabBar from './parts/environment-tab-bar.vue'
-  import {
-    sampleDeployments,
-    sampleDomains,
-    sampleEnvironment,
-    sampleEnvironmentNames
-  } from './sample'
 
   /** How a new deployment reaches the environment: Single replaces, Versioned keeps each version at its own URL. */
   export type EnvironmentDeploymentPolicy = 'single_version' | 'versioned_urls'
@@ -112,11 +106,11 @@
   export type DetailEnvironmentLabels = Partial<EnvironmentCopy>
 
   export interface DetailEnvironmentProps {
-    /** The environment. Left out, the sample renders. */
+    /** The environment. Left out with no request in flight, the page says it was not found. */
     environment?: DetailEnvironmentRecord
-    /** The latest runs to it, newest first. */
+    /** The latest runs to it, newest first; left out or empty, the empty card. */
     deployments?: EnvironmentDeployment[]
-    /** The domains that route to it. */
+    /** The domains that route to it; left out or empty, the empty card. */
     domains?: EnvironmentDomain[]
     /** Names of every environment of the service, to keep a rename unique. */
     environmentNames?: string[]
@@ -148,9 +142,9 @@
 
   const props = withDefaults(defineProps<DetailEnvironmentProps>(), {
     environment: undefined,
-    deployments: undefined,
-    domains: undefined,
-    environmentNames: undefined,
+    deployments: () => [],
+    domains: () => [],
+    environmentNames: () => [],
     loading: false,
     error: '',
     notFound: false,
@@ -178,21 +172,14 @@
   const deleteOpen = defineModel<boolean>('deleteOpen', { default: false })
 
   const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
-  const blank = computed(() => props.loading || Boolean(props.error))
-  const record = computed(() => props.environment ?? (blank.value ? null : sampleEnvironment))
-  const deployments = computed(
-    () => props.deployments ?? (blank.value || props.environment ? [] : sampleDeployments)
-  )
-  const domains = computed(
-    () => props.domains ?? (blank.value || props.environment ? [] : sampleDomains)
-  )
-  const takenNames = computed(
-    () => props.environmentNames ?? (props.environment ? [] : sampleEnvironmentNames)
+  const record = computed(() => props.environment ?? null)
+  const missing = computed(
+    () => props.notFound || (!props.environment && !props.loading && !props.error)
   )
 
-  const servingVersion = computed(() => deployments.value.find((run) => run.current)?.version ?? '')
+  const servingVersion = computed(() => props.deployments.find((run) => run.current)?.version ?? '')
   const deployingVersion = computed(
-    () => deployments.value.find((run) => run.status === 'running')?.version ?? ''
+    () => props.deployments.find((run) => run.status === 'running')?.version ?? ''
   )
 
   const settingsEl = ref<{ confirmLeave: () => Promise<boolean> } | null>(null)
@@ -223,7 +210,7 @@
     class="flex min-h-0 flex-1 flex-col"
   >
     <EnvironmentNotFound
-      v-if="notFound"
+      v-if="missing"
       :environment-id="environmentId"
       :labels="labels"
     />
@@ -281,7 +268,7 @@
               :settings="record"
               :deployment-setting-name="record.deploymentSetting?.name ?? ''"
               :draft="draft"
-              :taken-names="takenNames"
+              :taken-names="environmentNames"
               :saving="saving"
               :save-error="saveError"
               :labels="labels"

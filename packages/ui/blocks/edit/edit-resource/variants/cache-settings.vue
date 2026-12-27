@@ -2,6 +2,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import CacheSettingsPage from '../parts/cache-settings-page.vue'
+  import { sampleCacheSetting } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -19,6 +20,7 @@
 
 <template>
   <CacheSettingsPage
+    :record="sampleCacheSetting"
     :loading="loading"
     @submit="onSubmit"
   />

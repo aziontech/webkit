@@ -17,7 +17,6 @@
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
   import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
-  import { sampleWaitingRoomSettings } from '../sample'
 
   /** The Waiting Room settings the form edits, and the values Save sends. */
   export interface WaitingRoomSettings {
@@ -31,7 +30,7 @@
 
   const props = withDefaults(
     defineProps<{
-      /** The saved settings; a new value after a save resets what Discard returns to. Left out, the sample renders. */
+      /** The saved settings; a new value after a save resets what Discard returns to. Left out, the queue is off and the fields are empty. */
       settings?: WaitingRoomSettings
       /** The save is in flight: Discard locks and Save spins. */
       loading?: boolean
@@ -61,7 +60,13 @@
     { value: '60', label: copy.value.session60 }
   ])
 
-  const saved = computed(() => props.settings ?? sampleWaitingRoomSettings)
+  const blankSettings: WaitingRoomSettings = {
+    enabled: false,
+    capacity: '',
+    title: '',
+    session: '15'
+  }
+  const saved = computed(() => props.settings ?? blankSettings)
   const form = reactive({ ...saved.value })
   const dirty = computed(() => JSON.stringify(form) !== JSON.stringify(saved.value))
   const submitted = ref(false)

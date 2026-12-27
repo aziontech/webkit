@@ -17,17 +17,7 @@
   import SecurityCard from './parts/security-card.vue'
   import SecurityDialog from './parts/security-dialog.vue'
   import SourceIpSearch from './parts/source-ip-search.vue'
-  import {
-    sampleAttention,
-    sampleCardChanges,
-    sampleCategories,
-    sampleCountries,
-    sampleMatchedRequests,
-    samplePeriodRange,
-    sampleSourceIps,
-    sampleSummary
-  } from './sample'
-  import { runSecurityOption, securityCards, securityQuery } from './security-cards'
+  import { runSecurityOption, securityCards, securityQuery, securityRange } from './security-cards'
   import { SECURITY_COPY, type SecurityCopy } from './security-copy'
 
   /** The period every region reads. */
@@ -112,21 +102,21 @@
   export type SecurityDashboardLabels = Partial<SecurityCopy>
 
   export interface SecurityDashboardProps {
-    /** The three summary tiles. Left out, the sample renders. */
+    /** The three summary tiles. Left out, every tile reads as a dash. */
     summary?: SecuritySummary
-    /** The Matched requests chart. Left out, the sample renders. */
+    /** The Matched requests chart. Left out, the card shows its empty state. */
     matchedRequests?: SecurityMatchedRequests
-    /** Blocked requests by attack category. Left out, the sample renders. */
+    /** Blocked requests by attack category. Left out, the card shows its empty state. */
     categories?: BarListItem[]
-    /** Blocked requests by country. Left out, the sample renders. */
+    /** Blocked requests by country. Left out, the card shows its empty state. */
     countries?: BarListItem[]
-    /** The Top source IPs rows. Left out, the sample renders. */
+    /** The Top source IPs rows. Left out, the card shows its empty state. */
     sourceIps?: SecuritySourceIp[]
-    /** The Needs attention list. Left out, the sample renders. */
+    /** The Needs attention list. Left out, the card shows its empty state. */
     attention?: SecurityAttentionEntry[]
-    /** Change of each card's sum against the previous period. Left out, the sample renders. */
+    /** Change of each card's sum against the previous period. Left out, the cards show no change tag. */
     changes?: SecurityCardChanges
-    /** The start and end of the period. Left out, the sample renders. */
+    /** The start and end of the period. Left out, the copied queries count the period back from now. */
     range?: SecurityPeriodRange
     /** The period is loading. */
     loading?: boolean
@@ -139,12 +129,16 @@
   }
 
   const props = withDefaults(defineProps<SecurityDashboardProps>(), {
-    summary: undefined,
-    matchedRequests: undefined,
-    categories: undefined,
-    countries: undefined,
-    sourceIps: undefined,
-    attention: undefined,
+    summary: () => ({
+      blocked: { value: null, delta: null, trend: [] },
+      inspected: { value: null, delta: null, trend: [] },
+      blockRate: { value: null, delta: null, trend: [] }
+    }),
+    matchedRequests: () => ({ labels: [], series: [] }),
+    categories: () => [],
+    countries: () => [],
+    sourceIps: () => [],
+    attention: () => [],
     changes: undefined,
     range: undefined,
     loading: false,
@@ -164,37 +158,20 @@
 
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
-  const noMetric: SecurityMetric = { value: null, delta: null, trend: [] }
   const blocked = computed(() => props.loading || props.error !== '')
-  const summary = computed<SecuritySummary>(
-    () =>
-      props.summary ??
-      (blocked.value
-        ? { blocked: noMetric, inspected: noMetric, blockRate: noMetric }
-        : sampleSummary)
-  )
-  const matched = computed<SecurityMatchedRequests>(
-    () =>
-      props.matchedRequests ?? (blocked.value ? { labels: [], series: [] } : sampleMatchedRequests)
-  )
-  const categories = computed(() => props.categories ?? (blocked.value ? [] : sampleCategories))
-  const countries = computed(() => props.countries ?? (blocked.value ? [] : sampleCountries))
-  const sourceIps = computed(() => props.sourceIps ?? (blocked.value ? [] : sampleSourceIps))
-  const attention = computed(() => props.attention ?? (blocked.value ? [] : sampleAttention))
-  const changes = computed(() => props.changes ?? (blocked.value ? null : sampleCardChanges))
-  const range = computed(() => props.range ?? samplePeriodRange)
+  const range = computed(() => props.range ?? securityRange(period.value))
   const empty = computed(
     () =>
       !blocked.value &&
-      matched.value.series.length === 0 &&
-      categories.value.length === 0 &&
-      countries.value.length === 0 &&
-      sourceIps.value.length === 0 &&
-      attention.value.length === 0
+      props.matchedRequests.series.length === 0 &&
+      props.categories.length === 0 &&
+      props.countries.length === 0 &&
+      props.sourceIps.length === 0 &&
+      props.attention.length === 0
   )
 
   const changeTag = (id: SecurityCardId) => {
-    const change = changes.value?.[id]
+    const change = props.changes?.[id]
     if (change === undefined) return null
     const rising = change > 0
     return {
@@ -247,10 +224,10 @@
     }))
 
   const cardRows: Record<SecurityCardId, () => object[]> = {
-    matched: () => seriesRows(matched.value.series, matched.value.labels),
-    categories: () => categories.value,
-    countries: () => countries.value,
-    ips: () => sourceIps.value
+    matched: () => seriesRows(props.matchedRequests.series, props.matchedRequests.labels),
+    categories: () => props.categories,
+    countries: () => props.countries,
+    ips: () => props.sourceIps
   }
 
   const expanded = ref(false)
@@ -399,7 +376,7 @@
         >
           <MatchedChart
             v-model:active-index="activeIndex"
-            :matched="matched"
+            :matched="matchedRequests"
             :format-value="formatCount"
             :bar="form === 'bar'"
             :loading="loading"
@@ -452,7 +429,7 @@
       v-model:open="expanded"
       v-model:form="form"
       :card-id="expandedId"
-      :matched="matched"
+      :matched="matchedRequests"
       :categories="categories"
       :countries="countries"
       :source-ips="sourceIps"

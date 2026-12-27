@@ -34,15 +34,15 @@
     columns: [event: MouseEvent, list: VersionDetailList]
   }>()
 
-  const deviceGroups = computed(() => {
-    const { records, loading } = props.lists.deviceGroups ?? {}
-    return records?.map((group) => group.name) ?? (loading ? [] : undefined)
-  })
+  const deviceGroups = computed(
+    () => props.lists.deviceGroups?.records?.map((group) => group.name) ?? []
+  )
 </script>
 
 <template>
   <SourceFiles
     v-if="tab === 'source'"
+    v-bind="lists.source"
     :readonly="readonly"
     :labels="labels"
     @upload="(event) => emit('upload', event)"

@@ -8,6 +8,7 @@ import Health, {
 import HealthEmpty from '../../../../blocks/dashboard/dashboard-health-score/variants/empty.vue'
 import HealthRealUser from '../../../../blocks/dashboard/dashboard-health-score/variants/real-user.vue'
 import { useToastRegion } from '../../toast-region'
+import { healthSample } from './sample-props'
 
 useToastRegion()
 
@@ -17,7 +18,7 @@ const byTestId = (id: string, root: Document | HTMLElement = document) =>
   root.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 describe('dashboard/dashboard-health-score', () => {
   it('renders the overall score as the card figure out of 100, with no boxed tile', () => {
-    const view = render(Health)
+    const view = render(Health, { props: healthSample })
     expect(byTestId('stat-tile', view.container as HTMLElement)).toBeNull()
     const figure = byTestId('dashboard-health-score__score', view.container as HTMLElement)!
     expect(figure.textContent).toContain('79')
@@ -26,7 +27,7 @@ describe('dashboard/dashboard-health-score', () => {
   })
 
   it('bands each hourly row by the same thresholds as its score and marks the hour axis', () => {
-    const view = render(Health)
+    const view = render(Health, { props: healthSample })
     const row = view.getByRole('group', { name: /Video calls, score per hour/ }).closest('li')!
     expect(row.textContent).toContain('Poor')
     const hours = byTestId('dashboard-health-score__hours', view.container as HTMLElement)!
@@ -35,7 +36,7 @@ describe('dashboard/dashboard-health-score', () => {
   })
 
   it('links every open incident to the page its record names', () => {
-    const view = render(Health)
+    const view = render(Health, { props: healthSample })
     const links = view
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href') === '/real-time-events')
@@ -45,6 +46,7 @@ describe('dashboard/dashboard-health-score', () => {
   it('renames its heading, cards and incidents through labels', () => {
     const view = render(Health, {
       props: {
+        ...healthSample,
         labels: {
           title: 'Pontuação de experiência',
           overallScore: 'Pontuação geral',
@@ -97,7 +99,7 @@ describe('dashboard/dashboard-health-score', () => {
     await waitFor(() => expect(tile().textContent).not.toBe(before))
   })
 
-  it('renders the incidents it is given instead of the sample', () => {
+  it('renders the incidents it is given and nothing else', () => {
     const incident: HealthScoreIncident = {
       id: 'incident-acme',
       href: '/incidents/incident-acme',
@@ -119,7 +121,7 @@ describe('dashboard/dashboard-health-score', () => {
   })
 
   it('names the period in the empty incidents state when given none', () => {
-    const view = render(Health, { props: { incidents: [], period: '7d' } })
+    const view = render(Health, { props: { ...healthSample, incidents: [], period: '7d' } })
     expect(view.container.textContent).toContain('No open incidents in the last 7 days')
   })
 

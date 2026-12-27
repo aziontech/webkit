@@ -11,7 +11,6 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import { sampleService } from '../sample'
   import ServiceDeploymentSettings, {
     type ServiceDeploymentSetting
   } from './service-deployment-settings.vue'
@@ -53,16 +52,13 @@
   }
 
   export interface ServiceSummaryCardProps {
-    /** The service; left out, the sample. */
-    service?: ServiceSummary
+    /** The service the card sums up. */
+    service: ServiceSummary
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), {
-    service: undefined,
-    labels: () => ({})
-  })
+  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<ServiceSummaryEmits>()
 
@@ -70,8 +66,7 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const service = computed(() => props.service ?? sampleService)
-  const domains = computed(() => service.value.domains)
+  const domains = computed(() => props.service.domains)
 
   const onEnvironmentSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
     if (value === '__add-environment__') emit('add-environment', event)
@@ -110,6 +105,7 @@
       >
         <template #subject-trailing>
           <Popover
+            v-if="domains.length > 1"
             side="bottom"
             align="start"
             size="small"

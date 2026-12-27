@@ -2,6 +2,7 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import { sampleTopics } from '../../blocks/shell-docs.sample'
   import ShellDocsTopicPage from '../../blocks/shell-docs-topic-page.vue'
   import { findDocsTopic } from '../../lib/docs'
 
@@ -11,5 +12,8 @@
 </script>
 
 <template>
-  <ShellDocsTopicPage :href="href" />
+  <ShellDocsTopicPage
+    :href="href"
+    :topics="sampleTopics"
+  />
 </template>

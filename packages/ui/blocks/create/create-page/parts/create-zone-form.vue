@@ -17,7 +17,6 @@
   import { type CreatePageDomainErrors, validateDomainForm } from '../domain-validation'
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import { type ParsedZone, parseZoneFile, type ZoneRecord } from '../lib/parse-zone-file'
-  import { sampleZoneFile, sampleZoneValues } from '../sample'
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
 
@@ -38,7 +37,7 @@
   }
 
   export interface CreateZoneFormProps {
-    /** The values the form starts from, the records of a zone file already read included; `{}` starts blank. Left out, the sample renders. */
+    /** The values the form starts from, the records of a zone file already read included. Left out, it starts blank. */
     defaultValues?: Partial<CreateZoneValues>
     /** Where the starting records came from, named in the hint of Records; empty reads the imported zone file. */
     recordsSource?: string
@@ -46,6 +45,8 @@
     loading?: boolean
     /** Why the create request failed, shown in an inline error with Try again under the page title. */
     error?: string
+    /** The signed-in account, the avatar label; empty shows a neutral avatar. */
+    account?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
     /** Where the list breadcrumb links. */
@@ -55,10 +56,11 @@
   }
 
   const props = withDefaults(defineProps<CreateZoneFormProps>(), {
-    defaultValues: undefined,
+    defaultValues: () => ({}),
     recordsSource: '',
     loading: false,
     error: '',
+    account: '',
     listHref: '/edge-dns',
     homeHref: '/home',
     labels: () => ({})
@@ -75,7 +77,7 @@
     { label: copy.value.createZone }
   ])
 
-  const start: Partial<CreateZoneValues> = props.defaultValues ?? sampleZoneValues
+  const start: Partial<CreateZoneValues> = props.defaultValues
   const form = reactive({
     name: start.name ?? '',
     domain: start.domain ?? '',
@@ -93,8 +95,7 @@
 
   const records = ref<ZoneRecord[]>((start.records ?? []).map((record) => ({ ...record })))
   const importedFrom = ref(
-    props.recordsSource ||
-      (props.defaultValues ? copy.value.importedZoneFile : copy.value.quotedFile(sampleZoneFile))
+    props.recordsSource || (records.value.length ? copy.value.importedZoneFile : '')
   )
 
   const RECORD_PREVIEW = 50
@@ -214,6 +215,7 @@
 <template>
   <CreationFrame
     :home-href="homeHref"
+    :account-label="account"
     data-block="create/create-page"
     :back-label="copy.backToEdgeDns"
     :breadcrumb="breadcrumb"

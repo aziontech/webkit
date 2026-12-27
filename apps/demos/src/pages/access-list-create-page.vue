@@ -3,6 +3,7 @@
   import { ref } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import { samplePolicies } from '../blocks/create-wizard.sample'
   import CreateWizard, { type CreateWizardSubmission } from '../blocks/create-wizard.vue'
   import { useSettledLeave } from '../lib/leave'
   import { createNetworkList } from '../lib/network-lists'
@@ -29,6 +30,7 @@
   <CreateWizard
     class="max-h-(--demo-viewport-height)"
     :loading="creating"
+    :policies="samplePolicies"
     account-name="jane.doe@example.com"
     home-href="/console"
     :list-href="LISTS"

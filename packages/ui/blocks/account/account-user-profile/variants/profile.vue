@@ -1,7 +1,14 @@
 <script setup lang="ts">
   import AccountUserProfile from '../account-user-profile.vue'
+  import { useSampleProfile } from '../sample-requests'
+
+  const { page, on } = useSampleProfile()
 </script>
 
 <template>
-  <AccountUserProfile active-tab="profile" />
+  <AccountUserProfile
+    v-bind="page"
+    active-tab="profile"
+    v-on="on"
+  />
 </template>

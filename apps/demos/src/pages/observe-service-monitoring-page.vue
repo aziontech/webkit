@@ -1,6 +1,12 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
+  import {
+    sampleAlerts,
+    sampleErrorRate,
+    sampleLatency,
+    sampleNow
+  } from '../blocks/dashboard-service-monitoring.sample'
   import DashboardServiceMonitoring, {
     type ServiceMonitoringWindow
   } from '../blocks/dashboard-service-monitoring.vue'
@@ -16,6 +22,10 @@
   <DashboardServiceMonitoring
     v-model:window="timeWindow"
     :services="services"
+    :latency="sampleLatency[timeWindow]"
+    :error-rate="sampleErrorRate[timeWindow]"
+    :alerts="sampleAlerts"
+    :now="sampleNow"
     :loading="loading"
     @retry="refresh()"
   />

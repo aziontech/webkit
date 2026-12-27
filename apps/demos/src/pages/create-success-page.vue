@@ -2,7 +2,11 @@
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { useRouter } from 'vue-router'
 
-  import { sampleDeployment, sampleNextSteps } from '../blocks/create-deploy-success.sample'
+  import {
+    sampleDeployment,
+    sampleNextSteps,
+    sampleResources
+  } from '../blocks/create-deploy-success.sample'
   import CreateDeploySuccess, {
     type DeploySuccessDeployment,
     type DeploySuccessNextStep
@@ -63,6 +67,7 @@
     />
     <CreateDeploySuccess
       :deployment="deployment"
+      :resources="sampleResources"
       :next-steps="nextSteps"
       @manage="router.push('/console/workloads/storefront')"
       @next-step="onNextStep"

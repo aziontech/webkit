@@ -15,12 +15,15 @@
     homeHref?: string
     /** Where the breadcrumb's Tickets crumb links, the ticket inbox. */
     ticketsHref?: string
+    /** Name of the signed-in agent; empty shows a neutral avatar. */
+    accountName?: string
   }
 
   const props = withDefaults(defineProps<TicketCreationHeaderProps>(), {
     labels: () => ({}),
     homeHref: '/home',
-    ticketsHref: '/tickets'
+    ticketsHref: '/tickets',
+    accountName: ''
   })
 
   const emit = defineEmits<{
@@ -62,7 +65,7 @@
     <AppHeader.Center />
     <AppHeader.End>
       <AppHeaderAccount
-        :name="copy.account"
+        :name="accountName || copy.account"
         :aria-label="copy.accountSettings"
         @click="(event: MouseEvent) => emit('account', event)"
       />

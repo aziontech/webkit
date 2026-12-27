@@ -3,6 +3,7 @@
 
   import type { ServiceWizardPickerList } from '../lib/service-wizard'
   import ServiceWizard from '../parts/service-wizard.vue'
+  import { sampleServiceWizard } from '../sample'
 
   const emit = defineEmits<{
     cancel: [event: MouseEvent | KeyboardEvent]
@@ -35,6 +36,7 @@
 
 <template>
   <ServiceWizard
+    v-bind="sampleServiceWizard"
     :loading="loading"
     :loading-more="loadingMore"
     @load-more="onLoadMore"

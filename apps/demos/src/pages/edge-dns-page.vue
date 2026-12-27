@@ -7,6 +7,7 @@
   import AddRecordDrawer, {
     type AddRecordValues
   } from '../blocks/create-drawer-add-record-drawer.vue'
+  import { sampleZoneFile } from '../blocks/detail-dns-zone.sample'
   import DetailDnsZone, {
     type DnsZoneDetailRecord,
     type DnsZoneDetailSettings,
@@ -97,6 +98,7 @@
 
   <AddRecordDrawer
     v-model:open="recordOpen"
+    :zone="dnsZone.domain"
     :record="editingRecord ? dnsRecordForm(editingRecord) : null"
     :trigger="false"
     :loading="savingRecord"
@@ -106,6 +108,7 @@
   <ImportZoneFileDrawer
     v-model:open="importOpen"
     v-model:records="dnsRecords"
+    :default-text="sampleZoneFile"
   />
 
   <ConfirmDialog

@@ -12,7 +12,7 @@
   import { computed, useId } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import type { SummaryZone, SummaryZoneStatus } from '../sample'
+  import type { SummaryZone, SummaryZoneStatus } from '../summary-types'
 
   /** An action picked from a zone row's menu. */
   export type SummaryZoneAction = 'view' | 'edit' | 'delete'

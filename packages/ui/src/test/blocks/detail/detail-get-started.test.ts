@@ -16,6 +16,12 @@ describe('detail/detail-get-started', () => {
     await expectNoA11yViolations(view.container as HTMLElement)
   })
 
+  it('holds a placeholder in the link command when no resource is given', () => {
+    const view = render(DetailGetStarted)
+    expect(view.container.textContent).toContain('--name <resource-name>')
+    expect(view.container.textContent).not.toContain('analytics-app')
+  })
+
   it('switches paths and emits the new one', async () => {
     const view = render(DetailGetStarted)
     await fireEvent.click(view.getByRole('radio', { name: 'GitHub Actions' }))

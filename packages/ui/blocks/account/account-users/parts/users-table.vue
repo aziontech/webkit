@@ -36,6 +36,8 @@
       tableProps: CollectionTableProps<UsersUser, TableColumn>
       paginationProps: CollectionPaginationProps
       loading: boolean
+      /** A filter leaves no row, so the table says No matching users. */
+      filtered: boolean
       teamOptions: UsersTeam[]
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<UsersCopy>
@@ -231,7 +233,10 @@
           <ListState
             size="medium"
             :count="tableProps.data.length"
-            filtered
+            :filtered="filtered"
+            empty-icon="az az-users"
+            :empty-title="copy.emptyTitle"
+            :empty-description="copy.emptyDescription"
             :no-match="copy.noMatchTitle"
             :no-match-description="copy.noMatchDescription"
           >

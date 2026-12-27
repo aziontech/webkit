@@ -2,8 +2,11 @@ import { ref } from 'vue'
 
 import { resourceVersions, sampleService, serviceTopology } from '../blocks/detail-resource.sample'
 import type { ServiceSummary } from '../blocks/detail-resource-service-summary-card.vue'
-import { type DeployableDomainRow, sampleDeployableResource } from '../blocks/edit-resource.sample'
-import type { DeployableResourceRecord } from '../blocks/edit-resource.use-deployable-settings'
+import { sampleDeployableResource } from '../blocks/edit-resource.sample'
+import type {
+  DeployableDomainRow,
+  DeployableResourceRecord
+} from '../blocks/edit-resource.use-deployable-settings'
 import { addDeployment } from './products'
 import { findProjectRecord, servingDeployment } from './resource-tabs'
 import type { Resource } from './store'

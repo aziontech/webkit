@@ -5,7 +5,9 @@ import Security, {
   type SecuritySourceIp
 } from '../../../../blocks/dashboard/dashboard-security/dashboard-security.vue'
 import SecurityByActor from '../../../../blocks/dashboard/dashboard-security/variants/by-actor.vue'
+import SecurityPreview from '../../../../blocks/dashboard/dashboard-security/variants/preview.vue'
 import { useToastRegion } from '../../toast-region'
+import { securitySample } from './sample-props'
 
 useToastRegion()
 
@@ -54,6 +56,7 @@ describe('dashboard/dashboard-security', () => {
   it('rewords its title, tiles and cards through labels', () => {
     const view = render(Security, {
       props: {
+        ...securitySample,
         labels: {
           title: 'Segurança',
           requestsBlocked: 'Requisições bloqueadas',
@@ -67,7 +70,7 @@ describe('dashboard/dashboard-security', () => {
     expect(view.container.textContent).toContain('Block rate')
   })
 
-  it('renders the source IPs it is given instead of the sample', () => {
+  it('renders the source IPs it is given and nothing else', () => {
     const row: SecuritySourceIp = {
       id: '198.51.100.7',
       remoteAddress: '198.51.100.7',
@@ -83,7 +86,7 @@ describe('dashboard/dashboard-security', () => {
   })
 
   it('says no request was blocked when the source IP list is empty and nobody searched', async () => {
-    const view = render(Security, { props: { sourceIps: [] } })
+    const view = render(Security, { props: { ...securitySample, sourceIps: [] } })
     const table = () => byTestId('data-table', view.container as HTMLElement)?.textContent
     await waitFor(() => expect(table()).toContain('No blocked requests in this period'))
     expect(table()).not.toContain('Change the search.')
@@ -95,7 +98,7 @@ describe('dashboard/dashboard-security', () => {
   })
 
   it('says nothing needs attention instead of a blank card with 0 open', async () => {
-    const view = render(Security, { props: { attention: [] } })
+    const view = render(Security, { props: { ...securitySample, attention: [] } })
     await waitFor(() => expect(view.container.textContent).toContain('Nothing needs attention'))
     expect(view.container.textContent).not.toContain('0 open')
   })
@@ -103,6 +106,7 @@ describe('dashboard/dashboard-security', () => {
   it('shows the add rule set empty state when every region is empty', () => {
     const view = render(Security, {
       props: {
+        ...securitySample,
         matchedRequests: { labels: [], series: [] },
         categories: [],
         countries: [],
@@ -115,7 +119,7 @@ describe('dashboard/dashboard-security', () => {
   })
 
   it('lets every card title take the free space so the actions stay on the title row', () => {
-    for (const component of [Security, SecurityByActor]) {
+    for (const component of [SecurityPreview, SecurityByActor]) {
       const view = render(component)
       const headers = view.container.querySelectorAll('[data-testid="chart-card-header"]')
       expect(headers.length).toBeGreaterThan(0)

@@ -9,6 +9,7 @@
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import FileDropzone from '@aziontech/ui/file-dropzone'
@@ -31,14 +32,18 @@
   import type { DnsZoneDetailRecord } from '../detail-dns-zone.vue'
   import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
   import { parseZoneFile, type ZoneLine } from '../dns-zone-file'
-  import { sampleZoneFile } from '../sample'
 
   export interface ImportZoneFileDrawerProps {
+    /** Zone file text the drawer opens with; empty starts blank. */
+    defaultText?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DnsZoneCopy>
   }
 
-  const props = withDefaults(defineProps<ImportZoneFileDrawerProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ImportZoneFileDrawerProps>(), {
+    defaultText: '',
+    labels: () => ({})
+  })
 
   const importOpen = defineModel<boolean>('open', { required: true })
   const rows = defineModel<DnsZoneDetailRecord[]>('records', { required: true })
@@ -48,11 +53,11 @@
   const textId = useId()
   const previewId = useId()
 
-  const zoneText = ref(sampleZoneFile)
+  const zoneText = ref(props.defaultText)
   const zoneSource = ref(copy.value.pastedSource)
   const zoneFilePicker = useFilePicker({ accept: '.zone,.txt,.db,text/plain' })
   const dropError = ref('')
-  const parsedText = ref(sampleZoneFile)
+  const parsedText = ref(props.defaultText)
   let parseTimer: ReturnType<typeof setTimeout> | undefined
   watch(zoneText, (text) => {
     clearTimeout(parseTimer)
@@ -243,6 +248,13 @@
                   :bordered="false"
                   :aria-label="copy.previewLabel"
                 >
+                  <template #empty>
+                    <EmptyState
+                      size="small"
+                      :title="copy.previewEmptyTitle"
+                      :description="copy.previewEmptyDescription"
+                    />
+                  </template>
                   <template #cell-name="{ value }">
                     <span class="text-body-code-sm">{{ value ?? '—' }}</span>
                   </template>

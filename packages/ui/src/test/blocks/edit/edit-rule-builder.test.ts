@@ -5,8 +5,11 @@ import { userEvent } from 'vitest/browser'
 import EditRuleBuilder, {
   type RuleBuilderRule
 } from '../../../../blocks/edit/edit-rule-builder/edit-rule-builder.vue'
-import { sampleRule } from '../../../../blocks/edit/edit-rule-builder/sample'
+import { sampleRule, sampleRuleSources } from '../../../../blocks/edit/edit-rule-builder/sample'
 import RuleBuilderComposed from '../../../../blocks/edit/edit-rule-builder/variants/composed.vue'
+import RuleBuilderReadonly from '../../../../blocks/edit/edit-rule-builder/variants/readonly.vue'
+import RuleBuilderSaveError from '../../../../blocks/edit/edit-rule-builder/variants/save-error.vue'
+import RuleBuilderSinglePhase from '../../../../blocks/edit/edit-rule-builder/variants/single-phase.vue'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -318,5 +321,61 @@ describe('edit-rule-builder criteria checks', () => {
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Network list')
     )
     expect(view.emitted('submit')).toBeUndefined()
+  })
+})
+
+describe('edit-rule-builder account lists', () => {
+  const cachePolicy = (panel: HTMLElement) =>
+    within(panel).getByRole('combobox', { name: 'Cache policy' })
+  const opened = async () => {
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    return dialog() as HTMLElement
+  }
+
+  it('shows no sample option with no sources', async () => {
+    render(EditRuleBuilder, { props: { rule: sampleRule, open: true } })
+    const panel = await opened()
+    expect(panel.textContent).not.toContain('Static Assets')
+    await userEvent.click(cachePolicy(panel))
+    expect(within(document.body).queryByRole('option', { name: 'Default Cache' })).toBeNull()
+  })
+
+  it('keeps the value of a response rule while its list has not arrived', async () => {
+    const rule: RuleBuilderRule = {
+      ...sampleRule,
+      phase: 'response',
+      behaviors: [{ type: 'apply-policy', policyId: '4021890' }]
+    }
+    const view = render(EditRuleBuilder, { props: { rule, open: true } })
+    const panel = await opened()
+    await view.rerender({ sources: sampleRuleSources })
+    await waitFor(() => expect(panel.textContent).toContain('security-headers'))
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    const [[, values]] = view.emitted('submit') as [[Event, RuleBuilderRule]]
+    expect(values.behaviors).toEqual(rule.behaviors)
+  })
+
+  it('SaveError: opens on the reason with the form kept', async () => {
+    render(RuleBuilderSaveError)
+    const panel = await opened()
+    expect(within(panel).getByTestId('rule-builder-save-error').textContent).toContain(
+      'Rule not saved.'
+    )
+    expect((panel.querySelector('#rule-name') as HTMLInputElement).value).toBe(sampleRule.name)
+  })
+
+  it('Readonly: offers Close only', async () => {
+    render(RuleBuilderReadonly)
+    const panel = await opened()
+    expect(buttonIn(panel, 'Save')).toBeUndefined()
+    expect(buttonIn(panel, 'Delete rule')).toBeUndefined()
+    expect(panel.textContent).toContain('Static Assets')
+  })
+
+  it('SinglePhase: states the phase and names the network list', async () => {
+    render(RuleBuilderSinglePhase)
+    const panel = await opened()
+    expect(within(panel).getByTestId('edit-rule-builder__phase').textContent).toContain('Firewall')
+    expect(panel.textContent).toContain('blocked-countries')
   })
 })

@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountPaymentMethodCard from '../../../../blocks/account/account-payment-method-card/account-payment-method-card.vue'
+import { sampleCard } from '../../../../blocks/account/account-payment-method-card/sample'
 import Disabled from '../../../../blocks/account/account-payment-method-card/variants/disabled.vue'
 import Editing from '../../../../blocks/account/account-payment-method-card/variants/editing.vue'
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
+
+const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
+  render(AccountPaymentMethodCard, { ...options, props: { card: sampleCard, ...options.props } })
 
 const uninstalls: (() => void)[] = []
 afterEach(() => {
@@ -28,8 +32,18 @@ describe('account/account-payment-method-card', () => {
     expect(view.container.textContent).not.toContain('8888')
   })
 
+  it('says no card is on file, never a sample, and adds one with the same form', async () => {
+    const view = render(AccountPaymentMethodCard)
+    expect(view.getByText('No card on file')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Ending in')
+    await userEvent.click(view.getByRole('button', { name: 'Add card' }))
+    await waitFor(() => expect(view.getByRole('form', { name: 'Add payment method' })).toBeTruthy())
+    expect(view.getByRole('button', { name: 'Add card' })).toHaveAttribute('type', 'submit')
+    expect(view.queryByRole('button', { name: 'Update' })).toBeNull()
+  })
+
   it('rewords the card and its form through labels', async () => {
-    const view = render(AccountPaymentMethodCard, {
+    const view = renderPage({
       props: { labels: { title: 'Forma de pagamento', change: 'Alterar', update: 'Atualizar' } }
     })
     expect(view.getByText('Forma de pagamento')).toBeTruthy()
@@ -39,7 +53,7 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('opens the form on Change and closes it on Cancel', async () => {
-    const view = render(AccountPaymentMethodCard)
+    const view = renderPage()
     expect(view.getByText('Ending in 8888')).toBeTruthy()
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
     await waitFor(() =>
@@ -76,7 +90,7 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('emits the typed values from the primary', async () => {
-    const view = render(AccountPaymentMethodCard, { props: { editing: true } })
+    const view = renderPage({ props: { editing: true } })
     await userEvent.type(view.getByLabelText(/^Card number/), '4242 4242 4242 4242')
     await userEvent.type(view.getByLabelText(/^Expiration date/), '1230')
     await userEvent.type(view.getByLabelText(/^Security code/), '123')
@@ -106,7 +120,7 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('drops the decline once the form closes, until the next failure', async () => {
-    const view = render(AccountPaymentMethodCard, {
+    const view = renderPage({
       props: { editing: true, error: 'The card was declined.' }
     })
     expect(view.getByText('The card was declined.')).toBeTruthy()
@@ -120,7 +134,7 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('opens on the card number, cancels on Escape and returns focus to Change', async () => {
-    const view = render(AccountPaymentMethodCard)
+    const view = renderPage()
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
     await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Card number/)))
     await userEvent.keyboard('{Escape}')
@@ -132,8 +146,8 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('gives each card its own ids, so two cards on a page focus their own fields', async () => {
-    const first = render(AccountPaymentMethodCard)
-    const second = render(AccountPaymentMethodCard)
+    const first = renderPage()
+    const second = renderPage()
     await userEvent.click(second.getAllByRole('button', { name: 'Change' })[1])
     const numbers = second.getAllByLabelText(/^Card number/)
     expect(numbers).toHaveLength(1)
@@ -144,7 +158,7 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('models the typed values and reports dirty while the form differs from blank', async () => {
-    const view = render(AccountPaymentMethodCard)
+    const view = renderPage()
     expect(view.emitted('update:dirty')).toBeUndefined()
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
     await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane')
@@ -156,7 +170,7 @@ describe('account/account-payment-method-card', () => {
   })
 
   it('fills the form from the model it is given', () => {
-    const view = render(AccountPaymentMethodCard, {
+    const view = renderPage({
       props: {
         editing: true,
         modelValue: { holder: 'Ada', country: 'Brazil', number: '', expiry: '', code: '' }
@@ -167,7 +181,7 @@ describe('account/account-payment-method-card', () => {
 
   it('asks before a route change leaves a changed form, and not a clean one', async () => {
     const leave = leaveVia()
-    const view = render(AccountPaymentMethodCard)
+    const view = renderPage()
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
     await expect(leave()).resolves.toBe(true)
     await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane')

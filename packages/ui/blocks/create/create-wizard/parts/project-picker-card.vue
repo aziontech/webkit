@@ -12,7 +12,6 @@
 
   import { type ServiceWizardPicker, wireSubWidths, wireWidths } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { projectModes } from '../sample'
 
   export interface ProjectPickerCardProps {
     /** Copy that replaces the English defaults, key by key. */
@@ -45,7 +44,7 @@
         </p>
         <ToggleGroup
           v-model="projectMode"
-          :options="projectModes"
+          :options="copy.projectModes"
           size="large"
           fluid
           :aria-label="copy.projectModeLabel"
@@ -194,6 +193,7 @@
               size="small"
               :count="projectPicker.visible.length"
               :filtered="Boolean(projectPicker.query.trim())"
+              :empty-title="copy.noProjects"
               :no-match="copy.noProjectMatch(projectPicker.query)"
               :more-rows="projectPicker.remaining > 0"
               :loading-more="projectPicker.loading"

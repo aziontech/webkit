@@ -1,4 +1,4 @@
-# First use
+# StateFirstUse
 
 What a first-level list shows before the account owns any resource of that kind. The user's job is to create the first one, so the block replaces the empty table with a short explanation and every way to get started on the same screen: the methods to create one (import, CLI, from scratch), then the promotions that shortcut it (a Catalog template, a coding agent). Every list that is still empty renders this block with its own nouns, methods and promos.
 
@@ -77,7 +77,7 @@ So the page renders this block only when the unfiltered request returns 0 and no
 
 ```vue
 <StateFirstUse v-if="!loading && !error && total === 0 && !filtered" />
-<TableView v-else :resources="rows" :loading="loading" :error="error" />
+<ViewTable v-else :resources="rows" :loading="loading" :error="error" />
 ```
 
 ## Data
@@ -104,13 +104,30 @@ To go live, render the block while the list request is pending or returns nothin
 
 ```vue
 <script setup lang="ts">
+  import { openCreate, openImport, useDomains } from '@/api'
   import type { FirstUseMethod } from './state-first-use.vue'
   import StateFirstUse from './state-first-use.vue'
-  import { sampleMethods, samplePromos } from './sample'
 
   const { data, pending } = useDomains()
+  const methods: FirstUseMethod[] = [
+    {
+      id: 'import',
+      icon: 'az az-github',
+      title: 'Import a zone file',
+      description: 'Bring the records of a domain you already run.',
+      action: 'Import',
+      primary: true
+    },
+    {
+      id: 'create',
+      icon: 'az az-globe',
+      title: 'Start from scratch',
+      description: 'Name the domain and add its records by hand.',
+      action: 'Create domain'
+    }
+  ]
 
-  const onSelect = (event: MouseEvent, method: FirstUseMethod) =>
+  const onSelect = (_event: MouseEvent, method: FirstUseMethod) =>
     method.id === 'import' ? openImport() : openCreate()
 </script>
 
@@ -120,8 +137,7 @@ To go live, render the block while the list request is pending or returns nothin
     :loading="pending"
     title="Create your first domain"
     docs-href="https://example.com/docs/domains"
-    :methods="sampleMethods"
-    :promos="samplePromos"
+    :methods="methods"
     @select="onSelect"
   />
 </template>
