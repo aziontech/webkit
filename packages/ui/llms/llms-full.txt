@@ -7783,7 +7783,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 - Source: `blocks/detail/detail-source/detail-source.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-source")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Breadcrumb, Button, CodeBlock, CodeEditor, CopyButton, EmptyState, IconButton, Input, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, ScrollArea, Skeleton, Table, `TableCellLink`, ToggleGroup, Tree, `use-locale`
+- Components: Breadcrumb, Button, CodeBlock, CodeEditor, CopyButton, EmptyState, IconButton, Input, ListState, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, ScrollArea, Skeleton, Table, `TableCellLink`, ToggleGroup, Tree, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as

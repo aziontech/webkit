@@ -78,16 +78,16 @@
 <template>
   <div
     data-block="view/view-network-lists"
-    class="layout-boundary"
+    class="layout-boundary flex min-w-0 flex-1 flex-col"
   >
-    <div class="layout-column flex min-h-full flex-col">
+    <div class="layout-column flex min-w-0 flex-1 flex-col">
       <PageHeader
         :title="record?.name ?? copy.detailFallbackTitle"
         :description="description"
       />
 
       <section
-        class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
+        class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
       >
         <Alert
           v-if="error"
@@ -98,10 +98,12 @@
         />
         <Card
           v-else-if="!record && !loading"
+          class="flex-1"
           :padded="false"
         >
           <template #default>
             <EmptyState
+              class="flex-1"
               size="medium"
               icon="az az-network-lists"
               :title="copy.notFoundTitle"

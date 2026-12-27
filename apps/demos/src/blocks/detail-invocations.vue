@@ -190,14 +190,14 @@
     data-block="detail/detail-invocations"
     class="layout-boundary flex min-h-0 w-full flex-1 flex-col"
   >
-    <div class="layout-column flex min-w-0 flex-col pb-(--layout-section-gap)">
+    <div class="layout-column flex min-w-0 flex-1 flex-col pb-(--layout-section-gap)">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
         size="medium"
       />
 
-      <div class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <div class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <Alert
           v-if="error"
           severity="danger"
@@ -231,6 +231,7 @@
           icon="az az-functions"
           :title="copy.emptyTitle"
           :description="copy.emptyDescription"
+          class="flex-1"
           data-testid="detail-invocations__empty"
         />
         <template v-else>

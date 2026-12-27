@@ -64,6 +64,7 @@
     icon="az az-table"
     :title="copy.noTables"
     :description="copy.noTablesDescription"
+    class="flex-1"
     data-testid="edit-schema__empty"
   >
     <template #actions>

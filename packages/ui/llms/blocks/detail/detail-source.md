@@ -6,7 +6,7 @@
 - Source: `blocks/detail/detail-source/detail-source.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-source")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [ScrollArea](../../components/scroll-area.md), [Skeleton](../../components/skeleton.md), [Table](../../components/table.md), `TableCellLink`, [ToggleGroup](../../components/toggle-group.md), [Tree](../../components/tree.md), `use-locale`
+- Components: [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [ListState](../../components/list-state.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [ScrollArea](../../components/scroll-area.md), [Skeleton](../../components/skeleton.md), [Table](../../components/table.md), `TableCellLink`, [ToggleGroup](../../components/toggle-group.md), [Tree](../../components/tree.md), `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as

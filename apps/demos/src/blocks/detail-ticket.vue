@@ -274,8 +274,8 @@
     data-block="detail/detail-ticket"
     :now="now"
   >
-    <div class="layout-boundary">
-      <div class="layout-column flex min-h-full min-w-0 flex-col">
+    <div class="layout-boundary flex min-w-0 flex-1 flex-col">
+      <div class="layout-column flex min-w-0 flex-1 flex-col">
         <PageHeader
           :title="ticket?.subject ?? copy.titleFallback"
           size="small"
@@ -325,7 +325,7 @@
           </template>
         </PageHeader>
 
-        <section class="layout-section-start @container/ticket flex min-w-0 flex-col">
+        <section class="layout-section-start @container/ticket flex min-w-0 flex-1 flex-col">
           <Alert
             v-if="error"
             severity="danger"
@@ -339,6 +339,7 @@
             icon="az az-ticket"
             :title="copy.notFoundTitle"
             :description="copy.notFoundDescription"
+            class="flex-1"
             data-testid="detail-ticket__not-found"
           />
           <div

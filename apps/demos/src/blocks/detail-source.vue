@@ -3,6 +3,7 @@
   import CodeEditor from '@aziontech/ui/code-editor'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
+  import ListState from '@aziontech/ui/list-state'
   import ResizableHandle from '@aziontech/ui/resizable-handle'
   import ResizablePane from '@aziontech/ui/resizable-pane'
   import ResizableRoot from '@aziontech/ui/resizable-root'
@@ -158,6 +159,7 @@
 
   const { open: filesOpen, compact, onFilePick } = useFilesPane()
   const filesOnly = computed(() => compact.value && filesOpen.value)
+  const noFiles = computed(() => compact.value && props.files.length === 0)
 
   const editorValue = computed({
     get: () => (file.value ? (drafts.value[file.value.path] ?? file.value.code) : ''),
@@ -327,11 +329,21 @@
             @open="onEntryOpen"
             @go-up="openFolder(parentOf(location))"
           />
+          <ListState
+            v-else-if="noFiles"
+            class="min-h-0 flex-1 justify-center"
+            :error="error"
+            :empty-title="copy.noFilesTitle"
+            :empty-description="copy.noFilesDescription"
+            data-testid="detail-source__no-files"
+            @retry="(event: MouseEvent) => emit('retry', event)"
+          />
           <div
             v-else-if="!file"
-            class="flex min-h-0 flex-1 items-center justify-center p-(--spacing-md)"
+            class="flex min-h-0 flex-1 flex-col p-(--spacing-md)"
           >
             <EmptyState
+              class="flex-1"
               icon="az az-file"
               :title="view === 'diff' ? copy.noChangesTitle : copy.noFileTitle"
               :description="view === 'diff' ? copy.noChangesDescription : copy.noFileDescription"
