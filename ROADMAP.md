@@ -1451,29 +1451,6 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 1 | The theme's reduced-motion rule gives every element a 0.01 ms transition, so in Safari a script that sets a size and reads it at once gets the old value (it stopped the Conversation short of its end; fixed there only). Limit the rule to elements that define a transition | Owner question |
 | 3 | `CI.md` EXT9 says a newly locked version is at least 7 days old and that `minimumReleaseAge` is set; it is not, so pnpm's default applies. Set 7 days or correct the row | Owner question |
 
-## Blocks and demos standard pass (2026-12-19)
-
-The component work applied to blocks and demos: the gallery page (F12-GAL-1), the example standard
-(F12-GAL-2) and the standard pass rules (F15, F16) for the 94 blocks (510 variant files, 1 to 22
-per block) and the 26 demo flows (150 routes). Today a `block.json` summary runs from 286 to 3,411
-characters (median 1,329), `guidelines.md` about 250 lines, and Product UI › Demos is still a planned
-page. Goals: a block or demo page reads like a component page; one variant is one state you would
-copy, with a line saying when to use it; the HTML page and its Markdown say the same thing under the
-page budget (LEAN); the F16 rules hold in blocks too; blocking checks keep it from slipping back; a
-fresh agent picks the right block on the first try. Started 2026-12-19 (BB-15): BD-0
-is measured (330 of 510 variants are states of their own screen, 124 are another screen; 9 demo routes are
-placeholders). The pilot and the new block page (BD-1, BD-2) are approved and done (BB-18, 2026-12-20), and every
-block and demo page shows its states or steps on one stage (BB-22, 2026-12-21); all 26 demo flows have their docs page (BD-5, BB-23, 2026-12-21). The rest
-follows.
-
-| # | Item | Owner |
-| --- | --- | --- |
-| BD-3 | Variant standard: 3 to 10 variants per block, one per real state, each named for its state with a one-line summary (the F12-GAL-2 rules for blocks) | Agent |
-| BD-4 | Rewrite the block Markdown: a summary of about 300 characters, the detail in `guidelines.md`; the lean page, `code.md` and `api.md` keep the LEAN split | Agent |
-| BD-6 | Apply the F16 rules in blocks and demos, sample-data fallbacks included | Agent |
-| BD-7 | Blocking checks for the block variant standard and the summary length, like `EXAMPLE_STANDARD_BLOCKS` for components | Agent |
-| BD-8 | Regenerate the catalog, the Markdown pages and the baselines, then verify; push only after the owner's yes | Agent |
-
 ## Writing practices for every skill (owner, 2026-12-21)
 
 | # | Item | Owner | Status |
