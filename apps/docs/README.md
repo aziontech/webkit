@@ -432,7 +432,7 @@ browser is idle.
 
 `pnpm test:docs:smoke` serves `dist/`, opens every route in Chromium (Playwright), fails on any console
 error, uncaught exception or same-origin request that answers 4xx/5xx, and runs axe (WCAG 2.1 A and
-AA) on the index pages and one route in every eight (`SMOKE_AXE_EVERY`), in dark and light, with
+AA) on the index pages and one route in every eight (`SMOKE_AXE_EVERY`; the night runs every route), in dark and light, with
 transitions off. A violation inside a live example or block frame whose rule
 `packages/ui/src/test/a11y-known.json` already lists for that source file is counted as known
 Azion UI debt instead of failing (the list only shrinks, so these expire as Azion UI fixes them);
