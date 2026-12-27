@@ -4,6 +4,7 @@
   import Button from '../../components/action/button/button.vue'
   import Card from '../../components/content/card/card.vue'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { useSampleClock } from '../../components/content/console-mockup/composables/use-sample-clock'
   import { formatSampleDate } from '../../components/content/console-mockup/lib/sample-time'
   import { SAMPLE_TOKENS } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
@@ -11,7 +12,6 @@
   import DataTable from '../../components/data/data-table/data-table.vue'
   import TableCellStatus from '../../components/data/table/table-cell-status/table-cell-status.vue'
   import TableCellTime from '../../components/data/table/table-cell-time/table-cell-time.vue'
-  import ConfigProvider from '../../components/layout/config-provider/config-provider.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -29,6 +29,7 @@
   const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
   const NOW = Date.UTC(2026, 10, 10, 12)
+  useSampleClock(NOW)
   const DAY = 86_400_000
 
   interface Frame {
@@ -114,10 +115,7 @@
     cursor-name="Jane"
     :pressed="frame.press"
   >
-    <ConfigProvider
-      :now="NOW"
-      class="flex flex-col gap-(--spacing-md) py-(--spacing-xs)"
-    >
+    <div class="flex flex-col gap-(--spacing-md) py-(--spacing-xs)">
       <ConsoleMockupShellItem :order="0">
         <div class="flex items-center justify-between gap-(--spacing-md)">
           <h3 class="text-heading-2xs text-(--text-default)">
@@ -179,6 +177,6 @@
           </DataTable>
         </Card>
       </ConsoleMockupShellItem>
-    </ConfigProvider>
+    </div>
   </MockupFragment>
 </template>

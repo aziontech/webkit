@@ -3,15 +3,11 @@
   import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
-  import Item from '@aziontech/ui/item'
-  import ListState from '@aziontech/ui/list-state'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { computed, reactive } from 'vue'
 
   import { usePagedList } from './composables/use-paged-list'
-  import PickerFirstPage from './parts/picker-first-page.vue'
-  import PickerWireRows from './parts/picker-wire-rows.vue'
+  import PickerOptions from './parts/picker-options.vue'
   import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from './resource-picker-copy'
 
   /** One resource the user can bind. */
@@ -200,79 +196,13 @@
             <FieldError v-if="projectPicker.message">{{ projectPicker.message }}</FieldError>
           </div>
 
-          <div class="border-t border-(--border-default)">
-            <PickerFirstPage v-if="projectPicker.firstPage" />
-            <template v-else>
-              <div
-                role="radiogroup"
-                :aria-label="copy.projectsLabel"
-              >
-                <Item.List>
-                  <Item
-                    v-for="option in projectPicker.visible"
-                    :key="option.value"
-                    size="small"
-                    clickable
-                    role="radio"
-                    @keydown="onRadioListKeydown"
-                    :aria-checked="option.value === projectPicker.chosen"
-                    :tabindex="
-                      radioListTabIndex(
-                        option.value,
-                        projectPicker.chosen,
-                        projectPicker.visible.map((entry) => entry.value)
-                      )
-                    "
-                    @click="projectPicker.chosen = option.value"
-                  >
-                    <Item.Media>
-                      <span
-                        class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
-                      >
-                        <i
-                          class="az az-box text-body-md leading-none text-(--text-default)"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </Item.Media>
-                    <Item.Content>
-                      <Item.Title>{{ option.label }}</Item.Title>
-                      <Item.Description>{{ option.description }}</Item.Description>
-                    </Item.Content>
-                    <Item.Actions>
-                      <i
-                        v-if="option.value === projectPicker.chosen"
-                        class="az az-circle-on shrink-0 text-(--text-default)"
-                        aria-hidden="true"
-                      />
-                      <i
-                        v-else
-                        class="az az-circle shrink-0 text-(--text-muted)"
-                        aria-hidden="true"
-                      />
-                    </Item.Actions>
-                  </Item>
-
-                  <PickerWireRows
-                    v-if="projectPicker.loading"
-                    :count="projectPicker.nextBatch"
-                  />
-                </Item.List>
-              </div>
-
-              <div class="px-(--spacing-sm) py-(--spacing-2xs) empty:hidden">
-                <ListState
-                  size="small"
-                  :count="projectPicker.visible.length"
-                  :filtered="Boolean(projectPicker.query.trim())"
-                  :no-match="copy.projectNoMatch(projectPicker.query)"
-                  :more-rows="projectPicker.remaining > 0"
-                  :loading-more="projectPicker.loading"
-                  @load-more="projectPicker.loadMore"
-                />
-              </div>
-            </template>
-          </div>
+          <PickerOptions
+            v-model="projectPicker.chosen"
+            :picker="projectPicker"
+            :label="copy.projectsLabel"
+            icon="az az-box"
+            :no-match="copy.projectNoMatch(projectPicker.query)"
+          />
         </div>
       </template>
     </Card>

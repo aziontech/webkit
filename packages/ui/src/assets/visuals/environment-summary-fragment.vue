@@ -3,6 +3,7 @@
 
   import Card from '../../components/content/card/card.vue'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { useSampleClock } from '../../components/content/console-mockup/composables/use-sample-clock'
   import {
     SAMPLE_ENVIRONMENT,
     SAMPLE_PEOPLE,
@@ -16,7 +17,6 @@
   import TableCellLink from '../../components/data/table/table-cell-link/table-cell-link.vue'
   import TableCellTime from '../../components/data/table/table-cell-time/table-cell-time.vue'
   import StatusIndicator from '../../components/feedback/status-indicator/status-indicator.vue'
-  import ConfigProvider from '../../components/layout/config-provider/config-provider.vue'
   import Subheader from '../../components/layout/subheader/subheader.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
@@ -35,6 +35,7 @@
   const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
   const NOW = Date.UTC(2026, 10, 10, 12)
+  useSampleClock(NOW)
   const MINUTE = 60_000
   const NEXT_VERSION = 'AZ4K9QPL'
   const SERVED_VERSION = 'AZ4K2MNB'
@@ -109,10 +110,7 @@
     :width="560"
     :mobile-width="500"
   >
-    <ConfigProvider
-      :now="NOW"
-      class="flex flex-col gap-(--spacing-md) py-(--spacing-xs)"
-    >
+    <div class="flex flex-col gap-(--spacing-md) py-(--spacing-xs)">
       <ConsoleMockupShellItem :order="0">
         <Card :padded="false">
           <div
@@ -197,6 +195,6 @@
           </Card>
         </div>
       </ConsoleMockupShellItem>
-    </ConfigProvider>
+    </div>
   </MockupFragment>
 </template>

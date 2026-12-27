@@ -132,8 +132,7 @@
   const last = computed(() => turns.value[turns.value.length - 1])
   const failure = computed(() => {
     if (!props.error) return ''
-    if (typeof props.error === 'string') return props.error
-    return copy.value.connectionInterrupted
+    return typeof props.error === 'string' ? props.error : copy.value.connectionInterrupted
   })
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {

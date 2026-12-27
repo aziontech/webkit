@@ -13,16 +13,10 @@
   import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { computed, reactive, ref } from 'vue'
 
+  import { organizationMarksOf } from '../lib/organization-marks'
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
-
-  interface MarkOption {
-    value: string
-    label: string
-    ariaLabel: string
-    colors: string[]
-  }
 
   interface ExtraQuestion {
     key: 'companySize' | 'industry'
@@ -90,41 +84,7 @@
     { label: copy.value.createOrganization }
   ])
 
-  const mark = (value: string, label: string, colors: string[]): MarkOption => ({
-    value,
-    label,
-    ariaLabel: copy.value.markLabel(label),
-    colors
-  })
-
-  const MARKS = computed<MarkOption[]>(() => [
-    mark('orange', copy.value.markOrange, [
-      'var(--primary)',
-      'var(--warning)',
-      'var(--brand-blue)'
-    ]),
-    mark('yellow', copy.value.markYellow, [
-      'var(--warning-border)',
-      'var(--warning)',
-      'var(--warning-foreground)'
-    ]),
-    mark('red', copy.value.markRed, [
-      'var(--danger-border)',
-      'var(--danger)',
-      'var(--danger-foreground)'
-    ]),
-    mark('green', copy.value.markGreen, [
-      'var(--success-border)',
-      'var(--success)',
-      'var(--success-foreground)'
-    ]),
-    mark('blue', copy.value.markBlue, ['var(--info-border)', 'var(--info)', 'var(--accent)']),
-    mark('gray', copy.value.markGray, [
-      'var(--border-strong)',
-      'var(--text-muted)',
-      'var(--text-default)'
-    ])
-  ])
+  const MARKS = computed(() => organizationMarksOf(copy.value))
 
   const EXTRA = computed<ExtraQuestion[]>(() => [
     {

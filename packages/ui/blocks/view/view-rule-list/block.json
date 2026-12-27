@@ -61,7 +61,7 @@
     "parts/rule-phase-table.vue",
     "parts/rule-review-dialog.vue",
     "parts/rule-phases-card.vue",
-    "lib/rule-catalog.ts"
+    "lib/rule-catalog-copy.ts"
   ],
   "variants": [
     {

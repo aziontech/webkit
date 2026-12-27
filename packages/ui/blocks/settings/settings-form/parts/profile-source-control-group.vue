@@ -7,7 +7,8 @@
   import { computed } from 'vue'
 
   import { FORM_COPY, type FormCopy } from '../form-copy'
-  import { defaultSourceControls, type ProfileSourceControl } from '../lib/profile-account'
+  import type { ProfileSourceControl } from '../lib/profile-account'
+  import { defaultSourceControls } from '../lib/source-controls-copy'
 
   const props = withDefaults(
     defineProps<{

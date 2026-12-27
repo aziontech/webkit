@@ -40,7 +40,8 @@
     "composables/use-paged-list.ts",
     "resource-picker-copy.ts",
     "parts/picker-wire-rows.vue",
-    "parts/picker-first-page.vue"
+    "parts/picker-first-page.vue",
+    "parts/picker-options.vue"
   ],
   "variants": [
     {

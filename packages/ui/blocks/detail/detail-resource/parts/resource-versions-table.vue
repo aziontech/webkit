@@ -23,7 +23,7 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import { RESOURCE_VERSION_STATES } from '../resource-defaults'
+  import { resourceVersionStatesOf } from '../resource-defaults'
   import type { ResourceVersionRow } from '../resource-types'
   import ResourceVersionsControls from './resource-versions-controls.vue'
 
@@ -60,7 +60,7 @@
 
   const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
     versions: () => [],
-    states: () => RESOURCE_VERSION_STATES,
+    states: undefined,
     latestId: undefined,
     deployableStates: () => ['ready', 'active'],
     loading: false,
@@ -105,11 +105,12 @@
     )
   )
 
+  const states = computed(() => props.states ?? resourceVersionStatesOf(copy.value))
   const stateOptions = computed(() =>
-    Object.entries(props.states).map(([value, state]) => ({ value, label: state.label }))
+    Object.entries(states.value).map(([value, state]) => ({ value, label: state.label }))
   )
   const latestId = computed(() => props.latestId ?? props.versions[0]?.id)
-  const stateOf = (key: string): ResourceVersionState => props.states[key] ?? { label: key }
+  const stateOf = (key: string): ResourceVersionState => states.value[key] ?? { label: key }
 
   const emptyQuery = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })
   const query = ref<PropertyFilterQuery>(emptyQuery())

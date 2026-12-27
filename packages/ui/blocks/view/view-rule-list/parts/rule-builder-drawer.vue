@@ -36,7 +36,7 @@
     ruleFormFactory,
     type RuleSeed
   } from '../lib/rule-builder'
-  import { RULE_CATALOG } from '../lib/rule-catalog'
+  import { RULE_CATALOG } from '../lib/rule-catalog-copy'
   import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'

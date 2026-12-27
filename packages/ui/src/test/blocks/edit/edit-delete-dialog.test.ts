@@ -4,7 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import DeleteWithConfirmation from '../../../../blocks/edit/edit-delete-dialog/edit-delete-dialog.vue'
 import DeleteFailed from '../../../../blocks/edit/edit-delete-dialog/variants/error.vue'
-import DeleteRefused from '../../../../blocks/edit/edit-delete-dialog/variants/error-retry.vue'
+import DeleteRefused from '../../../../blocks/edit/edit-delete-dialog/variants/retry-error.vue'
 import SettingsRow from '../../../../blocks/edit/edit-delete-dialog/variants/settings-row.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -69,7 +69,7 @@ describe('edit/edit-delete-dialog', () => {
     expect(view.emitted('delete')).toBeUndefined()
   })
 
-  it('ErrorRetry: keeps the typed confirmation so the delete can run again', async () => {
+  it('RetryError: keeps the typed confirmation so the delete can run again', async () => {
     render(DeleteRefused)
     const panel = await confirmPanel()
     expect(panel.textContent).toContain('resource-01 was not deleted.')

@@ -1,9 +1,5 @@
-import {
-  defaultSourceControls,
-  type ProfileAccountForm,
-  type ProfileSourceControl
-} from './lib/profile-account'
-import type { GeneralGroupValues } from './parts/general-group-card.vue'
+import type { ProfileAccountForm, ProfileSourceControl } from './lib/profile-account'
+import { defaultSourceControls } from './lib/source-controls-copy'
 import type { SettingsFormProfile } from './settings-form.vue'
 
 export const sampleProfile: SettingsFormProfile = {
@@ -14,7 +10,7 @@ export const sampleProfile: SettingsFormProfile = {
   productUpdates: true
 }
 
-export const sampleGeneralGroup: GeneralGroupValues = { fullName: 'Alex Morgan', language: 'en' }
+export const sampleGeneralGroup = { fullName: 'Alex Morgan', language: 'en' }
 
 export const sampleSourceControls: ProfileSourceControl[] = [
   {

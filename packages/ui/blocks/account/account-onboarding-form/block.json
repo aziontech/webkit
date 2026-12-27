@@ -40,6 +40,7 @@
   "files": [
     "sample.ts",
     "onboarding-form-copy.ts",
+    "address-options-copy.ts",
     "onboarding-form-data.ts",
     "parts/onboarding-header.vue",
     "parts/organization-preview.vue",

@@ -3,6 +3,7 @@
 
   import Card from '../../components/content/card/card.vue'
   import { useMockupFrames } from '../../components/content/console-mockup/composables/use-mockup-frames'
+  import { useSampleClock } from '../../components/content/console-mockup/composables/use-sample-clock'
   import { SAMPLE_PEOPLE } from '../../components/content/console-mockup/lib/sample-values'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import MockupFragment from '../../components/content/console-mockup/parts/mockup-fragment.vue'
@@ -10,7 +11,6 @@
   import TableCellLink from '../../components/data/table/table-cell-link/table-cell-link.vue'
   import TableCellTime from '../../components/data/table/table-cell-time/table-cell-time.vue'
   import Input from '../../components/input/input/input.vue'
-  import ConfigProvider from '../../components/layout/config-provider/config-provider.vue'
   import { useTranslate } from '../../composables/use-translate'
   import { consoleMockup } from '../../locales/console-mockup/en'
 
@@ -28,6 +28,7 @@
   const props = withDefaults(defineProps<Props>(), { active: true, hovered: false })
 
   const NOW = Date.UTC(2026, 10, 10, 12)
+  useSampleClock(NOW)
   const DAY = 86_400_000
   const SECRET_MASK = '••••••••'
 
@@ -129,10 +130,7 @@
     :width="560"
     :mobile-width="560"
   >
-    <ConfigProvider
-      :now="NOW"
-      class="flex flex-col gap-(--spacing-sm) py-(--spacing-xs)"
-    >
+    <div class="flex flex-col gap-(--spacing-sm) py-(--spacing-xs)">
       <ConsoleMockupShellItem :order="0">
         <span
           :data-focused="frame.focused || null"
@@ -192,6 +190,6 @@
           </DataTable>
         </Card>
       </ConsoleMockupShellItem>
-    </ConfigProvider>
+    </div>
   </MockupFragment>
 </template>

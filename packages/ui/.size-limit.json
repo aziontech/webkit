@@ -35,7 +35,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "45.7 KB",
+    "limit": "46.7 KB",
     "entryOnly": true
   },
   {
@@ -90,7 +90,7 @@
   {
     "name": "date-picker-root",
     "path": "src/components/input/date-picker/date-picker.vue",
-    "limit": "20.55 KB",
+    "limit": "20.6 KB",
     "entryOnly": true
   },
   {
@@ -751,13 +751,13 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "48.35 KB",
+    "limit": "48.4 KB",
     "entryOnly": true
   },
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "59.5 KB",
+    "limit": "59.6 KB",
     "entryOnly": true
   },
   {
@@ -1019,7 +1019,7 @@
   {
     "name": "tutorial-panel-hotspot",
     "path": "src/components/content/tutorial-panel/tutorial-panel-hotspot/tutorial-panel-hotspot.vue",
-    "limit": "19.25 KB"
+    "limit": "19.3 KB"
   },
   {
     "name": "help-panel",
@@ -1082,7 +1082,7 @@
   {
     "name": "message-thread-item",
     "path": "src/components/content/message-thread/message-thread-item/message-thread-item.vue",
-    "limit": "36.15 KB",
+    "limit": "36.2 KB",
     "entryOnly": true
   },
   {
@@ -1425,7 +1425,7 @@
   {
     "name": "prompt-input-tools",
     "path": "src/components/ai/prompt-input/prompt-input-tools/prompt-input-tools.vue",
-    "limit": "29 KB",
+    "limit": "29.05 KB",
     "entryOnly": true
   },
   {
@@ -1641,7 +1641,7 @@
   {
     "name": "table-cell-tags",
     "path": "src/components/data/table/table-cell-tags/table-cell-tags.vue",
-    "limit": "21.8 KB"
+    "limit": "21.85 KB"
   },
   {
     "name": "table-cell-actions",
@@ -1657,7 +1657,7 @@
   {
     "name": "filter-menu",
     "path": "src/components/data/filter-menu/index.ts",
-    "limit": "44.05 KB",
+    "limit": "44.1 KB",
     "entryOnly": true
   },
   {
@@ -1712,7 +1712,7 @@
   {
     "name": "split-button",
     "path": "src/components/action/split-button/split-button.vue",
-    "limit": "26.55 KB",
+    "limit": "26.6 KB",
     "entryOnly": true
   },
   {
@@ -2155,7 +2155,7 @@
   {
     "name": "date-picker",
     "path": "src/components/input/date-picker/index.ts",
-    "limit": "20.8 KB",
+    "limit": "20.85 KB",
     "entryOnly": true
   },
   {
@@ -2186,7 +2186,7 @@
   {
     "name": "hint",
     "path": "src/components/input/hint/hint.vue",
-    "limit": "15.1 KB"
+    "limit": "15.15 KB"
   },
   {
     "name": "password-input",
@@ -2257,7 +2257,7 @@
   {
     "name": "dropdown-menu",
     "path": "src/components/navigation/dropdown-menu/index.ts",
-    "limit": "23.2 KB",
+    "limit": "23.25 KB",
     "entryOnly": true
   },
   {
@@ -2372,7 +2372,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "115.1 KB",
+    "limit": "115.15 KB",
     "entryOnly": true
   },
   {

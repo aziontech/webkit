@@ -56,9 +56,9 @@
       "visual": true
     },
     {
-      "name": "ErrorRetry",
+      "name": "RetryError",
       "summary": "Use when the delete failed and can run again: pass `error` alone.",
-      "file": "variants/error-retry.vue",
+      "file": "variants/retry-error.vue",
       "visual": true
     }
   ]

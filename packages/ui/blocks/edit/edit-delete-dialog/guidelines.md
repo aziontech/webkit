@@ -127,7 +127,7 @@ Then delete `sample.ts` and every import of it.
 - Default: the danger trigger is visible (`v-model:open` false); opening it shows the warning, the name chip and the empty input with Delete resource disabled.
 - SettingsRow: the settings-page danger zone; an outlined `Item` row opens the small `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
 - Error: `error` set with `defaultOpen` and `usedBy`: the server refuses the delete because the resource is still used by two workloads; the dialog stays open, a danger `Alert` says why with View workloads, and Delete stays disabled with no typed name until the workloads let it go.
-- ErrorRetry: `error` with no `usedBy`: the danger `Alert` says why, the typed name stays in the field and Delete can run again.
+- RetryError: `error` with no `usedBy`: the danger `Alert` says why, the typed name stays in the field and Delete can run again.
 
 ## Related
 

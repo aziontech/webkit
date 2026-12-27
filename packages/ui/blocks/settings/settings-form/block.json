@@ -69,7 +69,8 @@
     "form-copy.ts",
     "composables/use-form-copy.ts",
     "lib/profile-group.ts",
-    "lib/profile-account.ts"
+    "lib/profile-account.ts",
+    "lib/source-controls-copy.ts"
   ],
   "variants": [
     {

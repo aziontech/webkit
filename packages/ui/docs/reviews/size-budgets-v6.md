@@ -9156,3 +9156,20 @@ Budget-raise: article-body-section 62.3 KB → 62.45 KB (measured 62.30 KB): a b
 Budget-raise: breadcrumb 37.1 KB → 37.3 KB (measured 37.17 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
 Budget-raise: breadcrumb-root 37.1 KB → 37.3 KB (measured 37.15 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
 Budget-raise: breadcrumb-item 12.45 KB → 12.6 KB (measured 12.51 KB): a breadcrumb segment without an address is plain text instead of a dead button (A10-NB-1).
+Budget-raise: doc-markdown 45.7 KB → 46.7 KB (measured 46.64 KB): the sign-in drawing of ConsoleMockup uses Alert, so the bundler splits Alert and its text into a shared chunk (A10-AST-1); an app loads the same code.
+Budget-raise: date-picker-root 20.55 KB → 20.6 KB (measured 20.57 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: cli-terminal-section 48.35 KB → 48.4 KB (measured 48.37 KB): the new ConsoleMockup drawings share a class file with it, which becomes its own small chunk (A10-AST-1).
+Budget-raise: feature-tabs-section 59.5 KB → 59.6 KB (measured 59.54 KB): the new ConsoleMockup drawings share a class file with it, which becomes its own small chunk (A10-AST-1).
+Budget-raise: tutorial-panel-hotspot 19.25 KB → 19.3 KB (measured 19.26 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: message-thread-item 36.15 KB → 36.2 KB (measured 36.16 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: prompt-input-tools 29 KB → 29.05 KB (measured 29.01 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: table-cell-tags 21.8 KB → 21.85 KB (measured 21.83 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: filter-menu 44.05 KB → 44.1 KB (measured 44.06 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: split-button 26.55 KB → 26.6 KB (measured 26.56 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: date-picker 20.8 KB → 20.85 KB (measured 20.82 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: hint 15.1 KB → 15.15 KB (measured 15.10 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: dropdown-menu 23.2 KB → 23.25 KB (measured 23.21 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: console-layout 115.1 KB → 115.15 KB (measured 115.11 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: console-mockup 3.6 KB → 3.7 KB (measured 3.66 KB): five drawings of the Platform screens join the registry (A10-AST-1).
+Budget-raise: locales-console-mockup-pt-BR 11.25 KB → 11.8 KB (measured 11.72 KB): the texts of the five new drawings (A10-AST-1).
+Budget-raise: locales-console-mockup-es 11.3 KB → 11.85 KB (measured 11.80 KB): the texts of the five new drawings (A10-AST-1).

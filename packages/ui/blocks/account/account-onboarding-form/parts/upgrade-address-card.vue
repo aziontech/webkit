@@ -7,8 +7,8 @@
   import { computed } from 'vue'
 
   import type { OnboardingFormAddress } from '../account-onboarding-form.vue'
+  import { cityOptions, countryOptions, stateOptions } from '../address-options-copy'
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
-  import { cityOptions, countryOptions, stateOptions } from '../onboarding-form-data'
 
   const props = withDefaults(
     defineProps<{

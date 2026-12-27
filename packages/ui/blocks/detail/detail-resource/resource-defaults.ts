@@ -2,6 +2,8 @@ import type { FlowDiagramEdgeData } from '@aziontech/ui/flow-diagram-root'
 import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
 
+import type { ResourceCopy } from './resource-copy'
+
 export const BUILD_COMMAND_DEFAULTS = {
   buildCommand: 'platform build',
   deployCommand: 'platform deploy --local'
@@ -42,11 +44,10 @@ export const DEPLOYMENT_SEVERITY: Record<string, StatusIndicatorSeverity> = {
   Building: 'info'
 }
 
-export const RESOURCE_VERSION_STATES: Record<
-  string,
-  { label: string; severity?: TagSeverity; variant?: TagVariant }
-> = {
-  active: { label: 'Deployed', variant: 'primary' },
-  ready: { label: 'Ready', severity: 'success' },
-  archived: { label: 'Archived', severity: 'neutral' }
-}
+export const resourceVersionStatesOf = (
+  copy: Pick<ResourceCopy, 'deployed' | 'ready' | 'archived'>
+): Record<string, { label: string; severity?: TagSeverity; variant?: TagVariant }> => ({
+  active: { label: copy.deployed, variant: 'primary' },
+  ready: { label: copy.ready, severity: 'success' },
+  archived: { label: copy.archived, severity: 'neutral' }
+})

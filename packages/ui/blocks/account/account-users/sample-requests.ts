@@ -1,18 +1,18 @@
 import { toast } from '@aziontech/ui/toast'
 import { reactive } from 'vue'
 
-import type { UsersInvitation, UsersRole, UsersUser } from './account-users.vue'
+import type { UsersInvitation, UsersRole, UsersTeam, UsersUser } from './account-users.vue'
 import { displayName, invitedUserOf, roleLabel, teamsLabelOf } from './account-users-format'
 import { sampleInviteTeams, sampleTeams, sampleUsers } from './sample'
 import { USERS_COPY as copy } from './users-copy'
 
-export function useSampleUsers() {
-  const page = reactive({
-    users: sampleUsers,
-    teams: sampleTeams,
-    inviteTeams: sampleInviteTeams
-  })
+interface SampleUsersPage {
+  users: UsersUser[]
+  teams: UsersTeam[]
+  inviteTeams: string[]
+}
 
+function accessActions(page: SampleUsersPage) {
   const patch = (id: string, change: Partial<UsersUser>) => {
     page.users = page.users.map((user) => (user.id === id ? { ...user, ...change } : user))
   }
@@ -20,16 +20,6 @@ export function useSampleUsers() {
     const before = page.users.find((item) => item.id === user.id)
     patch(user.id, next)
     return [{ label: copy.undo, onClick: () => patch(user.id, before ?? {}) }]
-  }
-
-  const invite = (_event: Event, values: UsersInvitation) => {
-    page.users = [...page.users, invitedUserOf(page.users.length, values)]
-    toast.success(copy.invitationSent(values.email), {
-      description: copy.invitationSentDescription(
-        roleLabel(copy, values.role),
-        teamsLabelOf(copy, page.teams, values.teams)
-      )
-    })
   }
 
   const changeRole = (_event: Event, { user, role }: { user: UsersUser; role: UsersRole }) => {
@@ -51,11 +41,6 @@ export function useSampleUsers() {
     })
   }
 
-  const resend = (_event: Event, user: UsersUser) =>
-    toast.success(copy.invitationResent(user.email), {
-      description: copy.invitationResentDescription
-    })
-
   const deactivate = (_event: Event, user: UsersUser) => {
     patch(user.id, { status: 'Inactive' })
     toast.success(copy.deactivated(displayName(user)), {
@@ -70,6 +55,36 @@ export function useSampleUsers() {
     })
   }
 
+  return {
+    'role-change': changeRole,
+    'teams-change': changeTeams,
+    deactivate,
+    reactivate
+  }
+}
+
+export function useSampleUsers() {
+  const page = reactive<SampleUsersPage>({
+    users: sampleUsers,
+    teams: sampleTeams,
+    inviteTeams: sampleInviteTeams
+  })
+
+  const invite = (_event: Event, values: UsersInvitation) => {
+    page.users = [...page.users, invitedUserOf(page.users.length, values)]
+    toast.success(copy.invitationSent(values.email), {
+      description: copy.invitationSentDescription(
+        roleLabel(copy, values.role),
+        teamsLabelOf(copy, page.teams, values.teams)
+      )
+    })
+  }
+
+  const resend = (_event: Event, user: UsersUser) =>
+    toast.success(copy.invitationResent(user.email), {
+      description: copy.invitationResentDescription
+    })
+
   const remove = (_event: Event, user: UsersUser) => {
     page.users = page.users.filter((item) => item.id !== user.id)
     toast.success(
@@ -81,14 +96,6 @@ export function useSampleUsers() {
 
   return {
     page,
-    on: {
-      invite,
-      'role-change': changeRole,
-      'teams-change': changeTeams,
-      'resend-invitation': resend,
-      deactivate,
-      reactivate,
-      remove
-    }
+    on: { ...accessActions(page), invite, 'resend-invitation': resend, remove }
   }
 }

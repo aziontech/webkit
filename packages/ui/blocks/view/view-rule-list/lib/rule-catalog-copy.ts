@@ -1,7 +1,7 @@
 import type { RuleListPhase } from '../view-rule-list.vue'
 import type { BehaviorDefinition, RuleBuilderCatalog } from './rule-builder'
 
-export const RULE_BEHAVIORS: BehaviorDefinition[] = [
+const RULE_BEHAVIORS: BehaviorDefinition[] = [
   {
     value: 'add-request-cookie',
     label: 'Add Request Cookie',
@@ -201,7 +201,7 @@ export const RULE_BEHAVIORS: BehaviorDefinition[] = [
   }
 ]
 
-export const RULE_VARIABLES: string[] = [
+const RULE_VARIABLES: string[] = [
   '${arg_}',
   '${args}',
   '${cookie_}',
@@ -228,7 +228,7 @@ export const RULE_VARIABLES: string[] = [
   '${uri}'
 ]
 
-export const RULE_PHASE_VARIABLES: Record<RuleListPhase, string[]> = {
+const RULE_PHASE_VARIABLES: Record<RuleListPhase, string[]> = {
   request: ['${server_addr}', '${server_port}'],
   response: [
     '${sent_http_name}',
