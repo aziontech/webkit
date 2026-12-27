@@ -111,7 +111,7 @@ test('the prose check fires on each mistake and stays silent on a correct spec',
     '# IconButton — Component Spec\n\n## States\n\n- Visual states: `default`, `hover`\n\n## Performance\n\n- Bundle budget: the `icon-button` entry in `.size-limit.json`\n'
   assert.deepEqual(proseErrors(good, 'icon-button'), [])
   const bad = good
-    .replace('IconButton', 'Webkit Button')
+    .replace('IconButton', 'Icon Button')
     .replace('the `icon-button` entry', '12.5 kB gzip')
     .concat(
       '\n## States\n\n- Keyboard map: `Escape` closes overlays where applicable.\n- `variants.vue`, from the design sample\n- `focus-visible:ring-2`\n- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`\n'

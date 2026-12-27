@@ -32,7 +32,7 @@ class Spread {
 
 export const flowBinding = (name) => name.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase())
 
-export const shellBinding = (path) =>
+const shellBinding = (path) =>
   `${flowBinding(path.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-'))}Routes`
 
 function literal(source, strings) {

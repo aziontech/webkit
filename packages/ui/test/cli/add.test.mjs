@@ -339,6 +339,7 @@ test('add copies the sibling variant a variant imports and points the import at 
       ['SaveAll', 'SavePerGroup', 'SavingOneGroup']
     )
     assert.deepEqual(files.find((f) => f.variant === 'SavingOneGroup').imports, {
+      '../sample': './settings-form.sample',
       './save-per-group.vue': './settings-form-save-per-group.vue'
     })
     for (const v of blockMeta(id).variants) {

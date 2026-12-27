@@ -63,7 +63,7 @@ function macros(ast) {
   return { models: [...models.keys()], payloads, slots }
 }
 
-export function sfcContract(file) {
+function sfcContract(file) {
   const { descriptor } = parse(readFileSync(file, 'utf8'), { filename: file })
   const empty = { props: [], models: [], events: [], slots: [], payloads: {} }
   if (!descriptor.scriptSetup) return empty
@@ -105,7 +105,7 @@ const cellsOf = (line) =>
     .split(/(?<!\\)\|/)
     .map((cell) => cell.trim())
 
-export function contractTables(markdown) {
+function contractTables(markdown) {
   const tables = []
   const lines = String(markdown).split('\n')
   let fenced = false
@@ -136,11 +136,11 @@ export function contractTables(markdown) {
   return tables
 }
 
-export function rowNames(cell) {
+function rowNames(cell) {
   return [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim())
 }
 
-export function namedSurface(raw, contract) {
+function namedSurface(raw, contract) {
   const name = raw.replace(/^[@#:]/, '')
   if (name === 'v-model') return contract.models.includes('modelValue') ? 'model:modelValue' : null
   if (name.startsWith('v-model:')) {

@@ -74,7 +74,11 @@ export function copyFindings(demosRoot, ui) {
       const inBlock =
         source.startsWith('blocks/') &&
         !source.split('/').includes('..') &&
-        existsSync(join(ui.root, 'blocks', source.split('/')[1] ?? '', 'block.json'))
+        source
+          .split('/')
+          .some((_, depth, parts) =>
+            existsSync(join(ui.root, ...parts.slice(0, depth), 'block.json'))
+          )
       if (!inBlock) {
         findings.push(
           finding(

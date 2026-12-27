@@ -38,7 +38,7 @@ function sectionLines(markdown) {
  * @param {string[]} exportKeys
  * @returns {Set<string>}
  */
-export function knownNames(blocks, exportKeys) {
+function knownNames(blocks, exportKeys) {
   const names = new Set(NAMES_NOT_COMPONENTS)
   for (const key of exportKeys) names.add(pascal(key.replace(/^\.\//, '')))
   for (const block of Object.values(blocks))

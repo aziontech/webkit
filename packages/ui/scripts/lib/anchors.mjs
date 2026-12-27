@@ -70,7 +70,7 @@ function targetOf(file, href) {
   }
 }
 
-export function anchorIndex(files) {
+function anchorIndex(files) {
   const anchors = new Map()
   const families = new Map()
   for (const [file, text] of Object.entries(files)) {

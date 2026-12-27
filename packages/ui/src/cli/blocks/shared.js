@@ -8,7 +8,7 @@ import { targetPaths } from './targets.js'
 
 const BLOCKS = 'blocks'
 
-export const sourceOf = (block, file) => posix.normalize(posix.join(BLOCKS, block.id, file))
+const sourceOf = (block, file) => posix.normalize(posix.join(BLOCKS, block.id, file))
 
 const isForeign = (block, file) => !sourceOf(block, file).startsWith(`${BLOCKS}/${block.id}/`)
 

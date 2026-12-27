@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
-export const MIN_VARIANTS = 3
-export const MAX_VARIANTS = 10
+const MIN_VARIANTS = 3
+const MAX_VARIANTS = 10
 export const MAX_SUMMARY = 320
-export const MAX_VARIANT_SUMMARY = 240
+const MAX_VARIANT_SUMMARY = 240
 
 /** @type {Record<string, string>} */
 export const VARIANT_EXCEPTIONS = {
