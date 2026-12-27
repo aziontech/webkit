@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
 import ChecklistDrawer from '../../blocks/detail/detail-production-checklist/variants/drawer-detail.vue'
-import VersionHistory from '../../blocks/detail/detail-version/variants/version-history.vue'
+import DetailVersion from '../../blocks/detail/detail-version/detail-version.vue'
+import { sampleVersionPage } from '../../blocks/detail/detail-version/sample'
 import TopBarCreation from '../../blocks/top-bar/top-bar-creation/top-bar-creation.vue'
 import Trace from '../../examples/trace/default.vue'
 
@@ -36,7 +37,7 @@ describe('detail and top-bar blocks on a phone', () => {
   })
 
   it('stacks the version history under the page instead of beside it', async () => {
-    const view = at(390, VersionHistory)
+    const view = at(390, () => h(DetailVersion, { ...sampleVersionPage, historyOpen: true }))
     const workspace = view.getByRole('group', { name: 'Version workspace' })
     await waitFor(() => expect(workspace.getAttribute('data-orientation')).toBe('vertical'))
     const settings = view.getByRole('group', { name: 'Version settings' })

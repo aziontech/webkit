@@ -734,7 +734,7 @@ describe('LogViewer', () => {
         for (const control of getAllByTestId('log-viewer-header__level')) {
           expect(control.classList.contains('h-(--height-control-sm)')).toBe(true)
           expect(control.classList.contains('pointer-coarse:h-(--height-touch)')).toBe(false)
-          expect(control.classList.contains('pointer-coarse:before:-inset-y-2')).toBe(true)
+          expect(control.classList.contains('pointer-coarse:before:-inset-y-2.25')).toBe(true)
         }
       })
     })

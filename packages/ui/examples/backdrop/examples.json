@@ -5,7 +5,7 @@
     {
       "name": "Default",
       "group": "Variants",
-      "summary": "Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. The three backdrops come from the design sample's banners; each is decorative and holds a still frame under reduced motion.",
+      "summary": "Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. Each backdrop is decorative and holds a still frame under reduced motion.",
       "file": "default.vue"
     },
     {

@@ -26,13 +26,7 @@ Example:
 
 Site JSON: [`site-panel.json`](./site-panel.json)
 
-<hr
-  style={{
-    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
-    border: 0,
-    borderTop: '1px solid var(--border-default)'
-  }}
-/>
+---
 
 ### Primary
 
@@ -72,16 +66,10 @@ Example:
 
 Site JSON: [`site-audiences.json`](./site-audiences.json)
 
-<hr
-  style={{
-    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
-    border: 0,
-    borderTop: '1px solid var(--border-default)'
-  }}
-/>
+---
 
 ### Stacked closings and the bare frame
 
-Every closing band draws the hatched closing frame under itself. When two closings stack, the upper one sets `hatch: false` so the page closes once; `SitePage` does it for you. A page that ends on a band with its own actions closes on `{ "_id": "closing-call-to-action-section", "props": { "kind": "frame" } }`, the frame alone, with no gap before it.
+Every closing band draws the hatched closing frame under itself. When two closings stack, the upper one sets `hatch: false` so the page closes once; `SitePage` does it for you. A page that ends on a band with its own actions closes on `{ "_id": "closing-call-to-action-section", "props": { "variant": "frame" } }`, the frame alone, with no gap before it.
 
 Example: [`stacked.vue`](./stacked.vue)

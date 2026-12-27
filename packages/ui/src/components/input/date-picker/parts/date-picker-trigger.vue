@@ -42,6 +42,7 @@
   const TRIGGER_CLASS =
     'group/date-trigger relative text-label-sm inline-flex min-w-0 flex-1 items-center gap-(--spacing-xs) ' +
     'px-(--spacing-sm) py-(--spacing-2xs) text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'first:rounded-s-[calc(var(--shape-control)-1px)] last:rounded-e-[calc(var(--shape-control)-1px)] ' +
     'focus-ring disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
     'data-[empty]:text-(--text-muted) disabled:data-[empty]:text-(--text-disabled) ' +
     'motion-reduce:transition-none'

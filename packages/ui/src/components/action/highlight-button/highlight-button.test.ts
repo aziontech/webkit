@@ -89,7 +89,7 @@ describe('HighlightButton', () => {
       expect(emitted().click).toBeUndefined()
     })
 
-    it('keeps the label in the page theme in every state (CR-ACT-4)', () => {
+    it('keeps the label in the page theme in every state (F15-SP-7)', () => {
       const { getByText, unmount } = render(HighlightButton, {
         props: { label: 'Ask Azion', disabled: true }
       })

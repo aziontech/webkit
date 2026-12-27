@@ -31,7 +31,7 @@
       :data-testid="`${testId}__calendar`"
     >
       <div class="min-h-0 overflow-hidden">
-        <div class="px-(--spacing-md) pt-(--spacing-md)">
+        <div class="px-(--spacing-md) pt-(--spacing-md) pointer-coarse:pb-(--spacing-xs)">
           <component
             :is="calendar.grid"
             v-if="calendar"

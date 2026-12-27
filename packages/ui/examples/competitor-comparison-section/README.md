@@ -1,4 +1,4 @@
-# CompareCompetitors
+# CompetitorComparisonSection
 
 A table that compares Azion with one competitor, capability by capability, grouped by category. It is used on the migration guide landing pages.
 

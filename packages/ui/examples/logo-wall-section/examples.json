@@ -11,7 +11,7 @@
     {
       "name": "QuoteBand",
       "group": "Variants",
-      "summary": "Use `variant=\"quote\"` to set one quote alone as a full-width band, with no logos: the design sample's QuoteBand. The quote takes the band-sized `signed` register (`quote-variant`, the default).",
+      "summary": "Use `variant=\"quote\"` to set one quote alone as a full-width band, with no logos. The quote takes the band-sized `signed` register (`quote-variant`, the default).",
       "file": "quote-band.vue"
     },
     {

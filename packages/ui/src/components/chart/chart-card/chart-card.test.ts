@@ -218,7 +218,7 @@ describe('ChartCard', () => {
       'pointer-coarse:before:-inset-2.5'
     )
     expect(view.getByTestId('chart-card-resize-handle').classList).toContain(
-      'pointer-coarse:before:-inset-2.5'
+      'pointer-coarse:before:-inset-5'
     )
   })
 

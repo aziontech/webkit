@@ -200,6 +200,7 @@
 
   const WIDTH_HANDLE_CLASS =
     'group/handle absolute inset-y-0 end-0 flex w-6 cursor-col-resize touch-none items-center justify-center rounded-(--shape-control) outline-none ' +
+    "pointer-coarse:before:absolute pointer-coarse:before:end-0 pointer-coarse:before:size-11 pointer-coarse:before:content-[''] " +
     'focus-ring-offset'
 
   const WIDTH_GRIP_CLASS =
@@ -210,6 +211,7 @@
 
   const HEIGHT_HANDLE_CLASS =
     'group/handle absolute inset-x-0 bottom-0 flex h-6 cursor-row-resize touch-none items-center justify-center rounded-(--shape-control) outline-none ' +
+    "pointer-coarse:before:absolute pointer-coarse:before:bottom-0 pointer-coarse:before:size-11 pointer-coarse:before:content-[''] " +
     'focus-ring-offset'
 
   const HEIGHT_GRIP_CLASS =
@@ -217,6 +219,10 @@
     'group-hover/handle:bg-(--text-default) group-focus-visible/handle:bg-(--text-default) ' +
     'group-data-[resizing]:bg-(--text-default) ' +
     'motion-reduce:transition-none'
+
+  const CORNER_HANDLE_CLASS =
+    'group/handle absolute end-0 bottom-0 z-1 flex size-6 cursor-nwse-resize touch-none items-center justify-center rounded-(--shape-control) ' +
+    "pointer-coarse:before:absolute pointer-coarse:before:end-0 pointer-coarse:before:bottom-0 pointer-coarse:before:size-11 pointer-coarse:before:content-['']"
 
   const CORNER_GRIP_CLASS =
     'size-2 rounded-(--shape-control) bg-(--border-strong) transition-colors duration-moderate-01 ease-productive-entrance ' +
@@ -351,7 +357,7 @@
       <div
         aria-hidden="true"
         :data-testid="`${testId}__corner-handle`"
-        class="group/handle absolute end-0 bottom-0 z-1 flex size-6 cursor-nwse-resize touch-none items-center justify-center rounded-(--shape-control)"
+        :class="CORNER_HANDLE_CLASS"
         @pointerdown="startResize($event, 'both')"
         @pointermove="moveResize"
         @pointerup="stopResize"

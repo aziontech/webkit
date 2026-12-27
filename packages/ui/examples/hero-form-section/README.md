@@ -30,13 +30,7 @@ Example:
 
 Site JSON: [`site-contact-split.json`](./site-contact-split.json)
 
-<hr
-  style={{
-    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
-    border: 0,
-    borderTop: '1px solid var(--border-default)'
-  }}
-/>
+---
 
 ### Under attack
 

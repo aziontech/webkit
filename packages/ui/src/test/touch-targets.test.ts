@@ -10,9 +10,14 @@ import StateErrorPage from '../../blocks/state/state-error-page/variants/server-
 import AccordionDefault from '../../examples/accordion/default.vue'
 import AppHeaderWithAccount from '../../examples/app-header/with-account.vue'
 import AppLayoutDefault from '../../examples/app-layout/default.vue'
+import AppLayoutSplitPanelSide from '../../examples/app-layout/split-panel-side.vue'
+import ArticleBodyDefault from '../../examples/article-body-section/default.vue'
 import ArticleHighlightAutoplay from '../../examples/article-highlight-section/autoplay.vue'
+import AudioPlayerDefault from '../../examples/audio-player/default.vue'
+import BrowserFrameDefault from '../../examples/browser-frame/default.vue'
 import ButtonGroupDefault from '../../examples/button-group/default.vue'
 import ChartTooltipTotal from '../../examples/chart/tooltip-total.vue'
+import ChartCardResizable from '../../examples/chart-card/resizable.vue'
 import ChartCardWithControls from '../../examples/chart-card/with-controls.vue'
 import ChipSelectable from '../../examples/chip/selectable.vue'
 import CitationDefault from '../../examples/citation/default.vue'
@@ -27,6 +32,9 @@ import ConsoleShowcaseDefault from '../../examples/console-showcase-section/defa
 import ContributionGraphDefault from '../../examples/contribution-graph/default.vue'
 import DashboardGridEditing from '../../examples/dashboard-grid/editing.vue'
 import DatePickerDefault from '../../examples/date-picker/default.vue'
+import DatePickerSizes from '../../examples/date-picker/sizes.vue'
+import DatePickerWithTime from '../../examples/date-picker/with-time.vue'
+import DateRangePickerAbsolute from '../../examples/date-range-picker/absolute.vue'
 import DocTableOfContentsDefault from '../../examples/doc-table-of-contents/default.vue'
 import DonutChartDefault from '../../examples/donut-chart/default.vue'
 import DropdownMenuSelected from '../../examples/dropdown-menu/selected.vue'
@@ -38,6 +46,7 @@ import HighlightButtonSizes from '../../examples/highlight-button/sizes.vue'
 import HintDefault from '../../examples/hint/default.vue'
 import HoverCardDefault from '../../examples/hover-card/default.vue'
 import InputDefault from '../../examples/input/default.vue'
+import LogViewerLevels from '../../examples/log-viewer/levels.vue'
 import MarkdownEditorDefault from '../../examples/markdown-editor/default.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
 import MultiSelectSearchable from '../../examples/multi-select/searchable.vue'
@@ -51,6 +60,8 @@ import PromptInputShortcutMenus from '../../examples/prompt-input/shortcut-menus
 import RadioGroupDefault from '../../examples/radio-group/default.vue'
 import RatingDefault from '../../examples/rating/default.vue'
 import ReasoningDefault from '../../examples/reasoning/default.vue'
+import ResizableDefault from '../../examples/resizable/default.vue'
+import ResizableVertical from '../../examples/resizable/vertical.vue'
 import SelectDefault from '../../examples/select/default.vue'
 import SettingsGroupCollapsible from '../../examples/settings-group/collapsible.vue'
 import SettingsGroupDefault from '../../examples/settings-group/default.vue'
@@ -61,6 +72,8 @@ import TabsDefault from '../../examples/tabs/default.vue'
 import ToggleGroupSizes from '../../examples/toggle-group/sizes.vue'
 import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
+import TutorialPanelDefault from '../../examples/tutorial-panel/default.vue'
+import VideoPlayerDefault from '../../examples/video-player/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
 import Brand from '../components/content/brand/brand.vue'
 import Tag from '../components/content/tag/tag.vue'
@@ -346,7 +359,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       expect(buttons.some((button) => button.getBoundingClientRect().height < 40)).toBe(true)
     })
 
-    it('NumberInput steppers are 44px tall to the touch', async () => {
+    it('NumberInput steppers answer across 44 x 44 side by side', async () => {
       await touch()
       const view = await mount(NumberInputDefault)
       const steppers = Array.from(
@@ -354,7 +367,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       )
       expect(steppers).toHaveLength(2)
       for (const stepper of steppers) {
-        expect(stepper.getBoundingClientRect().width).toBeGreaterThanOrEqual(39)
+        expect(hitSpan(stepper, 'x')).toBeGreaterThanOrEqual(44)
         expect(hitSpan(stepper, 'y')).toBeGreaterThanOrEqual(44)
       }
     })
@@ -732,7 +745,137 @@ describe('tap targets on a coarse pointer (styled)', () => {
         '[data-testid="app-layout__split-separator"]'
       )!
       expect(getComputedStyle(separator).touchAction).toBe('none')
-      expect(hitSpan(separator, 'y')).toBeGreaterThanOrEqual(40)
+      expect(hitSpan(separator, 'y')).toBeGreaterThanOrEqual(44)
+    })
+
+    const expectTouchTarget = async (control: HTMLElement) => {
+      control.scrollIntoView({ block: 'center' })
+      await settle()
+      expect(hitSpan(control, 'x'), control.dataset['testid']).toBeGreaterThanOrEqual(44)
+      expect(hitSpan(control, 'y'), control.dataset['testid']).toBeGreaterThanOrEqual(44)
+    }
+
+    it.each([
+      ['under the content', AppLayoutDefault, 390],
+      ['beside the content', AppLayoutSplitPanelSide, 1280]
+    ])(
+      'the AppLayout split panel %s gives its separator and every header button 44 x 44',
+      async (_name, component, width) => {
+        await touch()
+        await page.viewport(width, 844)
+        const view = await mount(component)
+        const controls = view.container.querySelectorAll<HTMLElement>(
+          '[data-testid="app-layout__split-separator"], [data-testid="app-layout__split-position"], [data-testid="app-layout__split-close"]'
+        )
+        expect(controls.length).toBe(width === 390 ? 2 : 3)
+        for (const control of controls) await expectTouchTarget(control)
+      }
+    )
+
+    it.each([
+      ['Resizable handle', ResizableDefault, 'resizable-handle', 4],
+      ['vertical Resizable handle', ResizableVertical, 'resizable-handle', 4],
+      ['BrowserFrame width handle', BrowserFrameDefault, 'browser-frame__width-handle', 24],
+      ['BrowserFrame height handle', BrowserFrameDefault, 'browser-frame__height-handle', 24],
+      ['BrowserFrame corner handle', BrowserFrameDefault, 'browser-frame__corner-handle', 24],
+      ['ChartCard resize handle', ChartCardResizable, 'chart-card-resize-handle', 24],
+      ['ArticleBodySection back link', ArticleBodyDefault, 'article-body-section__back', 40],
+      ['VideoPlayer seek bar', VideoPlayerDefault, 'video-player__seek__control', 44],
+      ['AudioPlayer seek bar', AudioPlayerDefault, 'audio-player__seek__control', 44]
+    ])(
+      'the %s answers across 44 x 44 and keeps its drawn size',
+      async (_name, component, id, drawn) => {
+        await touch()
+        const view = await mount(component)
+        const control = await waitFor(() => view.getAllByTestId(id)[0]!)
+        const box = control.getBoundingClientRect()
+        expect(Math.round(Math.min(box.width, box.height))).toBeLessThanOrEqual(drawn)
+        await expectTouchTarget(control)
+      }
+    )
+
+    it('the AudioPlayer transcript and the seek bar above it both answer across 44px', async () => {
+      await touch()
+      const view = await mount(AudioPlayerDefault)
+      await expectTouchTarget(view.container.querySelector<HTMLElement>('summary')!)
+      await expectTouchTarget(view.getByTestId('audio-player__seek__control'))
+    })
+
+    it('LogViewer level toggles answer across 44px, clear of the search field under them', async () => {
+      await touch()
+      const view = await mount(LogViewerLevels)
+      const levels = view.getAllByTestId('log-viewer-header__level')
+      expect(levels.length).toBeGreaterThan(1)
+      for (const level of levels) {
+        expect(level.getBoundingClientRect().height).toBe(28)
+        await expectTouchTarget(level)
+      }
+    })
+
+    it.each([
+      ['DatePicker, small, on a phone', DatePickerSizes, 'date-picker', 0, 360, 32],
+      ['DatePicker, medium, on a phone', DatePickerSizes, 'date-picker', 1, 360, 36],
+      ['DatePicker, large, on a phone', DatePickerSizes, 'date-picker', 2, 360, 40],
+      ['DatePicker, small, on a tablet', DatePickerSizes, 'date-picker', 0, 820, 32],
+      ['DatePicker, large, on a tablet', DatePickerSizes, 'date-picker', 2, 820, 40],
+      ['DateRangePicker on a phone', DateRangePickerAbsolute, 'date-range-picker', 0, 360, 36],
+      ['DateRangePicker on a tablet', DateRangePickerAbsolute, 'date-range-picker', 0, 820, 36]
+    ])(
+      'every day of the %s answers across 44 x 44 without a taller cell',
+      async (_name, component, id, index, width, height) => {
+        await touch()
+        await page.viewport(width, 844)
+        const view = await mount(component)
+        await fireEvent.click(view.getAllByTestId(`${id}__trigger`)[index]!)
+        const days = await waitFor(() => {
+          const found = byTestId(document.body, `${id}__day`)
+          expect(found.length).toBeGreaterThanOrEqual(28)
+          return found
+        })
+        const panel = byTestId(document.body, `${id}__popover`)[0]!
+        await Promise.all(panel.getAnimations({ subtree: true }).map((motion) => motion.finished))
+        for (const day of days) {
+          expect(day.getBoundingClientRect().height).toBe(height)
+          await expectTouchTarget(day)
+        }
+        expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth)
+      }
+    )
+
+    it.each([
+      ['DatePicker', DatePickerWithTime, 'date-picker'],
+      ['DateRangePicker', DateRangePickerAbsolute, 'date-range-picker']
+    ])('%s stacks Apply and Cancel 44px apart on a phone', async (_name, component, id) => {
+      await touch()
+      const view = await mount(component)
+      await fireEvent.click(view.getAllByTestId(`${id}__trigger`)[0]!)
+      const apply = await waitFor(() => view.getByTestId(`${id}__apply`))
+      await expectTouchTarget(apply)
+      await expectTouchTarget(view.getByTestId(`${id}__cancel`))
+    })
+
+    it('TutorialPanel hotspots answer across 44 x 44, clear of the control they mark', async () => {
+      await touch()
+      const view = await mount(TutorialPanelDefault)
+      await fireEvent.click(view.getAllByTestId('tutorial-panel__start')[0]!)
+      await fireEvent.click(await view.findByTestId('tutorial-panel-hotspot__close'))
+      await waitFor(() => expect(view.queryByTestId('tutorial-panel-hotspot__close')).toBeNull())
+      const markers = view.getAllByTestId('tutorial-panel-hotspot__marker')
+      expect(markers.length).toBeGreaterThan(1)
+      for (const marker of markers) {
+        expect(marker.getBoundingClientRect().width).toBe(24)
+        await expectTouchTarget(marker)
+        const marked = marker.closest('[data-slot="tutorial-panel-hotspot"]')!
+        const control = marked.querySelector<HTMLElement>(
+          'button:not([data-testid="tutorial-panel-hotspot__marker"])'
+        )
+        if (!control) continue
+        const box = control.getBoundingClientRect()
+        const middle = box.top + box.height / 2
+        expect(hits(control, box.left + 1, middle)).toBe(true)
+        expect(hits(control, box.right - 1, middle)).toBe(true)
+      }
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390)
     })
 
     const HistoryList = {

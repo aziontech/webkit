@@ -10,6 +10,7 @@
 
   const BUTTON_CLASS =
     'relative inline-flex shrink-0 items-center justify-center px-(--spacing-xs) text-label-sm text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'first:rounded-s-[calc(var(--shape-control)-1px)] last:rounded-e-[calc(var(--shape-control)-1px)] ' +
     'hover:text-(--text-default) focus-ring motion-reduce:transition-none'
 </script>
 

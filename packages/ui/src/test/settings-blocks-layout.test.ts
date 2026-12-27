@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { defineComponent, h } from 'vue'
 
-import SettingsCannedResponses from '../../blocks/settings/settings-canned-responses/settings-canned-responses.vue'
+import SettingsCannedResponses from '../../blocks/settings/settings-canned-responses/variants/preview.vue'
 import { useToastRegion } from './toast-region'
 
 useToastRegion()

@@ -94,9 +94,13 @@
   onMounted(() => context?.registerHotspot(props.hotspotId))
   onBeforeUnmount(() => context?.unregisterHotspot(props.hotspotId))
 
+  const ROOT_CLASS =
+    'group/hotspot inline-flex max-w-full items-center gap-(--spacing-2xs) data-[marker]:data-[side=end]:pe-(--spacing-xs) data-[marker]:data-[side=start]:ps-(--spacing-xs) ' +
+    'pointer-coarse:data-[marker]:gap-(--spacing-sm) pointer-coarse:data-[marker]:data-[side=end]:pe-(--spacing-sm) pointer-coarse:data-[marker]:data-[side=start]:ps-(--spacing-sm)'
+
   const MARKER_CLASS =
     'relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-full) outline-none ' +
-    "before:absolute before:-inset-2 before:content-[''] focus-ring-offset"
+    "before:absolute before:-inset-2 before:content-[''] pointer-coarse:before:-inset-2.5 focus-ring-offset"
 
   const DOT_CLASS =
     'relative size-3 rounded-(--radius-full) border-2 border-(--primary) bg-(--bg-surface) transition-colors duration-fast-02 ease-productive-entrance ' +
@@ -112,7 +116,7 @@
     :data-side="side"
     :data-marker="entry ? true : null"
     :data-active="isCurrent || null"
-    class="group/hotspot inline-flex max-w-full items-center gap-(--spacing-2xs) data-[marker]:data-[side=end]:pe-(--spacing-xs) data-[marker]:data-[side=start]:ps-(--spacing-xs)"
+    :class="ROOT_CLASS"
   >
     <slot v-if="side !== 'start'" />
     <Popover

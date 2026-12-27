@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
 import DetailTicket from '../../blocks/detail/detail-ticket/detail-ticket.vue'
+import { sampleTicketPage } from '../../blocks/detail/detail-ticket/sample'
 import Card from '../components/content/card/card.vue'
 import Subheader from '../components/layout/subheader/subheader.vue'
 
@@ -26,7 +27,7 @@ describe('a band heading over its content (styled)', () => {
   })
 
   it('lines the ticket Conversation heading up with its message cards', () => {
-    const view = render(DetailTicket)
+    const view = render(DetailTicket, { props: sampleTicketPage })
     const heading = Array.from(view.container.querySelectorAll('h2')).find(
       (el) => el.textContent?.trim() === 'Conversation'
     )!

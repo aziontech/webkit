@@ -204,8 +204,9 @@
 
   const FOOTER_CLASS =
     'flex flex-col gap-(--spacing-sm) border-t border-(--border-default) p-(--spacing-sm) ' +
-    'data-[size=small]:max-w-[calc(7*var(--size-8)_+_2*var(--spacing-sm))] data-[size=medium]:max-w-[calc(7*var(--size-9)_+_2*var(--spacing-sm))] ' +
-    'data-[size=large]:max-w-[calc(7*var(--size-10)_+_2*var(--spacing-sm))] max-sm:data-[size]:max-w-none ' +
+    'max-w-[calc(7*var(--date-picker-day-width)_+_2*var(--spacing-sm))] data-[size=small]:[--date-picker-day-width:var(--size-8)] ' +
+    'data-[size=medium]:[--date-picker-day-width:var(--size-9)] data-[size=large]:[--date-picker-day-width:var(--size-10)] pointer-coarse:data-[size]:[--date-picker-day-width:var(--height-touch)] ' +
+    'max-sm:data-[size]:max-w-none ' +
     'data-[horizontal]:sm:min-w-(--container-3xs) data-[horizontal]:sm:max-w-none data-[horizontal]:sm:border-t-0 data-[horizontal]:sm:border-s'
 
   defineExpose({
@@ -339,7 +340,7 @@
 
           <div
             v-if="showApply"
-            class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch"
+            class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch pointer-coarse:max-sm:gap-(--spacing-sm)"
           >
             <Button
               :label="t('datePicker.cancel')"

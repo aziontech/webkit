@@ -271,7 +271,7 @@
 
       <span
         v-if="showButtons"
-        class="relative z-(--z-control) flex h-full w-16 shrink-0 flex-row-reverse self-stretch border-s border-(--border-input) pointer-coarse:w-20"
+        class="relative z-(--z-control) flex h-full w-16 shrink-0 flex-row-reverse self-stretch border-s border-(--border-input) pointer-coarse:w-22.5"
       >
         <button
           type="button"

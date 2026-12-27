@@ -342,16 +342,14 @@ describe('AudioPlayer', () => {
     expect(details.textContent).toContain('acme-store is live')
   })
 
-  it('gives the transcript summary a 24 px hit area, 40 px on a coarse pointer', () => {
+  it('gives the transcript summary a 24 px hit area, 44 px on a coarse pointer', () => {
     const view = render(Default)
     const summary = view.getByTestId(`${TEST_ID}__transcript`).querySelector('summary')!
     const layer = summary.querySelector('[data-slot="touch-target"]')
     expect(summary.classList.contains('relative')).toBe(true)
     expect(layer?.getAttribute('aria-hidden')).toBe('true')
     expect(layer?.classList.contains('inset-y-[min(0rem,calc(50%-12px))]')).toBe(true)
-    expect(layer?.classList.contains('pointer-coarse:inset-y-[min(0rem,calc(50%-20px))]')).toBe(
-      true
-    )
+    expect(layer?.classList.contains('pointer-coarse:h-(--height-touch)')).toBe(true)
     expect(summary.textContent?.trim()).toBe('Transcript')
   })
 

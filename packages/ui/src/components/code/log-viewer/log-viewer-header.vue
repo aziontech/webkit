@@ -53,11 +53,11 @@
   }
 
   const ROOT_CLASS =
-    'flex shrink-0 flex-col gap-(--spacing-sm) border-b border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-sm) ' +
+    'flex shrink-0 flex-col gap-(--spacing-sm) border-b border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-sm) pointer-coarse:gap-(--spacing-md) ' +
     'sm:h-(--height-bar-md) sm:flex-row sm:items-center sm:justify-between sm:py-0'
 
   const START_CLASS =
-    '-my-1.5 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-1.5 ps-1 -ms-1 pe-1 -me-1 ' +
+    '-my-2 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-2 ps-1 -ms-1 pe-1 -me-1 ' +
     '[scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden'
 
   const LEVEL_CLASS =
@@ -67,7 +67,7 @@
     "before:absolute before:inset-0 before:content-[''] hover:border-(--border-strong) hover:text-(--text-default) focus-ring-offset " +
     'disabled:cursor-not-allowed disabled:opacity-60 ' +
     'data-[active]:border-(--border-selected) data-[active]:bg-(--bg-selected) data-[active]:text-(--text-default) ' +
-    'motion-reduce:transition-none pointer-coarse:before:-inset-y-2'
+    'motion-reduce:transition-none pointer-coarse:before:-inset-y-2.25'
 
   const LEVEL_DOT_CLASS =
     'size-2 shrink-0 rounded-full bg-(--text-muted) ' +

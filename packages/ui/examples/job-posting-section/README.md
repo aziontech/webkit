@@ -16,7 +16,7 @@ Example: [`default.vue`](./default.vue)
 
 The failure alert under the form (`failed`) and a button that opens the confirmation dialog (`submitted`).
 
-Example: [`states.vue`](./states.vue)
+Example: [`loading.vue`](./loading.vue), [`error.vue`](./error.vue), [`submitted.vue`](./submitted.vue)
 
 ### Site
 
@@ -29,7 +29,7 @@ Example: [`site-default.vue`](./site-default.vue)
 Add this entry to the `sections` array of the page JSON, after the title band. `_id` picks the block and `props` are bound straight onto it:
 
 - `area`, `title` and `facets` (`label`, `icon`) fill the rail; `applyLabel` is its button, which links to `#` plus `form.anchor`.
-- `sections[]` are the description rows: a `title` and `blocks`, each `{ variant: 'text', text }` or `{ type: 'list', items }`.
+- `sections[]` are the description rows: a `title` and `blocks`, each `{ type: 'text', text }` or `{ type: 'list', items }`.
 - `form` is the application form: `title`, `description`, `submitLabel`, `anchor` and `fields` (`name`, `type` of `text`, `email`, `phone`, `url` or `file`, `label`, `required`, `helper`, `accept`).
 - `messages` holds the field messages, the failure alert, the confirmation dialog copy and the browse button label.
 - `secondaryAction` is the dialog's link back to the open positions.

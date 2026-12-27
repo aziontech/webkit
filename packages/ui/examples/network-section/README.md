@@ -31,13 +31,7 @@ Example:
 
 Site JSON: [`site-client-quotes.json`](./site-client-quotes.json)
 
-<hr
-  style={{
-    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
-    border: 0,
-    borderTop: '1px solid var(--border-default)'
-  }}
-/>
+---
 
 ### Benefits
 

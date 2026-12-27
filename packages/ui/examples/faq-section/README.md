@@ -26,13 +26,7 @@ Example:
 
 Site JSON: [`site-with-link.json`](./site-with-link.json)
 
-<hr
-  style={{
-    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
-    border: 0,
-    borderTop: '1px solid var(--border-default)'
-  }}
-/>
+---
 
 ### Plain
 
@@ -52,13 +46,7 @@ Example:
 
 Site JSON: [`site-plain.json`](./site-plain.json)
 
-<hr
-  style={{
-    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
-    border: 0,
-    borderTop: '1px solid var(--border-default)'
-  }}
-/>
+---
 
 ### Rich answers
 
@@ -70,7 +58,7 @@ Example: [`site-rich-answers.vue`](./site-rich-answers.vue)
 
 Add this entry to the `sections` array of the page JSON. `_id` picks the block and `props` fill it:
 
-- `anchor`, `title` and `items` work as in the stories above.
+- `anchor`, `title` and `items` work as in the examples above.
 - A blank line (`\n\n` in the JSON string) starts a new paragraph.
 - Lines that start with `- ` form a bullet list; keep the list in its own block, after a blank line.
 - Inline markdown works inside paragraphs and list items alike: `[label](href)` links, `**bold**` and `*italic*`. Absolute `https://` links open in a new tab.

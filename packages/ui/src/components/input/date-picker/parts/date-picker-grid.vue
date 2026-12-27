@@ -191,9 +191,13 @@
     turnPage(step)
     if (step < 0 ? previousDisabled.value : nextDisabled.value) focusActiveCell()
   }
+  const DAY_COLUMN_CLASS =
+    'data-[size=small]:min-w-8 data-[size=medium]:min-w-9 data-[size=large]:min-w-10 pointer-coarse:sm:data-[size]:min-w-11'
+
   const DAY_CLASS =
-    'flex items-center justify-center text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'relative flex items-center justify-center text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface-raised) ' +
+    "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:inset-y-[min(0rem,calc(50%-22px))] pointer-coarse:before:content-[''] " +
     'w-full data-[size=small]:h-8 data-[size=small]:text-body-xs data-[size=medium]:h-9 data-[size=medium]:text-body-sm data-[size=large]:h-10 data-[size=large]:text-body-md ' +
     'data-[band=none]:rounded-(--shape-control) data-[band=none]:hover:bg-(--bg-hover) data-[band=single]:rounded-(--shape-control) data-[band=single]:bg-(--secondary-selected) ' +
     'data-[band=single]:text-(--secondary-foreground) data-[band=start]:rounded-s-(--shape-control) data-[band=start]:bg-(--secondary-selected) ' +
@@ -307,14 +311,18 @@
                 :key="`weekday-${index}`"
                 role="columnheader"
                 :data-size="size"
-                class="text-label-sm flex flex-1 items-start justify-center text-(--text-muted) data-[size=small]:min-w-8 data-[size=medium]:min-w-9 data-[size=large]:min-w-10"
+                class="text-label-sm flex flex-1 items-start justify-center text-(--text-muted)"
+                :class="DAY_COLUMN_CLASS"
               >
                 <span aria-hidden="true">{{ weekday.narrow }}</span>
                 <span class="sr-only">{{ weekday.long }}</span>
               </span>
             </div>
 
-            <div class="flex flex-col gap-(--spacing-2xs)">
+            <div
+              :data-size="size"
+              class="flex flex-col gap-(--spacing-2xs) pointer-coarse:data-[size=small]:gap-(--spacing-sm) pointer-coarse:data-[size=medium]:gap-(--spacing-xs)"
+            >
               <div
                 v-for="(week, weekIndex) in monthGrid.weeks"
                 :key="`week-${weekIndex}`"
@@ -328,7 +336,8 @@
                   :aria-selected="day.selected || undefined"
                   :aria-current="day.today ? 'date' : undefined"
                   :data-size="size"
-                  class="flex-1 leading-none data-[size=small]:min-w-8 data-[size=medium]:min-w-9 data-[size=large]:min-w-10"
+                  class="flex-1 leading-none"
+                  :class="DAY_COLUMN_CLASS"
                 >
                   <button
                     type="button"

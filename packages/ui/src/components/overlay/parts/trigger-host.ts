@@ -71,6 +71,8 @@ const NON_TEXT_INPUTS = [
 
 const POPUP_ARIA = ['aria-expanded', 'aria-haspopup', 'aria-controls']
 
+const HOST_CLASS = 'relative rounded-(--shape-button) has-[>[data-variant=circle]]:rounded-full'
+
 const TOUCH_TARGET_CLASS = 'absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block'
 
 function isTextEntry(el: globalThis.HTMLElement): boolean {
@@ -188,7 +190,7 @@ export const TriggerHost = defineComponent({
       if (merge(nodes, () => ({ ...props.aria, id: props.controlId })))
         return h('span', { ref: hostEl }, nodes)
       if (!isInert(nodes)) return h('span', { ref: hostEl }, nodes)
-      return h('span', { ref: hostEl, class: 'relative', ...hostAttrs() }, [
+      return h('span', { ref: hostEl, class: HOST_CLASS, ...hostAttrs() }, [
         ...nodes,
         h('span', { 'aria-hidden': 'true', 'data-slot': 'touch-target', class: TOUCH_TARGET_CLASS })
       ])

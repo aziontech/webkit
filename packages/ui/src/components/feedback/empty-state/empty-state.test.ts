@@ -164,7 +164,7 @@ describe('EmptyState', () => {
     }
   )
 
-  it('spaces each size with the semantic spacing steps only (A8-C08-3)', () => {
+  it('spaces each size with the semantic spacing steps only', () => {
     const { getByTestId } = render(EmptyState, { props: { title: 'Empty' } })
     const classes = getByTestId('empty-state').className.split(/\s+/)
     expect(classes).toEqual(

@@ -6,6 +6,11 @@ import { page, userEvent } from 'vitest/browser'
 import { h } from 'vue'
 
 import DeploymentSettings from '../../blocks/account/account-deployment-settings/account-deployment-settings.vue'
+import {
+  sampleDefaults,
+  sampleServices,
+  sampleSettings
+} from '../../blocks/account/account-deployment-settings/sample'
 import { signedInAccount } from '../../blocks/auth/auth-sign-in/sample'
 import OauthConsent from '../../blocks/auth/auth-sign-in/variants/oauth-consent.vue'
 import DeleteSettingsRow from '../../blocks/edit/edit-delete-dialog/variants/settings-row.vue'
@@ -60,7 +65,14 @@ describe('clipped content', () => {
 
   it('keeps the shared-setting tag inside the services header at 320px', async () => {
     await page.viewport(320, 700)
-    const view = render(DeploymentSettings, { props: { tab: 'services' } })
+    const view = render(DeploymentSettings, {
+      props: {
+        tab: 'services',
+        settings: sampleSettings,
+        services: sampleServices,
+        defaults: sampleDefaults
+      }
+    })
     const tag = await vi.waitFor(() => view.getByText(/on a Shared Setting/))
     const header = tag.closest('header') as HTMLElement
     expect(tag.getBoundingClientRect().right).toBeLessThanOrEqual(

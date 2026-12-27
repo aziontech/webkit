@@ -55,7 +55,7 @@
       {{ error }}
     </p>
     <div
-      class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch"
+      class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch pointer-coarse:max-sm:gap-(--spacing-sm)"
     >
       <Select
         v-if="offersRefresh"

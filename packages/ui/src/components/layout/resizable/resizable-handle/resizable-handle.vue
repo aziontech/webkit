@@ -136,7 +136,7 @@
 
   const ROOT_CLASS =
     'relative z-10 shrink-0 touch-none bg-(--border-default) outline-none ' +
-    'data-[orientation=horizontal]:pointer-coarse:before:-inset-x-4.5 data-[orientation=vertical]:pointer-coarse:before:-inset-y-4.5 ' +
+    'data-[orientation=horizontal]:pointer-coarse:before:-inset-x-5 data-[orientation=vertical]:pointer-coarse:before:-inset-y-5 ' +
     "transition-colors duration-fast-02 ease-productive-entrance before:absolute before:content-[''] hover:bg-(--border-strong) focus-visible:bg-(--accent) focus-ring-offset " +
     'data-[orientation=horizontal]:w-(--spacing-2xs) not-data-[disabled]:data-[orientation=horizontal]:cursor-col-resize data-[orientation=horizontal]:before:inset-y-0 ' +
     'data-[orientation=horizontal]:before:-inset-x-2 data-[orientation=vertical]:h-(--spacing-2xs) not-data-[disabled]:data-[orientation=vertical]:cursor-row-resize ' +

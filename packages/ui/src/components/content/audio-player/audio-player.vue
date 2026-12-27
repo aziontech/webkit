@@ -403,7 +403,7 @@
         <span
           aria-hidden="true"
           data-slot="touch-target"
-          class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-y-[min(0rem,calc(50%-20px))]"
+          class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:-top-3 pointer-coarse:bottom-auto pointer-coarse:h-(--height-touch)"
         />
       </summary>
       <p
