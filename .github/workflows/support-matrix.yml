@@ -1,0 +1,90 @@
+name: Supported versions
+
+# Azion UI in a fresh create-vite app, outside the monorepo, on the lowest and the newest Vue,
+# TypeScript and Node it supports, and installed with every package manager. One job packs the
+# packages; each cell installs them, runs `init`, type-checks every export, builds, renders on the
+# server and runs `doctor` (packages/ui/scripts/test-support-matrix.mjs, `test:support-matrix`).
+# It needs the npm registry, so it runs every night (nightly.yml) and by hand. Not a required check.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: support-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    name: Pack the packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and pack
+        run: node packages/ui/scripts/test-support-matrix.mjs --pack "$RUNNER_TEMP/tarballs"
+
+      - name: Upload the tarballs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: support-tarballs
+          path: ${{ runner.temp }}/tarballs/
+          retention-days: 1
+
+  app:
+    name: ${{ matrix.name }}
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Lowest versions, node: '22', versions: lowest, manager: npm }
+          - { name: Newest versions, node: '26', versions: newest, manager: npm }
+          - { name: Install with pnpm, node: '24', versions: newest, manager: pnpm }
+          - { name: Install with yarn, node: '24', versions: newest, manager: yarn }
+          - { name: Install with bun, node: '24', versions: newest, manager: bun }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+
+      - name: Download the tarballs
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: support-tarballs
+          path: ${{ runner.temp }}/tarballs
+
+      - name: Install, type-check, build and render the app
+        env:
+          VERSIONS: ${{ matrix.versions }}
+          MANAGER: ${{ matrix.manager }}
+        run: >-
+          node packages/ui/scripts/test-support-matrix.mjs
+          --tarballs "$RUNNER_TEMP/tarballs"
+          --vue "$VERSIONS" --typescript "$VERSIONS" --manager "$MANAGER"

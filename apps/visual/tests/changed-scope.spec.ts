@@ -42,8 +42,17 @@ test('changed scope: an example or a block file probes only itself', () => {
   })
 })
 
-test('changed scope: specs, docs and baselines probe nothing', () => {
+test('changed scope: a new or changed example image compares its component', () => {
   expect(
-    scope('ROADMAP.md', '.specs/button.md', 'apps/visual/baselines/examples/button/x.png')
+    scope(
+      'apps/visual/baselines/examples/button/outline--light-1280.png',
+      'apps/visual/baselines/states/select/default-open--dark.png'
+    )
+  ).toEqual({ all: false, examples: ['button', 'select'], blocks: [] })
+})
+
+test('changed scope: specs, docs and the images of blocks and demos probe nothing', () => {
+  expect(
+    scope('ROADMAP.md', '.specs/button.md', 'apps/visual/baselines/blocks/view/x.png')
   ).toEqual({ all: false, examples: [], blocks: [] })
 })

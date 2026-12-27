@@ -11,6 +11,7 @@ const index = JSON.parse(readFileSync(join(ROOT, 'packages/ui/catalog/demos.json
   routes: { path: string; url: string | null }[]
 }
 const MAX_VISITS = 400
+const PAGES_AT_ONCE = 6
 const NOT_FOUND = /not found/i
 
 const origin = new URL(DEMOS).origin
@@ -56,9 +57,7 @@ test('demo links: the base path is stripped only on a segment boundary', () => {
   expect(appPath('/other', '/demos')).toBe('/other')
 })
 
-test('no in-app link of a demo lands on a not-found page or logs an error', async ({ page }) => {
-  test.setTimeout(20 * 60_000)
-  await prepare(page, { theme: 'light', width: 1280 })
+function watchErrors(page: Page) {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
@@ -72,6 +71,11 @@ test('no in-app link of a demo lands on a not-found page or logs an error', asyn
     if (new URL(request.url()).origin !== origin || CANCELED.test(reason)) return
     errors.push(`failed ${request.url()} (${reason})`)
   })
+  return errors
+}
+
+test('no in-app link of a demo lands on a not-found page or logs an error', async ({ context }) => {
+  test.setTimeout(20 * 60_000)
   const starts = index.routes.flatMap((route) => (route.url ? [route.url] : []))
   const queue = [...new Set(starts)]
   const seen = new Set(queue)
@@ -79,19 +83,19 @@ test('no in-app link of a demo lands on a not-found page or logs an error', asyn
   const escaping = new Set<string>()
   const pageErrors: string[] = []
   let visits = 0
-  while (queue.length && visits < MAX_VISITS) {
-    const path = queue.shift() as string
-    visits++
+  let busy = 0
+
+  async function visit(page: Page, errors: string[], path: string) {
     errors.length = 0
     await page.goto(`${DEMOS}${path}`)
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined)
-    if (outsideBase(new URL(page.url()).pathname)) continue
+    if (outsideBase(new URL(page.url()).pathname)) return
     if (errors.length) pageErrors.push(`${path}: ${[...new Set(errors)].join(' | ')}`)
     if (await landedOnNotFound(page)) {
       failures.push(path)
-      continue
+      return
     }
-    if (!starts.includes(path)) continue
+    if (!starts.includes(path)) return
     const found = await links(page)
     for (const pathname of found.outside) escaping.add(`${path} -> ${pathname}`)
     for (const link of found.inside) {
@@ -100,6 +104,28 @@ test('no in-app link of a demo lands on a not-found page or logs an error', asyn
       queue.push(link)
     }
   }
+
+  async function crawl() {
+    const page = await context.newPage()
+    await prepare(page, { theme: 'light', width: 1280 })
+    const errors = watchErrors(page)
+    while (visits < MAX_VISITS && (queue.length || busy)) {
+      const path = queue.shift()
+      if (!path) {
+        await page.waitForTimeout(100)
+        continue
+      }
+      visits++
+      busy++
+      try {
+        await visit(page, errors, path)
+      } finally {
+        busy--
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: PAGES_AT_ONCE }, crawl))
   test.info().annotations.push({
     type: 'crawl',
     description: `${visits} pages visited, ${queue.length} left unvisited (cap ${MAX_VISITS})`

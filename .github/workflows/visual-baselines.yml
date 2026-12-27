@@ -5,8 +5,12 @@ name: Visual baselines
 # on a branch (pnpm update:baselines) after an intended visual change, review the uploaded
 # images (the visual-baseline-review artifact shows each changed file before and after), then
 # commit them to the branch.
+#
+# Every night nightly.yml calls it to compare the whole suite: a pull request compares only the
+# examples its change reaches.
 
 on:
+  workflow_call:
   workflow_dispatch:
     inputs:
       update_baselines:

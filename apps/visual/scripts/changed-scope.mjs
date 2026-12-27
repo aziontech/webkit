@@ -104,7 +104,10 @@ export function changedScope(changed, root = ROOT, graph = importGraph(root)) {
   if (global) return { all: true, reason: global, examples: [], blocks: [] }
   const ui = join(root, 'packages/ui')
   const seeds = []
+  const examples = new Set()
   for (const file of relevant) {
+    const baseline = file.match(/^apps\/visual\/baselines\/(?:examples|states)\/(.+)\/[^/]+$/)
+    if (baseline) examples.add(baseline[1])
     if (!file.startsWith('packages/ui/')) continue
     const abs = join(root, file)
     if (graph.files.has(abs)) {
@@ -128,7 +131,6 @@ export function changedScope(changed, root = ROOT, graph = importGraph(root)) {
     for (const dependent of graph.dependents.get(file) ?? []) visit(dependent)
   }
   seeds.forEach(visit)
-  const examples = new Set()
   const blocks = new Set()
   for (const file of affected) {
     const rel = relative(ui, file)

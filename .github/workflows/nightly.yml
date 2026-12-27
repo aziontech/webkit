@@ -35,13 +35,21 @@ jobs:
     name: Starter apps
     uses: ./.github/workflows/starter-e2e.yml # zizmor: ignore[self-repository]
 
+  versions:
+    name: Supported versions
+    uses: ./.github/workflows/support-matrix.yml # zizmor: ignore[self-repository]
+
+  images:
+    name: Every image
+    uses: ./.github/workflows/visual-baselines.yml # zizmor: ignore[self-repository]
+
   audit:
     name: Audit
     uses: ./.github/workflows/audit-sweep.yml # zizmor: ignore[self-repository]
 
   issue:
     name: Track a failed night in one issue
-    needs: [engines, devices, starters, audit]
+    needs: [engines, devices, starters, versions, images, audit]
     if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -52,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RESULTS: 'Every browser: ${{ needs.engines.result }}. Phones and tablets: ${{ needs.devices.result }}. Starter apps: ${{ needs.starters.result }}. Audit: ${{ needs.audit.result }}.'
+          RESULTS: 'Every browser: ${{ needs.engines.result }}. Phones and tablets: ${{ needs.devices.result }}. Starter apps: ${{ needs.starters.result }}. Supported versions: ${{ needs.versions.result }}. Every image: ${{ needs.images.result }}. Audit: ${{ needs.audit.result }}.'
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |

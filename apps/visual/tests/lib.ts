@@ -117,6 +117,7 @@ export function query(mode: Mode) {
 
 export type ExampleGroup = {
   component: string
+  title: string
   dir: string
   examples: { name: string; file: string }[]
 }
@@ -137,10 +138,12 @@ export function exampleGroups(): ExampleGroup[] {
   return walk(join(AZION_UI, 'examples'), (name) => name === 'examples.json').map((file) => {
     const data = JSON.parse(readFileSync(file, 'utf8')) as {
       component: string
+      title: string
       examples: { name: string; file: string }[]
     }
     return {
       component: data.component,
+      title: data.title,
       dir: relative(join(AZION_UI, 'examples'), dirname(file)),
       examples: data.examples
     }
@@ -207,7 +210,8 @@ const BASELINES = join(ROOT, 'apps/visual/baselines')
 
 /** Whether a new shot has no recorded baseline yet, outside a run that records every baseline. */
 export const pendingBaseline = (path: string) =>
-  !existsSync(join(BASELINES, path)) && test.info().config.updateSnapshots !== 'all'
+  !existsSync(join(BASELINES, path)) &&
+  !['all', 'changed'].includes(test.info().config.updateSnapshots)
 
 /** The committed baselines of one folder that no registered shot compares any more. */
 export const unusedBaselines = (folder: string, used: Set<string>) =>
