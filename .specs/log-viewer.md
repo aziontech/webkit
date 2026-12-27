@@ -3,17 +3,17 @@ name: log-viewer
 category: code
 structure: composition
 status: implemented
-spec_version: 23
+spec_version: 24
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: a2a1039e75795468561f16c539e46b267264185234c4b80a7b407bc123053be2
+checksum: 0963662b8229a81f1d0865996f3daf4f624c14cecfd9cd9149e512c6463c7bbf
 created: 2026-05-26
 last_updated: 2026-12-27
 ---
 
-# Log View — Component Spec
+# LogViewer — Component Spec
 
 ## Purpose
 
@@ -36,7 +36,7 @@ Use LogViewer for build, deploy or runtime log lines, and LogViewer.Steps when t
 - Rows of structured records with columns, sorting or paging: use `table`.
 - The steps of a form or setup the person moves through (no log under each step): use `stepper`.
 - The timed spans of one request or invocation: use `trace`.
-- In a docs Markdown page or the site's page JSON. LogViewer is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): it views a live run log (search, level filter, follow), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site shows sample output as a code fence or `CodeBlock`.
+- In a docs Markdown page or the site's page JSON. LogViewer is app-only (rule `azion-ui-content-channels`): it views a live run log (search, level filter, follow), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site shows sample output as a code fence or `CodeBlock`.
 
 ## Related
 
@@ -182,8 +182,8 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 `LogViewerStep` (exported from `injection-key.ts`, read by `LogViewer.Steps`):
 
-| Field         | Type                                                          | Notes                                                 |
-| ------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| Field        | Type                                                     | Notes                                                                                                                         |
+| ------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `id`          | `string`                                                      | Stable step id; `v-model:open-step` holds it.         |
 | `title`       | `string`                                                      | Step name.                                            |
 | `description` | `string`                                                      | Optional summary or failure reason, in the open step. |
@@ -197,7 +197,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 - `data-disabled` / `data-level` / `data-loading` / `data-error` / `data-bordered` on the LogViewer root
 - `level` is the one severity axis: the level toggles read and write `level`; the warnings shortcut is the `warn` level toggle (it sets and clears `v-model:level`), offered alone when `levels` is empty and kept while it is pressed
 - `error` state: LogViewerContent renders the ListState failed state with the message in place of the log body; copy is hidden
-- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load keep one box. Each of the three bodies is at least `--log-viewer-state-height` tall (15 rem by default; `LogViewer.Steps` sets it to `0` on its step logs, so a pending or skipped step stays compact), and the header keeps its height while loading, so nothing moves when the lines land or fail; a loaded log keeps its own height. Loading, failed, empty and no match all render through `ListState`, which announces each change through `useAnnouncer`. `loading` draws its loading row with `loadingLabel`. Empty is its empty state (No log lines yet.). A failed load (`error`, `data-error`) is never shown as empty: its failed state (Could not load the logs, the `error` message under it) with a secondary small Try again button that emits `retry`, shown while the app listens to it, in the same shape and box as the empty one. Not enough data: one line is still a log, so there is no separate state. No match: a search with no result is the no-match state (No line matches “query”) with Clear search in its `no-match-actions`, and a level filter with no result says No log lines match the current filters.
+- Load states: loading, empty and a failed load keep one box. Each of the three bodies is at least `--log-viewer-state-height` tall (15 rem by default; `LogViewer.Steps` sets it to `0` on its step logs, so a pending or skipped step stays compact), and the header keeps its height while loading, so nothing moves when the lines land or fail; a loaded log keeps its own height. Loading, failed, empty and no match all render through `ListState`, which announces each change through `useAnnouncer`. `loading` draws its loading row with `loadingLabel`. Empty is its empty state (No log lines yet.). A failed load (`error`, `data-error`) is never shown as empty: its failed state (Could not load the logs, the `error` message under it) with a secondary small Try again button that emits `retry`, shown while the app listens to it, in the same shape and box as the empty one. Not enough data: one line is still a log, so there is no separate state. No match: a search with no result is the no-match state (No line matches “query”) with Clear search in its `no-match-actions`, and a level filter with no result says No log lines match the current filters.
 - `empty` state: the ListState empty state (see LogViewerContent above)
 - `loading` state: LogViewerContent renders the ListState loading row + `loadingLabel` in place of the log body
 - Log line `data-type` reflects `line.type` and `data-level` reflects `line.level`; `warn` rows take the warning tint, `error` rows the danger tint and danger text
@@ -313,7 +313,7 @@ the height of a single row the moment the root stopped stretching.
 
 ## Performance
 
-- Bundle budget: `log-viewer` (the compound `index.ts`, every part attached, including `LogViewer.Steps` with `Accordion`, `ToggleGroup` and `Progress`) in `.size-limit.json`, `log-viewer-steps` on its own, `log-viewer-root` 12.95 KB, `log-viewer-header` 10.1 KB, `log-viewer-content` 24.86 KB (initial chunk, with `ListState` and `Button`), `log-viewer-footer` 0.56 KB gzip in `.size-limit.json`.
+- Bundle budget: the `log-viewer` (the compound `index.ts`, every part attached, including `LogViewer.Steps` with `Accordion`, `ToggleGroup` and `Progress`), `log-viewer-steps`, `log-viewer-root`, `log-viewer-header`, `log-viewer-content` (initial chunk, with `ListState` and `Button`) and `log-viewer-footer` entries in `.size-limit.json`.
 - Runtime budget: a 10,000-line log mounts within budget through chunked mounting (above 300 visible lines, chunks of 100); a chunk that scrolls far out of view is unmounted again and keeps its measured height, so scrolling through a long log never keeps every line mounted. The level counts and filters are one pass over `lines`; each line's lowercased search text and its copy text are built once and reused until its `message` changes, so a live tail costs one new line, not the whole log. The `LogViewer with 10k lines and a search: tail 20 appended lines` scenario holds the tail to its budget in `perf-budgets.json`.
 - Heavy parts: none lazy-loaded; off-screen chunks stay unmounted.
 
@@ -323,7 +323,7 @@ the height of a single row the moment the root stopped stretching.
 - Loading: LogViewer with `loading` set; LogViewerContent shows the ListState loading row + label.
 - Empty: no lines: the package empty state; justified because `empty` is a state the component owns.
 - NoMatch: a search that matches nothing shows "No line matches …" with a Clear search action, instead of the empty state.
-- Error: a log that failed to load: the danger state with its message and Try again, in the same box as Loading and Empty; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
+- Error: a log that failed to load: the danger state with its message and Try again, in the same box as Loading and Empty; justified because a failed load must read as a failure, never as empty.
 - Disabled: `disabled` locks the search, level toggles and copy.
 - Borderless: `:bordered="false"` inside a surface that already frames the log (the same name `code-block` uses).
 - WithFooter: `LogViewer.Footer` with a summary and an action; justified because the footer is public anatomy no other example shows.
@@ -343,10 +343,10 @@ the height of a single row the moment the root stopped stretching.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

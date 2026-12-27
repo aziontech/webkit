@@ -3,13 +3,13 @@ name: switch
 category: input
 structure: monolithic
 status: implemented
-spec_version: 21
+spec_version: 22
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: 966c991d9ed68359c7f4eaaff578cd6d8cb7157ad49f5b2ad24753d2f39aae27
+checksum: 984f2852fcca4c570b94b52885148e0daaa1bbfbd8db0c1db9e00d16db6d78a7
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Switch — Component Spec
@@ -135,7 +135,6 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 | Figma variable                                                                 | Temporary primitive                                                                                                         | Follow-up                                                                        |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | handle fill (off) — Figma `--surface-300` (#b2b2b2)                            | inline `bg-(--text-muted)` (closest semantic)                                                                               | `TODO: introduce semantic --fg-handle (or equivalent) in TOKENS.md`              |
-| handle fill (on) — fixed white knob over `--accent` (must not flip with theme) | inline `bg-(--color-base-white)` + lock icon `text-(--color-base-black)` (base primitives, intentionally theme-independent) | `TODO: introduce semantic --fg-handle-on / --fg-handle-on-contrast in TOKENS.md` |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -146,7 +145,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: the control is drawn 36×20; its `data-slot="touch-target"` hit area answers taps across 44×44 on a coarse pointer (TT01), so it needs no wrapper to be reachable on touch.
 - Forced colors: the track border is `CanvasText` (`Highlight` when checked) and the handle opts out of forced colour adjustment (`forced-color-adjust: none`) to paint `CanvasText`, `Highlight` when checked and `GrayText` when disabled; without it the handle's background is forced to `Canvas` and disappears into the track. Tests: `src/test/forced-colors.test.ts`.
-- WAI-ARIA patterns: `switch`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `switch`.
 
 ## Examples
 
@@ -157,7 +156,6 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 - Invalid: use when a setting must be on for the rest of the configuration to work: the enclosing `Field`'s `invalid` sets `aria-invalid` and the danger border, drawn while the switch is off, and `Field.Error` says how to fix it.
 
 <!-- Sizes is omitted: the component has no `size` prop (Figma documents a single 36×20 size). -->
-<!-- `disabled` was added in spec_version 9. It was previously omitted on the grounds that "the v5 field wrapper owns the disabled visual", but a switch is also used bare wherever the label lives outside it (an ItemGroup row, where `Item.Title` is the label) — there the consumer had no wrapper to own the visual, so `:disabled` blocked interaction natively while the control still looked live. Owning `disabled` here is what makes the lock visible at every call site instead of only inside a wrapper. -->
 
 ## Constraints — DO NOT
 
@@ -170,10 +168,10 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

@@ -3,10 +3,10 @@ name: doc-card
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: afd091c0e7f6d9b30e17501c7799cb1cd023bc6f99da3e2ceca0c1bd84c63790
+spec_version: 5
+checksum: 544e4ce3598ad1139b71759968599253146acd05300b493e1708bdd1d5601189
 created: 2026-08-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # DocCard — Component Spec
@@ -116,7 +116,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -126,13 +126,13 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 - ARIA: the accessible name is the card's own title text, the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
 - A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noopener noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only. The arrow mirrors in right-to-left, so it points up and toward the inline end and its hover nudge moves the way it points.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
-- Touch target: the whole tile is the hit area, comfortably over 40×40 px.
+- Touch target: the whole tile is the hit area, well over 44 × 44 px.
 - A link that opens a new tab (`target="_blank"`) carries a visually hidden ` (opens in a new tab)` (`common.newTab`) inside its accessible name, the same words `DocMarkdown` adds to external prose links.
 
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
-- Icons: the chevron mirrors; the external-link arrow does not, but its hover nudge moves toward the end edge (`rtl:group-hover:-translate-x-0.5`).
+- Icons: the chevron mirrors; the external-link arrow mirrors too (`rtl:-scale-x-100`), and its hover nudge moves toward the end edge (`rtl:group-hover:-translate-x-0.5`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: none.
 
@@ -142,7 +142,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 - With eyebrow: the overline above the title.
 - External: an external destination with `target="_blank"`, the diagonal arrow and the new-tab announcement.
 - With actions: a linked card with a `CopyPromptButton` in `actions`. Justified: the root element and the link target change with the slot.
-- Without link: a card with no `href`. Justified: the root element itself changes with `href`, which the linked stories cannot show.
+- Without link: a card with no `href`. Justified: the root element itself changes with `href`, which the linked examples cannot show.
 
 ## Constraints — DO NOT
 
@@ -155,10 +155,10 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

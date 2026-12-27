@@ -3,17 +3,17 @@ name: pagination-button
 category: data
 structure: monolithic
 status: implemented
-spec_version: 7
-checksum: 4170e7abb73566018f07fbd46087a4d090095904bcec47396954e8c5655cf303
+spec_version: 8
+checksum: 13c5afd25e2f461070bb03cfa1639df8507cf81f5af2c81bf3c14cab5a396923
 created: 2026-11-10
-last_updated: 2026-12-03
+last_updated: 2026-12-27
 ---
 
 # PaginationButton — Component Spec
 
 ## Purpose
 
-PaginationButton is one segment of the pagination's numbers strip: a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or (for `type="more"`) an inert, decorative overflow ellipsis (`span`, `aria-hidden`), chosen by `type`. It is the part `pagination` renders in data-driven mode and the one consumers compose by hand in composition mode, where it is reached as `Pagination.Button` (or imported standalone from `@aziontech/ui/pagination-button`). It owns the segment's surface, current-page (`active`) and `disabled` treatment, but not the strip's frame, border or the page state, which belong to the `pagination` root and the consumer.
+PaginationButton is one segment of a pagination's numbers strip. It is a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or (for `type="more"`) an inert, decorative overflow ellipsis (`span`, `aria-hidden`), chosen by `type`. It is the part `pagination` renders in data-driven mode and the one consumers compose by hand in composition mode, where it is reached as `Pagination.Button` (or imported standalone from `@aziontech/ui/pagination-button`). It owns the segment's surface, current-page (`active`) and `disabled` treatment, but not the strip's frame, border or the page state, which belong to the `pagination` root and the consumer.
 
 ## When to use
 
@@ -23,7 +23,7 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 ## When NOT to use
 
 - You know the item count: pass `total` to `pagination` and bind `v-model:page`; it renders and wires every PaginationButton itself.
-- The rows live in a data-driven `table`: set `paginated` on the table instead.
+- The rows live in a `data-table`: set `paginated` on it instead.
 - The control is a previous / next link between documentation pages: use `doc-previous-next`.
 - It is a standalone action outside a pagination strip: use `button` or `icon-button`; this button has no radius or frame of its own except at the strip's ends.
 - It is a "Load more" control at the end of a list: use `button`.
@@ -85,7 +85,7 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 
 | Event   | Payload      | Notes                                                                                                                            |
 | ------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `click` | `MouseEvent` | Fires on activation. Not emitted while `disabled` (the native `disabled` attribute also blocks it), and never for `type="more"`. |
+| `click` | `MouseEvent` | Fires on activation. Not emitted while `disabled` (a disabled number also has the native `disabled` attribute), and never for `type="more"`. |
 
 ## Slots
 
@@ -100,9 +100,9 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 - `data-type` mirrors `type` (`previous` | `next` | `number` | `more`). `previous` renders `az az-chevron-left`, `next` renders `az az-chevron-right`, `more` renders `az az-ellipsis`; only `number` renders the default slot. `number` and `more` carry `var(--bg-surface)`; `previous` and `next` have no surface of their own.
 - `hover` and `active` are two stacked pseudo-element layers (`before:` hover, `after:` active) and are mutually exclusive: pressing hides the hover layer and shows the active layer alone.
 - `data-active` is present when `active` is set; it adds `var(--bg-selected)` and a `var(--border-default)` rule on each inline side that faces a neighbouring segment (the strip's own frame draws the top, the bottom and the two outer ends, so the current page never doubles a line), and sets `aria-current="page"`.
-- `data-disabled` is present when `disabled` is set; the button also gets the native `disabled` attribute and `aria-disabled="true"`, mutes the foreground to `var(--text-disabled)`, shows `cursor-not-allowed`, hides both state layers and keeps the type's own surface.
+- `data-disabled` is present when `disabled` is set; every type gets `aria-disabled="true"`, and a `number` also gets the native `disabled` attribute, while a disabled `previous` or `next` stays focusable and ignores the click, so focus is not lost when Next reaches the last page; it mutes the foreground to `var(--text-disabled)`, shows `cursor-not-allowed`, hides both state layers and keeps the type's own surface.
 - Coarse pointer: a `number`, `previous` or `next` button renders an empty `aria-hidden` `span` (`data-slot="touch-target"`) that is shown only under `pointer-coarse:` and extends the hit area vertically to 44 px; the drawn button does not grow.
-- Test ids: `<pagination testId>__button` when rendered inside a `pagination` (`data-pagination__button` by default), `data-pagination__button` outside one; a consumer `data-testid` wins.
+- Test id: `pagination-button`, inside a `pagination` or outside one; a consumer `data-testid` wins.
 
 ## Motion & Animations
 
@@ -137,8 +137,8 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset`
-- Keyboard map: native button: `Tab` focuses; `Enter` / `Space` activates; a `disabled` button is skipped by `Tab`; the `more` ellipsis is a `span` and never receives focus.
-- ARIA: `aria-current="page"` when `active`; `disabled` attribute and `aria-disabled="true"` when `disabled`; the chevron icons are `aria-hidden="true"`, so `previous` and `next` take their accessible name from a consumer `aria-label` (data-driven `pagination` sets one on both); the `more` ellipsis root is `aria-hidden="true"` and decorative, so it needs no name.
+- Keyboard map: native button: `Tab` focuses; `Enter` / `Space` activates; a disabled `number` is skipped by `Tab`, a disabled `previous` or `next` keeps its tab stop; the `more` ellipsis is a `span` and never receives focus.
+- ARIA: `aria-current="page"` when `active`; `aria-disabled="true"` when `disabled`, plus the native `disabled` attribute on a `number`; the chevron icons are `aria-hidden="true"`, so `previous` and `next` take their accessible name from a consumer `aria-label` (data-driven `pagination` sets one on both); the `more` ellipsis root is `aria-hidden="true"` and decorative, so it needs no name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons): `var(--text-default)` on `var(--bg-surface)` / `var(--bg-selected)`; disabled uses `var(--text-disabled)`.
 - `motion-reduce:transition-none`, `motion-reduce:before:transition-none` and `motion-reduce:after:transition-none` on the state transitions.
 - Touch target: drawn 28×28 on every pointer (above the 24×24 minimum of WCAG 2.5.8); on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) extends the hit area to 28×44. The width stays 28 because the buttons are butted into the strip (see `pagination`). The inert `more` span has no hit area.
@@ -165,10 +165,10 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

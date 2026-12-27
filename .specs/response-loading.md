@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 10
+spec_version: 11
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
-checksum: 07b3eb9613c828aaf26562dc8a71c77a0f1b34abe418f6f426be7360cec50ae3
+last_updated: 2026-12-27
+checksum: d1058d4e3637def7d72415c0c09dba690f2d72dde9dd0566fffafc57c1c59128
 ---
 
 # ResponseLoading — Component Spec
@@ -65,7 +65,7 @@ response that arrives within a second never flickers a loading state.
 
 ## Sub-components
 
-_None. Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed DS components: `spinner`, `progress`._
+Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed DS components: `spinner`, `progress`.
 
 Extension points: the root carries `data-slot="response-loading"` and the `data-testid` fallback `response-loading` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`. The typed surface is the exported `ResponseLoadingProps` and `ResponseLoadingVariant`.
 
@@ -143,7 +143,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 3 KB gzip for the `./response-loading` entry in `.size-limit.json` (it includes `Spinner`, `Progress` and the announcer).
+- Bundle budget: the `response-loading` entry in `.size-limit.json` (it includes `Spinner`, `Progress` and the announcer).
 - Runtime budget: one timer.
 - Heavy parts: none.
 
@@ -162,7 +162,7 @@ _Examples in `packages/ui/examples/response-loading/`: Default, Bar._
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

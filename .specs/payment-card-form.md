@@ -4,18 +4,18 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 53092bde31204e03406e82a2d9b24e08359430a9f9b2a41435e5be1ad2bdef51
+checksum: b426f5d8efdaf823bb06444539e7bdb1eda5ffa13e66b820178567838ac9dea6
 created: 2026-12-12
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # PaymentCardForm — Component Spec
 
 ## Purpose
 
-The fields a person fills to add or replace a payment card: card number, expiration date, security code, name on card and country or region, laid out, labelled, formatted and checked in one place. The number groups its digits as the card does (4-4-4-4, 4-6-5 for American Express) and shows the network's `PaymentBrand` plate as soon as the first digits identify it; the expiration date formats as `MM / YY`; the security code expects 3 or 4 digits by brand. It renders a `fieldset` of fields, not a `form` and not the buttons, so it sits inside the form, drawer or checkout step that owns the submit, the saved card and the payment partner's notice. It replaces the card-entry form written three times in the account blocks (audit finding A8-B01-10, owner decision of 2026-12-12).
+The fields a person fills to add or replace a payment card: card number, expiration date, security code, name on card and country or region, laid out, labelled, formatted and checked in one place. The number groups its digits as the card does (4-4-4-4, 4-6-5 for American Express) and shows the network's `PaymentBrand` plate as soon as the first digits identify it; the expiration date formats as `MM / YY`; the security code expects 3 or 4 digits by brand. It renders a `fieldset` of fields, not a `form` and not the buttons, so it sits inside the form, drawer or checkout step that owns the submit, the saved card and the payment partner's notice. It replaces the card-entry form written three times in the account blocks.
 
 ## When to use
 
@@ -212,7 +212,7 @@ _none_: motion is owned by `Input` (colour transitions) and `Select` (the list o
 
 ## Performance
 
-- Bundle budget: 51.5 KB gzip for `./payment-card-form` (measured 50.4 KB: `Select` with its search, `Field`, `Input`, `PaymentBrand` with its nine brand marks, and the region list and mask helpers it reads from `PhoneInput`); it is the `.size-limit.json` entry. With `showCountry` set to `false` the `Select` is still in the bundle; an app that never shows the country pays for it, which the budget accepts as one component.
+- Bundle budget: the `payment-card-form` entry in `.size-limit.json` (`Select` with its search, `Field`, `Input`, `PaymentBrand` with its brand marks, and the region list and mask helpers it reads from `PhoneInput`). With `showCountry` set to `false` the `Select` is still in the bundle; an app that never shows the country pays for it, which the budget accepts as one component.
 - Runtime budget: a keystroke formats, detects the brand and emits within one frame (under 4 ms on the CI runner); the country list opens with its 245 regions as fast as `PhoneInput`'s list (`Select`'s chunked mounting).
 - Heavy parts: none; no flag sprite (the country list shows names only), no new dependency (`Intl` and the existing components).
 
@@ -232,7 +232,7 @@ _none_: motion is owned by `Input` (colour transitions) and `Select` (the list o
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

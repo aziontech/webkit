@@ -3,13 +3,13 @@ name: stats
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 6
-checksum: ae9df26e2681014c5211e17854128c7e8de3d61329d0680ea59d2b8e35f2e9e7
+spec_version: 7
+checksum: 18bba810128db3fde0dfedea68b801a6242c40285d4c189e4350c70640eada89
 created: 2026-09-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Big Numbers — Component Spec
+# Stats — Component Spec
 
 ## Purpose
 
@@ -68,7 +68,7 @@ A band of headline figures (throughput, uptime, data centers) set in the display
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Stats>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `stats-section`.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Stats>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `stats-section`.
 
 ## Props
 
@@ -119,14 +119,14 @@ _none_
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable: the band is static copy and holds no interactive control.
 - Keyboard map: none of its own; the band contains no focusable element and is skipped by `Tab`.
 - ARIA: each cell is a `<figure>` whose `<figcaption>` carries the caption, so the figure and what it measures are one unit for a screen reader; `prefix` and `suffix` are plain spans inside the figure's text, so the announced value is the whole expression.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the figure is `var(--text-default)` (17.65:1 light, 20.12:1 dark). The prefix is the logo orange `var(--primary)`: AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10). The caption is `var(--text-muted)` at overline scale: 5.32:1 on the dark canvas, but **3.78:1 on the light canvas, under AA for normal text**. This is a system-wide property of `--text-muted`, not of this component; it is carried as a theme-level follow-up and is not worked around here with an off-token colour.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the figure is `var(--text-default)` on the canvas. The prefix is the logo orange `var(--primary)`: AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10). The caption is `var(--text-muted)` on the canvas, a pair the theme contrast test holds at AA for normal text in both themes.
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
 - Touch target: not applicable, no interactive target.
 - Right-to-left: the figure (prefix, value, suffix) is a left-to-right token in every locale, so it sits in an isolated `dir="ltr"` run: `< 15 ms` keeps its order and its `<` is never mirrored into `>`, which would invert the claim. The figure still starts on the page's start side, and the caption follows the page direction.
@@ -135,8 +135,8 @@ _none_
 ## Examples
 
 - Default
-- Sizes: composite story rendering every `size` value one under the other
-- Markdown: the figures as a `<Stats items={[…]} />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Sizes: one comparison file rendering every `size` value one under the other
+- Markdown: the figures as a `<Stats items={[…]} />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
 
 ## Constraints — DO NOT
 
@@ -149,10 +149,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

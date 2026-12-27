@@ -3,14 +3,14 @@ name: alert
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-892
   node_id: 478:892
-checksum: c86d52b6b46be7515a6c5000b7b527307c12d06bf1675ab9c74e6b5d4b31317f
+checksum: 09a40451e529eb351e6cc5c109512fdc6dd0d5cbfaca4502df0e011c19f3ded4
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Alert — Component Spec
@@ -139,10 +139,10 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 | leading icon box                                      | `size-3.5` — 14px, matching the glyph so the row height is stable                                                                                                                                                                                                                     |
 | leading icon alignment                                | the icon and the copy share an `items-start` block, and the icon rides an alignment box the height of the copy's line box (`h-5.25` medium / `h-4.5` small) — so it centers on the **first** line and stays there when the copy wraps, instead of drifting to the middle of the block |
 | action typography                                     | `.text-button-md` — both Button sizes use this step                                                                                                                                                                                                                                   |
-| action size                                           | tracks `size`: `small` > Button `small` (28px), `medium` > Button `medium` (32px)                                                                                                                                                                                                     |
+| action size | tracks `size`: `small` → Button `small` (28px), `medium` → Button `medium` (32px) |
 | action surface                                        | `var(--secondary)` — the built-in action is a `secondary` Button, so it reads as a control against every severity surface rather than as body copy                                                                                                                                    |
 | action text                                           | `var(--secondary-foreground)`                                                                                                                                                                                                                                                         |
-| close control size                                    | tracks `size`: `small` > IconButton `small` (28px), `medium` > IconButton `medium` (32px)                                                                                                                                                                                             |
+| close control size | tracks `size`: `small` → IconButton `small` (28px), `medium` → IconButton `medium` (32px) |
 | close control surface                                 | transparent — the close is a `ghost` IconButton, so the severity surface shows through and the glyph does not compete with the action                                                                                                                                                 |
 | close control glyph                                   | `var(--text-default)`                                                                                                                                                                                                                                                                 |
 | surface (info)                                        | `var(--bg-surface-raised)`; info stays on screen, so it is a calm neutral box (decision ALERT-1)                                                                                                                                                                                      |
@@ -211,7 +211,7 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 
 ## Performance
 
-- Bundle budget: 6.95 KB gzip for `alert` in `.size-limit.json`.
+- Bundle budget: the `alert` entry in `.size-limit.json`.
 - Runtime budget: none: static.
 - Heavy parts: none.
 
@@ -221,7 +221,7 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 - Success, Warning, Danger: one example per remaining `severity` value.
 - Sizes
 - WithTitle: justified: `title` adds a second text level (a bold heading over the copy) that none of the other examples shows; a headline and a sentence of detail with an inline link, an action and the close control.
-- WithLinks: the inline-link anatomy is the reason this component was reshaped; the default slot's link handling is not reachable from any arg-driven story, so it needs its own example.
+- WithLinks: the inline-link anatomy is the reason this component was reshaped; the default slot's link handling is not reachable from any prop-driven example, so it needs its own example.
 - Closable
 - AutoDismiss
 
@@ -236,10 +236,10 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

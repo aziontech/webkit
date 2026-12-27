@@ -3,13 +3,13 @@ name: skeleton
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-881
   node_id: 479:881
-checksum: 1aa07f1912e3d7948fe05a44b1216865392cfd2cd669018e119dcff59b3e22c6
+checksum: 760b506f4e95c99b21b38737a218214b29830a2a9267ef0675de25ca5e86e9d7
 created: 2026-06-23
-last_updated: 2026-12-11
+last_updated: 2026-12-27
 ---
 
 # Skeleton — Component Spec
@@ -28,7 +28,7 @@ A loading placeholder that reserves the space of content while it loads, gently 
 ## When NOT to use
 
 - The duration is unknown and no layout is reserved: use `progress` with `indeterminate`, or `spinner`.
-- Rows in a data-driven `table`: use the `table` `loading` prop, which renders aligned skeleton rows.
+- Rows of a `data-table`: use its `loading` prop, which renders skeleton rows aligned to the columns.
 - Loading finished with no data: use `empty-state`.
 - A settled state such as Active or Failed: use `status-indicator`.
 
@@ -37,7 +37,7 @@ A loading placeholder that reserves the space of content while it loads, gently 
 - `progress`: measured or indeterminate progress of a task, not a placeholder.
 - `spinner`: compact busy glyph for buttons and inline status.
 - `empty-state`: what replaces the skeleton when the request returns nothing.
-- `table`: its `loading` prop renders skeleton rows for you.
+- `data-table`: its `loading` prop renders skeleton rows for you.
 
 ## Best practices
 
@@ -117,7 +117,7 @@ A loading placeholder that reserves the space of content while it loads, gently 
 
 ## Examples
 
-This component has no `size` axis, so the canonical Sizes story does not apply.
+This component has no `size` axis, so the canonical Sizes example does not apply.
 
 - Default
 - Circle: `variant="circle"` for a round element while it loads, such as an avatar.
@@ -135,10 +135,10 @@ This component has no `size` axis, so the canonical Sizes story does not apply.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

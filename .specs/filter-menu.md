@@ -3,11 +3,11 @@ name: filter-menu
 category: data
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: dce178749c95532aeb1bb7994ce87ba28dc5605e413fafcfde94fde12b240681
+checksum: c6633ad2f7f7d67aa2ccf8ad75b4af6c044b57bdb12c71fcd5f8659ac7e5838d
 created: 2026-11-14
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # FilterMenu — Component Spec
@@ -112,7 +112,7 @@ Tree-shaking alternative: the standalone root and the chips from their own entri
 
 ## Sub-components
 
-The root ships a compound API: `index.ts` attaches `Chips` to the root and re-exports the types. The
+The root ships a compound API: `index.ts` attaches `ChipGroup` to the root and re-exports the types. The
 menu and its chips are siblings in the page (the controls row and the row below it), so they share
 no provider: chips and a menu that receive the **same `fields` array** are linked through a
 per-array channel (`composables/use-filter-menu-channel.ts`, module scope, keyed by the raw array),
@@ -132,30 +132,6 @@ field. That is the one applied-filters row of a table.
   - Events: `edit: [event: MouseEvent | KeyboardEvent, field: FilterMenuField]` (a chip was activated; the linked menu opens at the field), `remove: [event: MouseEvent, field: FilterMenuField]` (a chip's remove button was pressed; the model loses the field).
   - Slots: none.
   - `data-testid` fallback: `filter-menu-chip-group`; each chip `<testid>__chip-<fieldId>`.
-
-Resulting layout:
-
-```
-packages/ui/src/components/data/filter-menu/
-├── filter-menu.vue
-├── filter-menu.test.ts
-├── index.ts
-├── types.ts                         (FilterMenuField, FilterMenuOption, FilterMenuValue, FilterMenuRange, FilterMenuModel)
-├── summarize.ts                     (field summaries shared by the menu rows and the chips)
-├── composables/
-│   ├── use-filter-menu-channel.ts   (open requests from chips to the menu sharing their fields)
-│   └── use-filter-menu-labels.ts    (period options, range and summary text from the locale)
-└── filter-menu-chip-group/
-    └── filter-menu-chip-group.vue
-```
-
-Exports:
-
-```jsonc
-"./filter-menu": "./src/components/data/filter-menu/index.ts",
-"./filter-menu-root": "./src/components/data/filter-menu/filter-menu.vue",
-"./filter-menu-chip-group": "./src/components/data/filter-menu/filter-menu-chip-group/filter-menu-chip-group.vue"
-```
 
 Exported types (from `index.ts`):
 
@@ -293,7 +269,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Performance
 
-- Bundle budget: 36.48 KB gzip for `./filter-menu-root` and 40.85 KB for `./filter-menu` (root and chips), both measured on the initial chunk (`entryOnly`) because the `DateRangePicker` loads only when a custom range is opened (`defineAsyncComponent`); 23.1 KB for `./filter-menu-chip-group`, most of it `Chip` and `Avatar`. All in `.size-limit.json`.
+- Bundle budget: the `filter-menu-root` and `filter-menu` (root and chips) entries in `.size-limit.json`, both measured on the initial chunk (`entryOnly`) because the `DateRangePicker` loads only when a custom range is opened (`defineAsyncComponent`), and the `filter-menu-chip-group` entry, most of it `Chip` and `Avatar`.
 - Runtime budget: a level renders at most 100 values however many a field has, so the `FilterMenu field with 1k options` scenario of `performance.test.ts` (open the field, then search) holds its budget in `perf-budgets.json`; a pick re-renders only the open level.
 - Heavy parts: `DateRangePicker`, lazy-loaded.
 
@@ -316,10 +292,10 @@ The table pairing (`TableFilter type="menu"` with `FilterMenu.ChipGroup` in the 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

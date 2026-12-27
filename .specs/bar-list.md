@@ -3,10 +3,10 @@ name: bar-list
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 created: 2026-11-10
-last_updated: 2026-12-22
-checksum: 01642d90f846932565f550fc5979d0e48eaca36712ddbdda52eb3eb04feff7bd
+last_updated: 2026-12-27
+checksum: 0131821a14c47e7407b8e22b9070d33001183676e662a9bdd953b7dc6e8f478f
 ---
 
 # BarList — Component Spec
@@ -63,7 +63,7 @@ A ranked list of named values: each row is a tinted bar whose length is the valu
 </template>
 ```
 
-**Three ways in** (decision RV-C2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `BarList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `BarList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <BarList aria-label="Top paths" items={[{ "name": "/home", "value": 843 }]} />
@@ -73,7 +73,7 @@ A ranked list of named values: each row is a tinted bar whose length is the valu
 { "component": "BarList", "props": { "items": [{ "name": "/home", "value": 843 }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## Props
 
@@ -110,7 +110,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one row still reads as a ranking of one, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Load states of the chart family: every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one row still reads as a ranking of one, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows held, the bars at 60% opacity; names and values stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
 - `data-loading` mirrors `loading`; `data-refetching` mirrors `refetching`; `data-error` is set while an error shows
 - `data-interactive` on a row that is a link or a button
@@ -153,7 +153,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - `aria-busy` on the root while `loading` or `refetching`.
 - Name and value text clear 4.5:1 on the tinted fill and on the bare surface in both themes.
 - The bar is underlined by a 2px rule in the full hue along its bottom edge (a solid mark, APCA Lc 30 or more on the surface in both themes), so the length reads in dark, where the tint alone stays under the mark target, and the rule never crosses the row label the way an inline-end cap did on short bars. The name and the value are `dir="auto"`, so a path or a number keeps its own order in right-to-left.
-- Interactive rows are 32px tall and full width; a transparent hit area (`before:` pseudo-element, 4px above and below) makes the pointer target 40px without changing the look.
+- Interactive rows are 32px tall and full width; a transparent hit area (`before:` pseudo-element, 4px above and below, 6px on a coarse pointer) makes the pointer target 40px, 44px on a coarse pointer, without changing the look.
 - Forced colors: the bar fill keeps its colour (`forced-color-adjust: none`); forced to `Canvas` it vanished and left only the labels (`src/test/forced-colors-charts.test.ts`).
 
 ## Examples
@@ -165,8 +165,8 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - Refetching: `refetching` over rows already drawn, only the bars dim; justified because `refetching` is a state the component owns.
 - WithLinks: use when each row leads somewhere: items carry an `href`, so each row is a link to that path filtered in analytics.
 - Interactive: rows with `href` and a `clickable` list emitting `item-click`; justified because link and button rows render different elements.
-- Markdown: the same data as a `<BarList>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON: the same data as a `BarList` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Markdown: the same data as a `<BarList>` tag rendered by `DocMarkdown`. Justified: the docs channel.
+- Page JSON: the same data as a `BarList` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -179,10 +179,10 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

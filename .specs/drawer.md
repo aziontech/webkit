@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 16
-checksum: 16a813f68e1fb13dcdf169ef6e9d46cb9e1e3a9dc1868272c630dee0ab03ab2c
+spec_version: 17
+checksum: 9544260bd0a7492137e686b62b45cd5b7f0b55ddf93f71482b36e51cf719688f
 created: 2026-05-22
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # Drawer — Component Spec
@@ -41,7 +41,7 @@ A panel that slides in from an edge of the screen and keeps the page behind it i
 - Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).
 - Keep the drawer modal (the default). Use `:modal="false"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.
 - While an action is in flight, set `:dismissible="false"` and `:closable="false"` together so nothing can close it.
-- A create or edit drawer's footer holds exactly two buttons: an outlined `Cancel` and the primary action (`Save`, `Create table`, `Send invitation`), Cancel first in reading order and the primary last, at the end. Cancel closes through the same unsaved-changes guard as the close button, the overlay and Escape (OD-1129-9). A drawer that only shows information closes with one `Done`.
+- A create or edit drawer's footer holds exactly two buttons: an outlined `Cancel` and the primary action (`Save`, `Create table`, `Send invitation`), Cancel first in reading order and the primary last, at the end. Cancel closes through the same unsaved-changes guard as the close button, the overlay and Escape. A drawer that only shows information closes with one `Done`.
 - Bind the open state with `v-model:open`, or `:open` plus an `@update:open` handler typed `(open: boolean) => void`. The payload is always a `boolean`, so the handler needs no cast and no `Boolean(...)`.
 
 ## Usage
@@ -140,8 +140,8 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-state` values: `open` | `closed` (where applicable)
+- Visual states: `open`, `closed`. The surface has no hover, pressed or disabled look; the controls inside keep their own.
+- `data-state` values: `open` | `closed`, on the root, the overlay and the panel
 - Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (as tall as the visible screen, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions. When the on-screen keyboard covers part of the screen, the shared `useKeyboardInset` composable writes `--drawer-keyboard-inset` and `--drawer-viewport-height` on the `role="dialog"` element: the drawer ends above the keyboard, its height cap follows the visible screen, and the focused field scrolls into view, so the field and the footer actions stay reachable. Without a keyboard the variables are unset.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
@@ -177,7 +177,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -190,7 +190,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 - Touch target: the close `IconButton` and the composed controls are at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
 - Overlay: a modal drawer (the default) always renders its overlay, so the page behind is never clickable while it is open. The overlay sits on the panel's layer (`z-1001`), so a nested drawer's overlay covers the drawer underneath as well as the page, and the reader sees which plane is active. Tests: `drawer.test.ts` › overlay.
 - Teleported content: the portal wraps its content (overlay and panel) in a `display: contents` element that binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`.
 
 ## Examples
 
@@ -211,10 +211,10 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

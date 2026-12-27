@@ -3,21 +3,21 @@ name: multi-select
 category: input
 structure: composition
 status: implemented
-spec_version: 24
+spec_version: 25
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: f2e969a745feb87fcb8d0d7cc1e17957f383a3dd3b13155a83cdee02a3827fc6
+checksum: d0afd9a6628d585b82122df5ce7e358b0754c37a606d86b1c15c9a73a1e018b4
 created: 2026-06-25
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # MultiSelect — Component Spec
 
 ## Purpose
 
-Select control specialised for choosing many options from a list. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a MultiSelect sits next to other form fields without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger. Every option row carries a checkbox indicator (the `Checkbox` Azion UI component), optionally a leading slot/icon and a trailing tag. Search and "Create new" footer are exposed as slots on `<MultiSelectContent>`. Since spec v4 the trigger can also show the selection as removable chips (`variant="chips"`, capped by `chipLimit` with a `+N more` chip), take typed text to filter the options in place (`searchable`), offer an `Add "…"` row for a typed value that matches no option (`allowCustom`, emits `create`), and render its own loading, error and empty list states (`loading`, `error`, `emptyTitle`): the same vocabulary as `combobox`. MultiSelect is the one multi-pick field (`Select` picks exactly one): `modelValue` is always an array and the indicator is always a checkbox.
+Select control specialised for choosing many options from a list. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a MultiSelect sits next to other form fields without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger. Every option row carries a checkbox indicator (the `Checkbox` Azion UI component), optionally a leading slot/icon and a trailing tag. Search and "Create new" footer are exposed as slots on `<MultiSelectContent>`. The trigger can also show the selection as removable chips (`variant="chips"`, capped by `chipLimit` with a `+N more` chip), take typed text to filter the options in place (`searchable`), offer an `Add "…"` row for a typed value that matches no option (`allowCustom`, emits `create`), and render its own loading, error and empty list states (`loading`, `error`, `emptyTitle`): the same vocabulary as `combobox`. MultiSelect is the one multi-pick field (`Select` picks exactly one): `modelValue` is always an array and the indicator is always a checkbox.
 
 The trigger reuses the `Input`/`Select` trigger visuals.
 
@@ -161,7 +161,7 @@ Chips, typed filter and a create row:
 
   **Footer action.** One contract for both pickers (`Select.Content` and `MultiSelect.Content`): an Add or Create action is the `actionLabel` row and the `action` event, never a button or a sentinel option in `#footer`. The row has the option geometry: the same `h-8` row, `--spacing-xs` inset and `--spacing-xs` gap, its icon in a `size-4` box at the row's start edge with the label after it, as in a MultiSelect, where the box is the checkbox column (`size-[1.125rem]`) and so the label sits on the options' label edge. In a Select whose options have no glyph the options keep their label at the start edge and the row does not indent them (owner 2026-12-16: the Create domain row of the drawer example). It is a `button` after the list, outside `role="listbox"` (an option may only live inside its listbox), kept out of the Tab order (`tabindex="-1"`) like the options; `ArrowDown` from the last option moves focus to it, `ArrowDown` from it wraps to the first option, `ArrowUp` returns to the last one, and `Enter` or `Space` activates it. A screen reader reads it as a button, apart from the options. It is not counted as an option by the list state, typeahead skips it, and opening with `ArrowUp` lands on the last option, not on it. With `actionDisabledReason` it carries `aria-disabled` and `data-disabled`, the reason in `title`, `cursor-not-allowed`, and arrow keys skip it. The `#footer` slot stays for other content and renders above the action row. An item a consumer places in `#footer` (`Select.Item`, `MultiSelect.Item`) renders as a `button` with the same geometry, never as `role="option"`, since an option may only live inside its listbox: it carries `data-listbox-action`, so the arrow keys reach it like the action row, `Enter` or `Space` picks its value, a `MultiSelect.Item` exposes its checked state with `aria-pressed`, and it is not counted as a row by the list state.
 
-  **Migration (spec 17).** `loading`, `error` and `emptyTitle` moved from the root to `MultiSelect.Content`, and `emptyTitle` changed meaning: it was the text shown when no option matched; that text is now `noMatch`, and `emptyTitle` is the no-data title.
+  `loading`, `error` and `emptyTitle` are props of `MultiSelect.Content`, not of the root. `emptyTitle` is the no-data title; the text shown when no option matches is `noMatch`.
 
 - `multi-select-group/multi-select-group.vue`: Section wrapper for a labelled group of options; hidden while the typed filter hides every one of its options; renders a `text-label-sm` heading in `--text-muted` when `label` is set. Groups never sit flush: `--spacing-sm` above every group but the first, the same rhythm DropdownMenu puts around its group divider and Command puts between two bare groups. No hairline: unlike DropdownMenu, this panel separates groups by space alone.
 - `multi-select-item/multi-select-item.vue`: Selectable option row; hidden (`v-show`) while `searchable` + `filter` and its label text does not contain the typed text (case and accent insensitive, in the active locale); with a checkbox indicator (the `Checkbox` Azion UI component), an optional `icon` (an Azion icon class), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS (the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them) so no option registry is needed for the column. Each mounted option registers `{ value, label }` with the root through the shared item registry (`useItemRegistry`); the root counts the visible options from it. Labels of `options` entries are known from the data at once; a selected value with no known label is collected while the panel is closed by mounting only the selected options once in a `hidden` container (`<testId>__labels`): the shared `findSlotItems` helper (`src/utils/slot-items.ts`) picks the selected `MultiSelect.Item` children out of the slot, through fragments, `v-for`, `v-if` and `MultiSelect.Group`, and the content reads no vnode itself. A part the helper cannot resolve (a consumer component wrapping an option, a plain element) renders in the container as it is, so the options inside it mount and record their text too.
@@ -296,7 +296,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - `motion-reduce:transition-none motion-reduce:animate-none` on every transition/animation-bearing class.
 - Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. With `variant="chips"` the row grows on a coarse pointer instead, because the field scrolls and would clip that area: each chip line is 44 px tall, so the typed input (or the control button) and every remove button answer across 44 × 44 px, and chips sit 12 px apart so one remove area never covers the next control. Option rows are 32 px on a fine pointer and 44 px on a coarse pointer, fills inset 1 px.
 - Teleported content: the teleported `role="listbox"` content binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `listbox`.
 
 ## Internationalization
 
@@ -341,7 +341,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - Chips: justification: documents `variant="chips"` with `chipLimit` (one line that folds into the `+N more` chip by width), a trigger anatomy no other example shows.
 - WrappedChips: justification: documents `variant="chips"` without `chipLimit` (chips that wrap and scroll inside the field past three lines), the form layout of the chips trigger.
 - WithAvatars: justification: documents the trigger's `#chip` slot (an `Avatar` photo before each chip label) with the same photo before each option label.
-- Sizes: composite story rendering all three sizes side by side (canonical composite example).
+- Sizes: one comparison file rendering all three sizes side by side (canonical composite example).
 - Filled: justification: pre-populated `modelValue` array shows the filled visual state (checkbox indicators in their checked state for the selected rows), which is implicit (no prop).
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - Disabled
@@ -352,7 +352,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - Groups: justification: documents the `<MultiSelectGroup label="…">` heading anatomy from Figma `3899:29362` (Group region), which is not reachable from Default.
 - WithOptions: justification: documents the `options` data prop with `group`, the path that needs no `MultiSelect.Item` children.
 - Searchable: justification: documents `searchable` + `allowCustom` (typing in the trigger, `Backspace`, the `Add "…"` row and `create`).
-- LongList: justification: documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-80` viewport; not reachable from any other story.
+- LongList: justification: documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-80` viewport; not reachable from any other example.
 - WithSearchAndFooter: justification: documents the `#search` and `#footer` slots on `<MultiSelectContent>` (Top/Bottom regions in Figma `3899:29362`), which are slot-only and invisible from Default; the footer action (`actionLabel`, `@action`) opens a nested drawer that creates the missing option and selects it.
 - SelectAll: justification: documents a Select all checkbox composed in the `#search` slot, with the indeterminate state.
 - FooterItem: justification: documents a `MultiSelect.Item` in the `#footer` slot, read as a button with `aria-pressed` and reached with the arrow keys after the last option.
@@ -368,10 +368,10 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

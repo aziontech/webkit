@@ -3,20 +3,20 @@ name: input-group
 category: input
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: e001ac122defc70c0182977f82b6c8d6cb23440a9bf987590d5ce47be05c1355
+checksum: d40a8b0312036a33cdc209e74354158defaeff1cad728be41a1b754252655df6
 created: 2026-07-01
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # InputGroup — Component Spec
 
 ## Purpose
 
-Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings. Everything else is a **child**: the middle input is a raw `<input>` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, `<Input>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. This is a breaking change from v3: the `#left` and `#right` named slots are gone, their static-text role moves to `<InputGroup.Addon>`, and their interactive role is served by placing the real component (`Button`, `Select`) as a direct child. Consumers therefore never wrap `Button`/`Select` in an inner `<div>`: the root's child selectors do that job.
+Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings. Everything else is a **child**: the middle input is an `InputGroup.Input` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. Never wrap `Button`/`Select` in an inner `<div>`: the root's child selectors do that job.
 
 ## When to use
 
@@ -26,7 +26,7 @@ Composition container that joins an input primitive with any number of adjacent 
 ## When NOT to use
 
 - A phone number with a dial code: use `phone-input`.
-- A single input with only a decorative icon: use `input` and its `iconLeft` / `iconRight` slots.
+- A single input with only a decorative icon: use `input` and its `leading` / `trailing` slots.
 
 ## Related
 
@@ -55,6 +55,7 @@ Composition container that joins an input primitive with any number of adjacent 
 
   const domain = ref('')
   const url = ref('')
+  const search = ref('')
   const amount = ref('')
   const currency = ref('USD')
 </script>
@@ -77,10 +78,10 @@ Composition container that joins an input primitive with any number of adjacent 
   <!-- Static addons flanking a middle input -->
   <InputGroup>
     <InputGroup.Addon>https://</InputGroup.Addon>
-    <input
+    <InputGroup.Input
       v-model="url"
-      placeholder="domain"
-      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+      placeholder="example"
+      aria-label="URL"
     />
     <InputGroup.Addon>.com</InputGroup.Addon>
   </InputGroup>
@@ -90,20 +91,27 @@ Composition container that joins an input primitive with any number of adjacent 
     <Select
       v-model="currency"
       placeholder="USD"
-    />
-    <input
+      class="max-w-28 shrink-0"
+    >
+      <Select.Trigger aria-label="Currency" />
+      <Select.Content>
+        <Select.Item value="USD">USD</Select.Item>
+        <Select.Item value="EUR">EUR</Select.Item>
+      </Select.Content>
+    </Select>
+    <InputGroup.Input
       v-model="amount"
       placeholder="0.00"
-      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+      aria-label="Amount"
     />
   </InputGroup>
 
   <!-- Input + trailing Button -->
   <InputGroup :invalid="false">
-    <input
-      v-model="url"
-      placeholder="search"
-      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+    <InputGroup.Input
+      v-model="search"
+      placeholder="Search domains"
+      aria-label="Search domains"
     />
     <Button
       label="Search"
@@ -124,18 +132,6 @@ Standalone (tree-shakeable) imports: for consumers who want only the root or a s
 ```
 
 ## Sub-components
-
-Folder layout:
-
-```
-packages/ui/src/components/input/input-group/
-├── input-group.vue                      # root
-├── input-group-addon/
-│   └── input-group-addon.vue            # <InputGroup.Addon>
-├── input-group-input/
-│   └── input-group-input.vue            # <InputGroup.Input>
-└── index.ts                             # compound wire-up (Object.assign)
-```
 
 Public members of the compound:
 
@@ -179,7 +175,7 @@ Root props:
 - `data-required` mirrors the `required` prop (no `aria-required` on the group root)
 - `data-disabled` mirrors the `disabled` prop; sets `aria-disabled="true"`
 - Border semantics mirror `input` (independent, not compound):
-  - `data-invalid` > `var(--danger-border)`
+  - `data-invalid` → `var(--danger-border)`
 - Hover (only when not focus-within, not invalid, not disabled): `border-(--border-strong)`
 - Focus: 2-ring at `var(--ring-color)` with `var(--bg-canvas)` offset while a field or a non-icon control is focused (suppressed when `data-disabled`); an icon button cell draws its own inset ring instead
 - Disabled: `bg-(--bg-disabled)`, `text-(--text-disabled)`, `cursor-not-allowed`, hover ignored, focus-within ring suppressed
@@ -227,7 +223,7 @@ Root props:
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -259,7 +255,7 @@ Root props:
 - Required: a required group inside a `Field`: the label carries the Required marker and the border stays neutral.
 - Disabled: `disabled=true` (muted fill, not-allowed cursor, no focus ring).
 
-Justification for twelve stories (deviates from Default+Types+Sizes+state pattern): the component has no `variant`, so `Types` does not apply. `Sizes` documents the three-height axis. Four addon-composition stories (Default, WithAddonLeft, WithAddonRight, BothAddons) document the static-content path. Four integration stories (WithButton, WithCopyButton, WithSelect, WithAll) prove Button/CopyButton/Select-as-children: the whole point of v4. Three state stories exercise `Invalid`, `Required`, and `Disabled`: the visual signals the component can emit.
+Justification for twelve examples: the component has no `variant`, so there is no example per value. `Sizes` documents the three-height axis. Four addon-composition examples (`default.vue`, `with-addon-start.vue`, `with-addon-end.vue`, `with-addons.vue`) document the static-content path. Four integration examples (WithButton, WithCopyButton, WithSelect, WithAll) prove Button/CopyButton/Select-as children. Three state examples exercise `Invalid`, `Required`, and `Disabled`: the visual signals the component can emit.
 
 ## Constraints — DO NOT
 
@@ -272,10 +268,10 @@ Justification for twelve stories (deviates from Default+Types+Sizes+state patter
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

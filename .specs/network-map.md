@@ -3,13 +3,13 @@ name: network-map
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: c0cb3a4511258ac2313da39c29c08523f208daae363b8eee70fac4f272ebfcad
+spec_version: 6
+checksum: 8692a220cb56fa2975b4cdf3337e0cdd8322257bedaedeb8efb5be80a96d33c8
 created: 2026-09-26
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Network Map — Component Spec
+# NetworkMap — Component Spec
 
 ## Purpose
 
@@ -69,7 +69,7 @@ A decorative, full-bleed layer that draws the dotted world with Azion's network 
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as the `<NetworkMap>` tag `DocMarkdown` mounts (braced attribute values are JSON, so `region={{"longitude": -40, "latitude": 0, "zoom": 2}}` works), set in a framed 2:1 box because the layer fills its container. The site places it through `network-section` and `backdrop`.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<NetworkMap>` tag `DocMarkdown` mounts (braced attribute values are JSON, so `region={{"longitude": -40, "latitude": 0, "zoom": 2}}` works), set in a framed 2:1 box because the layer fills its container. The site places it through `network-section` and `backdrop`.
 
 ## Props
 
@@ -139,7 +139,7 @@ The canvas reads these from the computed colour of the root and the canvas, so i
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -153,17 +153,17 @@ The canvas reads these from the computed colour of the root and the canvas, so i
 
 ## Examples
 
-`projection` is the type axis, so each value gets its own story (Default is `map`, Globe is `globe`). `density` is an ordered scale, so it gets one comparison story; `region` (twelve views) and `fade` (seven mask edges, several of them picture edges named `left` / `right`) each get one composite story to pick from. `cities` (with `replaceCities` and `labels`) gets one story because a custom list is the main way a consumer changes the content. `animated` is the one state prop, so it gets the one state story, and `traffic` gets one because it only shows its packets in motion. `position`, `scale`, `offsetX`, `offsetY`, `opacity` and `duration` are left to the Default story's controls, since they are continuous ranges or placements.
+`projection` is the type axis, so each value gets its own example (Default is `map`, Globe is `globe`). `density` is an ordered scale, so it gets one comparison file; `region` (twelve views) and `fade` (seven mask edges, several of them picture edges named `left` / `right`) each get one comparison file to pick from. `cities` (with `replaceCities` and `labels`) gets one example because a custom list is the main way a consumer changes the content. `animated` is the one state prop, so it gets the one state example, and `traffic` gets one because it only shows its packets in motion. `position`, `scale`, `offsetX`, `offsetY`, `opacity` and `duration` are left to the props table, since they are continuous ranges or placements.
 
 - Default
 - Globe: `projection="globe"` framing Latin America, with hubs named and traffic on.
-- Regions: composite story rendering every named `region` on the globe.
-- Densities: composite story rendering every `density` value side by side.
+- Regions: one comparison file rendering every named `region` on the globe.
+- Densities: one comparison file rendering every `density` value side by side.
 - Cities: a custom city list with `replaceCities` and `labels="all"` over the Atlantic.
-- Fades: composite story rendering every `fade` value side by side.
-- Animated: state story; the globe turning into place.
+- Fades: one comparison file rendering every `fade` value side by side.
+- Animated: state example; the globe turning into place.
 - Traffic: `traffic` with `animated` over the Atlantic at high density.
-- Markdown: a `<NetworkMap />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Markdown: a `<NetworkMap />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
 
 ## Constraints — DO NOT
 
@@ -176,10 +176,10 @@ The canvas reads these from the computed colour of the root and the canvas, so i
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

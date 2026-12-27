@@ -3,18 +3,18 @@ name: combobox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 8b2df4037117183fe3752e2d82c7794b4138db8a2a419a2b4e4968a388b70db6
+checksum: 1c2dcc195c138836f1b7fcceb2541aa275ee0369b794de46f033575eabfe980e
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Combobox — Component Spec
 
 ## Purpose
 
-A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, because the root is at the 20-prop limit (`CODE_QUALITY.md` § 3.4), as `DataTableLoadMore` is for `DataTable` (decision CQ-E11); `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
+A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `:allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true`. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, as `DataTableLoadMore` is for `DataTable`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
 
 ## When to use
 
@@ -188,7 +188,7 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 - `Field` integration through `Input`: label `for`/`id`, `aria-describedby`, `aria-invalid`, `aria-required`, disabled.
 - Contrast: option text and muted descriptions ≥4.5:1 on `--bg-surface-raised` in both themes; the active row is marked by its fill and `aria-activedescendant`, never colour alone for selection (a check icon marks the selected row).
 - Touch targets: rows are 32 px tall, 44 px on `pointer: coarse`.
-- WAI-ARIA patterns: `combobox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `combobox`.
 
 ## Internationalization
 
@@ -240,12 +240,12 @@ Justification: Combobox has no `variant`. Groups and Server show the two data sh
 
 ## Decisions and open questions
 
-- **Commit on leave, not on each keystroke.** The value changes on pick, Enter, Tab, blur and clear; `search` carries the keystrokes. Forms validate a stable value and `Escape` can restore it. The design sample wrote on each keystroke; its visible design is kept.
+- **Commit on leave, not on each keystroke.** The value changes on pick, Enter, Tab, blur and clear; `search` carries the keystrokes. Forms validate a stable value and `Escape` can restore it.
 - **The field shows the label** of the matching option, the value otherwise. The sample shows the value with the label muted beside it; here the row shows `label ?? value` with `description` muted, which covers both.
-- **Opens on focus** like the sample, so the suggestions are visible without a key press.
+- **Opens on focus**, so the suggestions are visible without a key press.
 - **No virtualisation.** Very long lists go through server filtering, or are paged with `ComboboxLoadMore`.
 - **The no-data state opens the list only when asked for.** A free-text field with no suggestions stays closed on focus; setting `emptyTitle` or `emptyDescription` opens the list to say so. Cloudscape's Autosuggest shows `empty` text the same way only when it is given; shadcn leaves it to the app.
-- **Paging is a companion part (6.0).** The root holds 20 props (`CODE_QUALITY.md` § 3.4), so `moreRows`, `loadingMore` and `load-more` left it for `ComboboxLoadMore` in the `load-more` slot, which also takes `moreCount` (Load N more) like every other list. A combobox that does not page loads none of it. Same route as `DataTableLoadMore` (CQ-E11); `azion-ui migrate` names the move.
+- **Paging is a companion part (6.0).** The root is at the limit of 20 props and models (`CODE_QUALITY.md` § 3.4), so `moreRows`, `loadingMore` and `load-more` left it for `ComboboxLoadMore` in the `load-more` slot, which also takes `moreCount` (Load N more) like every other list. A combobox that does not page loads none of it. Same route as `DataTableLoadMore` (CQ-E11); `azion-ui migrate` names the move.
 - **`emptyTitle` changed meaning (6.0).** It was the no-match text; it is now the no-data title, and `noMatch` takes the no-match text, the names every list in the library uses.
 
 ## Constraints — DO NOT
@@ -259,10 +259,10 @@ Justification: Combobox has no `variant`. Groups and Server show the two data sh
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

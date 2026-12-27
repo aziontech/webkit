@@ -3,13 +3,13 @@ name: dialog
 category: overlay
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: 07fb967d426ac21b6b7c4f3ea19e2814dacd61e36cf8da95008544a536f62981
+checksum: 704cac3fca5c7a7e96b92cceca762f56053b6eee1373e9fe99f43b865ec98698
 created: 2026-05-22
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # Dialog — Component Spec
@@ -133,8 +133,8 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-state` values: `open` | `closed` (where applicable)
+- Visual states: `open`, `closed`. The surface has no hover, pressed or disabled look; the controls inside keep their own.
+- `data-state` values: `open` | `closed`, on the root, the overlay and the panel
 - `data-size` on the motion wrapper mirrors `size`, reactively (a later `size` change resizes an open dialog).
 - Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a dialog opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 - Attributes: the `Dialog` root forwards every consumer attribute (`id`, `class`, `aria-*`, `data-*`) to its root element; `DialogContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Dialog.Trigger`, `Dialog.Close` (a consumer `@click` runs beside the close), `Dialog.Title`, `Dialog.Description`, `Dialog.Header`, `Dialog.Body` and `Dialog.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="dialog"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
@@ -185,14 +185,14 @@ No element sets an inline `transition` or `animation` (an inline style beats the
 - Touch target: the close `IconButton` and the composed controls are at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
 - Overlay: every open dialog renders its overlay; there is no way to open a dialog without one, so the page behind is never clickable while it is open. Tests: `dialog.test.ts` › overlay.
 - Teleported content: the portal wraps its content (overlay and panel) in a `display: contents` element that binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`.
 
 ## Examples
 
 - Default
-- Sizes: the `size` axis (`small` | `medium` | `large` | `xlarge`), one composite story. `xlarge` is the fourth step for a dialog that holds a table (a picker over several columns).
+- Sizes: the `size` axis (`small` | `medium` | `large` | `xlarge`), one comparison file. `xlarge` is the fourth step for a dialog that holds a table (a picker over several columns).
 - ScrollContent: body taller than the dialog, centered above the page. Justified beyond the canonical set because the scrolling body is documented behaviour of this component.
-- ScrollContentMobile: the same body below `md`, where the dialog is a bottom sheet with a different cap and position (`max-md:` classes), not merely a narrower canvas. Both scroll stories open from the trigger: a dialog that mounts open would cover the autodocs page.
+- ScrollContentMobile: the same body below `md`, where the dialog is a bottom sheet with a different cap and position (`max-md:` classes), not merely a narrower canvas. Both scroll examples open from the trigger: a dialog that mounts open would cover the docs page.
 
 ## Constraints — DO NOT
 
@@ -205,10 +205,10 @@ No element sets an inline `transition` or `animation` (an inline style beats the
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

@@ -3,10 +3,10 @@ name: hero-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 18
+spec_version: 19
 created: 2026-11-05
-last_updated: 2026-12-22
-checksum: c2904afb591b8d364ad8e52bef16311880006f47cddbb4a485949d9bf8f564b0
+last_updated: 2026-12-27
+checksum: c2c6b14affe685ad1790fe99c851d2a3edca44b6ca9f0a10f1f327ae13f4270d
 template: 2
 ---
 
@@ -104,7 +104,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 | Slot     | Scope | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `top`    | —     | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. A `ConsoleMockup` or console scene fills its host, so give it a host with a height.                                                                                                                                                                                                                                                                                                      |
+| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). A `ConsoleMockup` or console scene fills its host, so give it a host with a height. |
 | `bottom` | —     | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. A `ConsoleMockup` or console scene placed directly in it gets a window of its own: 20rem tall, 30rem from `md`, capped at `--container-3xl` and centered. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## States
@@ -139,7 +139,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -176,7 +176,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 ## Performance
 
-- Bundle budget: the `.size-limit.json` entry `hero-section` (entry chunk only: each illustration, the `levels` topology and the `items` grid are their own async chunks, loaded only when drawn), 14.8 KB gzip.
+- Bundle budget: the `hero-section` entry in `.size-limit.json` (entry chunk only: each illustration, the `levels` topology and the `items` grid are their own async chunks, loaded only when drawn).
 - Runtime budget: none: static; the art bounds are computed once per illustration name.
 - Heavy parts: the illustration loads on demand through `illustration`; the `FlowDiagram` topology and the argument grid are async internal parts (`parts/`); images decode asynchronously. The `image` is the page's first paint, so it carries `fetchpriority="high"` and loads eagerly.
 
@@ -188,7 +188,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - CompactBand: `variant="compact-band"`, the short site-wide band with a long title.
 - CopyBesideArt: `variant="copy-beside-art"`, an illustration beside the copy. One card per variant, because each layout is a different opening a reader copies.
 - CopyOnTopArt: `variant="copy-on-top-art"`, the copy over a scene in the bottom window.
-- Sizes: composite story rendering `medium` and `large` side by side, justified because `size` is an ordered scale.
+- Sizes: one comparison file rendering `medium` and `large` side by side, justified because `size` is an ordered scale.
 - WithBottomScene: justification: the `bottom` slot on a band layout (a console scene under a `center-band`) is a part no other example shows.
 - Image: justification: `image` is a part no other example shows (an image beside the copy instead of an illustration, with a custom `eyebrowPrefix`).
 - Topology: justification: `levels` is a part no other example shows (the `copy-on-top-art` scene drawn from data).
@@ -205,10 +205,10 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

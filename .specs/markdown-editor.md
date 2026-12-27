@@ -3,19 +3,19 @@ name: markdown-editor
 category: input
 structure: monolithic
 status: implemented
-checksum: e517d02b3086e7c7c5f561df3a46f32875256a3e942652e468e39690ad305cca
+checksum: 88d962bb668ed6dfe1866f66180ccc3ae30e9e0a5e41261c8fd5f2cb8641c603
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-11-23
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # MarkdownEditor — Component Spec
 
 ## Purpose
 
-The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern (decision SUP-02): plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.
+The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern: plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.
 
 ## When to use
 
@@ -37,11 +37,6 @@ The text area of a reply composer: a person writes Markdown in a `Textarea`, for
 - `prompt-input`: the AI prompt box; this component reuses its pure `findQuery` and `filterOptions` for the `@` token, and its `@` menu list (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components), filling the list's `leading` slot with an `Avatar` per person (the person's icon when the option has one and no avatar).
 - `streaming-response`: the Markdown renderer a `readonly` editor uses; render the sent message with it so the note and the posted message match.
 - `avatar`: each mention option shows the person's avatar (`size="small"`, `variant="circle"`), the image from `avatar` or the initials of `label`.
-
-Changes this build makes to code it reuses, each with no public API change and its own test extended in the same commit:
-
-- `prompt-input/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating.
-- `streaming-response/streaming-response.vue` merges the consumer `class` with `cn`.
 - `field`: wraps the editor with its label, description and error.
 
 ## Best practices
@@ -192,7 +187,7 @@ The tooltips, buttons and field it composes carry their own transitions with the
 | note empty text           | `var(--text-muted)`     |
 | note text (disabled)      | `var(--text-disabled)`  |
 
-The field inside the box drops its own border, surface and focus ring (`border-0! bg-transparent! focus:ring-0!`, `pe-11!` to clear the Expand button), so the box draws one border and one ring (`has-[[data-slot=textarea]:focus]`) around the field and the toolbar; focusing a toolbar button draws only that button's ring. Toolbar and footer buttons are `IconButton` size `medium` (32 px). The rendered note goes through `StreamingResponse`; headings keep its sizes, and its parser shifts every heading two levels down (`#` > `h3`), so a note that starts with `# Title` never puts an `h1` or `h2` inside the host page.
+The field inside the box drops its own border, surface and focus ring (`border-0! bg-transparent! focus:ring-0!`, `pe-11!` to clear the Expand button), so the box draws one border and one ring (`has-[[data-slot=textarea]:focus]`) around the field and the toolbar; focusing a toolbar button draws only that button's ring. Toolbar and footer buttons are `IconButton` size `medium` (32 px). The rendered note goes through `StreamingResponse`; headings keep its sizes, and its parser shifts every heading two levels down (`#` → `h3`), so a note that starts with `# Title` never puts an `h1` or `h2` inside the host page.
 
 ## Theme gaps
 
@@ -214,7 +209,7 @@ The field inside the box drops its own border, surface and focus ring (`border-0
 - Contrast: only documented token pairs (`rules/azion-ui-tokens.md` § Contrast); the muted empty-note text is `--text-muted` on `--bg-surface`; the disabled note is `--text-disabled` on `--bg-disabled`, the pair `Textarea` uses (disabled text is outside the WCAG 1.4.3 minimum).
 - Motion: the box border transition and the Show formatting reveal, each with `motion-reduce:transition-none` (see Motion).
 - Touch targets: toolbar buttons are `IconButton` size `medium` (32 px) with its 44 × 44 px hit area on a coarse pointer (TT01); on a coarse pointer the wrapped lines of the formatting groups and of the actions row are `--spacing-md` apart, so the hit areas of two lines never overlap; menu options take `min-h-11` on a coarse pointer.
-- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `toolbar`.
 
 ## Internationalization
 
@@ -263,7 +258,7 @@ The field inside the box drops its own border, surface and focus ring (`border-0
 
 ## Performance
 
-- Bundle budget: at most 33.6 KB gzip for the entry and its static imports (`entryOnly`; the `.size-limit.json` entry is the size measured at build plus a small headroom, under that ceiling); the preview renderer (`StreamingResponse` with its code highlighter) is a lazy chunk loaded only by a `readonly` editor; the mention list (with `Avatar`) is a lazy chunk loaded the first time the menu opens.
+- Bundle budget: the `markdown-editor` entry in `.size-limit.json` (the entry and its static imports, `entryOnly`); the preview renderer (`StreamingResponse` with its code highlighter) is a lazy chunk loaded only by a `readonly` editor; the mention list (with `Avatar`) is a lazy chunk loaded the first time the menu opens.
 - Runtime budget: a keystroke or a toolbar action updates the value without re-rendering the toolbar; filtering 500 mentions on each keystroke stays under 16 ms (the menu shows at most eight).
 - Heavy parts: the note renderer and the mention list, lazy as above; no virtualization (the menu is capped at eight options).
 
@@ -285,7 +280,7 @@ Canonical layout: state examples change only the prop they demonstrate.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

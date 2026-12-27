@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: b0d4fb6268812d3f3e79739124b1ae1177dcb4663a4266c74cf425a2d8777d6a
+checksum: e4382a1b11bfef39faee72e77de67ef8aeb8c66af2459c2c905d9666f86cb83e
 created: 2026-11-23
-last_updated: 2026-12-17
+last_updated: 2026-12-27
 ---
 
 # MessageThread — Component Spec
@@ -22,7 +22,7 @@ attachments and the quoted previous messages behind a toggle. Three types of ite
 a public reply, an internal note (a warning band labelled "Internal note", so it never reads as a
 reply sent to the customer), and a system event line ("Jane Doe changed status to Pending"). A
 long middle collapses behind "Show 6 earlier messages". It is not `ChatMessage`, which is the
-generative AI chat (decision SUP-03).
+generative AI chat.
 
 ## When to use
 
@@ -33,14 +33,14 @@ generative AI chat (decision SUP-03).
 ## When NOT to use
 
 - A chat with the generative AI assistant: `chat-message` inside `conversation`.
-- A log of what happened to a resource, with no messages (deploys, status changes, audit entries): the Timeline component planned in SUP-01.
+- A log of what happened to a resource, with no messages (deploys, status changes, audit entries): `timeline`.
 - A single notice on a page: `alert`.
 - Comments on a code line or a review: not this component; it carries support semantics (channels, recipients, internal notes).
 
 ## Related
 
-- `chat-message`: the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead (SUP-03).
-- Timeline (planned in SUP-01): an activity log of events; a thread interleaves a few event lines between messages.
+- `chat-message`: the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead.
+- `timeline`: an activity log of events; a thread interleaves a few event lines between messages.
 - `timestamp`: the sent time of each item; it opens the full date in every zone.
 - `avatar`: the author's picture or initials.
 - `file-token-group`, `file-preview`: the attachments composed into an item's `attachments` slot.
@@ -172,19 +172,8 @@ Exported types: `MessageThreadProps`, `MessageThreadItemProps`, `MessageThreadGr
 `MessageThreadContext`; `timestampFormat` reuses `TimestampFormat` exported by `timestamp`. Composed DS components: `timestamp`, `avatar`, `icon-button`, `button`,
 `skeleton`.
 
-```
-packages/ui/src/components/content/message-thread/
-├── message-thread.vue
-├── message-thread.test.ts
-├── index.ts
-├── injection-key.ts
-├── composables/use-message-thread-context.ts
-├── message-thread-item/message-thread-item.vue
-└── message-thread-group/message-thread-group.vue
-```
-
-Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thread.vue`,
-`./message-thread-item`, `./message-thread-group` > their `.vue` files.
+Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message-thread.vue`,
+`./message-thread-item`, `./message-thread-group` → their `.vue` files.
 
 ### MessageThread.Item props
 
@@ -201,8 +190,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ## Props
 
-| Prop              | Type              | Default      | Required | JSDoc                                                                                                                                                                                                                                   |
-| ----------------- | ----------------- | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prop        | Type                                             | Default      | Required | JSDoc                                                                                                 |
+| ----------- | ------------------------------------------------ | ------------ | -------- | ----------------------------------------------------------------------------------------------------- |
 | `timestampFormat` | `TimestampFormat` | `'relative'` | false    | How every item's sent time reads: `relative` (`2 hours ago`, the default, so the header stays short; the Timestamp details give the full date), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union. |
 | `loading`         | `boolean`         | `false`      | false    | Shows three placeholder messages in place of the items while the thread loads, and marks it busy.                                                                                                                                       |
 | `ariaLabel`       | `string`          | `''`         | false    | Accessible name of the list. Empty uses the locale catalog (`Conversation`).                                                                                                                                                            |
@@ -311,7 +300,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: `message-thread-root` 3.25 KB gzip (list, context, placeholders, announcer, locale); `message-thread-item` 31.1 KB (it composes `Timestamp` with its `Popover`, `Avatar` and `IconButton`, which share Vue helpers and the locale runtime); `message-thread-group` 5.6 KB; the compound `message-thread` 33.6 KB. These are the `.size-limit.json` entries.
+- Bundle budget: the `message-thread` (the compound), `message-thread-root` (list, context, placeholders, announcer, locale), `message-thread-item` (it composes `Timestamp` with its `Popover`, `Avatar` and `IconButton`, which share Vue helpers and the locale runtime) and `message-thread-group` entries in `.size-limit.json`.
 - Runtime budget: a thread of 200 items renders in under 100 ms; each item renders one `Timestamp` and no watchers of its own besides the quoted model.
 - Heavy parts: none; long threads collapse their middle with `MessageThread.Group` instead of virtualizing.
 
@@ -332,7 +321,7 @@ _None._
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

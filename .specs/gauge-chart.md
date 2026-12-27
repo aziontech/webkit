@@ -3,9 +3,9 @@ name: gauge-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: ba6e84da2f5ecb157afab81ddb9ec6cd3a706b2a7f1425ac169c9be336564c82
+checksum: 1a99c55e264505d08cfc3573c57c8b10414fcc3ad9308221bdae7f0d66772855
 created: 2026-11-11
 last_updated: 2026-12-27
 ---
@@ -85,7 +85,7 @@ With bands, when the reading means a state (the arc takes the color of the band 
 </template>
 ```
 
-**Three ways in** (decision RV-C2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `GaugeChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `GaugeChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <GaugeChart aria-label="Cache hit ratio" value={74} label="Cache hit ratio, %" />
@@ -95,7 +95,7 @@ With bands, when the reading means a state (the arc takes the color of the band 
 { "component": "GaugeChart", "props": { "value": 74, "label": "Cache hit ratio, %" } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## Props
 
@@ -134,7 +134,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Could not load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. The dial's 15:8 box is a minimum for these states and the half ring fills only the room the label card leaves, so an empty state is as tall as the loading Skeleton; when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Load states of the chart family: every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Could not load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. The dial's 15:8 box is a minimum for these states and the half ring fills only the room the label card leaves, so an empty state is as tall as the loading Skeleton; when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (the dial SVG at 60% opacity; the value, label and range text stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching` on the root; priority loading, then error, then empty, then the dial
 - `data-size`: `small` | `medium` | `large`
@@ -203,7 +203,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Performance
 
-- Bundle budget: `gauge-chart` 10.48 KB gzip (`.size-limit.json`; most of it is the shared Alert, EmptyState and Skeleton).
+- Bundle budget: the `gauge-chart` entry in `.size-limit.json` (most of it is the shared `Alert`, `EmptyState` and `Skeleton`).
 - Runtime budget: none: static.
 - Heavy parts: none.
 
@@ -216,8 +216,8 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Error: `error` with a `retry` listener: the failed placeholder and Try again.
 - Refetching: `refetching` over a reading, only the arc dims.
 - Bands: CPU usage with three named status bands; the one example with semantic colors.
-- Markdown: the same data as a `<GaugeChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON: the same data as a `GaugeChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Markdown: the same data as a `<GaugeChart>` tag rendered by `DocMarkdown`. Justified: the docs channel.
+- Page JSON: the same data as a `GaugeChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -230,10 +230,10 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

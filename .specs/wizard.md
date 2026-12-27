@@ -3,10 +3,10 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: 9eb976fac882ad0cd03bcb0ee1e61b03863324effad12d39162125a876988dd3
-spec_version: 12
+checksum: e92f623416c6fb1c20983ef837a21d5553c9d0999064b7f439801c493d458a6e
+spec_version: 13
 created: 2026-11-10
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Wizard — Component Spec
@@ -29,7 +29,7 @@ completion.
 
 - Use Wizard for any ordered multi-step create: Stepper + step content + Previous/Next footer; compose Stepper alone only when the footer and gating must be custom.
 - Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the
-  reader (a create page split into Configure > Settings > Review).
+  reader (a create page split into Configure → Settings → Review).
 - The reader has to finish a step before moving on. Validation runs on Next and can stop the move.
 - The flow needs a review step before the final submit, and earlier steps must stay reachable to fix
   an answer.
@@ -218,30 +218,6 @@ The root composes, and does not re-implement:
   - Slot: `default`: the step's content (fields, review summary).
   - `data-testid` fallback: `wizard-step` (consumer `data-testid` wins).
 
-Resulting layout (no per-component `package.json`; the root `packages/ui/package.json#exports`
-resolves every path, and `.d.ts` is generated at publish time):
-
-```
-packages/ui/src/components/navigation/wizard/
-├── wizard.vue                   (root; owns the model, provides the registry, renders rail + footer)
-├── wizard.test.ts
-├── index.ts                     (compound: attaches Step to the root)
-├── injection-key.ts             (shared WizardContext)
-├── composables/
-│   └── use-wizard-context.ts    (injects; throws outside a Wizard)
-└── wizard-step/
-    └── wizard-step.vue
-```
-
-Exports to add to `packages/ui/package.json#exports` (flat public names; category lives in the
-folder only):
-
-```jsonc
-"./wizard": "./src/components/navigation/wizard/index.ts",
-"./wizard-root": "./src/components/navigation/wizard/wizard.vue",
-"./wizard-step": "./src/components/navigation/wizard/wizard-step/wizard-step.vue"
-```
-
 `./wizard` also exports `useWizardContext` and the `WizardContext`, `WizardStepHandle`, `WizardStepMeta` and `WizardStepRecord` types (`CODE_QUALITY.md` § 3.5).
 
 ## Props
@@ -396,7 +372,7 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 
 ## Examples
 
-- Default: a four-step flow creating a generic resource (Configure > Settings > Rules > Review), with
+- Default: a four-step flow creating a generic resource (Configure → Settings → Rules → Review), with
   the steps' content as plain fields. Controls drive `submitLabel`, `loading` and `ariaLabel`.
 - Optional: a three-step flow whose middle step is `optional`. Justified beyond the canonical set
   because `optional` is a `Wizard.Step` prop, which the root's Controls cannot show, and it changes
@@ -420,10 +396,10 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

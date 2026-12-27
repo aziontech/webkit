@@ -3,16 +3,16 @@ name: pricing-card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: cf445c077fea5406345f6ff2c66e68fe3828634b5ef20fc0114685603ff2df0d
+spec_version: 11
+checksum: 7736464dbeef33352f626a3f502a1691bf95b09c7493046b6be032b98f03d617
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3605-2260
   node_id: 3605:2260
 ---
 
-# Card Pricing — Component Spec
+# PricingCard — Component Spec
 
 ## Purpose
 
@@ -99,7 +99,7 @@ The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token 
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as the `<PricingCard>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `pricing-plans-section`; the slots stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<PricingCard>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `pricing-plans-section`; the slots stay Vue.
 
 ## Props
 
@@ -134,7 +134,7 @@ The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default` only; the card itself is static. The action keeps the states of `Button`.
 - Title in the price: `data-in-price` on the title when `value` equals `title` (ignoring case and spaces); the title is visually hidden and stays the card's heading.
 - Animated: with `animated`, a change of `value`, `prefix` or `suffix` fades the old price out and the new one in (`data-animated` on the root); without it the price swaps in place
 
@@ -171,8 +171,8 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable to the card; the composed buttons keep their own focus ring.
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
-- ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
+- Keyboard map: the card is not focusable; `Tab` reaches the action (and anything in the slots), and `Enter` or `Space` presses it.
+- ARIA: the root is an `article` and its title is an `h3`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states; the `animated` price fade pairs each class with `motion-reduce:animate-none`, so the price swaps in place under reduced motion.
 - Touch target: not applicable to the card; the composed buttons are at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
@@ -186,7 +186,7 @@ _none_
 - WithTag
 - Slots
 - Animated: a billing-period toggle switches the prices of a card with `animated`, the old price fading out and the new one in.
-- Markdown: a plan as a `<PricingCard />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Markdown: a plan as a `<PricingCard />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
 
 ## Constraints — DO NOT
 
@@ -199,10 +199,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

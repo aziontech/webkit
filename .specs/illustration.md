@@ -3,13 +3,13 @@ name: illustration
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: e8bf8d5a44a95e4fd4f9fbf5876f4f582eb9963960b5d17cb2675f3a83e79f35
+checksum: f4314c0c1e8a61670763456c191e88c4751dbf5cb2050e39c8aac2297608a5d6
 created: 2026-08-05
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Illustration — Component Spec
@@ -17,7 +17,7 @@ last_updated: 2026-12-22
 ## Purpose
 
 Renders an **official product illustration**: one of the scenes that ships with this
-package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the
+package as an SVG. **Illustrations are deprecated as a kind:** the
 names keep rendering so live pages do not break, but no new page takes one and no new
 scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a
 scene from a closed registry; there is no way to assemble artwork out of markup, so a
@@ -31,22 +31,20 @@ export follows light and dark like the rest of the page.
 
 ## When to use
 
-- Use Illustration for a static official scene.
-- An empty state, error page, onboarding step, or marketing tile needs a diagrammatic illustration of a product concept (a deploy, a request path, a connected service).
-- The same concept appears on more than one screen and must be the same drawing every time.
-- The artwork must scale to its container without rasterizing or re-exporting.
+- Only to keep a scene on an existing page that already names one, so the page does not break and the drawing stays the same everywhere it appears.
 
 ## When NOT to use
 
+- Any new page, empty state, onboarding step or marketing tile: show the product with a product visual (`ConsoleMockup`), or the idea with a `Diagram`.
 - A single glyph is enough: use an icon from `@aziontech/icons` (`<i class="az az-…">`).
 - The artwork is a brand mark (a client logo, a framework mark): those are brand assets, not illustrations.
-- The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout and may embed an `Illustration`.
+- The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout.
 - The graphic is a live data visualization: that is a chart, not an illustration.
-- The scene you need is not in the registry: no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
+- The scene you need is not in the registry: no new scene is added; use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
 
 ## Related
 
-- `empty-state`: the surrounding layout (illustration + title + description + actions); reach for it first and put an `Illustration` inside it.
+- `empty-state`: the layout of an empty region (adornment, title, description, actions); give it an icon, not an illustration.
 - `flow-diagram`: a real interactive node/edge diagram driven by data; `Illustration` is decorative and static by comparison.
 - `skeleton`: the loading placeholder; an illustration is never a loading state.
 - `brand`: the Azion mark; an illustration never draws it.
@@ -57,8 +55,8 @@ export follows light and dark like the rest of the page.
 - Size the illustration from the call site with a class. The root is `w-full` at the canvas aspect ratio, so a narrower column simply gets a smaller scene.
 - Pick the scene that draws the claim next to it, not the one whose filename matches the page title.
 - Find the names in `llms/foundations/illustrations.md` (installed under `node_modules/@aziontech/ui/llms/`), the MCP tool `list_assets` (`kind: "illustration"`) or the Assets example. Never guess a name from a file name or a page title: an unknown name renders the placeholder.
-- No scene is added any more (ASSET-6). The registry is closed: the test still fails if a drawing in `src/assets/illustrations/` is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
-- Leave `<Illustration />` unnamed where a scene is still being drawn: the placeholder frame reserves the space and reads as unfinished on the screen, which is louder than a gap nobody notices.
+- No scene is added any more. The registry is closed: the test still fails if a drawing in `src/assets/illustrations/` is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
+- The placeholder frame is what a missing or unknown `name` draws. It means the page still needs a picture: replace it with a product visual, never ship it.
 
 ## Usage
 
@@ -77,7 +75,7 @@ export follows light and dark like the rest of the page.
     aria-label="An MCP server deployed behind the firewall"
   />
 
-  <!-- No name: the placeholder frame, for a scene design has not drawn yet. -->
+  <!-- No name, or an unknown one: the placeholder frame. -->
   <Illustration />
 </template>
 ```
@@ -100,7 +98,7 @@ import) when an image, not an inline themed scene, is wanted.
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Illustration>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Illustration` scene.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Illustration>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Illustration` scene.
 
 ## Props
 
@@ -147,20 +145,20 @@ reaches the root as the intrinsic `width`/`height` the frame already carries.
 The scene's own paint resolves through the `illustration` theme foundation, keyed by the
 export palette in `src/assets/illustrations/palette.ts`. Each role aliases a global token:
 
-- `--illustration-ground` > `--bg-canvas`: window bodies and fades painted in the page colour.
-- `--illustration-surface` > `--bg-surface`: boxes, nodes, cards.
-- `--illustration-surface-raised` > `--bg-surface-raised`: stacked panels.
-- `--illustration-block` > `--bg-selected`: content blocks and guides.
-- `--illustration-line` > `--border-default`: outlines and connectors.
-- `--illustration-line-muted` > `--border-muted`: subtle columns and rules.
-- `--illustration-line-strong` > `--text-disabled`: strong strokes.
-- `--illustration-highlight` > `--border-strong`: rim light, glass, grid lines.
-- `--illustration-ink` > `--text-default`: glyphs and outlined labels.
-- `--illustration-ink-muted` > `--text-muted`: secondary labels.
-- `--illustration-primary` > `--primary`: brand marks, active rims, connectors.
-- `--illustration-accent` > `--accent`: accent marks.
-- `--illustration-code-punctuation` > `--code-syntax-punctuation`, `--illustration-code-keyword` > `--code-syntax-keyword`: code samples.
-- `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` > `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-danger-surface` / `--illustration-info-surface` > `--success` / `--warning` / `--danger` / `--info`: status badges (`#5B0B0B`, the error band of `real-time-metrics-error-rate`, maps to `--illustration-danger-surface`).
+- `--illustration-ground` → `--bg-canvas`: window bodies and fades painted in the page colour.
+- `--illustration-surface` → `--bg-surface`: boxes, nodes, cards.
+- `--illustration-surface-raised` → `--bg-surface-raised`: stacked panels.
+- `--illustration-block` → `--bg-selected`: content blocks and guides.
+- `--illustration-line` → `--border-default`: outlines and connectors.
+- `--illustration-line-muted` → `--border-muted`: subtle columns and rules.
+- `--illustration-line-strong` → `--text-disabled`: strong strokes.
+- `--illustration-highlight` → `--border-strong`: rim light, glass, grid lines.
+- `--illustration-ink` → `--text-default`: glyphs and outlined labels.
+- `--illustration-ink-muted` → `--text-muted`: secondary labels.
+- `--illustration-primary` → `--primary`: brand marks, active rims, connectors.
+- `--illustration-accent` → `--accent`: accent marks.
+- `--illustration-code-punctuation` → `--code-syntax-punctuation`, `--illustration-code-keyword` → `--code-syntax-keyword`: code samples.
+- `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` → `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-danger-surface` / `--illustration-info-surface` → `--success` / `--warning` / `--danger` / `--info`: status badges (`#5B0B0B`, the error band of `real-time-metrics-error-rate`, maps to `--illustration-danger-surface`).
 - `--success-mark` / `--warning-mark` / `--danger-mark` / `--info-mark`: a status colour drawn straight on the scene (a series line, a dot, a blocked connector) instead of on its own status fill, so it reads as its status in both themes. A label on a status fill, and any `text`, keeps the `--illustration-*` status role.
 
 ## Theme gaps
@@ -182,13 +180,13 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 ## Examples
 
 - Default: the `name`-driven form.
-- Assets: composite story rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the story is the only place a consumer can see what `name` accepts.
-- Labeled: the accessible-name form (an args delta of `ariaLabel`).
+- Assets: one comparison file rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the example is the only place a consumer can see what `name` accepts.
+- Labeled: the accessible-name form (a prop change of `ariaLabel`).
 - Placeholder: the fallback frame, rendered by an unnamed `Illustration`. **Justified addition:** it is a rendered state of the component (see § States), not a variant, and it is the one thing in the component a consumer cannot reach through `name`: every value of its type resolves to a scene.
 - Files: the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Default nor `Assets` shows, and the import path is the one thing a consumer has to know to use one. The files are drawn for the dark theme and cannot follow it, so the example sets them on a `data-theme="dark"` panel.
-- Markdown: an `<Illustration name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Markdown: an `<Illustration name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
 
-There is no `Types` or `Sizes` story: the root declares neither `kind` nor `size`. There are no `Loading` / `Disabled` stories: the component declares neither prop (see § States).
+There is no variant or `sizes.vue` example: the root declares neither `variant` nor `size`. There are no `Loading` / `Disabled` examples: the component declares neither prop (see § States).
 
 ## Constraints — DO NOT
 
@@ -201,10 +199,10 @@ There is no `Types` or `Sizes` story: the root declares neither `kind` nor `size
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

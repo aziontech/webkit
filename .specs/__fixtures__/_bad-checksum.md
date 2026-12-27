@@ -4,7 +4,7 @@ category: action
 structure: monolithic
 status: approved
 spec_version: 1
-checksum: 0000000000000000000000000000000000000000000000000000000000000000
+checksum: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 created: 2026-05-22
 last_updated: 2026-05-22
 ---

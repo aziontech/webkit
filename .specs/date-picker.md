@@ -3,14 +3,14 @@ name: date-picker
 category: input
 structure: composition
 status: implemented
-spec_version: 22
+spec_version: 23
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: 2836ce48aba46d75e7669a1504825c73ce4cc0d7af3a9f1cb3da6f611cfe34fa
+checksum: 43050a5252ddfabc6671943f6ba29a54f8f4885277eb85dbaa8ee6730b973445
 created: 2026-06-25
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # DatePicker — Component Spec
@@ -207,7 +207,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 | Figma variable                          | Temporary primitive                                                           | Follow-up                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Typography/Heading/xss` (14px regular) | `.text-body-sm` (0.875rem / 14px regular — matches the Figma size and weight) | `TODO: catalogar` — no heading-named token exists at 14px; `.text-body-sm` matches the size/weight, so the gap is naming-only. Applies to the day grid only: the **trigger / field value** deliberately uses `.text-label-sm` to match the shared inputs field contract (see § States), overriding the Figma frame's 14px on that region. |
+| `Typography/Heading/xss` (14px regular) | `.text-body-sm` (0.875rem / 14px regular — matches the Figma size and weight) | `TODO: catalog` — no heading-named token exists at 14px; `.text-body-sm` matches the size/weight, so the gap is naming-only. Applies to the day grid only: the **trigger / field value** deliberately uses `.text-label-sm` to match the shared inputs field contract (see § States), overriding the Figma frame's 14px on that region. |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -219,8 +219,8 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredTextId` (the hidden "Required" text, only while a `Field.Label` renders it).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:animate-none` on the popover and `motion-reduce:transition-none` on animated states.
-- Touch target: day cells use at least a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area, and widen when the grid's container is wider (the seven columns share its width); `small`/`medium` are a justified deviation for dense month-grid layouts, `large` meets the 40 px target.
-- WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Touch target: day cells use at least a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area, and widen when the grid's container is wider (the seven columns share its width); `small`/`medium` suit a dense month grid, `large` a touch-first surface. On a coarse pointer every day answers across at least 44 px of height without a taller cell (a `before:` layer, with the weeks further apart: `--spacing-sm` at `small`, `--spacing-xs` at `medium`), and is at least 44 px wide: from 640 px by a minimum column width, and in the full-width sheet because seven columns share a phone of 332 px or wider.
+- WAI-ARIA patterns: `grid`.
 
 ## Internationalization
 
@@ -242,9 +242,9 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 ## Responsive
 
 - The root is capped at its container (`max-w-full`), so the trigger never overflows a 320 px box. The trigger never cuts its value off: a value longer than the trigger wraps to a second line and the trigger grows (its height is a minimum, not a fixed size).
-- Narrow (below 640 px, `max-sm:`): the panel opens as a sheet, full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the calendar and the footer fill the sheet's width inside the panel's `--spacing-sm` inset, the day cells widening to fill it. Apply and Cancel stack, each the full width, Cancel last. While the on-screen keyboard is up, the sheet rests on its top edge and its 85 % is of the visible area (the visual viewport, written to `--date-picker-keyboard-inset` and `--date-picker-viewport-height`), and the focused field scrolls into view, so the field being typed in and the footer stay visible. From 640 px it is the anchored popover (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback; below 640 px the sheet drops the anchor placement), capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
+- Narrow (below 640 px, `max-sm:`): the panel opens as a sheet, full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the calendar and the footer fill the sheet's width inside the panel's `--spacing-sm` inset, the day cells widening to fill it. Apply and Cancel stack, each the full width, Cancel last, `--spacing-sm` apart on a coarse pointer so their 44 px hit areas never overlap. While the on-screen keyboard is up, the sheet rests on its top edge and its 85 % is of the visible area (the visual viewport, written to `--date-picker-keyboard-inset` and `--date-picker-viewport-height`), and the focused field scrolls into view, so the field being typed in and the footer stay visible. From 640 px it is the anchored popover (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback; below 640 px the sheet drops the anchor placement), capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
 - `orientation="horizontal"` needs room for the grid and the fields side by side; on narrow screens keep the default vertical layout.
-- Touch: day cells are 32 / 36 / 40 px tall by `size` and at least as wide; the month grid fills its container, so in DatePicker's own panel (sized to the calendar) they stay square, and in a wider host such as the DateRangePicker panel they widen to fill it; use `size="large"` on touch-first surfaces. The trigger, clear and split buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to at least 44 px tall.
+- Touch: day cells are 32 / 36 / 40 px tall by `size` and at least as wide; the month grid fills its container, so in DatePicker's own panel (sized to the calendar) they stay square with a mouse, and in a wider host such as the DateRangePicker panel they widen to fill it; use `size="large"` on touch-first surfaces. On a coarse pointer the days keep that height, answer across 44 × 44 px (see Accessibility), and the panel's calendar is seven 44 px columns wide. The trigger, clear and split buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to at least 44 px tall.
 
 ## Performance
 
@@ -253,13 +253,13 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ## Examples
 
-- Default: an empty picker (opens on the current month) named by `aria-label`. Justified: shows the baseline trigger > popover > grid flow.
-- Sizes: composite story rendering every `size` value side-by-side (canonical, the component declares a `size` prop).
+- Default: an empty picker (opens on the current month) named by `aria-label`. Justified: shows the baseline trigger → popover → grid flow.
+- Sizes: one comparison file rendering every `size` value side-by-side (canonical, the component declares a `size` prop).
 - Disabled: a disabled picker with a committed date (state example for the `disabled` prop).
 - Invalid: an empty picker in an `invalid` `Field` with a `Field.Error` (state example for `invalid`).
 - WithTime: `show-time` time field. Justified: the time-field round-trip is a distinct capability.
 - ClearPart: `DatePicker.Clear` in `#footer`. Justified: the compound sub-component cannot be shown by props.
-- Horizontal: `orientation="horizontal"` layout with the fields beside the calendar. Justified: a distinct layout the default vertical story cannot show.
+- Horizontal: `orientation="horizontal"` layout with the fields beside the calendar. Justified: a distinct layout the default vertical example cannot show.
 - MinMax: `min`/`max` bounds that disable out-of-range days. Justified: the date-constraint behavior (disabled cells, clamped navigation) cannot be shown without it.
 - Clearable: `clearable` trigger that empties the committed selection. Justified: the clear affordance cannot be shown without it.
 
@@ -274,10 +274,10 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

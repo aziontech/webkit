@@ -3,9 +3,9 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 22
+spec_version: 23
 template: 2
-checksum: 259d5953ab42f1747bd3d8fe81baceb4ed9501cc3d06805fbd4a19f16788d06b
+checksum: 3bafd4ab6a7989d7ba35d6952bec1d854dec7ef7133c3567df091eb701008070
 created: 2026-06-25
 last_updated: 2026-12-27
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-12-27
 
 ## Purpose
 
-The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot.
+The one diagram of the library: a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot.
 
 ## When to use
 
@@ -70,7 +70,7 @@ The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 202
 
 The full request path, with a failed hop, is `request-path.vue`; a composed card with `FlowDiagram.Header`, `Title`, `Description`, `Footer` and `Item` is `composed.vue`.
 
-**Three ways in** (decision RV-F2-1, rule `azion-ui-content-channels`): the same data renders in Vue, in Markdown (data mode only, `<FlowDiagram aria-label="…" nodes={[…]} edges={[…]} />`; the composed parts stay Vue; `DocMarkdown` loads it as an async chunk; `markdown.vue`) and in page JSON as the `FlowDiagram` scene of a band (`scenes.scene` with `component: "FlowDiagram"` and its `nodes` and `edges` props, such as on `console-showcase-section` with `variant: "diagram"`), never an `_id` of its own (`page-entry.vue`, `page-entry.json`).
+**Docs tag and page JSON** (rule `azion-ui-content-channels`): the same data renders in Vue, in Markdown (data mode only, `<FlowDiagram aria-label="…" nodes={[…]} edges={[…]} />`; the composed parts stay Vue; `DocMarkdown` loads it as an async chunk; `markdown.vue`) and in page JSON as the `FlowDiagram` scene of a band (`scenes.scene` with `component: "FlowDiagram"` and its `nodes` and `edges` props, such as on `console-showcase-section` with `variant: "diagram"`), never an `_id` of its own (`page-entry.vue`, `page-entry.json`).
 
 The data-mode card is a lazy chunk, so a composed diagram never downloads it.
 
@@ -141,7 +141,7 @@ The bind events live on the `flow-diagram-bind` companion.
 - Icon (AM-11): a node icon sits on a 24 px tile (`flow-diagram-icon-tile`, `--bg-surface` with a `--border-default` border, `--border-muted` when faded); an Azion node keeps its orange tile.
 - Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised above the others); it moves by a CSS `translate`, connectors re-route in the next frame and the box grows on every side to hold it, so a pan or the minimap always reaches it; past the start or top edge it grows when the drag ends, so the canvas stays under the pointer. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
 - Title: rows are one small control high (`min-h-7`) with `--spacing-sm` bottom padding, so the space above and below the header matches and every card keeps one anchor height (connectors stay level).
-- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and failed share one box at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so nothing moves when data lands or fails. While the data-mode chunk loads, the root draws the nodes as plain cards (`flow-diagram-pending`, `__pending`: type, status and name) in the row or list the map will use, never an empty box; if it fails they stay as a stacked plain list. Loading: `aria-busy`, skeleton steps, `Loading the diagram` announced at start through `useAnnouncer`, no status region of its own. Empty (no nodes, no composed steps): the small `EmptyState` (Nothing is connected yet) or the `empty` slot. Failed (`error`, `data-error` on the root, never shown as empty): the `EmptyState` with `severity="danger"` (Could not load the diagram, the `error` message under it, `role="alert"`) and a small secondary Try again button when `retry` has a listener; it beats nodes and composed steps, and loading beats it. Not enough data: one node is a diagram, so there is no such state. It has no filter of its own, so no no-match state: a filtering page passes no nodes and its copy in `empty`.
+- Load states: loading, empty and failed share one box at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so nothing moves when data lands or fails. While the data-mode chunk loads, the root draws the nodes as plain cards (`flow-diagram-pending`, `__pending`: type, status and name) in the row or list the map will use, never an empty box; if it fails they stay as a stacked plain list. Loading: `aria-busy`, skeleton steps, `Loading the diagram` announced at start through `useAnnouncer`, no status region of its own. Empty (no nodes, no composed steps): the small `EmptyState` (Nothing is connected yet) or the `empty` slot. Failed (`error`, `data-error` on the root, never shown as empty): the `EmptyState` with `severity="danger"` (Could not load the diagram, the `error` message under it, `role="alert"`) and a small secondary Try again button when `retry` has a listener; it beats nodes and composed steps, and loading beats it. Not enough data: one node is a diagram, so there is no such state. It has no filter of its own, so no no-match state: a filtering page passes no nodes and its copy in `empty`.
 - Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge, which it fades, and takes `tabindex="0"` then or whenever its content is taller than it.
 - Pan (AM-11): the graph viewport has no scrollbar (`overflow-hidden`); a graph larger than its box carries `data-pannable` (grab cursor, `touch-action: pan-y`) and pans by dragging the empty canvas (`data-panning`, grabbing cursor), a sideways swipe, Shift and the wheel, or the arrow keys. A vertical wheel scrolls the page; a press that moves 4 px or more is a pan and never clears the selection; dragging a node moves it (`movable`). The list scrolls natively.
 - Zoom (AM-11, AM-12): with `show-controls`, a bordered group (`flow-diagram-zoom`, `role="group"` named Zoom): Zoom out (disabled at 20%), the level (a button named Reset zoom plus the level, back to 100%), Zoom in (disabled at 150%), Fit the diagram, and Zoom to the selected node (disabled with no selection; zooms to at least 100%, node centred). Control or Command and the wheel, or a trackpad or touch pinch, zooms around the pointer or the fingers' midpoint (`touch-action: pan-y` while it can zoom). A zoom re-measures, so the graph pans once larger than its box. Without `show-controls` (a figure) the wheel, a pinch and the keys never zoom it. A node selected from outside (`v-model:selectedKey`) is scrolled into view.
@@ -222,7 +222,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Performance
 
-- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly`: 20.8 KB and 23.55 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` 22.35 KB (dropdown-menu, tooltip); `flow-diagram-node` 11.25 KB; the other card parts under 2.6 KB each.
+- Bundle budget: the `flow-diagram` and `flow-diagram-root` entries in `.size-limit.json` (`entryOnly`: the data-mode card, which carries `copy-button`, `EmptyState`, `Skeleton` and the Try again `Button` are lazy chunks), `flow-diagram-bind` (it carries `dropdown-menu` and `tooltip`), `flow-diagram-node` and one entry per other card part.
 - Connectors re-measure on resize, DOM mutations and edge changes, in one animation frame.
 - The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass). Data mode does the same on the map part (`data-row`), then measures the cards once and routes every connector in the same frame.
 - Data mode (the map layout, its card, its connector routing and the diagram menu) is a lazy chunk, so a composed diagram never downloads it; it is defined once per page (`lib/map-chunk.ts`), so only the first diagram draws the pending cards. Layout is pure CSS columns ranked from the edges; no layout library.
@@ -232,7 +232,7 @@ The bind events live on the `flow-diagram-bind` companion.
 - Default: the rich data-driven default (all fields, labelled edges, parallel column).
 - Loading: use `loading` while the data loads: it draws a row of placeholder steps in the box the empty and failed states share, so nothing moves when the diagram lands.
 - Empty: use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet) in the same box as loading and error.
-- Error: a diagram that failed to load, with its message and Try again, in the box of the loading and empty states. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
+- Error: a diagram that failed to load, with its message and Try again, in the box of the loading and empty states. Justified: a failed load must read as a failure, never as empty.
 - Node types: every `type` and its icon. Justified: the icon reference.
 - Composed: the naked root composed by hand. Justified: the composition is the second half of the API.
 - Request path: `uniform` and the responsive rail. Justified: the edge error page's request path, the old Uniform example.
@@ -240,11 +240,11 @@ The bind events live on the `flow-diagram-bind` companion.
 - Highlight: `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
 - Attack path, Multi cloud: a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
 - EditArchitecture: use the `actions` and `group-actions` slots to put a + and a remove button on nodes and groups.
-- Architecture: a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
+- Architecture: a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use.
 - Topology: the bind companion. Justified: replaces the removed TopologyDiagram's Default and Binding examples.
 - Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability: the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
-- Markdown: the same data as a `<FlowDiagram>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-F2-1).
-- Page JSON: the same data as a `FlowDiagram` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-F2-1).
+- Markdown: the same data as a `<FlowDiagram>` tag rendered by `DocMarkdown`. Justified: the docs channel.
+- Page JSON: the same data as a `FlowDiagram` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Decisions and open questions
 
@@ -273,10 +273,10 @@ The bind events live on the `flow-diagram-bind` companion.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

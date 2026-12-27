@@ -3,18 +3,18 @@ name: copy-prompt-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
-checksum: 20c6a26d262e4e52acb74ed0bbb83c1a18385bd2d94bdf390294145402c963fc
+checksum: c3cb77e25a5802808bf0d283f5bb9c6acf610bd09f76c0b81e3de246ee2b944e
 created: 2026-11-12
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # CopyPromptButton — Component Spec
 
 ## Purpose
 
-The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the look it was first drawn with, which sets it apart from every other button (owner decision CPB-3, 2026-12-24): a blurred glow of white, brand blue and the logo orange that keeps turning behind a dark scrim, one turn every 8 seconds, so its colours travel through the chip and along its edge for as long as it is on screen. It is dark in both themes: its surface and label render under `data-theme="dark"`, while the button, its frame and its focus ring stay in the page theme. A tooltip says what it does, and the copied state blurs the label out and the check with `Copied` in, in the same place. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
+The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the look it was first drawn with, which sets it apart from every other button: a blurred glow of white, brand blue and the logo orange that keeps turning behind a dark scrim, one turn every 8 seconds, so its colours travel through the chip and along its edge for as long as it is on screen. It is dark in both themes: its surface and label render under `data-theme="dark"`, while the button, its frame and its focus ring stay in the page theme. A tooltip says what it does, and the copied state blurs the label out and the check with `Copied` in, in the same place. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
 
 ## When to use
 
@@ -183,7 +183,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 11.2 KB gzip for `./copy-prompt-button` in `.size-limit.json`, initial chunks only (the entry and the chunks it imports statically); `Tooltip` is the growth.
+- Bundle budget: the `copy-prompt-button` entry in `.size-limit.json`, initial chunks only (the entry and the chunks it imports statically); `Tooltip` is the growth.
 - Runtime budget: none; one timer while the copied state shows.
 - Heavy parts: the copy fallback popover is an async component, requested only when the clipboard write is refused. The dismiss `IconButton` loads only when `closable` is set and `ThirdPartyLogo` only when an agent sets `logo`; each keeps its box with an empty placeholder of the same size until its chunk arrives, and server rendering resolves both before it writes the HTML.
 
@@ -208,7 +208,7 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: b9bd4874b9994cc369855f86e78b7b508df82eaa258ea1c819265f70df83d18c
+last_updated: 2026-12-27
+checksum: 3c7f1eb956e8fb1cf007d854e3e1ff2a9a82b94a9d2f875606c7efb1c8ede3df
 ---
 
 # PlatformDirectorySection — Component Spec
@@ -127,7 +127,7 @@ _none_
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -136,7 +136,7 @@ _none_
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the directory is `link-directory`'s `nav`, named by `ariaLabel` (or the title when `ariaLabel` is empty), and each column's overline heading names its list of rows.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the row hover belongs to `link-directory`, which carries its own reduced-motion fallback; this band adds no motion.
-- Touch target: each row is a full-width link taller than 40 px.
+- Touch target: each row is a full-width link taller than 44 px.
 
 ## Internationalization
 
@@ -145,17 +145,17 @@ _none_
 ## Right-to-left
 
 - Layout: logical utilities and the composed components' own mirroring, so the directory cells fill from the inline start.
-- Icons: action chevrons mirror (owned by `button`).
+- Icons: the band draws none of its own; an item's `icon` renders in `link-directory`.
 - Keyboard: unchanged.
 
 ## Responsive
 
-- One cell per row on phones (`mobileColumns: 1`); from the grid's breakpoints the cells fill the computed track count, wide cells spanning two tracks from small and large.
+- One cell per row on phones (`mobileColumns: 1`); from the grid's breakpoints the cells fill the computed track count, a lone column spans every track, and the third of three columns spans two tracks from `sm` and one from `lg`.
 - No horizontal scroll at 320 px.
 
 ## Performance
 
-- Bundle budget: 5.05 KB for `./platform-directory-section` gzip in `.size-limit.json`.
+- Bundle budget: the `platform-directory-section` entry in `.size-limit.json`.
 - Renders static cells and links; no state, timers or observers.
 
 ## Examples
@@ -175,10 +175,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

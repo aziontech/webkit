@@ -4,11 +4,11 @@ category: chart
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: a7bcdaae072c213bb9f5d2cf4de66f5b1db83c6186a3753568cba774e36d2cdd
+checksum: 6eb06b6121f3d657ca6ce43d473852347e6fb6e7a2fe65440c6e338ccfa3e64f
 created: 2026-12-07
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Meter — Component Spec
@@ -105,9 +105,7 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 
 ## Theme gaps
 
-| Figma variable             | Temporary primitive     | Follow-up                                                                 |
-| -------------------------- | ----------------------- | ------------------------------------------------------------------------- |
-| `--bg-placeholder` (track) | `var(--bg-placeholder)` | `TODO: document --bg-placeholder in contributing/docs/TOKENS.md § Colors` |
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -140,8 +138,8 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 - Default
 - Warning: a quota at 81% under bands from 75% warning and 90% danger.
 - Danger: a quota at 96% under the same bands.
-- Sizes: composite story rendering `small`, `medium`, `large`.
-- OverLimit: a reading past its limit (the state story for `data-over`).
+- Sizes: one comparison file rendering `small`, `medium`, `large`.
+- OverLimit: a reading past its limit (the state example for `data-over`).
 - In table: a small meter named by `aria-label` in each row of a bucket list. Justified because the table cell without a visible label is one of the two main uses and changes how the meter is named.
 
 ## Constraints — DO NOT
@@ -155,10 +153,10 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

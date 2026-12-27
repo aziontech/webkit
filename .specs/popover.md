@@ -3,13 +3,13 @@ name: popover
 category: overlay
 structure: composition
 status: implemented
-spec_version: 18
+spec_version: 19
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: 160800c57fca79506f47b828d53bc1c5a34309a72a75004352960281b303ee2a
+checksum: 7bc10dbf9a398244f14e4dba4d9c81b9fc0c4869e94bb491992e1c356f4d2562
 created: 2026-06-30
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # Popover — Component Spec
@@ -128,23 +128,6 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
   - Events: _none_.
   - Slots: `default`: action buttons (e.g. Cancel / Apply).
 
-<!-- Resulting layout (composition, canonical):
-
-  packages/ui/src/components/overlay/popover/
-  ├── popover.vue
-  ├── index.ts                    (compound: Object.assign attaches every sub-component; vue-tsc emits index.d.ts)
-  ├── injection-key.ts            (shared by every sub-component)
-  ├── popover-trigger/popover-trigger.vue
-  ├── popover-content/popover-content.vue
-  ├── popover-header/popover-header.vue
-  ├── popover-title/popover-title.vue
-  ├── popover-description/popover-description.vue
-  ├── popover-close/popover-close.vue
-  └── popover-footer/popover-footer.vue
-
-  The root export (`./popover`) points at `index.ts`; `./popover-root` points at `popover.vue`.
-  Sub-component exports stay flat (`./popover-trigger`) and point at their `.vue`. -->
-
 <!-- index.ts
 ```ts
 import Popover from './popover.vue'
@@ -202,7 +185,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `open`, `closed`; `disabled` on the trigger. The control in the trigger slot keeps its own hover, focus and pressed looks.
 - `data-state` values (root, trigger, floating panel): `open` | `closed`
 - `data-disabled` mirrors the `disabled` prop on root and trigger
 - Cursor: the trigger wrapper shows `pointer`, and `not-allowed` with `data-disabled`
@@ -218,7 +201,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 | panel close                   | `animate-popup-scale-out`                                         | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
 | trigger / close hover / focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
-`--popup-origin` is set per instance from the resolved side and alignment (e.g. `bottom` + `start` > `top left`, `top right` under `rtl`).
+`--popup-origin` is set per instance from the resolved side and alignment (e.g. `bottom` + `start` → `top left`, `top right` under `rtl`).
 
 ## Tokens
 
@@ -242,7 +225,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 
 ## Theme gaps
 
-_None._ Resolved 2026-11-18: the title uses `.text-title-sm`, the flat 14px medium-weight title role, in place of `.text-body-sm` and then `.text-heading-2xs` (regular weight, which still read as body text), so a popover title stands out by weight like the `Dialog` and `Drawer` titles (`.text-title-lg`).
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -261,17 +244,17 @@ _None._ Resolved 2026-11-18: the title uses `.text-title-sm`, the flat 14px medi
 - Touch target: the trigger is the consumer's control and keeps its own target; the close `IconButton` follows `IconButton`'s own target sizing.
 - Teleported content: the teleported `role="dialog"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - `PopoverHeader` and `PopoverFooter` keep their `header` and `footer` tags with `role="none"`, so an open popover does not expose a `banner` or `contentinfo` landmark (pinned by `src/test/screen-reader.test.ts`).
-- WAI-ARIA patterns: `popover` (a non-modal dialog). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `popover` (a non-modal dialog).
 
 ## Examples
 
-Canonical layout: composite stories render every variant of one axis side-by-side in a single frame; state stories use the reusable `Template` with an args delta. Popover is a composition overlay whose visual identity lives in its side and optional regions, not in a `variant`/`size` axis, so the extra stories below are justified per axis.
+Canonical layout: comparison files render every variant of one axis side-by-side in a single frame; a state example changes only the prop it shows. Popover is a composition overlay whose visual identity lives in its side and optional regions, not in a `variant`/`size` axis, so the extra examples below are justified per axis.
 
 - Default: one `Button` trigger that opens the popover, and a `Popover.Content` with a `Popover.Header` (`Popover.Title` + `Popover.Close`) and a free-form body. The canonical minimal usage: a button that calls a popover whose contents are composed by part.
-- Placements: composite story rendering the four vertical corners (`bottom` / `top` × `start` / `end`) and the two inline sides (`end` + `start`, `start` + `start`) side-by-side. Required because `side` × `align` is a multi-value prop axis with no other coverage; consumers need to see how each anchors against its trigger.
-- AutoPlacement: composite story demonstrating `side="auto"`: a scrolling list of rows, each with a trigger, so the rows near the top open below and a row near the bottom edge of the clipping boundary opens above (the screen for a top-layer panel, the list for the script fallback). Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
-- Anatomy: composite story rendering panels with different region combinations side-by-side: header + body + footer, header (title only, no description) + body, and body-only (no header, no footer). Required because `Popover.Header`, `Popover.Description`, and `Popover.Footer` are optional composition that `Default` does not exercise on its own.
-- Sizes: composite story (`sizes.vue`) rendering the `size` presets (`small`, `medium`, `large`) side-by-side. Required because `size` is a multi-value prop axis no other example covers.
+- Placements: one comparison file rendering the four vertical corners (`bottom` / `top` × `start` / `end`) and the two inline sides (`end` + `start`, `start` + `start`) side-by-side. Required because `side` × `align` is a multi-value prop axis with no other coverage; consumers need to see how each anchors against its trigger.
+- AutoPlacement: one comparison file demonstrating `side="auto"`: a scrolling list of rows, each with a trigger, so the rows near the top open below and a row near the bottom edge of the clipping boundary opens above (the screen for a top-layer panel, the list for the script fallback). Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
+- Anatomy: one comparison file rendering panels with different region combinations side-by-side: header + body + footer, header (title only, no description) + body, and body-only (no header, no footer). Required because `Popover.Header`, `Popover.Description`, and `Popover.Footer` are optional composition that `Default` does not exercise on its own.
+- Sizes: one comparison file (`sizes.vue`) rendering the `size` presets (`small`, `medium`, `large`) side-by-side. Required because `size` is a multi-value prop axis no other example covers.
 - FilterBuilder: a filter builder composed from `Popover`, `Select`, `Input` and `Button`, driven by `v-model:open`. Required because it shows a nested teleported `Select` counting as inside the panel, the real case light-dismiss has to handle.
 - Disabled: trigger present, panel never opens. Required because the root declares a `disabled` prop.
 
@@ -286,10 +269,10 @@ Canonical layout: composite stories render every variant of one axis side-by-sid
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

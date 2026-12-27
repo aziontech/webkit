@@ -3,11 +3,11 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 3746a8f5f6f920d240dfacf556a0decfd42255d1776a5e5498836d7ff2e5a4d2
-spec_version: 12
+checksum: 0b264e3ef66ee878534920ae6f721b4bde7154bd4d0b992731cb74c2a8e41a2f
+spec_version: 13
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-25
+last_updated: 2026-12-27
 ---
 
 # SaveBar — Component Spec
@@ -21,7 +21,7 @@ The bar at the bottom of a settings or create page that holds the status of unsa
 - A settings page whose changes are staged and saved together: show the floating bar while the form is dirty or saving.
 - A create page or account form with one Save for the whole page (`plain`).
 - A full-page wizard step: Back in `leading`, the step's primary action in `actions` (`fade`).
-- A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). This is the design sample's create-page footer; use it instead of a full-width `floating` bar there.
+- A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). Use it instead of a full-width `floating` bar there.
 
 ## When NOT to use
 
@@ -177,7 +177,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 ## Performance
 
-- Bundle budget: 4.85 KB gzip for `./save-bar` in `.size-limit.json` (raised from 2.1 KB for the `useShortcuts` registry behind the `save` shortcut, which an app loads once and shares with every other shortcut).
+- Bundle budget: the `save-bar` entry in `.size-limit.json` (it carries the `useShortcuts` registry behind the `save` shortcut, which an app loads once and shares with every other shortcut).
 - Runtime budget: one shortcut registration in the shared `useShortcuts` registry while `shortcut` is set; one `ResizeObserver` on the floating bar while it is mounted; a resize writes two custom properties on the document root and measures the nearest scroll container (the page when nothing around the bar scrolls) once.
 - Heavy parts: none.
 
@@ -200,10 +200,10 @@ The status sentence and the action labels come from the consumer's slots. One bu
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

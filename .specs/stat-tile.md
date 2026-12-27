@@ -3,8 +3,8 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 7fb1be43e728e05bc95b90e6dbb1e30d19acb33d3918af183c09c3d44bd21d54
-spec_version: 19
+checksum: 0895b58d714cb65bb9506f7faf7f27a79f7f4cdfd4b94bb9f88d14ef91dc559f
+spec_version: 20
 created: 2026-10-20
 last_updated: 2026-12-27
 ---
@@ -69,7 +69,7 @@ A KPI tile: a label, one big figure that counts up into place with an optional m
 </template>
 ```
 
-**Three ways in** (decision RV-C2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `StatTile` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `StatTile` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <StatTile label="Blocked threats" value={48210} delta={12.4} />
@@ -79,7 +79,7 @@ A KPI tile: a label, one big figure that counts up into place with an optional m
 { "component": "StatTile", "props": { "label": "Blocked threats", "value": 48210, "delta": 12.4 } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## Props
 
@@ -111,7 +111,7 @@ _No events: a tile is content; wrap it in a link or button to make it interactiv
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Could not load (or beside the figure when neither the tile nor its group draws a band), never No data, neutral because the page's one danger `Alert` explains it and offers Try again (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
+- Load states: the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Could not load (or beside the figure when neither the tile nor its group draws a band), never No data, neutral because the page's one danger `Alert` explains it and offers Try again (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
 - Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null and the tile has a `trend` (or a sibling in its group shows a band), under the dash; `error` ("Could not load", neutral, because the danger `Alert` that explains the failure and offers Try again belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Could not load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
 - When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (F12-PV-4, console review V2.1) (a tile with no `trend` that fails, alone or in a group with no bands, keeps its height: a dash and the Could not load `Tag` in its delta slot, R1-F2-1) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
 - Why a placeholder curve (reverses FR07, owner 2026-11-22): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
@@ -174,8 +174,8 @@ _No events: a tile is content; wrap it in a link or button to make it interactiv
 - NotEnoughData: a trend with one point: the gray placeholder curve marked Not enough data.
 - WithoutDelta: no `delta`: the figure alone.
 - CountUp: a value that changes on a button press; excluded from visual regression because the count-up is timer driven, Default is its static sibling.
-- Markdown: the same data as a `<StatTile>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON: the same data as a `StatTile` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Markdown: the same data as a `<StatTile>` tag rendered by `DocMarkdown`. Justified: the docs channel.
+- Page JSON: the same data as a `StatTile` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -188,10 +188,10 @@ _No events: a tile is content; wrap it in a link or button to make it interactiv
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

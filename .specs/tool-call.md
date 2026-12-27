@@ -3,20 +3,19 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: 756fca53492211824c55b477aca9156010478962e09cd0c399e29c44d16d5856
+checksum: 29a1fc24569fff5591343bcfcce2eb50be1143bfc189aa4ec317edeff5e670a8
 stability: preview
-spec_version: 13
+spec_version: 14
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # ToolCall — Component Spec
 
 ## Purpose
 
-One tool or command the agent invoked, shown in the conversation (AI Elements Tool, Cloudscape
-progressive steps): a row with the tool name in code font, an optional plain description, and a status
+One tool or command the agent invoked, shown in the conversation. It is a row with the tool name in code font, an optional plain description, and a status
 (`Waiting`, `Preparing…`, `Running…`, `Completed`, `Failed`, `Canceled`, `Denied`), with the call's
 input and output in a collapsible panel. It is the record of what the agent did; authorization before it runs is
 `ToolApproval`.
@@ -72,14 +71,14 @@ input and output in a collapsible panel. It is the record of what the agent did;
 
 ## Props
 
-_None. Exports: `"./tool-call"`; types `ToolCallStatus` and `ToolCallProps`. Composed DS components: `status-indicator`._
-
 | Prop          | Type                                                                                      | Default     | Required | JSDoc                                                                                                                                                                                                |
 | ------------- | ----------------------------------------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`        | `string`                                                                                  | —           | true     | The tool or command identifier, shown in code font (`list_workloads`).                                                                                                                               |
 | `title`       | `string`                                                                                  | `''`        | false    | What the call does in the reader's words (`Listing your workloads`). Empty shows only the name.                                                                                                      |
 | `status`      | `'pending' \| 'streaming' \| 'running' \| 'success' \| 'error' \| 'canceled' \| 'denied'` | `'running'` | false    | `pending` waits for authorization, `streaming` receives its arguments, `running` is in flight, then `success`, `error`, `canceled` (stopped before it finished) or `denied` (the reader refused it). |
 | `defaultOpen` | `boolean`                                                                                 | `false`     | false    | Initial open state when uncontrolled; details start collapsed.                                                                                                                                       |
+
+Exports: `"./tool-call"`; types `ToolCallStatus` and `ToolCallProps`. Composed DS components: `status-indicator`.
 
 ## v-model
 
@@ -120,7 +119,7 @@ _No events._
 | Region        | Token                                                                                                                                                                                                                          |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | frame         | none: a quiet row in the assistant column, at least 40 px tall; details hang under a 1 px `border-s var(--border-default)` rule set `var(--spacing-sm)` in (the centre of the glyph box), content `var(--spacing-md)` after it |
-| title         | `.text-body-sm`, `var(--text-muted)` > hover `var(--text-default)`                                                                                                                                                             |
+| title | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)` |
 | wrench glyph  | `az az-wrench` `.text-body-xs`, `var(--text-muted)`, centred in a 24 px box: `var(--shape-control)`, `var(--bg-surface-raised)`, 1 px `var(--border-default)`                                                                  |
 | chevron       | `az az-chevron-right` `.text-body-xs` in a 16 px box                                                                                                                                                                           |
 | name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)` with a `var(--border-default)` inset ring, `var(--text-muted)`                                                                |
@@ -139,7 +138,7 @@ _None._
 - Status is conveyed in text, never by color alone.
 - Contrast: documented token pairs only. `--text-muted` on the canvas (`--bg-canvas`) for the title and the tool name, and on `--bg-surface-raised` for the name chip and the wrench box, pass WCAG 2.1 AA and their APCA targets; the hover colour is `--text-default`; the status is `StatusIndicator`'s own pair and always text.
 - Extension points: the root carries `data-slot="tool-call"` and the `data-testid` fallback `tool-call` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolCallProps` and `ToolCallStatus` are exported.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Internationalization
 
@@ -194,7 +193,7 @@ Controlled is justified because the page, not the row, owns the open state: it i
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

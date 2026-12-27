@@ -1,6 +1,6 @@
 ---
 name: tooltip
-category: feedback
+category: overlay
 structure: monolithic
 status: draft
 spec_version: 2
@@ -13,7 +13,7 @@ last_updated: 2026-11-15
 
 # Tooltip — Component Spec
 
-> **Example spec.** This file lives in `.specs/_examples/` and is **not** consumed by `/component-create`. It demonstrates how every section should be filled out for a real component. Copy `.specs/_template.md` as the starting point for new specs, not this file.
+> Historical: an early draft that no tool reads. The spec of the real component is `.specs/tooltip.md`.
 
 ## Purpose
 
@@ -98,24 +98,22 @@ Surfaces a short hint anchored to a trigger element when the user hovers, focuse
 
 | Figma variable       | Temporary primitive                  | Follow-up                                                                  |
 | -------------------- | ------------------------------------ | -------------------------------------------------------------------------- |
-| `tooltip/arrow-fill` | inherits `bg-(--bg-canvas-inverted)` | `TODO: tokenizar` (add `--tooltip-arrow` if it ever diverges from surface) |
+| `tooltip/arrow-fill` | inherits `bg-(--bg-canvas-inverted)` | `TODO: tokenize` (add `--tooltip-arrow` if it ever diverges from surface) |
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the trigger.
+- Visible focus: `focus-ring-offset` on the trigger.
 - Keyboard map: `Tab` focuses the trigger → tooltip opens; `Escape` closes; tooltip never traps focus.
 - ARIA: `role="tooltip"` on the panel; the trigger references the panel via `aria-describedby`. `aria-hidden="true"` when `data-state="closed"`.
 - Contrast ≥4.5:1 — text against inverted canvas verified in both light and dark modes.
 - `motion-reduce:animate-none` on the panel; reduced-motion users get instant show/hide.
-- Touch target ≥40×40 px on the trigger (the consumer's responsibility — flag in docs).
+- Touch target: the trigger owns it, at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
 
 ## Examples
 
-Canonical layout. Tooltip has no `variant` and no `size`, but it has a `side` axis — we treat `Placements` as the composite story (one frame, all four sides side-by-side), mirroring how Button uses `Types`/`Sizes`.
-
-- Default — tooltip rendered **closed**; viewer hovers/focuses the trigger to see it open.
-- Placements — composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
-- Disabled — trigger present, tooltip activation no-op.
+- Default: `default.vue`, the tooltip closed; hover or focus the trigger to see it open.
+- Placements: `placements.vue`, the four sides (top, end, bottom, start) side by side, each closed.
+- Disabled: `disabled.vue`, the trigger present and the tooltip never opens.
 
 ## Constraints — DO NOT
 
@@ -125,10 +123,10 @@ Canonical layout. Tooltip has no `variant` and no `size`, but it has a `side` ax
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

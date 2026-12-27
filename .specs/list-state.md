@@ -3,12 +3,12 @@ name: list-state
 category: feedback
 structure: monolithic
 status: implemented
-checksum: c7031a7b6ab6f747a1874200dcca0a04cc4898350e15ec3e999453017ebfb223
+checksum: 204d02aa3107f2677520184467851ebdefcb2c46c1acd095246bcdb9eb4bde58
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
 created: 2026-11-27
-last_updated: 2026-12-18
+last_updated: 2026-12-27
 ---
 
 # ListState — Component Spec
@@ -17,7 +17,7 @@ last_updated: 2026-12-18
 
 The loading, empty, no-match and error rows every component showing a list shares: Select,
 MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one
-rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`,
+rendering of the list state contract. It takes the contract's props (`loading`, `error`, `moreRows`,
 `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows
 (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it
 and announces it through the page's one live region. It shows, in this order: the loading row, the failed row with Try again
@@ -25,17 +25,8 @@ and announces it through the page's one live region. It shows, in this order: th
 search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more
 button (`load-more`). It fetches nothing: the app owns the data and answers the two events.
 
-Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`)
-with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the
-app. ListState is the Cloudscape coverage with our prop names, in one part a component composes
-instead of a copy per component.
-
-What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select,
-Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1.
-`DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s
-no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps
-its scroll-triggered loading and its end line, which a click-only part does not cover, and is the
-one load-more part a virtual table uses.
+`DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not
+cover, and is the one load-more part a virtual table uses.
 
 **Logic.** The decision lives in the shared `useListState` composable, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change through `useAnnouncer`.
 
@@ -269,15 +260,15 @@ _None._
 ## Performance
 
 - Hosts that show a list state only now and then load the part on demand (`defineAsyncComponent`):
-  DropdownMenu (3f934aedc, `dropdown-menu-root` 18 KB to 14.1 KB) and Table; Select.Content mounts
+  DropdownMenu and Table; Select.Content mounts
   it only when the options need a state.
-- The `medium` block loads `EmptyState` on demand (`defineAsyncComponent`, R2-E4-1), so a picker
-  that only draws the `small` rows no longer bundles it (about 0.8 KB less on Select, MultiSelect,
+- The `medium` block loads `EmptyState` on demand (`defineAsyncComponent`), so a picker
+  that only draws the `small` rows no longer bundles it (Select, MultiSelect,
   Combobox and Command). A `medium` ListState starts loading it when it mounts, so the block is
   ready by the time a table or tree turns empty; the server render resolves it, and hydration
-  waits for it. A host that already bundles `EmptyState` pays about 0.2 KB for the async wrapper.
-- Bundle budget: `list-state` 6 KB gzip for the entry (with `Button`, `Spinner`, the announcer
-  and the locale runtime), plus the `EmptyState` chunk (1.44 KB) when a `medium` state shows.
+  waits for it. A host that already bundles `EmptyState` pays only for the async wrapper.
+- Bundle budget: the `list-state` entry in `.size-limit.json` (with `Button`, `Spinner`, the announcer
+  and the locale runtime); the `EmptyState` chunk loads when a `medium` state shows.
 - Runtime budget: none of its own, one computed state and one watcher.
 - Heavy parts: none.
 
@@ -301,7 +292,7 @@ _None._
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

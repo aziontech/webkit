@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 12
+spec_version: 13
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-22
-checksum: 14d7629e85ab76c2f1a69b3a2385856c1f0a7d93cdaea78cfe52fb7d2e6c79cf
+last_updated: 2026-12-27
+checksum: ddb0a87a184d75a400335e6d5c7bdd10ae90ea2ec01edc983a9494f18e4fcd13
 ---
 
 # Citation — Component Spec
@@ -71,14 +71,14 @@ opens one card that stacks every cited source. `StreamingResponse` renders it fo
 
 ## Props
 
-_None. Exports: `"./citation"`. Composed DS components: `hover-card`, and the `sources` private
-parts `sources/parts/sources-mark.vue` (the round mark) and `sources/parts/sources-link.vue` (one
-source row, the same row the `Sources` panel draws)._
-
 | Prop      | Type            | Default | Required | JSDoc                                                                                                                              |
 | --------- | --------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `indexes` | `number[]`      | —       | true     | 1-based numbers of the sources this reference cites, in order: `[1]` gives `[1]`, `[1][3]` and `[1, 3]` give `[1, 3]`.             |
 | `sources` | `SourcesItem[]` | `[]`    | false    | The sources of the response, in citation order; `indexes` point into it. A number with no source renders as a plain numbered note. |
+
+Exports: `"./citation"`. Composed DS components: `hover-card`, and the `sources` private
+parts `sources/parts/sources-mark.vue` (the round mark) and `sources/parts/sources-link.vue` (one
+source row, the same row the `Sources` panel draws).
 
 ## Events
 
@@ -177,7 +177,7 @@ _Examples in `packages/ui/examples/citation/`: Default (a single reference and o
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

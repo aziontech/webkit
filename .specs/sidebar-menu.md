@@ -3,14 +3,14 @@ name: sidebar-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 32
+spec_version: 33
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: faa8576358e79dc18c2fb517eaf9c7433aede8f7c9c68d42fa49721caf23a9e3
+checksum: 4e202e39ddd098b59c83717621dd671f35a33fc0a2004c9433afdaa492e6e62b
 created: 2026-08-03
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # SidebarMenu — Component Spec
@@ -24,11 +24,8 @@ of rows under a title, **condensed rows** whose children expand in place behind 
 megamenu, this menu is vertical, recursive, and owns a view stack.
 
 Its box model follows Cloudflare Kumo's `Sidebar` (<https://kumo-ui.com/components/sidebar/>):
-full-width rows, padding inside the row, indentation as the nested list's `padding-left`. Per
-[`migration.md`](../contributing/rules/migration.md) only that _structure_ is adopted; every _value_
-is our tokens ([`styling.md`](../contributing/rules/styling.md)). Kumo's raw utilities (`min-h-8.5`,
-`rounded-lg`, `gap-2.5`, `pl-7`, `my-3`, a `cubic-bezier` literal) are forbidden by the token rules;
-the mapping is in Tokens, the one value with no token in Theme gaps.
+full-width rows, padding inside the row, indentation as the nested list's `padding-left`. Only that
+_structure_ is adopted; every _value_ is an Azion UI token.
 
 ## When to use
 
@@ -65,9 +62,9 @@ the mapping is in Tokens, the one value with no token in Theme gaps.
 - **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 32 px on level 2.
 - **The rail descends from that column** (`--sidebar-menu-rail-x` = `var(--spacing-sm)`): the elbow is borders, never a glyph or SVG, on the row's `::before` (`w-(--spacing-sm) h-4 -left-(--spacing-sm) border-l border-b border-(--border-default) rounded-bl-(--shape-control)`), the continuation on `::after`, hidden on `:last-child`. It spans `--sidebar-menu-indent - --sidebar-menu-rail-x` to the child **row's left edge**: **the rail lives in the gutter, never under a row.** Its tokens never vary by breakpoint (no `--spacing-lg` / `--spacing-xl`).
 - **No icon, no icon box** (else the label leaves the column).
-- Hover and active are `::before` / `::after` **ghost layers** ([`component-states.md`](../contributing/rules/component-states.md)): no `transition-colors` on the row root, no `background-color` swap dropping the selected fill.
+- Hover and active are `::before` / `::after` **ghost layers**: no `transition-colors` on the row root, no `background-color` swap dropping the selected fill.
 - `chevron-down` expands in place, `chevron-right` replaces the menu; a **group title has no affordance** and never folds.
-- **Type is the `label` family:** rows `.text-label-md` (14 px) `var(--text-default)`; `Back` crumbs `.text-label-sm` `var(--text-muted)`, the current level `.text-label-sm` `var(--text-default)`, by colour, never a weight utility (no 12 px title role; OD-1217-3). Apart from the trail, the first-level group title is the **only** smaller, muted text (`.text-label-sm` `var(--text-muted)`, no overline); depth below shows through indent and rail, never a smaller level, one label class in both render branches.
+- **Type is the `label` family:** rows `.text-label-md` (14 px) `var(--text-default)`; `Back` crumbs `.text-label-sm` `var(--text-muted)`, the current level `.text-label-sm` `var(--text-default)`, by colour, never a weight utility (no 12 px title role). Apart from the trail, the first-level group title is the **only** smaller, muted text (`.text-label-sm` `var(--text-muted)`, no overline); depth below shows through indent and rail, never a smaller level, one label class in both render branches.
 - **A row's destination is `href` only**; `path`, `to`, `url`, `route` are ignored (the row renders a button). Root `path` is the drill stack (`v-model:path`).
 - **Vue Router:** path in `href` (`router.resolve(to).href` if named), `@navigate` as `(event, node) => { event.preventDefault(); router.push(node.href) }`, `active-key` from the route, so the row stays a real link. Skip `preventDefault` when `event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0`.
 - **Two levels at most:** level 1 is the root's rows, level 2 what one row owns (`type: 'drill'` or `'inline'`), never a third level or a **sibling group** after the row's group. A group title separates one level's siblings, never the children of a row in another group. The host header (site areas, console products switcher) is the level above. Deeper trees (the indent eats the rail) become level 1 drill rows (rule [`azion-ui-navigation-levels`](../rules/azion-ui-navigation-levels.md)).
@@ -93,7 +90,7 @@ the mapping is in Tokens, the one value with no token in Theme gaps.
   ]
   ```
 
-- **A click anywhere on a row that owns children reveals them** (owner, 2026-12-21, OD-1221-1). Prefer no `href`: the row's page is its level's first item. With one, the label also follows its link.
+- **A click anywhere on a row that owns children reveals them**. Prefer no `href`: the row's page is its level's first item. With one, the label also follows its link.
 
 ## Usage
 
@@ -150,14 +147,13 @@ into a Trigger + Content pair: its header is a label and a toggle glyph, nothing
 `label` prop with a `default` slot fallback is the honest surface and keeps the common case one
 element instead of three.
 
-- `sidebar-menu-item/sidebar-menu-item.vue`: `SidebarMenu.Item`, the leaf navigation row. **Moved into this component's folder** (from `navigation/menu-item/`) so it is a real sub-component rather than a sibling reached across folders: it is a part of `SidebarMenu`'s anatomy, and keeping it outside meant its typography and its icon box could drift from the rows it sits beside, which is exactly what happened. Its `./menu-item` export path is unchanged for consumers (the key now points at the new location), as are its props, events, slots and **every default**.
-  - **Two changes made to it**, both fixing drift against the rows around it:
-    1. The leading icon box renders **only when `icon` is set**. An empty `size-8` box reserved a column the row did not use, pushing an icon-less row's label off the column its siblings hold and leaving the rail anchored to blank space.
-    2. Its **two branches now share one label class**. The anchor branch was `.text-label-sm` (12 px) and the button branch `.text-body-sm` (14 px), so the same menu rendered two sizes depending on whether a row happened to carry an `href`: children came out _smaller than their parents_. Both are now `.text-label-md`.
+- `sidebar-menu-item/sidebar-menu-item.vue`: `SidebarMenu.Item`, the leaf navigation row. Its export path is `./sidebar-menu-item`.
+  - The leading icon box renders **only when `icon` is set**, so an icon-less row's label stays on the column its siblings hold.
+  - The anchor and the button branch share one label class, `.text-label-md`.
   - Props: `label?: string` (default `''`: visible text of the row), `active?: boolean` (default `false`, marks the page you are on: applies the selected surface and `aria-current="page"`), `disabled?: boolean` (default `false`, blocks interaction), `icon?: string` (default `''`, Azion icon class for the leading glyph; empty renders **no icon box at all**), `href?: string` (default `''`: renders an anchor instead of a button when set on an enabled row), `target?: '_self' | '_blank'` (default `'_self'`, link target when `href` is set), `tagValue?: string` (default `''`, short text rendered in a trailing `Tag`; empty renders none), `tagVariant?: SidebarMenuItemTagVariant` (default unset, brand look of that trailing `Tag`, `primary | accent`), `tagSeverity?: SidebarMenuItemTagSeverity` (default unset, status colour of that `Tag`, `neutral | success | info | warning | danger`, wins over `tagVariant`; with neither set the `Tag` is `info`), `lang?: string` (default `''`, BCP 47 language tag of the label when it differs from the page, such as an English-only name on a translated page; rendered as the `lang` attribute of the label element only, so the row's controls and the locale-catalog strings around it keep the page language; empty renders no attribute).
   - Events: `click`: `(event: MouseEvent, item: { label: string; href: string })`. `item` carries the row's `label` and `href`, identifying which row was activated (event-first per `event-payloads.md`).
   - Slots: `default`: replaces the label text; `tag`: replaces the trailing `Tag` (its presence alone renders the tag region, with or without `tagValue`).
-  - **This spec is menu-item's only spec.** It previously carried its own `.specs/menu-item.md`, which is removed with this change: a sub-component of a compound is documented in the compound's spec, the way `sidebar-menu-sub` and `sidebar-menu-group` already are. The `./menu-item` export path stays public, so its API lives here (that is what `build-catalog.mjs` reads to give the path an entry in `catalog.json`).
+  - It has no spec of its own: its API is documented here, as `sidebar-menu-sub` and `sidebar-menu-group` are, and `build-catalog.mjs` reads it from here.
   - **Deliberately deferred: this release is additive only.** The redesigned row (a `size-3` icon, `var(--primary)` on the selected icon, `var(--border-default)` on the selected surface, the box model below, and `::before` / `::after` ghost layers replacing its root `transition-colors`) is a **visual breaking change** and is therefore **out of scope here**. It lands later as a `spec_version: 2` revision of _this_ spec, on a major. Until then `SidebarMenu` renders today's row: correct behaviour, old visuals.
 - `sidebar-menu-group/sidebar-menu-group.vue`: A section that separates rows under a title. Renders a `<section>` (`flex flex-col`) holding a **static** title row (no toggle, no hover surface, not a control) plus the bare `<ul>` that holds the rows. The label is `.text-label-sm` in `var(--text-muted)`: **not** an overline: no uppercasing and no baked-in tracking, so `.text-overline-xs` is deliberately not used. It takes `my-(--spacing-sm)`, dropped to `0` on the first group so the menu does not start with a gap. **It draws no connector rail and applies no indent**: its rows sit flush with an ungrouped row's, because the label already separates the section and the rail means something else (see Best practices).
   - Props: `label?: string` (default `''`: the title text; omit for an unlabeled block), `ariaLabel?: string` (default `''`: accessible name when there is no visible `label`).
@@ -174,7 +170,7 @@ element instead of three.
   - **One anatomy, always: a row box holding a LABEL control and an ARROW.** The root is a plain flex **box** (`relative flex h-8 w-full items-center gap-(--spacing-2xs) pr-(--spacing-2xs)`, not interactive), nesting is not an option, since neither an anchor nor a button may contain a button, so the row itself is never the control. **The arrow is always a real `IconButton`**: it is the affordance that says the row owns children, and it must not change shape according to whether the row also has a destination.
   - **The whole row reveals the children, with or without an `href`** (OD-1221-1); `href` decides only whether the label is also a link:
     - **With an `href`** a plain click on the label follows the link **and** reveals the children: a drill row pushes its level, an inline row opens and never closes. The **arrow** reveals them without navigating, and closes an inline row. When only the arrow revealed them, a click on the row of the page the reader was on did nothing. A click that opens a new tab (`metaKey`, `ctrlKey`, `shiftKey`, `altKey`) leaves the menu as it is.
-    - **Without one** the label is a `<button>` that **reveals the children too**, so the whole row does. There is no destination to protect, and leaving the arrow as the only live target is a 24 px box (**7 % of the row's area**, with the other 93 % doing nothing) which on a phone reads as a broken menu. This is the shape most containers have (a console module's settings drill, every one of the 28 container rows in the sample's docs tree), so it is the one that must be right by default.
+    - **Without one** the label is a `<button>` that **reveals the children too**, so the whole row does. There is no destination to protect, and leaving the arrow as the only live target is a 24 px box (**7 % of the row's area**, with the other 93 % doing nothing) which on a phone reads as a broken menu. This is the shape most containers have (a console module's settings drill, a docs tree), so it is the one that must be right by default.
     - `href` is the signal rather than a boolean because it is the same data every other row in this menu uses to say where it goes, and because it makes the behaviour fall out of the tree in data-driven mode: `SidebarMenuNode.href` already exists. It also follows [`root-element.md`](../contributing/rules/root-element.md): the root switches element on a **data** prop, never an `as`/`is` string.
     - The **link** is an `<a href>` carrying `sub.triggerId`, the icon column and the row's typography (`min-w-0 flex-1`, so it fills what the arrow leaves). A real anchor, so middle-click and open-in-new-tab work; the consumer intercepts a plain left click for SPA routing. It announces its activation through `click`, then reveals the children. **A disabled row drops its `href` outright** (an anchor with no destination is not a link) and takes `tabindex="-1"` + `aria-disabled`.
     - The **arrow** is an `IconButton variant="ghost" size="small"` resized to a 24 px box (`size-6!`, 12 px glyph) with an even 4 px inset on the top, bottom and end edges of the 32 px row, on every row. With `type="inline"` it is a rotating `az az-chevron-down` that toggles the sub; with `type="drill"` a static `az az-chevron-right` that pushes the sub onto the root's stack and carries **no** `aria-expanded`: nothing expands, so the attribute would be a lie. Its accessible name is derived, since the glyph alone says nothing: `Expand <label>` / `Collapse <label>` for an inline arrow (it names the state it moves to, which `aria-expanded` then confirms) and `Open <label> menu` for a drill one. It overrides `IconButton`'s ring offset with the menu's own (`ring-offset-1` against `--sidebar-menu-ring-offset`): both with `!`, because they conflict with utilities `IconButton` puts in the same class list, where stylesheet order rather than source order would otherwise decide. Its glyph colour goes through `iconClass` (onto the `i`) for the same reason, and a **disabled** arrow paints no fill (`bg-transparent!`) with `--text-disabled` ink, because `IconButton`'s filled disabled box made the arrow the brightest thing on a row whose label had dimmed away.
@@ -212,62 +208,8 @@ element instead of three.
 
 **Test ids.** The root derives `data-testid="sidebar-menu"` (its own name) and each part its own name (`sidebar-menu-item`, …). The 6.0 rename from `menu` to `sidebar-menu` also ended the old clash with the horizontal `navigation-menu`, whose root used the same `navigation-menu` string.
 
-Resulting layout (no per-component `package.json`: the root `packages/ui/package.json#exports`
-resolves every path; `.d.ts` is generated at publish time, never committed):
-
-```
-packages/ui/src/components/navigation/
-└── sidebar-menu/
-    ├── sidebar-menu.vue                    (root; owns the drill stack + data mode, provides root context)
-    ├── sidebar-menu-item/                  (a real sub-component)
-    │   ├── sidebar-menu-item.vue
-    │   └── sidebar-menu-item.test.ts
-    ├── index.ts                    (compound: Group / Item / Sub / SubTrigger / SubContent / Back)
-    ├── injection-key.ts            (SidebarMenuContext + SidebarMenuSubContext)
-    ├── composables/
-    │   ├── use-sidebar-menu-context.ts     (throws outside <SidebarMenu>)
-    │   └── use-sidebar-menu-sub-context.ts (throws outside <SidebarMenu.Sub>)
-    ├── presets/
-    │   └── transitions.ts          (height collapse timing; imports duration/curve from animate.js)
-    ├── sidebar-menu-group/
-    │   └── sidebar-menu-group.vue
-    ├── sidebar-menu-sub/
-    │   └── sidebar-menu-sub.vue
-    ├── sidebar-menu-sub-trigger/
-    │   └── sidebar-menu-sub-trigger.vue
-    ├── sidebar-menu-sub-content/
-    │   └── sidebar-menu-sub-content.vue
-    ├── sidebar-menu-back/
-    │   └── sidebar-menu-back.vue
-    ├── sidebar-menu-filter/
-    │   └── sidebar-menu-filter.vue (companion part, not attached to the compound)
-    └── lib/
-        ├── menu-shape.ts
-        └── menu-filter.ts          (level lookup, row count and the row filter)
-```
-
-**Scope: additive only.** Every file in the `sidebar-menu/` tree above is **new**. Two existing files are
-touched, neither in a way a consumer can observe as a break: `packages/ui/package.json#exports`
-by **adding** keys (no existing key changes target), and `sidebar.vue` by **adding one CSS variable**
-to its `<nav>` (`--sidebar-menu-ring-offset`, beside the `--sidebar-menu-item-ring-offset` it already sets) so a menu
-hosted there rings against the sidebar's surface. No existing prop, default, event, slot or
-`data-testid` anywhere in the package is altered, and nothing is deprecated or removed. The release
-is a `feat` (minor), never a `feat!`.
-
-Exports to add to `packages/ui/package.json#exports` (flat public names; category lives in the
-folder only). 6.0 renamed every key from `./menu*` to `./sidebar-menu*`, with no alias:
-
-```jsonc
-"./sidebar-menu": "./src/components/navigation/sidebar-menu/index.ts",
-"./sidebar-menu-item": "./src/components/navigation/sidebar-menu/sidebar-menu-item/sidebar-menu-item.vue",
-"./sidebar-menu-root": "./src/components/navigation/sidebar-menu/sidebar-menu.vue",
-"./sidebar-menu-group": "./src/components/navigation/sidebar-menu/sidebar-menu-group/sidebar-menu-group.vue",
-"./sidebar-menu-sub": "./src/components/navigation/sidebar-menu/sidebar-menu-sub/sidebar-menu-sub.vue",
-"./sidebar-menu-sub-trigger": "./src/components/navigation/sidebar-menu/sidebar-menu-sub-trigger/sidebar-menu-sub-trigger.vue",
-"./sidebar-menu-sub-content": "./src/components/navigation/sidebar-menu/sidebar-menu-sub-content/sidebar-menu-sub-content.vue",
-"./sidebar-menu-back": "./src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue",
-"./sidebar-menu-filter": "./src/components/navigation/sidebar-menu/sidebar-menu-filter/sidebar-menu-filter.vue"
-```
+`Sidebar` sets `--sidebar-menu-ring-offset` and `--sidebar-menu-item-ring-offset` on its navigation region, so a menu
+hosted there rings against the sidebar's surface.
 
 The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `SidebarMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<SidebarMenu>`.
 
@@ -310,7 +252,7 @@ export type SidebarMenuGroupNode = {
 | `groups`       | `SidebarMenuGroupNode[]` | `[]`    | false    | Data-driven navigation tree; each entry renders through `SidebarMenu.Group` and its items through `SidebarMenu.Item` / `SidebarMenu.Sub`. Composes with the `default` slot rather than replacing it. |
 | `activeKey`    | `string`                 | `''`    | false    | Id of the node rendered as active (`aria-current`) in data-driven mode.                                                                                                                              |
 | `enterOnMount` | `boolean`                | `false` | false    | Plays the level entrance when the stack is already populated at mount, for a restored stack whose arrival is an entrance rather than a move inside a level the user was already in.                  |
-| `ariaLabel`    | `string`                 | `''`    | false    | Accessible name for the navigation region. Empty uses the locale catalog (`SidebarMenu`).                                                                                                            |
+| `ariaLabel` | `string` | `''` | false | Accessible name for the navigation region. Empty uses the locale catalog (`Menu`). |
 
 The root also owns **`v-model:openKeys`** (`string[]`, default `[]`) the ids of the inline subs
 currently open. Expansion belongs to the root, not to each sub, for two reasons: one sub opening
@@ -362,13 +304,13 @@ say) can persist the list and hand it back, which per-sub local state cannot sur
 
 Every piece of this component's motion is **per-phase, open-vs-close, driven by `data-state`**,
 which the motion standard ("When to use which pattern") routes through a **`presets/transitions.ts`**
-module, _not_ through the catalogued `animate-*` utilities. So `menu/presets/transitions.ts` imports
+module, _not_ through the catalogued `animate-*` utilities. So `sidebar-menu/presets/transitions.ts` imports
 `duration` / `curve` from the theme and returns the inline `transition`; the transform / height /
 opacity themselves stay in Tailwind classes on `data-[…]` variants.
 
 **No catalogued keyframe utility is used by this component.** That is deliberate on two counts: the
 catalogued keyframes are fixed-direction entrances with baked-in timing and cannot express a
-push-vs-pop pair off one `data-state`; and the catalogued height keyframe (height 0 > auto) would
+push-vs-pop pair off one `data-state`; and the catalogued height keyframe (height 0 → auto) would
 fight the JS height transition on the very same element. No raw `ms`, no `cubic-bezier` literal, and
 no Tailwind default duration or easing utility appears anywhere.
 
@@ -382,14 +324,14 @@ sub-components) to get this: see Related.
 
 | Trigger                                                                                                | Animation / Transition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Token (from `presets/transitions.ts`)                      | Reduced-motion fallback                                                                        |
 | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| inline sub expands                                                                                     | `height` 0 > content **and `opacity` 0 > 1**, local `:css="false"` `<Transition>`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `duration['moderate-01']` · `curve['productive-entrance']` | `prefers-reduced-motion` short-circuit: `done()` immediately, no transition set                |
-| inline sub collapses                                                                                   | `height` content > 0 **and `opacity` 1 > 0**, same `<Transition>`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `duration['fast-02']` · `curve['productive-exit']`         | same short-circuit in the `leave` hook                                                         |
-| drill push: level enters                                                                               | `translate-x` `--spacing-md` > 0 **and `opacity` 0 > 1**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-reduce:transition-none motion-reduce:transform-none`                                   |
-| drill push: level leaves                                                                               | `translate-x` 0 > `-(--spacing-md)` **and `opacity` 1 > 0** on `data-motion="push"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `duration['fast-02']` · `curve['productive-exit']`         | `motion-reduce:transition-none motion-reduce:transform-none`                                   |
-| drill pop: level enters                                                                                | `translate-x` `-(--spacing-md)` > 0 **and `opacity` 0 > 1** on `data-motion="pop"`, crossfading with the level that leaves                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-reduce:transition-none motion-reduce:transform-none`                                   |
-| drill pop: level leaves                                                                                | `translate-x` 0 > `--spacing-md` **and `opacity` 1 > 0** on `data-motion="pop"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `duration['fast-02']` · `curve['productive-exit']`         | `motion-reduce:transition-none motion-reduce:transform-none`                                   |
+| inline sub expands | `height` 0 → content **and `opacity` 0 → 1**, local `:css="false"` `<Transition>` | `duration['moderate-01']` · `curve['productive-entrance']` | `prefers-reduced-motion` short-circuit: `done()` immediately, no transition set |
+| inline sub collapses | `height` content → 0 **and `opacity` 1 → 0**, same `<Transition>` | `duration['fast-02']` · `curve['productive-exit']` | same short-circuit in the `leave` hook |
+| drill push: level enters | `translate-x` `--spacing-md` → 0 **and `opacity` 0 → 1** | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-reduce:transition-none motion-reduce:transform-none` |
+| drill push: level leaves | `translate-x` 0 → `-(--spacing-md)` **and `opacity` 1 → 0** on `data-motion="push"` | `duration['fast-02']` · `curve['productive-exit']` | `motion-reduce:transition-none motion-reduce:transform-none` |
+| drill pop: level enters | `translate-x` `-(--spacing-md)` → 0 **and `opacity` 0 → 1** on `data-motion="pop"`, crossfading with the level that leaves | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-reduce:transition-none motion-reduce:transform-none` |
+| drill pop: level leaves | `translate-x` 0 → `--spacing-md` **and `opacity` 1 → 0** on `data-motion="pop"` | `duration['fast-02']` · `curve['productive-exit']` | `motion-reduce:transition-none motion-reduce:transform-none` |
 | **level** restored from `v-model:path`, **with `enterOnMount`** (a level on the stack at first render) | same as _drill push: level enters_: `SubContent` withholds the level for one tick after its Teleport becomes renderable, so it arrives through the ordinary **enter** transition rather than `appear`; the root sets `data-motion="push"` on mount so the surfaces and timing match a real push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-safe:` on the from-class, so the reduced-motion render never gets the off-canvas frame |
-| **root** restored with `enterOnMount` (an _empty_ stack at first render)                               | `translate-x` `-(--spacing-md)` > 0 and `opacity` 0 > 1, played by `appear` on the `<Transition>` in `Group`; the root sets `data-motion="pop"` on mount. The rail arriving is an entrance too: coming back out of a level, the groups have no rendered off-canvas position to tween from, because the host remounted. `Group` **can** use `appear` (unlike `SubContent`) because it is not teleported: it renders in the component's own first render, which is exactly what `appear` covers. It is bound through `v-bind` of an object that carries `appear` only while it applies, **never as a declared `:appear`**: the SSR compiler wraps any Transition that declares `appear` (whatever its runtime value) in a `<template>`, so the served markup of every group would be inert and a server-rendered menu would paint empty until hydration | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-safe:` on the from-class                                                               |
+| **root** restored with `enterOnMount` (an _empty_ stack at first render) | `translate-x` `-(--spacing-md)` → 0 and `opacity` 0 → 1, played by `appear` on the `<Transition>` in `Group`; the root sets `data-motion="pop"` on mount. The rail arriving is an entrance too: coming back out of a level, the groups have no rendered off-canvas position to tween from, because the host remounted. `Group` **can** use `appear` (unlike `SubContent`) because it is not teleported: it renders in the component's own first render, which is exactly what `appear` covers. It is bound through `v-bind` of an object that carries `appear` only while it applies, **never as a declared `:appear`**: the SSR compiler wraps any Transition that declares `appear` (whatever its runtime value) in a `<template>`, so the served markup of every group would be inert and a server-rendered menu would paint empty until hydration | `duration['moderate-01']` · `curve['productive-entrance']` | `motion-safe:` on the from-class |
 | either, restored **without** `enterOnMount` (the default)                                              | none — the menu renders in place                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | —                                                          | —                                                                                              |
 
 **The direction is derived, not passed.** A menu that mounts inside a level was travelled _into_
@@ -483,7 +425,7 @@ fill sets `--sidebar-menu-slide-surface` to match; at rest the menu is as transp
 The menu paints no background of its own at rest: the host supplies the surface. The focus ring's offset
 colour therefore comes from the host through `var(--sidebar-menu-ring-offset, var(--bg-canvas))`, the same
 pattern `sidebar.vue` already uses to hand `sidebar-menu-item` its own offset, and `sidebar.vue` now sets
-**both** variables on its `<nav>`, so a menu dropped into a `Sidebar` rings against the sidebar's
+**both** variables on its navigation region, so a menu dropped into a `Sidebar` rings against the sidebar's
 own fill with nothing to wire. A host on a different surface sets `--sidebar-menu-ring-offset` the same way.
 
 ## Theme gaps
@@ -521,7 +463,7 @@ and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-cont
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state. The rail (`var(--border-default)`, ≈1.5:1) is decorative, adding nothing the indentation lacks, so 1.4.11 does not apply.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: rows (items and sub-menu triggers) are 32 px on a fine pointer (the Figma `h-button-md`, product-navigation density) and 44 px (`--height-touch`) on a coarse one, full-row width (≥252 px), clearing WCAG 2.5.8's 24×24. The Figma 16×16 group toggle would have failed it; moot, as a group title is no control.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Right-to-left
 
@@ -566,7 +508,7 @@ Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sideb
 
 ## Performance
 
-- Bundle budget: 22.95 KB gzip for the compound (`sidebar-menu` in `.size-limit.json`) and 22.35 KB for the root alone (`sidebar-menu-root`); every part has its own entry.
+- Bundle budget: the `sidebar-menu` (the compound) and `sidebar-menu-root` (the root alone) entries in `.size-limit.json`; every part has its own entry.
 - Runtime budget: `sidebar-menu-1k-active` in `perf-budgets.json`: 1,000 rows in 10 groups mount within 855 ms and moving the current page 20 times within 295 ms (host-calibrated), re-rendering at most 8 components per move. An inline `SubContent` mounts its rows only while open.
 - `SidebarMenuFilter` has its own entry (`sidebar-menu-filter`, entry-only) re-measured with `ToggleGroup` included. Searching everywhere walks the tree once per keystroke (linear in the rows, no index kept) and renders only the matches; the scope switch shows only while the query is not empty.
 - Heavy parts: none. `Tooltip` is used only in the icon rail; no runtime dependency beyond Vue.
@@ -575,11 +517,11 @@ Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sideb
 
 - Default: a console-style menu inside a `Sidebar` host: two titled `Group`s with an active row.
 - Condensed: the `type="inline"` example of `SubTrigger`: a two-level tree with the nested indent rail: condensed rows on level 1 expand their children in place on level 2. `Default` renders flat groups and cannot show the rail's nesting, which is the primary reason this component exists over a flat list of groups.
-- Drill: the `type="drill"` example of `SubTrigger`. The view stack is stateful: pushing a level, the `Back` row, and focus restoration on pop cannot be shown by any static args delta.
+- Drill: the `type="drill"` example of `SubTrigger`. The view stack is stateful: pushing a level, the `Back` row, and focus restoration on pop cannot be shown by any static prop change.
 - WithBackLink: **justified addition.** `SidebarMenu.Back` in link mode (`href`): a level drawn flat at the root, headed by a link back to the area home, the shape a server-rendered menu takes. The Drill example cannot show it, because its Back renders nothing at the root.
 - Disabled: a disabled `SidebarMenu.Item` and a disabled `SubTrigger`, demonstrating that activation is suppressed.
 - WithFilter: **justified addition.** `SidebarMenuFilter` on a drill level of 26 rows: the field narrows the rows under the Back trail, says when nothing matches, the scope switch searches Blocks and Patterns too, and the grid button jumps to Blocks or Patterns. A companion part with its own behaviour, which no other example renders.
-- ClientRouting: **justified addition.** A data-driven tree whose rows carry `href` and whose `@navigate` hands the path to a client-side router (a stand-in for `router.push`) and moves `active-key`; the one documented way to wire Vue Router, which no args delta can show.
+- ClientRouting: **justified addition.** A data-driven tree whose rows carry `href` and whose `@navigate` hands the path to a client-side router (a stand-in for `router.push`) and moves `active-key`; the one documented way to wire Vue Router, which no prop change can show.
 
 `Sizes` is omitted: the component declares no `size` prop, row height is fixed at the Figma
 frame's 32 px.
@@ -595,10 +537,10 @@ frame's 32 px.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

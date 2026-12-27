@@ -3,9 +3,9 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
-checksum: 6dfb74cb3581aa541a92ac62ce5e451843c9e923189872e3b2fb5413abc851a6
+checksum: 860f5379a4882d0f925fa6075c8f490e0adc6c99798adaabb7c6cdfba5192405
 stability: preview
-spec_version: 17
+spec_version: 18
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-27
@@ -19,7 +19,7 @@ The scrolling message log of a generative AI chat. It holds the thread (`ChatMes
 whatever follows the last response: suggestions, an approval card). When the reader sends a prompt,
 the log glides that prompt to the top of the view and the answer grows below it, as ChatGPT does:
 the log does not follow the end while the answer streams, and a "Jump to latest"
-button appears once the answer runs past the bottom (OD-1129-15). It follows the end only when the
+button appears once the answer runs past the bottom. It follows the end only when the
 reader is there by their own scrolling or through that button, and stops the moment they scroll up
 to read or copy an older message. It is a `role="log"` whose
 own live behavior is off, so streamed tokens are never read one by one; instead each `ChatMessage`
@@ -218,7 +218,7 @@ The `--conversation-*` names in Tokens are component-local custom properties the
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` (`conversation`, 8.6 KB gzip; it includes the composed `Button`, which shares `Spinner` with `IconButton`, and the scroll anchoring).
+- Bundle budget: the `conversation` entry in `.size-limit.json` (it includes the composed `Button`, which shares `Spinner` with `IconButton`, and the scroll anchoring).
 - Runtime budget: one `ResizeObserver` on the thread and one `MutationObserver` on its direct children (a new turn); no per-token work beyond a scroll assignment while pinned, or one measurement of the runway during a turn. With `moreMessages`, one `IntersectionObserver` on the top row; the scroll anchor is found with a binary search over the thread's children on each scroll event.
 - Heavy parts: none; long threads are the owner's to window (keep the last N turns rendered).
 
@@ -237,7 +237,7 @@ _Examples in `packages/ui/examples/conversation/`: Default (a short thread with 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

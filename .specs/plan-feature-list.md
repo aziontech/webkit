@@ -3,11 +3,11 @@ name: plan-feature-list
 category: content
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 08aeec42d92fa5461bcef46c34d5fd266e7222c12c624b59ef41c248dcf7ff60
+checksum: 5476db44ead045b6f7bc84a2c6b3a5d9cda2ec559a5d08214399026812f9d280
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-27
 ---
 
 # PlanFeatureList — Component Spec
@@ -68,7 +68,7 @@ The features a plan, product or upgrade includes, each behind a check mark, in o
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). From a docs page it is the `<PlanFeatureList items={[…]} />` tag `DocMarkdown` mounts. From the site's page JSON it is the `PlanFeatureList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). From a docs page it is the `<PlanFeatureList items={[…]} />` tag `DocMarkdown` mounts. From the site's page JSON it is the `PlanFeatureList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
 
 ## Props
 
@@ -143,7 +143,7 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 
 ## Performance
 
-- Bundle budget: 0.92 kB gzip for `./plan-feature-list`.
+- Bundle budget: the `plan-feature-list` entry in `.size-limit.json`.
 - Runtime budget: none: static list.
 - Heavy parts: none.
 
@@ -152,15 +152,15 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 - Default: the perks of an upgrade card, four short labels in one column.
 - Columns: the same list at `columns: 2` (eight perks); justified because `columns` changes the layout and is the component's only axis.
 - WithDescriptions: the features of a change-plan drawer, each with a one-line description; justified because the description row is a distinct anatomy.
-- Markdown: the Default content as a `<PlanFeatureList>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
-- Page JSON: the Default features as a `PlanFeatureList` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Markdown: the Default content as a `<PlanFeatureList>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
+- Page JSON: the Default features as a `PlanFeatureList` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Spec review
 
 Self-review by the lane agent acting as `spec-reviewer` (`contributing/agents/spec-reviewer.md`), 2026-11-12:
 
 1. Naming: `plan-feature-list`, kebab, singular concept, flat export `./plan-feature-list`; no collision in `catalog.json` (the marketing `feature-*` sections are page bands, not lists). Pass.
-2. Reuse: `item` rows carry padding and a media slot for navigable rows; `key-value-list` is label/value; `outcome-icon` states an outcome; `pricing-card` / `pricing-plans-section` are site sections with their own lists. No export draws an included-feature list; the design sample (`console/pages/account/panels/Billing.vue`, `components/billing/PlanUpgradeDrawer.vue`) and Azion UI's own `account/account-change-plan-drawer` block hand-write it three times. Pass.
+2. Reuse: `item` rows carry padding and a media slot for navigable rows; `key-value-list` is label/value; `outcome-icon` states an outcome; `pricing-card` / `pricing-plans-section` are site sections with their own lists. No export draws an included-feature list; the console billing screens and the `account/account-change-plan-drawer` block wrote it by hand. Pass.
 3. Prop vocabulary: `items` (data), `columns` (same name and meaning as `key-value-list`), `ariaLabel`. No banned alias. Pass.
 4. States: static list; empty renders nothing, stated. Pass.
 5. Internationalization: no built-in strings. Pass.
@@ -183,10 +183,10 @@ Verdict: approve.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

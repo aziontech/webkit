@@ -4,14 +4,14 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: 4be1a0cb7cd479bc571094a4cf7848c4116d7bd5b92af01fa07bdc8eb22b88dd
+checksum: be21b8c8d1ef4e3b36d8e3ce75098824cccb46a2bbd430b5c37e05cb8badc68c
 created: 2026-12-09
-last_updated: 2026-12-18
+last_updated: 2026-12-27
 ---
 
-# Color Swatch Picker — Component Spec
+# ColorSwatchPicker — Component Spec
 
 ## Purpose
 
@@ -124,7 +124,7 @@ ColorSwatchPicker picks one colour from a short, fixed set of swatches: the acce
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -134,7 +134,7 @@ ColorSwatchPicker picks one colour from a short, fixed set of swatches: the acce
 - Contrast: the chosen ring is `--text-default` on `--bg-canvas` and `--bg-surface` (well over 3:1); the shape change marks the choice without colour (WCAG 1.4.1). The swatch fills are consumer data; Best practices ask for 3:1 against the canvas. A disabled swatch is an inactive component, exempt from the contrast minimum (WCAG 1.4.3).
 - `motion-reduce:transition-none` on every transition.
 - Touch target: each swatch is 36 px; on a coarse pointer it grows to 44 px (`pointer-coarse:size-11`) and the invisible radio covers it, so every hit area is 44 × 44 px and neighbours never overlap.
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Internationalization
 
@@ -158,7 +158,7 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 
 ## Performance
 
-- Bundle budget: 4.5 KB gzip for `./color-swatch-picker` (the swatch part and the RadioGroup root); the `.size-limit.json` entry is the measured size plus about 5 % headroom.
+- Bundle budget: the `color-swatch-picker` entry in `.size-limit.json` (the swatch part and the `RadioGroup` root).
 - Runtime budget: none: a short static list.
 - Heavy parts: none.
 
@@ -182,7 +182,7 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

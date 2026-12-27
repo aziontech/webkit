@@ -3,27 +3,26 @@ name: highlight-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 5054fe580927b43912ba54bde63b613f455081744212281da8c869558796e552
-spec_version: 17
+checksum: 14fe7b3c361d4c96ac5bd6852edb8e1e4a63eef1a8e0370540b14cdbd3397e00
+spec_version: 18
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
   node_id: 4313:20500
 created: 2026-06-01
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Button Highlight — Component Spec
+# HighlightButton — Component Spec
 
 ## Purpose
 
-Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s) (ported from the `azion-console-kit` Copilot button). Use it to draw attention to a primary AI / highlight flow that needs to stand out from a regular `Button`. One visual treatment (the gradient + glow); same prop surface as `Button` minus the `variant` axis.
+Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s). Use it for the one AI entry point on a screen, which must stand out from the regular `Button`s around it. One visual treatment (the gradient + glow); same prop surface as `Button` minus the `variant` axis.
 
 ## When to use
 
 - Use HighlightButton only for the one AI entry point on a screen (Copilot); every other action is Button.
-- The single entry point to an AI assistant or highlight flow (for example "Ask Azion") that must stand out from the actions around it.
-- A headline action in a header or marketing band where a primary `button` would blend in.
+- The single entry point to an AI assistant (for example "Ask Azion") that must stand out from the actions around it.
 
 ## When NOT to use
 
@@ -85,7 +84,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 ## States
 
 - Visual states: `default`, `hover`, `pressed`, `focus-visible`, `disabled`, `loading`
-- Pressed: a `--bg-hover` layer over the surface fades in while the pointer is down, so the press reads one step darker, like the rest of the Button family (decision CR-ACT-4, F15-SP-7).
+- Pressed: a `--bg-hover` layer over the surface fades in while the pointer is down, so the press reads one step darker, like the rest of the Button family (decision F15-SP-7).
 - Hover: a soft band of `--chart-series-3` (20 % in light mode, 45 % in dark mode) sweeps once across the surface, from the start edge to the end edge (left to right; right to left under `dir="rtl"`); leaving resets it at once. Under reduced motion there is no sweep: the scrim goes from full to 75 % opacity, so more of the violet shows through (see Contrast).
 - The glow shows through the surface: the violet base is at 50 % and the `--bg-surface` scrim at 70 %, so the blurred glow tints the background and moves with it while it turns. The border is only the `--secondary-mask` hairline; the glow draws no rim of its own.
 - `data-disabled` mirrors the `disabled` prop
@@ -168,13 +167,13 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 
 ## Performance
 
-- Bundle budget: 2.85 KB gzip for `./highlight-button` in `.size-limit.json`.
+- Bundle budget: the `highlight-button` entry in `.size-limit.json`.
 - Runtime: one element and three decorative layers; the glow animation runs once (4.2s) and never under reduced motion.
 
 ## Examples
 
 - Default
-- Sizes: one composite story for the three `size` values, which the other examples cannot show.
+- Sizes: one comparison file for the three `size` values, which the other examples cannot show.
 - Loading: the one state that replaces the icon with a spinner and blocks activation.
 - Icon: three `icon` glyphs side by side, to show the label keeps its place whatever the glyph (`label` is required, so there is no icon-only form).
 - Disabled: the gradient replaced by the disabled tokens.
@@ -191,7 +190,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

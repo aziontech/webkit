@@ -3,11 +3,11 @@ name: button-group
 category: action
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: 07aae3960c43382d54839d6b0d91003419574c37e3f69bc6b1b8e92e28597d3c
+checksum: af64b4645fd1df8d390b7b66374da41934af7f643b430965727bd71ed73366bc
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # ButtonGroup — Component Spec
@@ -108,7 +108,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 | `visibleCount`  | `number`                              | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
 | `overflowLabel` | `string`                              | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
 
-`contained` is a public value of `variant` (decision CR-ACT-3, F15-SP-6), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
+`contained` is a public value of `variant` (decision F15-SP-6), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
 
 Item shapes: `{ id, label, icon, disabled?, disabledReason?, loading? }` (action, `type` omitted or `'icon-button'`), `{ type: 'toggle', id, label, icon, pressedIcon?, pressed?, disabled?, disabledReason? }`, `{ type: 'menu', id, label, icon, options: { id, label, disabled?, disabledReason? }[], disabled?, disabledReason? }`. `disabledReason` says why a disabled item or option is unavailable; it has no effect while the item is enabled.
 
@@ -162,7 +162,7 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 - Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph) and the focus ring needs ≥ 3:1 (non-text); documented pairs only: `--text-default` on `--bg-selected` for a pressed toggle, `--border-default` for the contained frame and dividers on `--bg-surface`.
 - Touch target: 44 px minimum hit area on coarse pointers (see Responsive).
 - Extension points: the root carries `data-slot="button-group"` and the `data-testid` fallback `button-group` (the consumer's `data-testid` wins; inner ids are `button-group__item`, `__menu`, `__overflow` and `__overflow-trigger`); each button carries `data-slot="button-group-item"` and `data-id`. A consumer `class` is merged onto the root. The typed surface is the exported `ButtonGroupProps`, `ButtonGroupVariant`, `ButtonGroupSize`, `ButtonGroupItem` and the item shapes (`ButtonGroupActionItem`, `ButtonGroupToggleItem`, `ButtonGroupMenuItem`, `ButtonGroupMenuOption`).
-- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `toolbar`.
 
 ## Internationalization
 
@@ -187,7 +187,7 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 
 ## Performance
 
-- Bundle budget: 23.95 KB gzip (`.size-limit.json` entry `button-group`; DropdownMenu and Tooltip included).
+- Bundle budget: the `button-group` entry in `.size-limit.json` (DropdownMenu and Tooltip included).
 - Runtime: renders `items.length` buttons; no observers or measurements.
 
 ## Examples
@@ -205,7 +205,7 @@ Justification: each example is the only one that shows its anatomy. Default is t
 - **Items as data, not slots.** The overflow menu re-renders hidden items as menu options, which needs their label, icon and state; a slot could not be moved into the menu.
 - **Explicit `visibleCount`, no automatic measuring.** Measuring widths would need a ResizeObserver loop and reflow on every resize; Cloudscape's group also keeps a fixed visible set. Open: automatic overflow by width.
 - **The consumer owns `pressed`.** Toggles emit the next state; the component stores none, so the source of truth stays in the page.
-- **Design source.** The design sample's code editor toolbar (`FunctionCodeEditor.vue`): transparent icon buttons with tooltips in the panel header.
+- **Design source.** The toolbar of the console's function code editor: transparent icon buttons with tooltips in the panel header.
 
 ## Constraints — DO NOT
 
@@ -218,10 +218,10 @@ Justification: each example is the only one that shows its anatomy. Default is t
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

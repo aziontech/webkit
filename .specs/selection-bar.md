@@ -3,12 +3,12 @@ name: selection-bar
 category: data
 structure: monolithic
 status: implemented
-checksum: 317b9f182ff915e0316fde682e2da863470c1e8bdf569aaa2cf25ef2db48978f
+checksum: abca88cfbe51d6ecce7cfae05b8ef0efc47234c619e2e0b5388a05d7bb312ae8
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
 created: 2026-12-09
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # SelectionBar — Component Spec
@@ -175,7 +175,7 @@ The bar that holds the bulk actions of a multiple selection in a list, a table o
 
 ## Performance
 
-- Bundle budget: 6 KB gzip for `./selection-bar` in `.size-limit.json`, set from a measured build (it carries `Button`, the translation runtime, `useAnnouncer` and `useBottomBarInset`).
+- Bundle budget: the `selection-bar` entry in `.size-limit.json` (it carries `Button`, the translation runtime, `useAnnouncer` and `useBottomBarInset`).
 - Runtime budget: one `ResizeObserver` through `useBottomBarInset` while mounted; one announcement per change of `count`.
 - Heavy parts: none.
 
@@ -195,10 +195,10 @@ The bar that holds the bulk actions of a multiple selection in a list, a table o
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

@@ -3,17 +3,17 @@ name: severity-tag
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 022081753c505ab60d63c90309ebb705b8e9442beee9cc1e19b84139b3be0ed0
+spec_version: 5
+checksum: 6e82887557da5af552946c7f76d27822521de6ab1920135321893a3fedd0d6e8
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-27
 ---
 
 # SeverityTag — Component Spec
 
 ## Purpose
 
-Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag.
+Use SeverityTag only for a level on the critical to info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag.
 
 SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
 
@@ -100,13 +100,7 @@ _none_
 
 ## Theme gaps
 
-| Figma variable      | Temporary primitive                                              | Follow-up                                                                                              |
-| ------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `severity-critical` | `primitives.red.600` (light) · `primitives.red.400` (dark)       | Add the `severity` theme role in `packages/theme/src/tokens/semantic/severity.js` with this component. |
-| `severity-high`     | `primitives.orange.600` (light) · `primitives.orange.400` (dark) | Same role.                                                                                             |
-| `severity-medium`   | `primitives.yellow.700` (light) · `primitives.yellow.500` (dark) | Same role.                                                                                             |
-| `severity-low`      | `primitives.blue.600` (light) · `primitives.blue.400` (dark)     | Same role.                                                                                             |
-| `severity-info`     | `primitives.gray.500` (light) · `primitives.gray.400` (dark)     | Same role.                                                                                             |
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -121,7 +115,7 @@ _none_
 
 - Default: one tag at the default level, `info` (`default.vue`).
 - Critical, High, Medium, Low: one tag per other `severity` value, one file each (`critical.vue`, `high.vue`, `medium.vue`, `low.vue`); the axis is `severity`, so it stands in for Variants.
-- Sizes: composite story rendering both `size` values for one level (`sizes.vue`).
+- Sizes: one comparison file rendering both `size` values for one level (`sizes.vue`).
 
 ## Constraints — DO NOT
 
@@ -134,10 +128,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

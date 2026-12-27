@@ -3,24 +3,24 @@ name: browser-frame
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-10-20
-last_updated: 2026-12-22
-checksum: fe3ee00da4aa39d499f58357dd7275b511ae0d10c9136149718b81a893aaf13a
+last_updated: 2026-12-27
+checksum: 63e188a11b07d942dccddda90c2b55dd3bff4631b87ca6caff1efae69dca2e99
 ---
 
 # BrowserFrame — Component Spec
 
 ## Purpose
 
-A browser window that renders live Azion UI components inside a viewport of its own, so a page or story can show a real screen at a real device size (desktop, tablet or mobile) and resize it by hand. The default slot is teleported into an internal `iframe`, which gives the content a true width × height viewport: CSS breakpoints fire against the frame's simulated width, viewport units resolve against its simulated height, and content taller than the viewport scrolls inside it like a page. When the simulated width is wider than the space available, the frame scales the whole viewport down to fit instead of clamping it. The chrome's window dots, address and size readout are decoration; its one control is a copy button inside the address bar, and the frame's other controls are the resize handles on its right edge, bottom edge and bottom-right corner.
+A browser window that renders live Azion UI components inside a viewport of its own, so a page or example can show a real screen at a real device size (desktop, tablet or mobile) and resize it by hand. The default slot is teleported into an internal `iframe`, which gives the content a true width × height viewport: CSS breakpoints fire against the frame's simulated width, viewport units resolve against its simulated height, and content taller than the viewport scrolls inside it like a page. When the simulated width is wider than the space available, the frame scales the whole viewport down to fit instead of clamping it. The chrome's window dots, address and size readout are decoration; its one control is a copy button inside the address bar, and the frame's other controls are the resize handles on its right edge, bottom edge and bottom-right corner.
 
 ## When to use
 
-- Use BrowserFrame to run real components inside a resizable device viewport (docs, stories); for a screenshot or clip in documentation use DocFrame, for third-party iframe content use Embed.
+- Use BrowserFrame to run real components inside a resizable device viewport (docs, examples); for a screenshot or clip in documentation use DocFrame, for third-party iframe content use Embed.
 - Showing a real screen: a site band, a console page, a template, built from Azion UI components, at a device size you choose.
 - Letting a reader drag a layout from desktop to tablet to mobile to see how it responds, on a documentation page.
-- Pinning a composed example to a device size (`v-model:width` + `v-model:height`) so a story or page always shows the tablet or mobile layout.
+- Pinning a composed example to a device size (`v-model:width` + `v-model:height`) so an example or page always shows the tablet or mobile layout.
 - Showing that a result lives at a URL (a deployed site, a preview link) by setting `address`.
 
 ## When NOT to use
@@ -30,7 +30,7 @@ A browser window that renders live Azion UI components inside a viewport of its 
 - For a mock of the Azion console's own shell on a marketing band: use the console shell mockup the page composes; it draws the console chrome and staggers its parts.
 - For content whose layout depends on an overlay (`dialog`, `drawer`, a dropdown panel) or a JS breakpoint composable: those still read the outer page (see States), so the frame cannot show them at the simulated size.
 - For a framed page section or grid cell: use `registration-frame`.
-- In a docs Markdown page or the site's page JSON. BrowserFrame is app-only (decision RV-K2-1, rule `azion-ui-content-channels`): it wraps a live Vue page in a resizable viewport, which neither Markdown nor page JSON can carry. A docs page writes `<Frame>` around a screenshot (`DocFrame`); a site band frames a scene or a `ConsoleMockup` itself.
+- In a docs Markdown page or the site's page JSON. BrowserFrame is app-only (rule `azion-ui-content-channels`): it wraps a live Vue page in a resizable viewport, which neither Markdown nor page JSON can carry. A docs page writes `<Frame>` around a screenshot (`DocFrame`); a site band frames a scene or a `ConsoleMockup` itself.
 
 ## Related
 
@@ -175,10 +175,10 @@ Resizing itself is not animated: the size follows the pointer or key press immed
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;
   - the corner handle, the window dots, the address text and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the copy button stays reachable, named by `copyAriaLabel`;
-  - the `iframe` carries `title` from `ariaLabel` > `address` > `Preview`.
+  - the `iframe` carries `title` from `ariaLabel` → `address` → `Preview`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): `var(--text-muted)` on `var(--bg-placeholder)` over `var(--bg-surface)` for the address and on `var(--bg-surface)` for the readout; the handle grips at rest `var(--border-strong)` meet 3:1 against `var(--bg-canvas)` as non-text controls.
 - `motion-reduce:transition-none` on the handles' color transition; nothing else moves.
-- Touch target: the edge handles' hit areas are 24px deep and run the frame's full width or height, and the corner handle is 24×24, a justified deviation from 40×40: a deeper strip would cover more of the content's edge, and 24px meets WCAG 2.5.8.
+- Touch target: the edge handles' hit areas are 24px deep and run the frame's full width or height, and the corner handle is 24×24 (WCAG 2.5.8). On a coarse pointer each answers across 44 × 44px around its grip, reaching inward only, so the patch covers a small part of the content's edge and never leaves the frame; the rest of each strip stays 24px deep.
 
 ## Right-to-left
 
@@ -193,10 +193,10 @@ Resizing itself is not animated: the size follows the pointer or key press immed
 ## Examples
 
 - Default: a composed screen of real components filling the container width at the default height, with an address.
-- Breakpoints: composite story rendering the same composed screen at `375 × 812`, `768 × 1024` and `1280 × 800`, each pinned with `width` and `height`. Justified addition: showing device sizes is the component's purpose, and there is no `variant`/`size` axis that would otherwise demonstrate it.
+- Breakpoints: one comparison file rendering the same composed screen at `375 × 812`, `768 × 1024` and `1280 × 800`, each pinned with `width` and `height`. Justified addition: showing device sizes is the component's purpose, and there is no `variant`/`size` axis that would otherwise demonstrate it.
 - LongAddress: a single frame whose `address` is a long URL in a narrow container. Justified addition: middle truncation is the chrome's only behavior and nothing else shows it.
 
-<!-- Types/Sizes omitted: BrowserFrame has no `variant` or `size` axis. Loading/Disabled omitted: it declares neither prop. -->
+<!-- No value or size examples: BrowserFrame has no `variant` or `size` axis. Loading/Disabled omitted: it declares neither prop. -->
 
 ## Constraints — DO NOT
 
@@ -209,10 +209,10 @@ Resizing itself is not animated: the size follows the pointer or key press immed
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

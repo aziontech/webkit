@@ -3,11 +3,11 @@ name: doc-agent-card
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: f6d85b7d77e518bc83e88f0057fcadec4c1bc89bc5bfc910073b7377dab0da92
+checksum: e70effc95a63f3863327a9a2ddc9af75cbf8ce13095a8eadb5f7227b0044fd0d
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-27
 ---
 
 # DocAgentCard — Component Spec
@@ -55,7 +55,7 @@ The "Your AI agent, fluent in Azion" card that opens the first section of a docu
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as the `<AgentCard>` tag `DocMarkdown` mounts (braced attribute values are JSON). It is a docs piece, so the site has no entry; the `actions` slot and the events stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<AgentCard>` tag `DocMarkdown` mounts (braced attribute values are JSON). It is a docs piece, so the site has no entry; the `actions` slot and the events stay Vue.
 
 ## Props
 
@@ -138,14 +138,14 @@ The "Your AI agent, fluent in Azion" card that opens the first section of a docu
 
 ## Performance
 
-- Bundle budget: 15.95 KB gzip for `./doc-agent-card` in `.size-limit.json`, initial chunk only (includes `Button`, `CopyPromptButton`, `RegistrationFrame` and `Texture`).
+- Bundle budget: the `doc-agent-card` entry in `.size-limit.json`, initial chunk only (includes `Button`, `CopyPromptButton`, `RegistrationFrame` and `Texture`).
 - Runtime budget: none; static apart from the copy button's timer.
 
 ## Examples
 
 - Default: the reference card from the catalog strings and a prompt.
 - Narrow: the same card in a phone-width container, stacked.
-- Markdown: an `<AgentCard prompt="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Markdown: an `<AgentCard prompt="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
 
 ## Constraints — DO NOT
 
@@ -158,10 +158,10 @@ The "Your AI agent, fluent in Azion" card that opens the first section of a docu
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

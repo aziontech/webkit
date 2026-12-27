@@ -3,9 +3,9 @@ name: stat-tile-group
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: e56e31176cd68eff71fb7035de8fdf8444e5a019e137778d60e4eea25357a2a9
+checksum: 8791888ab2034bc2696f0f03fffc9fd5788c0413f00cc297c69806bff6055ebd
 created: 2026-11-12
 last_updated: 2026-12-27
 ---
@@ -81,7 +81,7 @@ One card split into cells, one `StatTile` per cell: the KPI strip at the top of 
 </template>
 ```
 
-**Three ways in** (decision RV-C2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as a `<StatTileGroup>` tag with `<StatTile />` tags inside (`DocMarkdown`, braced attribute values are JSON), and from the site's page JSON as the `StatTileGroup` scene whose `children` are `StatTile` scenes:
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a `<StatTileGroup>` tag with `<StatTile />` tags inside (`DocMarkdown`, braced attribute values are JSON), and from the site's page JSON as the `StatTileGroup` scene whose `children` are `StatTile` scenes:
 
 ```mdx
 <StatTileGroup aria-label="Usage">
@@ -93,7 +93,7 @@ One card split into cells, one `StatTile` per cell: the KPI strip at the top of 
 { "component": "StatTileGroup", "props": { "ariaLabel": "Usage" }, "children": [{ "component": "StatTile", "props": { "label": "Data transferred", "value": 842, "unit": "GB" } }] }
 ```
 
-The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). A tile's `formatValue` stays Vue.
 
 ## Props
 
@@ -113,7 +113,7 @@ _No events: the group is layout; each tile is content._
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): loading, empty, not enough data and a failed load (`error`) are each tile's own; the group keeps every cell's band in line when one cell has no data, so a mixed row never moves. No match: the group has no filter; a page filter that matches nothing reaches each tile as a null `value`.
+- Load states: loading, empty, not enough data and a failed load (`error`) are each tile's own; the group keeps every cell's band in line when one cell has no data, so a mixed row never moves. No match: the group has no filter; a page filter that matches nothing reaches each tile as a null `value`.
 - Visual states: `default` only; loading and empty are each tile's own (`loading`, a null `value`).
 - The group provides an injected context (`StatTileGroupInjectionKey`); a `StatTile` inside it sets `data-grouped`, drops its border, radius and surface, and draws `border-e` + `border-b` as dividers. The inner grid is pulled out by `-me-px -mb-px` and the root clips it (`overflow-hidden`), so the last column's end edge and the last row's bottom edge fall under the card border and every column count gets correct dividers with no `nth-child` rules.
 - The root is also `group/stat-tile-group`: when any cell shows a band (`data-band-shown`, a sparkline or a placeholder), every other cell shows its gray placeholder band too (`data-band-row` on the tile's band), so the labels and figures of a mixed row stay on one line. The group counts those cells (no `:has()`, which restyled pages on scroll) during setup, so server HTML matches.
@@ -150,7 +150,7 @@ _No events: the group is layout; each tile is content._
 
 | Key    | English source | Override prop |
 | ------ | -------------- | ------------- |
-| _none_ | —              | —             |
+| _none_         | —                   | —         |
 
 - No built-in strings: the name comes from `ariaLabel`; the tiles carry their own.
 
@@ -170,7 +170,7 @@ _No events: the group is layout; each tile is content._
 
 ## Performance
 
-- Bundle budget: 0.73 KB gzip for `./stat-tile-group` in `.size-limit.json` (a provide and one grid; `StatTile` is the consumer's own import).
+- Bundle budget: the `stat-tile-group` entry in `.size-limit.json` (a provide and one grid; `StatTile` is the consumer's own import).
 - Runtime budget: none.
 - Heavy parts: none.
 
@@ -179,8 +179,8 @@ _No events: the group is layout; each tile is content._
 - Default: four tiles with deltas in one card: the overview's usage strip.
 - BesideCard: justification: the stretch to a taller neighbour is layout behaviour no prop shows; the strip sits beside a taller card in a dashboard row and fills its height.
 - MissingData: justification: the row rule lives in the group (a cell with no trend shows its placeholder band once a sibling draws one), so only a mixed row shows it: two sparklines, Not enough data, No data and Could not load on one line.
-- Markdown: the same data as a `<StatTileGroup>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON: the same data as a `StatTileGroup` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Markdown: the same data as a `<StatTileGroup>` tag rendered by `DocMarkdown`. Justified: the docs channel.
+- Page JSON: the same data as a `StatTileGroup` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -193,10 +193,10 @@ _No events: the group is layout; each tile is content._
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

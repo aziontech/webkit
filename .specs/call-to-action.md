@@ -3,13 +3,13 @@ name: call-to-action
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 9
-checksum: d2607dc20da1a7c8d000234204a57c4786f5a4a72c81e6412c432c81df7d611f
+spec_version: 10
+checksum: e2959c2b78501df581b4a04432c309a04ce6da321a1b3f8c7e8dcceacf4923e4
 created: 2026-09-22
-last_updated: 2026-12-25
+last_updated: 2026-12-27
 ---
 
-# Call To Action — Component Spec
+# CallToAction — Component Spec
 
 ## Purpose
 
@@ -224,14 +224,14 @@ _none_
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable to the panel itself; controls composed into `actions` keep their own focus ring.
 - Keyboard map: none of its own, `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
 - ARIA: the headline is a real `h2`, rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announced as a single string. The band is a `<section>` named by its `title`, reachable as a landmark with a name; no `role` is added.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): in `primary` the copy is ordinary ink on `var(--bg-canvas)`, so the pair is the same as `panel`'s. The headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): in `primary` the copy is ordinary ink on `var(--bg-canvas)`, so the pair is the same as `panel`'s. The headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA in both themes (about 7:1 on the light canvas).
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the panel is static.
 - Touch target: both action slots stretch their children to full width below the breakpoint, so slotted buttons keep their own target size.
 
@@ -241,8 +241,8 @@ _none_
 - Split: the `split` register, a raised lead cell and an aside that each floor their own control
 - Lead: the `lead` register, the lead cell standing alone with every control in it
 - Announcement: the mid-page announcement register with its note on the raised trailing column (justified: the one register that splits the band one-third for a note and is not a close)
-- Primary: the canvas-lit register with a pixelated texture and a marquee on the floor (justified: it is the one register that composes two other components through slots, and no arg on the Default story reaches `background` or `bottom`)
-- WithEyebrow: the overline above the headline (justified: `eyebrow` is absent from the default args and changes the panel's vertical rhythm)
+- Primary: the canvas-lit register with a pixelated texture and a marquee on the floor (justified: it is the one register that composes two other components through slots, and no prop of the Default example reaches `background` or `bottom`)
+- WithEyebrow: the overline above the headline (justified: `eyebrow` is absent from the default props and changes the panel's vertical rhythm)
 
 ## Constraints — DO NOT
 
@@ -255,10 +255,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

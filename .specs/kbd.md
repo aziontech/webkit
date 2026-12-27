@@ -3,11 +3,11 @@ name: kbd
 category: content
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 7cbff004f5f2940c4c9cd883f5254eb005692fc1158abfa2f84106a5d87632dd
+checksum: fbc8fddb6cd5f726c102bd78b15b54e1c2882fa724123bee8d72d9ac98ecfc4b
 created: 2026-07-23
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Kbd — Component Spec
@@ -61,7 +61,7 @@ Kbd renders keyboard input (a single key or a shortcut combination) as a compact
 | `shift`   | `boolean`                                                                                                                                                                       | `false`      | false    | Prepend the Shift modifier glyph (⇧).                                                                                                                                                                                                                                                                                         |
 | `alt`     | `boolean`                                                                                                                                                                       | `false`      | false    | Prepend the Alt/Option modifier glyph (⌥ on macOS, Alt elsewhere).                                                                                                                                                                                                                                                            |
 | `size`    | `'small' \| 'medium'`                                                                                                                                                           | `'medium'`   | false    | Size token; `small` is a denser keycap for menus, command bars, and table cells.                                                                                                                                                                                                                                              |
-| `keyName` | `'' \| 'ctrl' \| 'alt' \| 'shift' \| 'escape' \| 'enter' \| 'space' \| 'tab' \| 'backspace' \| 'delete' \| 'return' \| 'arrowUp' \| 'arrowDown' \| 'arrowLeft' \| 'arrowRight'` | `''`         | false    | Named key printed from the locale catalog (`escape` > `Esc`, `enter` > `Enter`); the slot still renders after it.                                                                                                                                                                                                             |
+| `keyName` | `'' \| 'ctrl' \| 'alt' \| 'shift' \| 'escape' \| 'enter' \| 'space' \| 'tab' \| 'backspace' \| 'delete' \| 'return' \| 'arrowUp' \| 'arrowDown' \| 'arrowLeft' \| 'arrowRight'` | `''` | false | Named key printed from the locale catalog (`escape` → `Esc`, `enter` → `Enter`); the slot still renders after it. |
 | `keys`    | `string[]`                                                                                                                                                                      | `[]`         | false    | A key sequence drawn after the modifier props and `keyName`: `meta`/`ctrl`/`alt`/`shift` print their OS-aware glyph, a named key prints from the catalog (matched without case or hyphens, so `arrowUp`, `arrow-up` and the DOM's `ArrowUp` are one key), a single character is upper-cased, anything else prints as written. |
 | `variant` | `'combined' \| 'separate'`                                                                                                                                                      | `'combined'` | false    | Visual variant: one keycap holding every key, or one keycap per key.                                                                                                                                                                                                                                                          |
 
@@ -147,10 +147,10 @@ _none_
 ## Examples
 
 - Default
-- Sizes: composite story rendering every `size` value side-by-side.
+- Sizes: one comparison file rendering every `size` value side-by-side.
 - Separate: a `keys` list drawn with `variant="separate"`, one keycap per key; the non-default `variant` value.
-- Keys: a `keys` list drawn as one `combined` keycap. Justified addition: `keys` is public API no other story shows.
-- Combinations: composite story rendering representative shortcuts (single key, `meta` + key, `meta` + `shift` + key, a named key like `Esc`). Justified addition: the modifier props (`meta`/`ctrl`/`shift`/`alt`) are the component's primary feature and compose along multiple boolean axes at once, not one value axis, so a composite that shows real combinations (and the OS-aware glyphs) is the only way to document the core behavior.
+- Keys: a `keys` list drawn as one `combined` keycap. Justified addition: `keys` is public API no other example shows.
+- Combinations: one comparison file rendering representative shortcuts (single key, `meta` + key, `meta` + `shift` + key, a named key like `Esc`). Justified addition: the modifier props (`meta`/`ctrl`/`shift`/`alt`) are the component's primary feature and compose along multiple boolean axes at once, not one value axis, so a composite that shows real combinations (and the OS-aware glyphs) is the only way to document the core behavior.
 - NavigationHint: a footer hint with the arrow pair as separate small keycaps, the Return glyph and Esc from `keyName`, and the left and right arrows to switch tabs. Justified addition: the named keys and the small size in their real composition.
 
 <!-- Loading/Disabled omitted: Kbd declares neither prop and is non-interactive. -->
@@ -166,10 +166,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

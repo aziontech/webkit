@@ -3,9 +3,9 @@ name: map-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 061d6934da0bde8619d626dbe78ee2338acf7b6ced1987758a8a70f73a120bf5
+checksum: f170b6500a2557a5d1566a90b2a8ebc510196d36272640093556a1b8ffbac2c2
 created: 2026-11-11
 last_updated: 2026-12-27
 ---
@@ -64,7 +64,7 @@ Values by place on the dotted world map of `NetworkMap`: countries shaded on a f
 </template>
 ```
 
-**Three ways in** (decision RV-C2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `MapChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `MapChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <MapChart aria-label="Requests by country" regions={[{ "id": "US", "value": 48200 }]} />
@@ -74,7 +74,7 @@ Values by place on the dotted world map of `NetworkMap`: countries shaded on a f
 { "component": "MapChart", "props": { "regions": [{ "id": "US", "value": 48200 }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue; `valueFormat` names the format in a word, so a generated view (the `chat` channel, where a model cannot pass a function) reads values as numbers, percentages or bytes. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue; `valueFormat` names the format in a word, so a generated view (the `chat` channel, where a model cannot pass a function) reads values as numbers, percentages or bytes.
 
 ## Props
 
@@ -119,7 +119,7 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the map (a dot field) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Could not load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one shaded country or one bubble still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Load states of the chart family: every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the map (a dot field) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Could not load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one shaded country or one bubble still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (failed placeholder), `empty` (gray dot-field placeholder under the title, the optional description and actions, at the map ratio), `refetching` (the map SVG at 60% opacity; the legend and the readout stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA), `table-view`, `active` (a place is hovered or focused; the others dim)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active`, `data-view` on the root
 - `data-geometry`: `loading` | `ready` while the country shapes chunk loads (only when `regions` is set)
@@ -194,9 +194,9 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 
 ## Performance
 
-- Bundle budget: `map-chart` 18 KB gzip for the initial chunk (the land grid is ~5 KB of it); the country shapes are a separate async chunk of ~4.7 KB gzip, loaded only when `regions` is set.
+- Bundle budget: the `map-chart` entry in `.size-limit.json` (initial chunk, the land grid included); the country shapes are a separate async chunk, loaded only when `regions` is set.
 - Runtime budget: every country plus 1,000 bubbles mount and walk within the `map-chart-1k-points` scenario of `perf-budgets.json`; no per-frame work, and the colour domain is a loop, never an argument spread.
-- Heavy parts: country shapes, lazy (`import('./map-chart-countries')`, loaded by `composables/use-map-chart-geometry.ts` once the map has regions). They are derived from Natural Earth country polygons (public domain) through the Console Kit map data, sampled onto the `NetworkMap` dot grid.
+- Heavy parts: country shapes, lazy (`import('./map-chart-countries')`, loaded by `composables/use-map-chart-geometry.ts` once the map has regions). They are derived from Natural Earth country polygons (public domain), sampled onto the `NetworkMap` dot grid.
 
 ## Examples
 
@@ -209,8 +209,8 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 - Points: requests by data center as bubbles.
 - Value format: the countries as percentages with `valueFormat="percent"`.
 - View: South America with countries and bubbles.
-- Markdown: the same data as a `<MapChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
-- Page JSON: the same data as a `MapChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
+- Markdown: the same data as a `<MapChart>` tag rendered by `DocMarkdown`. Justified: the docs channel.
+- Page JSON: the same data as a `MapChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -223,10 +223,10 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

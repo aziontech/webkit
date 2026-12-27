@@ -3,12 +3,12 @@ name: suggestion-group
 category: ai
 structure: monolithic
 status: implemented
-checksum: b07515ebc36e59f5cdd73a098c632d3822127ea62243dd58a34ec8b3b921252a
+checksum: 57902f3d736855936fef43b5e991914ad2233742247abbab809875578410315a
 stability: preview
-spec_version: 11
+spec_version: 12
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-27
 ---
 
 # SuggestionGroup — Component Spec
@@ -101,9 +101,9 @@ _No slots._
 
 | Region | Token                                                                                                                                                                               |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| prompt | `var(--shape-button)` (a suggestion is a button): `var(--bg-surface-raised)` at 88 % over the canvas, `var(--border-default)` > hover `var(--border-strong)` / `var(--bg-selected)` |
+| prompt | `var(--shape-button)` (a suggestion is a button): `var(--bg-surface-raised)` at 88 % over the canvas, `var(--border-default)` → hover `var(--border-strong)` / `var(--bg-selected)` |
 | text   | `.text-body-sm`, `var(--text-default)`; icon `var(--text-muted)`; disabled `var(--text-disabled)`                                                                                   |
-| ghost  | no frame or fill, text `var(--text-muted)` > hover `var(--bg-hover)` / `var(--text-default)`; padding `var(--spacing-sm)`, gap `var(--spacing-2xs)`                                 |
+| ghost | no frame or fill, text `var(--text-muted)` → hover `var(--bg-hover)` / `var(--text-default)`; padding `var(--spacing-sm)`, gap `var(--spacing-2xs)` |
 | gaps   | `var(--spacing-xs)`, padding `var(--spacing-md)` / `var(--spacing-xs)`                                                                                                              |
 
 ## Theme gaps
@@ -142,7 +142,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 2.15 KB gzip for `./suggestion-group` in `.size-limit.json`; it grew from 2.05 KB for the `ghost` variant.
+- Bundle budget: the `suggestion-group` entry in `.size-limit.json`.
 - Runtime budget: static.
 - Heavy parts: none.
 
@@ -161,7 +161,7 @@ _Examples in `packages/ui/examples/suggestion-group/`: Default (follow-up questi
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

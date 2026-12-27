@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 4c71c9f7d743ca39d3eb9d670dc4d73d1af4c18213cd909456b7c9090430f0fe
+checksum: 508427e6ce5e4716122ad2a938514e834411b66af0c98c5e09e6993d8bc9f933
 created: 2026-11-19
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # AgentQuestion — Component Spec
@@ -29,7 +29,7 @@ collects information the agent needs, and nothing runs on the reader's behalf. I
 flight" with `status="running"` instead of tool-approval's `loading` boolean, on purpose: the pause it
 renders already has a lifecycle (TanStack AI's `pending`, `validating` / `submitting`, `error`), and one
 `status` maps onto it without a second flag that could disagree with it. A block maps the interrupt
-like this: `pending` > `pending`; `validating`, `staged` and `submitting` > `running`; `error` >
+like this: `pending` → `pending`; `validating`, `staged` and `submitting` → `running`; `error` →
 `error`, with the first of `errors[]` as `error`; a resolved interrupt: `success`; `cancel()` after
 Skip: `skipped`; an interrupt the run dropped: `canceled`. It is a card in the
 conversation, not a dialog: it does not trap focus and does not take initial focus; `focus()` moves
@@ -147,12 +147,6 @@ reader page through every answer once the run is resolved.
 
 ## Props
 
-_None. Exports: `"./agent-question"`; the `AgentQuestionProps` interface and the types `AgentQuestionType`, `AgentQuestionStatus`,
-`AgentQuestionOption`. Private parts: `parts/agent-question-heading.vue` (title and description) and `parts/agent-question-choices.vue` (the option cards). Composed DS components: `radio-group` (`variant="card"`) for one pick, the `field` choice card (`FieldLabel` around a horizontal `Field` with a `Checkbox`, `FieldTitle` and `FieldDescription`) when `multiple`, a `Field` with its `FieldError` around the answer control, `kbd`, `input`, `button`, `status-indicator`, and `button-group` (`variant="contained"`, Previous answer and Next answer) for the review of a resolved run;
-the title and description render through the shared `ai/lib/markdown-inline` renderer and
-`parseInline` from `ai/lib/parse-markdown` (the ones `tool-approval` uses), so backticks render as code
-(no HTML). Exposes `focus()`, which moves focus to the heading._
-
 | Prop             | Type                                                                        | Default     | Required | JSDoc                                                                                                                                      |
 | ---------------- | --------------------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `title`          | `string`                                                                    | —           | true     | The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads `agentQuestion.untitled`.           |
@@ -169,6 +163,12 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 | `submitLabel`    | `string`                                                                    | `''`        | false    | Text of the submit button (Yes on a `confirm` question). Empty uses the locale catalog (`Submit`, `Yes`).                                  |
 | `declineLabel`   | `string`                                                                    | `''`        | false    | Text of the No button of a `confirm` question. Empty uses the locale catalog (`No`).                                                       |
 | `skipLabel`      | `string`                                                                    | `''`        | false    | Text of the Skip button. Empty uses the locale catalog (`Skip`).                                                                           |
+
+Exports: `"./agent-question"`; the `AgentQuestionProps` interface and the types `AgentQuestionType`, `AgentQuestionStatus`,
+`AgentQuestionOption`. Private parts: `parts/agent-question-heading.vue` (title and description) and `parts/agent-question-choices.vue` (the option cards). Composed DS components: `radio-group` (`variant="card"`) for one pick, the `field` choice card (`FieldLabel` around a horizontal `Field` with a `Checkbox`, `FieldTitle` and `FieldDescription`) when `multiple`, a `Field` with its `FieldError` around the answer control, `kbd`, `input`, `button`, `status-indicator`, and `button-group` (`variant="contained"`, Previous answer and Next answer) for the review of a resolved run;
+the title and description render through the shared `ai/lib/markdown-inline` renderer and
+`parseInline` from `ai/lib/parse-markdown` (the ones `tool-approval` uses), so backticks render as code
+(no HTML). Exposes `focus()`, which moves focus to the heading.
 
 Two-way model: `v-model` (`modelValue: string | string[]`, default `''`) holds the answer: the `value` of the
 picked option (the picked values, in option order, when `multiple`), the typed text, or `yes` / `no` on a `confirm` question. It is the answer the
@@ -283,7 +283,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 22.85 KB gzip, the `agent-question` entry in `.size-limit.json` (`entryOnly`: the initial chunk, which bundles `RadioGroup`, `Checkbox`, the `Field` parts, `Kbd` and `Input`). No new runtime dependency.
+- Bundle budget: the `agent-question` entry in `.size-limit.json` (`entryOnly`: the initial chunk, which bundles `RadioGroup`, `Checkbox`, the `Field` parts, `Kbd` and `Input`). No new runtime dependency.
 - Runtime: the card keeps one small record per question of the run it showed (title, description, answer, outcome), cleared when the run resets.
 - Runtime budget: none: static.
 - Heavy parts: none in the initial chunk; the review pager's `ButtonGroup` is a lazy chunk (`defineAsyncComponent`) that loads only when a resolved run of two or more questions shows it (the body slot is the owner's).
@@ -309,10 +309,10 @@ _Examples in `packages/ui/examples/agent-question/`:_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

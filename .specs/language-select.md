@@ -3,11 +3,11 @@ name: language-select
 category: input
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-22
-checksum: 4be7603c6bcc7e7ad13a481f7f0c47d674e78ef2a58e2822c8eb574a5b832402
+last_updated: 2026-12-27
+checksum: a9b920fbd33186fb841b9802cde8e30524959db448795e52a0d18af287918d8e
 ---
 
 # LanguageSelect — Component Spec
@@ -40,7 +40,7 @@ A picker for the interface language, built like the country picker inside `phone
 - Name languages in their own language (`Português (Brasil)`, not `Portuguese (Brazil)`): a reader who cannot read the current language still finds theirs.
 - Name every option with a BCP 47 tag (RFC 5646): the ISO 639 language, then the ISO 3166-1 region only when the option is a regional variant. The main variant of a language is the bare language (`en`, `es`); each regional variant adds its region (`en-GB`, `en-CA`, `pt-BR`), never an invented one (`en-UK` is not a tag; the United Kingdom is `GB`). The compact switcher shows the tag as it is, in capitals (`EN`, `EN-GB`, `PT-BR`).
 - A regional variant needs no catalog of its own: `ConfigProvider` reads `en-GB` from the `en-GB` catalog when one is registered, else from `en`. Register one only where the wording differs.
-- A tag with no region takes the flag of its likely region (`en` > `US`, `ar` > `EG`); set `country` when that is not the one you mean (`ar` > `SA`).
+- A tag with no region takes the flag of its likely region (`en` → `US`, `ar` → `EG`); set `country` when that is not the one you mean (`ar` → `SA`).
 - Use `variant="ghost"` in a header, a toolbar or a footer, never the field: the switcher reads as one more quiet control of the row. Use the default `outline` in a form, where the outline marks the field.
 - Put it in a `Field` with a `Field.Label` in a form; on a toolbar or a footer, give it an `aria-label` only if the built-in `Language` name does not fit.
 
@@ -84,7 +84,7 @@ A picker for the interface language, built like the country picker inside `phone
 | `searchPlaceholder` | `string`                         | `''`                                       | false    | Placeholder and accessible name of the search box. Empty uses the locale catalog (`Search language`).                                                                                                                                                                                          |
 | `noMatch`           | `string`                         | `''`                                       | false    | Shown in the list when no language matches the search, or when `options` is empty. Empty uses the locale catalog (`No language found.`).                                                                                                                                                       |
 
-Notes on the built-in `options`: `[{ value: 'en', label: 'English' }, { value: 'pt-BR', label: 'Português (Brasil)' }, { value: 'es', label: 'Español' }]`, the three locales `@aziontech/ui/locales/*` ships under those same tags (English is built in). `ConfigProvider` finds a catalog by the tag, then by the tag cut from the right (`en-GB` > `en`), then by the language, so a regional variant reads its language's catalog unless it registers its own. `LanguageSelectOption` and `LanguageSelectVariant` are exported from the component. The flag comes from `country`, else the tag's two-letter region (`pt-BR`, `fr-CA`), else the tag's likely region (`Intl.Locale.prototype.maximize`: `en` > `US`); a tag none of these resolves shows no flag. An option with no `label` is named by `Intl.DisplayNames` in its own language, first letter upper-cased (`fr-CA` > `Français (Canada)`).
+Notes on the built-in `options`: `[{ value: 'en', label: 'English' }, { value: 'pt-BR', label: 'Português (Brasil)' }, { value: 'es', label: 'Español' }]`, the three locales `@aziontech/ui/locales/*` ships under those same tags (English is built in). `ConfigProvider` finds a catalog by the tag, then by the tag cut from the right (`en-GB` → `en`), then by the language, so a regional variant reads its language's catalog unless it registers its own. `LanguageSelectOption` and `LanguageSelectVariant` are exported from the component. The flag comes from `country`, else the tag's two-letter region (`pt-BR`, `fr-CA`), else the tag's likely region (`Intl.Locale.prototype.maximize`: `en` → `US`); a tag none of these resolves shows no flag. An option with no `label` is named by `Intl.DisplayNames` in its own language, first letter upper-cased (`fr-CA` → `Français (Canada)`).
 
 ## v-model
 
@@ -146,8 +146,8 @@ _none_: motion is owned by `Select` (trigger colour transitions and the dropdown
 - Each option row renders the label inside the row with `lang` set to its own tag, so a screen reader reads `Español` with Spanish pronunciation.
 - Contrast ≥4.5:1 for names and short codes, including the disabled trigger. The `outline` field draws the `--border-input` outline and is identified by its flag, value and chevron; the `ghost` switcher is identified by its flag, code and chevron like every ghost control.
 - In `variant="ghost"` the visible short code is `aria-hidden`; the trigger's value is the full name in visually hidden text.
-- Touch target follows `size` (40px at `large`).
-- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Touch target: the trigger is 28, 32 or 40 px by `size` and answers across 44 px on a coarse pointer.
+- WAI-ARIA patterns: `listbox`.
 
 ## Internationalization
 
@@ -175,7 +175,7 @@ _none_: motion is owned by `Select` (trigger colour transitions and the dropdown
 
 ## Performance
 
-- Bundle budget: measured with `check-size.mjs` plus about 5 % headroom, on the order of 36.2 KB gzip like `phone-input` (it carries `Select` with its trigger, content and item, `Input` and the search composable); the `.size-limit.json` entry is `entryOnly: true`, so the lazily imported flag sprite chunk is left out of the count.
+- Bundle budget: the `language-select` entry in `.size-limit.json` (`entryOnly`, so the lazily imported flag sprite chunk is left out of the count; it carries `Select` with its trigger, content and item, `Input` and the search composable).
 - Runtime budget: 300 options open and filter in under 50 ms per keystroke.
 - Heavy parts: the flag sprite (72 KB WebP), loaded once per page with a dynamic `import()` and shared with `phone-input`.
 
@@ -201,10 +201,10 @@ The examples in `packages/ui/examples/language-select/` render on the docs site 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

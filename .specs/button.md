@@ -3,11 +3,11 @@ name: button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 18
+spec_version: 19
 template: 2
-checksum: 944bfb6d47d0b3c9c7c02d72ab69763abc491c5d94a7f6620fb89effcf13d741
+checksum: 2a92c9f0572e8d2a670030cc38e022136ec0cc6d4f98948120656ea935f19dfd
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Button — Component Spec
@@ -192,7 +192,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## Performance
 
-- Bundle budget: 3.6 KB gzip (`.size-limit.json` entry `button`).
+- Bundle budget: the `button` entry in `.size-limit.json`.
 - Runtime: one element plus an optional Spinner; no observers.
 
 ## Examples
@@ -203,7 +203,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - Ghost: a low-emphasis action, such as Cancel beside a primary button.
 - Danger: an action that destroys data, such as deleting a domain; pair it with a confirmation.
 - Link: an inline text action with no box, for a cell or a summary line that opens a drawer or a flow; `size` does not apply to it.
-- Sizes: composite story rendering every `size` value side by side.
+- Sizes: one comparison file rendering every `size` value side by side.
 - Loading
 - Disabled
 - Disabled reason (`disabledReason`)
@@ -212,7 +212,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - AnimatedIcon: `animated` nudges a trailing glyph along its axis on hover, here on two marketing calls to action.
 - WithLeadingMark: the `leading` slot draws a mark before the label that stays first when the icon trails, so a brand mark and a chevron can share one control.
 - Inline: `variant="link" inline`: an action in a sentence that looks exactly like an inline `Link` and stays a native button.
-- Form submit (`type`): `type` only acts inside a form, so this story renders one with a field, a reset and a submit Button
+- Form submit (`type`): `type` only acts inside a form, so this example renders one with a field, a reset and a submit Button
 
 ## Constraints — DO NOT
 
@@ -225,7 +225,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

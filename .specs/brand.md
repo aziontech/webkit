@@ -3,13 +3,13 @@ name: brand
 category: content
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=587-3946
   node_id: 587:3946
-checksum: 9b03c017c7173813edff4ab7e27ba0a84cf9f08e7b4a293be8b9fea2aa2e09e6
+checksum: 194797cf7aed2b648d08d27cd5033ce53bfd05297e3ce5364f26420b744c030e
 created: 2026-07-13
-last_updated: 2026-11-30
+last_updated: 2026-12-27
 ---
 
 # Brand — Component Spec
@@ -105,7 +105,7 @@ _none_
 
 | Figma variable           | Temporary primitive                             | Follow-up                                              |
 | ------------------------ | ----------------------------------------------- | ------------------------------------------------------ |
-| brand orange (`#F3652B`) | hardcoded HEX inside the private Azion drawings | `TODO: tokenizar the brand assets to `var(--primary)`` |
+| brand orange (`#F3652B`) | hardcoded HEX inside the private Azion drawings | `TODO: tokenize the brand assets to `var(--primary)`` |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -122,7 +122,7 @@ _none_
 - Tagline: `variant="tagline"`, the wordmark beside the tagline, where the line has room for both.
 - Monochrome: `treatment="monochrome"` inks the mark in one color, black on light and white on dark, for a surface where the orange mark does not fit.
 - Knockout: `treatment="knockout"` inks the mark in the label color of an orange fill, for a logo set on `--primary`.
-- Sizes: composite story rendering every `size` value (`small`, `medium`, `large`) side-by-side.
+- Sizes: one comparison file rendering every `size` value (`small`, `medium`, `large`) side-by-side.
 
 ## Constraints — DO NOT
 
@@ -135,10 +135,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

@@ -3,14 +3,14 @@ name: avatar
 category: content
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-882
   node_id: 477:882
-checksum: c0fef9aab3d5aa9ccc7e8f0a47830114a5cf15a5ff98009f9278a920f97d479a
+checksum: 5b0c3efa6e82c39ab6fe308510383ac2c4ec63dbc9cddf8cb020abf4fac3dffe
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Avatar — Component Spec
@@ -46,7 +46,7 @@ Identifies a person, an account or an organization with a small visual mark: the
 - Content precedence is `src`, then `pattern`, then `label`, then `icon` (default `az az-user`).
 - For a generated mark, pass the full name in `label` (`"Acme Inc."`) with `pattern="marble"`: the name seeds the shapes, so one organization keeps one mark. Pass `colors` to pick its palette (three theme colors, such as an accent the person chose); do not inline your own generator or a data-URL image.
 - Set `presence` only when the value is live (`online`, `away`, `busy`, `offline`); leave it empty when the app does not know, rather than showing `offline`. The presence joins the accessible name ("Jane Doe, away"), so keep `alt` to the name alone.
-- `size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `square` (default, the product shape since TYP-AV1) or `circle`.
+- `size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `square` (the default) or `circle`.
 
 ## Usage
 
@@ -98,7 +98,7 @@ Identifies a person, an account or an organization with a small visual mark: the
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default` only; the avatar is static, and a control around it owns hover, focus and disabled.
 - Content: `image` (`src`), `pattern` (`pattern` set, no `src`), `label` (initials), `icon`. `data-pattern` mirrors `pattern` on the root while the pattern renders.
 - A photo (`data-content="image"`) and the icon fallback (`data-content="icon"`) draw the same 1px `--border-default` edge as the initials, so the avatar keeps its shape on any surface.
 - Root attributes: `data-variant` and `data-size` mirror the props; `data-content` names the content that renders (`image`, `pattern`, `label`, `icon`). Variants are styled from these attributes.
@@ -115,12 +115,10 @@ _none_
 
 | Region                     | Token (TOKENS.md)                                         |
 | -------------------------- | --------------------------------------------------------- |
-| typography                 | .text-body-sm                                             |
-| surface                    | `var(--bg-surface)`                                       |
+| typography | `.text-label-sm` |
+| surface | `var(--bg-surface-raised)` |
 | text                       | `var(--text-default)`                                     |
-| spacing                    | `var(--spacing-3)`                                        |
-| shape                      | `var(--shape-control)`                                    |
-| ring                       | `var(--ring-color)`                                       |
+| shape (square) | `var(--shape-button)` |
 | border (initials)          | `var(--border-default)`                                   |
 | border (photo)             | `var(--border-default)`                                   |
 | border (icon)              | `var(--border-default)`                                   |
@@ -135,7 +133,7 @@ _none_
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -176,7 +174,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 12.85 KB gzip for the initial chunk of `./avatar` (it carries the locale lookup) in `.size-limit.json`; the presence dot, its cut-out and its five strings added about 0.5 KB to every entry that renders an avatar (recorded in `packages/ui/docs/reviews/size-budgets-v6.md`).
+- Bundle budget: the `avatar` entry in `.size-limit.json` (initial chunk; it carries the locale lookup, the presence dot with its cut-out and its strings, which every entry that renders an avatar pays for).
 - Runtime budget: none: static; the pattern is a three-layer inline SVG computed once per `label` and `colors` change.
 - Heavy parts: the marble drawing loads in its own async chunk the first time an avatar sets `pattern`, so an avatar without a pattern pays nothing for it. Server rendering resolves the chunk before it writes the HTML, so hydration finds the same SVG; on a client-only render the avatar's surface shows until the chunk arrives.
 
@@ -205,10 +203,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

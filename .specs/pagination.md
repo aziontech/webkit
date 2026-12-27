@@ -3,13 +3,13 @@ name: pagination
 category: data
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: edf4beccf144fcc208ecade89fc95193eca2b1db0d5f529acbcdbfef1954bdfe
+checksum: 0657aef7e6a33c96c5493f0ec27176ce656d5e98fa09ac69751f2cfab8b82f1c
 created: 2026-06-16
-last_updated: 2026-12-23
+last_updated: 2026-12-27
 ---
 
 # Pagination — Component Spec
@@ -27,13 +27,13 @@ Pagination controls for tables and lists, in two modes. **Composition mode** (de
 
 ## When NOT to use
 
-- The rows live in a data-driven `table`: set `paginated` on the table; it renders this pagination in its footer and wires it for you.
+- The rows live in a `data-table`: set `paginated` on it; it renders this pagination under the rows and wires it for you.
 - It is the previous / next pair at the end of a documentation page: use `doc-previous-next`.
 - The content loads more as the reader scrolls or clicks "Load more": use a `button` at the end of the list.
 
 ## Related
 
-- `table`: renders a wired pagination in its footer when `paginated` is set.
+- `data-table`: renders a wired pagination under its rows when `paginated` is set.
 - `doc-previous-next`: previous / next links between documentation pages, not numbered pages of a list.
 
 ## Best practices
@@ -121,36 +121,13 @@ Data-driven mode: pass `total` and bind state; the Pagination renders the contro
 
 ## Sub-components
 
-<!-- Each sub-component lives in its own folder under the root.
-     The shared injection-key.ts sits one directory up from each sub-component.
-     Per-sub-component props/events are listed here (the root Props/Events/Slots tables
-     below describe ONLY the root Pagination element).
-     Compound API: index.ts (Object.assign; vue-tsc emits the adjacent index.d.ts at publish time) attaches the sub-components
-     to the root as `Pagination.Button` (PaginationButton) / `Pagination.Description` / `Pagination.PageSize`
-     (PascalCase root required). No per-component package.json — the root packages/ui/package.json#exports
-     map points each public path directly at its source file. See `contributing/rules/compound-api.md`. -->
-
-- `pagination-button/pagination-button.vue`: one segment of the numbers strip, 28px tall with a 28px minimum width and no horizontal padding; it carries no radius of its own except the outer corners at the two ends of the strip (`var(--shape-control)`). Props `type?: 'previous' | 'next' | 'number' | 'more'`, `active?: boolean` (current-page treatment), `disabled?: boolean`. Emits `click: [event: MouseEvent]`. `previous` renders `az az-chevron-left`; `next` renders `az az-chevron-right`; `more` renders `az az-ellipsis`; only `number` renders the default slot: `previous` / `next` are icon-only and take their accessible name from `aria-label`; `more` renders as an inert `span` with `aria-hidden="true"` (not focusable, no state layers, never emits `click`). `number` and `more` carry `var(--bg-surface)`; `previous` and `next` have no surface of their own and read against the strip. Hover/active use the TOKENS.md ghost-layer surfaces and are mutually exclusive (pressing replaces the hover layer rather than stacking on it); `active` uses `var(--bg-selected)` + border; `disabled` keeps the type's own surface and mutes the foreground to `var(--text-disabled)`.
+- `pagination-button/pagination-button.vue`: `Pagination.Button`, one segment of the numbers strip: a page number, a Previous or Next chevron, or the inert overflow ellipsis, chosen by `type`. Props `type`, `active` and `disabled`; emits `click: [event: MouseEvent]`. Its full contract is [`pagination-button`](./pagination-button.md).
 - `pagination-description/pagination-description.vue`: muted page-info text container (default slot), `.text-body-xs` / `var(--text-muted)`.
 - `pagination-page-size/pagination-page-size.vue`: rows-per-page selector (native `<select>`), a 28px content box inside its 1px border, so its outer height (30px) equals the bordered numbers strip, `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-label-sm` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
-
-<!-- Resulting layout:
-
-  packages/ui/src/components/data/pagination/
-  ├── pagination.vue
-  ├── index.ts              (compound: Object.assign attaches sub-components; vue-tsc emits index.d.ts at publish)
-  ├── injection-key.ts
-  ├── pagination-button/    { pagination-button.vue }
-  ├── pagination-description/       { pagination-description.vue }
-  └── pagination-page-size/  { pagination-page-size.vue }
-
-  No per-component package.json. Public exports stay flat: ./pagination (→ index.ts), ./pagination-button, ./pagination-description, ./pagination-page-size -->
 
 `./pagination` also exports `usePaginationContext` and the `PaginationContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `Pagination`. Every part carries `data-slot` with its own name.
 
 ## Props
-
-<!-- Root <Pagination> element only. Sub-component props are listed in the Sub-components section. -->
 
 | Prop              | Type       | Default             | Required | JSDoc                                                                                             |
 | ----------------- | ---------- | ------------------- | -------- | ------------------------------------------------------------------------------------------------- |
@@ -170,15 +147,15 @@ Data-driven mode: pass `total` and bind state; the Pagination renders the contro
 
 _None of its own._ The two-way values above are the root's only emits.
 
-<!-- The update events are emitted by the root Pagination only in data-driven mode (when `total` is set). In composition mode the root emits nothing: page changes come from the slotted pagination-button (`click`) and the rows-per-page change from the slotted PaginatorPageSize (`update:modelValue`). -->
+The root emits them only in data-driven mode (`total` set). In composition mode it emits nothing: page changes come from each `Pagination.Button` (`click`) and the page size from `Pagination.PageSize` (`update:modelValue`).
 
 ## Slots
 
 | Slot       | Scope | Notes                                                                                                                                          |
 | ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `info`     | —     | Left region: page-info text (typically PaginatorInfo). In data-driven mode, overrides the default "Showing X to Y of Z entries" text.          |
+| `info` | — | Left region: page-info text (typically `Pagination.Description`). In data-driven mode, overrides the default "Showing X to Y of Z entries" text. |
 | `default`  | —     | Center region: pagination navigation buttons (composition mode only — ignored in data-driven mode, where the buttons are rendered internally). |
-| `controls` | —     | Right region: rows-per-page selector (PaginatorPageSize). In data-driven mode, overrides the internally-rendered selector.                     |
+| `controls` | — | Right region: rows-per-page selector (`Pagination.PageSize`). In data-driven mode, overrides the internally-rendered selector. |
 
 ## States
 
@@ -235,7 +212,7 @@ _None of its own._ The two-way values above are the root's only emits.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: each button is drawn 28×28 with a mouse (above the 24×24 minimum of WCAG 2.5.8) so the strip stays compact in a table footer; on a coarse pointer it is drawn 44 px wide and answers across 44×44, and the page-size select across its full width × 44. The buttons are butted with no gap, so the width is drawn, not added by an invisible layer; the height stays 28 px. When the strip is wider than its box (five pages and both steps on a 320px screen) the buttons share the width evenly instead of overflowing, about 40 px each.
-- WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`).
 
 ## Right-to-left
 
@@ -247,10 +224,10 @@ _None of its own._ The two-way values above are the root's only emits.
 ## Examples
 
 - Default: full pagination with page-info text, Previous/numbers/overflow/Next, and a rows-per-page selector.
-- Previous, Next, Number, More: one PaginationButton `type` per example (`previous.vue`, `next.vue`, `number.vue`, `more.vue`); justified because the button types are the core sub-component API and are not all visible in the Default story.
+- Previous, Next, Number, More: one PaginationButton `type` per example (`previous.vue`, `next.vue`, `number.vue`, `more.vue`); justified because the button types are the core sub-component API and are not all visible in the Default example.
 - Active: the current-page (`active`) treatment, file `active.vue`; justified because it is the one state the consumer sets by hand in composition mode.
 - Disabled: disabled Previous, number and Next, file `disabled.vue`.
-- DataDriven: `total`-driven pagination with `v-model:page` / `v-model:page-size`; justified because the data-driven mode (internal rendering of info text, windowed page numbers, overflow ellipsis, page-size selector) and its emitted events are a distinct API surface from the slot-composition Default story and cannot be exercised there.
+- DataDriven: `total`-driven pagination with `v-model:page` / `v-model:page-size`; justified because the data-driven mode (internal rendering of info text, windowed page numbers, overflow ellipsis, page-size selector) and its emitted events are a distinct API surface from the slot-composition Default example and cannot be exercised there.
 
 ## Constraints — DO NOT
 
@@ -263,10 +240,10 @@ _None of its own._ The two-way values above are the root's only emits.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `type` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export and the root `package.json` main/module point at `index.ts`, `types` at `index.d.ts`. Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

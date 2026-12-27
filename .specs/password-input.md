@@ -3,16 +3,16 @@ name: password-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: d77fc2259bf619dd5b1c4ce2cacdfbc8b3ee3855476447a34b217d0f82ccb0fd
+checksum: 6096baa8fc1ab97e055305f179e1e684657f9698be880c4829c47654f751fc79
 created: 2026-06-16
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Input Password — Component Spec
+# PasswordInput — Component Spec
 
 ## Purpose
 
@@ -157,7 +157,7 @@ _none_
 
 - Visible focus: the field ring of `Input` (a 2px ring in `--ring-color`, 2px offset on `var(--input-ring-offset, var(--bg-canvas))`), applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots and the visibility toggle.
 - Keyboard map: `Tab` focuses the input, then the visibility toggle button (when `toggleable=true`); `Enter` / `Space` on the toggle flips visibility; standard text-editing keys apply to the input.
-- Direction: the `<input>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
+- Direction: the `<input>` sets `dir="auto"` once it holds a value, so a value typed in another script keeps its own direction inside right-to-left UI. An empty field sets no `dir`: it follows the page direction, so its placeholder sits at the inline start. A `dir` attribute overrides it.
 - ARIA: the visibility toggle is a `<button type="button">` whose `aria-label` switches between "Show password" and "Hide password" (the action it takes next); it carries no `aria-pressed`, since a toggle whose name changes must not also report a pressed state (WAI-ARIA button pattern); `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; decorative icon slots and the eye glyph are `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
@@ -169,7 +169,7 @@ _none_
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`. The padding sits on the frame, never on the `dir="auto"` input, so a masked value keeps its inline start padding on a right-to-left page.
 - Icons: the visibility toggle does not mirror.
 - Keyboard: no horizontal arrow-key logic.
-- User data: the `<input>` renders `dir="auto"`; a `dir` attribute overrides it.
+- User data: the `<input>` sets `dir="auto"` while it holds a value; a `dir` attribute overrides it.
 
 ## Responsive
 
@@ -179,7 +179,7 @@ _none_
 
 - Default
 - IconLeading: justification: documents the `leading` slot, which is the only icon slot honored when `toggleable=true`.
-- Filled: justification: pre-populated `modelValue` shows the filled visual state and the masked rendering; not visible from the Default story.
+- Filled: justification: pre-populated `modelValue` shows the filled visual state and the masked rendering; not visible from the Default example.
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
 - Monospace: justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`, a `key` icon in `leading`) in an `InputGroup` with a `CopyButton` joined at its end, whose toggle reveals the token.
@@ -199,10 +199,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

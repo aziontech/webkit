@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 22
+spec_version: 23
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 7aa4ddd61903950b4e3948a405ddd79076ec8b89761e1a13ff2dbb713dfc3405
+checksum: 73d65dedd386d9228f2339a2a63279aeac5d654bd34e62339ee4746f9d9bb235
 created: 2026-05-28
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # CodeBlock — Component Spec
@@ -143,7 +143,7 @@ For several languages or files, pass one entry per snippet in **`tabs`** (each w
 
 Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should update reactively.
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). Markdown writes a code fence, which renders `DocCodeGroup`. From the site's page JSON it is the `CodeBlock` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the props are data (`code`, `language`, `title`, `tabs`), and the `tab-icon` slot and the events stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). Markdown writes a code fence, which renders `DocCodeGroup`. From the site's page JSON it is the `CodeBlock` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the props are data (`code`, `language`, `title`, `tabs`), and the `tab-icon` slot and the events stay Vue.
 
 ## Props
 
@@ -183,10 +183,10 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 
 ### `CodeBlockLineChange`
 
-| Field    | Type                   | Required | Notes                                                                    |
-| -------- | ---------------------- | -------- | ------------------------------------------------------------------------ |
+| Field             | Type                    | Required | Notes                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------- | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `line`   | `number`               | true     | 1-based line index.                                                      |
-| `change` | `'added' \| 'removed'` | true     | `added` > success row + `+` marker; `removed` > danger row + `-` marker. |
+| `change` | `'added' \| 'removed'` | true | `added` → success row + `+` marker; `removed` → danger row + `-` marker. |
 
 ## v-model
 
@@ -305,7 +305,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - `motion-reduce:transition-none` on the indicator and `motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none` on the lines; the transitions live in the classes, never in an inline `transition`, so the fallback wins. The staggers are fractions of `duration-moderate-02` (`24ms` is a tenth, `40ms` a sixth); only the per-line `transition-delay` is inline.
 - Under `prefers-reduced-motion` the block runs no line motion at all, on entrance (`animateLines`) and on a tab swap: every line renders fully visible immediately.
 - Copy control uses CopyButton `size="small"` (28×28 px).
-- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tabs`.
 
 ## Internationalization
 
@@ -338,7 +338,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Performance
 
-- Bundle budget: 30.8 KB gzip for the initial chunk of `./code-block` in `.size-limit.json` (the line diff is part of the entry; no dependency).
+- Bundle budget: the `code-block` entry in `.size-limit.json` (initial chunk; the line diff is part of the entry; no dependency).
 - Runtime budget: above 300 lines the panel mounts lines in chunks of 100 as they scroll near view (unmounted chunks keep an estimated 24 px per line), so a 5,000-line file mounts and switches tabs within the `code-block-5k-lines` budget of `perf-budgets.json`; a 5,000-line pair mounts as a split diff and switches to unified within `code-block-diff-5k-lines`. Both views mount their rows in chunks. Copy always copies the whole file.
 - Heavy parts: the highlighter is a small in-house tokeniser; no editor or highlighting library.
 
@@ -362,7 +362,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - WithAnimatedLines: single tab with `animateLines={true}` for staggered website entrance.
 - UnevenTabs: two tabs whose snippets have different line counts; the only geometry where the shell's height changes on a swap, so it is what exercises the height change and the per-line entrance together.
 - CommandAndOutput: a `$ `-prompted `curl -I` command ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
-- Page JSON: a `CodeBlock` scene with a function in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Page JSON: a `CodeBlock` scene with a function in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -375,10 +375,10 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

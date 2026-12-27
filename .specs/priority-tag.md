@@ -4,20 +4,20 @@ category: content
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: b955c94431f40b1b6af8cec11dc2a724bc8224e3912568d2dab331f8e7cd5eb8
+checksum: 3241e1eb28114df0f73d51a33f902d2146e8a7e5355f88f038850d8b2864396c
 created: 2026-11-23
-last_updated: 2026-12-17
+last_updated: 2026-12-27
 ---
 
 # PriorityTag — Component Spec
 
 ## Purpose
 
-Use PriorityTag only for the priority of a ticket, task or request on the urgent: low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag.
+Use PriorityTag only for the priority of a ticket, task or request on the urgent to low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag.
 
-PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag (decision SUP-05).
+PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag.
 
 ## When to use
 
@@ -33,7 +33,7 @@ PriorityTag labels a work item with how soon it should be handled: urgent, high,
 
 ## Related
 
-- `severity-tag`: the same frame and bar glyph for the critical: info findings scale; its accessible name is the level alone.
+- `severity-tag`: the same frame and bar glyph for the critical to info scale of findings; its accessible name is the level alone.
 - `tag`: a toned status or category label with no order between values.
 - `status-indicator`: the live state of a resource or ticket.
 - `chip`: an interactive or removable token, for priority filters.
@@ -153,7 +153,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 1.95 KB gzip for `./priority-tag` (the `.size-limit.json` entry; measured 1.88 KB, about 0.05 KB over SeverityTag for the hidden prefix and the urgent mark).
+- Bundle budget: the `priority-tag` entry in `.size-limit.json` (a little over SeverityTag, for the hidden prefix and the urgent mark).
 - Runtime budget: none: static.
 - Heavy parts: none.
 
@@ -174,7 +174,7 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

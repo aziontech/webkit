@@ -3,18 +3,18 @@ name: listing-table-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: 59da57fc4547f3dde499aa190afa27cceb3a72f0794ccd76d9b0c388c90f8ede
+last_updated: 2026-12-27
+checksum: c8a1ba8dd08cec4e6d3b39953ee2456cb853cb95ceeed67297af340bdb2f7a00
 ---
 
 # ListingTableSection — Component Spec
 
 ## Purpose
 
-A titled preview of a longer listing: a few linked rows in columns, and one outlined button into the full list. It is a page section: the site places it from a `{ _id: 'listing-table-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `table` and, below `sm`, `item`. Each row is one link named by its first column; a pointer click anywhere on the row follows that link (with the same modifier keys), and the link stays the keyboard and screen-reader path. The other columns are metadata in the small overline, each cut to one line with its full text as a tooltip. Below `sm` the same rows become a list of items, the first column as the title and the second as the description in the small overline, with the button going full width.
+A titled preview of a longer listing: a few linked rows in columns, and one outlined button into the full list. It is a page section: the site places it from a `{ _id: 'listing-table-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `table` and, below `sm`, `item`. Each row is one link named by its first column; a pointer click anywhere on the row follows that link (with the same modifier keys), and the link stays the keyboard and screen-reader path. The other columns are metadata in the small overline, each clamped to two lines with its full text as a tooltip. Below `sm` the same rows become a list of items, the first column as the title and the second as the description in the small overline, with the button going full width.
 
 ## When to use
 
@@ -115,7 +115,7 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -149,7 +149,7 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 
 - Bundle budget: the `./listing-table-section` entry in `.size-limit.json`.
 - Runtime budget: `listing-table-1k` in `perf-budgets.json` (mount and replace 1k rows), measured by `src/test/performance.test.ts`.
-- Heavy parts: the phone list and the table are both rendered and switched by CSS at the small breakpoint, so the server-rendered and hydrated markup stays one for every screen; the table composes the `table` root, which brings its state engine. Above 300 rows each of the two mounts its rows in chunks of 100 as the page scrolls near them (`LazyNodes`; an `aria-hidden` placeholder of the list's own element, an `<li>` in the phone list and a `<tr>` in the table, holds each chunk's place), so only the first 100 rows of a long listing are in the server-rendered HTML. Keep the listing to the dozens of rows a page shows and link to the full listing with `primaryAction`.
+- Heavy parts: the phone list and the table are both rendered and switched by CSS at the small breakpoint, so the server-rendered and hydrated markup stays one for every screen; the table composes the `table` root and its parts, which carry no table state engine. Above 300 rows each of the two mounts its rows in chunks of 100 as the page scrolls near them (`LazyNodes`; an `aria-hidden` placeholder of the list's own element, an `<li>` in the phone list and a `<tr>` in the table, holds each chunk's place), so only the first 100 rows of a long listing are in the server-rendered HTML. Keep the listing to the dozens of rows a page shows and link to the full listing with `primaryAction`.
 
 ## Examples
 
@@ -166,10 +166,10 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

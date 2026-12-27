@@ -3,17 +3,17 @@ name: progress
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 7f800e486bdc0dabcc6007e7aca8d57281a84a3f829ea8593e85cbaccf48bf74
+checksum: 5f3964b6eb79a96fca68a8a19f39eaedbf29bf244dddef53a358699319f2d5dc
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-870
   node_id: 479:870
 created: 2026-06-26
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Progress Bar — Component Spec
+# Progress — Component Spec
 
 ## Purpose
 
@@ -150,7 +150,7 @@ _None._ The track is `--bg-placeholder`, documented in `contributing/docs/TOKENS
 
 ## Performance
 
-- Bundle budget: 2 KB gzip for the `./progress` entry in `.size-limit.json` (the bar plus its locale string).
+- Bundle budget: the `progress` entry in `.size-limit.json` (the bar plus its locale string).
 - Runtime budget: no runtime cost: no timer, listener or observer; `value` changes write one CSS variable, and the indeterminate sweep is a CSS animation on the compositor.
 - Heavy parts: none.
 
@@ -165,9 +165,9 @@ Examples in `packages/ui/examples/progress/`; `examples.json` lists them.
 - Success: `severity="success"` for a goal that is on track, so the fill agrees with the status tag next to it.
 - Warning: `severity="warning"` for a goal or a quota that is at risk.
 - Danger: `severity="danger"` for a goal that is off track or a quota that is nearly used up.
-- Sizes: composite story rendering `tiny`, `small`, `medium`, `large` side-by-side.
-- Indeterminate: state story for the `indeterminate` prop.
-- Simulation: interactive story: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-transform`) only manifests on a live value change and cannot be shown by a static frame.
+- Sizes: one comparison file rendering `tiny`, `small`, `medium`, `large` side-by-side.
+- Indeterminate: state example for the `indeterminate` prop.
+- Simulation: interactive example: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-transform`) only manifests on a live value change and cannot be shown by a static frame.
 
 ## Constraints — DO NOT
 
@@ -180,7 +180,7 @@ Examples in `packages/ui/examples/progress/`; `examples.json` lists them.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

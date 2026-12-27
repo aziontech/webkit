@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: affbff452c9bbe47fd870ebdf48d2e048738c150b4ce893d66c16e2c8cbd0c75
+checksum: dd3146de9df215906a7976a0fe458ad424d31a50713e8e749620ba87536d3b59
 created: 2026-11-23
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Rating — Component Spec
@@ -165,7 +165,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 - Contrast: star glyphs in documented icon pairs (`--warning-mark`, `--text-muted`, `--danger-mark` on the surfaces); filled and empty differ in shape as well as colour. The disabled row (50 % opacity) is an inactive control, exempt from WCAG 1.4.3 / 1.4.11, as in `radio-group` and `checkbox`.
 - `motion-reduce:transition-none` on the star glyph transition.
 - Touch target: each star target is 24, 28 or 32 px on a fine pointer and grows to 44 × 44 px on `pointer: coarse` (decision TT01, the row widens); the clear button follows `IconButton`'s coarse-pointer target.
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Internationalization
 
@@ -196,7 +196,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 
 ## Performance
 
-- Bundle budget: `rating` within 6.15 KB gzip (it bundles `IconButton`, about 2.7 KB, plus `useFieldControl` and `useTranslate`).
+- Bundle budget: the `rating` entry in `.size-limit.json` (it bundles `IconButton`, `useFieldControl` and `useTranslate`).
 - Runtime budget: none: at most 10 native inputs.
 - Heavy parts: none.
 
@@ -220,7 +220,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

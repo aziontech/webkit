@@ -3,14 +3,14 @@ name: sidebar
 category: layout
 structure: composition
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: 6f52f42ab9eca9ae0b37c540bd3457927c621737dbb2c99e91e9a1a792138deb
+checksum: cbde0a59e458e0a2deb1bd4e8a3dde3e3d16c76461180d4337ceb404d5950fa6
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Sidebar — Component Spec
@@ -67,7 +67,7 @@ before, so existing consumers are unaffected.
 
 ## Usage
 
-Navigation is a [`SidebarMenu`](./menu.md) in the default slot: it owns no shell, fills the width
+Navigation is a `SidebarMenu` in the default slot: it owns no shell, fills the width
 and adds no outer margin; the sidebar keeps the regions and the scrolling. Focus rings need no wiring: the sidebar hands its surface down as `--sidebar-menu-ring-offset` /
 `--sidebar-menu-item-ring-offset`. The smallest composition follows; `default.vue` is the full rail
 (a ⌘K `SearchTrigger` header, drill sub-menus, the account `DropdownMenu` footer).
@@ -95,7 +95,7 @@ and adds no outer margin; the sidebar keeps the regions and the scrolling. Focus
           label="Applications"
           icon="az az-applications"
           href="/applications"
-          selected
+          active
         />
         <SidebarMenu.Sub default-open>
           <SidebarMenu.SubTrigger
@@ -193,9 +193,8 @@ exit curve.
 - **The button sits after the line**, at the zone's `left-full`, so it tracks the sliver's edge with
   no transition of its own. Its leading `--spacing-2xs` is **padding inside the container, never a
   margin**: a gap fires `pointerleave` and retracts the sliver. Parked `--size-10` past the edge, it
-  shares the rail's inline `transition` (`duration['moderate-02']` / `curve['expressive-entrance']`,
-  JS values in `presets/transitions.ts`; `duration-*` / `ease-*` utilities resolve only registered
-  steps, and `duration-fast-02` emits nothing).
+  moves on the same `duration-moderate-02` and `ease-expressive-entrance` as the sliver, which
+  `use-sidebar-rail.ts` sets inline.
 - **The accent line lives inside the rail**, marking its trailing edge in every state (sized,
   dragged, previewing), never left standing at the page edge.
 - **Clicking the splitter brings the rail back**: press and pull sizes, press and release restores,
@@ -208,7 +207,7 @@ exit curve.
 
 #### A column beside a bar the host keeps
 
-`collapsible="column"` is for a navigation in two bars (SB-CS-6): an icon bar the host owns that
+`collapsible="column"` is for a navigation in two bars: an icon bar the host owns that
 never collapses, and this sidebar as the second level. `column.vue` shows it.
 
 - **Collapsed, it narrows to zero** with the icon rail's motion; `rail` stays `false` in every slot
@@ -292,7 +291,7 @@ The only events are the `update:*` of the models above.
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; `hover` and `focus-visible` on the drag handle and the collapsed edge. The rows and the triggers keep the states of `SidebarMenu` and `IconButton`.
 - `data-state="closed"` on the root while the rail is collapsed in any mode, `open` otherwise. It is the committed state, gated on `!resizing` like `inert`.
 - `data-state` on the panel (`__panel`) is the motion driver: `closed` whenever `!open`, **including during a drag**, `open` otherwise, absent when the rail can neither collapse nor resize.
 - `data-resizing` on the root and the handle while a pointer drag is in flight; `data-preview` on the collapsed edge zone while it shows the preview sliver. With the root's `data-state` these are **reported state for styling hooks and tests, not the motion driver**.
@@ -312,8 +311,8 @@ from `collapsed` (it follows the model during a drag too, unlike the root's comm
 leave-phase easing. The root's variant is **scoped to its own panel by structure** (`> div`), so a
 `data-state` inside a slot (an open accordion, a closed menu) never collapses the rail. The
 attribute is in the server-rendered HTML, so the first paint lands in the right state before Vue
-has hydrated, and the motion plays whenever the state changes. `sidebar/presets/transitions.ts` no longer
-exists: the only place that still computes a transition in JS is the collapsed-rail preview sliver
+has hydrated, and the motion plays whenever the state changes. The only place that
+computes a transition in JS is the collapsed-rail preview sliver
 below, because its width comes from a pointer/focus gesture on a _sibling_ element, not from that
 boolean, and CSS has no way to react to a sibling's hover state without an intrusive DOM
 restructuring this component does not take on.
@@ -371,7 +370,7 @@ opacity.
 gesture one: `data-[resizing]:min-w-0` releases it while a pointer is down, so the rail's edge
 follows the pointer for the whole gesture. Pinning it instead stops the rail under the pointer for
 the last `COLLAPSE_SNAP` px and then jumps the whole snap distance in one frame the instant
-`collapsed` flips: measured 256 > 196, in a gesture that is otherwise 4px per frame.
+`collapsed` flips: measured 256 → 196, in a gesture that is otherwise 4px per frame.
 
 **Above the minimum the panel is the rail, at the rail's width.** Below it the panel holds the
 minimum and is carried by the closing edge: it does not reflow further, because the minimum is the
@@ -437,7 +436,7 @@ fallback for the brief pre-hydration window, not a replacement for the handle's 
 | collapsed column separator         | `var(--spacing-xs)` wide, `var(--accent)` line on hover and focus; `cursor: col-resize` |
 | expand button offset past the edge | `var(--spacing-2xs)` (container padding, so the boxes stay flush)                       |
 
-The `<nav>` region hands its own fill down to the rows inside it as
+The navigation region (the scrolling part inside the `<nav>` landmark) hands its own fill down to the rows inside it as
 `--sidebar-menu-item-ring-offset` and `--sidebar-menu-ring-offset`, both `var(--bg-surface)`. That is what makes a
 focus ring on a `SidebarMenuItem` or any `SidebarMenu` row read against the sidebar rather than against the page
 canvas the tokens fall back to.
@@ -446,13 +445,13 @@ canvas the tokens fall back to.
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
 - Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`); header, scrolling navigation, footer and resize handle all sit inside it, so axe's `region` rule finds nothing outside (F12-KF-3). The scroll region (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the `inert` rail leaves the tree).
 - Visible focus: the resize handle draws `focus-ring-inset`; the composed controls keep their own focus ring.
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
+- Keyboard map: `Tab` moves through the header, the rows, the footer and the drag handle; `Enter` / `Space` activates the focused control.
   The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): it holds
   focusable rows, so `Tab` reaches the first row directly. It keeps `var(--spacing-2xs)` of padding
   (and `scroll-padding`) inside the clip, because the first row's ring (`ring-2` over
@@ -503,18 +502,18 @@ canvas the tokens fall back to.
 
 - Resizable: **justified addition.** The rail gesture is stateful and continuous: dragging the
   trailing edge, crossing the snap boundary into a collapse, the trigger at the bottom, and the edge
-  affordance that brings it back. None of that is expressible as an args delta on a static story,
+  affordance that brings it back. None of that is expressible as a prop change on a static example,
   and the page morphing beside it needs a sibling to morph against.
 
 - Icon Rail: **justified addition.** `collapsible="icon"` with `shortcut`, starting collapsed: the
   icon rail, its tooltips, the `{ rail }` footer scope and the Ctrl+B toggle are a distinct
-  presentation and interaction that no args delta on Default shows.
+  presentation and interaction that no prop change on Default shows.
 
 - Column: **justified addition.** `collapsible="column"` beside a bar the example owns: the host's
   toggle, the column closing to nothing, the continuous drag below the minimum and the separator
-  on the collapsed edge are a distinct interaction that no args delta on another example shows.
+  on the collapsed edge are a distinct interaction that no prop change on another example shows.
 
-Every story composes `SidebarMenu` for its rows and groups.
+Every example composes `SidebarMenu` for its rows and groups.
 
 ## Internationalization
 
@@ -564,10 +563,10 @@ Every story composes `SidebarMenu` for its rows and groups.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

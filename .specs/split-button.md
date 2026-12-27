@@ -3,17 +3,17 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 34c81d865f4f656a4055f999a6beb8395fe955a6594ed70c5d87c9183300247e
-spec_version: 13
+checksum: 0cb7e80361395d756399533811dd9d746612ee7e6f6278d5c3eac6cf3408b7f2
+spec_version: 14
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
 created: 2026-06-30
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Split Button — Component Spec
+# SplitButton — Component Spec
 
 ## Purpose
 
@@ -141,7 +141,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | neutral text                | `var(--text-default)`                                                                                                                |
 | segment divider / border    | `var(--border-default)`                                                                                                              |
 | hover overlay               | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`)                                                             |
-| active overlay              | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision CR-ACT-1, F15-SP-5) |
+| active overlay | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision F15-SP-5) |
 | segment divider (disabled)  | `var(--border-default)`                                                                                                                |
 | outlined hover overlay      | `var(--bg-mask)`                                                                                                                     |
 | spacing                     | `var(--spacing-xs)` gap and `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large)      |
@@ -166,7 +166,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
 - Touch target: 44 px minimum hit area on coarse pointers, on both segments (see Responsive).
 - Extension points: the wrapper carries `data-slot="split-button"` and the `data-testid` fallback `split-button` (the consumer's `data-testid` wins; inner ids are `split-button__primary`, `__toggle`, `__more`, `__menu` and `__item-<index>`); the segments' wrapper carries `data-slot="dropdown-menu-anchor"`. A consumer `class` and the other attributes land on the wrapper. The typed surface is the exported `SplitButtonProps`, `SplitButtonItem`, `SplitButtonVariant` and `SplitButtonSize`.
-- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `menu-button`.
 
 ## Right-to-left
 
@@ -192,7 +192,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## Performance
 
-- Bundle budget: 22.95 KB gzip (`.size-limit.json` entry `split-button`; DropdownMenu included).
+- Bundle budget: the `split-button` entry in `.size-limit.json` (DropdownMenu included).
 - Runtime: renders `items.length` menu rows only while the menu is open.
 
 ## Examples
@@ -200,11 +200,11 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - Default
 - Secondary: a second action beside the primary one that has alternatives of its own, such as Preview on mobile or on desktop.
 - Outline: a neutral action in a toolbar or a page header, beside other outlined controls, such as Export with a choice of formats.
-- Sizes: composite story rendering every `size` value side-by-side.
+- Sizes: one comparison file rendering every `size` value side-by-side.
 - Loading: `loading` prop demonstrated: the whole control takes the disabled status (spinner on the primary segment, toggle disabled, menu blocked).
 - Disabled: `disabled` prop demonstrated.
 - DisabledReason: `disabledReason` on a disabled control, with the reason also written beside it.
-- UpdateLabelOnSelect: `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
+- UpdateLabelOnSelect: `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default example.
 - WithShortcut: the `trailing` slot holds the `Kbd` hint of the primary action's shortcut, and `aria-keyshortcuts` names it on the primary button.
 
 ## Constraints — DO NOT
@@ -218,7 +218,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

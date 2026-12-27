@@ -3,9 +3,9 @@ name: schema-form
 category: input
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: 5a517b220f475db6f1c73c3c84abf53e82dd4d6210b97e211c1b6812e36683d5
+checksum: 42e269e3f7c17e39aead91a393cc7d3135fe94f5ee0a88895c9ef48f0a5b2061
 created: 2026-11-11
 last_updated: 2026-12-27
 ---
@@ -212,13 +212,13 @@ The rest of the form has no motion of its own; the composed controls bring their
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
 - Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`. A repeat, a map, a nested object and a section render a `Field.Set` instead; its `<fieldset>` takes `aria-describedby` pointing at its description and its message (the `minItems` / `maxItems` text), so both are announced when focus enters the group.
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
-- Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
+- Messages are text under the control, never colour alone; the message replaces the description while it shows.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.
 - Keyboard map: no keys of its own; Tab moves through the controls in schema order (or `ui` order, then sections; a row's fields from start to end, in the row's key order); each control keeps its own keys (the `Combobox` arrows and Enter, the section disclosure's Enter and Space).
 - A repeat and a map are `<fieldset>`s named by the property title; each repeat item is a `role="group"` named "Item 2" (or the item schema's `title` and number), its Remove button is named "Remove item 2", and Add and Remove are announced by `AttributeEditor`'s live region, which also moves focus to the new row.
@@ -304,9 +304,9 @@ Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows 
 
 ## Decisions and open questions
 
-- **Numbers use `Input`, not `NumberInput`.** The design sample asks for numbers in a text field with a numeric keyboard (`From 100`, `A number`), and `NumberInput` turns an empty value into `min ?? 0`, which would hide a missing required number. Spinners are left out on purpose.
-- **Lists are one value per line in a `Textarea`** (design sample), not chips: they paste well and read like the JSON they become.
-- **The message replaces the description** while a field is invalid (design sample's `FieldStack`).
+- **Numbers use `Input`, not `NumberInput`.** Numbers are typed in a text field with a numeric keyboard, because `NumberInput` turns an empty value into `min ?? 0`, which would hide a missing required number. Spinners are left out on purpose.
+- **Lists are one value per line in a `Textarea`**, not chips: they paste well and read like the JSON they become.
+- **The message replaces the description** while a field is invalid.
 - **No JSON view toggle.** The sample's Fields / JSON switch belongs to the page (pair SchemaForm with `code-editor`), not to the form.
 - **Unsupported keywords are ignored silently**, listed above and in the guidance; a dev warning was left out to keep the runtime small.
 - **`if`/`then`/`else` is not read.** `ui[path].when` covers the same need with a predicate the app controls; mapping the keyword would need a second, partial validator.
@@ -314,7 +314,7 @@ Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows 
 - **Hidden values leave the value.** Stripping them as they hide (and restoring them when shown) keeps `v-model` equal to what a submit sends, so the app needs no separate "submitted value".
 - **A multiple `options` field does not search.** `MultiSelect` has no search box; it loads once with an empty query. A searchable multiple picker waits for one in `multi-select`.
 - **Choices carry labels, JSON is edited as code** (F12-P0-2). `x-enum-labels`, `ui[path].labels` and a `oneOf` of consts give each value its text, and a JSON field is a `CodeEditor`, loaded only when a form has one. Numbers and dates keep the decisions above.
-- **Rows are opt-in and stack when narrow** (F12-SL-1). `ui[path].rows` lists the keys to place side by side, so a form without it renders as before; the width comes from the form (a container query), not the viewport, since the same form sits in a page and in a drawer. A label beside its control (a settings row) is not a row: it still waits for a design sample.
+- **Rows are opt-in and stack when narrow** (F12-SL-1). `ui[path].rows` lists the keys to place side by side, so a form without it renders as before; the width comes from the form (a container query), not the viewport, since the same form sits in a page and in a drawer. A label beside its control (a settings row) is not a row, and SchemaForm does not draw it.
 - **Dates are typed, not picked.** `format: date` is a text field checked as `YYYY-MM-DD`; a `DatePicker` popover would add a heavy dependency to every form.
 
 ## Constraints — DO NOT
@@ -328,10 +328,10 @@ Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

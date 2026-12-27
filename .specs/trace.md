@@ -3,9 +3,9 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 17
+spec_version: 18
 template: 2
-checksum: a287088e22aa651cd2d1820312c37577eb8a10c351c0e8b2eb07fb4d2ca1d0ed
+checksum: 395ff894f58f23a2be2501ab10a8f21cbfd1984b3cde0ec88a081539c51caa27
 created: 2026-11-11
 last_updated: 2026-12-27
 ---
@@ -14,7 +14,15 @@ last_updated: 2026-12-27
 
 ## Purpose
 
-A span waterfall: one row per span of a run (a function invocation, a request through several services), indented under the span it ran inside and drawn as a bar placed against the run's own clock. The rows form a tree grid that expands and collapses, a search narrows them to the spans whose name or service matches, and selecting a row opens its details (service, start, duration, share of the run, outcome message and attributes) under the waterfall. It reads a flat `spans` list with `parentId` links and never fetches anything. With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` (moments inside it, drawn as markers on its bar and listed in its details) and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path (the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point) and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster. The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path. The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.
+A span waterfall: one row per span of a run (a function invocation, a request through several services), indented under the span it ran inside and drawn as a bar placed against the run's own clock. The rows form a tree grid that expands and collapses, a search narrows them to the spans whose name or service matches, and selecting a row opens its details (service, start, duration, share of the run, outcome message and attributes) under the waterfall.
+
+It reads a flat `spans` list with `parentId` links and never fetches anything.
+
+With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` (moments inside it, drawn as markers on its bar and listed in its details) and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path (the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point) and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster.
+
+The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path.
+
+The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.
 
 ## When to use
 
@@ -29,7 +37,7 @@ A span waterfall: one row per span of a run (a function invocation, a request th
 - Durations to compare across many items with no parent/child relation: use `bar-list` or `chart`.
 - Status history of a service over days: use `tracker`.
 - A hierarchy without time: use `tree`.
-- In a docs Markdown page or the site's page JSON. Trace is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): it explores one run (expand, search, select a span for its details), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site explains where the time went with a `FlowDiagram` or a `Chart`.
+- In a docs Markdown page or the site's page JSON. Trace is app-only (rule `azion-ui-content-channels`): it explores one run (expand, search, select a span for its details), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site explains where the time went with a `FlowDiagram` or a `Chart`.
 
 ## Related
 
@@ -123,7 +131,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 - Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); a failed bar opens with the alert icon and the slowest one (with `highlightSlowest`) with the clock icon, the two icons of the other views, and their `title` adds Failed or Slowest; a failed bar too narrow for the icon (under 20px) carries a dashed line along its inline start instead, so neither depends on colour (decision A9-TRC-1); the first lane of each nesting level below the root starts with a divider (`data-level-start`), and its bars keep the height of every other bar below it. While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
 - Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in the `ListState` loading slot, `aria-busy` on the root, search disabled, no details), `empty` (the `ListState` empty state: no spans), `no-match` (the `ListState` no-match state with a Clear search action), `error` (failed load).
-- Load states (decision R1-L7-3, roadmap 1.11): the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states (R2-E3-1). The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace, `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Could not load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
+- Load states: the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states (R2-E3-1). The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace, `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Could not load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
 - Event markers run the full height of the bar; a label inside the bar (the duration, or the name and duration in the timeline) sits above them on the bar's own fill, so a marker never cuts the text (only on a bar the search dims does the marker stay in front).
 - The grid lines show with the spans or the placeholder rows, never behind the empty, no-match or failed state.
 - Bar colour on `data-status` (`success`, `error`, `running`) plus `data-root` on a successful root span: root (info), `success`, `error` (danger), `running` (warning).
@@ -177,7 +185,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
 - Contrast ≥4.5:1 from the semantic text tokens; a duration inside its bar uses the `-foreground` token of its status (text on its own fill); beside the bar, on the surface, it is `--text-default` or `--text-danger`, as is the failure message in the details, never a `-foreground`.
-- WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows).
 
 ## Internationalization
 
@@ -233,7 +241,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 ## Performance
 
-- Bundle budget: 36.4 KB gzip for the initial chunk of `./trace` (it carries `input`, `button`, `copy-button`, `tag`, `toggle-group`, `list-state` and `skeleton`) in `.size-limit.json`; the minimap, events, slowest flag and critical path add no dependency; the view switch adds `toggle-group`, whose `cn` (tailwind-merge) most apps already load through other components.
+- Bundle budget: the `trace` entry in `.size-limit.json` (initial chunk; it carries `input`, `button`, `copy-button`, `tag`, `toggle-group`, `list-state` and `skeleton`); the minimap, events, slowest flag and critical path add no dependency; the view switch adds `toggle-group`, whose `cn` (tailwind-merge) most apps already load through other components.
 - Runtime budget: the tree and the visible rows recompute per search keystroke, toggle or zoom step; the minimap draws one line per span with no per-frame work while idle. The `Trace with 1k spans: mount and search` scenario of `performance.test.ts` holds it to its budget in `perf-budgets.json`; the critical path is one walk over the tree per change of `spans` (each span visited once, its children sorted once) and self time one sweep over a span's sorted children; the trace length is a reduce, never a spread, so very long traces do not hit the argument limit.
 - Heavy parts: none; no virtualisation (a trace with thousands of spans should be paged by the product).
 
@@ -244,7 +252,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 - Selected: a selected span with its details and attributes.
 - Loading: placeholder rows while the spans load; justified because `loading` is a state the consumer triggers.
 - Empty: a trace with no spans, and the no-match state with Clear search; justified because both states use ListState.
-- Error: a failed load with its message and Try again; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
+- Error: a failed load with its message and Try again; justified because a failed load must read as a failure, never as empty.
 - SpanEvents: spans with `events` drawn as markers and `highlightSlowest` flagging the longest step, the slowest span selected so its events show in the details; justified because markers and the slowest flag need their own canvas.
 - Slowest: to point at the step to optimize first: `highlight-slowest` flags the span that took longest, other than the root, with a clock in its row and a Slowest tag in its details.
 - CriticalPath: `highlightCriticalPath` on a run whose work fans out in parallel, with a span on the path selected so its self time and time on the path show; justified because the path only reads on a run with parallel branches, which no other example has.
@@ -263,10 +271,10 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

@@ -3,16 +3,16 @@ name: input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 16
-checksum: 48fb05b7318f05839895f72d74f74ba45f26c2c3fc2e7c0b5542b3dd83b1f644
+spec_version: 17
+checksum: 8d0a67f94906c3f35accaf0d0cfc4e17b929038240da70c6c87ec4353e18e510
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=562-6774
   node_id: 562:6774
 ---
 
-# Input Text — Component Spec
+# Input — Component Spec
 
 ## Purpose
 
@@ -111,7 +111,7 @@ _none_
 
 - Visual states: `default`, `hover`, `focus-visible`, `filled`, `disabled`, `readonly`, `invalid`
 - Password managers: the `<input>` carries `data-1p-ignore`, `data-lpignore`, `data-bwignore` and `data-form-type="other"` unless it is a credential or identity field, `autocomplete` set to any token but `off`. `type="email"` alone does not count: a profile or settings address is not a sign-in, so a login or contact field states `autocomplete` (`username`, `email`). A read-only field always carries them. This keeps 1Password, LastPass, Bitwarden and Dashlane from offering a sign-in on ordinary fields (names, IDs, searches) while login fields stay fillable. A consumer attr (e.g. `data-1p-ignore="false"`) wins.
-- `data-readonly` mirrors the `readonly` prop: a read-only field keeps the editable field's fill (`var(--bg-surface)`) and solid `var(--border-default)` border, as the design sample draws it; it only drops the hover border and takes a default cursor. The value keeps `var(--text-default)` (readable and copyable, unlike `disabled`) and the field stays focusable. Why the value cannot change is said by the field's description, not by a different chrome. A read-only value or a placeholder wider than the field ends in an ellipsis; the browser drops it while the field is focused, so the whole value can be scrolled.
+- `data-readonly` mirrors the `readonly` prop: a read-only field keeps the editable field's fill (`var(--bg-surface)`) and solid `var(--border-default)` border; it only drops the hover border and takes a default cursor. The value keeps `var(--text-default)` (readable and copyable, unlike `disabled`) and the field stays focusable. Why the value cannot change is said by the field's description, not by a different chrome. A read-only value or a placeholder wider than the field ends in an ellipsis; the browser drops it while the field is focused, so the whole value can be scrolled.
 - `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-slot="input"` marks the root, so an `InputGroup` that holds the field drops its border and radius and the group's own frame is the only line around it
 - `data-size` mirrors the `size` prop
@@ -158,7 +158,7 @@ _none_
 
 - Visible focus: a 2px ring in `--ring-color` with a 2px offset (`focus-within:ring-2 focus-within:ring-offset-2`), with the offset color resolving `var(--input-ring-offset, var(--bg-canvas))`, applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots. A host that places the field on a surface other than the canvas (a raised popover, a drawer) declares `--input-ring-offset` on any ancestor; custom properties inherit, so one declaration retunes the ring gap of every field inside it (this is how `date-picker`'s fields panel matches its raised popover).
 - Keyboard map: `Tab` focuses the input; standard text-editing keys apply.
-- Direction: the `<input>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
+- Direction: the `<input>` sets `dir="auto"` once it holds a value, so a value typed in another script keeps its own direction inside right-to-left UI. An empty field sets no `dir`: it follows the page direction, so its placeholder sits at the inline start. A `dir` attribute overrides it.
 - ARIA: `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; icon slots are `aria-hidden="true"` (decorative).
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
@@ -169,7 +169,7 @@ _none_
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: the icon slots are the consumer's; a directional glyph there is mirrored under `dir="rtl"` by the stylesheet, and Input adds no mirror class of its own.
 - Keyboard: no horizontal arrow-key logic.
-- User data: the `<input>` renders `dir="auto"`; a `dir` attribute overrides it.
+- User data: the `<input>` sets `dir="auto"` while it holds a value; a `dir` attribute overrides it.
 
 ## Responsive
 
@@ -180,12 +180,12 @@ _none_
 - Default
 - Email: justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and its values look the same.
 - Url: justification: documents `type="url"`, which differs from `text` only in the phone keyboard, on a webhook address.
-- Sizes: composite story rendering all three sizes side by side (canonical composite example).
-- Filled: justification: pre-populated `modelValue` shows the filled visual state, which is implicit (no prop) and not visible from the Default story.
+- Sizes: one comparison file rendering all three sizes side by side (canonical composite example).
+- Filled: justification: pre-populated `modelValue` shows the filled visual state, which is implicit (no prop) and not visible from the Default example.
 - Required: a required field inside a `Field` (the state example for `required`); the border stays neutral.
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - Disabled
-- Readonly: justification: the `readonly` look (filled, non-editable) is a top-level prop and not visible from the other stories; shown with `monospace` as a copyable CLI command beside a read-only ID.
+- Readonly: justification: the `readonly` look (filled, non-editable) is a top-level prop and not visible from the other examples; shown with `monospace` as a copyable CLI command beside a read-only ID.
 - WithLeadingIcon: the `leading` slot with a globe on a domain field. Justification: documents the slot API surface from the Figma component (`hasIconLeft`/`iconLeft` in Figma).
 - WithTrailingIcon: the `trailing` slot with a search glyph (`hasIconRight`/`iconRight` in Figma).
 - MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
@@ -201,10 +201,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

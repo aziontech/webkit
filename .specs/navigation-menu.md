@@ -3,16 +3,16 @@ name: navigation-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 19
+spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 01705d65beb77ad877dd365ea775a33ca8f9a7e9edcc2736051eb927bfba7906
+checksum: bc336fa65e486eee042d5b53198ccc1f8d3a2e9fab2cefcce038c8597f1d0e8e
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Navigation Menu — Component Spec
+# NavigationMenu — Component Spec
 
 ## Purpose
 
@@ -49,8 +49,8 @@ The top bar of a site: a row of links and triggers whose items open large panels
 - Set `aria-label` on the root (default `'Main'`) when the page has more than one navigation landmark.
 - Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu-trigger__icon` (a consumer id carries to it as `<id>__icon`), `navigation-menu-link`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
 - Attributes on the root (`id`, `aria-labelledby`, `data-*`, listeners) land on the `nav` landmark.
-- The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. 6.0 folded the Base UI overlay chain (`Portal`, `Positioner`, `Popup`, `Arrow`, `Backdrop`) into `Viewport` props, and the `Icon` part into the trigger, which renders its own chevron.
-- `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`); 6.0 removed its `native-button` prop.
+- The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. The overlay has no parts of its own (portal, positioner, arrow, backdrop): `Viewport` props set it. The trigger renders its own chevron.
+- `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`).
 
 ## Usage
 
@@ -154,7 +154,7 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), current page (the `active` prop)
 - `data-state` values: `open` | `closed`, on the root, the list, each trigger chevron, the content, the popup and the backdrop (no `data-open` / `data-closed`)
 - `data-side` on the viewport's positioner and arrow: `top` | `bottom` | `start` | `end`, the side after flipping
 - `data-align` on the viewport's positioner and arrow: `start` | `center` | `end`
@@ -215,7 +215,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pointer input: a mouse hovers to open (hover-intent `delay`, `close-delay`) and a click on a trigger opened by hover keeps its panel open, as with Radix. A touch or pen press ignores every hover handler of the triggers and the panel (`pointerenter` and `pointerleave` fire on touch too), so a tap on a panel trigger toggles its panel open and closed, a tap on another trigger switches, and a tap outside or on a panel link closes it. A press on the open trigger is not an outside press.
 - Touch target: a `Trigger` grows to 44 px tall on a coarse pointer (`--height-touch`), like `Tabs.Trigger` and the `SidebarMenu` rows.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Right-to-left
 
@@ -245,10 +245,10 @@ animation silently snaps. Only the positioner, whose placement is an inline
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

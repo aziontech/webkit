@@ -3,10 +3,10 @@ name: hero
 category: marketing
 structure: composition
 status: implemented
-spec_version: 10
-checksum: cbd8354926728e317ff836011b0649e6e7c57c0595ce3370f245c6f532fd96c6
+spec_version: 11
+checksum: a66489b6a7d7cbc4f8b6695b42a6030ac2ce336c63a1255c402a210ef4869b6b
 created: 2026-09-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Hero — Component Spec
@@ -188,7 +188,7 @@ _none_
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -204,14 +204,14 @@ _none_
 - Default: the `band` height, the default
 - Screen: the band filling one viewport (mutually-exclusive state of the `variant` prop)
 - Sizes: the `size` rhythm scale, `medium` and `large`, side by side (an ordered scale reads only as one comparison)
-- Widths: composite story rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
+- Widths: one comparison file rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
 - TextureDots, TextureGrid, TextureLines, TextureDither, TexturePixelate: one band per `texture` value, the dense two with their `textureFade` (justified: a texture is a multi-option axis, one card per value)
 - Background: the band with a backdrop in its `background` slot (justified: the layering of backdrop beneath copy is the band's one non-obvious behaviour)
 - AssetWindows: the `top` and `bottom` slots filled (justified: the clipping windows and their `--hero-banner-*` geometry cannot be read from the prop table)
 - Carousel: the band with a `floorTexture` field and the brand strip on its floor (justified: the strip is a floor region the prop table cannot show, and its plinth ground is set by a custom property rather than a prop)
-- Media: the band with the copy beside a media column (justified: the two-column split is a structural mode the default story cannot show)
-- MediaMobileCentered: the `media` band with `Hero.Title` `mobile-align="center"` set, opened at the mobile viewport (justified: the copy only re-aligns below `md`, where the media stacks under it, so the default `Media` story cannot show it)
-- Alignment: composite story rendering every `align` value (justified: a multi-option axis whose effect only exists in a `screen` band)
+- Media: the band with the copy beside a media column (justified: the two-column split is a structural mode the default example cannot show)
+- MediaMobileCentered: the `media` band with `Hero.Title` `mobile-align="center"` set, opened at the mobile viewport (justified: the copy only re-aligns below `md`, where the media stacks under it, so the default `Media` example cannot show it)
+- Alignment: one comparison file rendering every `align` value (justified: a multi-option axis whose effect only exists in a `screen` band)
 - PageLanguage: the band above a `container` (justified: the band's `border-b` is another component's top edge, and that handoff is the reason the band exists)
 - BannerBackground, BannerTop, BannerMedia: a scene from the package's illustration library in each asset slot (`background`, `top`, `media`), one band per slot (justified: where an asset sits decides where the copy stands)
 
@@ -226,10 +226,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

@@ -3,17 +3,17 @@ name: transfer-list
 category: data
 structure: composition
 status: implemented
-spec_version: 9
-checksum: 1ac1241370b1bd388b15501d94439aa27a06e9254065386e1c4a1cb2bb130dbd
+spec_version: 10
+checksum: 3d8bdadeda41c89fa614fe45d3651d8a8b1f9e8e5efe8b4cfa526d9c6a5953a0
 created: 2026-06-25
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Transfer List — Component Spec
+# TransferList — Component Spec
 
 ## Purpose
 
-Dual-list transfer control: a labelled **source** listbox and a labelled **target** listbox with a control column to move items between them. Use it when the consumer needs to build a subset from a pool of options where both the chosen set and the remaining pool stay visible. Named after the MUI Transfer List (Ant Design calls it Transfer; it was PickList before 6.0). It has no Figma source: the visual surface is a first draft to validate.
+Dual-list transfer control: a labelled **source** listbox and a labelled **target** listbox with a control column to move items between them. Use it when the consumer needs to build a subset from a pool of options where both the chosen set and the remaining pool stay visible. Other systems call it a transfer list or a pick list.
 
 Compound, composition API: the root (`<TransferList>`) owns the bound data (`v-model` = `[sourceItems, targetItems]`) and the shared selection/move state, and provides it through `provide`/`inject`. The consumer composes the anatomy (`<TransferList.Source>`, `<TransferList.Controls>`, `<TransferList.Target>`) and the context-aware `<TransferList.Controls>` wires the move buttons with no props. Each list is data-driven: items come from the root's bound pair and render through the list's `#item` slot (repeated data stays as props, not hand-authored rows). For the common case of picking values from a known set, the root also takes `options` (the full list of choices, `{ value, label }`) with `v-model:targetKeys` (the values on the target side): the source is every option whose value is not in `targetKeys`, in `options` order; the target is the options of `targetKeys`, in that order; each row shows the option's label when no `#item` slot is given. Each list renders the list state contract (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `retry`, `load-more`) through the shared `ListState` part, so a list loaded from the server shows its failed, empty and load-more states the same way as every other list in the library. Double-clicking an option moves it to the opposite list (emitting `item-double-click`); this auto-move can be turned off with `move-on-double-click`. The two lists sit side by side on wider viewports and stack vertically (with the controls as a horizontal row between them) on narrow ones; the move arrows point left/right side-by-side and up/down when stacked.
 
@@ -116,34 +116,7 @@ Each part is also a standalone import (`import TransferListSource from '@azionte
 - `transfer-list-target/transfer-list-target.vue`: The target listbox (the right/bottom list). Same anatomy, props, events and slots as `transfer-list-source`, bound to the target side of the pair; double-clicking an option moves it back to the source. Root carries `data-slot="transfer-list-target"`.
 - `transfer-list-controls/transfer-list-controls.vue`: The context-aware control column between the lists. Renders the four move buttons (move selected / move all, in each direction) as `IconButton`s (`ghost`, `large`) with the `az-arrow-right`, `az-chevrons-right`, `az-arrow-left` and `az-chevrons-left` glyphs (a single arrow moves the selection, a double chevron moves every item; never the arrow-to-line glyph, which reads as download); reads selection, item counts, loading, and disabled from the injected context and drives the moves. Takes no props. Root carries `data-slot="transfer-list-controls"`. The arrows point toward the target list when the lists are side by side (mirrored in right-to-left, where the target list is on the left, like every directional glyph) and rotate to up/down when they stack on narrow viewports, in both reading directions.
 
-<!-- Resulting layout (composition):
-
-  packages/ui/src/components/data/transfer-list/
-  ├── transfer-list.vue
-  ├── index.ts                    (entry: attaches TransferList.Source / TransferList.Target / TransferList.Controls)
-  ├── injection-key.ts            (shared context: items, selection, move, double-click, loading)
-  ├── composables/
-  │   ├── use-transfer-list-context.ts (useTransferListContext: injects the context, throws outside the root)
-  │   └── use-transfer-list-side.ts    (roving focus and keys of one list)
-  ├── parts/
-  │   └── transfer-list-panel.vue (private: the list both Source and Target render)
-  ├── presets/
-  │   └── transitions.ts          (item fade motion: duration/curve from @aziontech/theme/animations)
-  ├── transfer-list-source/
-  │   └── transfer-list-source.vue
-  ├── transfer-list-target/
-  │   └── transfer-list-target.vue
-  └── transfer-list-controls/
-      └── transfer-list-controls.vue
-
-  The compound `./transfer-list` entry (index.ts) attaches the sub-components for
-  dot-notation (`TransferList.Source`, `TransferList.Target`, `TransferList.Controls`) and
-  re-exports them as named bindings from `@aziontech/ui/transfer-list`, together with
-  `useTransferListContext`, the `TransferListContext` type and the `TransferListOption` entry type. The root
-  is also published standalone (tree-shakeable) as `./transfer-list-root`, and each
-  sub-component as a flat export (`./transfer-list-source`, `./transfer-list-target`,
-  `./transfer-list-controls`). There is no per-component `package.json`: the root
-  `packages/ui/package.json#exports` points every public path at source. -->
+`./transfer-list` also exports `useTransferListContext`, the `TransferListContext` type and the option types (`TransferListOption`, `TransferListItems`, `TransferListValue`), so an app can write its own context-aware part.
 
 ## Props
 
@@ -234,13 +207,13 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Contrast ≥4.5:1 (text) / ≥3:1 (borders + icons), including the disabled state.
 - A loading list (`loading` or `loadingMore`) sets `aria-busy="true"`; the state part sits outside the listbox, its Try again and Load more are buttons reached by `Tab` after the list, and each state change is spoken once through the shared announcer (no `aria-live` in the component). Control hover transitions pair with `motion-reduce:transition-none`.
 - Touch target: every move control is a `large` `IconButton`, at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer. Each option pads its block sides with `--spacing-sm` on a coarse pointer, so the row is at least 44 px tall.
-- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `listbox`.
 
 ## Examples
 
 - Default: also documents double-click-to-move (on by default); `moveOnDoubleClick` set to `false` cancels the auto-move while `item-double-click` keeps firing.
 - Disabled
-- Loading: justified: the list `loading` prop swaps a list's items for a spinner and locks the move controls; the story shows single-side loading, which no other story exercises.
+- Loading: justified: the list `loading` prop swaps a list's items for a spinner and locks the move controls; the example shows single-side loading, which no other example exercises.
 - Error: justified: the failed state of the list state contract, with Try again (`retry`), is surface no other example shows.
 - Empty: justified: a custom empty title and description on the target list.
 - Load more: justified: `moreRows` with Load more (`load-more`) appending the next page.
@@ -257,10 +230,10 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

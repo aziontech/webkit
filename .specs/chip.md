@@ -3,13 +3,13 @@ name: chip
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-948
   node_id: 476:948
-checksum: f3462cda0b70ea935fdee9924671fa923aa9271b32b543ba91fdecfb0e525792
+checksum: e6f5e4cef5b4ccf938d995cb046840c60036129db85f7e160cede08eebf5a34c
 created: 2026-06-23
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Chip — Component Spec
@@ -174,10 +174,10 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 - When `disabled`, an interactive chip's button is a native disabled `<button>` (not focusable), activation, toggling and removal are suppressed, the text drops to `--text-disabled` with `cursor-not-allowed`, and the remove button is a disabled `<button>`. The root also carries `aria-disabled="true"`, so the dimmed text is exposed as part of a disabled control, the case WCAG 1.4.3 exempts from contrast.
 - When `clickable`, the root is a native `<button type="button">`: it shows `cursor-pointer`, a `::before` ghost-layer darkening overlay (`--bg-hover`) on `hover` and `active`, a `--border-strong` border on `active` (the pressed state, per Figma), and a visible focus ring on `focus-visible`. When not clickable, the root stays a non-interactive `<span>` container.
 - The remove button (when `removable`) is always independently focusable and shows its own focus ring on `focus-visible`. It carries a **`tooltip`** naming what it removes, shown on hover and on keyboard focus: in a row of chips four identical `×` controls sit side by side, and the field name is what tells them apart.
-- All three variants share the `--border-default` border at rest, so a row of chips reads as one family. `filled` fills with `--bg-selected` (grey: `#E5E5E5` on the light theme's white surface, `#1A1A1A` on the dark theme's `#0A0A0A`) and adds `--shadow-sm`; `outline` and `dashed` fill with `--bg-surface` and carry no shadow, so an applied value is louder than an available one in both themes. `dashed` is `outline` with a dashed border. When `clickable`, hover raises the border to `--border-strong`: the same rest > hover pair `input` and `select-trigger` use. That pair is what makes the outline read as interactive at all: `--border-default` is 8% black, the _same value_ as `--border-muted` in the light theme, so a static border of either token is indistinguishable.
-- **Why `--bg-selected` and not `--bg-surface-raised`.** `filled` once specified `--bg-surface-raised`, which resolves to the _same value_ as `--bg-surface` in the light theme (the contrast existed only in dark), and the utility carried a stray space inside the paren shorthand, so it compiled to no CSS at all; for a while every chip then shared `--bg-surface` and `--shadow-sm` alone carried the state, which read as a white pill on white cards. The design sample's filter bar draws the applied chip on `--bg-selected`, which differs from `--bg-surface` in both themes; that is the fill.
+- All three variants share the `--border-default` border at rest, so a row of chips reads as one family. `filled` fills with `--bg-selected` (grey: `#E5E5E5` on the light theme's white surface, `#1A1A1A` on the dark theme's `#0A0A0A`) and adds `--shadow-sm`; `outline` and `dashed` fill with `--bg-surface` and carry no shadow, so an applied value is louder than an available one in both themes. `dashed` is `outline` with a dashed border. When `clickable`, hover raises the border to `--border-strong`: the same rest → hover pair `input` and `select-trigger` use. That pair is what makes the outline read as interactive at all: `--border-default` is 8% black, the _same value_ as `--border-muted` in the light theme, so a static border of either token is indistinguishable.
+- **Why `--bg-selected` and not `--bg-surface-raised`.** `filled` once specified `--bg-surface-raised`, which resolves to the _same value_ as `--bg-surface` in the light theme (the contrast existed only in dark), and the utility carried a stray space inside the paren shorthand, so it compiled to no CSS at all; for a while every chip then shared `--bg-surface` and `--shadow-sm` alone carried the state, which read as a white pill on white cards. An applied chip therefore sits on `--bg-selected`, which differs from `--bg-surface` in both themes.
 - Remove geometry: the button is a square hit box, 24px in `medium` and 16px in `small`, 4px from the top, bottom and end of the pill, so it is concentric with the end cap. The `×` glyph sits in a 12px box centred in the button, scaled to about 10px (`scale-83`) in `medium` and 8px (`scale-67`) in `small`.
-- The remove control's glyph sits at `--text-muted` at rest and rises to `--text-default` on hover: at rest it is punctuation after a label, and on hover it is the thing being aimed at. It stays above the 3:1 non-text contrast minimum in both themes (3.95:1 light, 5.02:1 dark).
+- The remove control's glyph sits at `--text-muted` at rest and rises to `--text-default` on hover: at rest it is punctuation after a label, and on hover it is the thing being aimed at. It stays above the 3:1 non-text contrast minimum in both themes.
 
 ## Motion & Animations
 
@@ -216,8 +216,7 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 
 | Figma variable                             | Temporary primitive                                                                                                                                                                                                                                                       | Follow-up                                                                                                                 |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| border width `var(--border-width-default)` | **1px, from the plain `border` utility.** `border-(length:--border-width-default)` emits no CSS at all in Tailwind v4 — verified against the built stylesheet — so the token cannot be applied through that syntax. It is used the same dead way in 10+ other components. | `TODO: repo-wide — replace the dead `border-(length:--border-width-default)` with a syntax that emits, or drop the token` |
-| label↔icon gap `6px`                       | `var(--spacing-2xs)` (4px)                                                                                                                                                                                                                                                | `TODO: tokenizar gap de 6px se virar recorrente`                                                                          |
+| label↔icon gap `6px` | `var(--spacing-2xs)` (4px) | `TODO: tokenize the 6px gap if it recurs` |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -233,11 +232,11 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 - Default: two applied values, `variant="filled"` (the grey applied-filter chip), the default.
 - Outline: `variant="outline"`, an available value the person can apply.
 - Dashed: `variant="dashed"`, the control that adds a value. One card per variant, because `variant` carries three meanings (applied / available / adds one) and a reader copies one of them.
-- Sizes: composite story rendering `small` and `medium` side by side, justified because `size` is an ordered scale with two values.
+- Sizes: one comparison file rendering `small` and `medium` side by side, justified because `size` is an ordered scale with two values.
 - Disabled: a removable and a clickable chip with `disabled`, the state example for the `disabled` prop.
 - Removable: `removable: true`, handling the `remove` event; justified because `removable` is a real boolean state that changes the rendered anatomy (adds the trailing remove button) and the emitted event.
 - Clickable: `clickable: true`, handling the `click` event; justified because `clickable` is a real boolean state that turns the chip body into an interactive native `<button>` and emits a distinct event.
-- Selectable: composite story of three `outline` filter chips, each bound with `v-model:selected` (one starting selected); justified because `selectable` is a distinct mode that holds a state across clicks and exposes `aria-pressed`, which a single args delta cannot show.
+- Selectable: one comparison file of three `outline` filter chips, each bound with `v-model:selected` (one starting selected); justified because `selectable` is a distinct mode that holds a state across clicks and exposes `aria-pressed`, which a single prop change cannot show.
 
 ## Constraints — DO NOT
 
@@ -250,10 +249,10 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

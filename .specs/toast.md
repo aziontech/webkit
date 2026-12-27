@@ -3,15 +3,15 @@ name: toast
 category: feedback
 structure: composition
 status: implemented
-spec_version: 22
+spec_version: 23
 template: 2
 setup: "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region."
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: 55c00a22d405b2ce4cfda1fc1520f0ca103104481e0a3bf570f5425c8e9e7983
+checksum: de653f996480fccc121e0125c692dadcc2b911fed54056795a2387d9bf2e5e1c
 created: 2026-06-23
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Toast — Component Spec
@@ -22,7 +22,7 @@ Use Toast for a short confirmation after an action that disappears on its own; a
 
 A transient, non-blocking notification system: mount the `<Toaster>` region **once** near the application root, then raise notifications imperatively from anywhere via the exported `toast()` function (`toast('Saved')`) and its type shortcuts (`toast.success`, `toast.error`, `toast.info`, `toast.warning`, `toast.loading`, `toast.progress`, `toast.promise`, `toast.dismiss`). Each notification is a self-dismissing card that stacks in a corner, animates in and out, and is announced to assistive technology: without stealing focus. Unlike the sibling [`Alert`](./alert.md), which is an **inline** banner the consumer places in the document flow and controls with `v-model`-style props, Toast is a **transient overlay** stack driven by an imperative call and a shared reactive store, so the call site needs no local visibility state and no markup of its own.
 
-The interaction model follows the established mount-once toast pattern (a single anchored region + imperative trigger + auto-dismiss stack that groups collapsed and expands on hover), built on our tokens, our semantic animation utilities, and our composition/compound-API conventions per [`contributing/rules/migration.md`](../contributing/rules/migration.md); nothing is inherited from any external library. Each severity tints only its leading **icon** via the matching `-mark` token (`var(--success-mark)` / `var(--warning-mark)` / `var(--danger-mark)` / `var(--info-mark)`, the status icon on a surface) over the shared `var(--bg-surface-raised)` surface.
+The interaction model follows the established mount-once toast pattern (a single anchored region + imperative trigger + auto-dismiss stack that groups collapsed and expands on hover), built on our tokens, our semantic animation utilities, and our composition conventions; nothing is inherited from any external library. Each severity tints only its leading **icon** via the matching `-mark` token (`var(--success-mark)` / `var(--warning-mark)` / `var(--danger-mark)` / `var(--info-mark)`, the status icon on a surface) over the shared `var(--bg-surface-raised)` surface.
 
 ## When to use
 
@@ -46,7 +46,7 @@ The interaction model follows the established mount-once toast pattern (a single
 
 ## Best practices
 
-- Mount `Toaster` once at the app root (in `App.vue`, before the layout or `RouterView`), or install `ToastPlugin`. Never render a `Toaster` in a page, a view or a page-body block: only the first `Toaster` to mount is active and it gives the role up when it unmounts, so a page's copy is either inert or, when it mounted first, silences every toast in the app once the user leaves that page. A page only imports `toast`. A full page routed outside the console layout is still a route of the same app, not a root. `check:blocks` fails a block outside `blocks/shells/` that renders one.
+- Mount `Toaster` once at the app root (in `App.vue`, before the layout or `RouterView`), or install `ToastPlugin`. Never render a `Toaster` in a page, a view or a page-body block: only the first `Toaster` to mount is active and it gives the role up when it unmounts, so a page's copy is either inert or, when it mounted first, silences every toast in the app once the user leaves that page. A page only imports `toast`. A full page routed outside the console layout is still a route of the same app, not a root. `check:blocks` fails a block outside `blocks/shell/` that renders one.
 - Leave the stack at the default `bottom-end` corner (bottom right in a left-to-right page, bottom left in right-to-left). It is the corner a reader reaches last, so a toast never covers the page title, the navigation, the primary action or the text being read, and every Azion app, the docs site included, puts toasts in the same place so the user learns where to look. Don't set `position` on the `Toaster` or the plugin to move the whole stack; a single toast may take another corner only when it must sit next to what it reports.
 - Use the typed shortcuts (`toast.success`, `toast.error`, …). The type sets the icon and how it is announced: `toast.error` (severity `danger`) interrupts the screen reader through the Toaster's assertive live region, every other type waits its turn in the polite one. Both regions are fixed, so no region ever switches between polite and assertive (switching made screen readers drop or repeat the stack).
 - Keep the message text to one line and move detail to `description`. Offer at most two actions: one `action`, or `actions` with two entries when a failure has two ways forward (**Edit** and **Redeploy**). The card shows its actions in a row under the message and the description, starting at the text's edge, and keeps only the close control at the top end, so no label length, language or action count narrows the message.
@@ -95,7 +95,7 @@ app.use(ToastPlugin, { duration: 6000 })
 </script>
 ```
 
-The root is also reachable through the compound default export (`import Toast from '@aziontech/ui/toast'` > `<Toast>`, `<Toast.Item>`, …) for the per-part composition shown at the end of this section.
+The root is also reachable through the compound default export (`import Toast from '@aziontech/ui/toast'` → `<Toast>`, `<Toast.Item>`, …) for the per-part composition shown at the end of this section.
 
 **Public API.** Raise toasts with `toast()` (and its shortcuts) from anywhere, or with `useToast()` inside `setup` (it returns the same `toast`); mount the region once with `ToastPlugin` or one `<Toaster>`. That is the whole consumer surface. `toastStore` / `useToastStore` are the internal store the `Toaster` renders from: they stay exported for compatibility, but they are not part of the documented API, and `toast(message, { id })` (update in place) plus `toast.dismiss(id?)` cover every change a consumer needs.
 
@@ -183,23 +183,6 @@ The imperative API is backed by a small reactive store composable, declared here
 
 - `composables/use-toast-store.ts`: a singleton reactive store (one module-level reactive list of toast entries) exposing `add(entry)`, `update(id, patch)`, `dismiss(id?)`, and the reactive `toasts` list. The exported `toast()` function and its shortcuts (`success`/`error`/`info`/`warning`/`loading`/`progress`/`promise`/`dismiss`) are thin wrappers over `add`/`update`/`dismiss`; the `Toaster` injects the same store to render the stack. Lives in the component's `composables/` folder, beside `injection-key.ts`.
 
-<!-- Resulting layout:
-
-  packages/ui/src/components/feedback/toast/
-  ├── toast.vue            (root region: Teleport + TransitionGroup + polite and assertive live regions)
-  ├── index.ts               (compound: Object.assign attaches sub-components + re-exports `toast`; vue-tsc emits index.d.ts)
-  ├── injection-key.ts       (shared provide/inject key for the store)
-  ├── composables/           { use-toast-store.ts: singleton reactive store backing toast() }
-  ├── toast-item/            { toast-item.vue }
-  ├── toast-title/           { toast-title.vue }
-  ├── toast-description/     { toast-description.vue }
-  ├── toast-action/          { toast-action.vue }
-  └── toast-close/           { toast-close.vue }
-
-  Public exports stay flat: ./toast (→ index.ts), ./toast-root (→ toast.vue), ./toast-item, ./toast-title,
-  ./toast-description, ./toast-action, ./toast-close (each: its .vue).
-  The root binding for dot-notation is PascalCase `Toast`; the same component is the named export `Toaster`, the mount-once region (6.0 removed its `Toaster` member, a second name for the root). -->
-
 **Context export.** `./toast` also exports `useToastContext` and the `ToastContext` type (the toast store the `Toaster` provides) (`composables/use-toast-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside the `Toaster`.
 
 ## Props
@@ -250,7 +233,7 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 | Trigger                                                  | Animation / Transition                                                                                                                                                                                                    | Token (foundation utility)                                 | Reduced-motion fallback                   |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
-| toast enters the stack                                   | `transition` on `transform` + `opacity`: slides in from the anchored edge (off-edge `translateY` > `0`) while fading in                                                                                                   | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
+| toast enters the stack | `transition` on `transform` + `opacity`: slides in from the anchored edge (off-edge `translateY` → `0`) while fading in | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
 | toast leaves the stack                                   | `data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit` on `transform` + `opacity`: slides back off the anchored edge while fading out; DOM unmount deferred (`TOAST_UNMOUNT_MS`) until the exit finishes | `duration['slow-01']` + `curve['productive-exit']`         | `motion-reduce:transition-none` (instant) |
 | stack reflows when a toast is added / removed / expanded | `transition` on each resting card; card and region heights change at once (no layout transition)                                                                                                                          | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none`           |
 
@@ -289,7 +272,7 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 | Figma variable                                                                                           | Temporary primitive                                                                                                                           | Follow-up                                                                                                   |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| directional slide-in/out for toasts (no `slide-up`/`slide-left`/`slide-right` in the semantic catalogue) | inline `transform` (computed geometry) + `duration-*` / `ease-*` transition utilities bound to the foundation tokens (enter / leave / reflow) | `TODO: add directional toast slide utilities to packages/theme/src/tokens/primitives/animations/animate.js` |
+| block-axis slide-in/out for toasts (the catalog has `slide-in-start` / `slide-in-end` for side panels only) | inline `transform` (computed geometry) + `duration-*` / `ease-*` transition utilities bound to the foundation tokens (enter / leave / reflow) | `TODO: add directional toast slide utilities to packages/theme/src/tokens/primitives/animations/animate.js` |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -329,13 +312,13 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 ## Performance
 
-- Bundle budget: 12.5 KB gzip for `toast` (the compound `index.ts`) and 12.15 KB for `toast-root` in `.size-limit.json`, `Progress` included.
+- Bundle budget: the `toast` (the compound `index.ts`) and `toast-root` entries in `.size-limit.json`, `Progress` included.
 - Runtime budget: an in-place `toast.progress` update re-renders one card; the stack never re-measures more than the cards whose height changed.
 - Heavy parts: none.
 
 ## Examples
 
-This component has no `variant`/`size` on its root, and it is driven imperatively rather than by props, so the canonical Types/Sizes/state stories do not apply to the root. Each story renders `<Toast />` once plus button(s) that call `toast(…)`, so the docs "Show code" is copy-paste runnable. Every story justifies its existence below.
+This component has no `variant`/`size` on its root, and it is driven imperatively rather than by props, so the canonical Types/Sizes/state examples do not apply to the root. Each example renders `<Toast />` once plus button(s) that call `toast(…)`, so the docs "Show code" is copy-paste runnable. Every example justifies its existence below.
 
 - Default: a single `<Toast />` plus a button calling `toast('…')`; justified because it documents the minimal mount-once + imperative-call usage that is the component's whole point.
 - Info: `toast.info` for news the person should know about but need not act on, such as planned maintenance.
@@ -360,10 +343,10 @@ This component has no `variant`/`size` on its root, and it is driven imperativel
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

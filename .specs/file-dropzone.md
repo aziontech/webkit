@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 736f0007e00278ddd58fbaaa0c3d7fc82421ca7385954c7788d8a52b7f357746
-spec_version: 12
+checksum: 9766b65134b5885aef3235334e4a3ced7433d5e71ffba47fe1c6aa953428c610
+spec_version: 13
 created: 2026-11-10
-last_updated: 2026-12-18
+last_updated: 2026-12-27
 ---
 
 # FileDropzone — Component Spec
@@ -18,7 +18,7 @@ A FileDropzone is the target a user drags files from the operating system onto. 
 `variant` covers the two places a drop target lives:
 
 - **`inline`**: a dashed region that is always visible (icon, title, description, plus a default slot for the "Browse files" action the consumer composes). While files are dragged over it, the same drop layer as the overlay fades in over the region. This is the Cloudscape FileDropzone / Cloudflare Pages "Upload assets" shape.
-- **`overlay`**: invisible at rest. When files are dragged into the window it fades in over its nearest positioned ancestor (`absolute inset-0`), and it fades out on window drag-leave, drop or `Escape`. This is the Vercel "drag and drop a folder to deploy" shape, and it replaces the sample app's page-level `ProjectDropZone` and the drop target in the project intake block (`Blocks/State/StateProjectIntake`).
+- **`overlay`**: invisible at rest. When files are dragged into the window it fades in over its nearest positioned ancestor (`absolute inset-0`), and it fades out on window drag-leave, drop or `Escape`. This is the Vercel "drag and drop a folder to deploy" shape; the `state/state-project-intake` block uses it.
 
 The drop target itself is pointer-only. It is never a keyboard control. The keyboard (and screen-reader) path to the same outcome is a real button the consumer puts in the default slot (`inline`), or elsewhere on the page (`overlay`).
 
@@ -195,8 +195,8 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 | drop layer surface (both)        | `var(--bg-canvas)`                                                                                                                           |
 | overlay stacking                 | `z-(--z-control)`                                                                                                                            |
 | padding                          | `var(--spacing-lg)`                                                                                                                          |
-| gap (icon > text > slot)         | `var(--spacing-md)`                                                                                                                          |
-| gap (title > description)        | `var(--spacing-2xs)`                                                                                                                         |
+| gap (icon → text → slot) | `var(--spacing-md)` |
+| gap (title → description) | `var(--spacing-2xs)` |
 | text column max width            | `var(--container-md)`                                                                                                                        |
 | icon frame                       | `var(--bg-surface-raised)` fill, `var(--border-default)` border, `var(--shape-control)` radius                                               |
 | icon halo                        | two `var(--border-strong)` rings on `var(--bg-canvas)`, `var(--shape-card)` radius, 48px at 10% and 56px at 5% opacity (the EmptyState halo) |
@@ -209,7 +209,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 
 | Figma variable                                               | Temporary primitive                                                                                                                                                             | Follow-up                                                                                                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| (no Figma frame) overlay stacking layer inside its container | `z-(--z-control)` (1): enough to paint above a Button's `z-1` label when the overlay is the container's last child. The sample's `z-40` is a raw value and is not carried over. | `TODO: tokenizar` a semantic in-container overlay layer in `z-index.js` + TOKENS.md (the theme has only `z-control` / `z-control-overlay`, none documented in TOKENS.md) |
+| (no Figma frame) overlay stacking layer inside its container | `z-(--z-control)` (1): enough to paint above a Button's `z-1` label when the overlay is the container's last child. | `TODO: tokenize` a semantic in-container overlay layer in `z-index.js` + TOKENS.md (the theme has only `z-control` / `z-control-overlay`, none documented in TOKENS.md) |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -228,26 +228,25 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 
 ## Examples
 
-Canonical layout, with two justified deviations: there is no `size` prop (no Sizes story), and there is no Types composite because an `overlay` is invisible at rest, so a side-by-side frame would show one empty box. Each variant gets its own story instead.
+There is no `size` prop, so there is no Sizes example. Each variant has its own example, because an `overlay` is invisible at rest.
 
-- Default: `variant="inline"` with a "Browse files" `Button` in the default slot that opens the system file picker through `useFilePicker({ multiple: true })`. `drop` and `reject` are logged through `argTypes` actions (`onDrop` / `onReject`).
+- Default: `variant="inline"` with a "Browse files" `Button` in the default slot that opens the system file picker through `useFilePicker({ multiple: true })`.
 - Overlay: `variant="overlay"` with a description, over a `Card` (Site assets) in a positioned wrapper. The card lists its files in a `FileTokenGroup` and offers Upload files (through `useFilePicker`), since a touch screen cannot drag; uploaded and dropped files join the list. The card is as tall as its content, so the overlay covers no empty space.
 - Folders: `directories`, with Browse files (`secondary`, the path that works everywhere, touch included) and Browse folder (`outline`, the extra path, hidden on touch). Justified because the overlay's placement and window-level behavior cannot be shown in Default.
 - Accept: `variant="inline"`, `accept="image/*"`, with a Browse images button (through `useFilePicker` with the same `accept`) in the default slot, the keyboard and touch path; picked files are sorted into the same accepted and rejected lists, rendered under the dropzone from the `drop` and `reject` payloads. Justified because `reject` is half of the event contract and needs a visible demonstration.
 - Disabled: `disabled: true` on the Default composition, with the slotted Button also disabled.
 - Invalid: a required certificate upload inside a `Field` with `invalid` and a `Field.Error` until a file arrives (the state example for `invalid`).
 
-## Open questions
+## Decisions
 
-- **`multiple="false"` with several accepted files:** the draft accepts the first and rejects the rest. Cloudscape-style "reject the whole drop" is the alternative. Decide before approval, because changing it later changes what `drop` delivers.
-- **Reject reason:** `reject` carries `File[]` only, so the consumer cannot tell "wrong type" from "too many" without re-running the filter. A reason-bearing payload (`{ file, reason }[]`) would be a breaking reshape once shipped. Decide before approval.
-- **Folder drops (Vercel's "drop a folder"):** the draft passes `dataTransfer.files` as the browser exposes them. A dropped directory arrives as an unreadable entry with an empty `type`, and nothing is traversed recursively (`webkitGetAsEntry`). Folder traversal would be a new prop and a `spec_version` bump, or a consumer concern.
-- **Overlay inset:** the sample insets its overlay by the page boundary (`--drop-zone-inset`). The draft covers the positioned ancestor exactly (`inset-0`). The consumer controls the inset by choosing which container is positioned. Revisit if page-level usage needs a gutter.
-- **Stacking token:** see Theme gaps. Paint order is fragile when the container has its own z-indexed children.
-- **Active-state visual baseline:** neither story shows the active look at rest. A `play` function that dispatches a synthetic `dragenter` carrying a `DataTransfer` with a `File` would let the visual gate capture it. Not added to the story list without approval.
-- **Default `title` copy:** `'Drop files to upload'` is English-only. Confirm the microcopy (sentence case, no trailing period) against the console microcopy standard.
-- **`invalid` prop (resolved):** added so a consumer form can paint the dropzone from its own validation (an enclosing `Field`'s error) while reusing this component's `reject` for dropped files instead of filtering them a second time.
-- **File size / count limits:** out of scope here (a consumer concern). Confirm that no `maxSize` / `maxFiles` is wanted on the dropzone itself.
+- **`multiple="false"` with several accepted files:** the first accepted file is delivered in `drop` and the rest go to `reject`.
+- **Reject payload:** `reject` carries `File[]` with no reason. A consumer that must tell a wrong type from too many files checks the files itself.
+- **Folder drops** are walked only with `directories`; without it a dropped folder is not opened.
+- **Overlay inset:** the overlay covers its positioned ancestor exactly (`inset-0`). The consumer sets the inset by choosing which container is positioned.
+- **Stacking:** see Theme gaps. Paint order depends on the container when it has z-indexed children of its own.
+- **Default title** comes from the locale catalog (`fileDropzone.title`, and `fileDropzone.touchTitle` for the inline variant on touch).
+- **`invalid`** lets a form paint the dropzone from its own validation (an enclosing `Field`'s error) while `reject` still reports the dropped files.
+- **File size and count limits** are the consumer's: the dropzone has no `maxSize` or `maxFiles`.
 
 ## Constraints — DO NOT
 
@@ -260,10 +259,10 @@ Canonical layout, with two justified deviations: there is no `size` prop (no Siz
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

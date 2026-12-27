@@ -3,14 +3,14 @@ name: dropdown-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 19
+spec_version: 20
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 00d78d9c925b116031ee2c69bf54ef559d8cb592d9a39b499ad27a1aba294eb8
+checksum: 407e1d9c96f55bd24a034716ca5a5bae1855ccb4aa0d69721a6d5a3e5a891b96
 created: 2026-06-26
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # DropdownMenu — Component Spec
@@ -317,8 +317,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 
 | Figma variable                  | Temporary primitive | Follow-up                                                           |
 | ------------------------------- | ------------------- | ------------------------------------------------------------------- |
-| `--bg-surface-raised` (#141414) | `var(--bg-surface)` | `TODO: tokenizar bg-surface-raised como camada acima de bg-surface` |
-| `--radius-md` (6px)             | `var(--shape-card)` | `TODO: confirmar se panel deve usar 6px (md) ou herdar shape-card`  |
+| `--radius-md` (6px) | `var(--shape-card)` | The panel takes the card shape, like every overlay surface. |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -339,7 +338,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 - A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
 - Disabled items: `aria-disabled="true"` (never native `disabled`); per the WAI-ARIA menu pattern a disabled item stays focusable, and one with a `disabledReason` is described by the reason (`aria-describedby` to a visually hidden span, plus `title`).
 - List state: the `ListState` row and its Try again / Load more buttons sit outside the `role="menu"` element, inside the panel; `aria-busy` marks the menu while it loads.
-- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `menu-button`.
 
 ## Internationalization
 
@@ -370,10 +369,10 @@ Labels come from the consumer (`label` props, `items` and slots); the one built-
 ## Examples
 
 - Default: one trigger, one group, six options, no leading/trailing affordances.
-- Groups: composite story rendering two `<DropdownMenu.Group>` with labels and a divider between them; required because grouping is the central anatomy of this component and is not covered by `Default`.
+- Groups: one comparison file rendering two `<DropdownMenu.Group>` with labels and a divider between them; required because grouping is the central anatomy of this component and is not covered by `Default`.
 - Selected, Disabled: one example per option state (`selected` on the current sort, `disabled` on an action that cannot run); hover and focus-visible show on any option. Required because the option states are the component's visual identity.
-- Placements: composite story rendering the four corners (`bottom` / `top` × `start` / `end`) side-by-side. Required because `side` × `align` is a multi-value prop axis with no other coverage; consumers need to see how each anchors against its trigger.
-- AutoPlacement: composite story demonstrating `side="auto"`: four triggers anchored near each viewport corner so the resolver opens the panel toward the side with the most available space. Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
+- Placements: one comparison file rendering the four corners (`bottom` / `top` × `start` / `end`) side-by-side. Required because `side` × `align` is a multi-value prop axis with no other coverage; consumers need to see how each anchors against its trigger.
+- AutoPlacement: one comparison file demonstrating `side="auto"`: four triggers anchored near each viewport corner so the resolver opens the panel toward the side with the most available space. Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
 - WithIcon, WithCommand, WithTrailingTag: one example per option affordance: the `leading` slot, the `command` prop and the `trailing` slot. Required because these affordances are public Option API surface the other examples do not exercise, and `command` and `trailing` are mutually exclusive.
 - WithLinks: a panel, opened by the reader, of link options with a `leading` icon and a `description` line, one with `target="_blank"`. Required because `href`, `target` and `description` are public Option API with no other coverage.
 - WithHeaderAndFooter: a single panel, opened by the reader, showing the root `header` and `footer` named slots in use (e.g. a search input on top, a footer action on bottom). Required because both slots are public root API documented in the Slots table and have no other coverage.
@@ -382,7 +381,7 @@ Labels come from the consumer (`label` props, `items` and slots); the one built-
 - Checkbox, Switch, Radio: one example per checkable `type` of `DropdownMenu.Item`, each a panel opened by the reader and wired to local state. Required because `type` is a public Option axis with no other coverage.
 - WithItems: the same account menu as Default built from the `items` prop, with a `group`, an `icon`, a `command` and a disabled entry with a `disabledReason`. Required because `items`, `DropdownMenuItemData` and `disabledReason` are public API with no other coverage.
 - Loading, Error, Empty, LoadMore: one example per list state of a workspace switcher: `loading`, `error` with Try again (`retry`), `empty-title`, and `more-rows` with Load more (`load-more`). Required because the list state props and the `retry` / `load-more` events are public API with no other coverage.
-- CustomTriggers: composite story showing the abstract `<DropdownMenu.Trigger>` wrapping different elements (Button, IconButton, plain text). Required because the spec mandates the trigger is abstract and the consumer chooses the inner element; the existing stories only show a `Button`.
+- CustomTriggers: one comparison file showing the abstract `<DropdownMenu.Trigger>` wrapping different elements (Button, IconButton, plain text). Required because the spec mandates the trigger is abstract and the consumer chooses the inner element; the existing examples only show a `Button`.
 
 ## Constraints — DO NOT
 
@@ -395,10 +394,10 @@ Labels come from the consumer (`label` props, `items` and slots); the one built-
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export and the root `package.json` main/module point at `index.ts`, `types` at `index.d.ts`. Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

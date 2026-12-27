@@ -3,16 +3,16 @@ name: theme-switcher
 category: input
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: a615d17a44885cb360eb525079aa37059f0acc3fce14c51e43c5e8971ad5780d
+checksum: f6f6b84268210758e2cf97e5d0cac7ad2ec91942689cffd8f873cca0712d2261
 created: 2026-07-13
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Theme Switcher — Component Spec
+# ThemeSwitcher — Component Spec
 
 ## Purpose
 
@@ -41,7 +41,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 - Bind with `v-model` and apply the mode in the app (for example a `data-theme` attribute, resolving `system` from `prefers-color-scheme`); the component has no side effects.
 - Persist the chosen mode on the app side so it survives a reload.
 - Match `size` to the neighbouring controls: `medium` beside the 32 px header controls, `small` inside a 32 px menu row, `large` beside 40 px controls.
-- Localize `ariaLabel`; the segment names (System, Dark, Light) are fixed in the component.
+- Localize `ariaLabel`; the segment names (System, Dark, Light) come from the locale catalog (`themeSwitcher.system`, `themeSwitcher.dark`, `themeSwitcher.light`).
 - **Do:** place it in the account menu, in a row labelled Theme, with `aria-label="Theme"` and `size="small"`, and bind it to the same app value as the ThemePicker of the settings page.
 - **Don't:** put it in a settings section or a form; settings use ThemePicker, so the person sees what each theme looks like before choosing.
 
@@ -84,7 +84,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, selected (`data-state="active"`) and `disabled` on each segment
 - `data-size` mirrors `size` on the root: 28 px (`small`), 32 px (`medium`), 40 px (`large`) tall, the same rhythm as `toggle-group`, `icon-button` and `select`; segments are 24 / 28 / 36 px wide and fill the inner height
 - `data-disabled` mirrors the `disabled` prop on the root
 - Selected segment carries `aria-checked="true"` and `data-state="active"`; unselected segments `aria-checked="false"` and `data-state="inactive"`
@@ -119,7 +119,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -130,7 +130,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state.
 - `motion-reduce:transition-none` on animated states.
 - Touch target: segments are drawn 24 / 28 / 36 px wide by `size` on a fine pointer and at least 44 px wide (`pointer-coarse:min-w-11`) on a coarse one. Each segment carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area in height only, to at least 24 px on a fine pointer and 44 px on a coarse one, so a segment's hit area never covers its neighbour.
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Right-to-left
 
@@ -157,10 +157,10 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

@@ -4,9 +4,9 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 05ad625e477f98510fbd8e539f36c1b1d4f756ac485f0b46ec5541f600d707c6
+checksum: fa549bf118838330cde02ed00e186dc9dc7482c18d4fe5c0b6d7e354fde8eb58
 created: 2026-11-23
 last_updated: 2026-12-27
 ---
@@ -103,7 +103,7 @@ The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
-- `timeline-item/timeline-item.vue`: one event: `<li data-slot="timeline-item">` > the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
+- `timeline-item/timeline-item.vue`: one event: `<li data-slot="timeline-item">` → the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
   - Props:
 
     | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
@@ -119,11 +119,11 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
   - Slots: `default`: content under the description (a quoted comment, a link, a small key-value list); `marker`: replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box; `title`: replaces the `title` text, for a title that links to the record (a `Link` with `inline`), keeping its place before the meta.
   - Marker precedence: the `marker` slot, then `icon`, then the dot.
   - `data-testid` fallback `timeline-item`; inner `${testId}__title`, `${testId}__marker`. A consumer `data-testid` wins.
-- `timeline-group/timeline-group.vue`: the events of one period: `<li data-slot="timeline-group">` > the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
+- `timeline-group/timeline-group.vue`: the events of one period: `<li data-slot="timeline-group">` → the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
   - Props:
 
-    | Prop    | Type     | Default | Required | JSDoc                                                                     |
-    | ------- | -------- | ------- | -------- | ------------------------------------------------------------------------- |
+    | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
+    | ------------- | ----------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
     | `label` | `string` | `''`    | false    | The period's header ("Today", "November 21, 2026"), formatted by the app. |
 
   - Events: _none_.
@@ -131,39 +131,12 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
   - The line joins the items of one group; a group's label starts a new run of the line.
   - `data-testid` fallback `timeline-group`; inner `${testId}__label`. A consumer `data-testid` wins.
 
-Resulting layout:
-
-```
-packages/ui/src/components/content/timeline/
-├── timeline.vue
-├── timeline.test.ts
-├── index.ts
-├── injection-key.ts
-├── composables/
-│   └── use-timeline-context.ts
-├── timeline-item/
-│   └── timeline-item.vue
-└── timeline-group/
-    └── timeline-group.vue
-```
-
-Exports (flat; run `pnpm --filter @aziontech/ui build:exports` after adding them):
-
-```jsonc
-"./timeline": "./src/components/content/timeline/index.ts",
-"./timeline-root": "./src/components/content/timeline/timeline.vue",
-"./timeline-item": "./src/components/content/timeline/timeline-item/timeline-item.vue",
-"./timeline-group": "./src/components/content/timeline/timeline-group/timeline-group.vue"
-```
-
-The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations/v6.json` (`legacy.manual`) to "PrimeVue Timeline; use Timeline with Timeline.Item and Timeline.Group (different API)", so `azion-ui migrate` points v3 apps at the new export.
-
 `./timeline` and `./timeline-root` export `TimelineProps`, `TimelineSize`, `TimelineTimeFormat`, `TimelineHeadingLevel` (`1` to `6`); `./timeline-item` exports `TimelineItemProps` and `TimelineItemSeverity` (derived from `Severity`); `./timeline-group` exports `TimelineGroupProps`; `./timeline` also exports `useTimelineContext` and `TimelineContext`.
 
 ## Props
 
-| Prop               | Type                             | Default    | Required | JSDoc                                                                                                                                                                                                  |
-| ------------------ | -------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+    | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
+    | ------------- | ----------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `size`             | `'small' \| 'medium'`            | `'medium'` | false    | Density of every item: `small` for a side panel or drawer, `medium` for a page body.                                                                                                                   |
 | `timeFormat`       | `'relative' \| 'local' \| 'utc'` | `'local'`  | false    | How every item's `time` reads, passed to `Timestamp` as its `format`; inside a `Timeline.Group`, `local` reads as Timestamp's `time` (hour and minute only), because the group label carries the date. |
 | `loading`          | `boolean`                        | `false`    | false    | Renders `loadingCount` placeholder items in place of the slot while the history loads; sets `aria-busy`.                                                                                               |
@@ -198,7 +171,7 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-state`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states (decision R1-L7-3, roadmap 1.11): every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Could not load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, shown while the app listens to it) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel` (decision OD-1129-3), which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states: every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Could not load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, shown while the app listens to it) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel` (decision OD-1129-3), which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 
@@ -275,7 +248,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Performance
 
-- Bundle budget: `timeline-root` 2.9 KB gzip (the list, the context and the translation of its strings; `Skeleton` and `ListState` included; `ListState` loads its `EmptyState` as a lazy chunk); `timeline-item` 18 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 0.8 KB; the compound `timeline` 20.1 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
+- Bundle budget: the `timeline` (the compound), `timeline-root` (the list, the context and the translation of its strings; `Skeleton` and `ListState` included; `ListState` loads its `EmptyState` as a lazy chunk), `timeline-item` (almost all of it `Timestamp`, which a page with a timeline shows anyway) and `timeline-group` entries in `.size-limit.json`.
 - Runtime budget: 200 items render in under 50 ms; every item is static markup plus one `Timestamp`, and every `Timestamp` shares the one page-wide minute clock (`useMinuteClock`).
 - Heavy parts: none lazy-loaded; a history of hundreds of events is paged by the app ("Show older activity"), not virtualised.
 
@@ -287,8 +260,8 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 - WithIcon: events with an `icon` marker, one glyph per severity. File `with-icon.vue`.
 - Sizes: composite example, the same three events at `small` and `medium`. File `sizes.vue`.
 - Loading: the placeholder items while the history loads. File `loading.vue`.
-- Empty: a history with no events, with the page's `emptyTitle` and `emptyDescription`. File `empty.vue`. Justified: the empty state is a state the component owns (roadmap 1.11).
-- Error: a history that failed to load, with its message and Try again. File `error.vue`. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
+- Empty: a history with no events, with the page's `emptyTitle` and `emptyDescription`. File `empty.vue`. Justified: the empty state is a state the component owns.
+- Error: a history that failed to load, with its message and Try again. File `error.vue`. Justified: a failed load must read as a failure, never as empty.
 - With marker: the `marker` slot holding an `Avatar` of each actor (an audit trail where the people matter). File `with-marker.vue`. Justified: the slot is the only way to show a picture or an `OutcomeIcon` as the marker, and it is not visible in any other example.
 
 ## Constraints — DO NOT
@@ -299,7 +272,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

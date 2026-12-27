@@ -3,16 +3,16 @@ name: empty-state
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=446-864
   node_id: 446:864
-checksum: b32163ef8f7ee536ab390c1a0f6d4c16eda67387930aef119dda576c579411ed
+checksum: c3f48db5322315ab02c3643d6fe3b88cee381e66ca48a7beb485b6a4da5f7b43
 created: 2026-06-25
-last_updated: 2026-12-18
+last_updated: 2026-12-27
 ---
 
-# Empty State — Component Spec
+# EmptyState — Component Spec
 
 ## Purpose
 
@@ -62,7 +62,7 @@ search with no results, the answer is ListState.
 
 - `title` is required. Say what is missing ("No domains yet"), not that something went wrong.
 - Keep the `actions` slot to one primary action, plus an optional documentation link.
-- Leave the actions at their own width, centred, on every screen size (the design sample's look). Do not add `w-full` to a button in the slot to make it span a phone screen.
+- Leave the actions at their own width, centred, on every screen size. Do not add `w-full` to a button in the slot to make it span a phone screen.
 - Use the `icon` prop for the standard featured-icon tile. Use the `icon` slot only for custom art, and omit both when the context already explains the state.
 - Use `bordered` when the block sits directly on the page. Leave it off inside a card or panel that already has a border, and use `size="small"` there.
 
@@ -77,26 +77,26 @@ search with no results, the answer is ListState.
 
 <template>
   <EmptyState
-    title="No resource yet"
-    description="Get started by creating your first resource."
+    title="No domains yet"
+    description="Create a domain to serve your application on it."
     bordered
   >
     <template #actions>
       <div class="flex gap-(--spacing-sm)">
         <Button
-          variant="secondary"
-          label="Secondary Item"
+          variant="outline"
+          label="Import domains"
         />
         <Button
-          variant="outline"
-          label="Create Item"
+          variant="primary"
+          label="Create domain"
         />
       </div>
       <Link
-        label="View Documentation"
+        label="View documentation"
         icon="az az-arrow-right"
         size="medium"
-        href="#"
+        href="https://www.azion.com/en/documentation/"
       />
     </template>
   </EmptyState>
@@ -131,8 +131,8 @@ search with no results, the answer is ListState.
 - Visual states: `default`, `danger` (a failed load)
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
-- `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
-- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone (see the harmonic scale). The actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
+- `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load: the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
+- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone (see the harmonic scale). The actions keep their own width and stay centred at every box width, a phone included; the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Motion & Animations
 
@@ -170,7 +170,7 @@ Type and the adornment step up one rung per size on a single harmonic ramp; padd
 | padding (x · y)        | `var(--spacing-lg)` · `var(--spacing-xl)`                       | `var(--spacing-xl)` · `var(--spacing-xl)`                           |
 | stack gap              | `var(--spacing-md)`                                             | `var(--spacing-xl)`                                                 |
 
-Padding and gap use semantic spacing steps only (decision A8-C08-3). The steps grow with the viewport
+Padding and gap use semantic spacing steps only. The steps grow with the viewport
 (`--spacing-lg` 16 → 24px from `sm`; `--spacing-xl` 24 → 32px from `sm` and 48px from `xl`), so a
 phone gets a tighter state and a wide screen keeps the roomy one. The component adds no breakpoint
 of its own.
@@ -192,11 +192,11 @@ _none_: the title now uses `heading` tokens at every size (`.text-heading-2xs` i
 ## Examples
 
 - Default: renders the standardized featured-icon tile via the `icon` prop.
-- Sizes: composite story rendering every `size` value side by side (adornment scales with `size`).
+- Sizes: one comparison file rendering every `size` value side by side (adornment scales with `size`).
 - Icon: the standardized featured-icon tile adornment driven by the `icon` prop; justified because the tile is the primary adornment path and must be documented distinctly from custom slot content.
 - NoAdornment: omits both the `icon` prop and the `icon` slot; justified because "no adornment" is a distinct rendered state (the adornment container does not render) that the default illustration previously masked.
-- Error: `severity="danger"` with the error mark, the cause and a Try again action; justified because the failed tone is a distinct rendered state (roadmap 1.11) that tables and lists reuse.
-- Bordered: state story (args delta `bordered: true`); justified because the bordered surface card is a distinct top-level Figma frame (446:864) that materially changes the rendered container.
+- Error: `severity="danger"` with the error mark, the cause and a Try again action; justified because the failed tone is a distinct rendered state that tables and lists reuse.
+- Bordered: state example (`bordered: true`); justified because the bordered surface card is a distinct top-level Figma frame (446:864) that materially changes the rendered container.
 
 ## Constraints — DO NOT
 
@@ -209,10 +209,10 @@ _none_: the title now uses `heading` tokens at every size (`.text-heading-2xs` i
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

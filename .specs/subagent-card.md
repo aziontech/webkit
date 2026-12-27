@@ -3,12 +3,12 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: ed0e9147f9c26bd618e3234d20f617b6fa462f7a487139e34b708e4bf895bd62
+checksum: 416babe0509ee3e506c98ea497d824f8fde08a110456c7003e8e545ce49a49b1
 stability: preview
-spec_version: 8
+spec_version: 9
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # SubagentCard — Component Spec
@@ -84,8 +84,6 @@ never uses.
 
 ## Props
 
-_None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCardProps`. Composed DS components: `status-indicator`, `button`._
-
 | Prop          | Type                                                           | Default     | Required | JSDoc                                                                                                                                                   |
 | ------------- | -------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`        | `string`                                                       | —           | true     | The helper agent's identifier, shown in code font (`researcher`).                                                                                       |
@@ -95,6 +93,8 @@ _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCar
 | `duration`    | `number`                                                       | `undefined` | false    | Seconds the helper has worked, when the host knows it. Without it the card counts its own running time, held while `pending`, frozen once the run ends. |
 | `stoppable`   | `boolean`                                                      | `false`     | false    | Offers `Stop` while the status is `running` or `pending`.                                                                                               |
 | `defaultOpen` | `boolean`                                                      | `false`     | false    | Initial open state when uncontrolled; the helper's messages start collapsed.                                                                            |
+
+Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCardProps`. Composed DS components: `status-indicator`, `button`.
 
 ## v-model
 
@@ -158,7 +158,7 @@ _None._
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` opens or closes the messages; `Tab` to `Stop`, `Enter` / `Space` stops. The toggle and `Stop` are siblings, never nested.
 - ARIA: the toggle is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the card owns, so a change from Running to Completed is announced; the live elapsed time sits outside that region so its ticking is not announced; the `Stop` button's name includes the helper (`Stop researcher`); Task and Activity are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
-- WAI-ARIA patterns: `disclosure`. The toggle and the messages panel follow it, checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`. The toggle and the messages panel follow it.
 - Extension points: the root carries `data-slot="subagent-card"` and the `data-testid` fallback `subagent-card` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `SubagentCardProps` and `SubagentCardStatus` are exported.
 - Focus: when `Stop` leaves the DOM while it holds focus (the status becomes `canceled`), focus moves to the toggle, or to the card root (`tabindex="-1"`) when the row is static; the `role="status"` region announces `Stopped`.
 - Accessible name of the toggle: its text, the title and the helper name; the status is announced by the status region.
@@ -196,7 +196,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: `7.4 KB` gzip for `./subagent-card`, the `subagent-card` entry of `.size-limit.json` (it composes both `Button`, like reasoning at 5.7 KB, and `StatusIndicator`, like tool-call at 3.85 KB, plus a timer).
+- Bundle budget: the `subagent-card` entry in `.size-limit.json` (it composes both `Button`, like reasoning, and `StatusIndicator`, like tool-call, plus a timer).
 - Runtime budget: one interval of 1 s while `running` without `duration`, cleared when the status leaves `running` or the card unmounts.
 - Heavy parts: none (slot content is the owner's).
 
@@ -225,7 +225,7 @@ Controlled is justified because it is the only example with no `duration`: it sh
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

@@ -3,17 +3,17 @@ name: doc-page-header
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: 6ddc2788d1e6e362e251992e80dea49c89242e618d9ef5d05204a417223573c1
+spec_version: 11
+checksum: 37b32f22634477943e47bce251f9d6bee9f3898fac0e2fe4c9bd64354547b7de
 created: 2026-08-22
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # DocPageHeader — Component Spec
 
 ## Purpose
 
-The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool: or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
+The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool, or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
 
 ## When to use
 
@@ -30,7 +30,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 
 - `DocProse`: the body below it. The masthead's `h1` is chrome, so authored content starts at `h2`.
 - `DocTableOfContents`: the rail beside the body, which lists those `h2`s.
-- `DocPager`: the compact previous / next arrows a component page puts in the `actions` slot, on the title's line (decision OD-1217-9). Its pair at the foot of the page is `DocPreviousNext`.
+- `DocPager`: the compact previous / next arrows a component page puts in the `actions` slot, on the title's line. Its pair at the foot of the page is `DocPreviousNext`.
 - `Button` / `Tooltip` / `Separator`: the meta line's entries: a quiet `text` button (an anchor when the entry has an `href`), the sentence its label has no room for, and the rule between two of them.
 
 ## Best practices
@@ -200,7 +200,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: the `doc-page-header` entry of `.size-limit.json` (43.55 KB gzip today, entry only). `useScrollEdges` is already shared with `Table` and `DataGrid`; any raise is named in a `Budget-raise:` line for this change.
+- Bundle budget: the `doc-page-header` entry in `.size-limit.json` (entry only). `useScrollEdges` is already shared with `Table` and `DataGrid`; any raise is named in a `Budget-raise:` line for this change.
 - Runtime budget: one `ResizeObserver` (from `useScrollEdges`) and one passive `scroll` listener, `@scroll.passive="measure"` on the scroller, both living only while the scroller part is mounted (the `actions` slot is filled), the listener removed with the element and the observer on scope dispose.
 - Outside the render: `useScrollEdges` returns refs that change on every pixel of the first 24 px of scroll, so none of them is bound in a template. A `watchEffect` over `start` and `end` writes `data-overflow-start`, `data-overflow-end` and `tabindex="0"` (present only while the title overflows) on the scroller through its template ref (`scrollerEl`, `toggleAttribute` / `setAttribute`), with no template bindings; scrolling therefore re-renders neither DocPageHeader nor the part, and never runs the breadcrumbs, title, actions, description or details slots again (`slots.md`, frequently changing style outside the render).
 - Heavy parts: none; the meta-line tooltips stay lazy (`LazyTooltip`).
@@ -208,7 +208,7 @@ _none_
 ## Examples
 
 - Default: the full masthead: breadcrumb, title, deck and the meta line.
-- Actions: composite story of the belt's entry shapes in one line: a button, an in-app link, and an external link. Justified in writing here because the shapes differ only by the entry's own fields, which no single-arg story shows.
+- Actions: one comparison file of the belt's entry shapes in one line: a button, an in-app link, and an external link. Justified in writing here because the shapes differ only by the entry's own fields, which no single prop shows.
 - WrittenDate: `lastUpdated` as a ready-made string, printed alone with no `time` element.
 - WithoutDate: the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
 - WithoutMeta: no date and no entries, so the meta line renders no element.
@@ -227,10 +227,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

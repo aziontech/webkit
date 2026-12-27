@@ -3,13 +3,13 @@ name: select
 category: input
 structure: composition
 status: implemented
-spec_version: 26
+spec_version: 27
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 1995b957711adc548c36610fb38be52245b0a8181d023510f995fe02e5e1a142
+checksum: 14c94080f3feee2df7e9b734c07d55553a69d24f6678217b2c9c46f4908c5d48
 created: 2026-06-15
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # Select — Component Spec
@@ -219,7 +219,7 @@ _none_
 - **List data, list states and no slot reading (2026-11-27, code-quality 3.6–3.8).** `options` on the root (labels known from data, before the list ever opens); the list state props and `retry` / `load-more` on `Select.Content`, the part that renders the list, as on `MultiSelect.Content`, whose root was at its prop limit. Option labels no longer come from walking the slot vnodes: options register through `useItemRegistry`, and a pending label is collected by rendering the default slot hidden, where only the selected options mount. Resolves the list-state half of FD-07.
 - **Pending labels mount only the selected options (2026-12-01, R1-F20-1).** Rendering the whole slot hidden made every closed Select with a value (even `''`) mount all its options on each mount, 3–5× slower (`select-1k` 5 → 17 ms on the host) and over the `perf-budgets.json` mount budgets in CI. The content now hands its slot to the shared `findSlotItems` helper, which returns only the selected `Select.Item` vnodes and keeps any part it cannot resolve as it is. The options no longer filter themselves inside the container, so the `SelectLabelProbe` part and its injection key are removed, which keeps the entries inside their bundle budgets. Labels, the item registry and the server and client renders still agree.
 
-- **`variant` on Select (2026-11-12).** The console's workload page ends its breadcrumb on the environment (`Production ⌄`) drawn as text, and the design sample got it by overriding the trigger with `!` classes (`border-0! bg-transparent! h-6! …`). The look is now `variant="ghost"`, named from the shared vocabulary (`ghost` = no surface until hover, as `Button` and `ButtonGroup`); the bordered field is `outline`, the default, so no existing select changes. Decided: the transparent trigger keeps the `size` heights (28 px at `small`, not the sample's 24 px) so its target stays the same as every other small control; it zeroes the focus ring offset like the sample, since it sits inside a line of text; and its panel takes at least `--container-3xs` instead of the trigger's width, which would be a few characters wide. The `./select` budget moves from 19.75 KB to 20 KB (measured 19.91 KB, up from 19.73 KB).
+- **`variant` on Select (2026-11-12).** The console's workload page ends its breadcrumb on the environment (`Production ⌄`) drawn as text, which took `!` classes on the trigger before. The look is now `variant="ghost"`, named from the shared vocabulary (`ghost` = no surface until hover, as `Button` and `ButtonGroup`); the bordered field is `outline`, the default, so no existing select changes. Decided: the transparent trigger keeps the `size` heights (28 px at `small`) so its target stays the same as every other small control; it zeroes the focus ring offset, since it sits inside a line of text; and its panel takes at least `--container-3xs` instead of the trigger's width, which would be a few characters wide.
 - **The toolbar outline (2026-12-15, F14-OD-6; ended 2026-12-22, A9-BRD-1).** In dark the field outline was brighter than the buttons' `--border-default`, so a trigger inside a `header` or `role="toolbar"` switched colour by itself. Every box now draws one border, so that rule is gone.
 - **Panel min width on every variant (2026-11-20).** A select in a narrow column (the Type cell of the Create Table drawer, about 70 px) opened a list as narrow as its trigger, so options read `int2 S` and `numeri`. The outline panel now takes at least `--container-3xs` too, like the ghost panel, and placement keeps a panel wider than its trigger inside the viewport.
 
@@ -243,13 +243,13 @@ _none_
 - Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. Option rows are 32 px on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, their fills still inset 1 px so two filled rows never touch.
 - List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces loading, a failure, the empty and no-match states and the result count after a search changes it, through the page's one polite announcer (`useAnnouncer`); the panel has no `aria-live` node of its own. After Try again, focus moves to the state part so it is not lost.
 - Teleported content: the teleported `role="listbox"` content binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `listbox`.
 
 ## Examples
 
 - Default: the `outline` trigger with four flat options; it also documents the trailing check and the scalar `modelValue` shape (the former Single example, which repeated it).
 - Ghost (justification): the `variant="ghost"` trigger only reads right in its place, the environment switcher at the end of a breadcrumb (`Workloads › workload_01 › Production`).
-- Sizes: composite story rendering all three sizes side by side (canonical composite example).
+- Sizes: one comparison file rendering all three sizes side by side (canonical composite example).
 - Filled (justification): pre-populated `modelValue` shows the filled visual state, which is implicit (no prop).
 - Readonly: the selection shown with `readonly`; the list cannot open.
 - Disabled
@@ -259,7 +259,7 @@ _none_
 - WithIcon, WithLeading, WithTag (justification): one example per option affordance on `<SelectItem>`: the `icon` prop, the `#leading` slot and the `#tag` slot.
 - Groups (justification): documents the `<SelectGroup label="…">` heading anatomy from Figma `3899:29361` (Group region), which is not reachable from Default.
 - WithOptions (justification): documents the `options` data prop with `group`, the path that needs no `Select.Item` children.
-- LongList (justification): documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-60` viewport; not reachable from any other story.
+- LongList (justification): documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-60` viewport; not reachable from any other example.
 - WithSearchAndFooter (justification): documents the `#search` and `#footer` slots on `<SelectContent>` (Top/Bottom regions in Figma `3899:29361`), which are slot-only and invisible from Default; the footer holds the Add region action (`actionLabel`, `@action`), unavailable (`actionDisabledReason`, shown in `title`) while the search is empty.
 
 ## Internationalization
@@ -277,10 +277,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.

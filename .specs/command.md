@@ -3,18 +3,18 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-checksum: d061249386ed83dde72887cd7eea1c5fba8f8850bdbef744bcc51a895fc656ed
-spec_version: 19
+checksum: c3f96eb8f6039b5332edfbeab95f88e3b6efd576b64c8c845be29e7b5644a5e0
+spec_version: 20
 template: 2
 created: 2026-07-23
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
-# Command Menu — Component Spec
+# Command — Component Spec
 
 ## Purpose
 
-Command Menu is a ⌘K command palette: a modal overlay with a search input and a filtered, keyboard-navigable list of actions. It wraps the `Dialog` primitive for its panel, backdrop, focus trap, scroll-lock, and Escape handling, and adds the palette chrome on top: a search `Input`, a scrollable `List` of `Item`s organized into optional `Group`s, an `Empty` state, and `Separator`s. The root owns open/closed state (controlled or uncontrolled), a global open shortcut (⌘K / Ctrl+K), the ranked filter, nested pages, and roving active-item navigation. The filter is fuzzy and ranked: an item matches on its label (prefix, then word start, then anywhere, then an in-order abbreviation such as `dpl` for "Deploy"), its `value`, or its extra `keywords` (a keyword equal to the query, then one that starts with it, then one that contains it, all below any match in the label and above an abbreviation, since the reader cannot see why a keyword matched); better matches rise to the top of their group, groups rise by their best item, and while any label matches the query a group shows at most three matches that come only from its values or keywords (its best three), so a strong label match in a later group is not pushed under a run of hidden-keyword matches, and the matched characters of a plain-text label are emphasized. An item can open a `Page` (a nested list such as "Switch project") with a back control in the search bar. The list comes either from composed `Item` parts or from the root `items` data prop (each entry rendered through `Item`, grouped through `Group` by its `group` field), and the root renders the shared list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7: loading, failed with Try again, no data, no match, load more) through `ListState` (`size="medium"`), below the list and outside its `listbox`. It differs from `dropdown` (a small trigger-anchored menu) and `select` (a form value picker): Command Menu is a full-screen search-first launcher for actions, not a positioned menu or an input control.
+Command Menu is a ⌘K command palette: a modal overlay with a search input and a filtered, keyboard-navigable list of actions. It wraps the `Dialog` primitive for its panel, backdrop, focus trap, scroll-lock, and Escape handling, and adds the palette chrome on top: a search `Input`, a scrollable `List` of `Item`s organized into optional `Group`s, an `Empty` state, and `Separator`s. The root owns open/closed state (controlled or uncontrolled), a global open shortcut (⌘K / Ctrl+K), the ranked filter, nested pages, and roving active-item navigation. The filter is fuzzy and ranked: an item matches on its label (prefix, then word start, then anywhere, then an in-order abbreviation such as `dpl` for "Deploy"), its `value`, or its extra `keywords` (a keyword equal to the query, then one that starts with it, then one that contains it, all below any match in the label and above an abbreviation, since the reader cannot see why a keyword matched); better matches rise to the top of their group, groups rise by their best item, and while any label matches the query a group shows at most three matches that come only from its values or keywords (its best three), so a strong label match in a later group is not pushed under a run of hidden-keyword matches, and the matched characters of a plain-text label are emphasized. An item can open a `Page` (a nested list such as "Switch project") with a back control in the search bar. The list comes either from composed `Item` parts or from the root `items` data prop (each entry rendered through `Item`, grouped through `Group` by its `group` field), and the root renders the shared list state contract (loading, failed with Try again, no data, no match, load more) through `ListState` (`size="medium"`), below the list and outside its `listbox`. It differs from `dropdown` (a small trigger-anchored menu) and `select` (a form value picker): Command Menu is a full-screen search-first launcher for actions, not a positioned menu or an input control.
 
 ## When to use
 
@@ -119,24 +119,7 @@ Tree-shaking alternative: the standalone root + each sub-component from its own 
 
 ## Sub-components
 
-The root ships a compound API via `index.ts` (`Object.assign` attaches every sub-component; vue-tsc emits `index.d.ts`). Root binding is PascalCase `Command`. Folder layout, one folder per part:
-
-```
-packages/ui/src/components/overlay/command/
-├── command.vue          (root — wraps Dialog, provides context)
-├── index.ts                  (compound Object.assign)
-├── injection-key.ts          (CommandInjectionKey + CommandContext)
-├── composables/use-command-context.ts  (useCommandContext(), exported from index.ts with CommandContext)
-├── command-match.ts          (pure ranked fuzzy matcher, no Vue)
-├── command.test.ts
-├── command-input/command-input.vue
-├── command-list/command-list.vue
-├── command-group/command-group.vue
-├── command-item/command-item.vue
-├── command-empty/command-empty.vue
-├── command-separator/command-separator.vue
-└── command-page/command-page.vue
-```
+The root ships a compound API via `index.ts` (`Object.assign` attaches every sub-component; vue-tsc emits `index.d.ts`). Root binding is PascalCase `Command`.
 
 - `command-input/command-input.vue`: the search field. Context-aware: reads and writes the injected `query` (no consumer `v-model`). A ghost search bar, not a framed field: a 48px row (56px on touch) padded `var(--spacing-md)` on the inline sides (the list padding plus the item padding, so the search icon lines up with the item icons and group labels), with a leading search icon in a 16px box like an item's leading box (so the typed text lines up with the item labels), a borderless transparent native `<input>` that fills the row, and a decorative `Esc` `Kbd` hint (`key-name="escape"`, text from the locale catalog); the row's bottom rule separates it from the list, and a press anywhere on the row focuses the field. The `<input>` carries `role="combobox"`. Autofocuses when the palette opens. Delegates `ArrowDown`/`ArrowUp`/`Enter`/`Home`/`End` to the context's roving navigation. On a nested page it renders a back control before the field: a `chevron-left` glyph (mirrored under `dir="rtl"`) and the page's `heading`, as a native `<button>` named `Back from <heading>` from the locale catalog (`command.back`); activating it returns to the previous page. `Backspace` in an empty field and `Esc` also return to the previous page while one is open (`Esc` closes the palette only from the first page).
   - Props: `placeholder: string` default `''`: input placeholder text; empty uses the locale catalog (`Search everything` in English). `ariaLabel: string` default `''`: accessible name for the search field; when empty it falls back to `placeholder`, so the field keeps its name after the placeholder disappears on the first keystroke.
@@ -225,7 +208,7 @@ packages/ui/src/components/overlay/command/
 - `data-disabled` on an item mirrors its `disabled` prop
 - `data-ranked` on the list and on each group while the query is not empty; `data-leading` on the group ranked first
 - `data-page` on the input bar names the open nested page (absent on the first page)
-- List states (`ListState`, `size="medium"`, heading level 3, rendered below `Command.List`, outside its `listbox`, with `count` = the visible items on the current page, mounted or not (with the `items` fallback, every matching entry), and `filtered` = the query is not empty): `loading` (loading row), `error` (message + Try again > `retry`), no data (the `az az-inbox` icon with `emptyTitle` / `emptyDescription`, or the catalog's "No items"), no match (the search empty state: `noMatch`, or "No results found", with `command.noMatchDescription` and a Clear search action that empties the query and refocuses the field; replaced by `Command.Empty` when one is placed), and load more (Load more > `load-more`, `Load N more` with `moreCount`, or the loading-more row while `loadingMore`). The load-more row drops its inline and bottom padding, so its divider runs from one panel edge to the other and the full-width button sits `--spacing-2xs` below the divider and `--spacing-2xs` above the panel edge. `ListState` announces each change through the page's one live region; nothing in Command carries `aria-live`.
+- List states (`ListState`, `size="medium"`, heading level 3, rendered below `Command.List`, outside its `listbox`, with `count` = the visible items on the current page, mounted or not (with the `items` fallback, every matching entry), and `filtered` = the query is not empty): `loading` (loading row), `error` (message + Try again → `retry`), no data (the `az az-inbox` icon with `emptyTitle` / `emptyDescription`, or the catalog's "No items"), no match (the search empty state: `noMatch`, or "No results found", with `command.noMatchDescription` and a Clear search action that empties the query and refocuses the field; replaced by `Command.Empty` when one is placed), and load more (Load more → `load-more`, `Load N more` with `moreCount`, or the loading-more row while `loadingMore`). The load-more row drops its inline and bottom padding, so its divider runs from one panel edge to the other and the full-width button sits `--spacing-2xs` below the divider and `--spacing-2xs` above the panel edge. `ListState` announces each change through the page's one live region; nothing in Command carries `aria-live`.
 - `aria-busy` on the list while `loading` or `loadingMore`
 - `data-slot="command"` on the root (passed to its `Dialog`), and `data-slot` on every part's root, its own file name: `command-input`, `command-list`, `command-group`, `command-item`, `command-empty`, `command-separator`, `command-page`
 - Position: from `md` up the panel is anchored near the top of the viewport (`md:items-start md:pt-[15dvh]` on the Dialog content, horizontally centred), not centred vertically, so its top edge and the search field stay put while the list grows and shrinks as you type. Below `md` the panel is a top sheet: the Dialog's sheet anchored to the top of the screen (`max-md:items-start`), its bottom corners rounded and sliding in from the top, so the search field and the first results stay above the on-screen keyboard.
@@ -288,7 +271,7 @@ _none_
 - While searching, the visible groups and rows move in the DOM into the ranked order, and go back to the consumer's order when the query empties, so the roving active item, `aria-selected`, `Enter` and a screen reader all follow the order that is seen. Highlighted characters are a `<mark>` inside the option, so the option's accessible name stays its full label.
 - Focus management: opening moves focus to the input; changing pages keeps focus in the input; closing returns focus to the element focused before the palette opened. Focus trap and scroll-lock are inherited from `Dialog`.
 - Touch target: item rows are full-width click targets, at least 32 px tall on a fine pointer and 44 px (`--height-touch`) on a coarse pointer.
-- WAI-ARIA patterns: `dialog`, `combobox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`, `combobox`.
 
 ## Internationalization
 
@@ -324,7 +307,7 @@ _none_
 
 ## Examples
 
-Composition component with no `variant`/`size` axis. Every story starts **closed** and ships its own opening affordance, matching the `dialog` story pattern: the panel teleports to `document.body`, so a story that forced `open` would stack its panel on top of every other story's panel on the Docs page (leaving each story canvas empty). Only `Default` keeps the global `shortcut`; the remaining stories pass `shortcut=""` so the Docs page has a single ⌘K owner.
+Composition component with no `variant`/`size` axis. Every example starts **closed** and ships its own opening affordance, matching the `dialog` example pattern: the panel teleports to `document.body`, so an example that forced `open` would stack its panel on top of every other example's panel on the Docs page (leaving each example canvas empty). Only `Default` keeps the global `shortcut`; the remaining examples pass `shortcut=""` so the Docs page has a single ⌘K owner.
 
 - Default: the intended entry point: a large read-only search `Input` carrying a ⌘K `Kbd` hint that opens the palette via `v-model:open` (the global `meta+k` shortcut opens it too), containing one input, two groups, a separator, and items with and without `shortcut` hints. Covers the "Best practices" controlled `v-model:open` pattern alongside the default composition.
 - Loading: use `loading` while the items load: a loading row shows below the list, and the list carries `aria-busy`.
@@ -333,7 +316,7 @@ Composition component with no `variant`/`size` axis. Every story starts **closed
 - NoMatch: use `no-match` to word the line shown when the query leaves no item; left empty, it reads `command.noMatch` from the locale catalog.
 - LoadMore: use `more-rows` when more items exist after the last one: a Load more button below the list emits `load-more`.
 - Disabled: a group containing a disabled item alongside enabled ones. Required because `disabled` is public Item API and the disabled row is a distinct state.
-- Groups: composite story with three `<Command.Group>`, only the first pair separated by a `<Command.Separator>`, and half the items carrying a `leading` icon. Required because grouping + separators are central anatomy not covered by `Default`; the three-group shape shows both spacings (around a separator and between two bare groups) in one frame, and the mixed icons are the only coverage of the `leading` slot and of the fact that an icon-less row renders no box.
+- Groups: one comparison file with three `<Command.Group>`, only the first pair separated by a `<Command.Separator>`, and half the items carrying a `leading` icon. Required because grouping + separators are central anatomy not covered by `Default`; the three-group shape shows both spacings (around a separator and between two bare groups) in one frame, and the mixed icons are the only coverage of the `leading` slot and of the fact that an icon-less row renders no box.
 - WithShortcuts: items carrying `shortcut` hints rendered via `Kbd`. Required because the `shortcut` prop and its `Kbd` rendering are public Item API with no other coverage.
 - WithItems: the palette built from the root `items` data prop (grouped by `group`, one entry with `shortcut`, two with a `description`, one disabled with a `disabledReason`) inside a bare `Command.List`. Required because `items`, `CommandItemData` and `disabledReason` are public API with no other coverage.
 - Ranking: items with `keywords` and labels that match the same query at different strengths, so typing (`set`, `dpl`, `team`) shows the ranked order, the regrouped sections and the highlighted characters. Required because ranking, `keywords` and the highlight are public behavior with no other coverage.
@@ -350,10 +333,10 @@ Composition component with no `variant`/`size` axis. Every story starts **closed
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

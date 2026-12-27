@@ -3,17 +3,17 @@ name: diagram
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 8
-checksum: a0440d53d87aef09f5510d8d8f270754d381b865cbd3c894206ec85271f59365
+spec_version: 9
+checksum: 5a1419af40ed945c0b7aaf24e025232eae964f4069f18530585040a9eb5e912f
 created: 2026-10-21
-last_updated: 2026-12-23
+last_updated: 2026-12-27
 ---
 
 # Diagram — Component Spec
 
 ## Purpose
 
-A node-and-connector diagram for marketing pages: the request path of an architecture, a routing policy, a product's place in the platform. The consumer names one of the official diagrams with `name` (the closed library of 29 drawings in Azion UI's assets, one starter architecture per Azion product plus the page diagrams the product pages tab through) or passes a one-off `spec`: the nodes, how they are arranged, and the edges between them. The component lays the nodes out with real CSS (rows, branches, grids and framed groups), then measures the laid-out nodes and draws every connector, port and edge label on top. Nothing is drawn on a fixed canvas: the layout reflows below its container breakpoint into a stacked column (centred on one axis, or an indented tree where the row branches) and the connectors are re-measured, so a diagram stays legible from a phone to a wide band.
+A node-and-connector diagram for marketing pages: the request path of an architecture, a routing policy, a product's place in the platform. The consumer names one of the official diagrams with `name` (the closed library in Azion UI's assets, listed in the `name` union, one starter architecture per Azion product plus the page diagrams the product pages tab through) or passes a one-off `spec`: the nodes, how they are arranged, and the edges between them. The component lays the nodes out with real CSS (rows, branches, grids and framed groups), then measures the laid-out nodes and draws every connector, port and edge label on top. Nothing is drawn on a fixed canvas: the layout reflows below its container breakpoint into a stacked column (centred on one axis, or an indented tree where the row branches) and the connectors are re-measured, so a diagram stays legible from a phone to a wide band.
 
 ## When to use
 
@@ -95,7 +95,7 @@ A node-and-connector diagram for marketing pages: the request path of an archite
 </template>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Diagram>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Diagram` scene.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Diagram>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Diagram` scene.
 
 ## Props
 
@@ -168,8 +168,6 @@ _None: every node is drawn from `spec`._
 
 | Figma variable                                                                    | Temporary primitive                                                | Follow-up                                                         |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| — (documentation gap, not a token gap): active connector, port and chip, lit glow | `var(--accent)` — ships in the theme, used by `network-map`        | `TODO: list --accent in TOKENS.md § Colors`                       |
-| — (documentation gap): connector and node edge width                              | `var(--border-width-default)` — ships in the theme                 | `TODO: list --border-width-* in TOKENS.md`                        |
 | — (documentation gap): group tints                                                | `var(--primary-mask)`, `var(--secondary-mask)` — ship in the theme | `TODO: list the --*-mask surfaces in TOKENS.md § Colors`          |
 | — (documentation gap): port corner                                                | `var(--radius-sm)` — ships in the theme                            | `TODO: list --radius-* in TOKENS.md § Shape`                      |
 | — (documentation gap): node, port and placeholder sizes                           | `var(--size-2)` … `var(--size-72)` — the theme size scale          | `TODO: list the --size-* scale in TOKENS.md`                      |
@@ -187,13 +185,13 @@ _None: every node is drawn from `spec`._
 ## Examples
 
 - Default: a named diagram from the library (`name`); the `DiagramName` type lists every registered name.
-- Nodes: composite story drawing one node of each type (`pill`, `card`, `item`, `tile`, `app`) in one diagram. Justified addition: the node type is the component's one visual axis, carried in the data rather than a `type` prop, so no Types story covers it.
+- Nodes: one comparison file drawing one node of each type (`pill`, `card`, `item`, `tile`, `app`) in one diagram. Justified addition: the node type is the component's one visual axis, carried in the data rather than a `type` prop, so no Types example covers it.
 - Spec: a one-off request path passed as `spec`, from a client through an application to the lit product and its outcomes, with labelled, active edges. Justified addition: `spec` is the second way in, for a diagram the library does not have, and Default shows only `name`.
 - Groups: a framed group with a grid of tiles and a dashed, tinted group, connected to the nodes beside them. Justified addition: groups and grids are the layout primitives a Default row does not show.
 - Flow: use it for a vertical flow in a docs column: one `row` that stacks below the wide breakpoint.
-- Markdown: a `<Diagram name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Markdown: a `<Diagram name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel.
 
-<!-- Types/Sizes omitted: Diagram has no `type` or `size` prop. Loading/Disabled omitted: it declares neither prop. -->
+<!-- No value or size examples: Diagram has no `variant` or `size` prop. Loading/Disabled omitted: it declares neither prop. -->
 
 ## Constraints — DO NOT
 
@@ -206,10 +204,10 @@ _None: every node is drawn from `spec`._
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

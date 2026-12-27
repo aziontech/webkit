@@ -3,10 +3,10 @@ name: feature-tabs-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 created: 2026-11-05
-last_updated: 2026-12-19
-checksum: b6d5b9fd11f2c22e40c941251377a0f987e104f4c770051e9d7f67b999eb3ac6
+last_updated: 2026-12-27
+checksum: cdd4b7c078262a7feb01ff444df4056a6046b025480b10e5fec30e0a6ceb8215
 ---
 
 # FeatureTabsSection — Component Spec
@@ -28,13 +28,13 @@ The feature walkthrough band of a product page: a horizontal section title, with
 ## Related
 
 - `media-tabs`: the timed tabs this section renders through.
-- `illustration`: the picture a tab shows when it has no code and the band has no scene.
+- `illustration`: the deprecated fallback a tab shows when it has no code and the band has no scene.
 - `code-block`: the code file a tab opens as its media.
 
 ## Best practices
 
 - Keep to three tabs; tabs past the limit are not rendered.
-- Give every tab an `illustrationLabel` saying what its picture shows.
+- Give the band a `scene` or each tab its `code`; `illustration` is deprecated and stays only for pages that already use one. A tab that still has an illustration takes an `illustrationLabel` saying what the picture shows.
 - Use tab `code` when the feature is an API a developer reads; keep each file short enough to read in the stage. Set `copyAriaLabel` to say what the copy button copies.
 - Use the band `scene` when one console widget plays a different beat per tab (`{ component: 'ConsoleMockup', props: { name: 'functions-start' } }` with tab `value`s naming its tabs); give every tab a `value` then.
 
@@ -47,23 +47,27 @@ The feature walkthrough band of a product page: a horizontal section title, with
 
 <template>
   <FeatureTabsSection
-    eyebrow="Observability"
-    title="Inspect every run end-to-end"
+    eyebrow="Functions"
+    title="Three ways to ship your first function"
     :tabs="[
       {
-        title: 'Trace',
-        description: 'The run as a waterfall.',
-        illustration: 'live-debugging',
-        illustrationLabel: 'A time window of requests, errors and events, with its trace bar'
+        value: 'agents',
+        title: 'Ask your coding agent',
+        description: 'Describe the function and let the agent write and deploy it.'
       },
       {
-        title: 'Logs',
-        description: 'Structured output on the same clock.',
-        illustration: 'real-time-metrics-error-rate',
-        illustrationLabel: 'An error-rate spike with the real-time events behind it'
+        value: 'console',
+        title: 'Start from the console',
+        description: 'Pick a template, edit the code in the browser and publish it.'
+      },
+      {
+        value: 'cli',
+        title: 'Ship from the terminal',
+        description: 'Link a project, build it and deploy it with one command.'
       }
     ]"
-    :primary-action="{ label: 'Open an invocation', href: '/docs', trailing: true }"
+    :scene="{ component: 'ConsoleMockup', props: { name: 'functions-start' } }"
+    :primary-action="{ label: 'Read the docs', href: '/docs', trailing: true }"
   />
 </template>
 ```
@@ -118,7 +122,7 @@ _none_
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -146,10 +150,10 @@ _none_
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

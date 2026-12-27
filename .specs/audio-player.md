@@ -3,11 +3,11 @@ name: audio-player
 category: content
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 24b5b637ccd17b8c2e9a0e609eab9ce0927f96e1e2a2babc54aff1bce41f15cc
+checksum: e0970b64fac78f1b6de97b7b8fee083df219326707af38d264d8d8cd90035cc9
 created: 2026-11-19
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # AudioPlayer — Component Spec
@@ -106,7 +106,7 @@ _none_
 - Playback stops when the controls turn off: `loading`, `disabled`, `error`, a failed load or an emptied `src` during playback pauses the audio, and `pause` fires.
 - Empty: `src` empty with `loading` false sets `data-disabled`; the times show `--:--` and the Download link is not rendered.
 - Unknown duration (no `duration` and the file not read yet): the times show `--:--` and the seek bar is disabled until the browser reports the length.
-- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. An invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 24 px tall, 40 px on a coarse pointer.
+- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. An invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 24 px tall, 44 px on a coarse pointer, clear of the seek bar above it.
 - Not applicable: `readonly` and `invalid` (the player takes no value input).
 - A new `src` resets the time, the playing state and the error.
 
@@ -157,7 +157,7 @@ _none_
 - Keyboard: `Tab` moves through Play, Seek, Mute, Volume, Speed, Download, Transcript; `Enter`/`Space` press the buttons; on the sliders the arrow keys step 1 second (seek) or 1 % (volume), `PageUp`/`PageDown` take larger steps, `Home`/`End` go to the start or the end.
 - No autoplay (WCAG 1.4.2); the audio never starts without a press on Play.
 - Contrast ≥4.5:1 for the title, the time and the error line; ≥3:1 for the glyphs and the slider tracks. Disabled controls render `--text-disabled` on `--bg-disabled` through `IconButton`, `Button` and `Slider`; inactive controls are exempt from 1.4.3 and 1.4.11.
-- Touch target: Play is drawn 40 × 40 px and the other buttons 32 × 32 px (above the 24 px minimum, WCAG 2.5.8); on `pointer: coarse` `IconButton` and `Button` add their 44 × 44 px hit area, and the `Slider` inputs are 40 px tall.
+- Touch target: Play is drawn 40 × 40 px and the other buttons 32 × 32 px (above the 24 px minimum, WCAG 2.5.8); on `pointer: coarse` `IconButton` and `Button` add their 44 × 44 px hit area, and each `Slider` is 44 px tall (24 px with a mouse).
 
 ## Internationalization
 
@@ -186,7 +186,7 @@ _none_
 
 - Layout: logical utilities only (`gap`, `ps-`/`pe-`, `text-start`); the control row mirrors. The timeline row (current time, seek bar, duration) does not: it is one `dir="ltr"` box, so the current time stays on the left at the start of the bar and the duration on the right at its end, as VideoPlayer and the browsers' own players do. The error line that replaces it keeps the page direction.
 - Icons: none mirrored; play, pause, volume and download glyphs keep their shape (media glyphs do not flip).
-- Seek bar: media time does not mirror. The seek slider sits in that `dir="ltr"` row, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do (spec_version 2).
+- Seek bar: media time does not mirror. The seek slider sits in that `dir="ltr"` row, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do.
 - Keyboard: the volume slider follows `Slider`'s right-to-left map (`ArrowLeft` raises it in right-to-left).
 - User data: the times and the speed label are wrapped in `bdi` so `0:42` and `1.5×` keep their order; the title and the transcript are `dir="auto"`.
 
@@ -195,12 +195,12 @@ _none_
 - Layout: two rows at every width. The top row holds Play, the title (it takes the free space and truncates), Mute, the volume slider, Speed and Download; the bottom row holds the current time, the seek bar and the duration, so the seek bar always has the full width of the player.
 - Container queries: the root is the `audio-player` container; under `@sm` (24rem) the volume slider hides and Mute stays. The volume slider is 6rem wide.
 - Narrow (≤ 640 px or a narrow container): at a 244 px content width the top row needs about 190 px (40 + 32 + 64 + 32 and the gaps) and the bottom row keeps a seek bar of at least 6rem between the two times; the title truncates with an ellipsis.
-- Touch: 44 × 44 px hit areas on `pointer: coarse` through `IconButton` and `Button`, 40 px tall `Slider` inputs; nothing depends on hover.
+- Touch: 44 × 44 px hit areas on `pointer: coarse` through `IconButton` and `Button`, 44 px tall `Slider`s; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px or at 200 % zoom; the seek bar is the part that shrinks (`min-w-0`).
 
 ## Performance
 
-- Bundle budget: 10.85 KB gzip for `./audio-player` in `.size-limit.json`, including `IconButton`, `Spinner`, `Button`, `Slider` and the locale helpers (vue external).
+- Bundle budget: the `audio-player` entry in `.size-limit.json`, including `IconButton`, `Spinner`, `Button`, `Slider` and the locale helpers (vue external).
 - Runtime budget: one `timeupdate` update per browser tick (about 4 a second), no timers of its own; every listener is on the audio element and goes with it.
 - Heavy parts: none; the browser's audio element decodes, `preload="metadata"` reads only the header until Play.
 
@@ -226,10 +226,10 @@ The component has no `variant` or `size`; the examples show the states an AI rep
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

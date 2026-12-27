@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 047771ec71505c1667535e6754036c2e602c6234aa40a55510a9a04add37ab1e
-spec_version: 11
+checksum: 570eb1f63e418c530ade466d82fc95c888b060251640c5f6ccbec9d242625221
+spec_version: 12
 created: 2026-11-10
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 ---
 
 # KeyValueList — Component Spec
@@ -15,7 +15,7 @@ last_updated: 2026-12-26
 
 Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows.
 
-A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyButton` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces. It replaces the hand-rolled label/value grids the resource detail templates (`ResourceSummary`, the detail Overview tabs) draw today.
+A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyButton` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces.
 
 ## When to use
 
@@ -38,7 +38,7 @@ A grid of labelled facts about one subject: each pair is a key (the term) and it
 - `card`: the surface a KeyValueList usually sits in; KeyValueList brings no surface of its own.
 - `copy-button`: the trailing copy affordance for IDs and keys inside a value.
 - `status-indicator`, `tag`: status and category values.
-- `table-cell-link`: a value that opens another page or resource (a domain, a linked resource, an ID): `var(--text-default)` with no underline at rest, underlined on hover only, never the link colour, led by the muted glyph of its resource type (`icon`), with its own tooltip and the external-link glyph for an absolute address (LNK-1, LNK-2, DL7). Never a blue `Link` or a `Button variant="link"` as a value.
+- `table-cell-link`: a value that opens another page or resource (a domain, a linked resource, an ID): `var(--text-default)` with no underline at rest, underlined on hover only, never the link colour, led by the muted glyph of its resource type (`icon`), with its own tooltip and the external-link glyph for an absolute address. Never a blue `Link` or a `Button variant="link"` as a value.
 - `link`: a standalone call to action beside the list (View all, Open in Deployments), never a value.
 - `hint`: the info glyph composed into an Item's `info` slot.
 - `skeleton`: rendered in place of each value while the root is `loading`.
@@ -59,7 +59,7 @@ A grid of labelled facts about one subject: each pair is a key (the term) and it
 
 ## Long values
 
-One rule for every value (owner decision A10-FACT-1, 2026-12-26). It holds for every `<dd>` of a detail page, a card or a drawer, in this component or in a block's own facts. The list applies 1 to 5 by itself; 6 to 8 are the author's choice of component.
+One rule for every value. It holds for every `<dd>` of a detail page, a card or a drawer, in this component or in a block's own facts. The list applies 1 to 5 by itself; 6 to 8 are the author's choice of component.
 
 1. **Fits half a row:** two facts share the row.
 2. **Does not fit half a row:** the fact takes the whole row.
@@ -133,7 +133,7 @@ Tree-shaking alternative: the standalone root plus each sub-component from its o
 </script>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). The same facts render from a docs page as tags (`DocMarkdown`) and from the site's page JSON as the `KeyValueList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The items nest: in Markdown each `<KeyValueListItem label="…">` (and `<KeyValueListGroup label="…">`) sits inside the `<KeyValueList>` tag and its value is the text between the tags, with inline Markdown (bold, emphasis, code, links) and an inline `<StatusIndicator severity label />` tag; in page JSON the items are the scene's `children` and a value is a text child or a `StatusIndicator` scene. A status reads as the same dot and label in all three channels:
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same facts render from a docs page as tags (`DocMarkdown`) and from the site's page JSON as the `KeyValueList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The items nest: in Markdown each `<KeyValueListItem label="…">` (and `<KeyValueListGroup label="…">`) sits inside the `<KeyValueList>` tag and its value is the text between the tags, with inline Markdown (bold, emphasis, code, links) and an inline `<StatusIndicator severity label />` tag; in page JSON the items are the scene's `children` and a value is a text child or a `StatusIndicator` scene. A status reads as the same dot and label in all three channels:
 
 ```mdx
 <KeyValueList aria-label="Workload details">
@@ -167,32 +167,18 @@ The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a c
 Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` and one `<dd>` (allowed as a direct child of `<dl>`). A Group is also a `<div>` child of the root `<dl>`: its title is the `<dt>`, and its `<dd>` holds a nested `<dl>` with the group's Items, a term whose description is a list of pairs. A heading element is not used for the group title because `<dt>` does not allow heading content.
 
 - `key-value-list.vue`: the root: the `<dl>`, a container of wrapping rows, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type (`CODE_QUALITY.md` § 3.5).
-- `key-value-list-item/key-value-list-item.vue`: one pair: `<div>` > `<dt>` (label + `info`) + `<dd>` (value).
+- `key-value-list-item/key-value-list-item.vue`: one pair: `<div>` → `<dt>` (label + `info`) + `<dd>` (value).
   - Props: `label: string` (required: the key, rendered in the `<dt>`); `expandable?: boolean` (default `false`: holds a long text to three lines with a Show more button, shown only when the text is longer).
   - Events: _none_.
   - Slots: `default`: the value (text or composed components); fallback is the empty-value marker (`<span aria-hidden="true">—</span><span class="sr-only">Not set</span>`), shown when the slot is omitted or renders nothing. `info`: optional affordance after the label text inside the `<dt>`, such as a `Hint`.
   - While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `4rem` wide instead of the full cell, narrow enough to stay beside a long label.
   - `data-testid` fallback `key-value-list-item`; a consumer `data-testid` on the Item wins.
-- `key-value-list-group/key-value-list-group.vue`: a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its Items in one column (two facts to a row while the Group has the whole row, on a phone or in a drawer).
+- `key-value-list-group/key-value-list-group.vue`: a titled column: `<div>` → `<dt>` (label) + `<dd>` → nested `<dl>` stacking its Items in one column (two facts to a row while the Group has the whole row, on a phone or in a drawer).
   - Props: `label: string` (required: the group's term, shown above its Items).
   - Events: _none_.
   - Slots: `default`: the group's `KeyValueList.Item` children.
   - Occupies one cell of the root grid, so `columns` sets how many groups sit side by side.
   - `data-testid` fallback `key-value-list-group`; a consumer `data-testid` on the Group wins.
-
-<!-- Resulting layout:
-
-  packages/ui/src/components/content/key-value-list/
-  ├── key-value-list.vue
-  ├── key-value-list.test.ts
-  ├── index.ts
-  ├── injection-key.ts
-  ├── composables/use-key-value-list-context.ts
-  ├── key-value-list-item/key-value-list-item.vue
-  └── key-value-list-group/key-value-list-group.vue
-
-  Exports: "./key-value-list": index.ts, "./key-value-list-root": key-value-list.vue,
-  "./key-value-list-item", "./key-value-list-group": their .vue files. -->
 
 ## Props
 
@@ -255,11 +241,11 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Native description list: root `<dl>`, each Item `<div>` > `<dt>` + `<dd>`; each Group `<div>` > `<dt>` + `<dd>` > nested `<dl>`. Screen readers announce term/definition pairs with no ARIA roles added.
+- Native description list: root `<dl>`, each Item `<div>` → `<dt>` + `<dd>`; each Group `<div>` → `<dt>` + `<dd>` → nested `<dl>`. Screen readers announce term/definition pairs with no ARIA roles added.
 - `ariaLabel` is applied as `aria-label` on the root `<dl>` only when non-empty; when a visible heading precedes the list, the consumer names it with `aria-labelledby` through `$attrs` instead.
 - Loading: `aria-busy="true"` on the root; each `Skeleton` is decorative (`aria-hidden`), so assistive tech reads the labels and waits for the values.
 - Empty value: `—` is `aria-hidden="true"`; a `sr-only` "Not set" gives the `<dd>` an announced value.
@@ -277,28 +263,26 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 ## Examples
 
 - Default: a resource details list: Workload ID with a `CopyButton`, Status with a `StatusIndicator`, Created at, Region, and Domain as a `TableCellLink` (default text, underlined on hover only, with the globe glyph and the external-link glyph), at the default `columns` with controls driving `columns` and `loading`.
-- Columns: composite: the same facts at `columns` 2, 3 and 4 stacked in one frame (the `Types` equivalent for the `columns` axis).
+- Columns: composite: the same facts at `columns` 2, 3 and 4 stacked in one frame.
 - Groups: two to three `KeyValueList.Group` columns (General, Networking, Source) with an `info` `Hint` on one key and one empty value.
 - Loading: `loading: true` on the Default facts.
 - EmptyValue: a domain setting with two unset items showing the empty-value marker; the per-Item empty state.
 - WithHint: one key with an `info` `Hint`; the `info` slot on its own.
 - LongValues: a service, a resource, a bucket with its version, a domain and a note with names far longer than the row, showing § Long values. Justified: it is the rule every facts list follows.
 - Split: a subscription plan card with `variant="split"` (Plan price, Billing period, Next invoice, Payment method); justified because `variant` changes the layout of every pair.
-- Markdown: the workload facts as `<KeyValueList>` with `<KeyValueListItem>` tags rendered by `DocMarkdown`, values with a `StatusIndicator` tag and a link, and one empty value. Justified: the docs channel (RV-K2-1).
-- PageJson: the same facts as a `KeyValueList` scene with item `children`, text values and a `StatusIndicator` status in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Markdown: the workload facts as `<KeyValueList>` with `<KeyValueListItem>` tags rendered by `DocMarkdown`, values with a `StatusIndicator` tag and a link, and one empty value. Justified: the docs channel.
+- PageJson: the same facts as a `KeyValueList` scene with item `children`, text values and a `StatusIndicator` status in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
-Justification: KeyValueList has a two-value `variant` axis (`Split` shows the non-default one) and no `size` axis; its other axes are `columns` (shown as the composite `Columns` story) and the Group shape, a distinct anatomy the consumer must see composed. `Loading` is the state story for the declared `loading` prop.
+Justification: KeyValueList has a two-value `variant` axis (`Split` shows the non-default one) and no `size` axis; its other axes are `columns` (shown as the composite `Columns` example) and the Group shape, a distinct anatomy the consumer must see composed. `Loading` is the state example for the declared `loading` prop.
 
-## Decisions and open questions
+## Decisions
 
-Decisions taken while drafting (non-interactive run):
-
-- **Group markup.** A heading inside the root `<dl>` is invalid HTML, so a Group is a `<dt>` title + `<dd>` holding a nested `<dl>`. The group title is therefore not in the document heading outline. Open: is a heading outline for groups required (it would mean the root renders a `<div>` instead of a `<dl>` when grouped)?
-- **Loading shape.** Labels stay visible and only values become `Skeleton`s, because the labels are known before the data arrives and keeping them avoids a layout jump. Open: should labels also skeleton (the brief said "Skeleton label/value pairs")?
-- **Empty value.** Fallback inside the default slot: `—` hidden from assistive tech plus a `sr-only` "Not set". The announced text is a fixed English string; open: expose it for localisation (an `emptyLabel` prop would need a spec revision).
-- **Key typography.** Keys use `.text-body-sm` muted per the brief; the `ResourceSummary` template this replaces uses `.text-label-sm` muted. Open: confirm which one, since migrating the templates will shift the key style otherwise.
+- **Group markup.** A heading inside the root `<dl>` is invalid HTML, so a Group is a `<dt>` title + `<dd>` holding a nested `<dl>`. The group title is therefore not in the document heading outline.
+- **Loading shape.** Labels stay visible and only values become `Skeleton`s, because the labels are known before the data arrives and keeping them avoids a layout jump.
+- **Empty value.** The fallback inside the default slot is `—`, hidden from assistive tech, plus a `sr-only` text from the locale catalog (`keyValueList.notSet`, "Not set").
+- **Key typography.** Keys use `.text-label-sm` muted.
 - **Repeated test ids.** Every Item shares `key-value-list-item` (as table rows share theirs); tests target one by text or by a consumer-supplied `data-testid`.
-- **`aria-label` on `<dl>`.** Verify in the axe test that naming a `<dl>` passes; if axe flags it, fall back to `aria-labelledby` from a visible heading.
+- **`aria-label` on `<dl>`** names the list.
 
 ## Constraints — DO NOT
 
@@ -311,10 +295,10 @@ Decisions taken while drafting (non-interactive run):
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

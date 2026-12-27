@@ -3,12 +3,12 @@ name: tool-approval
 category: ai
 structure: monolithic
 status: implemented
-checksum: e4dcc75faeca76f12845d056855cbc95d9f4616114be2e27b958cd9629c5213b
+checksum: 652fb7ea3097534aab0869d7f188101fd800e324f05ae0881083a281af2c52cc
 stability: preview
-spec_version: 16
+spec_version: 17
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # ToolApproval — Component Spec
@@ -129,10 +129,6 @@ With editable arguments:
 
 ## Props
 
-_None. Exports: `"./tool-approval"`; types `ToolApprovalStatus`, `ToolApprovalVariant`, `ToolApprovalProps`.
-Composed DS components: `button`, `status-indicator`, `input` (the phrase field); for `editable`, `field-root`, `textarea` and `field-error` under a plain `<label>` (no `field-label`, to keep its `Hint` out of the bundle); the title and description reuse
-`StreamingResponse`'s inline renderer so backticks render as code (no HTML). Exposes `focus()`._
-
 | Prop                 | Type                                               | Default     | Required | JSDoc                                                                                                                                       |
 | -------------------- | -------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`              | `string`                                           | —           | true     | The question, naming the action: ``Allow `npm test`?``, `Approve deployment to production?`. Backticks render as code.                      |
@@ -146,6 +142,10 @@ Composed DS components: `button`, `status-indicator`, `input` (the phrase field)
 | `editable`           | `boolean`                                          | `false`     | false    | Lets the reader edit the call's input in a code field before approving; the edit comes back through `v-model` and `approve`.                |
 | `invalid`            | `boolean`                                          | `false`     | false    | The edited input cannot be used (it does not parse): the field shows an error and Approve stays disabled. Has no effect without `editable`. |
 
+Exports: `"./tool-approval"`; types `ToolApprovalStatus`, `ToolApprovalVariant`, `ToolApprovalProps`.
+Composed DS components: `button`, `status-indicator`, `input` (the phrase field); for `editable`, `field-root`, `textarea` and `field-error` under a plain `<label>` (no `field-label`, to keep its `Hint` out of the bundle); the title and description reuse
+`StreamingResponse`'s inline renderer so backticks render as code (no HTML). Exposes `focus()`.
+
 ## v-model
 
 | Model     | Type     | Default | Emits               | Notes                                                                                                         |
@@ -158,8 +158,6 @@ Composed DS components: `button`, `status-indicator`, `input` (the phrase field)
 | --------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `approve` | `(event: MouseEvent, input: string)` | Approve pressed while `pending`, not `loading`, not `invalid` (with `editable`), and the phrase (if any) matches. `input` is the model value at that moment: the reader's edit with `editable`, otherwise the value bound (`''` when unbound). |
 | `deny`    | `(event: MouseEvent)`                | Deny pressed while `pending` and not `loading`.                                                                                                                                                                                                |
-
-- Payload change in spec_version 9: `approve` gained the trailing `input` argument. The DOM event stays first, so existing `(event) => …` handlers keep working and no codemod entry is needed.
 
 ## Slots
 
@@ -215,7 +213,7 @@ _None._
 - Visible focus: buttons, the Details toggle and the phrase input show the theme focus ring (`focus-ring`, the ring token); the heading shows a ring when `focus()` moves focus to it.
 - Keyboard map: `Tab` through the Details toggle (`Enter` / `Space` open and close it), the body, the arguments field (with `editable`), the phrase field, Deny, Approve; in the arguments field `Enter` adds a line and `Tab` leaves it; `Enter` / `Space` activate Deny and Approve. No focus trap, no initial focus (Cloudscape: the one-time decision card is not a dialog).
 - ARIA: the Details toggle is a `button` with `aria-expanded` and `aria-controls` on its region; the tool glyph is `aria-hidden`; `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; the outcome is announced through the page's one polite live region (`useAnnouncer`); outcomes are text, never color alone.
-- WAI-ARIA patterns: `disclosure`. The Details toggle and its region follow it, checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`. The Details toggle and its region follow it.
 - Contrast: documented token pairs only. `--text-default` and `--text-muted` on `--bg-surface` (title, description, Details toggle), `--text-muted` on `--bg-surface-raised` (the glyph box) and `--text-default` on `--bg-hover` (the code chips) pass WCAG 2.1 AA and their APCA targets; the shield in a pending danger request is `--danger-mark` on `--bg-surface-raised` (3:1 and APCA Lc 45 for an icon); the disabled Approve takes the `Button` disabled pair, exempt from contrast as an inactive control, and its state is also in the card's text (`Type {phrase} to confirm`). The outcome is always text.
 - Extension points: the root carries `data-slot="tool-approval"` and the `data-testid` fallback `tool-approval` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolApprovalProps`, `ToolApprovalStatus` and `ToolApprovalVariant` are exported.
 
@@ -255,7 +253,7 @@ _None._
 
 - Bundle budget: see `.size-limit.json` (`tool-approval`).
 - Runtime budget: static; with `editable`, the field resizes to its content on input (the `Textarea` auto-resize).
-- Heavy parts: `field-root`, `textarea` and `field-error` load with the component (static imports, rendered only with `editable`); about 3 KB gzip. They are not split into an async chunk: the card is small, sits in a chat that already loads `Textarea` for its prompt, and an async chunk would make the field flash in on first use. The `tool-approval` budget is re-measured with them and raised by the measured growth, with the reason recorded in the change.
+- Heavy parts: `field-root`, `textarea` and `field-error` load with the component (static imports, rendered only with `editable`). They are not split into an async chunk: the card is small, sits in a chat that already loads `Textarea` for its prompt, and an async chunk would make the field flash in on first use. The `tool-approval` budget is re-measured with them and raised by the measured growth, with the reason recorded in the change.
 
 ## Examples
 
@@ -272,7 +270,7 @@ _Examples in `packages/ui/examples/tool-approval/`: Default (pending; the comman
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

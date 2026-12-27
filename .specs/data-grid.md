@@ -3,14 +3,14 @@ name: data-grid
 category: data
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 74c9ac5cee8ebec53a9582fe4748c0a14909f165f304f33ea1578f22659f0547
+checksum: 086e270ff520b7c792fce7eaa814f96d38f597f62ca21babcdd1030c16136dd3
 created: 2026-11-15
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # DataGrid — Component Spec
@@ -202,13 +202,11 @@ An editable, spreadsheet-like grid: rows of records and typed columns where peop
 | message padding / offset       | `var(--spacing-2xs)`          |
 | shape (frame, editor)          | `var(--shape-control)`        |
 
-Fixed sizes : cell and header height `--height-row-lg` (40 px), `--height-touch` (44 px) on touch screens; the selection column 40 px; column width 160 px by default, 64–960 px when resized, 16 px per resize key press; the resize hit area `w-6` (24 px), `pointer-coarse:w-11` (44 px), centred on the column edge (`-end-3`), its visible rule `after:w-px` inset `after:inset-y-2`; stacking `z-1` (frozen cells, resize handle), `z-2` (sticky header), `z-3` (invalid message).
+Fixed sizes: cell and header height `--height-row-lg` (40 px), `--height-touch` (44 px) on touch screens; the selection column 40 px; column width 160 px by default, 64–960 px when resized, 16 px per resize key press; the resize hit area `w-6` (24 px), `pointer-coarse:w-11` (44 px), centred on the column edge (`-end-3`), its visible rule `after:w-px` inset `after:inset-y-2`; stacking `z-1` (frozen cells, resize handle), `z-2` (sticky header), `z-3` (invalid message).
 
 ## Theme gaps
 
-| Figma variable         | Temporary primitive                                                                 | Follow-up                                           |
-| ---------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
-| border width (default) | `var(--border-width-default)` (theme `primitives/shape/shape.js`, not in TOKENS.md) | add it to TOKENS.md through an approved docs change |
+_none_
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -224,7 +222,7 @@ Fixed sizes : cell and header height `--height-row-lg` (40 px), `--height-touch`
 - Contrast ≥ 4.5:1 for text (muted header text included); the selected surface keeps the text contrast.
 - `motion-reduce:transition-none` on every transition.
 - Touch: cells and headers are 40 px high, 44 px under `pointer: coarse`; tapping a cell moves the cursor there, a second tap opens the editor when the finger lifts, so a scroll that starts on the active cell edits nothing, and a tap on a row checkbox toggles it once; the resize handle has a 24 px hit area, 44 px under `pointer: coarse`.
-- WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `grid`.
 
 ## Internationalization
 
@@ -262,13 +260,13 @@ Fixed sizes : cell and header height `--height-row-lg` (40 px), `--height-touch`
 
 ## Performance
 
-- Bundle budget: the `data-grid` entry in `.size-limit.json` (14.25 KB gzip; paste added about 0.9 KB); `ListState` draws the empty state and loads its `EmptyState` as a lazy chunk; it imports no table engine, so it does not add `@tanstack/vue-table` to a page, and a hand-composed `table` does not import it.
+- Bundle budget: the `data-grid` entry in `.size-limit.json`; `ListState` draws the empty state and loads its `EmptyState` as a lazy chunk; it imports no table engine, so it does not add `@tanstack/vue-table` to a page, and a hand-composed `table` does not import it.
 - Runtime budget: the `data-grid-1k` scenario of `perf-budgets.json` (1,000 rows × 8 columns): mount, and 40 cursor moves with the arrow keys. Each body row is memoized (`v-memo` on its record, its selection, its cursor, range and editor state, the column widths and the columns), so a cursor move re-renders only the rows it leaves and enters.
 - Heavy parts: none: rows lay out lazily with `content-visibility: auto` and `contain-intrinsic-size`; no virtualization library.
 
 ## Examples
 
-This component has no `variant`/`size`, so the canonical Types/Sizes examples do not apply.
+This component has no `variant`/`size`, so it has no value or size examples.
 
 - Default: a customers grid with text, select, number and boolean columns, the first column frozen, where a range is copied with Ctrl+C and pasted elsewhere with Ctrl+V (or a block pasted from a spreadsheet); justified as the baseline.
 - Readonly: `readonly` while a save runs: the cursor and copy work, no editor opens; justified because `readonly` is a state the grid owns.
@@ -283,10 +281,10 @@ This component has no `variant`/`size`, so the canonical Types/Sizes examples do
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

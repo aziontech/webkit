@@ -3,13 +3,13 @@ name: accordion
 category: content
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 85804ed2b692668071591c506628e01ff5caecb88b68428af6daf02940d0760e
+checksum: 3f86faa020afe99c35044527adde1995a24b06c494b478e363953ee63314d8e5
 created: 2026-06-26
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Accordion — Component Spec
@@ -84,14 +84,14 @@ Tree-shaking alternative: the same sub-components as standalone imports:
 
 ```vue
 <script setup>
-  import Accordion from '@aziontech/ui/accordion'
+  import Accordion from '@aziontech/ui/accordion-root'
   import AccordionItem from '@aziontech/ui/accordion-item'
   import AccordionTrigger from '@aziontech/ui/accordion-trigger'
   import AccordionContent from '@aziontech/ui/accordion-content'
 </script>
 ```
 
-**Three ways in** (decision RV-K2-1, rule `azion-ui-content-channels`). Markdown writes `<AccordionGroup>` and `<Accordion>`, which render `DocAccordionGroup` (a docs piece). From the site's page JSON it is the `Accordion` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); its items are the scene's `children`, each `AccordionItem` holding an `AccordionTrigger` and an `AccordionContent` whose text is a text child.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). Markdown writes `<AccordionGroup>` and `<Accordion>`, which render `DocAccordionGroup` (a docs piece). From the site's page JSON it is the `Accordion` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); its items are the scene's `children`, each `AccordionItem` holding an `AccordionTrigger` and an `AccordionContent` whose text is a text child.
 
 ## Sub-components
 
@@ -106,33 +106,6 @@ The root ships a **compound API**: an `index.ts` (beside `accordion.vue`) attach
 - `accordion-content/accordion-content.vue`: The collapsible panel. Always rendered, with `hidden="until-found"` while its item is closed (plain `hidden` when the item is disabled); reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
   - Props: `padded?: boolean` (default `true`: pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
   - Slot: `default`: panel body content.
-
-Resulting layout (no per-component `package.json`: dropped repo-wide; the root `packages/ui/package.json#exports` resolves every path; `.d.ts` is generated at publish time, never committed):
-
-```
-packages/ui/src/components/content/accordion/
-├── accordion.vue                 (root; owns type/modelValue/size/iconPosition, provides context)
-├── index.ts                      (compound: attaches Item / Trigger / Content to the root)
-├── injection-key.ts              (shared AccordionContext and AccordionItemContext)
-├── composables/
-│   ├── use-accordion-context.ts       (useAccordionContext; throws outside the root)
-│   └── use-accordion-item-context.ts  (useAccordionItemContext; throws outside an item)
-├── accordion-item/
-│   └── accordion-item.vue
-├── accordion-trigger/
-│   └── accordion-trigger.vue
-└── accordion-content/
-    └── accordion-content.vue
-```
-
-Exports to add to `packages/ui/package.json#exports` (flat public names; category lives in the folder only):
-
-```jsonc
-"./accordion": "./src/components/content/accordion/index.ts",
-"./accordion-item": "./src/components/content/accordion/accordion-item/accordion-item.vue",
-"./accordion-trigger": "./src/components/content/accordion/accordion-trigger/accordion-trigger.vue",
-"./accordion-content": "./src/components/content/accordion/accordion-content/accordion-content.vue"
-```
 
 ## Props
 
@@ -166,7 +139,7 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; `hover`, `focus-visible` and `disabled` on the trigger
 - `data-state` values: `open` | `closed`, on the item, the trigger, and the content
 - Closed content stays in the page: `Accordion.Content` always renders its region and, once it has collapsed, carries `hidden="until-found"`, so the browser's find in page searches it. A match fires `beforematch` on the region, which opens its item (the same toggle as a click, emitting `update:modelValue`), with the reveal transition skipped (`data-revealed`) so the browser scrolls to the match at its final position. A disabled item's closed region is plain `hidden`, out of find in page. A browser without `until-found` reads it as plain `hidden` too, so closed content stays hidden there
 - `data-disabled` mirrors the per-item `disabled` prop
@@ -203,9 +176,7 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 
 | Figma variable                                                                          | Temporary primitive                                                                              | Follow-up                                                                                                 |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `Heading/xss` · `Heading/xs` (Rubik Regular, line-height 1.4) used for the header title | `.text-body-sm` · `.text-body-md` (line-height 1.5, same 14px / 16px sizes, same Regular weight) | `TODO: decide whether to surface text-heading-xs/2xs in TOKENS.md, or keep the body family for the title` |
 | `Hover=True` variant (delta not resolvable via the Figma MCP bound-variable API)        | `hover:bg-(--bg-hover)` on the trigger                                                           | `TODO: confirm the header hover treatment with design`                                                    |
-| `--border-width-default` (1px header / item divider)                                  | `border-b` (1px)                                                                                 | `TODO: tokenize the sub-pixel border width if it must match exactly`                                      |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -215,17 +186,17 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 - Contrast ≥4.5:1 for text (title `--text-default`, body `--text-muted` on the surface) / ≥3:1 for the chevron glyph, including the disabled state (`--text-disabled`).
 - `motion-reduce:transition-none motion-reduce:animate-none` on the chevron rotation and content reveal.
 - Touch target: the `large` header is 40px tall and the full-width header row is the hit area. The `medium` header is 32px tall on a fine pointer, matching the Figma `medium` size token; on a coarse pointer every header is at least 44px tall (`--height-touch`). It grows instead of carrying an invisible hit area because stacked headers would overlap each other's.
-- WAI-ARIA patterns: `accordion`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `accordion`.
 
 ## Examples
 
 - **Default**: a single-mode accordion with a few items, one open via `default-value`; each answer starts on its question's left edge.
-- **Sizes**: composite story rendering `medium` and `large` side by side.
+- **Sizes**: one comparison file rendering `medium` and `large` side by side.
 - **Disabled**: an accordion whose middle item carries the per-item `disabled` prop, demonstrating the non-toggling state.
 - LeadingChevron: `icon-position="leading"` puts the chevron before the title of every item.
-- **Multiple**: an accordion with `type="multiple"` and two items open at once. _Justification:_ single-vs-multiple is the component's core behavioral contract (called out in the Figma component description) and is the one mode the single-mode Default story cannot show.
+- **Multiple**: an accordion with `type="multiple"` and two items open at once. _Justification:_ single-vs-multiple is the component's core behavioral contract (called out in the Figma component description) and is the one mode the single-mode Default example cannot show.
 - WithLogViewer: a list of runs, each opening onto its own detail: the `Accordion.Content` slot takes any component.
-- Page JSON: the three Default questions as an `Accordion` scene with nested `children` in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- Page JSON: the three Default questions as an `Accordion` scene with nested `children` in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel.
 
 ## Constraints — DO NOT
 
@@ -238,10 +209,10 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export and the root `package.json` main/module point at `index.ts`, `types` at `index.d.ts`. Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

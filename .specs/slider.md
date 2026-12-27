@@ -3,10 +3,10 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: 011e9bc4210a4f413fe31b10986f9a6f25d67b18e6111deacc302d680ed9580c
-spec_version: 5
+checksum: dd126f559c5976f8465c9a886e24e43d37734ad77377d72d31d65050b66b4b4d
+spec_version: 6
 created: 2026-11-10
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Slider — Component Spec
@@ -169,7 +169,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -179,7 +179,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 - Contrast: thumb border and fill against the track ≥3:1 (non-text UI), reference labels ≥4.5:1, including the disabled state per the disabled tokens.
 - `motion-reduce:transition-none` on the thumb transition.
 - Touch target: the control is the hit area, 24 px across the track and 44 px on a coarse pointer (WCAG 2.5.8, and the 44 px touch floor of `contributing/rules/accessibility.md`); `touch-none` keeps a drag from scrolling the page.
-- WAI-ARIA patterns: `slider`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render, on the Default, Vertical and Range examples, with no known deviation.
+- WAI-ARIA patterns: `slider`.
 
 ## Right-to-left
 
@@ -192,8 +192,8 @@ The fill and the thumb position are not animated: they track the pointer every f
 
 - Default: `v-model` bound, `min=0`, `max=100`, `step=1`, `aria-label` set.
 - Disabled
-- Readonly: the Default args plus `readonly` and a description that says who sets the value; one example per state of `contributing/rules/component-states.md`.
-- Invalid: justified: invalid is a mutually-exclusive state with its own tokens (danger fill + border) per `contributing/rules/component-states.md`; renders the Default args plus `invalid`.
+- Readonly: the Default props plus `readonly` and a description that says who sets the value.
+- Invalid: justified: invalid is a mutually-exclusive state with its own tokens (danger fill + border); renders the Default props plus `invalid`.
 - Ticks: justified: `ticks` is a structural visual axis (marks under the track) that Default does not show; renders `step=10` over 0–100 with `ticks`.
 - Steps: justified: a few discrete values (1–5, `step` 1) with `ticks` and a label under every stop, the discrete-choice pattern Ticks (0–100 by 10) does not show.
 - ReferenceValues: justified: the labelled marks and the `unit` suffix are the Cloudscape-style landmark pattern and need their own copy-pasteable example; renders 0–100 with `:reference-values="[0, 25, 50, 75, 100]"` and `unit="%"`.
@@ -205,11 +205,11 @@ The fill and the thumb position are not animated: they track the pointer every f
 - WithTooltip: justified: the value bubble over the thumb is a common request that needs no prop; the example composes it from the thumb-centre formula (`thumb/2 + (100% - thumb) × fraction`) on a logical `start-` offset, shows it on hover, drag and focus with an opacity transition, and hides it from assistive technology (the value is already announced).
 - RangeWithTooltip: justified: the value bubble composed over both thumbs of a range, so the WithTooltip formula is shown working with two thumbs.
 
-## Open questions
+## Decisions
 
-- `focusVisible: false` on the pointer focus is honoured by Chromium and Firefox; Safari may still draw the ring after a pointer press.
+- Pointer focus passes `focusVisible: false`, which is honoured by Chromium and Firefox; Safari may still draw the ring after a pointer press.
 - `unit` spacing is consumer-controlled (`'%'` vs `' GB'`); a formatter function prop was avoided to keep the props data-only. The number itself is formatted for the active locale.
-- No `size` prop: one size (24 px hit area, 44 px on a coarse pointer, 4 px track, 16 px thumb). Add the canonical `size` union later only if a design asks for it.
+- No `size` prop: one size (24 px hit area, 44 px on a coarse pointer, 4 px track, 16 px thumb).
 
 ## Constraints — DO NOT
 
@@ -222,10 +222,10 @@ The fill and the thumb position are not animated: they track the pointer every f
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

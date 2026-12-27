@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 23308d7c9b782feab1e5cfc194eafbac4079e7a2dae8ae7766b6c0ee7291c769
-spec_version: 18
+checksum: a1c5078705793fe0b385b45c8fd3a1b47c661f1fca5d6a0eef7d24a84842c1a2
+spec_version: 19
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Tree — Component Spec
@@ -146,9 +146,9 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 
 - Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `error` (failed, Try again); `empty` (`EmptyState`); `no-match`; load more.
 - List state contract (CODE_QUALITY § 3.7): the list states render through `ListState` (`size="medium"`, `data-testid="<testId>__state"`), placed after the `role="tree"` element, never inside it. It gets `count` = the visible nodes and `filtered` = `noMatch` is non-empty, and announces each state through the page's one live region (the tree has no `aria-live` of its own).
-- Precedence: `loading` > Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` > the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty: the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
+- Precedence: `loading` → Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` → the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty: the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
 - No match: the tree has no search of its own, so the app that filters `items` says so by setting `noMatch`; an empty `items` with `noMatch` empty is no data.
-- Load states (decisions R1-L7-3 and R1-PICKERS, roadmap 1.11): `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it (R2-E3-1). Not enough data: one node is still data, so there is no separate not-enough-data state.
+- Load states: `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it (R2-E3-1). Not enough data: one node is still data, so there is no separate not-enough-data state.
 - `data-slot="tree"` on the root.
 - `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
@@ -170,7 +170,7 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 | row hover                          | ghost layer `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` + `hover:before:opacity-100` | `fast-02` · `productive-entrance`                      | `motion-reduce:before:transition-none` |
 | row selected change                | `transition-colors duration-fast-02 ease-productive-entrance`                                                                | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
 
-The chevron transition names `rotate`, not `transform`: Tailwind v4 compiles `rotate-90` to the standalone `rotate` property (see `contributing/rules/styling.md` § Transitioning a transform). The children group appears and disappears instantly; no height reveal in v1 (see Open questions). The loading shimmer belongs to the composed `Skeleton`, which already suppresses it under reduced motion; Tree adds no animation for it.
+The chevron transition names `rotate`, not `transform`: Tailwind v4 compiles `rotate-90` to the standalone `rotate` property (see `contributing/rules/styling.md` § Transitions). The children group appears and disappears instantly; there is no height reveal. The loading shimmer belongs to the composed `Skeleton`, which already suppresses it under reduced motion; Tree adds no animation for it.
 
 ## Tokens
 
@@ -243,7 +243,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 - Contrast ≥4.5:1 for label and description on the canvas, the hover fill and `var(--bg-selected)` in both themes; disabled text follows the disabled-token exemption.
 - `motion-reduce:transition-none` on the chevron and selection transitions; `motion-reduce:before:transition-none` on the hover layer.
 - Touch target: rows are 24 / 32 / 40px tall by `size` and full width on a fine pointer, justified by row density in file trees; on a coarse pointer (`pointer-coarse:`) every row grows to 44px, and the chevron carries an invisible, `aria-hidden` hit area 44px wide (`data-slot="touch-target"`), so a folder opens from a 44 x 44 target. The whole row is the activation target, and in a tree without selection a row tap on a parent also toggles it.
-- WAI-ARIA patterns: `tree`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tree`.
 
 ## Right-to-left
 
@@ -261,26 +261,24 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 - Loading: `loading`.
 - Error: `error` with Try again; justified because the failed state replaces the nodes with an alert, never the empty state.
 - Empty: `items` empty, showing the default `EmptyState` with `emptyTitle` / `emptyDescription`; justified because the empty state is a distinct presentation owned by the component.
-- Lazy Children: `lazy` folders whose listings load on expand behind the loading row; justified because the loading row and the `update:openKeys` > patch flow are a distinct state and a copy-paste pattern.
+- Lazy Children: `lazy` folders whose listings load on expand behind the loading row; justified because the loading row and the `update:openKeys` → patch flow are a distinct state and a copy-paste pattern.
 - Rename: `editable` with F2, a per-row `Rename` `IconButton` calling `startRename`, and `item-double-click` opening a file; justified because the field, its keys and the exposed method need a worked example.
 - No Match: an app filter that leaves no folders, with `noMatch`; justified because the list state contract adds a no-match state the other examples do not show.
 - Load More: top-level Load more (`moreRows` / `loadingMore`) with a failed page and Try again; justified because the list state contract adds the load-more state and the `load-more` and `retry` events.
 - Multi Select: `selectable="multiple"` with `v-model:selected-keys` and the count beside the tree; justified because multi-selection changes the ARIA, the keyboard map and the model.
 
-## Open questions
+## Decisions
 
-Decisions taken in this draft that a reviewer should confirm before approval:
-
-1. **Row click on a parent**: resolved 2026-11-22 (A5-F04-3): in a tree without selection a click or tap on a parent row also opens or closes it (the file-explorer behavior, VS Code), and `item-click` still fires; in a `selectable` tree a row click selects and only the chevron and ArrowRight / ArrowLeft expand. Enter and Space never toggle.
-2. **No children reveal animation in v1.** The group appears instantly; a height reveal would need the JS-driven `<Transition>` pattern `accordion` uses. Confirm instant is acceptable.
-3. **Indent guide lines are on**, as a `var(--border-muted)` hairline per nested group. Drop them if the design wants a cleaner Vercel-style tree.
-4. **Row actions use the `treegrid` pattern** (resolved in 6.0): with the `actions` slot the tree is a treegrid, the controls are reached with the arrow keys inside the row, and they stay always visible (no hover reveal, so touch users see them).
-5. **Disabled parents still expand and collapse**, so enabled descendants stay reachable. Confirm, or make `disabled` freeze expansion too.
-6. **Lazy children (load on expand)**: resolved in spec v2: `TreeItem.lazy` + `TreeItem.loading`; the app still owns the fetch (no data loading in the DS) and patches `items` from `update:openKeys`.
-7. **Multi-select range anchor** is the last node clicked, toggled or Enter-activated; `Shift+Arrow` extends without moving it. Confirm against the console's file browser.
-8. **Rename commits on blur** (the VS Code behavior). Confirm, or make blur cancel.
-9. **`emptyTitle` default** is `'No items'` (bar-list and donut-chart use `'No data available'`); align with the console microcopy standard if it differs.
-10. **`item` slot scope** carries `{ item, level, expanded }` per the brief; a `selected` key may be wanted for custom selected styling.
+1. **Row click on a parent.** In a tree without selection a click or tap on a parent row also opens or closes it (the file-explorer behavior), and `item-click` still fires; in a `selectable` tree a row click selects and only the chevron and ArrowRight / ArrowLeft expand. Enter and Space never toggle.
+2. **No children reveal animation.** The group appears instantly.
+3. **Indent guide lines are on**, as a `var(--border-muted)` hairline per nested group.
+4. **Row actions use the `treegrid` pattern**: with the `actions` slot the tree is a treegrid, the controls are reached with the arrow keys inside the row, and they stay always visible (no hover reveal, so touch users see them).
+5. **Disabled parents still expand and collapse**, so enabled descendants stay reachable.
+6. **Lazy children (load on expand)**: `TreeItem.lazy` + `TreeItem.loading`; the app owns the fetch and patches `items` from `update:openKeys`.
+7. **Multi-select range anchor** is the last node clicked, toggled or Enter-activated; `Shift+Arrow` extends without moving it.
+8. **Rename commits on blur**, as file explorers in code editors do; `Esc` cancels.
+9. **`emptyTitle`** is empty by default and takes the locale catalog (`tree.emptyTitle`, `No items`).
+10. **`item` slot scope** is `{ item, level, expanded }`.
 
 ## Internationalization
 
@@ -311,10 +309,10 @@ Decisions taken in this draft that a reviewer should confirm before approval:
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

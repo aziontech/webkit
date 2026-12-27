@@ -3,10 +3,10 @@ name: help-panel
 category: content
 structure: composition
 status: implemented
-checksum: 9f62106ad5ed89b3a48ef12065014bb5efb2a0539497883cb4ac53af87acff53
-spec_version: 7
+checksum: 72c998c4624d5c7cab9f5db743789bbaf3259065504a5bf6ca0d70c98db38b48
+spec_version: 8
 created: 2026-11-10
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # HelpPanel — Component Spec
@@ -121,36 +121,9 @@ tutorial mode (`HelpPanel.Tutorial`, `HelpPanel.Task`): `TutorialPanel` owns tut
   - Props: `title?: string` (default `undefined`: the heading over the links; absent uses the locale catalog, `Learn more` in English, and an empty string renders no heading).
   - Slot: `default`: `Link` items, one per destination.
   - `data-testid` fallback: `help-panel-footer`.
-    Resulting layout (no per-component `package.json`; the root `packages/ui/package.json#exports`
-    resolves every path, and `.d.ts` is generated at publish time):
-
-```
-packages/ui/src/components/content/help-panel/
-├── help-panel.vue                         (root; aside landmark, loading state)
-├── help-panel.test.ts
-├── index.ts                               (compound: attaches the three parts to the root)
-├── help-panel-header/
-│   └── help-panel-header.vue
-├── help-panel-group/
-│   └── help-panel-group.vue
-└── help-panel-footer/
-    └── help-panel-footer.vue
-```
-
-Exports to add to `packages/ui/package.json#exports` (flat public names; category lives in the
-folder only):
-
-```jsonc
-"./help-panel": "./src/components/content/help-panel/index.ts",
-"./help-panel-root": "./src/components/content/help-panel/help-panel.vue",
-"./help-panel-header": "./src/components/content/help-panel/help-panel-header/help-panel-header.vue",
-"./help-panel-group": "./src/components/content/help-panel/help-panel-group/help-panel-group.vue",
-"./help-panel-footer": "./src/components/content/help-panel/help-panel-footer/help-panel-footer.vue"
-```
-
-Composed DS components (all present in `packages/ui/package.json#exports`, imported by relative path
-inside the package): `skeleton` (root, `loading`), `separator` (`Footer`).
-`link` is composed by the consumer through slots, never imported by the panel.
+    Composed DS components (all present in `packages/ui/package.json#exports`, imported by relative path
+    inside the package): `skeleton` (root, `loading`), `separator` (`Footer`).
+    `link` is composed by the consumer through slots, never imported by the panel.
 
 ## Props
 
@@ -206,9 +179,7 @@ name.
 
 ## Theme gaps
 
-| Figma variable                         | Temporary primitive                                                                                           | Follow-up                                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| — (documentation gap, not a token gap) | `var(--radius-full)` — ships in the theme and is what `stepper` and `DocSteps.Step` already use for their dot | `TODO: document --radius-full in TOKENS.md § Shape; there is no --shape-* alias for a full circle` |
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -221,13 +192,13 @@ name.
 ## Examples
 
 - Default: a help topic: `HelpPanel.Header`, two `HelpPanel.Group`s, and `HelpPanel.Footer` with two `Link`s.
-- Loading: the root with `loading` set; the args delta is `loading` only.
+- Loading: the root with `loading` set; only `loading` changes.
 
-## Open questions
+## Decisions
 
-- **Heading levels are fixed (`h2` header, `h3` parts).** Inside a `Drawer` whose own title is an `h2`, the panel's header should arguably be an `h3`. A heading-level prop was not added (not in the brief); revisit if a host needs it.
-- **Root padding.** The root owns `p-(--spacing-md)` so it reads correctly in a bare side rail; inside a `Drawer` whose content area already pads, that doubles. Confirm against the Drawer's content padding during scaffold.
-- **`HelpPanel.Footer` is a column, not a list.** Wrapping each consumer-composed `Link` in an `<li>` needs slot-vnode iteration; the draft renders a flex column under a labelled `<section>` instead. Revisit if a11y review wants list semantics.
+- **Heading levels are fixed**: `h2` for the header, `h3` for the parts. There is no heading-level prop.
+- **Root padding.** The root owns `p-(--spacing-md)` so it reads correctly in a bare side rail. A host that already pads its content area, such as a `Drawer`, adds its own padding to it.
+- **`HelpPanel.Footer` is a column, not a list.** It renders the composed `Link`s in a flex column under a labelled `<section>`, because a component never walks its slot to wrap each child in an `<li>`.
 
 ## Constraints — DO NOT
 
@@ -240,10 +211,10 @@ name.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

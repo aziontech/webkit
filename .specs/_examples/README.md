@@ -1,9 +1,5 @@
-# `.specs/_examples/` — reference specs
+# `.specs/_examples/` — historical reference spec
 
-Fully filled-out specs that demonstrate how every section of `.specs/_template.md` should be populated. **The orchestrator and the hooks do NOT consume these files** — they live here only as living documentation.
+Historical: `tooltip.md` is an early draft kept for the record. It predates template 2, no tool reads it, and it does not describe today's `Tooltip`. The spec of the real component is [`../tooltip.md`](../tooltip.md).
 
-| Example | What it demonstrates |
-|---|---|
-| `tooltip.md` | Monolithic overlay with open/close state, motion via semantic animation utilities, controlled + uncontrolled pattern, anchored placement, full a11y. Open/close defaults to **closed** per the examples discipline. |
-
-When starting a new spec, copy `.specs/_template.md` (not these files). Use the examples as a reference to see how a real component fills each section.
+To start a new spec, copy [`../_template.md`](../_template.md). To see how a finished spec fills each section, read a real one: [`../tag.md`](../tag.md) (monolithic) or [`../dialog.md`](../dialog.md) (composition).

@@ -155,7 +155,6 @@ export default Object.assign(Root, { Part: RootPart })
 ```
 -->
 
-
 ## Props
 
 | Prop | Type | Default | Required | JSDoc |
@@ -212,11 +211,14 @@ export default Object.assign(Root, { Part: RootPart })
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`
-- `data-state` values (when applicable): `open` | `closed`
+- Visual states: `<only the states this component draws, and on which part, e.g. hover and focus-visible on the trigger>`
+- `data-state`: `open` | `closed`
 - `data-disabled` mirrors the `disabled` prop
-- `data-orientation` (when applicable): `horizontal` | `vertical`
-- Loading / empty / error / readonly / invalid as the component owns them (`contributing/rules/component-states.md`); a component that shows a list takes the list state contract of `contributing/docs/CODE_QUALITY.md` § 3.7
+- `data-orientation`: `horizontal` | `vertical`
+- `<loading, empty, error, readonly, invalid: one line each the component owns>` (`contributing/rules/component-states.md`); a component that shows a list takes the list state contract of `contributing/docs/CODE_QUALITY.md` § 3.7
+
+<!-- Describe this component. Delete every line that does not apply, never write "where applicable".
+     A static component writes "`default` only; <what it is> is static". -->
 
 ## Motion & Animations
 
@@ -251,7 +253,8 @@ export default Object.assign(Root, { Part: RootPart })
 
 ## Theme gaps
 
-<!-- One row per Figma variable that has no TOKENS.md equivalent yet. -->
+<!-- One row per Figma variable that has no TOKENS.md equivalent yet; delete the row when the token lands.
+     With no gap, write `_none_` in place of the table. -->
 
 | Figma variable | Temporary primitive | Follow-up |
 |---|---|---|
@@ -259,12 +262,12 @@ export default Object.assign(Root, { Part: RootPart })
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `<Tab focuses; Enter/Space activates; Esc closes; arrows navigate; ...>`
-- ARIA: `<aria-label / aria-busy / aria-disabled / aria-hidden / aria-current / aria-expanded as applicable>`
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state, and the APCA targets: only documented token pairs (`rules/azion-ui-tokens.md` § Contrast)
+- Visible focus: `focus-ring-offset` (`focus-ring` in a tight frame, `focus-ring-inset` where the edge clips); `<which element draws it>`
+- Keyboard map: `<each key this component handles and what it does>`
+- ARIA: `<the role or native element of the root, and each aria-* attribute it sets and when>`
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state, and the APCA targets: name the documented token pair (`rules/azion-ui-tokens.md` § Contrast), not a measured ratio, which goes stale when a token changes
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states
-- Touch target ≥44×44 px on a coarse pointer, through an invisible hit area (decision TT01), or a justified deviation
+- Touch target: at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer, through an invisible hit area (`contributing/rules/accessibility.md` § Touch targets), or a justified deviation
 - Extension points (`contributing/docs/CODE_QUALITY.md` § 3.5): `data-slot="<name>"` and the `data-testid` fallback `<name>` on the root, the exported `<Component>Props`, how a consumer `class` reaches the root, and the exported context composable of a compound
 
 <!-- A static component (not focusable, no keys) writes "Not interactive and not focusable; no keyboard map"
@@ -289,7 +292,8 @@ export default Object.assign(Root, { Part: RootPart })
 
 ## Right-to-left
 
-<!-- Required on template 2. How the component renders under `dir="rtl"`. -->
+<!-- Required on template 2. How the component renders under `dir="rtl"`. When it only composes another
+     component, write "Follows `<component>`" and nothing else. -->
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`); `<any exception and why>`
 - Icons: `<mirrored icons (arrows, chevrons) / non-mirrored icons (play, logos, code)>`
@@ -298,7 +302,8 @@ export default Object.assign(Root, { Part: RootPart })
 
 ## Responsive
 
-<!-- Required on template 2. Behaviour from 320 px to 2560 px and in narrow containers. -->
+<!-- Required on template 2. Behaviour from 320 px to 2560 px and in narrow containers.
+     When it only composes another component, write "Follows `<component>`" and nothing else. -->
 
 - Container queries: `<@container breakpoints the component reacts to, or "none: fixed size">`
 - Narrow (≤ 640 px or a narrow container): `<what changes: stacking, sheet, truncation, ...>`
@@ -307,32 +312,33 @@ export default Object.assign(Root, { Part: RootPart })
 
 ## Performance
 
-<!-- Required on template 2. The budgets CI and review hold the component to. -->
+<!-- Required on template 2. The budgets CI and review hold the component to. Never copy the size
+     figure here: `.size-limit.json` is the one place it lives. -->
 
-- Bundle budget: `<gzip kB for the tree-shakeable entry; it becomes the .size-limit.json entry>`
+- Bundle budget: the `<name>` entry in `.size-limit.json`; `<what the entry pulls in, when it is not obvious>`
 - Runtime budget: `<interaction or render budget, e.g. "1k options open in < 100 ms", or "none: static">`
 - Heavy parts: `<lazy-loaded parts (editor, charts), virtualization, or "none">`
 
 ## Examples
 
-Canonical layout — composite examples (`variants.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
+One card is one thing a person or an agent would copy (`contributing/rules/naming.md` § 4).
 
-- Default — the first example, file `default.vue`.
-- Variants — composite example rendering every `variant` value side-by-side. Omit when the component has only one `variant`.
-- Sizes — composite example rendering every `size` value side-by-side. Omit when the component has only one `size`.
-- Loading — only when the component has a `loading` prop.
-- Disabled — only when the component has a `disabled` prop.
-- One example per other state the component declares in ## States (`empty.vue`, `error.vue`, `readonly.vue`, or the state's own word), named per `contributing/rules/naming.md` § 4.
+- Default: `default.vue`, always first.
+- One file per value of each meaning axis (`variant`, `severity`, `status`, `type`), named by the value: `outline.vue`, `danger.vue`.
+- Sizes: `sizes.vue`, the whole ordered scale side by side. Only when the component has more than one `size`.
+- Loading: `loading.vue`, only when the component has a `loading` prop.
+- Disabled: `disabled.vue`, only when the component has a `disabled` prop.
+- One file per other state in ## States: `empty.vue`, `error.vue`, `readonly.vue`.
+- One file per icon or slot job (`with-icon.vue`) and per real use case (`form-submit.vue`).
 
 <!-- Rules:
-     - DO NOT add LightDark, Accessibility (with play), Playground, WithSlots, WithComposition, Controlled, Uncontrolled examples unless the spec explicitly justifies them in writing here.
-     - Every bullet in this section is counted as an example by `check:complete` (examples-count): write
-       nothing here but the example list; a channel note or any other remark goes in Purpose or Best practices.
-     - File names follow `contributing/rules/naming.md` § 4 (`variants.vue`, `sizes.vue`, `disabled.vue`; never `types`, `basic`, `playground`, `demo`). examples.json ships at least every example listed here (`check:complete`).
-     - The harnesses (a11y, hydration, server render) and the styled visual suite cover every example automatically.
-     - For each additional state example (Loading/Disabled), the prop delta is the prop being demonstrated — nothing else.
-     - Do NOT replace Variants/Sizes with one-example-per-variant (Primary/Secondary/...). The composite examples are the canonical pattern. -->
-
+     - Replace the list above with the real one, one bullet per file. Every bullet is counted as an
+       example by `check:complete` (examples-count), so any other remark goes in Purpose or Best practices.
+     - `variants.vue`, `severities.vue`, `statuses.vue`, `types.vue`, `basic`, `playground` and `demo` are
+       retired names, and `check:naming` fails them.
+     - A state file changes only the prop it demonstrates. No `variant` × `size` crossing.
+     - No LightDark, Accessibility, WithSlots, Controlled or Uncontrolled example unless it is justified here.
+     - The harnesses (a11y, hydration, server render) and the styled visual suite cover every example. -->
 
 ## Constraints — DO NOT
 
@@ -345,7 +351,7 @@ Canonical layout — composite examples (`variants.vue`, `sizes.vue`) render eve
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.

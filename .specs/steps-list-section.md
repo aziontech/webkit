@@ -4,11 +4,11 @@ category: section
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 0a46f772e9acb2dbdddcc4f0729a578cc0b14d290ab21ba98d89239204838bf7
+checksum: e577819166b2e309dcf2eafe74a2c0b9e4c7775440f82dc71a194dca1c82e8bc
 created: 2026-12-05
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # StepsListSection — Component Spec
@@ -40,7 +40,7 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 
 - Name each stage with a noun phrase and keep its sentence to one line of intent.
 - Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.
-- `descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.
+- The header keeps its default measure; there is no prop for the description's width.
 - Set `ariaLabel` to name the list for screen readers ("Hiring process stages").
 - With `variant="card"`, use three, four or six stages: the row takes three or four cards, whichever leaves fewer empty cells in the last row, and a name of one or two words reads best on a card.
 
@@ -127,7 +127,7 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -160,7 +160,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 4.6 KB gzip, the `.size-limit.json` entry `steps-list-section`. The scene is the page's and is not counted.
+- Bundle budget: the `steps-list-section` entry in `.size-limit.json`. The scene is the page's and is not counted.
 - Runtime budget: none for `list`, which is static; the `card` variant keeps one `IntersectionObserver` on its list.
 - Heavy parts: none.
 
@@ -169,7 +169,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 - Default: four stages with a header and no scene.
 - Card: use `card` when a few stages read best side by side: four publishing stages as numbered cards, joined by a rule that fills in as the band scrolls into view, with a button beside the header.
 - SiteJson: use page JSON when the marketing site builds the band with no code, like the Careers entry rendered by `SitePage`: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.
-- Site JSON `site-careers.json` / `site-careers.vue` holds the careers hiring process with the registered `BrandGlobeScene` beside the list (page entry rendered by `SitePage`, `scenes.scene`). The sample's `GridLightsScene` is not in the scene registry and is not ported here.
+- Site JSON `site-careers.json` / `site-careers.vue` holds the careers hiring process with the registered `BrandGlobeScene` beside the list (page entry rendered by `SitePage`, `scenes.scene`).
 
 ## Constraints — DO NOT
 
@@ -182,7 +182,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
 - Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
+- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
