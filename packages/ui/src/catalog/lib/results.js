@@ -29,7 +29,7 @@ export function deprecationOf(entry) {
 
 export const PREVIEW_NOTE = [
   'Preview: the API (props, events, slots, parts) may still change in a minor release,',
-  'named in the changelog, before the owner marks it GA.',
+  'named in the changelog, before it is marked GA.',
   'Tell the user, and pin the Azion UI version if they need it frozen.'
 ].join(' ')
 

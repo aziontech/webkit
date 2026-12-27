@@ -23,6 +23,10 @@ conventions below are enforced by review.
 - Never render a `<slot>` with no `defineSlots` declaration at all: blocked by lint. Keeping every rendered slot listed in the declaration is convention + review.
 - Never name a slot in camelCase (`headerActions`): kebab-case (`header-actions`).
 - Never pass scoped-slot payload positionally: always a named-key object.
+- Never forward a slot behind a check on the slots (`<template v-if="$slots.actions" #actions>`) on a
+  component in a `v-for` or one that renders itself: the slots become dynamic, so every row renders
+  again with its parent. Pass the slot always, and tell the child with a boolean prop when it must
+  know the slot is there (`azion-ui/require-stable-slot-forwarding`).
 - Never add a `label`/`text` prop as a **substitute** for a slot's content; the slot with
   fallback content covers both cases. A display-text prop may exist as the fallback's
   source, but the slot stays the primary path.

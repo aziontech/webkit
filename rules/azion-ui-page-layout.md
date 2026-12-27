@@ -6,15 +6,15 @@ on the same column.
 
 ## Container types
 
-| Class                        | Holds                                                         | Measure token                  |
-| ---------------------------- | ------------------------------------------------------------- | ------------------------------ |
-| `.layout-column`             | Data: lists, home, overviews, detail dashboards (the default) | `--layout-measure`             |
-| `.layout-column-focused`     | One task laid out in a few columns                            | `--layout-measure-focused`     |
-| `.layout-column-form`        | Settings and in-page edit forms                               | `--layout-measure-form`        |
-| `.layout-form-create`        | Dedicated create pages                                        | `--layout-measure-form-create` |
-| `.layout-column-form-single` | A single-column create form (one stack of fields)             | `--layout-measure-form-single` |
-| `.layout-column-content`     | Prose: documentation, blog                                    | `--layout-measure-content`     |
-| `.layout-column-site`        | The marketing site frame (hero, sections, footer)             | `--layout-measure-site`        |
+| Class | Holds | Measure token |
+| --- | --- | --- |
+| `.layout-column` | Data: lists, home, overviews, detail dashboards (the default) | `--layout-measure` |
+| `.layout-column-focused` | One task laid out in a few columns | `--layout-measure-focused` |
+| `.layout-column-form` | Settings and in-page edit forms | `--layout-measure-form` |
+| `.layout-form-create` | Dedicated create pages | `--layout-measure-form-create` |
+| `.layout-column-form-single` | A single-column create form (one stack of fields) | `--layout-measure-form-single` |
+| `.layout-column-content` | Prose: documentation, blog | `--layout-measure-content` |
+| `.layout-column-site` | The marketing site frame (hero, sections, footer) | `--layout-measure-site` |
 
 ## Devices: window or box
 
@@ -96,6 +96,11 @@ follows the nearest container.
   `<dd>`. The end of a name is often what tells two apart, and touch has no hover.
 - Never hand-roll a page cap: no `mx-auto max-w-[1200px]` or `max-w-7xl` on a page root.
 - Never use `w-full` to mean full-bleed. Full-bleed is the absence of a container class.
+- Never leave a `Card`, `StatTile` or `ChartCard` without a width as a direct child of a flex row:
+  they have no intrinsic width and collapse to their content. Give it `class="w-full"` or wrap it in
+  an element with `flex-1` (`azion-ui/require-container-width`).
+- Never size a page body with `calc(100vh - …)`: inside `ConsoleLayout`, put `data-layout-fill` on its
+  root (`azion-ui/no-viewport-height-calc`).
 - Never add a third rhythm step (`gap-12`, `mt-16`) between sections or groups.
 - Never stack two regions of a page closer than the group step (`--layout-group-gap`): a banner
   (`Alert`), a card or a framed table never sits flush against the next card or section heading.

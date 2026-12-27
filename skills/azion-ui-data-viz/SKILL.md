@@ -1,8 +1,8 @@
 ---
 name: azion-ui-data-viz
-description: The token adapter that maps charts onto @aziontech/theme — every series color derived from the --color-* families (never hex), computed tokens re-read on a data-theme change so a canvas re-themes (SVG re-themes for free), and the chart's loading/empty/error surface rendered with Azion UI components. For chart-form and palette theory, use the generic dataviz skill; this skill covers only mapping that onto theme tokens. Use when building or reviewing a chart, dashboard, or KPI tile in an Azion UI app.
+description: Charts and figures on @aziontech/ui. Use when you build or review a chart, a dashboard, a KPI tile or any data figure in an Azion UI app. Picks the chart component for the question, takes every colour from the theme's --chart-* role (never hex) in light and dark, sets the loading, refetching, empty and error state through the component's own props, and formats figures and deltas.
 status: active
-last_updated: 2026-11-26
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-tokens, azion-ui-component-states, ui-verify]
 ---
@@ -13,23 +13,19 @@ enforced_by: [azion-ui-tokens, azion-ui-component-states, ui-verify]
 
 A chart muddy in one theme, or spinning forever on an empty dataset, is broken the same way a
 mis-tokened button is, and Azion Console is an observability product, so charts are a primary
-surface, not decoration. This pattern is the **token adapter**: it takes the charting decisions and
-realizes them in `@aziontech/theme`. **For chart-form (which form answers which question) and palette
-theory (categorical / sequential / diverging, contrast math, color-blind pairing), see the generic
-`dataviz` skill; this pattern covers only mapping that onto `@aziontech/theme` tokens**: reaching for
-the shipped chart components first (`Chart`, `DonutChart`, `StatTile`, `ChartCard`), taking every
-color from the validated `--chart-*` role (never hex, never a hand-picked `--color-*` step),
-re-reading computed tokens on a `data-theme` change when a canvas library is unavoidable, and
-rendering the chart's loading / empty / error surface with Azion UI components.
+surface, not decoration. This pattern picks the chart for the question, then realizes it in
+`@aziontech/theme`: reaching for the shipped chart components first (`Chart`, `DonutChart`, `StatTile`,
+`ChartCard`), taking every color from the validated `--chart-*` role (never hex, never a hand-picked
+`--color-*` step), re-reading computed tokens on a `data-theme` change when a canvas library is
+unavoidable, and passing the chart's loading, empty and error state to the component that draws it.
 
 ## How to use
 
-- [Charts and figures](../azion-ui-data-viz/SKILL.md): apply the token mapping to any chart, dashboard, or KPI tile you build in this
-  conversation. Pick the form and the palette **kind** with the generic `dataviz` skill first, then map
-  it onto tokens here.
-- `/azion-ui-data-viz <file>`: review the file's charts and report, per gap: the quoted line, the token
-  problem (off-token color, no theme re-read, missing state, non-tabular figures), and the concrete
-  token-mapped fix. Form and palette-kind review belong to the generic `dataviz` skill.
+- Apply it to any chart, dashboard, or KPI tile you build in this conversation: pick the form from the
+  question first, then the palette **kind**, then map it onto tokens.
+- `/azion-ui-data-viz <file>`: review the file's charts and report, per gap: the quoted line, the problem
+  (a form that does not answer the question, an off-token color, no theme re-read, a missing state,
+  non-tabular figures), and the concrete fix.
 
 ## How to find the components + tokens
 
@@ -48,30 +44,30 @@ Never guess an import path or a hex value. Resolve both from the contract:
   `imports` keys in **`node_modules/@aziontech/ui/catalog.json`**. A subpath that is not a key
   there does not exist.
 - **Tokens**: the `--chart-*` role in the `tokens` tree of the same **`catalog.json`**, or the human
-  catalog in **`node_modules/@aziontech/ui/docs/STYLEGUIDE.md`**. Derive every chart color from
+  catalog in the **`azion-ui-tokens`** rule (or the MCP `list_tokens`). Derive every chart color from
   it: never a raw hex.
 
 ## Pick the chart for the question
 
-| The question                                                     | Use                                                       | Not                                                                  |
-| ---------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------- |
-| How a value changes over time                                    | `Chart` with `Chart.Line` or `Chart.Area`                 | a `DonutChart` of time buckets                                       |
-| Separate categories compared                                     | `Chart` with `Chart.Bar`                                  | a line between unrelated categories                                  |
-| Event volume per time bucket (a log histogram)                   | `Chart.Bar type="histogram"`                              | gapped bars                                                          |
-| Parts of a whole, up to about five                               | `DonutChart`                                              | a donut with ten slices (use `BarList`)                              |
-| A ranked top list (top paths, top countries)                     | `BarList`                                                 | a `Table` with hand-drawn bars                                       |
-| A value inside a fixed range (CPU, quota, cache hit rate)        | `GaugeChart`                                              | a `DonutChart` with one slice                                        |
-| How much of a limit is used, in a row or a card (storage, quota) | `Meter`                                                   | a `GaugeChart` in a table cell, or a `Progress` (that tracks a task) |
-| A metric by country                                              | `MapChart`                                                | `NetworkMap` (that is the Azion network map)                         |
-| The recent shape of a metric beside its number, in a row         | `SparkChart`                                              | a full `Chart` squeezed into a cell                                  |
-| Uptime or status day by day                                      | `Tracker`                                                 | a row of hand-coloured boxes                                         |
-| How much happened each day of a year (contributions)             | `ContributionGraph`                                       | a `Tracker` or a grid of hand-coloured boxes                         |
-| One headline number, with its change                             | `StatTile` (several in one card: `StatTileGroup`)         | a `Card` with a large number typed in                                |
-| A chart with its title, period and actions on a dashboard        | `ChartCard` (in a `DashboardGrid` when widgets rearrange) | a `Card` composed by hand around a chart                             |
+| The question | Use | Not |
+| --- | --- | --- |
+| How a value changes over time | `Chart` with `Chart.Line` or `Chart.Area` | a `DonutChart` of time buckets |
+| Separate categories compared | `Chart` with `Chart.Bar` | a line between unrelated categories |
+| Event volume per time bucket (a log histogram) | `Chart.Bar type="histogram"` | gapped bars |
+| Parts of a whole, up to about five | `DonutChart` | a donut with ten slices (use `BarList`) |
+| A ranked top list (top paths, top countries) | `BarList` | a `Table` with hand-drawn bars |
+| A value inside a fixed range (CPU, quota, cache hit rate) | `GaugeChart` | a `DonutChart` with one slice |
+| How much of a limit is used, in a row or a card (storage, quota) | `Meter` | a `GaugeChart` in a table cell, or a `Progress` (that tracks a task) |
+| A metric by country | `MapChart` | `NetworkMap` (that is the Azion network map) |
+| The recent shape of a metric beside its number, in a row | `SparkChart` | a full `Chart` squeezed into a cell |
+| Uptime or status day by day | `Tracker` | a row of hand-coloured boxes |
+| How much happened each day of a year (contributions) | `ContributionGraph` | a `Tracker` or a grid of hand-coloured boxes |
+| One headline number, with its change | `StatTile` (several in one card: `StatTileGroup`) | a `Card` with a large number typed in |
+| A chart with its title, period and actions on a dashboard | `ChartCard` (in a `DashboardGrid` when widgets rearrange) | a `Card` composed by hand around a chart |
 
 ## Map the palette kind onto the `--chart-*` role
 
-The generic `dataviz` skill decides the palette **kind**; the role already realizes each one,
+Decide the palette **kind** from what the colors tell apart; the role already realizes each one,
 validated for color-vision separation and 3:1 contrast in both themes:
 
 - **Categorical** (distinct series, no order): `--chart-series-1` … `--chart-series-8`, in a fixed
@@ -79,9 +75,9 @@ validated for color-vision separation and 3:1 contrast in both themes:
   generate or reuse a hue.
 - **Severity never takes a series slot.** A severity scale (critical, high, medium, low) is coloured
   with `--severity-*` (or `--chart-status-*` for a state), never with `--chart-series-*`, and a series
-  never borrows a severity colour. `--severity-high` and `--chart-series-4` are both orange: the
-  design owner accepted that look (2026-11-16), so a "High" bar next to series 4 stays as it is:
-  the legend and the label tell them apart. Do not move either token or re-order the series to
+  never borrows a severity colour. `--severity-high` and `--chart-series-4` are both orange: that
+  look is accepted, so a "High" bar next to series 4 stays as it is: the legend and the label tell
+  them apart. Do not move either token or re-order the series to
   avoid it.
 - **Sequential** (magnitude, e.g. a heatmap): `--chart-sequential-1` (lowest) … `--chart-sequential-7`.
 - **Diverging** (+/- around a midpoint): `--chart-diverging-negative` (orange), `--chart-diverging-neutral`,
@@ -153,11 +149,61 @@ palette to `@aziontech/theme` or hand-pick colours per chart.
 
 ## States — a chart is a data-backed view
 
-A chart fetches, so it owns the full state surface, rendered **in the chart's own box** (never a
-blank rectangle): **loading**: `Skeleton` sized to the chart area, reserving the layout so it doesn't
-reflow; **empty**: `EmptyState` ("No requests in this window", + a range/filter action); **error**:
-a `Alert severity="danger"` with what failed and a retry. The trigger comes from the consuming app's
-data layer; Azion UI ships the rendering of each state. Full matrix in [Loading, empty and error states](../azion-ui-states/SKILL.md).
+A chart fetches, so it owns the full state surface, and the component draws every state **in its own
+box**, at the size of the plot. Pass the state; never compose a `Skeleton`, an `EmptyState` or an
+`Alert` in place of the chart:
+
+| State | Pass | What it draws |
+| --- | --- | --- |
+| First load | `loading` | a skeleton the size of the plot, so nothing reflows |
+| New range or refresh | `refetching` | the previous marks, dimmed, until the new data arrives |
+| No data in the range | an empty series, `empty-title`, `empty-description` | the empty state |
+| Filters hide everything | the same, with a Clear filters button in the `empty-actions` slot | the empty state with its action |
+| The request failed | `error` (the message) and `@retry` | the message and Try again |
+
+`Chart`, `DonutChart`, `BarList`, `GaugeChart` and `MapChart` take all of these. `Tracker` and `ContributionGraph` take `loading`, `error` and `@retry`. `StatTile`
+takes `loading` and `error`, and a `value` of `null` prints a dash. Try again shows only when the page
+listens to `retry`.
+
+```vue requests-chart.vue
+<script setup lang="ts">
+  import Chart, { type ChartSeries } from '@aziontech/ui/chart'
+
+  defineProps<{
+    labels: Date[]
+    series: ChartSeries[]
+    pending: boolean
+    message: string
+  }>()
+
+  const emit = defineEmits<{ retry: [] }>()
+</script>
+
+<template>
+  <Chart
+    :labels="labels"
+    :series="series"
+    :loading="pending && !series.length"
+    :refetching="pending && series.length > 0"
+    :error="message"
+    empty-title="No requests in this range"
+    empty-description="Pick a longer time range."
+    aria-label="Requests over time"
+    @retry="emit('retry')"
+  >
+    <Chart.Grid />
+    <Chart.Axis type="x" />
+    <Chart.Axis type="y" />
+    <Chart.Line />
+  </Chart>
+</template>
+```
+
+Only a figure that is not one of these components (a custom SVG or canvas) composes its states by hand,
+in the figure's own box, never a blank rectangle: a `Skeleton` sized to the figure, an `EmptyState` with
+a range or filter action, and an `Alert severity="danger"` that says what failed, with Try again. The
+trigger always comes from the consuming app's data layer. Full matrix in
+[Loading, empty and error states](../azion-ui-states/SKILL.md).
 
 ## Numbers — tabular figures, deltas read good or bad
 
@@ -253,8 +299,8 @@ Because every color is a token, the chart works in light **and** dark with no pe
 
 Only the hex ban is machine-checked: the **token lint** blocks any hex / rgb-hsl / Tailwind-palette
 literal in a chart's colors, so an off-token series fails the build. The canvas theme re-read, the
-state surface, and `tabular-nums` are **review**, not a hook, and form choice, palette kind, contrast,
-and anatomy live in the generic `dataviz` skill and are review there. The `/azion-ui-verify` skill
+state surface, and `tabular-nums` are **review**, not a hook, and so are
+form choice, palette kind, contrast and anatomy. The `/azion-ui-verify` skill
 screenshots the chart in light and dark as the paired visual check; use it to confirm the theme claim
 above rather than eyeballing one mode.
 
@@ -274,10 +320,11 @@ above rather than eyeballing one mode.
 - `--chart-status-*` means status only: never a categorical accent; series slots follow
   declaration order and never cycle.
 - Severity never takes a series slot, and a series never takes a severity colour.
-- Every chart renders loading, empty, and error inside its own box (`Skeleton` / `EmptyState` /
-  `Alert`): no blank async rectangle.
+- Every chart renders loading, empty, and error inside its own box, through its own `loading`,
+  `refetching`, `error` and `empty-title` props: no blank async rectangle, and no hand-made state around
+  a chart component.
 - `tabular-nums` on every figure that stacks in a column or updates in place.
-- Pick the form and the palette kind with the generic `dataviz` skill **before** mapping onto tokens.
+- Pick the form and the palette kind **before** mapping onto tokens.
 
 ## Review output
 
@@ -291,17 +338,16 @@ For `/azion-ui-data-viz <file>`, list gaps grouped by chart. Each:
 
 ✗ TrafficChart.vue:88  v-if="data.length" with no empty/error branch
   state: Empty + Error missing — a failed or empty range renders a blank canvas.
-  fix: Skeleton sized to the chart box while loading; EmptyState + Alert severity="danger" (retry).
+  fix: drop the v-if and pass :loading, :error, @retry and empty-title to Chart.
 ```
 
 End with: `charts token-mapped + complete` or `N gaps — fix before ship`.
 
 ## How to check it works
 
-- Every color is a `--chart-*` token; the palette kind (chosen with the generic `dataviz` skill)
-  is realized via the role; status tokens used for status only.
+- Every color is a `--chart-*` token; the palette kind is realized via the role; status tokens used for status only.
 - SVG marks pass `var()` directly; canvas marks re-read computed tokens on a `data-theme` change.
-- Loading (`Skeleton`), empty (`EmptyState`), and error (`Alert`) render in the chart's box.
+- Loading, refetching, empty and error render in the chart's box, from the component's own props.
 - `tabular-nums` on every stacked/updating figure.
 - Verified in light and dark (`/azion-ui-verify` screenshots both).
-- Form and palette chosen with the generic `dataviz` skill before token mapping.
+- The form answers the question (Pick the chart for the question).

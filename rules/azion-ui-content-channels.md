@@ -4,14 +4,14 @@ A content component (a diagram, a table, a callout, a card, stats, a quote, logo
 written once and used in three places where a person writes content. Each place is a channel the
 component is available in, and a content component is available in all three unless the Azion UI
 channel registry records why not. A fourth channel, `chat`, is Generative UI (below). A channel is
-what the [Surfaces](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/SURFACES.md) page
+what the Surfaces page (`node_modules/@aziontech/ui/docs/SURFACES.md`)
 calls a surface.
 
-| Channel | Who writes it                     | What you write                                                                        |
-| ------- | --------------------------------- | ------------------------------------------------------------------------------------- |
-| `app`   | a developer, in an app or block   | `import FlowDiagram from '@aziontech/ui/flow-diagram'`                                |
-| `docs`  | a docs author, in a Markdown page | a tag `DocMarkdown` renders: `<FlowDiagram nodes={[…]} edges={[…]} />`                |
-| `site`  | the marketing site's page JSON    | an entry `SitePage` renders: a page section by `_id`, or a scene a band draws by name |
+| Channel | Who writes it | What you write |
+| --- | --- | --- |
+| `app` | a developer, in an app or block | `import FlowDiagram from '@aziontech/ui/flow-diagram'` |
+| `docs` | a docs author, in a Markdown page | a tag `DocMarkdown` renders: `<FlowDiagram nodes={[…]} edges={[…]} />` |
+| `site` | the marketing site's page JSON | an entry `SitePage` renders: a page section by `_id`, or a scene a band draws by name |
 
 The catalog lists the channels a component is wired for (`channels` on its entry, and the `channels`
 legend at the top), so `get_component` tells you which channels a component is available in before
@@ -27,7 +27,7 @@ time, the ones that work from JSON alone; they form the generative catalog
 for a tool's result with the `tool` slot of the `ai/ai-chat` block, and for a typed answer with its
 `structured` slot. Component pages list the four channels under **Available in**: Vue app,
 Generative UI, Docs (MDX) and Site (page JSON). The four side by side:
-[Surfaces](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/SURFACES.md).
+`node_modules/@aziontech/ui/docs/SURFACES.md`.
 
 A coding agent is not a channel. It reaches every component, content or not, and writes its Vue
 import, its Markdown tag, its page JSON or its tree through the MCP server `@aziontech/ui-mcp`
@@ -105,6 +105,6 @@ import, its Markdown tag, its page JSON or its tree through the MCP server `@azi
 
 ## Why
 
-The owner's decision RV-F2-1 (2026-11-18): the app, the docs and the site show the same things
-(a request path, a pricing table, a quote), and two copies drift. One component with three content
+The app, the docs and the site show the same things (a request path, a pricing table, a quote), and
+two copies drift. One component with three content
 channels keeps one look, one accessibility contract and one place to fix.

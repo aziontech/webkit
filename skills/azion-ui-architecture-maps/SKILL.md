@@ -1,8 +1,8 @@
 ---
 name: azion-ui-architecture-maps
-description: How to draw a customer's whole architecture with FlowDiagram (the one diagram component) — who connects on the left, Azion in the middle, clouds, runtimes and data on the right — from a plain request such as "draw our architecture" or "show the attack path to the database". Covers the data model (nodes, groups, edges), which type or logo each piece takes, how to mark Azion and other providers, the eight common shapes, and how to check the result. Use when a screen, docs page or site band shows an architecture, a topology, an attack path or how traffic reaches an app.
+description: How to draw a customer's whole architecture with FlowDiagram (the one diagram component) — who connects on the left, Azion in the middle, clouds, runtimes and data on the right — from a plain request such as "draw our architecture" or "show the attack path to the database". Covers the data model (nodes, groups, edges), which type or logo each piece takes, how to mark Azion and other providers, the common shapes, and how to check the result. Use when a screen, docs page or site band shows an architecture, a topology, an attack path or how traffic reaches an app.
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-example-data, azion-ui-content-channels, ui-verify]
 ---
@@ -32,7 +32,8 @@ its data. Each shape below is one example file in `examples/flow-diagram/`.
 
 ## When not to use
 
-- One chain of resources with metrics and bind controls: use `FlowDiagram`.
+- One chain of resources with metrics and bind controls: draw only that chain, from `origin-behind-azion.vue`,
+  or copy the block that already draws it (`detail/detail-resource`).
 - An official marketing drawing of an Azion product: use `Diagram`.
 - Locations on a world map: use `NetworkMap`.
 
@@ -40,7 +41,7 @@ its data. Each shape below is one example file in `examples/flow-diagram/`.
 
 1. **List the pieces** in the request and pick a `type` for each from the table below. A piece
    with a known brand gets the brand logo as `icon` and keeps its `type` (`{ type: 'database',
-icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
+   icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
 2. **Frame them.** One group for who connects (`type: 'internet'`), one group for Azion
    (`{ id: 'azion', title: 'Azion', type: 'azion' }`), one group per cloud or data center, and
    groups inside a cloud for a region, a network or a cluster (`group: '<parent id>'`).
@@ -116,59 +117,59 @@ icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
   without its own icon takes its category icon (`az-color az-google-cloud-category-databases`). The
   full list is the External › Clouds, Databases and Observability groups of `@aziontech/icons`. A
   CDN, WAF or DDoS product of another provider (CloudFront, AWS WAF, Azure Front Door) has no icon
-  here: it is `type: 'provider'`, as below.
+  here: it is `type: 'provider'`, as above.
 - **Your own servers and anything left exposed** sit in a `dashed` group ("Without Azion").
 
 ## Types
 
 Every node and group takes a `type`; it picks the icon. The full list, by job:
 
-| Job                | Types                                                                                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job | Types |
+| --- | --- |
 | People and devices | `internet`, `user`, `employee`, `tv`, `device`, `browser`, `sensor`, `vehicle`, `machine`, `store`, `partner`, `api-client`, `ai-agent`, `bot`, `attacker` |
-| Edge and network   | `azion`, `provider`, `dns`, `firewall`, `waf`, `load-balancer`, `api-gateway`, `router`, `vpn`, `mobile-network`                                           |
-| Places (groups)    | `cloud`, `region`, `data-center`, `network`, `cluster`                                                                                                     |
-| Compute            | `server`, `container`, `microservices`, `function`, `worker`, `managed-service`, `application`, `api`                                                      |
-| Data               | `database`, `cache`, `warehouse`, `data-lake`, `storage`, `disk`, `backup`, `queue`, `stream`, `search`, `vector-database`, `ai-model`                     |
-| Security           | `identity`, `identity-provider`, `secret`, `siem`, `vulnerability`                                                                                         |
-| Operations         | `monitoring`, `logs`, `alerting`, `pipeline`, `repository`, `registry`                                                                                     |
-| Business           | `payment`, `email`, `crm`, `commerce`, `analytics`, `cms`, `saas`, `media`, `game`, `music`                                                                |
+| Edge and network | `azion`, `provider`, `dns`, `firewall`, `waf`, `load-balancer`, `api-gateway`, `router`, `vpn`, `mobile-network` |
+| Places (groups) | `cloud`, `region`, `data-center`, `network`, `cluster` |
+| Compute | `server`, `container`, `microservices`, `function`, `worker`, `managed-service`, `application`, `api` |
+| Data | `database`, `cache`, `warehouse`, `data-lake`, `storage`, `disk`, `backup`, `queue`, `stream`, `search`, `vector-database`, `ai-model` |
+| Security | `identity`, `identity-provider`, `secret`, `siem`, `vulnerability` |
+| Operations | `monitoring`, `logs`, `alerting`, `pipeline`, `repository`, `registry` |
+| Business | `payment`, `email`, `crm`, `commerce`, `analytics`, `cms`, `saas`, `media`, `game`, `music` |
 
 ## Logos
 
 A brand logo goes in `icon` as `az-color az-<name>`. These ship in `@aziontech/icons`:
 
-| Kind                   | Logos                                                                                                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Clouds and platforms   | `amazon-web-services`, `microsoft-azure`, `google-cloud`, `oracle`, `digitalocean`, `kubernetes`, `openshift`, `docker`, `podman`, `helm`, `istio`, `linkerd`, `rancher`, `consul`                                                         |
-| Cloud services         | `amazon-s3`, `amazon-kinesis`, `google-bigquery`, `microsoft-entra`                                                                                                                                                                        |
-| Web servers, gateways  | `nginx`, `apache-http-server`, `envoy`, `kong`, `haproxy`                                                                                                                                                                                  |
-| Databases and data     | `postgresql`, `mysql`, `mariadb`, `mongodb`, `redis`, `cassandra`, `couchbase`, `neo4j`, `elasticsearch`, `opensearch`, `clickhouse`, `snowflake`, `databricks`, `minio`, `supabase`, `neon`, `turso`, `tidb`, `upstash`, `dbt`, `airflow` |
-| Messaging and streams  | `apache-kafka`, `rabbitmq`, `nats`, `apache-pulsar`, `mqtt`, `apache-spark`, `apache-flink`                                                                                                                                                |
-| Observability          | `datadog`, `splunk`, `elastic`, `grafana`, `prometheus`, `kibana`, `opentelemetry`, `new-relic`, `sentry`, `fluentd`, `pagerduty`, `tableau`, `looker`                                                                                     |
-| Identity and secrets   | `okta`, `auth0`, `keycloak`, `microsoft-entra`, `hashicorp-vault`                                                                                                                                                                          |
-| Code and delivery      | `github`, `gitlab`, `bitbucket`, `github-actions`, `azure-devops`, `jenkins`, `argo`, `terraform`                                                                                                                                          |
-| Runtimes and languages | `linux`, `nodejs`, `python`, `java`, `go`, `php`, `dotnet`, `rust`, `spring`, `django`, `laravel`, `rails`, `nextjs`, `nuxt`, `react`, `vue`                                                                                               |
-| Business services      | `stripe`, `salesforce`, `hubspot`, `zendesk`, `sap`, `shopify`, `vtex`, `magento`, `wordpress`, `drupal`, `strapi`, `contentful`, `sanity`, `twilio`, `sendgrid`, `resend`                                                                 |
-| AI providers           | `openai`, `claude`, `gemini`, `mistral`, `meta`, `hugging-face`, `nvidia`                                                                                                                                                                  |
+| Kind | Logos |
+| --- | --- |
+| Clouds and platforms | `amazon-web-services`, `microsoft-azure`, `google-cloud`, `oracle`, `digitalocean`, `kubernetes`, `openshift`, `docker`, `podman`, `helm`, `istio`, `linkerd`, `rancher`, `consul` |
+| Cloud services | `amazon-s3`, `amazon-kinesis`, `google-bigquery`, `microsoft-entra` |
+| Web servers, gateways | `nginx`, `apache-http-server`, `envoy`, `kong`, `haproxy` |
+| Databases and data | `postgresql`, `mysql`, `mariadb`, `mongodb`, `redis`, `cassandra`, `couchbase`, `neo4j`, `elasticsearch`, `opensearch`, `clickhouse`, `snowflake`, `databricks`, `minio`, `supabase`, `neon`, `turso`, `tidb`, `upstash`, `dbt`, `airflow` |
+| Messaging and streams | `apache-kafka`, `rabbitmq`, `nats`, `apache-pulsar`, `mqtt`, `apache-spark`, `apache-flink` |
+| Observability | `datadog`, `splunk`, `elastic`, `grafana`, `prometheus`, `kibana`, `opentelemetry`, `new-relic`, `sentry`, `fluentd`, `pagerduty`, `tableau`, `looker` |
+| Identity and secrets | `okta`, `auth0`, `keycloak`, `microsoft-entra`, `hashicorp-vault` |
+| Code and delivery | `github`, `gitlab`, `bitbucket`, `github-actions`, `azure-devops`, `jenkins`, `argo`, `terraform` |
+| Runtimes and languages | `linux`, `nodejs`, `python`, `java`, `go`, `php`, `dotnet`, `rust`, `spring`, `django`, `laravel`, `rails`, `nextjs`, `nuxt`, `react`, `vue` |
+| Business services | `stripe`, `salesforce`, `hubspot`, `zendesk`, `sap`, `shopify`, `vtex`, `magento`, `wordpress`, `drupal`, `strapi`, `contentful`, `sanity`, `twilio`, `sendgrid`, `resend` |
+| AI providers | `openai`, `claude`, `gemini`, `mistral`, `meta`, `hugging-face`, `nvidia` |
 
 A brand that is not listed keeps its `type` icon and names the brand in `description`.
 
 ## The common shapes
 
-| Shape                | Example file              | What it shows                                                             |
-| -------------------- | ------------------------- | ------------------------------------------------------------------------- |
-| Whole architecture   | `architecture.vue`        | People and attackers, Azion, two clouds and an exposed data center        |
-| One app behind Azion | `origin-behind-azion.vue` | DNS, WAF, cache and Connectors in front of one origin                     |
-| Everything on Azion  | `azion-native.vue`        | Functions with KV, SQL, Object Storage and AI Inference, no other cloud   |
-| Hybrid               | `hybrid.vue`              | A cloud and an on-premises data center over a VPN                         |
-| Migration            | `migration.vue`           | Another provider, dashed, beside Azion, both reaching the same origin     |
-| API platform         | `api-platform.vue`        | Apps, partners and agents to an API gateway and microservices in a region |
-| AI application       | `ai-application.vue`      | AI Gateway and AI Inference, a vector database and an LLM provider        |
-| Devices and stores   | `iot-and-stores.vue`      | Sensors, vehicles and terminals to a stream, a data lake and a warehouse  |
-| Observability        | `observability.vue`       | Data Stream and metrics to monitoring, logs, SIEM and alerts              |
-| Attack path          | `attack-path.vue`         | `highlightedKeys` lights one path, written as steps beside the map        |
-| Many clouds          | `multi-cloud.vue`         | Big clouds start closed with `v-model:open-keys`                          |
+| Shape | Example file | What it shows |
+| --- | --- | --- |
+| Whole architecture | `architecture.vue` | People and attackers, Azion, two clouds and an exposed data center |
+| One app behind Azion | `origin-behind-azion.vue` | DNS, WAF, cache and Connectors in front of one origin |
+| Everything on Azion | `azion-native.vue` | Functions with KV, SQL, Object Storage and AI Inference, no other cloud |
+| Hybrid | `hybrid.vue` | A cloud and an on-premises data center over a VPN |
+| Migration | `migration.vue` | Another provider, dashed, beside Azion, both reaching the same origin |
+| API platform | `api-platform.vue` | Apps, partners and agents to an API gateway and microservices in a region |
+| AI application | `ai-application.vue` | AI Gateway and AI Inference, a vector database and an LLM provider |
+| Devices and stores | `iot-and-stores.vue` | Sensors, vehicles and terminals to a stream, a data lake and a warehouse |
+| Observability | `observability.vue` | Data Stream and metrics to monitoring, logs, SIEM and alerts |
+| Attack path | `attack-path.vue` | `highlightedKeys` lights one path, written as steps beside the map |
+| Many clouds | `multi-cloud.vue` | Big clouds start closed with `v-model:open-keys` |
 
 ## In docs and on the site
 

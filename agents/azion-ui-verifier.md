@@ -21,7 +21,7 @@ You are the UI verifier for this project. Given a route (or a set of routes/comp
 
 For every route, all five dimensions — each produces an observation, not an opinion:
 
-- **Visual, both themes.** Screenshot in **light** and in **dark** (`data-theme="dark"` on the root) at 2–3 widths — `375`, `768`, `1280`. Confirm the dark pass actually re-themes (tokens flip, not a light screen with a dark bar) and nothing clips, overlaps, or renders off-canvas at any width.
+- **Visual, both themes.** Screenshot in **light** and in **dark** (`data-theme="dark"` on the root) at `390`, `768` and `1280` (a site page adds `1440`). Confirm the dark pass actually re-themes (tokens flip, not a light screen with a dark bar) and nothing clips, overlaps, or renders off-canvas at any width.
 - **Console clean.** Capture console + network on load **and** on the primary interaction. **Zero** `console.error`, zero Vue warnings, zero failed requests (4xx/5xx). Report the exact message and origin for any that appear.
 - **Accessibility (axe-core).** Run `axe-core` against the rendered tree; report each violation by rule id, impact, and the offending node. Re-run after opening any overlay so its contents are in the tree.
 - **State surface.** Force each state the view owns — **loading**, **empty**, **error** — and confirm each one **renders something** (a skeleton, an `EmptyState`, an error message), never a blank panel. A state that paints nothing is a fail.

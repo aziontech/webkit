@@ -1,3 +1,5 @@
+> Historical review of 2026-11-18, superseded by decisions WN01 to WN10. The current standard is `contributing/rules/naming.md`, sections 24 and 25: every list shows the full name (`HeroSection`), and the docs group is "Website sections".
+
 # Website components: split and naming review
 
 Date: 2026-11-18. Branch: `review/website-naming` (local, not pushed). Status: **proposed, waiting

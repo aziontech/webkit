@@ -62,7 +62,7 @@ test('an external or empty link is never routed', () => {
 
 test('every root file the For AI page links opens as a file', () => {
   const ai = readFileSync(new URL('../../../packages/ui/docs/AI.md', import.meta.url), 'utf8')
-  const files = [...ai.matchAll(/\]\((\/[^)\s]+)\)/g)]
+  const files = [...ai.matchAll(/\]\((?:https:\/\/design\.azion\.run)?(\/[^)\s]+)\)/g)]
     .map((match) => match[1] ?? '')
     .filter((href) => /\.[a-z0-9]+$/i.test(href.split(/[?#]/, 1)[0] ?? ''))
   assert.ok(files.includes('/llms.txt'))

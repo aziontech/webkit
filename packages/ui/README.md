@@ -1,13 +1,13 @@
 # @aziontech/ui
 
 Azion's design system for Vue 3 — more than 250 accessible, token-driven components, plus the
-tooling that keeps every project using them on-pattern: an ESLint plugin (every rule
-`error`), a Stylelint config, an MCP server that guides AI coding tools, and a CLI that
+tooling that keeps every project using them on-pattern: an ESLint plugin (every rule an
+`error`, except the heuristics, which warn), a Stylelint config, an MCP server that guides AI coding tools, and a CLI that
 wires it all in one command.
 
 - **Docs site:** every component with its examples live beside their source, every block in every state, and the foundations.
 - **Surfaces:** [where a component renders: a Vue app, Generative UI, a docs page and a site page](./docs/SURFACES.md).
-- **Guidelines:** the one-page digest of how to use Azion UI on-pattern ships in the package, at `node_modules/@aziontech/ui/docs/GUIDELINES.md`.
+- **Guidelines:** the short guide to how to use Azion UI on-pattern ships in the package, at `node_modules/@aziontech/ui/docs/GUIDELINES.md`.
 
 Install it and render a first component with the first three steps below. Using Claude Code, Cursor or
 another AI coding tool? Do step 1, then read "Using Azion UI with an AI agent" further down.
@@ -37,11 +37,12 @@ npx @aziontech/ui create my-app --template app   # or site, docs
 ```
 
 Need only some screens (most apps)? Start a Vue app with TypeScript and Vue Router
-(`npm create vue@latest my-app`), run `git init`, `npx @aziontech/ui init` and
-`npx @aziontech/ui add shell/shell-console`, then add one demo flow per screen
-(`npx @aziontech/ui add flow` lists them; `--page <name>` takes some of a flow's pages). A flow
-writes its routes to `src/router/flows/<name>.ts`: import it in `src/router/index.ts` and spread it
-into `routes`. A flow runs on sample data: replace it in your own pages and glue (`src/pages`,
+(`npm create vue@latest my-app`), run `git init` and `npx @aziontech/ui init`, then add one demo flow
+per screen (`npx @aziontech/ui add flow` lists them; `--page <name>` takes some of a flow's pages).
+The first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no
+flow fits. A flow
+writes its routes: import `./flows` once in `src/router/index.ts` and spread it into `routes`; later
+flows need no new line. A flow runs on sample data: replace it in your own pages and glue (`src/pages`,
 `src/lib`), never in the block copies.
 
 ### 2 · Add the theme CSS
@@ -138,9 +139,10 @@ state in a resizable frame. Copy a block into your app with `npx @aziontech/ui a
 
 ### 5 · Stay on-pattern (the lint does the remembering)
 
-`init` enables the Azion UI ESLint preset, where **every rule is an `error`** — wrong
-imports, deep/internal paths, style overrides on components, hardcoded colors, and
-deprecated components fail your lint instead of shipping:
+`init` enables the Azion UI ESLint preset. Wrong imports, deep or internal paths, style overrides
+on components, hardcoded colors and deprecated components are **errors**: they fail your lint instead
+of shipping. The rules that guess from names, comments or the template only warn. The rule
+`azion-ui-lint` (in `.agents/rules/`) lists each one with its level and its reason:
 
 ```js eslint.config.js
 // eslint.config.js
@@ -185,7 +187,7 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
    - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
    - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
    - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
-2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
+2. Before writing any UI, read `AGENTS.md` and the `azion-ui-usage` skill in `.agents/skills/`. Then, for each task, open only the skill and the rules the index in `AGENTS.md` names for it (for a console, `azion-ui-navigation` first). The invariants in `AGENTS.md` always apply. Use the `azion-ui` MCP server for every lookup.
 3. Import correctly.
    - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
    - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
@@ -243,11 +245,12 @@ repository. How to propose a change is in its
 
 ## Packages
 
-| Package            | What it is                                                 |
-| ------------------ | ---------------------------------------------------------- |
-| `@aziontech/ui`    | The components + eslint-plugin, stylelint-config, MCP, CLI |
-| `@aziontech/theme` | Design tokens, Tailwind v4 theme, fonts (`@import`)        |
-| `@aziontech/icons` | The icon font (CSS/woff2) + catalog                        |
+| Package             | What it is                                                       |
+| ------------------- | ---------------------------------------------------------------- |
+| `@aziontech/ui`     | The components, the ESLint plugin, the Stylelint config, the CLI |
+| `@aziontech/ui-mcp` | The MCP server that answers from the installed catalog           |
+| `@aziontech/theme`  | Design tokens, Tailwind v4 theme, fonts (`@import`)              |
+| `@aziontech/icons`  | The icon font (CSS/woff2) + catalog                              |
 
 ## Requirements
 

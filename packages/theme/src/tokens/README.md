@@ -72,6 +72,7 @@ packages/theme/
     │   ├── typography.js        # text-* bundles: font-size + line-height + letter-spacing
     │   ├── layout.js            # layout-* tokens (var() refs only) + layout utilities
     │   ├── interaction.js       # focus-ring* and popup-* utilities (@apply of the class lists they replace)
+    │   ├── height.js            # height-control-*, height-row-*, height-cell-*, height-bar-*, height-touch + bar-* utilities
     │   ├── z-index.js           # z-control, z-control-overlay
     │   └── code.js              # code editor metrics
     ├── token-ref.js             # tokenRef helper + isTokenRef guard + assertResolvedRefs
@@ -88,10 +89,10 @@ Plain JS objects with literal values. Theme-invariant.
 
 ```js
 // tokens/primitives/colors/brand.js
-export const brandPrimitives = {
+export const brand = {
   primary: { 50: '#FFF5EF', 100: '#FFE7D8', /* … */ 500: '#F3652B', /* … */ 950: '#401602' },
-  accent: { 50: '#F6F6FF', /* … */ 500: '#8A84EC', /* … */ 950: '#0B0A19' },
-  absolute: { black: '#0A0A0A', white: '#FCFCFC' }
+  accent: { 50: '#F6F6FF', /* … */ 500: '#8A84EC', /* … */ 950: '#100F24' },
+  absolute: { black: '#0A0A0A', white: '#FAFAFA' }
 }
 ```
 
@@ -111,28 +112,29 @@ import { tokenRef } from '../token-ref.js'
 export const primary = {
   light: {
     primary: tokenRef('brand.primary.primary-500'),
-    'primary-mask': tokenRef('primitives.alpha.orange.100'),
-    'primary-hover': tokenRef('brand.primary.primary-600'),
+    'primary-mask': tokenRef('primitives.alpha.orange.200'),
+    'primary-selected': tokenRef('primitives.alpha.orange.200'),
     'primary-foreground': tokenRef('primitives.base.black')
   },
   dark: {
     primary: tokenRef('brand.primary.primary-500'),
-    'primary-mask': tokenRef('primitives.alpha.orange.100'),
-    'primary-hover': tokenRef('brand.primary.primary-600'),
-    'primary-foreground': tokenRef('primitives.base.white')
+    'primary-mask': tokenRef('primitives.alpha.orange.200'),
+    'primary-selected': tokenRef('primitives.alpha.orange.200'),
+    'primary-foreground': tokenRef('primitives.base.black')
   }
 }
 ```
 
 ### Responsive semantic data
 
-Spacing and typography use a per-breakpoint table that `build-tokens.mjs` flattens into `@media` overrides plus matching classes (`.gap-…`, `.p-…`, `.text-…`).
+Spacing and typography use a per-breakpoint table that `build-tokens.mjs` flattens into `@media` overrides plus matching classes (`.gap-spacing-…`, `.p-spacing-…`, `.text-…`).
 
 ```js
 // tokens/semantic/spacing.js
 export const spacing = {
-  'gap-sm': { _: '8px', md: '12px', xl: '16px' },
-  'gap-md': { _: '12px', md: '16px', xl: '24px' }
+  'spacing-xl': { _: '1.5rem', sm: '2rem', xl: '3rem' },
+  'spacing-lg': { _: '1rem', sm: '1.5rem' },
+  'spacing-md': { _: '1rem' }
   // …
 }
 ```
@@ -189,7 +191,7 @@ Output lands in `packages/theme/dist/`.
 
 No `tailwind.config.js` needed — v4 reads `@theme { … }` directly from the imported CSS.
 
-Utilities like `text-default`, `bg-surface`, `border-default`, `text-primary`, `gap-md`, `p-md`, `.text-heading-lg`, `animate-popup-scale-in`, etc. are then available everywhere.
+Utilities like `text-default`, `bg-surface`, `border-default`, `gap-spacing-md`, `p-spacing-md`, `text-heading-lg`, `animate-popup-scale-in`, etc. are then available everywhere.
 
 ### As JS objects (Node / build steps)
 
@@ -263,11 +265,11 @@ Only useful if you can't precompile and import `globals.css` — production usag
    // tokens/semantic/spacing.js
    export const spacing = {
      /* … */
-     'gap-2xl': { _: '32px', md: '40px', xl: '56px' }
+     'spacing-3xl': { _: '3rem', sm: '6rem', xl: '8rem' }
    }
    ```
 
-2. Give it a one-line purpose in `tokens/token-purpose.js`, then rebuild. `build-tokens.mjs` emits the base var in `:root`, per-breakpoint `@media` overrides, **and** a matching `.gap-2xl { gap: var(--gap-2xl) }` utility.
+2. Give it a one-line purpose in `tokens/token-purpose.js`, then rebuild. `build-tokens.mjs` emits the base var in `:root`, per-breakpoint `@media` overrides, **and** the matching `.gap-spacing-3xl` and `.p-spacing-3xl` classes.
 
 For typography bundles that need hover/focus without Tailwind utilities, add an optional `states` object (not flattened to CSS vars). Example — inline prose links in `typography.js`:
 

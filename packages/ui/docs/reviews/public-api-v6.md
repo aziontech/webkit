@@ -1,3 +1,5 @@
+> Historical snapshot of the 6.0 rename: it uses the old package name and lists names 6.0 removed. The current exports are in `packages/ui/scripts/api-snapshot.json` and `packages/ui/catalog.json`, and the renames in `packages/ui/docs/migration-v6-maps.md`.
+
 # Public API of v6 (M1.11)
 
 Every export path of `@aziontech/webkit` v6 (this branch; `package.json` still reads 5.11.0 until release-please cuts 6.0.0) (`package.json` `exports`, 754 paths) compared with `main`'s 5.11.0 (694 paths). Renames come from `src/cli/migrations/v6.json` `components` (the codemod rewrites them); removals from its `removed` map, each with the replacement `migrate v6` points to. Generated from the two `package.json` files; regenerate it when exports change.

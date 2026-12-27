@@ -432,8 +432,7 @@ a follow-up check of the router's trailing-slash handling for the index routes.
 ## Evidence files
 
 Screenshots taken for this review (not committed):
-`/tmp/claude-0/-root--t3-worktrees-webkit-t3-32b15713-6abaa662a8758bcc/3d8b302c-2e26-44c3-811e-418008ae0871/scratchpad/shots/`
-— `_-1920.png`, `_-1280.png`, `_-390.png` (home), `_foundations_color_-1920.png`,
+`_-1920.png`, `_-1280.png`, `_-390.png` (home), `_foundations_color_-1920.png`,
 `_foundations_color_-1280.png`, `_foundations_color_-390.png`,
 `_components_button_-1920.png`, `_components_button_-1280.png`, `_components_button_-390.png`,
 `_foundations_devices_-1280.png`, `_foundations_devices_-390.png`.

@@ -78,3 +78,76 @@ test('the office templates stay behind Azion SSO: noindex, not in site search or
   ])
     assert.doesNotMatch(read(file), /llms\/templates/, file)
 })
+
+const plain = (cell: string) => cell.replace(/\s*\(.*\)$/, '').trim()
+
+function tableRows(text: string, heading: string) {
+  const section = text.split(new RegExp(`^## ${heading}$`, 'm'))[1]?.split(/^## /m)[0] ?? ''
+  const rows = [...section.matchAll(/^\|(.+)\|$/gm)].map((row) =>
+    row[1].split('|').map((cell) => cell.trim())
+  )
+  const [head, , ...body] = rows
+  return body.map((row) => Object.fromEntries(head.map((name, index) => [plain(name), row[index]])))
+}
+
+function specStyles(text: string) {
+  const block = text.split(/^ {2}styles:$/m)[1]?.split(/^ {2}\w/m)[0] ?? ''
+  return new Map(
+    [...block.matchAll(/^ {4}([\w ]+): \{ (.+) \}$/gm)].map((line) => [
+      line[1],
+      Object.fromEntries(
+        [...line[2].replace(/\{[^}]*\}/g, '').matchAll(/(\w+): (-?[\d.]+)(?=[,\s]|$)/g)].map(
+          (pair) => [pair[1], Number(pair[2])]
+        )
+      )
+    ])
+  )
+}
+
+function styleDrift(text: string, model: 'slides' | 'documents') {
+  const styles = specStyles(text)
+  const drift: string[] = []
+  const rows = tableRows(text, model === 'slides' ? 'Type' : 'Styles')
+  for (const row of rows) {
+    const label = plain(row.Style)
+    const key =
+      model === 'documents'
+        ? label
+        : label === 'Small body'
+          ? 'small'
+          : label.toLowerCase().replaceAll(' ', '_')
+    const spec = styles.get(key)
+    if (!spec) {
+      drift.push(`${key}: missing`)
+      continue
+    }
+    const [before, after] = (row['Space before / after'] ?? '').split('/').map(Number.parseFloat)
+    const table: Record<string, number> =
+      model === 'slides'
+        ? { pt: Number.parseFloat(row.Size), leading_pt: Number.parseFloat(row.Leading) }
+        : { pt: Number.parseFloat(row.Size), line: Number.parseFloat(row.Line), before, after }
+    for (const [name, value] of Object.entries(table))
+      if (spec[name] !== undefined && spec[name] !== value)
+        drift.push(`${key}.${name}: table ${value}, spec ${spec[name]}`)
+  }
+  return { drift, count: rows.length }
+}
+
+test('the style tables and the spec for agents of the slides and documents models agree', () => {
+  for (const model of ['slides', 'documents'] as const) {
+    const text = read(`content/templates/${model}.md`)
+    const { drift, count } = styleDrift(text, model)
+    assert.ok(count >= 11, model)
+    assert.deepEqual(drift, [], model)
+  }
+  const documents = read('content/templates/documents.md')
+  assert.deepEqual(
+    styleDrift(documents.replace(/^(\| Quote .*)\| 12 \/ 4 pt /m, '$1| 12 / 12 pt '), 'documents')
+      .drift,
+    ['Quote.after: table 12, spec 4']
+  )
+  assert.deepEqual(
+    styleDrift(documents.replace(/^ {4}Attribution: .*\n/m, ''), 'documents').drift,
+    ['Attribution: missing']
+  )
+})

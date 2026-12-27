@@ -51,6 +51,16 @@ Never guess an import path: files move. Resolve every primitive the same way:
 The surfaces this pattern uses, `alert`, `toast`, `field` (with its `Field.Description` / `Field.Error`), `field-error`, all resolve
 this way. Use **@aziontech/theme tokens** for spacing and color, never raw px or hex.
 
+## Read next
+
+This page decides the surface. Read the reference of the case before you write it:
+
+| The case | Read |
+| --- | --- |
+| Row 2: the server rejects a save and names one field, on a short or a long form | [A server rejection on a form](references/server-rejection.md) |
+| Row 4: sign in, sign up, reset password, MFA, or any other page without a session | [Errors on signed-out screens](references/signed-out.md) |
+| Row 3 and row 5: a request that failed, and a deploy, build or import that ends after the person left | [Async actions](../azion-ui-states/references/async-actions.md), of the states pattern |
+
 ## The one question
 
 > **What can the user do about it, and will they still be there when it lands?**
@@ -58,13 +68,13 @@ this way. Use **@aziontech/theme tokens** for spacing and color, never raw px or
 Everything below follows from that. The failure's HTTP status does not decide the surface: its
 _recoverability_ and the user's _presence_ do.
 
-| The failure…                                                     | Goes to                                                                                       | Carries                                            |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **1.** Empty or malformed input, caught before any request       | the **field itself** — its red `invalid` state and a `FieldError`                             | nothing — the field is the recovery                |
-| **2.** Server rejection **scoped to one field**                  | a **`Alert`** inside **that field's own section**, + the field's `invalid` state              | the fix, in words; on a long form, a scroll anchor |
-| **3.** Request failed, tied to **no** field (5xx, network)       | **`toast.error`**                                                                             | **Try again**                                      |
-| **4.** Anything on a **signed-out** screen                       | the **field** the user retypes; anything else **one `Alert` in the card** — auth never toasts | Try again only if the user can't fix it            |
-| **5.** A failure that arrives **after the user left the screen** | a **permanent, closable toast** — the only global surface                                     | the ways out (retry + an escape)                   |
+| The failure… | Goes to | Carries |
+| --- | --- | --- |
+| **1.** Empty or malformed input, caught before any request | the **field itself** — its red `invalid` state and a `FieldError` | nothing — the field is the recovery |
+| **2.** Server rejection **scoped to one field** | an **`Alert`** inside **that field's own section**, + the field's `invalid` state | the fix, in words; on a long form, a scroll anchor |
+| **3.** Request failed, tied to **no** field (5xx, network) | **`toast.error`** | **Try again** |
+| **4.** Anything on a **signed-out** screen | the **field** the user retypes; anything else **one `Alert` in the card** — auth never toasts | Try again only if the user can't fix it |
+| **5.** A failure that arrives **after the user left the screen** | a **permanent, closable toast** — the only global surface | the ways out (retry + an escape) |
 
 **One rule under all five rows: the error goes on the thing the user has to change.** One field to
 fix: that field, whether the browser or the server caught it. A section to fix: that section, plus
@@ -81,18 +91,22 @@ page itself is missing. The blocks that load a page or a list (the detail, view 
 take an `error` prop that is a message or a typed error, and decide the state from its status
 through `@aziontech/ui/utils/resource-error`:
 
-| `resourceErrorKind(error)` | Status        | The page shows                                                                                                                                        |
-| -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `permission`               | 401, 403      | a neutral state: who can grant access, no Try again                                                                                                   |
-| `not-found`                | 404, 410      | a neutral state with the way back to the list, no Try again                                                                                           |
-| `generic`                  | anything else | a list: a `ListState` with `error`, which draws **Try again** (`retry`); any other page: a danger `Alert` with the detail and **Try again** (`retry`) |
+| `resourceErrorKind(error)` | Status | The page shows |
+| --- | --- | --- |
+| `permission` | 401, 403 | a neutral state: who can grant access, no Try again |
+| `not-found` | 404, 410 | a neutral state with the way back to the list, no Try again |
+| `generic` | anything else | a list: a `ListState` with `error`, which draws **Try again** (`retry`); any other page: a danger `Alert` with the detail and **Try again** (`retry`) |
 
 Pass the API error as it came (`toResourceError` reads `status` or `statusCode`, `title`, `detail` or
 `message`, and `requestId` or `request_id`); `resourceErrorMessage` is the line to show.
 
+A 401 seldom gets that far. The request layer answers it before any block does: it clears the session and
+sends the person to sign-in with the reason. A block receives a 401 only on a surface that cannot open
+sign-in itself, and there it reads as `permission`.
+
 ## 1. Client-side validation → the field
 
-An empty or malformed value never reaches the server, so it never reaches a `Alert` or a toast. It
+An empty or malformed value never reaches the server, so it never reaches an `Alert` or a toast. It
 belongs on the control that holds it. Validate **on submit**, not on every keystroke:
 
 - **`required`** is static from the first render. It shows the Required marker on the label and draws
@@ -104,84 +118,16 @@ Mechanics (the `Field` triad, `aria-describedby`, submit-time validation, the lo
 **[Forms](../azion-ui-form/SKILL.md)**. In a settings row (`SettingsRow`, `@aziontech/ui/settings-row`) the message is a
 `FieldDescription` placed in the row's default slot right after the control, so it sits under the control
 inside the row's control column. The only rule this pattern adds: **client-side validation is the one thing that does
-not go in a `Alert`.** The `Alert` is for what the **server** said.
+not go in an `Alert`.** The `Alert` is for what the **server** said.
 
-## 2. Server rejection scoped to one field → a `Alert` in that section
+## 2. Server rejection scoped to one field → an `Alert` in that section
 
-The standard is the design sample's `/forms/error-validation` screen, shipped as the block
-**`state/state-form-validation`** (states SectionRejected, SectionReloading, SectionReloaded). Start from it.
-
-The case most apps get wrong. Two people work the same module: User 1 fills in a form and links a
-resource; User 2 deletes that resource through the API before User 1 saves. User 1's browser is never
-told: its copy of the list is simply stale. The create request is the moment the drift surfaces, and
-the API rejects it naming the field.
-
-This is neither field validation (nothing the user typed is malformed) nor a plain request failure
-(it _is_ tied to a field). It is a third case, and it decides the surface:
-
-```js create-page.vue
-try {
-  await createApplication(payload)
-} catch (error) {
-  if (error?.code === 'object_not_found' && error?.field === 'connectorId') {
-    // Field-scoped rejection → the section that owns the field…
-    originError.value =
-      `Connector "${connectorLabel(payload.connectorId)}" no longer exists. ` +
-      `Another user deleted it while you were filling in this form, so the ` +
-      `Application wasn't created. Nothing else was lost: reload the connector ` +
-      `list and select another one.`
-    // …plus the field's own red `invalid` state.
-    errors.connectorId = 'This connector no longer exists.'
-  } else {
-    // Unscoped → row 3.
-    toast.error('Could not create the application.', {
-      description: error?.message ?? 'Check your connection and try again.',
-      action: { label: 'Try again', onClick: () => submit() }
-    })
-  }
-} finally {
-  submitting.value = false // release the lock on success AND failure
-}
-```
-
-- **A toast is wrong here**: it dismisses itself and points nowhere, while the only place the user can
-  recover is one `Select`, possibly six sections down.
-- **The `Alert` renders inside that section's own heading region**, so the section that needs
-  attention carries the notice itself. Animate the region's height so nothing below it jumps.
-- **It stays until the user recovers**: no auto-dismiss on something that names a required action.
-- **The field takes its own state too.** The `Alert` says what happened; the red `invalid` field
-  says _which control_ to touch. Neither alone is enough on a long form.
-- **Nothing is lost.** The form keeps every value: the request was rejected, not partially applied.
-  Say so in the copy: that sentence is what stops the user from starting over.
-
-### On a long form, add a positional scroll anchor
-
-If the erroring section can be below the fold, telling the user is not enough: you have to _take_
-them there. Smooth-scroll the scroll container to the section's own offset, parked just under the top
-edge, then land focus on the field to fix:
-
-```js create-page.vue
-if (originError.value) {
-  await nextTick()
-  scrollToOriginAnchor() // primary: the section becomes the scroll anchor
-  focusConnector() // and the caret lands on the field, un-trapped
-}
-```
-
-Three details that decide whether this works:
-
-- **Move the user only after the lock is released.** The scope is `:disabled` while submitting, and a
-  disabled control cannot take focus.
-- **Compute the target container-relative** (`container.scrollTop + section.top - container.top -
-  offset`), so it is correct wherever the section sits and however far the container is already
-  scrolled.
-- **Re-assert once the message region has finished expanding.** At the first scroll the region is
-  still collapsed, so the container is shorter than it will be: near the end of a long form that is
-  enough for the browser to clamp the target and leave the section short of the anchor. A second call
-  after the expand is a no-op when the first one landed.
-- **Honour `prefers-reduced-motion`**: `behavior: 'auto'` instead of `'smooth'`.
-
-Focus is moved, not trapped: the rest of the form stays reachable by keyboard the whole time.
+The field held a valid value and the server refused it: the connector someone else deleted, the name
+already taken. The `Alert` inside that field's own section says what happened and what was not lost; the
+field's red `invalid` state says which control to touch. It stays until the person recovers, and on a long
+form the section is scrolled into view and the field takes focus, after the lock is released. The code,
+the copy and the scroll anchor are in [A server rejection on a form](references/server-rejection.md); the
+block is **`state/state-form-validation`**.
 
 ## 3. Unscoped request failure → `toast.error` + Try again
 
@@ -197,94 +143,21 @@ in `finally`) belong to **[Loading, empty and error states](../azion-ui-states/S
 
 ## 4. Signed-out screens → auth never toasts
 
-On the signed-out screens the placement question collapses to **one answer**, and it is the one most
-apps get backwards:
-
-> **Auth never toasts.** A credential the user retypes (a password, a code, a token) takes its error
-> on **its own field**, exactly like row 1. Every other outcome (including success) lands in **one
-> `Alert`, inside the card, in the same slot, at the same size.**
-
-A toast is wrong here for reasons that do not apply inside the console. There is exactly **one object
-on the page and the user cannot leave it**, so a notice that flies to a screen corner has travelled
-away from the only thing they are looking at. It **self-dismisses**, so the reason a sign-in failed can
-expire while the user is still typing. And it **stacks**: three attempts leave three corner cards
-saying the same thing, none of them near the fields.
-
-| Outcome                           | Status        | Severity                      | Carries   |
-| --------------------------------- | ------------- | ----------------------------- | --------- |
-| signed in / account created       | 200           | `success`                     | nothing   |
-| credentials rejected              | 401           | the password field, `invalid` | nothing   |
-| MFA code or token rejected        | 401 / 403     | its field, `invalid`          | nothing   |
-| the service itself is down        | 503           | `warning`                     | Try again |
-| request failed, tied to no field  | 500           | `danger`                      | Try again |
-| no answer came back               | (no response) | `warning`                     | Try again |
-| the address is already registered | 409           | `success`, as a new sign-up   | nothing   |
-
-With the placement settled, three decisions are left per outcome:
-
-1. **A 401 goes on the password field, in neutral words.** Sign-in asks for the email first and the
-   password on its own step, so the password is the only field on screen when it fails, and it is
-   where the user acts: the password is cleared, the field turns `invalid` with `Incorrect email or
-   password. Check both and try again.` and takes focus. What keeps the form from telling anyone which
-   addresses have an account is the copy, never the placement: never "wrong password", never "no
-   account with this email". A rejected MFA code or personal token goes on its field the same way, the
-   help text kept and the reason under it.
-2. **Whether the outcome carries an action, decided by whether the user can fix it.** After a 401 the
-   credentials are right there to retype, so a button would only repeat the form. A 503, a 500 and a
-   timeout are fixable by nobody, so the `Alert` carries the one move left (**Try again**) and stays
-   until it works. A 409 never shows as an error: the card answers with the same Check your inbox
-   notice as a new sign-up, because saying "already registered" tells anyone which addresses have an
-   account. The email the server sends to the owner says how to sign in or reset the password.
-3. **Severity follows certainty, not severity of tone.** A 500 is a failure: `danger`. A timeout is an
-   _unknown_, so `warning`: the POST may well have landed, so its copy must not claim the account was
-   not created.
-
-**Client-side validation is still row 1**, even here: an empty or malformed value is caught before any
-request and belongs on the field.
-
-Two rendering notes worth carrying over:
-
-- **`size="small"` on every auth `Alert`.** It sits inside a card under a heading: it is a notice on
-  the form, not a second banner competing with it.
-- **Put the copy in the default slot, not the `label` prop**, if any variant needs to slot links; and
-  animate the notice's entrance on a **wrapper**, not on `<Alert>` itself (the component sets an
-  inline `transition` on its own root, and an inline style beats a utility class).
+A credential the person retypes (a password, a code, a token) takes its error on **its own field**,
+exactly like row 1. Every other outcome, success included, lands in **one `Alert` inside the card**, in
+the same slot, at `size="small"`; **Try again** appears only when the person cannot fix it. The copy never
+says which addresses have an account. The outcomes with their status, severity and words are in
+[Errors on signed-out screens](references/signed-out.md); the block is **`auth/auth-sign-in`**.
 
 ## 5. The failure that outlives its screen → a permanent, closable toast
 
-A deploy takes tens of seconds, asks nothing of the user while it runs, and the whole point of it being
-async is that they are free to go elsewhere. So its error has nowhere on the originating page to land:
-that page may not be mounted when the failure arrives. This inverts everything above:
-
-| The failure arrives…                   | Report it in…                         |
-| -------------------------------------- | ------------------------------------- |
-| while the user is on the form          | a `Alert` in the owning section       |
-| scoped to one field they must fix      | + that field's `invalid` state        |
-| after they left, from a background job | a **toast** — the only global surface |
-
-Three things follow:
-
-1. **The run cannot live in the component.** Its timer, state and toast live at module scope in a small
-   store, so navigating away does not cancel it: the page unmounting is not an event the run hears.
-2. **Progress is a `loading` toast** (spinner, `duration: 0`, not closable). It is the only thing that
-   travels with the user through the whole app.
-3. **The error toast is permanent and closable.** `duration: 0`: a failure the user was not present for
-   must not expire unseen, and `closable: true`, because anything that never expires must be
-   dismissible by hand. It carries **both ways out**, **Edit** (the item that failed) and **Redeploy**,
-   because once dismissed the toast was the only reference to the failure on screen. Pass them as
-   `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` (the first two render; it
-   wins over `action`), not by rebuilding the toast body in the `Toaster` slot.
-
-The success counterpart is a closable toast with the default 6 second duration, and it carries the
-same **Edit** and **Redeploy**. The toast never points at a list of runs: no **View deployments**,
-no **View logs** as the only way out.
-
-The page that started the run also shows it while it is mounted: the run status as a `Tag` in the
-page heading (`Idle`, `Deploying`, `Failed`, `Deployed`) and, once it ends, the outcome as an `Alert`
-with the same two actions (a danger `Alert` with the reason over the stopped logs, or a success
-`Alert` naming where it is live). Use one toast id per run, so the progress toast turns into the
-outcome in place. The standard is the design sample's `/forms/async-deployment` screen, shipped as
-the block **`state/state-async-submit`**; every build and deploy screen follows it.
+A deploy takes tens of seconds and the person is free to go elsewhere, so its error may have no page to
+land on. While they are on the page the outcome shows there; once they left, the one global surface is a
+toast that never expires on its own (`duration: 0`), can be closed (`closable: true`) and carries both
+ways out, **Edit** and **Redeploy**. The run lives in the package run store, `useAsyncRun` from
+`@aziontech/ui/use-async-run`, never in the component. Progress, the outcome on the page and the store are
+in [Async actions](../azion-ui-states/references/async-actions.md); the block is
+**`state/state-async-submit`**.
 
 ## Severity, and the words
 
@@ -302,7 +175,8 @@ the block **`state/state-async-submit`**; every build and deploy screen follows 
 
 - **Never a toast for a field-level error.** If the user must fix a control, the error renders on or
   beside that control.
-- **Never a toast on a signed-out screen.** Every auth outcome lands in one `Alert` in the card.
+- **Never a toast on a signed-out screen.** A credential the person retypes takes its error on its field;
+  every other auth outcome is one `Alert` in the card.
 - **A field-scoped server rejection takes both surfaces**: the `Alert` in its section _and_ the
   field's red `invalid` state.
 - **Never auto-dismiss an error that names a required action.** `Alert`s stay until recovery;
@@ -331,7 +205,7 @@ For `/azion-ui-errors <file>`, list gaps. Each:
   fix: render Alert severity="danger" in the Origin section + set the field's invalid state.
 
 ✗ SignIn.vue:64  toast.error('Incorrect credentials')
-  rule: Auth never toasts — one Alert in the card, same slot, every outcome.
+  rule: Auth never toasts; a credential the user retypes takes its error on its field.
   fix: put the message on the password field (invalid + Field.Error); clear and refocus it.
 
 ✗ Deploy.vue:52  error toast uses the default duration
@@ -366,14 +240,14 @@ End with: `errors placed correctly` or `N gaps — fix before polish`.
   easiest.
 - Client-side validation renders on the field (red `invalid` + `FieldError`), never in a
   `Alert` or a toast.
-- Field-scoped server rejections render a `Alert` in the owning section **and** set that field's
+- Field-scoped server rejections render an `Alert` in the owning section **and** set that field's
   red `invalid` state, and say what was not lost.
 - On a long form, the erroring section is scroll-anchored and the field takes focus: after the
   lock is released, re-asserted after the message region expands, `prefers-reduced-motion` honoured.
 - Unscoped request failures use `toast.error` and carry `Try again`, with the lock released in
   `finally`.
-- No signed-out screen toasts: every auth outcome is one `size="small"` `Alert` in the card, and
-  only the outcomes the user cannot fix carry an action.
+- No signed-out screen toasts: a rejected credential is on its field, every other auth outcome is one
+  `size="small"` `Alert` in the card, and only the outcomes the user cannot fix carry an action.
 - A long-running action's state lives outside the component; its progress is a non-dismissing
   `loading` toast and its failure a `duration: 0` + `closable` toast carrying both ways out.
 - Severity matches certainty (`warning` for an unknown, `danger` for a confirmed failure), and every

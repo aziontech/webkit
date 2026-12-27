@@ -90,10 +90,7 @@ code, URLs, domains, IDs, keyboard shortcuts: stays left-to-right inside it.
 
 ## Notes
 
-- A `scope: general` standard: it applies to any component in an app that uses Azion UI, not only to
-  Azion UI's own.
-- Blocked by the `azion-ui/no-physical-direction` ESLint rule (error, autofix to the logical utility)
-  in the consumer presets, and inside the package by `scripts/check-authoring.mjs` over
-  `src/components`, `blocks` and `examples`.
+- It applies to any component in an app that uses Azion UI, not only to Azion UI's own.
+- Blocked by the `azion-ui/no-physical-direction` ESLint rule (error, autofix to the logical utility).
 - The rule reads class strings: static `class`, `:class`, `class`/`className` in JSX and Astro, and
   `cn`/`clsx`/`cva`/`tv` arguments. A class assembled from variables is a review concern.

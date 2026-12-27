@@ -36,18 +36,16 @@ file was reached at all).
 
 `score = clean UI files ÷ all UI files`, over `.vue` and `.astro`. A file with twenty
 findings weighs the same as a file with one, so the number moves when a **file is
-finished**, not when the cheapest findings across the repo are cleared. It is the same
-shape the `azion-console-kit` architecture report uses, so the two are comparable. A file
+finished**, not when the cheapest findings across the repo are cleared. A file
 that failed to parse (a fatal ESLint error) is never counted as clean either: it was
 never actually checked, so it cannot count as evidence of adoption. It is called out by
 name in the "Coverage" section instead.
 
-### The `keys` shape is forward-compatible with a future baseline
+### The JSON shape
 
-`collect()` also returns `keys`: a flat `"<relative-path>::<rule>"` list, one entry per
-occurrence (not deduplicated). This PR does not ship `--baseline`/`--update`/
-`--fail-on new` (only `never`/`any`), but the multiset shape means a later PR can add
-baseline diffing without changing what `collect()` returns.
+`--format json` prints the numbers of the Markdown report plus `keys`: a flat
+`"<relative-path>::<rule>"` list, one entry per occurrence (not deduplicated), so a script can
+compare two runs. `report` keeps no baseline of its own: `--fail-on` takes only `never` or `any`.
 
 ### Why the shim
 
@@ -79,8 +77,9 @@ worse than no report:
   visitor, which `astro-eslint-parser` does not provide. A restyled component inside an
   Astro file is invisible to this report.
 - **Raw HTML where an Azion UI component exists** (`<button>`, `<input>`, a hand-rolled
-  modal) is caught by no rule yet; `prefer-azion-ui-component` matches imports from a
-  foreign package, not markup.
+  modal) is caught by `no-unowned-element`, which only the `strict` preset runs. With
+  `recommended` it goes unseen: `prefer-azion-ui-component` matches imports from a foreign
+  package, not markup.
 - **Files with a fatal parse error** are listed by path: they were never actually
   checked, and are excluded from `uiFilesClean`.
 - **An unresolved catalog disables the catalog-backed rules**: the report checks for
@@ -113,11 +112,11 @@ throws.
 Every way of losing the design-system rules is silent, and every one of them makes the
 adoption number reported by `azion-ui report` read **better**, never worse:
 
-| What breaks                                       | What you see                                      |
-| ------------------------------------------------- | ------------------------------------------------- |
-| The catalog does not resolve                      | one `stderr` line; 8 of 12 rules quietly disabled |
-| An extension is missing from the preset's `files` | nothing at all for those files                    |
-| A config edit drops the preset                    | a lint that still passes                          |
+| What breaks                                       | What you see                                            |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| The catalog does not resolve                      | one `stderr` line; the catalog-backed rules quietly off |
+| An extension is missing from the preset's `files` | nothing at all for those files                          |
+| A config edit drops the preset                    | a lint that still passes                                |
 
 `canary` is the only check in this pair that fails when the measurement itself stops
 working, which is why it should gate CI ahead of trusting anything `report` prints.

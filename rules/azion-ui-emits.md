@@ -55,7 +55,7 @@ convention, upheld in code review.
   }
 
   // two-way value: a model, not a manual emit pair
-  const value = defineModel<string>('value')
+  const value = defineModel<string>({ default: '' })
 
   const emit = defineEmits<{
     // activation with a subject — event first, item second

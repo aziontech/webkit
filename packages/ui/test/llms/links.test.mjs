@@ -1,27 +1,16 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, posix, relative } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, posix } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { pathPattern } from '../../src/cli/demos.js'
-import { SITE_URL } from '../../scripts/build-llms.mjs'
+import { buildLlms, SITE_URL } from '../../scripts/build-llms.mjs'
+import { deadAnchors, pageAnchors, resolveAnchors } from '../../scripts/lib/anchors.mjs'
 
 const PKG = fileURLToPath(new URL('../../', import.meta.url))
-const LLMS = join(PKG, 'llms')
 
-function walk(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) walk(path, out)
-    else out.push(path)
-  }
-  return out
-}
-
-const files = Object.fromEntries(
-  walk(LLMS).map((file) => [relative(LLMS, file).split('\\').join('/'), readFileSync(file, 'utf8')])
-)
+const files = buildLlms()
 
 function prose(text) {
   return text.replace(/^\s*(`{3,})[\s\S]*?^\s*\1/gm, '').replace(/`[^`\n]*`/g, '')
@@ -82,6 +71,47 @@ test('every relative link under llms/ resolves to a page in llms/, to catalog.js
     }
   }
   assert.deepEqual(dead, [])
+})
+
+const shippedAnchors = (path) => {
+  const file = join(REPO, path.replace(/^\.\.\//, ''))
+  return bundled(path) && path.endsWith('.md') ? pageAnchors(readFileSync(file, 'utf8')) : null
+}
+
+test('every anchor in a link under llms/ is a heading of the page it opens', () => {
+  assert.deepEqual(deadAnchors(files, shippedAnchors), [])
+})
+
+test('the anchor check fails a heading that is not on the page and reads headings as GitHub does', () => {
+  const pages = {
+    'components/tree.md': '# Tree\n\n[States](#states) [Gone](#gone) `[code](#nope)`\n\n## States',
+    'components/tabs.md':
+      '# Tabs\n\n[Up](tree.md#states) [Down](tree.md#nothing)\n\n```md\n## Not a heading\n```\n\n[In code](#not-a-heading)'
+  }
+  assert.deepEqual(deadAnchors(pages), [
+    'components/tree.md → #gone',
+    'components/tabs.md → tree.md#nothing',
+    'components/tabs.md → #not-a-heading'
+  ])
+  const headings = '## 3. The boundary — `Esc` & "keys"\n## Do\n## Do\n## Português'
+  assert.deepEqual(
+    [...pageAnchors(headings)],
+    ['3-the-boundary--esc--keys', 'do', 'do-1', 'português']
+  )
+})
+
+test('an anchor whose section moved to a split page follows it, both ways', () => {
+  const out = resolveAnchors({
+    'components/tree.md': '# Tree\n\n[API](#props)\n\n## v-model',
+    'components/tree/api.md': '# Tree API\n\n[Model](#v-model) [Here](#props)\n\n## Props',
+    'components/tabs.md': '# Tabs\n\n[Props](tree.md#props) [Gone](tree.md#gone)'
+  })
+  assert.match(
+    out['components/tree/api.md'],
+    /\[Model\]\(\.\.\/tree\.md#v-model\) \[Here\]\(#props\)/
+  )
+  assert.match(out['components/tree.md'], /\[API\]\(tree\/api\.md#props\)/)
+  assert.match(out['components/tabs.md'], /\(tree\/api\.md#props\) \[Gone\]\(tree\.md#gone\)/)
 })
 
 test('the live site is design.azion.run, and every link to it has a path the site serves', () => {

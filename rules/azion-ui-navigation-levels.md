@@ -5,11 +5,11 @@ A console screen navigates in two places: the rail, which holds up to two levels
 second row of tabs. When a page carries its own navigation, it repeats the rail, the reader cannot
 tell which control says "where I am", and the extra column squeezes the content.
 
-| Where         | Control                                       | Lists                                                                     |
-| ------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
-| Rail, level 1 | `ConsoleLayout` `navigation`                  | products, and the resources of a product that has 3 or fewer, right there |
-| Rail, level 2 | a drill level of the rail (`type: 'drill'`)   | the resources of a product that has more than 3                           |
-| Page          | `PageTabs` of a resource or of a split module | the pages of that resource or module                                      |
+| Where | Control | Lists |
+| --- | --- | --- |
+| Rail, level 1 | `ConsoleLayout` `navigation` | products, and the resources of a product that has 3 or fewer, right there |
+| Rail, level 2 | a drill level of the rail (`type: 'drill'`) | the resources of a product that has more than 3 |
+| Page | `PageTabs` of a resource or of a split module | the pages of that resource or module |
 
 The breadcrumb is not a level: it names where the reader is.
 
@@ -23,11 +23,11 @@ The same two levels hold on any site whose header picks a part of the site and w
 that part's pages: a documentation site, this design system's own site, a console. The header is
 the level above the sidebar; the sidebar under it has two levels at most.
 
-| Where            | Control                                                   | Lists                                                                                      |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Header           | the site's sections (`AppHeader`, `DocLayout` `sections`) | the parts of the site                                                                      |
-| Sidebar, level 1 | `SidebarMenu` `groups`                                    | the pages of the part the header picked                                                    |
-| Sidebar, level 2 | the drill level of a level-1 row (`type: 'drill'`)        | the children of that page (every component of a Components page), grouped inside the level |
+| Where | Control | Lists |
+| --- | --- | --- |
+| Header | the site's sections (`AppHeader`, `DocLayout` `sections`) | the parts of the site |
+| Sidebar, level 1 | `SidebarMenu` `groups` | the pages of the part the header picked |
+| Sidebar, level 2 | the drill level of a level-1 row (`type: 'drill'`) | the children of that page (every component of a Components page), grouped inside the level |
 
 A group title separates the siblings of one level. It never stands for the children of a row: those
 live in that row's drill level (or, for a few, expanded in place under it), and the level opens with
@@ -55,7 +55,7 @@ the row's own page.
   `aria-current="page"`, the marked rows describe the same place, and a control whose rows do not
   hold the current page marks none.
 - Navigate to the resource's page when the reader opens, configures or edits a product or a
-  resource (Configure, Settings, Edit), on the tab that holds it (`?tab=settings`).
+  resource (Configure, Settings, Edit), on the tab that holds it (`/settings`).
 - Open a drawer only over the screen that owns its item: a tab of the resource, or the list that
   holds it. The first drawer is `size="large"`; a nested drawer is `size="medium"`, and there is at
   most one. The AI assistant drawer (`ai/ai-chat-drawer`) is the one first drawer that
@@ -188,7 +188,7 @@ const groups = [
 ### Don't (a site with a header)
 
 The same pages with the children of Components listed as sibling groups after the area's group:
-three levels flattened into one list (the docs site's sidebar until 6.0):
+three levels flattened into one list:
 
 ```ts navigation.ts
 const groups = [
@@ -214,8 +214,7 @@ const groups = [
   level 2 (a third level), or a group on level 1 whose every row routes under the `href` of a row in
   another group of level 1 (`/components/button` under `/components`). The groups of level 2 are
   not checked: their children cannot move into a drill without making a third level, so a mega-menu
-  column of a site header may list the pages under another column's row. The check is
-  `sidebarMenuShapeProblems`; the docs site runs it over every area's sidebar in its tests.
+  column of a site header may list the pages under another column's row.
 - `ConsoleLayout` warns in development when a `SidebarMenu` in its default slot has a row whose `href`
   matches a rail row, naming both labels and the route.
 - `npx @aziontech/ui check --url <url,...>` and `/azion-ui-verify` fail a visited route with a duplicate

@@ -7,66 +7,65 @@ relearns the API per component and AI-generated code guesses wrong. On Azion UI 
 ESLint rule **`azion-ui/no-deprecated-name`** flags a prop or value renamed in 6.0 and names
 its replacement; in your own components the vocabulary is held in review. The adjacent
 authoring shape _is_ enforced: `azion-ui/require-authoring-standards` blocks a manual `modelValue` prop
-
-- `update:modelValue` emit: use `defineModel` / `v-model` instead.
+with its `update:modelValue` emit: use `defineModel` / `v-model` instead.
 
 ## The dictionary
 
-| Concept                              | Canonical prop                                                              | Type                                                            | Banned aliases                                                                                                                                                                     |
-| ------------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The look                             | `variant`                                                                   | component string union                                          | `kind`, `appearance`, `intent`, `look`                                                                                                                                             |
-| The sort of part (cell, page button) | `type`                                                                      | component string union                                          | `kind`                                                                                                                                                                             |
-| Colour meaning                       | `severity`                                                                  | `neutral · info · success · warning · danger`                   | `tone`                                                                                                                                                                             |
-| How a job or step is going           | `status`                                                                    | `pending · running · success · error · canceled · skipped`      | `state`, `phase`, `outcome`                                                                                                                                                        |
-| Size                                 | `size`                                                                      | `'small' \| 'medium' \| 'large'` (this order; a subset is fine) | `xs`/`sm`/`md`/`lg`/`xl`, reordered unions                                                                                                                                         |
-| Light-dismiss (outside-click / Esc)  | `dismissible`                                                               | `boolean`                                                       | `dismissable`, `closeable`                                                                                                                                                         |
-| Explicit close affordance (X button) | `closable`                                                                  | `boolean`, `true` on `Dialog` and `Drawer`                      | — (a different concept from `dismissible`)                                                                                                                                         |
-| Primary heading text                 | `title`                                                                     | `string`                                                        | `heading`, `header`, `headline` (as a prop)                                                                                                                                        |
-| Header text of a group part          | `label`                                                                     | `string`                                                        | `title`, `heading`, `header` on a `*Group`                                                                                                                                         |
-| Primary two-way value                | `modelValue` (default `v-model`)                                            | per component                                                   | `isToggled`; `v-model:value`                                                                                                                                                       |
-| Anything that opens                  | `open` (`v-model:open`), seed `defaultOpen`                                 | `boolean`                                                       | `expanded`, `visible`, `show`, `opened`                                                                                                                                            |
-| Ids of the parts that are open       | `openKeys` (`v-model:openKeys`)                                             | `string[]`                                                      | `expandedKeys`, `expandedIds`                                                                                                                                                      |
-| The page or item you are on          | `active` (renders `aria-current`)                                           | `boolean`                                                       | `current`, `activated`                                                                                                                                                             |
-| Picked items                         | `selectedKey` (one id) / `selectedKeys` (ids); `selected` is a boolean flag | `string` / `string[]`                                           | `selectedIds`, `selectedValues`, `checkedKeys`, `rowSelection`                                                                                                                     |
-| The item you are on, by id           | `activeKey` (`v-model:activeKey`)                                           | `string` or `string \| null`                                    | `activeId`, a string `active`                                                                                                                                                      |
-| Current page                         | `page` (1-based, `v-model:page`) + `pageSize`                               | `number`                                                        | `pagination`, `pageIndex`, `currentPage`                                                                                                                                           |
-| Disabled                             | `disabled`                                                                  | `boolean`                                                       | `isDisabled`, `enabled`                                                                                                                                                            |
-| Loading                              | `loading`                                                                   | `boolean`                                                       | `isLoading`                                                                                                                                                                        |
-| Where an anchored overlay opens      | `side` + `align` + `sideOffset` (px)                                        | `top · bottom · start · end` (+ `auto`); `start · center · end` | `placement` (`placement="bottom-start"` is `side="bottom" align="start"`), `offset`                                                                                                |
-| Leading/trailing glyph               | `icon` (+ `iconPosition: 'leading' \| 'trailing'`)                          | `string` (icon name)                                            | `iconName`, `leadingIcon`, `trailingIcon`                                                                                                                                          |
-| Validation state                     | `invalid`                                                                   | `boolean`                                                       | `hasError` / `error` as a flag (an `error` message string is fine)                                                                                                                 |
-| Read-only                            | `readonly`                                                                  | `boolean`                                                       | `readOnly`, `isReadonly`                                                                                                                                                           |
-| Outline around the box               | `bordered`                                                                  | `boolean`                                                       | `border`, `hasBorder`                                                                                                                                                              |
-| Copy affordance                      | `copyable`                                                                  | `boolean`                                                       | `showCopy`                                                                                                                                                                         |
-| Self-advancing media                 | `autoplay` (+ `autoplayInterval`, ms)                                       | `boolean`                                                       | `autoPlay`, `autoPlayInterval`, `interval`                                                                                                                                         |
-| Motion on / off                      | `animated`                                                                  | `boolean`                                                       | `still`                                                                                                                                                                            |
-| Short label above a heading          | `eyebrow`                                                                   | `string`                                                        | `overline`, `kicker`, `tagline`                                                                                                                                                    |
-| Text of a link or call-to-action     | `linkLabel` (`actionLabel` for a button)                                    | `string`                                                        | `link` / `cta` as the text                                                                                                                                                         |
-| Grid columns                         | `columns` (+ `mobileColumns` below `md`)                                    | number union                                                    | `cols`, `mobileCols`                                                                                                                                                               |
-| Choices the user picks from          | `options` (`items` for displayed lists, `data` + `columns` for tables)      | array                                                           | `model`, `choices`                                                                                                                                                                 |
-| Identity key                         | `itemKey` (lists), `rowKey` (tables)                                        | `string`                                                        | `trackBy`, `dataKey`, `keyField`                                                                                                                                                   |
-| Empty-state text                     | `emptyTitle`, `emptyDescription`, `emptyActionLabel`                        | `string`                                                        | `emptyText`, `emptyMessage`, `noResultsText`, `empty`                                                                                                                              |
-| Calls to action                      | `primaryAction`, `secondaryAction`                                          | one shared action type                                          | `primaryCta`, `mainAction`, `primaryButton`                                                                                                                                        |
-| Heading level of a rendered title    | `headingLevel`                                                              | `1 … 6`                                                         | `titleLevel`, `headingTag`                                                                                                                                                         |
-| Where a link opens                   | `target`                                                                    | `string`                                                        | `external`, `newTab`, `openInNewTab`                                                                                                                                               |
-| More than one may be picked          | `multiple`                                                                  | `boolean`                                                       | `multi`                                                                                                                                                                            |
-| In-page anchor id                    | `anchor`                                                                    | `string`                                                        | `anchorId`, `sectionId`, `hash`                                                                                                                                                    |
-| Accessible name                      | `ariaLabel` (+ prefixed `xAriaLabel`)                                       | `string`                                                        | `aria-label` as a prop                                                                                                                                                             |
-| Boolean (any)                        | no `is`/`has` prefix; **positive polarity**                                 | `boolean`                                                       | `isX`, `hasX`, `hideX` (→ `showX`), `enableX` (→ the `-able` adjective); negatives `hidden`, `collapsed`, `closed`, `inactive` (`disabled`/`readonly` are the accepted exceptions) |
-| Value change signal                  | `v-model` / `update:<x>` only                                               | —                                                               | a `<x>-change` event that echoes `update:<x>`; a distinct commit (commit-on-blur) is a bare `change`                                                                               |
+| Concept | Canonical prop | Type | Banned aliases |
+| --- | --- | --- | --- |
+| The look | `variant` | component string union | `kind`, `appearance`, `intent`, `look` |
+| The sort of part (cell, page button) | `type` | component string union | `kind` |
+| Colour meaning | `severity` | `neutral · info · success · warning · danger` | `tone` |
+| How a job or step is going | `status` | `pending · running · success · error · canceled · skipped` | `state`, `phase`, `outcome` |
+| Size | `size` | `'small' \| 'medium' \| 'large'` (this order; a subset is fine) | `xs`/`sm`/`md`/`lg`/`xl`, reordered unions |
+| Light-dismiss (outside-click / Esc) | `dismissible` | `boolean` | `dismissable`, `closeable` |
+| Explicit close affordance (X button) | `closable` | `boolean`, `true` on `Dialog` and `Drawer` | — (a different concept from `dismissible`) |
+| Primary heading text | `title` | `string` | `heading`, `header`, `headline` (as a prop) |
+| Header text of a group part | `label` | `string` | `title`, `heading`, `header` on a `*Group` |
+| Primary two-way value | `modelValue` (default `v-model`) | per component | `isToggled`; `v-model:value` |
+| Anything that opens | `open` (`v-model:open`), seed `defaultOpen` | `boolean` | `expanded`, `visible`, `show`, `opened` |
+| Ids of the parts that are open | `openKeys` (`v-model:openKeys`) | `string[]` | `expandedKeys`, `expandedIds` |
+| The page or item you are on | `active` (renders `aria-current`) | `boolean` | `current`, `activated` |
+| Picked items | `selectedKey` (one id) / `selectedKeys` (ids); `selected` is a boolean flag | `string` / `string[]` | `selectedIds`, `selectedValues`, `checkedKeys`, `rowSelection` |
+| The item you are on, by id | `activeKey` (`v-model:activeKey`) | `string` or `string \| null` | `activeId`, a string `active` |
+| Current page | `page` (1-based, `v-model:page`) + `pageSize` | `number` | `pagination`, `pageIndex`, `currentPage` |
+| Disabled | `disabled` | `boolean` | `isDisabled`, `enabled` |
+| Loading | `loading` | `boolean` | `isLoading` |
+| Where an anchored overlay opens | `side` + `align` + `sideOffset` (px) | `top · bottom · start · end` (+ `auto`); `start · center · end` | `placement` (`placement="bottom-start"` is `side="bottom" align="start"`), `offset` |
+| Leading/trailing glyph | `icon` (+ `iconPosition: 'leading' \| 'trailing'`) | `string` (icon name) | `iconName`, `leadingIcon`, `trailingIcon` |
+| Validation state | `invalid` | `boolean` | `hasError` / `error` as a flag (an `error` message string is fine) |
+| Read-only | `readonly` | `boolean` | `readOnly`, `isReadonly` |
+| Outline around the box | `bordered` | `boolean` | `border`, `hasBorder` |
+| Copy affordance | `copyable` | `boolean` | `showCopy` |
+| Self-advancing media | `autoplay` (+ `autoplayInterval`, ms) | `boolean` | `autoPlay`, `autoPlayInterval`, `interval` |
+| Motion on / off | `animated` | `boolean` | `still` |
+| Short label above a heading | `eyebrow` | `string` | `overline`, `kicker`, `tagline` |
+| Text of a link or call-to-action | `linkLabel` (`actionLabel` for a button) | `string` | `link` / `cta` as the text |
+| Grid columns | `columns` (+ `mobileColumns` below `md`) | number union | `cols`, `mobileCols` |
+| Choices the user picks from | `options` (`items` for displayed lists, `data` + `columns` for tables) | array | `model`, `choices` |
+| Identity key | `itemKey` (lists), `rowKey` (tables) | `string` | `trackBy`, `dataKey`, `keyField` |
+| Empty-state text | `emptyTitle`, `emptyDescription`, `emptyActionLabel` | `string` | `emptyText`, `emptyMessage`, `noResultsText`, `empty` |
+| Calls to action | `primaryAction`, `secondaryAction` | one shared action type | `primaryCta`, `mainAction`, `primaryButton` |
+| Heading level of a rendered title | `headingLevel` | `1 … 6` | `titleLevel`, `headingTag` |
+| Where a link opens | `target` | `string` | `external`, `newTab`, `openInNewTab` |
+| More than one may be picked | `multiple` | `boolean` | `multi` |
+| In-page anchor id | `anchor` | `string` | `anchorId`, `sectionId`, `hash` |
+| Accessible name | `ariaLabel` (+ prefixed `xAriaLabel`) | `string` | `aria-label` as a prop |
+| Boolean (any) | no `is`/`has` prefix; **positive polarity** | `boolean` | `isX`, `hasX`, `hideX` (→ `showX`), `enableX` (→ the `-able` adjective); negatives `hidden`, `collapsed`, `closed`, `inactive` (`disabled`/`readonly` are the accepted exceptions) |
+| Value change signal | `v-model` / `update:<x>` only | — | a `<x>-change` event that echoes `update:<x>`; a distinct commit (commit-on-blur) is a bare `change` |
 
 ## Shared values
 
-| Idea                                                                                              | Values                                                                     | Banned values                                                                       |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| The look (`variant`)                                                                              | `primary · secondary · outline · ghost · danger · link`                    | `outlined`, `transparent`, `text`, `destructive`, `error`                           |
-| Colour meaning (`severity`)                                                                       | `neutral · info · success · warning · danger`                              | `error`, `destructive`, `default`, `secondary`                                      |
-| Job status (`status`)                                                                             | `pending · running · success · error · canceled · skipped` (+ `streaming`) | `done`, `ok`, `complete`, `completed`, `succeeded`, `failed`, `cancelled`, `queued` |
-| Position in a control (`*Position`)                                                               | `leading · trailing`                                                       | `left`, `right`, `start`, `end`, `prefix`, `suffix`                                 |
-| Sides and alignment (`side`, `align`)                                                             | `start · center · end`                                                     | `left`, `right`; `top`/`bottom` for alignment; `centered`                           |
-| Overlay side (`side` on Tooltip, Popover, HoverCard, DropdownMenu, Hint, NavigationMenu.Viewport) | `top · bottom · start · end` (+ `auto`); `start`/`end` follow `dir`        | `left`, `right`, `top-start`-style compounds                                        |
-| Selection mode                                                                                    | `none · single · multiple`                                                 | `multi`                                                                             |
-| Size                                                                                              | `small · medium · large` (`tiny` / `xlarge` only for a 4th step)           | `xs`, `sm`, `md`, `lg`, `xl`                                                        |
+| Idea | Values | Banned values |
+| --- | --- | --- |
+| The look (`variant`) | `primary · secondary · outline · ghost · danger · link` | `outlined`, `transparent`, `text`, `destructive`, `error` |
+| Colour meaning (`severity`) | `neutral · info · success · warning · danger` | `error`, `destructive`, `default`, `secondary` |
+| Job status (`status`) | `pending · running · success · error · canceled · skipped` (+ `streaming`) | `done`, `ok`, `complete`, `completed`, `succeeded`, `failed`, `cancelled`, `queued` |
+| Position in a control (`*Position`) | `leading · trailing` | `left`, `right`, `start`, `end`, `prefix`, `suffix` |
+| Sides and alignment (`side`, `align`) | `start · center · end` | `left`, `right`; `top`/`bottom` for alignment; `centered` |
+| Overlay side (`side` on Tooltip, Popover, HoverCard, DropdownMenu, Hint, NavigationMenu.Viewport) | `top · bottom · start · end` (+ `auto`); `start`/`end` follow `dir` | `left`, `right`, `top-start`-style compounds |
+| Selection mode | `none · single · multiple` | `multi` |
+| Size | `small · medium · large` (`tiny` / `xlarge` only for a 4th step) | `xs`, `sm`, `md`, `lg`, `xl` |
 
 The look, colour meaning, job status, orientation (`horizontal · vertical`) and size are
 **closed sets**: a union holds only these values plus the few extras a component documents
@@ -134,7 +133,7 @@ message string; `level` on a heading component; `label` on a group part.
 
 ```ts banner.vue
 // banner.vue — canonical vocabulary throughout
-interface Props {
+interface BannerProps {
   variant?: 'outline' | 'ghost'             // the look
   severity?: 'info' | 'warning' | 'danger'  // colour meaning
   status?: 'running' | 'success' | 'error'  // how the job is going
@@ -151,7 +150,7 @@ const open = defineModel<boolean>('open')   // anything that opens: open
 ### Don't
 
 ```ts banner.vue
-interface Props {
+interface BannerProps {
   kind?: 'outlined' | 'transparent'  // ❌ the look is `variant`: outline | ghost
   state?: 'done' | 'failed'          // ❌ a job is `status`: success | error
   size?: 'sm' | 'md' | 'lg'          // ❌ tokens are small / medium / large

@@ -39,3 +39,26 @@ test('every relative link in the contributor and consumer docs resolves to a fil
   }
   assert.deepEqual(broken, [])
 })
+
+function malformedLinks(text, own = '') {
+  const prose = stripCode(text)
+  const nested = [...prose.matchAll(/\[[^\]\n]*\[[^\]\n]*\]\([^)\n]*\)[^\]\n]*\]\([^)\n]*\)/g)].map(
+    (match) => `nested link ${match[0]}`
+  )
+  const self = [...prose.matchAll(/\]\(([^)\s#]+)\)/g)]
+    .filter((match) => own && match[1].replace(/^\.\//, '') === own)
+    .map((match) => `link to itself ${match[1]}`)
+  return [...nested, ...self]
+}
+
+test('no document nests a link in a link or links to itself', () => {
+  assert.equal(malformedLinks('see [a [b](c.md)](d.md)').length, 1)
+  assert.equal(malformedLinks('see [this](./own.md)', 'own.md').length, 1)
+  assert.deepEqual(malformedLinks('[a](b.md) and [c](d.md)', 'own.md'), [])
+  const found = files.flatMap((file) =>
+    malformedLinks(readFileSync(file, 'utf8'), file.split('/').at(-1)).map(
+      (problem) => `${relative(ROOT, file)}: ${problem}`
+    )
+  )
+  assert.deepEqual(found, [])
+})

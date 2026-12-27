@@ -44,8 +44,8 @@ This step measures. It does not change WebKit code.
   Record each value with the element it came from, in px, at the width it was taken.
 - Motion: sample the property over `requestAnimationFrame` (see `.claude/rules/styling.md`, "Verify
   motion by measuring") or read `transition` / `animation` from the computed style.
-- Our side: the hosted docs site, `http://206.223.239.5:4413/blocks/ai/ai-chat` (and
-  `/frame/...` for a fullscreen frame), and the demos on `:4433`. Rebuild and re-host first if
+- Our side: the hosted docs site, `/blocks/ai/ai-chat` (and
+  `/frame/...` for a fullscreen frame), and the demos on their own port. Rebuild and re-host first if
   the PR head moved (memory "WebKit hosting").
 
 ## Widths and themes

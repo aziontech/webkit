@@ -208,12 +208,13 @@ document:
     Normal: { font: Rubik, weight: 400, pt: 10.5, line: 1.4, before: 0, after: 8, color: '#121212', align: left }
     List Bullet: { based_on: Normal, after: 4, glyph: '•', indent_mm: 6, hanging_mm: 4.5 }
     List Number: { based_on: Normal, after: 4, format: '1.', indent_mm: 6, hanging_mm: 4.5 }
-    Eyebrow: { font: Roboto Mono, weight: 500, pt: 8.5, caps: true, tracking: 0.1, after: 6, color: '#6F6F6F' }
-    Quote: { font: Rubik, weight: 300, pt: 13, line: 1.35, before: 12, after: 12, border_left: { pt: 3, color: '#F3652B' }, indent_mm: 6 }
-    Callout: { based_on: Normal, fill: '#F4F0F2', border_left: { pt: 3, color: '#F3652B' }, padding_pt: 8, before: 12, after: 12 }
-    Caption: { font: Rubik, weight: 400, pt: 8.5, before: 4, after: 12, color: '#6F6F6F' }
-    Code: { font: Roboto Mono, weight: 400, pt: 9, line: 1.4, fill: '#F4F0F2', padding_pt: 6 }
-    Footer: { font: Roboto Mono, weight: 400, pt: 8, color: '#6F6F6F' }
+    Eyebrow: { font: Roboto Mono, weight: 500, pt: 8.5, line: 1.2, caps: true, tracking: 0.1, before: 0, after: 6, color: '#6F6F6F' }
+    Quote: { font: Rubik, weight: 300, pt: 13, line: 1.35, before: 12, after: 4, color: '#121212', border_left: { pt: 3, color: '#F3652B' }, indent_mm: 6 }
+    Attribution: { based_on: Quote, font: Roboto Mono, weight: 400, pt: 8, line: 1.3, before: 0, after: 12, color: '#6F6F6F' }
+    Callout: { based_on: Normal, fill: '#F4F0F2', border_left: { pt: 3, color: '#F3652B' }, padding_pt: { vertical: 5, horizontal: 6 }, before: 12, after: 12 }
+    Caption: { font: Rubik, weight: 400, pt: 8.5, line: 1.3, before: 4, after: 12, color: '#6F6F6F' }
+    Code: { font: Roboto Mono, weight: 400, pt: 9, line: 1.4, before: 6, after: 6, fill: '#F4F0F2', padding_pt: 6 }
+    Footer: { font: Roboto Mono, weight: 400, pt: 8, line: 1.0, color: '#6F6F6F' }
   table:
     name: Azion Table
     header: { font: Roboto Mono, weight: 500, pt: 8.5, caps: true, color: '#121212', fill: '#F4F0F2', rule_below: { pt: 1, color: '#121212' }, repeat: true }

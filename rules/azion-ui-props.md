@@ -1,8 +1,8 @@
-# Rule: type props with a named `interface Props`, `withDefaults`, and JSDoc
+# Rule: type props with an exported `interface <Component>Props`, `withDefaults`, and JSDoc
 
 Props are the **data + scalar configuration** surface of a component: anatomy (where
-things go) is slots and sub-components, never props. Declare props with a named
-`interface Props` consumed by `defineProps<Props>()`, wrapped in `withDefaults`, with a
+things go) is slots and sub-components, never props. Declare props with a named, exported
+`interface <Component>Props` consumed by `defineProps<ButtonProps>()`, wrapped in `withDefaults`, with a
 one-line JSDoc on every public prop and named, exported variant unions. The
 `azion-ui/require-authoring-standards` ESLint rule blocks the runtime object form
 (`defineProps({ ... })`) as an **error**; prop naming and defaults are convention,
@@ -10,7 +10,8 @@ checked in review.
 
 ## Do
 
-- Declare a **named `interface Props`** and consume it with `defineProps<Props>()`.
+- Declare a **named, exported `interface <Component>Props`** (`ActionButtonProps`) and consume it with
+  `defineProps<ActionButtonProps>()`, so whoever wraps the component can import its props.
 - Put every default in **`withDefaults`**: one place, not scattered `??` fallbacks in
   the template.
 - Give every public prop a **one-line JSDoc** (`/** ... */`): it feeds the editor hover
@@ -49,7 +50,7 @@ checked in review.
   /** Size token. */
   export type ButtonSize = 'small' | 'medium' | 'large'
 
-  interface Props {
+  export interface ActionButtonProps {
     /** Visual variant. */
     variant?: ButtonVariant
     /** Size token. */
@@ -60,7 +61,7 @@ checked in review.
     icon?: string
   }
 
-  const props = withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<ActionButtonProps>(), {
     variant: 'primary',
     size: 'large',
     disabled: false,

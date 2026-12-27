@@ -2,7 +2,7 @@
 name: azion-ui-quick-cleanup
 description: Fast deslop pass for UI built on @aziontech/ui — enforce components-only, tokens-only (typography/color/shape/spacing/shadow), correct typography hierarchy, and consistent spacing rhythm. Use for a quick cleanup or polish review.
 status: active
-last_updated: 2026-11-21
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-tokens, azion-ui-prefer-over-custom, azion-ui-styling]
 ---
@@ -77,25 +77,21 @@ hand-rolled, nothing hardcoded.
 - **MUST** use `text-balance` on headings and `text-pretty` on body/paragraph copy.
 - **MUST** use `tabular-nums` for numeric / data columns.
 
-### Section titles — a small heading, optically inset
+### Section titles — the shipped heading
 
-A **content section** (a titled block sitting above a `Card`, an `Item.List`, or a table) is
-labelled with a **small heading**, not an overline:
+A **content section** (a titled block above a `Card`, an `Item.List` or a table) takes its title from a
+component, never from a heading you style:
 
-- **MUST** title the section with `text-heading-2xs text-(--text-default)`, the smallest heading
-  token. `text-overline-*` is **reserved for compact menu / popover group labels** (e.g.
-  `DropdownMenu.Group`, a Popover section), **not** page section titles.
-- **MUST** give the title an optical inset of `px-(--spacing-xs)` so it lines up with the card's
-  inner content directly below it (the card body pads at `--spacing-md`; the smaller `--spacing-xs`
-  title inset reads as aligned, not indented).
-- **MUST** separate the title from the card it labels by `--spacing-sm`: the section wrapper is
-  `flex flex-col gap-(--spacing-sm)`.
-- **SHOULD**, when the title row also carries a control (a filter dropdown, an action button), wrap it in
-  a `flex min-h-(--size-8) items-center` row so the title baseline matches sibling section titles in
-  other columns (e.g. a two-column page where one title stands alone and the other sits beside a control).
-
-This is the canonical module-header treatment. A section title written as
-`text-overline-sm text-(--text-muted)` is **legacy**: bring it to this pattern when you touch it.
+- **MUST** title it with **`Subheader`** (`@aziontech/ui/subheader`): its `title`, an optional
+  `description`, an `#info` slot for a help affordance and an `#actions` slot for the control beside it. A settings band is
+  a **`SettingsGroup`** (`label`), which draws its own heading. Neither takes an inset, a size or a
+  colour from you.
+- **MUST** space the title from what it labels by the layout step, `gap-(--layout-group-gap)`; the steps
+  are in [Page layout](../azion-ui-layout/SKILL.md).
+- **NEVER** use `text-overline-*` for a section title: it is **reserved for compact menu and popover group
+  labels** (`DropdownMenu.Group`, a Popover section). A title written as
+  `text-overline-sm text-(--text-muted)`, or as a hand-styled `<h2>`, is **legacy**: replace it when you
+  touch it.
 
 ### Shape & elevation — tokens only
 
@@ -173,7 +169,7 @@ For `/azion-ui-quick-cleanup <file>`, group findings by constraint section. Each
 ```
 ✗ <file>:<line>  `bg-[#0a0a0a] text-blue-500`
   why: hardcoded HEX + palette color bypass the theme; break dark mode and brand.
-  fix: bg-(--bg-surface) text-(--primary)
+  fix: bg-(--bg-surface) text-(--text-default)
 ```
 
 End with a one-line verdict: `clean` or `N violations across <sections>`.
@@ -189,13 +185,13 @@ End with a one-line verdict: `clean` or `N violations across <sections>`.
 - For deeper UX (states, heuristics): `/azion-ui-ux-heuristics`; for motion: `/azion-ui-motion-polish`;
   for final sign-off: `/azion-ui-final-polish`.
 
-## Definition of Done
+## How to check it works
 
-- [ ] Every interactive primitive is a `@aziontech/ui` component.
-- [ ] No HEX / rgb / Tailwind palette / arbitrary spacing / `rounded-md|lg` / raw `text-*` size remains.
-- [ ] Typography uses `text-*` tokens with correct hierarchy; spacing uses only `--spacing-*`.
-- [ ] Section titles use `text-heading-2xs text-(--text-default)` with a `px-(--spacing-xs)` optical inset (and `--spacing-sm` above the card), not `text-overline-*`, which is reserved for menu/popover group labels.
-- [ ] `h-dvh` not `h-screen`; one accent per view; empty states have an action.
-- [ ] The app layout (`ConsoleLayout`'s rail, header and content region) is fluid; the page carries a column class from `/azion-ui-layout` rather than a hand-rolled cap; field and reading widths are capped via `max-w-(--container-*)`.
-- [ ] Buttons and fields on the same horizontal line share one `size` token and a common baseline.
-- [ ] (File mode) Every violation has a quoted line, a why, and a concrete fix.
+- Every interactive primitive is a `@aziontech/ui` component.
+- No HEX / rgb / Tailwind palette / arbitrary spacing / `rounded-md|lg` / raw `text-*` size remains.
+- Typography uses `text-*` tokens with correct hierarchy; spacing uses only `--spacing-*`.
+- Section titles are a `Subheader` (`SettingsGroup` in settings), spaced by `--layout-group-gap`; `text-overline-*` is only on menu and popover group labels.
+- `h-dvh` not `h-screen`; one accent per view; empty states have an action.
+- The app layout (`ConsoleLayout`'s rail, header and content region) is fluid; the page carries a column class from `/azion-ui-layout` rather than a hand-rolled cap; field and reading widths are capped via `max-w-(--container-*)`.
+- Buttons and fields on the same horizontal line share one `size` token and a common baseline.
+- (File mode) Every violation has a quoted line, a why, and a concrete fix.

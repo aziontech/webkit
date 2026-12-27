@@ -19,6 +19,7 @@ import {
   writeLlms
 } from './build-llms.mjs'
 import { exportTarget } from './lib/exports.mjs'
+import { cleanProse } from './lib/lean-component-doc.mjs'
 import {
   formatStaleReferences,
   retiredReferenceNames,
@@ -686,7 +687,7 @@ export async function build() {
     guide.usedBy = users[name] ?? { components: [], blocks: [] }
   }
 
-  return {
+  return cleanProse({
     package: PKG_NAME,
     azionUiVersion: pkg.version,
     deniedPrefixes: [`${PKG_NAME}/src/`],
@@ -702,7 +703,7 @@ export async function build() {
     assets: buildAssets(imports),
     blocks,
     blockAliases
-  }
+  })
 }
 
 const RECOGNITION_NAMES_FILE = 'src/assets/logos/recognitions/names.ts'

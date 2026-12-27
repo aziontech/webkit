@@ -145,6 +145,7 @@
 @source "../node_modules/@aziontech/ui/src/assets/visuals/edge-dns-dnssec-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/edge-dns-nameserver-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/edge-dns-record-fragment.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/environment-summary-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/firewall-function-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/firewall-modules-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/firewall-rules-order-fragment.vue";
@@ -165,6 +166,7 @@
 @source "../node_modules/@aziontech/ui/src/assets/visuals/object-storage-access-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/object-storage-browser-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/object-storage-buckets-fragment.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/personal-tokens-list-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/real-time-events-filter-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/real-time-events-log-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/real-time-events-volume-fragment.vue";
@@ -177,6 +179,9 @@
 @source "../node_modules/@aziontech/ui/src/assets/visuals/sql-database-query-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/sql-database-row-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/sql-database-table-fragment.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/sso-sign-in-fragment.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/team-permissions-fragment.vue";
+@source "../node_modules/@aziontech/ui/src/assets/visuals/variables-list-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/waf-allowed-rule-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/waf-firewall-rule-fragment.vue";
 @source "../node_modules/@aziontech/ui/src/assets/visuals/waf-threat-fragment.vue";

@@ -46,12 +46,12 @@ const DERIVED_PATHS = [
   },
   {
     glob: 'contributing/docs/DECISIONS.md',
-    why: 'Append-only owner decision register, settled on the base.',
+    why: 'Owner decision register, settled on the base.',
     regenerate: 'pnpm sync:base'
   },
   {
     glob: 'ROADMAP.md',
-    why: 'Append-only plan, settled on the base.',
+    why: 'The plan, settled on the base.',
     regenerate: 'pnpm sync:base'
   },
   {

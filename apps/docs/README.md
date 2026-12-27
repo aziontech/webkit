@@ -4,7 +4,8 @@
 repository, with the code beside it. It is built with Azion UI itself (`AppHeader`, `Sidebar`,
 `Menu`, `Command`, `DocPageHeader`, `DocProse`, `DocTableOfContents`, `CodeBlock`, `Table`,
 `ThemeSwitcher`…), the theme from `@aziontech/theme` and the Rubik font, in light and dark, with a
-right-to-left toggle and a language switch (English, Português, Español) through `ConfigProvider`.
+right-to-left toggle. The site is in English; the previews also show Portuguese and Spanish through
+`ConfigProvider`.
 
 ```bash
 pnpm dev:docs       # Vite dev server
@@ -383,7 +384,7 @@ storage can be slow from some networks); `DOCS_DEPLOY_TIMEOUT_SECONDS` changes i
 `pnpm --filter @aziontech/ui-docs run check:lighthouse` (after `pnpm build:docs` and
 `pnpm build:demos`) serves both sites compressed over HTTP/2 and runs Lighthouse 12.8.2 three
 times on the docs home, `/components/button`, `/foundations/color` (mobile profile), the demos
-`/resources`, `/components/data-table` and the dashboard-analytics block frame (desktop profile),
+`/console/resources`, `/components/data-table` and the dashboard-analytics block frame (desktop profile),
 and one example frame (mobile profile). The median must have LCP at most 2.5 s, CLS at most 0.1 and TBT at most
 200 ms, and the accessibility score must be 100. On the four docs pages each run also measures the
 interaction delay (INP), which Lighthouse's navigation mode cannot: Playwright loads the page with the

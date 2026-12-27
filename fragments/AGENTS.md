@@ -1,18 +1,63 @@
 ## @aziontech/ui design system
 
 This project uses the Azion design system. Any coding agent (Claude Code, Codex, Cursor, …) follows
-this block. Its guidance is organized in four layers (know which layer you're in, because only one of
-them is optional):
+this block. Read it and the `azion-ui-usage` skill once, before the first screen. After that, open
+only the skill and the rules the index below names for the task in hand. Its guidance has four
+layers, and only the third is optional:
 
-1. **Invariants (always-on, below)**: the non-negotiables. Follow them in every UI change.
-2. **Enforcement (the machine, non-optional)**: ESLint blocks the mechanical invariants at lint/CI;
-   the `azion-ui` MCP grounds every screen and component choice; `npx @aziontech/ui check` and the
+1. **Invariants (always-on, below)**: the non-negotiables. Follow them in every UI change, whether or
+   not you opened the rule behind them.
+2. **Enforcement (the machine)**: ESLint blocks the mechanical invariants at lint and in CI; the
+   `azion-ui` MCP grounds every screen and component choice; `npx @aziontech/ui check` and the
    `azion-ui-verify` skill check the rest (axe, both themes, states). If lint or the check fails, the
    change is not done.
-3. **Patterns and skills (on-demand guidance)**: `.agents/skills/<name>/SKILL.md` (the same files
-   as `node_modules/@aziontech/ui/skills/`). Read the pattern for the job before composing a screen.
-4. **Reference (depth)**: `.agents/rules/azion-ui-*.md` (the same files as
-   `node_modules/@aziontech/ui/rules/`) carry the full standards behind the invariants.
+3. **Skills (guidance per task)**: `.agents/skills/<name>/SKILL.md`. Read the one for the job before
+   composing a screen.
+4. **Rules (the full standards)**: `.agents/rules/azion-ui-<name>.md`, the depth behind the
+   invariants. Both folders hold the same files as `node_modules/@aziontech/ui/skills/` and `rules/`.
+
+### Index: what to open for each task
+
+Names leave out the `azion-ui-` prefix. A dash means the skill is enough.
+
+| Task | Skill | Rules |
+| --- | --- | --- |
+| Any UI work: imports, components, tokens (read first) | `usage` | `imports`, `prefer-over-custom`, `style-override`, `tokens`, `performance` |
+| A whole console screen: which block draws each Azion product | `product-screens` | `navigation-levels`, `page-layout`, `keyboard`, `api-data` |
+| Navigation, levels, breadcrumb, drawers | `navigation` (first for a console) | `navigation-levels`, `header-search`, `overlays-closed-on-load` |
+| Page width, boundary, rhythm | `layout` | `page-layout` |
+| A form, a control, validation | `form` | `accessibility`, `keyboard` |
+| Where a create or edit lives: page, drawer, dialog | `create-surface` | `navigation-levels` |
+| An index page, search, filters | `lists` | `api-data` |
+| A table and its cells | `tables` | `api-data` |
+| Records, references and options from an API | `api-data` | `api-data` |
+| Calling the Azion API: CORS, proxy, token | `azion-api` | `api-data` |
+| A Metrics or Events GraphQL explorer | `query-explorer` | `api-data` |
+| A chart or a dashboard | `data-viz` | `tokens` |
+| An architecture, attack path or topology | `architecture-maps` | `content-channels` |
+| Loading, empty, no match, whole-page states | `states` | `component-states` |
+| Where a failure goes | `errors` | `component-states` |
+| Help: description, `Hint`, `HelpPanel`, `Tooltip` | `in-product-help` | `overlays-closed-on-load` |
+| Product copy | `microcopy` | `strings`, `example-data` |
+| Chat, streamed answers, approvals | `ai-surfaces` | `keyboard` |
+| A model answers with components | `generative-ui` | `generative-ready`, `content-channels` |
+| An Azion web page (SD-01 to SD-25) | `site-pages` | `site-pages`, `sections`, `content-channels` |
+| A documentation page, a code sample | `usage` | `code-samples`, `content-channels` |
+| Another language, right-to-left | — | `strings`, `direction` |
+| The right component per moment | `ux-heuristics` | — |
+| Tokens, type hierarchy and spacing off | `quick-cleanup` | `tokens`, `styling` |
+| Dark mode | `theming-dark-mode` | `tokens` |
+| Motion | `motion-polish` | `motion` |
+| Last pass before it ships | `final-polish` | — |
+| Prove a screen works: axe, themes, states, keys | `verify` | `accessibility`, `keyboard` |
+| Adopt Azion UI, migrate, report a gap | `adoption` | `prefer-over-custom`, `deprecation` |
+| A Nuxt app | — | `nuxt` |
+| A lint error you do not understand | — | `lint` |
+| A component of your own (when none exists) | — | `construction-standards` first, then the one for the part: `component-structure`, `props`, `prop-vocabulary`, `emits`, `slots`, `v-model`, `composables`, `root-element`, `component-states`, `styling`, `naming`, `comments`, `testid`, `deprecation` |
+
+A block is the copyable screen that follows a skill: read the skill (the same text as its
+`/patterns/<name>` docs page), then start from its block. Get structure and states right before any
+polish.
 
 ### Build order: demo flow, then block, then components
 
@@ -23,9 +68,9 @@ them is optional):
    (`add shell/shell-console` only when no flow fits). Existing Vue app: `git init` if it is not a
    repository yet, then the same `init`.
 2. **Every screen, in this order:** the demo flow that does it (`search_demos`, or
-   `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`); otherwise the block (`search_blocks`, then
-   `npx @aziontech/ui add <block-id>`); otherwise existing components only, used exactly as
-   `get_component` documents them. Never hand-build a control; never edit a copied block: pass your
+   `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`); otherwise the
+   block (`search_blocks`, then `npx @aziontech/ui add <block-id>`); otherwise existing components
+   only, used exactly as `get_component` documents them. Never hand-build a control; never edit a copied block: pass your
    content and data through its props and handle its events (a block that needs a change gets it
    upstream, then `add <block-id> --force`). A flow
    runs on sample data: replace the sample imports and the demo store in your own pages and glue
@@ -37,8 +82,9 @@ them is optional):
    compound parts with a dot, `<name>-root` for the root alone; paths from `get_import` /
    `get_component`, never guessed, never `@aziontech/ui` alone, a category path or `src/`; icons
    `az az-<name>`; theme tokens only.
-5. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass,
-   and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed.
+5. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the
+   app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and
+   `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed.
 
 ### Compose the app layout once, then every screen is a page body
 
@@ -47,11 +93,11 @@ The chrome of an app is one layout component, composed once, in the app's root (
 (sign-in, a focused create) render without it, as the `create --template app` starter does in
 `src/pages/console-shell-page.vue`, and never copied into a page:
 
-| Surface                     | Layout                                           | What it gives the pages                                                                                                                                                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface | Layout | What it gives the pages |
+| --- | --- | --- |
 | Console (signed-in product) | `ConsoleLayout` (`@aziontech/ui/console-layout`) | navigation rail from `navigation` data (`href` on every row: an in-app path is followed with the router; the active row follows the route), header with breadcrumbs + `SearchTrigger` + the ⌘K `Command` palette, account menu, `actions` slot; a page opens the palette with `useConsoleLayout().openSearch()` (`@aziontech/ui/use-console-layout`) |
-| Marketing site              | `SiteLayout` (`@aziontech/ui/site-layout`)       | `SiteHeaderSection` + `SiteFooterSection` from data, the ⌘K palette, the dark canvas painted to the end                                                                                                                                                                                                                                              |
-| Documentation               | `DocLayout` (`@aziontech/ui/doc-layout`)         | sticky header, docs rail (drawer on phones), the "On this page" rail tracking the reading position; the document scrolls                                                                                                                                                                                                                             |
+| Marketing site | `SiteLayout` (`@aziontech/ui/site-layout`) | `SiteHeaderSection` + `SiteFooterSection` from data, the ⌘K palette, the dark canvas painted to the end |
+| Documentation | `DocLayout` (`@aziontech/ui/doc-layout`) | sticky header, docs rail (drawer on phones), the "On this page" rail tracking the reading position; the document scrolls |
 
 Start the layout from its shell block (`npx @aziontech/ui add shell/shell-console`,
 `shell/shell-site`, `shell/shell-docs`): the block is the `App.vue`, with the real navigation data. Keep the copy
@@ -79,10 +125,10 @@ Read the block with `npx @aziontech/ui view <block-id>` (or
 views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the route to add.
 A set of screens wired together (support, sign-in, onboarding) installs as one flow with
 `npx @aziontech/ui add flow/<name>` (`add flow` lists them; `--page <name>` takes only some of its
-pages). It writes the routes to `src/router/flows/<name>.ts`: import that file in the app router.
+pages). It writes the routes: import `src/router/flows` once in the app router, for every flow.
 A block takes its records, `loading` and `error` as props and emits its actions: feed it from the
-routed page that owns the request instead of rewriting it, and pass every data prop so the sample
-never renders. Change only its content through its props and events; keep the components, their
+routed page that owns the request instead of rewriting it, and pass every data prop: one you
+leave out shows its empty state. Change only its content through its props and events; keep the components, their
 order and the classes. `check --strict` fails a copy that differs from the canonical block. Block ids are grouped by job (`create/…`, `view/…`,
 `detail/…`, `edit/…`, `settings/…`,
 `state/…`, `dashboard/…`, `account/…`, `ai/…`, `auth/auth-sign-in`); each is one job
@@ -96,44 +142,16 @@ Portuguese and Spanish ("cadastro", "crear cuenta"). Without the MCP, read
 foundation, a JSON API per component, and `llms-full.txt` with the foundations, blocks and
 product components in one file (`llms-full-site.txt` for the site and docs components).
 
-### One engine, many resources
+### Many similar resources, and Nuxt
 
-An app with many similar resources (a console over a whole API) may share one engine, and the rule
-above still holds. The engine owns data: the service, the cache, the typed records, the routes. Its
-pages are the blocks, copied once (`view/view-table`, `create/create-page`,
-`detail/detail-resource`, `edit/edit-resource`) and parameterized by a typed definition a person
-writes per resource: the noun in each form the copy needs, the columns with their cell recipes, one
-label map per API code, the form sections and the control of each field. Every lettered section and
-every state of the block stays. A resource with a block of its own (rules, function code,
-variables, versions, deploy, the file browser, the query editor, purge, Data Stream, certificates)
-leaves the engine and starts from that block. When a request covers more resources than fit at that
-depth, ask which come first; never trade the blocks for coverage silently. The full section is in
-`azion-ui-product-screens/references/console-screens.md`.
-
-### On Nuxt
-
-The instructions here name a Vite single-page app. In a Nuxt app the same contract lands in other
-files (`<src>` is the app's `srcDir`: `app/` in Nuxt 4):
-
-| This block says                                   | In Nuxt                                                                                                                                                                                            |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `App.vue` around `RouterView`                     | `<src>/app.vue`: `ConfigProvider` around `<NuxtLayout><NuxtPage /></NuxtLayout>`; the console layout is `<src>/layouts/default.vue`, with `<slot />` as the page body                              |
-| A route outside the layout (create flows, auth)   | a layout of its own per shell (`layouts/create.vue` headed by `top-bar/top-bar-creation`, `layouts/auth.vue`), each with its bar and `<main>`; the page picks it with `definePageMeta({ layout })` |
-| A catch-all route and an error boundary           | `<src>/error.vue` rendering `state/state-error-page` from `error.statusCode`; it replaces `app.vue`, so it mounts `ConfigProvider` and `<NuxtLayout>` itself to keep the shell                     |
-| `src/main.ts`: `.use(ToastPlugin)`, the icons     | a plugin in `<src>/plugins/`: `nuxtApp.vueApp.use(ToastPlugin)` and `import '@aziontech/icons'`                                                                                                    |
-| `src/azion-ui.css` imported at the entry          | `<src>/azion-ui.css`, listed in `css` in `nuxt.config`                                                                                                                                             |
-| `azionUi()` in `vite.config`                      | `vite.plugins` in `nuxt.config`: the Tailwind plugin and `azionUi({ file: 'azion-ui.sources.css' })` (the path is relative to `<src>`), plus `vite.ssr.noExternal: ['@aziontech/ui']`              |
-| `add` into the views folder, then a route entry   | `add <block-id> --dest <src>/<a folder outside pages/>`; the file in `pages/` is the routed page that feeds the block, and file routing needs no route entry                                       |
-| `<html data-theme>`, the page language            | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change; every page needs `lang`                                                                   |
-| `defineProps<T>()` with `T` from another file     | import `T` by a relative path, never `~/` or `@/`: the SFC compiler cannot resolve the alias, so the component fails at run time while `vue-tsc` passes (`doctor` warns)                           |
-| Focus on the `h1` or the first field on each page | one place for every route (a plugin on `page:finish`, or the layout), not an `onMounted` per page                                                                                                  |
-
-Server rendering: leave `now` unset on `ConfigProvider` or pass one fixed moment from the server,
-never `Date.now()` in setup; pass `url: { adapter: routerAdapter(useRouter()) }` to `useCollection`.
-`init`, `doctor`, `add` and `css` look under `src/` and do not read `nuxt.config`: apply the
-`init --dry-run` plan by hand to the files above, pass `--dest` to `add`, and read a `doctor` line
-about `src/azion-ui.css`, the Vite plugin or the config provider as not checked, not as failed
-(`docs/toolkit/CLI.md`, "Nuxt").
+- **One engine, many resources.** A console over a whole API may share one engine: it owns the data
+  (service, cache, typed records, routes), and its pages are still the blocks, copied once and
+  parameterized by a typed definition a person writes per resource. A resource with a block of its own
+  leaves the engine. When a request covers more resources than fit at that depth, ask which come
+  first. Read
+  `azion-ui-product-screens/references/one-engine.md` before building one.
+- **Nuxt.** This block names a Vite single-page app. In a Nuxt app the same contract lands in other
+  files (`app.vue`, `layouts/`, `error.vue`, `plugins/`, `nuxt.config`): rule `azion-ui-nuxt`.
 
 ### Invariants — always follow
 
@@ -147,7 +165,7 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   its page (Configure opens the resource page on its Settings tab, which stays the last tab after
   Overview); a drawer opens only over the screen
   that owns its item (a tab of that page). The first drawer is `size="large"`, at most one
-  `size="medium"` drawer stacks on it, never a third (`/azion-ui-navigation`, Drawers).
+  `size="medium"` drawer stacks on it, never a third (skill `azion-ui-navigation`, `references/drawers.md`).
 - **An edit is never a dialog.** A resource edits on its page, an item inside it in a drawer, even a
   one-field rename. A dialog holds only a delete, a confirmation or a secret shown once
   (`/azion-ui-create-surface`).
@@ -221,19 +239,6 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   `import { ToastPlugin } from '@aziontech/ui/toast'` + `.use(ToastPlugin)` on `createApp()`
   in the entry (the plugin mounts the region automatically); skip if already wired. `azion-ui doctor`
   flags usage with missing setup.
-
-### Enforced by lint (blocks — nothing here is a suggestion)
-
-ESLint (`@aziontech/ui/eslint-plugin` + `vuejs-accessibility`, wired by `azion-ui init`) fails the
-build on: category-prefixed / deep-internal / barrel imports · hardcoded color · restyling an Azion UI
-component · a physical left/right utility (`ml-`, `pr-`, `left-`, `text-right`…) · a custom
-element where an Azion UI component exists · a hand-rolled `modelValue`+`update`
-instead of `defineModel` · a deprecated component · a whole-icon-set import · an app header without `SearchTrigger` or a hand-rolled ⌘K field · missing the
-tree-shakeable root · and the static a11y set (alt-text, aria-props, aria-role, click-without-key,
-label-has-for, no-autofocus). The rest (states, motion-reduce, contrast/behavioral a11y, both
-themes, microcopy) is verified at runtime by `/azion-ui-verify` (the `azion-ui-verifier` agent
-runs axe + screenshots), and taste is a review concern.
-
 - **Search in every app header.** A header that navigates (console, demo, docs, site) puts
   `SearchTrigger` first in `AppHeader.End`, wired to a `Command` palette (`⌘K` / `Ctrl K`);
   never a hand-rolled field or a bare magnifier button. Lint: `azion-ui/require-header-search`
@@ -255,33 +260,21 @@ runs axe + screenshots), and taste is a review concern.
   (`username` to sign in, `email` to sign up); passwords `current-password` / `new-password`; paste is
   never blocked. Auth screens never toast: every outcome is one `Alert` inside the card.
 
-### Patterns — read the one for the job first
+### Blocked by lint
 
-A pattern is the written guidance for one kind of screen or problem; a block is the copyable screen
-that follows it. Before composing a screen, read its pattern (a `SKILL.md` in
-`node_modules/@aziontech/ui/skills/`, the same file as its `/patterns/<name>` docs page), then
-start from its block. `azion-ui-usage` lists every pattern by job.
+ESLint (`@aziontech/ui/eslint-plugin` + `vuejs-accessibility`, wired by `init`) fails the build on:
+category-prefixed, deep-internal and barrel imports · hardcoded color · restyling an Azion UI
+component · a physical left or right utility (`ml-`, `pr-`, `left-`, `text-right`…) · a custom element
+where an Azion UI component exists · a hand-rolled `modelValue` + `update` instead of `defineModel` · a
+deprecated component · a whole-icon-set import · an app header without `SearchTrigger` or a hand-rolled
+⌘K field · missing the tree-shakeable root · and the static a11y set (alt-text, aria-props, aria-role,
+click-without-key, label-has-for, no-autofocus). Rule `azion-ui-lint` lists every rule, what it
+catches and where the reason is written. The rules that read intent from names, comments or the
+template only warn; treat a warning as a question to answer, not as noise.
 
-- **End to end:** `azion-ui-product-screens` (a product screen, with the routing table from problem to pattern to enforcement) with its reference `references/console-screens.md` (which block and variant draws each Azion console screen, the products with no block, one engine for many resources) · `azion-ui-site-pages` (an Azion web page under the Web Design Guide, rule `azion-ui-site-pages`, SD-01 to SD-25)
-- **Forms and create flows:** `azion-ui-form` · `azion-ui-create-surface` (where a create lives: page vs drawer, Advanced, the commit bar)
-- **Data:** `azion-ui-tables` (data-driven `<Table>` + cell recipes) · `azion-ui-lists` (the index page around it + the filter system) · `azion-ui-data-viz` · `azion-ui-architecture-maps` (a whole architecture, an attack path, a topology) · `azion-ui-api-data` (references by name, remote pickers that keep the selected values, revalidated lookups, typed records and one formatter per shape, server-owned lists)
-- **Feedback and states:** `azion-ui-states` (state surface + async behavior) · `azion-ui-errors` (where a failure goes: field, section Alert, toast, auth card) · `azion-ui-in-product-help` (a description first, a `Hint` that opens a short note on click, an Info trigger + `HelpPanel` for a page; a `Tooltip` only names a control)
-- **Navigation and layout:** `azion-ui-navigation` (shells, navigation levels, breadcrumb, and when a drawer may open: never as the way into a resource, `large` then one `medium`) · `azion-ui-layout` (the page container system: measure, boundary, rhythm; a page never writes its own `mx-auto max-w-*`)
-- **Words:** `azion-ui-microcopy` (Azion product copy: punctuation, sentence case, label vs message, one word per concept)
-- **AI:** `azion-ui-ai-surfaces` (chat, streamed responses, citations, feedback, actions the reader approves) · `azion-ui-generative-ui` (a model answers with Azion UI components: the generative catalog, the tree, validation, actions through the app's allow-list; a catalog component meets rule `azion-ui-generative-ready`)
-- **Azion API:** `azion-ui-azion-api` (CORS, the Vite dev proxy and a same-origin edge proxy, the personal token kept in memory or `sessionStorage`) · `azion-ui-query-explorer` (a Metrics or Events GraphQL explorer: `DateRangePicker` + `useTimeRange`, `PropertyFilter`, `Chart`, `DataTable`, `CodeBlock`)
-
-### Skills — the working steps you run
-
-Start with `azion-ui-usage` (the entry point that routes the rest). Get structure and states right
-before any polish:
-
-- **Structure:** `/azion-ui-ux-heuristics` (right component per moment)
-- **Foundation:** `/azion-ui-quick-cleanup` (tokens, typography hierarchy, spacing rhythm) · `/azion-ui-theming-dark-mode`
-- **Polish:** `/azion-ui-motion-polish` · `/azion-ui-final-polish` (finish + earned delight)
-- **Verify + migrate:** `/azion-ui-verify` (runtime axe + both themes + states) · `/azion-ui-adoption`
-
-Mechanics of consuming the package (imports, tokens, tree-shaking) live in `/azion-ui-usage`.
+The rest (states, motion-reduce, contrast and behavioral a11y, both themes, microcopy) is verified at
+runtime by `/azion-ui-verify` (the `azion-ui-verifier` agent runs axe and screenshots), and taste is a
+review concern.
 
 ### Agents — delegate a whole task
 
@@ -290,5 +283,3 @@ Mechanics of consuming the package (imports, tokens, tree-shaking) live in `/azi
 widths, console, axe, states) · `azion-ui-adoption-auditor` (coverage scorecard: custom against Azion UI).
 Each is a Markdown role file in `.agents/agents/`; a tool with subagents can run it as one, any other
 agent reads it as instructions.
-
-Full standards behind the invariants: `.agents/rules/azion-ui-*.md`.

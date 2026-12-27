@@ -163,14 +163,14 @@ Each kind has one registry, and a page can use only the names in it.
 ## Adding an asset
 
 Assets are built with an AI agent from this standard. Contributors follow the `asset-create`
-skill in `contributing/skills/`, which walks the same steps for every kind:
+skill in the Azion UI repository, which walks the same steps for every kind:
 
 1. Pick the kind with the questions above, and check the bank for an existing asset first.
 2. Build it from real Azion UI components and the shared parts (the console mockup shell and its
    fade, `useMockupFrames` driven by `hovered`, the motion tokens, the `--illustration-*` roles for a
    diagram, sample data). A product visual never hand-draws a control, a chart or a table that Azion
    UI has as a component.
-3. Register it under its name, then run `pnpm --filter @aziontech/ui build:catalog` so the bank, the
+3. Register it under its name, then regenerate the catalog, so the bank, the
    catalog and the MCP list it.
 4. Check it in light, dark, `motion="play"` and `motion="still"`, at desktop and phone widths,
    before it ships.

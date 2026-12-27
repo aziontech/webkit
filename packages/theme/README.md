@@ -245,7 +245,7 @@ Nothing in Azion UI read these, so 6.0 removes them. Replace any use in your own
 | `--height-2` … `--height-96` (28 variables)                                                                                          | the Tailwind `h-<n>` utilities, or `calc(var(--spacing) * <n>)`                                                                                                              |
 | `--width-3xs` … `--width-7xl` (13 variables)                                                                                         | `--container-3xs` … `--container-7xl` (same values)                                                                                                                          |
 | `--z-input-popup`                                                                                                                    | `--z-control-overlay`                                                                                                                                                        |
-| `--line-height-3` … `--line-height-10`, `--line-height-none`                                                                         | the `--leading-*` scale, or a length (`--code-editor-line-height` is now `1rem`)                                                                                             |
+| `--line-height-3` … `--line-height-10`, `--line-height-none`                                                                         | the `--leading-*` scale, or a length (`--code-editor-line-height` is now `1.25rem`)                                                                                          |
 | `--container-px`, `--container-py`, `--container-max-width` and the `.px-container`, `.py-container`, `.max-container-width` helpers | `--layout-boundary-inline`, `--layout-section-gap`, `--layout-measure` and the `layout-column*` utilities                                                                    |
 | `.azion.azion-light` / `.azion.azion-dark` theme classes                                                                             | `data-theme="light"` / `data-theme="dark"` on `<html>` (`.dark` still turns dark mode on)                                                                                    |
 | `animate-slide-down`, `animate-highlight-fade`, `animate-ping`, `animate-bounce` and `animate-pulse`                                 | `Accordion` for a disclosure, `transition-colors` for a changed row, `animate-ping-settle` to draw the eye, `animate-status-pulse` for a live status, `Skeleton` for loading |
@@ -267,9 +267,9 @@ Same values, new names. `npx @aziontech/ui migrate v6` rewrites them in `.vue`, 
 | `--z-input-field`, `--z-input-overlay`                                             | `--z-control`, `--z-control-overlay`                                                                                |
 | `animate-slide-in-left` / `-out-left`, `animate-slide-in-right` / `-out-right`     | `animate-slide-in-start` / `-out-start`, `animate-slide-in-end` / `-out-end` (they flip in right-to-left pages)     |
 | `--text-primary` (a lighter orange in dark, a darker one in light)                 | `--text-default`: the logo orange is never a text colour; mark brand text with a `--primary` bar, underline or fill |
+| `surfacePrimitives` (from `@aziontech/theme/colors`)                               | `primitives.gray`                                                                                                   |
 
 `--bg-contrast` and `--text-contrast` keep their names: they are the inverted surface and its text, not a fill colour's text pair.
-| `surfacePrimitives` (from `@aziontech/theme/colors`) | `primitives.gray` |
 
 The `--illustration-*` roles stay.
 

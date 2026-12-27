@@ -462,14 +462,12 @@ export const VISUAL_CATEGORIES = [
     id: 'platform',
     title: 'Platform',
     summary:
-      'The account and its tools: the CLI, environments, variables, and access (personal tokens, teams and permissions, SSO).',
-    planned: ['environments', 'variables', 'personal-tokens', 'teams-and-permissions', 'sso']
+      'The account and its tools: the CLI, environments, variables, and access (personal tokens, teams and permissions, SSO).'
   }
 ] as const satisfies readonly {
   id: string
   title: string
   summary: string
-  planned?: readonly string[]
 }[]
 export type VisualCategory = (typeof VISUAL_CATEGORIES)[number]['id']
 export const visualCategoryPath = (category: VisualCategory) =>

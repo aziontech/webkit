@@ -35,7 +35,7 @@ in [`azion-ui-azion-api`](../skills/azion-ui-azion-api/SKILL.md).
 
 ## Why
 
-On 2026-11-23 a firewall rule in an Azion console showed "Network services: 1797". The service had
+A firewall rule in an Azion console once showed "Network services: 1797". The service had
 been created by a script; the console's options cache was older than the service, and the picker
 fell back to the raw value. The same service could not be found in its list: the list rendered port
 ranges with field names the API did not send, showed no UDP ports, ordered by ID and searched the

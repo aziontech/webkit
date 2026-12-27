@@ -12,17 +12,17 @@ styling are still checked mechanically by the stylelint config and the
 
 The canonical states and how each renders:
 
-| State             | Trigger                   | How it renders                                                        |
-| ----------------- | ------------------------- | --------------------------------------------------------------------- |
-| `disabled`        | `disabled` prop           | `data-disabled` + disabled tokens + `cursor-not-allowed`; not focusable |
-| `loading`         | `loading` prop            | `data-loading` + `Skeleton` / spinner affordance; interaction blocked |
-| `invalid`         | validation (form field)   | `data-invalid` + error tokens + a `FieldError` message                |
-| `readonly`        | `readonly` prop           | `data-readonly`; value visible, not editable                          |
-| `empty`           | a list has no rows        | `ListState` (`empty-title`), never a hand-written "no results" string |
-| `no-match`        | a search matches no rows  | `ListState` (`filtered`, `no-match`, a Clear action)                  |
-| `empty`           | a page or region is empty | the `EmptyState` component, with the first action                     |
-| `error`           | load/action failure       | `ListState` `error` for a list; an error slot / message otherwise     |
-| `open` / `closed` | `open` (+ `v-model:open`) | `data-state="open"` / `data-state="closed"` (overlays)                |
+| State | Trigger | How it renders |
+| --- | --- | --- |
+| `disabled` | `disabled` prop | `data-disabled` + disabled tokens + `cursor-not-allowed`; not focusable |
+| `loading` | `loading` prop | `data-loading` + `Skeleton` / spinner affordance; interaction blocked |
+| `invalid` | validation (form field) | `data-invalid` + error tokens + a `FieldError` message |
+| `readonly` | `readonly` prop | `data-readonly`; value visible, not editable |
+| `empty` | a list has no rows | `ListState` (`empty-title`), never a hand-written "no results" string |
+| `no-match` | a search matches no rows | `ListState` (`filtered`, `no-match`, a Clear action) |
+| `empty` | a page or region is empty | the `EmptyState` component, with the first action |
+| `error` | load/action failure | `ListState` `error` for a list; an error slot / message otherwise |
+| `open` / `closed` | `open` (+ `v-model:open`) | `data-state="open"` / `data-state="closed"` (overlays) |
 
 Not every component has every state: a button has `disabled` + `loading`; a data table adds
 `empty` + `error`. Handle exactly the states the component owns, and handle all of them.
@@ -38,14 +38,14 @@ props to the component, never a second ListState or an EmptyState beside it.
 
 ### ListState or EmptyState
 
-| You have                                                                   | Use                                                       |
-| -------------------------------------------------------------------------- | --------------------------------------------------------- |
-| A list whose state depends on `loading`, `error`, a row count or a search  | `ListState`                                               |
-| A search or filter over a list that matched nothing                        | `ListState` with `filtered` and a Clear action            |
-| A list that failed to load                                                 | `ListState` with `error` and `@retry`                     |
-| A list's no-data state that needs a Create action                          | `ListState`'s `#empty` slot with `EmptyState role="none"` |
-| A whole page with nothing yet (first run), a not-found page                | `EmptyState`                                              |
-| A region that is not a list (a chart box, a chat before its first message) | `EmptyState`                                              |
+| You have | Use |
+| --- | --- |
+| A list whose state depends on `loading`, `error`, a row count or a search | `ListState` |
+| A search or filter over a list that matched nothing | `ListState` with `filtered` and a Clear action |
+| A list that failed to load | `ListState` with `error` and `@retry` |
+| A list's no-data state that needs a Create action | `ListState`'s `#empty` slot with `EmptyState role="none"` |
+| A whole page with nothing yet (first run), a not-found page | `EmptyState` |
+| A region that is not a list (a chart box, a chat before its first message) | `EmptyState` |
 
 EmptyState is a block and decides nothing. ListState is the state of a list: if your template
 branches on `loading`, `error`, `items.length === 0` or a search with no results around a list,

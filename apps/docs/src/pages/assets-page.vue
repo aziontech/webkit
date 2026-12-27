@@ -105,10 +105,6 @@
       .map(([product, items]) => ({ product, label: productLabel(product), items }))
   })
 
-  const planned = computed(() =>
-    shownCategory.value && 'planned' in shownCategory.value ? shownCategory.value.planned : []
-  )
-
   const motionOptions = computed(() => [
     { label: t.motionOn, value: 'on' },
     { label: t.motionOff, value: 'off' }
@@ -363,29 +359,6 @@
                   </div>
                 </div>
               </Card>
-            </li>
-          </ul>
-        </section>
-        <section
-          v-if="planned.length"
-          class="flex flex-col gap-(--spacing-sm)"
-          aria-labelledby="visuals-planned"
-        >
-          <h2
-            id="visuals-planned"
-            class="text-heading-sm"
-          >
-            Not built yet
-          </h2>
-          <ul class="flex flex-wrap gap-(--spacing-xs)">
-            <li
-              v-for="name in planned"
-              :key="name"
-            >
-              <Tag
-                :label="groupLabel(name)"
-                size="small"
-              />
             </li>
           </ul>
         </section>

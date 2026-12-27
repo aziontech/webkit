@@ -1,8 +1,8 @@
 ---
 name: azion-ui-verify
-description: Drive a finished @aziontech/ui screen in a real browser (Playwright, headless Chromium) and OBSERVE before declaring it done — screenshot both themes at multiple widths, assert zero console errors, run axe-core against the live tree, check the navigation levels (no route offered twice, one agreeing current row per level), and exercise the loading/empty/error states and the primary interaction. The runtime a11y gate the accessibility rule defers to: axe on the rendered tree, focus trap/restore observed, live-region announcements. Use as the runtime gate that verifies what the other skills prescribe, before you call any route finished.
+description: Drive a finished @aziontech/ui screen in a real browser (Playwright, headless Chromium) and OBSERVE before declaring it done — screenshot both themes at 390, 768 and 1280 px, assert zero console errors, run axe-core against the live tree, check the navigation levels (no route offered twice, one agreeing current row per level), and exercise the loading/empty/error states and the primary interaction. The runtime a11y gate the accessibility rule defers to (axe on the rendered tree, focus trap/restore observed, live-region announcements). Use as the runtime gate that verifies what the other skills prescribe, before you call any route finished.
 status: active
-last_updated: 2026-11-27
+last_updated: 2026-12-27
 scope: general
 # prettier-ignore
 enforced_by: [ui-verify, azion-ui-accessibility, azion-ui-component-states, azion-ui-navigation-levels, azion-ui-keyboard]
@@ -43,11 +43,12 @@ back. Either way the loop is the same; only who drives it changes.
 
 ## The loop — capture, then assert
 
-Run every route through all of them, in both themes and at 2–3 widths. A pass that skipped a theme, a
+Run every route through all of them, in both themes and at three widths: **390**, **768** and
+**1280** px. A page of the Azion website adds **1440**. A pass that skipped a theme, a
 width, or a state did not verify the screen.
 
-- **Visual, both themes × widths.** Screenshot in **light** and in `data-theme="dark"`, at **375**,
-  **768**, and **1280** px. This is the check `azion-ui-theming-dark-mode` and `azion-ui-quick-cleanup`
+- **Visual, both themes × widths.** Screenshot in **light** and in `data-theme="dark"`, at every
+  width. This is the check `azion-ui-theming-dark-mode` and `azion-ui-quick-cleanup`
   (responsive widths) defer to: two-theme screenshots catch the dark-only regression; multi-width catches the layout that
   only breaks on a phone. Look at every shot; a saved file is not a passed check.
 - **Console, zero tolerance.** Collect `console` errors, `pageerror`, and `requestfailed` on load
@@ -146,16 +147,16 @@ npx @aziontech/ui page http://localhost:5173/tokens/new \
   'expect no alertdialog "Unsaved changes"'
 ```
 
-| Step                                                    | Does                                                                      |
-| ------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `click <role> "<name>"`                                 | Clicks the first visible match.                                           |
-| `type <role> "<name>" "<text>"`                         | Replaces the value of a field.                                            |
-| `press <key>` · `press <role> "<name>" <key>`           | Presses a key (`Enter`, `Escape`, `Control+S`), on a control or on focus. |
-| `select <role> "<name>" "<option>"`                     | Picks an option of a select or a combobox (typed or opened).              |
-| `open <role> "<name>"` · `close`                        | Opens an overlay (fails when nothing expands); closes it with `Esc`.      |
-| `expect <role> "<name>"` · `expect text "<text>"`       | Waits for a control or for text to be visible.                            |
-| `expect no <role> "<name>"` · `expect no text "<text>"` | Waits until nothing visible matches.                                      |
-| `goto <url-or-path>`                                    | Navigates, relative to the first URL.                                     |
+| Step | Does |
+| --- | --- |
+| `click <role> "<name>"` | Clicks the first visible match. |
+| `type <role> "<name>" "<text>"` | Replaces the value of a field. |
+| `press <key>` · `press <role> "<name>" <key>` | Presses a key (`Enter`, `Escape`, `Control+S`), on a control or on focus. |
+| `select <role> "<name>" "<option>"` | Picks an option of a select or a combobox (typed or opened). |
+| `open <role> "<name>"` · `close` | Opens an overlay (fails when nothing expands); closes it with `Esc`. |
+| `expect <role> "<name>"` · `expect text "<text>"` | Waits for a control or for text to be visible. |
+| `expect no <role> "<name>"` · `expect no text "<text>"` | Waits until nothing visible matches. |
+| `goto <url-or-path>` | Navigates, relative to the first URL. |
 
 A quoted name matches exactly; `/a regex/` matches a pattern. When a role and name match several
 visible elements, the step acts on the first and the result says how many matched (`3 matches, used
@@ -192,9 +193,10 @@ test('create a token', async ({ page }) => {
 
 ## The runtime check
 
-Self-contained Node script: navigate, set the theme before first paint, screenshot both themes at two
-widths, collect console/network problems, and run axe against the live tree. Save it in your app and
-run `node verify.mjs http://localhost:5173/workloads`.
+Self-contained Node script: navigate, set the theme before first paint, screenshot both themes at every
+width, collect console/network problems, and run axe against the live tree. Save it in your app and
+run `node verify.mjs http://localhost:5173/workloads`; a site page passes its widths after the URL
+(`node verify.mjs http://localhost:5173/ 390,768,1280,1440`).
 
 ```js verify.mjs
 // verify.mjs — devDeps: playwright, axe-core
@@ -207,7 +209,7 @@ const axePath = require.resolve('axe-core/axe.min.js')
 
 const url = process.argv[2] ?? 'http://localhost:5173/'
 const themes = ['light', 'dark']
-const widths = [375, 1280] // add 768 for a third breakpoint
+const widths = (process.argv[3] ?? '390,768,1280').split(',').map(Number)
 const outDir = 'verify-shots'
 
 await mkdir(outDir, { recursive: true })
@@ -258,7 +260,7 @@ Extend it per route: add `page.route()` calls to force empty/error, and a `userE
 
 - OBSERVE before you assert: screenshot and read the live tree first; never assume a selector or a
   state is present.
-- Screenshot **both** themes and at **2–3** widths; a single-theme, single-width pass is not a pass.
+- Screenshot **both** themes and at every width (390, 768, 1280; a site page adds 1440); a single-theme, single-width pass is not a pass.
 - **Zero** console errors on load and on the primary interaction: a Vue warning or a failed request
   fails the route.
 - Run **axe-core** against the rendered tree; any violation is a finding to fix, not to note.
@@ -284,7 +286,7 @@ For `/azion-ui-verify <route-or-file>`, report the pass as a checklist with the 
 ```
 Route: /workloads
 
-[✓] Visual     light + dark, 375/768/1280 — shots saved, checked
+[✓] Visual     light + dark, 390/768/1280 — shots saved, checked
 [✗] Console    dark @ 1280: "[Vue warn] Missing required prop: title"
 [✗] a11y       axe color-contrast (serious): .status-pill text on --bg-surface-raised in dark
 [✗] States     empty fetch → blank panel, no EmptyState rendered
@@ -298,17 +300,17 @@ fix: pass :label to <Alert>; darken the pill text token; add EmptyState to the n
 
 End with: `verified — ship` or `N findings — fix before ship`.
 
-## Definition of Done
+## How to check it works
 
-- [ ] The route was driven in a real headless browser; every screenshot was looked at, not just saved.
-- [ ] Both themes and 2–3 widths captured; no dark-only or narrow-width regression.
-- [ ] Zero console errors / failed requests on load and on the primary interaction.
-- [ ] axe-core run against the live tree with no violations; async status announced via a live region.
-- [ ] `azion-ui check --url` passes on every visited route: one owner per navigation level, no
-      duplicate destination, current rows that agree.
-- [ ] Loading, empty, and error each forced and each renders its Azion UI state component.
-- [ ] Primary flow driven by role and name with `azion-ui page`; focus traps + restores; the
-      action's feedback appears.
-- [ ] Keyboard pass done against `azion-ui-keyboard`: focus on open, `Esc`, `⌘ S`, `/`, `?`, list
-      keys, and no single-key shortcut while typing.
-- [ ] Wired into CI as a smoke/visual job: this runtime gate runs on every PR, not just locally.
+- The route was driven in a real headless browser; every screenshot was looked at, not just saved.
+- Both themes captured at 390, 768 and 1280 (plus 1440 on a site page); no dark-only or narrow-width regression.
+- Zero console errors / failed requests on load and on the primary interaction.
+- axe-core run against the live tree with no violations; async status announced via a live region.
+- `azion-ui check --url` passes on every visited route: one owner per navigation level, no
+  duplicate destination, current rows that agree.
+- Loading, empty, and error each forced and each renders its Azion UI state component.
+- Primary flow driven by role and name with `azion-ui page`; focus traps + restores; the
+  action's feedback appears.
+- Keyboard pass done against `azion-ui-keyboard`: focus on open, `Esc`, `⌘ S`, `/`, `?`, list
+  keys, and no single-key shortcut while typing.
+- Wired into CI as a smoke/visual job: this runtime gate runs on every PR, not just locally.

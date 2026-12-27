@@ -4,6 +4,96 @@ v6 aligns Azion UI's names with the vocabulary of shadcn/ui and Radix — the na
 developers already know — removes duplicated components, and settles one name per prop idea. Most of
 it is mechanical: run the codemod, then do the few manual steps it lists.
 
+## Contents
+
+Search this file for the old name first; the section it sits in has the change.
+
+- [0. The package is now `@aziontech/ui`](#0-the-package-is-now-aziontechui)
+- [1. Run the codemod](#1-run-the-codemod)
+- [2. Renamed components](#2-renamed-components)
+  - [Naming standard: renamed components](#naming-standard-renamed-components)
+- [3. Renamed props and values](#3-renamed-props-and-values)
+  - [Overlays: `side` and `align` replace `placement`](#overlays-side-and-align-replace-placement)
+  - [The look is `variant`, the sort of part is `type`](#the-look-is-variant-the-sort-of-part-is-type)
+  - [Renamed types](#renamed-types)
+  - [Old illustration names](#old-illustration-names)
+  - [Naming standard: one word per concept](#naming-standard-one-word-per-concept)
+- [4. Manual changes](#4-manual-changes)
+  - [Icons: `az` classes, product names, Lucide names, no PrimeIcons](#icons-az-classes-product-names-lucide-names-no-primeicons)
+  - [`@aziontech/theme` is a peer dependency](#aziontechtheme-is-a-peer-dependency)
+  - [KeyValueList: two facts share a row by default](#keyvaluelist-two-facts-share-a-row-by-default)
+  - [Theme: dark mode follows the device, fonts are a separate import, unused variables are gone](#theme-dark-mode-follows-the-device-fonts-are-a-separate-import-unused-variables-are-gone)
+  - [CSS: the app compiles only the Azion UI files it imports](#css-the-app-compiles-only-the-azion-ui-files-it-imports)
+  - [TypeScript reads declarations](#typescript-reads-declarations)
+  - [`vee-validate` is no longer a dependency; `@aziontech/ui/vite` is removed](#vee-validate-is-no-longer-a-dependency-aziontechuivite-is-removed)
+  - [The MCP server is its own package: `@aziontech/ui-mcp`](#the-mcp-server-is-its-own-package-aziontechui-mcp)
+  - [Form fields: one `Field` replaces the `field-*` family](#form-fields-one-field-replaces-the-field--family)
+  - [`SchemaForm` validates on submit by default](#schemaform-validates-on-submit-by-default)
+  - [Preview-only names](#preview-only-names)
+  - [Documentation components](#documentation-components)
+  - [Page fragments are components now](#page-fragments-are-components-now)
+  - [Blocks take their data through props](#blocks-take-their-data-through-props)
+  - [Data-driven tables are `DataTable`](#data-driven-tables-are-datatable)
+  - [The table engine is TanStack Table 9](#the-table-engine-is-tanstack-table-9)
+  - [DataTable features are companion parts](#datatable-features-are-companion-parts)
+  - [`DataTablePagination` goes in the `pagination` slot](#datatablepagination-goes-in-the-pagination-slot)
+  - [Two table filters and one column chooser](#two-table-filters-and-one-column-chooser)
+  - [Lists share one state contract and take their data as props](#lists-share-one-state-contract-and-take-their-data-as-props)
+  - [`v-model` everywhere](#v-model-everywhere)
+  - [Activation events pass the DOM event first](#activation-events-pass-the-dom-event-first)
+  - [`Item` drops `asChild`: set `href` or `clickable`](#item-drops-aschild-set-href-or-clickable)
+  - [`Wizard` fills the page and drops Cancel](#wizard-fills-the-page-and-drops-cancel)
+  - [`Hint` opens on click and below the glyph](#hint-opens-on-click-and-below-the-glyph)
+  - [`SaveBar` binds its shortcut through `shortcut`](#savebar-binds-its-shortcut-through-shortcut)
+  - [`PricingCard` reads its default words from the locale](#pricingcard-reads-its-default-words-from-the-locale)
+  - [`LineFigure` is removed](#linefigure-is-removed)
+  - [The Azion mark is `Brand`; the loose `svg/azion/*` files are removed](#the-azion-mark-is-brand-the-loose-svgazion-files-are-removed)
+  - [The error and layer illustrations are removed](#the-error-and-layer-illustrations-are-removed)
+  - [Removed in 6.0: feedback, content, code and chart names](#removed-in-60-feedback-content-code-and-chart-names)
+  - [`Card` has one layout; the catalog tile is `IntegrationCard`](#card-has-one-layout-the-catalog-tile-is-integrationcard)
+  - [`ChatMessage` draws no avatar or author line](#chatmessage-draws-no-avatar-or-author-line)
+  - [Overlay and feedback behaviour](#overlay-and-feedback-behaviour)
+  - [`Dialog` and `Drawer`: overlay and close button by default](#dialog-and-drawer-overlay-and-close-button-by-default)
+  - [Test ids](#test-ids)
+  - [Default sizes follow the house rule](#default-sizes-follow-the-house-rule)
+  - [Tag and StatusIndicator colours](#tag-and-statusindicator-colours)
+  - [Navigation defaults](#navigation-defaults)
+  - [Pagination ellipsis](#pagination-ellipsis)
+  - [Account blocks](#account-blocks)
+  - [Block ids](#block-ids)
+  - [Block names start with their group](#block-names-start-with-their-group)
+  - [Marketing section defaults](#marketing-section-defaults)
+  - [Marketing names removed in 6.0](#marketing-names-removed-in-60)
+  - [Marketing sections merged](#marketing-sections-merged)
+  - [Marketing layouts and media removed in 6.0](#marketing-layouts-and-media-removed-in-60)
+  - [Right-to-left](#right-to-left)
+  - [Devices](#devices)
+  - [Languages](#languages)
+  - [Layout: one name for the rail and the pane state](#layout-one-name-for-the-rail-and-the-pane-state)
+  - [Changed defaults in the input and action controls](#changed-defaults-in-the-input-and-action-controls)
+  - [`Hotspot` is a part of `TutorialPanel`](#hotspot-is-a-part-of-tutorialpanel)
+  - [Actions, navigation and overlay: one component per job](#actions-navigation-and-overlay-one-component-per-job)
+  - [Input controls: one name per job](#input-controls-one-name-per-job)
+  - [`FlowDiagram` replaces `TopologyDiagram` and gains data cards](#flowdiagram-replaces-topologydiagram-and-gains-data-cards)
+  - [AI skills renamed](#ai-skills-renamed)
+  - [Lint rules renamed](#lint-rules-renamed)
+  - [Component CSS variables carry the component name](#component-css-variables-carry-the-component-name)
+  - [`NetworkMap` draws a globe, and `region` frames the view](#networkmap-draws-a-globe-and-region-frames-the-view)
+  - [`SpinningGlobe` is retired: use `NetworkMap` with `projection="globe"`](#spinningglobe-is-retired-use-networkmap-with-projectionglobe)
+  - [Agent onboarding: `AgentSetupCard`, and Windsurf is Devin Desktop](#agent-onboarding-agentsetupcard-and-windsurf-is-devin-desktop)
+  - [`CodeBlock` and `DocCodeGroup` decide the bar and the line numbers](#codeblock-and-doccodegroup-decide-the-bar-and-the-line-numbers)
+  - [`Diagram` nodes take no `active`](#diagram-nodes-take-no-active)
+  - [`Pagination` on touch](#pagination-on-touch)
+- [5. Field report: Azion Console](#5-field-report-azion-console)
+- [6. Other changes](#6-other-changes)
+  - [Tools that read `catalog.json` directly](#tools-that-read-catalogjson-directly)
+  - [Example files renamed](#example-files-renamed)
+  - [Performance](#performance)
+  - [Collections](#collections)
+  - [Content and docs: retry, lists and announcements](#content-and-docs-retry-lists-and-announcements)
+- [7. Unchanged](#7-unchanged)
+- [Appendix: every rename in the codemod maps](#appendix-every-rename-in-the-codemod-maps)
+
 ## 0. The package is now `@aziontech/ui`
 
 The library was called WebKit and shipped as `@aziontech/webkit` up to 5.x. From 6.0 it is
@@ -109,129 +199,133 @@ the paths it moved onto a name a v3 wrapper also used (`button`, `card`, `dialog
 
 ## 2. Renamed components
 
-| v5 import                           | v6 import                              | v5 component         | v6 component           |
-| ----------------------------------- | -------------------------------------- | -------------------- | ---------------------- |
-| `@aziontech/ui/paginator`           | `@aziontech/ui/pagination`             | `Paginator`          | `Pagination`           |
-| `@aziontech/ui/tab-view`            | `@aziontech/ui/tabs`                   | `TabView`            | `Tabs`                 |
-| `@aziontech/ui/card-box`            | `@aziontech/ui/card`                   | `CardBox`            | `Card`                 |
-| `@aziontech/ui/message`             | `@aziontech/ui/alert`                  | `Message`            | `Alert`                |
-| `@aziontech/ui/divider`             | `@aziontech/ui/separator`              | `Divider`            | `Separator`            |
-| `@aziontech/ui/progress-bar`        | `@aziontech/ui/progress`               | `ProgressBar`        | `Progress`             |
-| `@aziontech/ui/command-menu`        | `@aziontech/ui/command`                | `CommandMenu`        | `Command`              |
-| `@aziontech/ui/dropdown`            | `@aziontech/ui/dropdown-menu`          | `Dropdown`           | `DropdownMenu`         |
-| `@aziontech/ui/input-text`          | `@aziontech/ui/input`                  | `InputText`          | `Input`                |
-| `@aziontech/ui/input-number`        | `@aziontech/ui/number-input`           | `InputNumber`        | `NumberInput`          |
-| `@aziontech/ui/input-password`      | `@aziontech/ui/password-input`         | `InputPassword`      | `PasswordInput`        |
-| `@aziontech/ui/box-grid-selection`  | `@aziontech/ui/radio-group`            | `BoxGridSelection`   | `RadioGroup`           |
-| `@aziontech/ui/calendar`            | `@aziontech/ui/date-picker`            | `Calendar`           | `DatePicker`           |
-| `@aziontech/ui/pick-list`           | `@aziontech/ui/transfer-list`          | `PickList`           | `TransferList`         |
-| `@aziontech/ui/radio-cards`         | `@aziontech/ui/radio-group`            | `RadioCards`         | `RadioGroup`           |
-| `@aziontech/ui/radio-button`        | `@aziontech/ui/radio-group-item`       | `RadioButton`        | `RadioGroup.Item`      |
-| `@aziontech/ui/resizable-panel`     | `@aziontech/ui/resizable`              | `ResizablePanel`     | `Resizable`            |
-| `@aziontech/ui/segmented-button`    | `@aziontech/ui/toggle-group`           | `SegmentedButton`    | `ToggleGroup`          |
-| `@aziontech/ui/doc-pagination`      | `@aziontech/ui/doc-previous-next`      | `DocPagination`      | `DocPreviousNext`      |
-| `@aziontech/ui/cards`               | `@aziontech/ui/card-list`              | `Cards`              | `CardList`             |
-| `@aziontech/ui/menu`                | `@aziontech/ui/sidebar-menu`           | `Menu`               | `SidebarMenu`          |
-| `@aziontech/ui/action-confirmation` | `@aziontech/ui/tool-approval`          | `ActionConfirmation` | `ToolApproval`         |
-| `@aziontech/ui/hotspot`             | `@aziontech/ui/tutorial-panel-hotspot` | `Hotspot`            | `TutorialPanelHotspot` |
+The tables of this guide write an old name with its 5.x package, `@aziontech/webkit`. The codemod
+renames the package first, so after step 1 a line you still have to change by hand reads
+`@aziontech/ui/<old name>`.
+
+| v5 import                               | v6 import                              | v5 component         | v6 component           |
+| --------------------------------------- | -------------------------------------- | -------------------- | ---------------------- |
+| `@aziontech/webkit/paginator`           | `@aziontech/ui/pagination`             | `Paginator`          | `Pagination`           |
+| `@aziontech/webkit/tab-view`            | `@aziontech/ui/tabs`                   | `TabView`            | `Tabs`                 |
+| `@aziontech/webkit/card-box`            | `@aziontech/ui/card`                   | `CardBox`            | `Card`                 |
+| `@aziontech/webkit/message`             | `@aziontech/ui/alert`                  | `Message`            | `Alert`                |
+| `@aziontech/webkit/divider`             | `@aziontech/ui/separator`              | `Divider`            | `Separator`            |
+| `@aziontech/webkit/progress-bar`        | `@aziontech/ui/progress`               | `ProgressBar`        | `Progress`             |
+| `@aziontech/webkit/command-menu`        | `@aziontech/ui/command`                | `CommandMenu`        | `Command`              |
+| `@aziontech/webkit/dropdown`            | `@aziontech/ui/dropdown-menu`          | `Dropdown`           | `DropdownMenu`         |
+| `@aziontech/webkit/input-text`          | `@aziontech/ui/input`                  | `InputText`          | `Input`                |
+| `@aziontech/webkit/input-number`        | `@aziontech/ui/number-input`           | `InputNumber`        | `NumberInput`          |
+| `@aziontech/webkit/input-password`      | `@aziontech/ui/password-input`         | `InputPassword`      | `PasswordInput`        |
+| `@aziontech/webkit/box-grid-selection`  | `@aziontech/ui/radio-group`            | `BoxGridSelection`   | `RadioGroup`           |
+| `@aziontech/webkit/calendar`            | `@aziontech/ui/date-picker`            | `Calendar`           | `DatePicker`           |
+| `@aziontech/webkit/pick-list`           | `@aziontech/ui/transfer-list`          | `PickList`           | `TransferList`         |
+| `@aziontech/webkit/radio-cards`         | `@aziontech/ui/radio-group`            | `RadioCards`         | `RadioGroup`           |
+| `@aziontech/webkit/radio-button`        | `@aziontech/ui/radio-group-item`       | `RadioButton`        | `RadioGroup.Item`      |
+| `@aziontech/webkit/resizable-panel`     | `@aziontech/ui/resizable`              | `ResizablePanel`     | `Resizable`            |
+| `@aziontech/webkit/segmented-button`    | `@aziontech/ui/toggle-group`           | `SegmentedButton`    | `ToggleGroup`          |
+| `@aziontech/webkit/doc-pagination`      | `@aziontech/ui/doc-previous-next`      | `DocPagination`      | `DocPreviousNext`      |
+| `@aziontech/webkit/cards`               | `@aziontech/ui/card-list`              | `Cards`              | `CardList`             |
+| `@aziontech/webkit/menu`                | `@aziontech/ui/sidebar-menu`           | `Menu`               | `SidebarMenu`          |
+| `@aziontech/webkit/action-confirmation` | `@aziontech/ui/tool-approval`          | `ActionConfirmation` | `ToolApproval`         |
+| `@aziontech/webkit/hotspot`             | `@aziontech/ui/tutorial-panel-hotspot` | `Hotspot`            | `TutorialPanelHotspot` |
 
 ### Naming standard: renamed components
 
 One name per job, the same word across the catalog. `azion-ui migrate` rewrites each import, the
-component binding, its parts (`Flow.Node` → `FlowDiagram.Node`, `@aziontech/ui/log-view-header`
+component binding, its parts (`Flow.Node` → `FlowDiagram.Node`, `@aziontech/webkit/log-view-header`
 → `@aziontech/ui/log-viewer-header`) and its exported types (`LogViewLine` → `LogViewerLine`,
 `BoardLayoutItem` → `DashboardGridLayoutItem`).
 
-| Old import                                        | New import                                     | Old component                        | New component                                      |
-| ------------------------------------------------- | ---------------------------------------------- | ------------------------------------ | -------------------------------------------------- |
-| `@aziontech/ui/global-header`                     | `@aziontech/ui/app-header`                     | `GlobalHeader`                       | `AppHeader`                                        |
-| `@aziontech/ui/table-export`                      | `@aziontech/ui/table-export-button`            | `TableExport`                        | `TableExportButton`                                |
-| `@aziontech/ui/overline`                          | `@aziontech/ui/eyebrow`                        | `Overline`                           | `Eyebrow`                                          |
-| `@aziontech/ui/card-pricing`                      | `@aziontech/ui/pricing-card`                   | `CardPricing`                        | `PricingCard`                                      |
-| `@aziontech/ui/button-highlight`                  | `@aziontech/ui/highlight-button`               | `ButtonHighlight`                    | `HighlightButton`                                  |
-| `@aziontech/ui/site-nav`                          | `@aziontech/ui/site-header-section`            | `SiteNav`                            | `SiteHeaderSection`                                |
-| `@aziontech/ui/setting-row`                       | `@aziontech/ui/settings-row`                   | `SettingRow`                         | `SettingsRow`                                      |
-| `@aziontech/ui/hero-band`                         | `@aziontech/ui/hero-section`                   | `HeroBand`                           | `HeroSection`                                      |
-| `@aziontech/ui/connectors-band`                   | `@aziontech/ui/connectors-section`             | `ConnectorsBand`                     | `ConnectorsSection`                                |
-| `@aziontech/ui/stats-band`                        | `@aziontech/ui/stats-section`                  | `StatsBand`                          | `StatsSection`                                     |
-| `@aziontech/ui/media-split-band`                  | `@aziontech/ui/media-split-section`            | `MediaSplitBand`                     | `MediaSplitSection`                                |
-| `@aziontech/ui/logo-wall-quote`                   | `@aziontech/ui/logo-wall-section`              | `LogoWallQuote`                      | `LogoWallSection`                                  |
-| `@aziontech/ui/band-stack`                        | `@aziontech/ui/split-stack`                    | `BandStack`                          | `SplitStack`                                       |
-| `@aziontech/ui/section-container`                 | `@aziontech/ui/container`                      | `SectionContainer`                   | `Container`                                        |
-| `@aziontech/ui/section-gap`                       | `@aziontech/ui/spacer`                         | `SectionGap`                         | `Spacer`                                           |
-| `@aziontech/ui/section-module`                    | `@aziontech/ui/module`                         | `SectionModule`                      | `Module`                                           |
-| `@aziontech/ui/section-title`                     | `@aziontech/ui/module-header`                  | `SectionTitle`                       | `ModuleHeader`                                     |
-| `@aziontech/ui/big-numbers`                       | `@aziontech/ui/stats`                          | `BigNumbers`                         | `Stats`                                            |
-| `@aziontech/ui/closing-call-to-action-newsletter` | `@aziontech/ui/newsletter-section`             | `ClosingCallToActionNewsletter`      | `NewsletterSection`                                |
-| `@aziontech/ui/ticker`                            | `@aziontech/ui/marquee`                        | `Ticker`                             | `Marquee`                                          |
-| `@aziontech/ui/texture-material`                  | `@aziontech/ui/texture`                        | `TextureMaterial`                    | `Texture`                                          |
-| `@aziontech/ui/banner-art`                        | `@aziontech/ui/backdrop`                       | `BannerArt`                          | `Backdrop`                                         |
-| `@aziontech/ui/frame-box`                         | `@aziontech/ui/registration-frame`             | `FrameBox`                           | `RegistrationFrame`                                |
-| `@aziontech/ui/board`                             | `@aziontech/ui/dashboard-grid`                 | `Board`                              | `DashboardGrid`                                    |
-| `@aziontech/ui/flow`                              | `@aziontech/ui/flow-diagram`                   | `Flow`                               | `FlowDiagram`                                      |
-| `@aziontech/ui/currency`                          | `@aziontech/ui/currency-amount`                | `Currency`                           | `CurrencyAmount`                                   |
-| `@aziontech/ui/doc-update`                        | `@aziontech/ui/doc-changelog-entry`            | `DocUpdate`                          | `DocChangelogEntry`                                |
-| `@aziontech/ui/doc-accordion-item`                | `@aziontech/ui/doc-accordion`                  | `DocAccordionItem`                   | `DocAccordion`                                     |
-| `@aziontech/ui/console-panel`                     | `@aziontech/ui/console-showcase-section`       | `ConsolePanel`                       | `ConsoleShowcaseSection`                           |
-| `@aziontech/ui/compare-plans`                     | `@aziontech/ui/plan-comparison-section`        | `ComparePlans`                       | `PlanComparisonSection`                            |
-| `@aziontech/ui/comparison-table`                  | `@aziontech/ui/competitor-comparison-section`  | `ComparisonTable`                    | `CompetitorComparisonSection`                      |
-| `@aziontech/ui/compliance-badges`                 | `@aziontech/ui/compliance-logos-section`       | `ComplianceBadges`                   | `ComplianceLogosSection`                           |
-| `@aziontech/ui/section-command`                   | `@aziontech/ui/copy-command-section`           | `SectionCommand`                     | `CopyCommandSection`                               |
-| `@aziontech/ui/client-mosaic-columns`             | `@aziontech/ui/client-story-columns-section`   | `ClientMosaicColumns`                | `ClientStoryColumnsSection`                        |
-| `@aziontech/ui/story-library`                     | `@aziontech/ui/story-index-section`            | `StoryLibrary`                       | `StoryIndexSection`                                |
-| `@aziontech/ui/listing-browser`                   | `@aziontech/ui/listing-index-section`          | `ListingBrowser`                     | `ListingIndexSection`                              |
-| `@aziontech/ui/subject-library`                   | `@aziontech/ui/subject-grid-section`           | `SubjectLibrary`                     | `SubjectGridSection`                               |
-| `@aziontech/ui/feature-list`                      | `@aziontech/ui/plan-feature-list`              | `FeatureList`                        | `PlanFeatureList`                                  |
-| `@aziontech/ui/topic`                             | `@aziontech/ui/feature-item`                   | `Topic`                              | `FeatureItem`                                      |
-| `@aziontech/ui/column-navigation`                 | `@aziontech/ui/link-directory`                 | `ColumnNavigation`                   | `LinkDirectory`                                    |
-| `@aziontech/ui/product-widget`                    | `@aziontech/ui/console-mockup`                 | `ProductWidget`                      | `ConsoleMockup`                                    |
-| `@aziontech/ui/log-view`                          | `@aziontech/ui/log-viewer`                     | `LogView`                            | `LogViewer`                                        |
-| `@aziontech/ui/ai-loading`                        | `@aziontech/ui/response-loading`               | `AiLoading`                          | `ResponseLoading`                                  |
-| `@aziontech/ui/outcome-mark`                      | `@aziontech/ui/outcome-icon`                   | `OutcomeMark`                        | `OutcomeIcon`                                      |
-| `@aziontech/ui/use-cases`                         | `@aziontech/ui/customer-use-cases-section`     | `UseCases`                           | `CustomerUseCasesSection`                          |
-| `@aziontech/ui/hero-form`                         | `@aziontech/ui/hero-form-section`              | `HeroForm`                           | `HeroFormSection`                                  |
-| `@aziontech/ui/media-split-stack`                 | `@aziontech/ui/media-split-stack-section`      | `MediaSplitStack`                    | `MediaSplitStackSection`                           |
-| `@aziontech/ui/doc-prev-next`                     | `@aziontech/ui/doc-previous-next`              | `DocPrevNext`                        | `DocPreviousNext`                                  |
-| `@aziontech/ui/doc-on-this-page`                  | `@aziontech/ui/doc-table-of-contents`          | `DocOnThisPage`                      | `DocTableOfContents`                               |
-| `@aziontech/ui/sticky-stack`                      | `@aziontech/ui/media-scroll`                   | `StickyStack`                        | `MediaScroll`                                      |
-| `@aziontech/ui/use-heading-nav`                   | `@aziontech/ui/use-heading-navigation`         | `useHeadingNav`, `provideHeadingNav` | `useHeadingNavigation`, `provideHeadingNavigation` |
-| `@aziontech/ui/architecture-tabs`                 | `@aziontech/ui/architecture-tabs-section`      | `ArchitectureTabs`                   | `ArchitectureTabsSection`                          |
-| `@aziontech/ui/article-body`                      | `@aziontech/ui/article-body-section`           | `ArticleBody`                        | `ArticleBodySection`                               |
-| `@aziontech/ui/article-cards`                     | `@aziontech/ui/article-cards-section`          | `ArticleCards`                       | `ArticleCardsSection`                              |
-| `@aziontech/ui/article-highlight`                 | `@aziontech/ui/article-highlight-section`      | `ArticleHighlight`                   | `ArticleHighlightSection`                          |
-| `@aziontech/ui/article-index`                     | `@aziontech/ui/article-index-section`          | `ArticleIndex`                       | `ArticleIndexSection`                              |
-| `@aziontech/ui/capability-grid`                   | `@aziontech/ui/capability-grid-section`        | `CapabilityGrid`                     | `CapabilityGridSection`                            |
-| `@aziontech/ui/card-carousel`                     | `@aziontech/ui/card-carousel-section`          | `CardCarousel`                       | `CardCarouselSection`                              |
-| `@aziontech/ui/cli-terminal`                      | `@aziontech/ui/cli-terminal-section`           | `CliTerminal`                        | `CliTerminalSection`                               |
-| `@aziontech/ui/client-mosaic`                     | `@aziontech/ui/client-mosaic-section`          | `ClientMosaic`                       | `ClientMosaicSection`                              |
-| `@aziontech/ui/client-quotes`                     | `@aziontech/ui/client-quotes-section`          | `ClientQuotes`                       | `ClientQuotesSection`                              |
-| `@aziontech/ui/client-story-columns`              | `@aziontech/ui/client-story-columns-section`   | `ClientStoryColumns`                 | `ClientStoryColumnsSection`                        |
-| `@aziontech/ui/closing-call-to-action`            | `@aziontech/ui/closing-call-to-action-section` | `ClosingCallToAction`                | `ClosingCallToActionSection`                       |
-| `@aziontech/ui/competitor-comparison`             | `@aziontech/ui/competitor-comparison-section`  | `CompetitorComparison`               | `CompetitorComparisonSection`                      |
-| `@aziontech/ui/compliance-logos`                  | `@aziontech/ui/compliance-logos-section`       | `ComplianceLogos`                    | `ComplianceLogosSection`                           |
-| `@aziontech/ui/console-showcase`                  | `@aziontech/ui/console-showcase-section`       | `ConsoleShowcase`                    | `ConsoleShowcaseSection`                           |
-| `@aziontech/ui/contact-hub`                       | `@aziontech/ui/contact-hub-section`            | `ContactHub`                         | `ContactHubSection`                                |
-| `@aziontech/ui/copy-command`                      | `@aziontech/ui/copy-command-section`           | `CopyCommand`                        | `CopyCommandSection`                               |
-| `@aziontech/ui/customer-use-cases`                | `@aziontech/ui/customer-use-cases-section`     | `CustomerUseCases`                   | `CustomerUseCasesSection`                          |
-| `@aziontech/ui/feature-scroll`                    | `@aziontech/ui/feature-scroll-section`         | `FeatureScroll`                      | `FeatureScrollSection`                             |
-| `@aziontech/ui/feature-tabs`                      | `@aziontech/ui/feature-tabs-section`           | `FeatureTabs`                        | `FeatureTabsSection`                               |
-| `@aziontech/ui/feature-tiles`                     | `@aziontech/ui/feature-tiles-section`          | `FeatureTiles`                       | `FeatureTilesSection`                              |
-| `@aziontech/ui/feature-widgets`                   | `@aziontech/ui/feature-widgets-section`        | `FeatureWidgets`                     | `FeatureWidgetsSection`                            |
-| `@aziontech/ui/investor-marks`                    | `@aziontech/ui/investor-marks-section`         | `InvestorMarks`                      | `InvestorMarksSection`                             |
-| `@aziontech/ui/job-posting`                       | `@aziontech/ui/job-posting-section`            | `JobPosting`                         | `JobPostingSection`                                |
-| `@aziontech/ui/listing-index`                     | `@aziontech/ui/listing-index-section`          | `ListingIndex`                       | `ListingIndexSection`                              |
-| `@aziontech/ui/listing-table`                     | `@aziontech/ui/listing-table-section`          | `ListingTable`                       | `ListingTableSection`                              |
-| `@aziontech/ui/photo-marquee`                     | `@aziontech/ui/photo-marquee-section`          | `PhotoMarquee`                       | `PhotoMarqueeSection`                              |
-| `@aziontech/ui/plan-comparison`                   | `@aziontech/ui/plan-comparison-section`        | `PlanComparison`                     | `PlanComparisonSection`                            |
-| `@aziontech/ui/platform-directory`                | `@aziontech/ui/platform-directory-section`     | `PlatformDirectory`                  | `PlatformDirectorySection`                         |
-| `@aziontech/ui/pricing-plans`                     | `@aziontech/ui/pricing-plans-section`          | `PricingPlans`                       | `PricingPlansSection`                              |
-| `@aziontech/ui/process-scroll`                    | `@aziontech/ui/process-scroll-section`         | `ProcessScroll`                      | `ProcessScrollSection`                             |
-| `@aziontech/ui/recognition-marquee`               | `@aziontech/ui/recognition-marquee-section`    | `RecognitionMarquee`                 | `RecognitionMarqueeSection`                        |
-| `@aziontech/ui/site-footer`                       | `@aziontech/ui/site-footer-section`            | `SiteFooter`                         | `SiteFooterSection`                                |
-| `@aziontech/ui/site-header`                       | `@aziontech/ui/site-header-section`            | `SiteHeader`                         | `SiteHeaderSection`                                |
-| `@aziontech/ui/story-index`                       | `@aziontech/ui/story-index-section`            | `StoryIndex`                         | `StoryIndexSection`                                |
-| `@aziontech/ui/subject-grid`                      | `@aziontech/ui/subject-grid-section`           | `SubjectGrid`                        | `SubjectGridSection`                               |
-| `@aziontech/ui/template-gallery`                  | `@aziontech/ui/template-gallery-section`       | `TemplateGallery`                    | `TemplateGallerySection`                           |
+| Old import                                            | New import                                     | Old component                        | New component                                      |
+| ----------------------------------------------------- | ---------------------------------------------- | ------------------------------------ | -------------------------------------------------- |
+| `@aziontech/webkit/global-header`                     | `@aziontech/ui/app-header`                     | `GlobalHeader`                       | `AppHeader`                                        |
+| `@aziontech/webkit/table-export`                      | `@aziontech/ui/table-export-button`            | `TableExport`                        | `TableExportButton`                                |
+| `@aziontech/webkit/overline`                          | `@aziontech/ui/eyebrow`                        | `Overline`                           | `Eyebrow`                                          |
+| `@aziontech/webkit/card-pricing`                      | `@aziontech/ui/pricing-card`                   | `CardPricing`                        | `PricingCard`                                      |
+| `@aziontech/webkit/button-highlight`                  | `@aziontech/ui/highlight-button`               | `ButtonHighlight`                    | `HighlightButton`                                  |
+| `@aziontech/webkit/site-nav`                          | `@aziontech/ui/site-header-section`            | `SiteNav`                            | `SiteHeaderSection`                                |
+| `@aziontech/webkit/setting-row`                       | `@aziontech/ui/settings-row`                   | `SettingRow`                         | `SettingsRow`                                      |
+| `@aziontech/webkit/hero-band`                         | `@aziontech/ui/hero-section`                   | `HeroBand`                           | `HeroSection`                                      |
+| `@aziontech/webkit/connectors-band`                   | `@aziontech/ui/connectors-section`             | `ConnectorsBand`                     | `ConnectorsSection`                                |
+| `@aziontech/webkit/stats-band`                        | `@aziontech/ui/stats-section`                  | `StatsBand`                          | `StatsSection`                                     |
+| `@aziontech/webkit/media-split-band`                  | `@aziontech/ui/media-split-section`            | `MediaSplitBand`                     | `MediaSplitSection`                                |
+| `@aziontech/webkit/logo-wall-quote`                   | `@aziontech/ui/logo-wall-section`              | `LogoWallQuote`                      | `LogoWallSection`                                  |
+| `@aziontech/webkit/band-stack`                        | `@aziontech/ui/split-stack`                    | `BandStack`                          | `SplitStack`                                       |
+| `@aziontech/webkit/section-container`                 | `@aziontech/ui/container`                      | `SectionContainer`                   | `Container`                                        |
+| `@aziontech/webkit/section-gap`                       | `@aziontech/ui/spacer`                         | `SectionGap`                         | `Spacer`                                           |
+| `@aziontech/webkit/section-module`                    | `@aziontech/ui/module`                         | `SectionModule`                      | `Module`                                           |
+| `@aziontech/webkit/section-title`                     | `@aziontech/ui/module-header`                  | `SectionTitle`                       | `ModuleHeader`                                     |
+| `@aziontech/webkit/big-numbers`                       | `@aziontech/ui/stats`                          | `BigNumbers`                         | `Stats`                                            |
+| `@aziontech/webkit/closing-call-to-action-newsletter` | `@aziontech/ui/newsletter-section`             | `ClosingCallToActionNewsletter`      | `NewsletterSection`                                |
+| `@aziontech/webkit/ticker`                            | `@aziontech/ui/marquee`                        | `Ticker`                             | `Marquee`                                          |
+| `@aziontech/webkit/texture-material`                  | `@aziontech/ui/texture`                        | `TextureMaterial`                    | `Texture`                                          |
+| `@aziontech/webkit/banner-art`                        | `@aziontech/ui/backdrop`                       | `BannerArt`                          | `Backdrop`                                         |
+| `@aziontech/webkit/frame-box`                         | `@aziontech/ui/registration-frame`             | `FrameBox`                           | `RegistrationFrame`                                |
+| `@aziontech/webkit/board`                             | `@aziontech/ui/dashboard-grid`                 | `Board`                              | `DashboardGrid`                                    |
+| `@aziontech/webkit/flow`                              | `@aziontech/ui/flow-diagram`                   | `Flow`                               | `FlowDiagram`                                      |
+| `@aziontech/webkit/currency`                          | `@aziontech/ui/currency-amount`                | `Currency`                           | `CurrencyAmount`                                   |
+| `@aziontech/webkit/doc-update`                        | `@aziontech/ui/doc-changelog-entry`            | `DocUpdate`                          | `DocChangelogEntry`                                |
+| `@aziontech/webkit/doc-accordion-item`                | `@aziontech/ui/doc-accordion`                  | `DocAccordionItem`                   | `DocAccordion`                                     |
+| `@aziontech/webkit/console-panel`                     | `@aziontech/ui/console-showcase-section`       | `ConsolePanel`                       | `ConsoleShowcaseSection`                           |
+| `@aziontech/webkit/compare-plans`                     | `@aziontech/ui/plan-comparison-section`        | `ComparePlans`                       | `PlanComparisonSection`                            |
+| `@aziontech/webkit/comparison-table`                  | `@aziontech/ui/competitor-comparison-section`  | `ComparisonTable`                    | `CompetitorComparisonSection`                      |
+| `@aziontech/webkit/compliance-badges`                 | `@aziontech/ui/compliance-logos-section`       | `ComplianceBadges`                   | `ComplianceLogosSection`                           |
+| `@aziontech/webkit/section-command`                   | `@aziontech/ui/copy-command-section`           | `SectionCommand`                     | `CopyCommandSection`                               |
+| `@aziontech/webkit/client-mosaic-columns`             | `@aziontech/ui/client-story-columns-section`   | `ClientMosaicColumns`                | `ClientStoryColumnsSection`                        |
+| `@aziontech/webkit/story-library`                     | `@aziontech/ui/story-index-section`            | `StoryLibrary`                       | `StoryIndexSection`                                |
+| `@aziontech/webkit/listing-browser`                   | `@aziontech/ui/listing-index-section`          | `ListingBrowser`                     | `ListingIndexSection`                              |
+| `@aziontech/webkit/subject-library`                   | `@aziontech/ui/subject-grid-section`           | `SubjectLibrary`                     | `SubjectGridSection`                               |
+| `@aziontech/webkit/feature-list`                      | `@aziontech/ui/plan-feature-list`              | `FeatureList`                        | `PlanFeatureList`                                  |
+| `@aziontech/webkit/topic`                             | `@aziontech/ui/feature-item`                   | `Topic`                              | `FeatureItem`                                      |
+| `@aziontech/webkit/column-navigation`                 | `@aziontech/ui/link-directory`                 | `ColumnNavigation`                   | `LinkDirectory`                                    |
+| `@aziontech/webkit/product-widget`                    | `@aziontech/ui/console-mockup`                 | `ProductWidget`                      | `ConsoleMockup`                                    |
+| `@aziontech/webkit/log-view`                          | `@aziontech/ui/log-viewer`                     | `LogView`                            | `LogViewer`                                        |
+| `@aziontech/webkit/ai-loading`                        | `@aziontech/ui/response-loading`               | `AiLoading`                          | `ResponseLoading`                                  |
+| `@aziontech/webkit/outcome-mark`                      | `@aziontech/ui/outcome-icon`                   | `OutcomeMark`                        | `OutcomeIcon`                                      |
+| `@aziontech/webkit/use-cases`                         | `@aziontech/ui/customer-use-cases-section`     | `UseCases`                           | `CustomerUseCasesSection`                          |
+| `@aziontech/webkit/hero-form`                         | `@aziontech/ui/hero-form-section`              | `HeroForm`                           | `HeroFormSection`                                  |
+| `@aziontech/webkit/media-split-stack`                 | `@aziontech/ui/media-split-stack-section`      | `MediaSplitStack`                    | `MediaSplitStackSection`                           |
+| `@aziontech/webkit/doc-prev-next`                     | `@aziontech/ui/doc-previous-next`              | `DocPrevNext`                        | `DocPreviousNext`                                  |
+| `@aziontech/webkit/doc-on-this-page`                  | `@aziontech/ui/doc-table-of-contents`          | `DocOnThisPage`                      | `DocTableOfContents`                               |
+| `@aziontech/webkit/sticky-stack`                      | `@aziontech/ui/media-scroll`                   | `StickyStack`                        | `MediaScroll`                                      |
+| `@aziontech/webkit/use-heading-nav`                   | `@aziontech/ui/use-heading-navigation`         | `useHeadingNav`, `provideHeadingNav` | `useHeadingNavigation`, `provideHeadingNavigation` |
+| `@aziontech/webkit/architecture-tabs`                 | `@aziontech/ui/architecture-tabs-section`      | `ArchitectureTabs`                   | `ArchitectureTabsSection`                          |
+| `@aziontech/webkit/article-body`                      | `@aziontech/ui/article-body-section`           | `ArticleBody`                        | `ArticleBodySection`                               |
+| `@aziontech/webkit/article-cards`                     | `@aziontech/ui/article-cards-section`          | `ArticleCards`                       | `ArticleCardsSection`                              |
+| `@aziontech/webkit/article-highlight`                 | `@aziontech/ui/article-highlight-section`      | `ArticleHighlight`                   | `ArticleHighlightSection`                          |
+| `@aziontech/webkit/article-index`                     | `@aziontech/ui/article-index-section`          | `ArticleIndex`                       | `ArticleIndexSection`                              |
+| `@aziontech/webkit/capability-grid`                   | `@aziontech/ui/capability-grid-section`        | `CapabilityGrid`                     | `CapabilityGridSection`                            |
+| `@aziontech/webkit/card-carousel`                     | `@aziontech/ui/card-carousel-section`          | `CardCarousel`                       | `CardCarouselSection`                              |
+| `@aziontech/webkit/cli-terminal`                      | `@aziontech/ui/cli-terminal-section`           | `CliTerminal`                        | `CliTerminalSection`                               |
+| `@aziontech/webkit/client-mosaic`                     | `@aziontech/ui/client-mosaic-section`          | `ClientMosaic`                       | `ClientMosaicSection`                              |
+| `@aziontech/webkit/client-quotes`                     | `@aziontech/ui/client-quotes-section`          | `ClientQuotes`                       | `ClientQuotesSection`                              |
+| `@aziontech/webkit/client-story-columns`              | `@aziontech/ui/client-story-columns-section`   | `ClientStoryColumns`                 | `ClientStoryColumnsSection`                        |
+| `@aziontech/webkit/closing-call-to-action`            | `@aziontech/ui/closing-call-to-action-section` | `ClosingCallToAction`                | `ClosingCallToActionSection`                       |
+| `@aziontech/webkit/competitor-comparison`             | `@aziontech/ui/competitor-comparison-section`  | `CompetitorComparison`               | `CompetitorComparisonSection`                      |
+| `@aziontech/webkit/compliance-logos`                  | `@aziontech/ui/compliance-logos-section`       | `ComplianceLogos`                    | `ComplianceLogosSection`                           |
+| `@aziontech/webkit/console-showcase`                  | `@aziontech/ui/console-showcase-section`       | `ConsoleShowcase`                    | `ConsoleShowcaseSection`                           |
+| `@aziontech/webkit/contact-hub`                       | `@aziontech/ui/contact-hub-section`            | `ContactHub`                         | `ContactHubSection`                                |
+| `@aziontech/webkit/copy-command`                      | `@aziontech/ui/copy-command-section`           | `CopyCommand`                        | `CopyCommandSection`                               |
+| `@aziontech/webkit/customer-use-cases`                | `@aziontech/ui/customer-use-cases-section`     | `CustomerUseCases`                   | `CustomerUseCasesSection`                          |
+| `@aziontech/webkit/feature-scroll`                    | `@aziontech/ui/feature-scroll-section`         | `FeatureScroll`                      | `FeatureScrollSection`                             |
+| `@aziontech/webkit/feature-tabs`                      | `@aziontech/ui/feature-tabs-section`           | `FeatureTabs`                        | `FeatureTabsSection`                               |
+| `@aziontech/webkit/feature-tiles`                     | `@aziontech/ui/feature-tiles-section`          | `FeatureTiles`                       | `FeatureTilesSection`                              |
+| `@aziontech/webkit/feature-widgets`                   | `@aziontech/ui/feature-widgets-section`        | `FeatureWidgets`                     | `FeatureWidgetsSection`                            |
+| `@aziontech/webkit/investor-marks`                    | `@aziontech/ui/investor-marks-section`         | `InvestorMarks`                      | `InvestorMarksSection`                             |
+| `@aziontech/webkit/job-posting`                       | `@aziontech/ui/job-posting-section`            | `JobPosting`                         | `JobPostingSection`                                |
+| `@aziontech/webkit/listing-index`                     | `@aziontech/ui/listing-index-section`          | `ListingIndex`                       | `ListingIndexSection`                              |
+| `@aziontech/webkit/listing-table`                     | `@aziontech/ui/listing-table-section`          | `ListingTable`                       | `ListingTableSection`                              |
+| `@aziontech/webkit/photo-marquee`                     | `@aziontech/ui/photo-marquee-section`          | `PhotoMarquee`                       | `PhotoMarqueeSection`                              |
+| `@aziontech/webkit/plan-comparison`                   | `@aziontech/ui/plan-comparison-section`        | `PlanComparison`                     | `PlanComparisonSection`                            |
+| `@aziontech/webkit/platform-directory`                | `@aziontech/ui/platform-directory-section`     | `PlatformDirectory`                  | `PlatformDirectorySection`                         |
+| `@aziontech/webkit/pricing-plans`                     | `@aziontech/ui/pricing-plans-section`          | `PricingPlans`                       | `PricingPlansSection`                              |
+| `@aziontech/webkit/process-scroll`                    | `@aziontech/ui/process-scroll-section`         | `ProcessScroll`                      | `ProcessScrollSection`                             |
+| `@aziontech/webkit/recognition-marquee`               | `@aziontech/ui/recognition-marquee-section`    | `RecognitionMarquee`                 | `RecognitionMarqueeSection`                        |
+| `@aziontech/webkit/site-footer`                       | `@aziontech/ui/site-footer-section`            | `SiteFooter`                         | `SiteFooterSection`                                |
+| `@aziontech/webkit/site-header`                       | `@aziontech/ui/site-header-section`            | `SiteHeader`                         | `SiteHeaderSection`                                |
+| `@aziontech/webkit/story-index`                       | `@aziontech/ui/story-index-section`            | `StoryIndex`                         | `StoryIndexSection`                                |
+| `@aziontech/webkit/subject-grid`                      | `@aziontech/ui/subject-grid-section`           | `SubjectGrid`                        | `SubjectGridSection`                               |
+| `@aziontech/webkit/template-gallery`                  | `@aziontech/ui/template-gallery-section`       | `TemplateGallery`                    | `TemplateGallerySection`                           |
 
 Every marketing page section ends in `-section` (`hero-band` → `hero-section`, `client-quotes` →
 `client-quotes-section`, `site-header` → `site-header-section`, …). The section's exported types
@@ -880,7 +974,7 @@ The base classes are `az` (was `ai`, which read as "artificial intelligence") an
 `ai-cor`). Product icons take the product names Azion UI uses, and the other glyphs take the
 [Lucide](https://lucide.dev/icons) names. `migrate v6` rewrites them all (the `base`, `azionicons`
 and `color` maps of `src/cli/migrations/v6-icons.json`); every icon, with what it stands for, is
-listed in `@aziontech/icons/manifest` and `ICONS.md` in the icons package:
+listed in `@aziontech/icons/manifest` and `dist/ICONS.md` in the icons package:
 
 - products: `ai-edge-functions` → `az-functions`, `ai-edge-application` → `az-applications`,
   `ai-edge-firewall` → `az-firewall`, `ai-edge-storage` → `az-object-storage`, `ai-edge-sql` →
@@ -1063,7 +1157,7 @@ source, so every app shipped the classes of every component (77 KB gzipped of CS
 app). In v6 neither scans Azion UI: `src/azion-ui.css` imports `./azion-ui.sources.css`, a generated list
 with one `@source` per Azion UI file the app imports, and the Button-only app ships about 10 KB.
 
-- Run `npx @aziontech/ui init` again: an untouched v5 `src/azion-ui.css` is replaced with the
+- Run `npx @aziontech/ui init` again: an untouched v5 `src/webkit.css` (moved to `src/azion-ui.css` by the codemod) is replaced with the
   v6 one, and an edited one keeps your edits and gets only the lines it lacks (the
   `./azion-ui.sources.css` import and the three `@source not` lines). Or by hand add
   `@import './azion-ui.sources.css';` to `src/azion-ui.css` after `@import '@aziontech/ui/styles';`,
@@ -1107,9 +1201,9 @@ not use `vee-validate`.
 
 ### The MCP server is its own package: `@aziontech/ui-mcp`
 
-v5 shipped the MCP server inside `@aziontech/ui` (bin `azion-ui-mcp`), so every app downloaded
+v5 shipped the MCP server inside `@aziontech/webkit` (bin `webkit-mcp`), so every app downloaded
 `@modelcontextprotocol/sdk`, `zod` and their HTTP libraries (about 90 packages). v6 moves it to
-`@aziontech/ui-mcp`; `@aziontech/ui` no longer has the `azion-ui-mcp` bin. Point `.mcp.json`
+`@aziontech/ui-mcp`; `@aziontech/ui` ships no MCP bin. Point `.mcp.json`
 at the new package: `{ "command": "npx", "args": ["-y", "@aziontech/ui-mcp"] }` (re-running
 `npx @aziontech/ui init` rewrites the v5 entry for you; `azion-ui doctor` fails until it is fixed).
 The block tools are renamed, with no alias: `search_patterns` → `search_blocks`, `get_pattern` →
@@ -1139,23 +1233,23 @@ state on its own.
 </Field>
 ```
 
-| Removed                              | Use instead                                                                                                |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `@aziontech/ui/field-text`           | Field + FieldLabel + Input + FieldDescription                                                              |
-| `@aziontech/ui/field-textarea`       | Field + FieldLabel + Textarea + FieldDescription                                                           |
-| `@aziontech/ui/field-select`         | Field + FieldLabel + Select (Trigger/Content/Option) + FieldDescription                                    |
-| `@aziontech/ui/field-password`       | Field + FieldLabel + PasswordInput + FieldDescription (+ PasswordRequirements for the rules row)           |
-| `@aziontech/ui/field-phone-number`   | Field + FieldLabel + PhoneInput + FieldDescription                                                         |
-| `@aziontech/ui/field-time`           | Field + FieldLabel + Input + FieldDescription                                                              |
-| `@aziontech/ui/field-file-upload`    | Field + FieldLabel + FileDropzone + FieldDescription                                                       |
-| `@aziontech/ui/field-input-group`    | Field + FieldLabel + InputGroup (Addon + InputGroupInput) + FieldDescription                               |
-| `@aziontech/ui/field-text-switch`    | Field + FieldLabel + InputGroup (InputGroupInput + Addon with Switch) + FieldDescription                   |
-| `@aziontech/ui/field-checkbox`       | Field orientation=horizontal + Checkbox + FieldContent (FieldLabel + FieldDescription)                     |
-| `@aziontech/ui/field-radio`          | RadioGroup v-model with a RadioGroup.Item per option (description on the item)                             |
-| `@aziontech/ui/field-switch`         | Field orientation=horizontal + Switch + FieldContent (FieldLabel + FieldDescription)                       |
-| `@aziontech/ui/field-checkbox-block` | FieldLabel wrapping Field orientation=horizontal + Checkbox + FieldContent (FieldTitle + FieldDescription) |
-| `@aziontech/ui/field-radio-block`    | RadioGroup variant="card" with a RadioGroup.Item per option (description on the item)                      |
-| `@aziontech/ui/field-switch-block`   | FieldLabel wrapping Field orientation=horizontal + Switch + FieldContent (FieldTitle + FieldDescription)   |
+| Removed                                  | Use instead                                                                                                |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `@aziontech/webkit/field-text`           | Field + FieldLabel + Input + FieldDescription                                                              |
+| `@aziontech/webkit/field-textarea`       | Field + FieldLabel + Textarea + FieldDescription                                                           |
+| `@aziontech/webkit/field-select`         | Field + FieldLabel + Select (Trigger/Content/Option) + FieldDescription                                    |
+| `@aziontech/webkit/field-password`       | Field + FieldLabel + PasswordInput + FieldDescription (+ PasswordRequirements for the rules row)           |
+| `@aziontech/webkit/field-phone-number`   | Field + FieldLabel + PhoneInput + FieldDescription                                                         |
+| `@aziontech/webkit/field-time`           | Field + FieldLabel + Input + FieldDescription                                                              |
+| `@aziontech/webkit/field-file-upload`    | Field + FieldLabel + FileDropzone + FieldDescription                                                       |
+| `@aziontech/webkit/field-input-group`    | Field + FieldLabel + InputGroup (Addon + InputGroupInput) + FieldDescription                               |
+| `@aziontech/webkit/field-text-switch`    | Field + FieldLabel + InputGroup (InputGroupInput + Addon with Switch) + FieldDescription                   |
+| `@aziontech/webkit/field-checkbox`       | Field orientation=horizontal + Checkbox + FieldContent (FieldLabel + FieldDescription)                     |
+| `@aziontech/webkit/field-radio`          | RadioGroup v-model with a RadioGroup.Item per option (description on the item)                             |
+| `@aziontech/webkit/field-switch`         | Field orientation=horizontal + Switch + FieldContent (FieldLabel + FieldDescription)                       |
+| `@aziontech/webkit/field-checkbox-block` | FieldLabel wrapping Field orientation=horizontal + Checkbox + FieldContent (FieldTitle + FieldDescription) |
+| `@aziontech/webkit/field-radio-block`    | RadioGroup variant="card" with a RadioGroup.Item per option (description on the item)                      |
+| `@aziontech/webkit/field-switch-block`   | FieldLabel wrapping Field orientation=horizontal + Switch + FieldContent (FieldTitle + FieldDescription)   |
 
 New pieces that came out of the old wrappers: `PhoneInput` (`@aziontech/ui/phone-input`),
 `PasswordRequirements` (`@aziontech/ui/password-requirements`) and `InputGroup.Input`
@@ -1164,12 +1258,12 @@ New pieces that came out of the old wrappers: `PhoneInput` (`@aziontech/ui/phone
 ### `SchemaForm` validates on submit by default
 
 `SchemaForm` now waits for the first submit before it marks a field wrong, then clears each error
-as the field is fixed (F12-CC-5). A form that relied on the old `blur` default passes
+as the field is fixed. A form that relied on the old `blur` default passes
 `validate-on="blur"`.
 
 ### Preview-only names
 
-These shipped only in the 6.0 previews (`feat/webkit-ai-ready`), never in 5.x; they are gone in 6.0.
+These shipped only in the 6.0 previews, never in 5.x; they are gone in 6.0.
 
 - `DocCta` (`@aziontech/ui/doc-cta`) → `DocCallToAction` (`@aziontech/ui/doc-call-to-action`):
   `primary-label` / `primary-href` become `:primary-action="{ label, href }"`, `secondary-label` /
@@ -1361,7 +1455,7 @@ its parts `__sentinel`, `__loading`, `__load` and `__end`, were `__more-sentinel
 ### `DataTablePagination` goes in the `pagination` slot
 
 **Breaking** for code written against a 6.0 pre-release: `DataTablePagination` moves from DataTable's
-`footer` slot to its own `pagination` slot (decision R3-PAG-1). The table sets that slot up before
+`footer` slot to its own `pagination` slot. The table sets that slot up before
 its rows, so the page and page size the part names apply from the first render, the server render
 included, without the table reading the slot's content; the part draws nothing where it is written
 and the table renders its bar under the rows, where it was. The `footer` slot stays, for other
@@ -1616,7 +1710,7 @@ language sets the prop.
 
 ### `LineFigure` is removed
 
-`LineFigure` (`@aziontech/ui/line-figure`) and its line figures are removed, with no
+`LineFigure` (`@aziontech/webkit/line-figure`) and its line figures are removed, with no
 replacement: delete the import and the `<LineFigure>` element. The `lineFigures` kind is gone from
 `catalog.assets`, the MCP `list_assets` and the llms foundation pages. The codemod lists the import
 as `MANUAL`.
@@ -1624,15 +1718,15 @@ as `MANUAL`.
 ### The Azion mark is `Brand`; the loose `svg/azion/*` files are removed
 
 `Brand` (`@aziontech/ui/brand`) is the one way to draw the Azion mark. The loose drawings
-`@aziontech/ui/svg/azion/*` are no longer exported:
+`@aziontech/webkit/svg/azion/*` are no longer exported:
 
-| Removed import                             | Write instead                  |
-| ------------------------------------------ | ------------------------------ |
-| `@aziontech/ui/svg/azion/default`          | `<Brand />`                    |
-| `@aziontech/ui/svg/azion/min`              | `<Brand variant="reduced" />`  |
-| `@aziontech/ui/svg/azion/technologies`     | `<Brand variant="extended" />` |
-| `@aziontech/ui/svg/azion/full`             | no replacement (see below)     |
-| `@aziontech/ui/svg/azion/move-to-the-edge` | no replacement (see below)     |
+| Removed import                                 | Write instead                  |
+| ---------------------------------------------- | ------------------------------ |
+| `@aziontech/webkit/svg/azion/default`          | `<Brand />`                    |
+| `@aziontech/webkit/svg/azion/min`              | `<Brand variant="reduced" />`  |
+| `@aziontech/webkit/svg/azion/technologies`     | `<Brand variant="extended" />` |
+| `@aziontech/webkit/svg/azion/full`             | no replacement (see below)     |
+| `@aziontech/webkit/svg/azion/move-to-the-edge` | no replacement (see below)     |
 
 The two lockups with the "Move to the Edge" tagline are retired: remove them, or use
 `<Brand variant="extended" />` (AZION technologies) where a tagline lockup stood. The codemod
@@ -1642,14 +1736,14 @@ never `Brand`.
 
 ### The error and layer illustrations are removed
 
-Illustrations are retired as a kind (ASSET-6), and these three loose drawings had no use left in
+Illustrations are retired as a kind, and these three loose drawings had no use left in
 Azion UI, its docs or its demos. They are no longer exported:
 
-| Removed import                          | Write instead                                         |
-| --------------------------------------- | ----------------------------------------------------- |
-| `@aziontech/ui/svg/error-403`           | `<EmptyState icon="az az-lock" />` with your copy     |
-| `@aziontech/ui/svg/error-404`           | `<EmptyState icon="az az-search" />` with your copy   |
-| `@aziontech/ui/svg/illustration-layers` | no replacement; show the product with `ConsoleMockup` |
+| Removed import                              | Write instead                                         |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `@aziontech/webkit/svg/error-403`           | `<EmptyState icon="az az-lock" />` with your copy     |
+| `@aziontech/webkit/svg/error-404`           | `<EmptyState icon="az az-search" />` with your copy   |
+| `@aziontech/webkit/svg/illustration-layers` | no replacement; show the product with `ConsoleMockup` |
 
 The codemod lists these imports as `MANUAL`.
 
@@ -1951,7 +2045,7 @@ and keeps your copied file names; `add <old id>` resolves an old id with a note.
 
 Variant states use one word set, `loading`, `empty`, `error`, `success`, written
 `<subject>-<state>`: `Failed` → `Error`, `<Subject>Failed` → `<Subject>Error` (`LoadFailed` →
-`LoadError`, `SaveFailed` → `SaveError`, …), `CompleteView` → `ContinuousLog`, `FailedCompleteView` → `ContinuousLogError`,
+`LoadError`, `SaveFailed` → `SaveError`, …), `CompleteView` and `FailedCompleteView` → `ContinuousLog`,
 `PartialFailure` → `PartialError`, `Succeeded` → `Success`, `LoadingRepositories` →
 `RepositoriesLoading`, `LoadingSettings` → `SettingsLoading`, query-editor's `EmptyDatabase` →
 `NoTables`, production-checklist's `Complete` → `Success` and delete-dialog's `LabelledField` →
@@ -2084,7 +2178,7 @@ logo for the dark ground, the logo for the light ground) and drops `width`; page
 
 ### Marketing layouts and media removed in 6.0
 
-The owner's site review (round 2) removed layouts no page uses and limited what a media band shows.
+6.0 removes the layouts no page uses and limits what a media band shows.
 `azion-ui migrate` rewrites the values it can and lists the rest as MANUAL; page JSON keeps rendering,
 because `SitePage` translates each old entry as the table says.
 
@@ -2414,27 +2508,27 @@ bindings and prints `MANUAL` for everything below that it cannot rewrite.
   `<RadioGroup v-model variant="card" orientation="horizontal" :options>` (the codemod renames
   `items`); its `#default="{ item }"` slot is `#option="{ option }"` and `#tag="{ item }"` is
   `#tag="{ option }"`. `RadioCardsItem` → `RadioGroupOption`.
-- **`PickList` → `TransferList`.** `@aziontech/ui/pick-list` and its parts become
+- **`PickList` → `TransferList`.** `@aziontech/webkit/pick-list` and its parts become
   `transfer-list` (`TransferList.Source`, `.Target`, `.Controls`), the test id
   `transfer-list`, the catalog group `transferList`; `dataKey` is gone (the
   codemod writes `itemKey`).
 
 ### `FlowDiagram` replaces `TopologyDiagram` and gains data cards
 
-6.0 has one in-product diagram, `FlowDiagram` (owner decision RV-Y1). It keeps the old
+6.0 has one in-product diagram, `FlowDiagram`. It keeps the old
 `FlowDiagram` parts (`Node`, `Anchor`) and adds a data mode (`nodes` + `edges`) whose default card
 draws everything `TopologyDiagram` drew. `TopologyDiagram` is removed.
 
-| v5 / early 6.0                                      | 6.0                                                                                                               | Codemod |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------- |
-| `@aziontech/ui/topology-diagram`, `TopologyDiagram` | `@aziontech/ui/flow-diagram`, `FlowDiagram`                                                                       | yes     |
-| `FlowDiagram.Parallel`, `flow-diagram-parallel`     | `FlowDiagram.Group`, `flow-diagram-group`                                                                         | yes     |
-| `FlowDiagram.Parallel` `align`                      | removed: a group stacks its nodes at full width                                                                   | MANUAL  |
-| `TopologyDiagram` `levels`                          | `nodes` (flat) + `edges` (`{ from, to, label?, severity? }`); the edges set columns                               | MANUAL  |
-| node `type` / `name`                                | `eyebrow` / `title`                                                                                               | MANUAL  |
-| `@bind`, `@remove`, `@create` on the root           | the same events on `FlowDiagramBind`, placed in the `actions` slot                                                | MANUAL  |
-| status `Tag` in the node header                     | a status dot and text (`status` + `severity`)                                                                     | —       |
-| `TopologyDiagram*` types                            | `FlowDiagramNodeData`, `FlowDiagramNodeField`, `FlowDiagramBindOption`, `FlowDiagramSeverity`, `FlowDiagramProps` | yes     |
+| v5 / early 6.0                                          | 6.0                                                                                                               | Codemod |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------- |
+| `@aziontech/webkit/topology-diagram`, `TopologyDiagram` | `@aziontech/ui/flow-diagram`, `FlowDiagram`                                                                       | yes     |
+| `FlowDiagram.Parallel`, `flow-diagram-parallel`         | `FlowDiagram.Group`, `flow-diagram-group`                                                                         | yes     |
+| `FlowDiagram.Parallel` `align`                          | removed: a group stacks its nodes at full width                                                                   | MANUAL  |
+| `TopologyDiagram` `levels`                              | `nodes` (flat) + `edges` (`{ from, to, label?, severity? }`); the edges set columns                               | MANUAL  |
+| node `type` / `name`                                    | `eyebrow` / `title`                                                                                               | MANUAL  |
+| `@bind`, `@remove`, `@create` on the root               | the same events on `FlowDiagramBind`, placed in the `actions` slot                                                | MANUAL  |
+| status `Tag` in the node header                         | a status dot and text (`status` + `severity`)                                                                     | —       |
+| `TopologyDiagram*` types                                | `FlowDiagramNodeData`, `FlowDiagramNodeField`, `FlowDiagramBindOption`, `FlowDiagramSeverity`, `FlowDiagramProps` | yes     |
 
 Recipe for a topology: flatten every level's nodes into one `nodes` array, rename `type` to
 `eyebrow` and `name` to `title`, and write one edge per connection the levels drew (each node of
@@ -2539,9 +2633,9 @@ view instead of lighting only that region's data centers. Page JSON that names t
 
 ### Agent onboarding: `AgentSetupCard`, and Windsurf is Devin Desktop
 
-The block `create/create-agent-onboarding` is gone (decision AOB-1): render `AgentSetupCard`
-(`@aziontech/ui/agent-setup-card`) on Home instead. Its setup follows the Azion Agent Setup guides
-(AOB-4): the `azion-docs` MCP server at `https://docs-mcp.azion.com/mcp`, authenticated with
+The block `create/create-agent-onboarding` is gone: render `AgentSetupCard`
+(`@aziontech/ui/agent-setup-card`) on Home instead. Its setup follows the Azion Agent Setup
+guides: the `azion-docs` MCP server at `https://docs-mcp.azion.com/mcp`, authenticated with
 `Authorization: Token <personal token>`. Pass `token` when the app has just created one; otherwise
 the snippet shows `[TOKEN VALUE]` and the card links Personal Tokens (`tokenHref`).
 
@@ -2569,12 +2663,12 @@ beside the current one (`1 … 30 … 60`). Nothing changes with a mouse.
 ## 5. Field report: Azion Console
 
 The codemod ran on a copy of `azion-console-kit` (November 2026). The console declares
-`@aziontech/ui` 3.9.4, the PrimeVue-wrapper generation, so most of what it imports changed meaning
+`@aziontech/webkit` 3.9.4, the PrimeVue-wrapper generation, so most of what it imports changed meaning
 before v6, not in it.
 
 | Measure                                       | Count |
 | --------------------------------------------- | ----: |
-| Files that reference `@aziontech/ui`          |   877 |
+| Files that reference `@aziontech/webkit`      |   877 |
 | Files rewritten                               |    27 |
 | Rewrites (path, binding or prop)              |    52 |
 | Files with at least one `MANUAL` item         |   853 |

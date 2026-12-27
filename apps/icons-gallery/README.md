@@ -2,7 +2,7 @@
 
 > Visual showcase and documentation for **@aziontech/icons** — Azion's icon font library featuring azionicons (`az`) and colour logos (`az-color`).
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Vue 3](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js)](https://vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite)](https://vitejs.dev/)
 
@@ -348,4 +348,4 @@ Tests sit next to the source as `<name>.test.ts` and run on **Vitest** with the 
 
 ## License
 
-[MIT](LICENSE) © 2026 Azion Technologies
+[MIT](../../LICENSE) © 2026 Azion Technologies

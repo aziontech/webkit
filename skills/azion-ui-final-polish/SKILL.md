@@ -2,7 +2,7 @@
 name: azion-ui-final-polish
 description: The "feels finished" sign-off for UI on @aziontech/ui — a whole-screen cross-axis pass that confirms state completeness, optical balance, and coherence AFTER the per-axis skills ran, plus an optional earned-delight pass (at most one or two restrained, token-driven moments at a completion / first-time / recovery / milestone). It names each axis and defers the token rules to the skill that owns them; it does not re-teach token sets.
 status: active
-last_updated: 2026-11-15
+last_updated: 2026-12-27
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-motion, review]
 ---
@@ -90,10 +90,10 @@ For `/azion-ui-final-polish <file>`, group issues by checklist item. Each:
 
 End with a verdict: `finished` or `N issues across <items>`.
 
-## Definition of Done
+## How to check it works
 
-- [ ] Type scale and spacing rhythm coherent across the whole screen (values per `/azion-ui-quick-cleanup`).
-- [ ] Every interactive state present; every async state present (`/azion-ui-states`); selected/current visible.
-- [ ] Radii and elevation coherent per role; one accent per view; no unrequested ornament.
-- [ ] Motion reduced-motion-safe; the screen holds in both themes (verified, not assumed).
-- [ ] Delight, if any, is at most one or two earned moments: token motion + product-specific copy, `< 1s`, skippable, `motion-reduce:*`-safe, no new lib/confetti.
+- Type scale and spacing rhythm coherent across the whole screen (values per `/azion-ui-quick-cleanup`).
+- Every interactive state present; every async state present (`/azion-ui-states`); selected/current visible.
+- Radii and elevation coherent per role; one accent per view; no unrequested ornament.
+- Motion reduced-motion-safe; the screen holds in both themes (verified, not assumed).
+- Delight, if any, is at most one or two earned moments: token motion + product-specific copy, `< 1s`, skippable, `motion-reduce:*`-safe, no new lib/confetti.

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { specLinks } from '../../scripts/build-llms.mjs'
+import { buildLlms, specLinks } from '../../scripts/build-llms.mjs'
 import { BASELINE, compareBaseline, failed, packagePages } from '../../scripts/check-llms-size.mjs'
 import {
   isInternal,
@@ -14,21 +14,9 @@ import {
 } from '../../scripts/lib/lean-component-doc.mjs'
 
 const PKG = fileURLToPath(new URL('../../', import.meta.url))
-const LLMS = join(PKG, 'llms')
 const catalog = JSON.parse(readFileSync(join(PKG, 'catalog.json'), 'utf8'))
 
-function walk(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) walk(path, out)
-    else out.push(path)
-  }
-  return out
-}
-
-const files = Object.fromEntries(
-  walk(LLMS).map((file) => [relative(LLMS, file).split('\\').join('/'), readFileSync(file, 'utf8')])
-)
+const files = buildLlms()
 const pages = Object.entries(files).filter(([file]) => /^components\/[a-z0-9-]+\.md$/.test(file))
 const page = (name) => files[`components/${name}.md`]
 

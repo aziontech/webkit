@@ -1,8 +1,8 @@
 ---
 name: azion-ui-generative-ui
-description: Generative UI on @aziontech/ui — a model answers a chat with a view drawn from real Azion UI components instead of text. Teaches the model and the app builder the tree format ({ component, props, children, key, action }), the generative catalog (the chat channel, catalog/generative.json, one JSON Schema per component), validation with validateGenerativeTree or the MCP tool validate_generative_tree, stable keys for streaming, and the safety line: text is never HTML, links and handlers are never props, and an action runs only when the app's allow-list names it. Use when a model should answer with StatTiles, a Chart, a KeyValueList or a Table, when building the app side that draws such a tree, or when reviewing either.
+description: Generative UI on @aziontech/ui — a model answers a chat with a view drawn from real Azion UI components instead of text. Teaches the model and the app builder the tree format ({ component, props, children, key, action }), the generative catalog (the chat channel, catalog/generative.json, one JSON Schema per component), validation with validateGenerativeTree or the MCP tool validate_generative_tree, stable keys for streaming, and the safety rules (text is never HTML, links and handlers are never props, and an action runs only when the app's allow-list names it). Use when a model should answer with StatTiles, a Chart, a KeyValueList or a Table, when building the app side that draws such a tree, or when reviewing either.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-content-channels, azion-ui-generative-ready, azion-ui-example-data, ui-verify]
 ---
@@ -20,7 +20,7 @@ on a phone and with a screen reader, and nothing the model writes can run code i
 
 ## How to use
 
-- [Generative UI](../azion-ui-generative-ui/SKILL.md): apply these rules when a model answers with components, or when you build the app side that draws its tree.
+- In a conversation: apply these rules when a model answers with components, or when you build the app side that draws its tree.
 - `/azion-ui-generative-ui <file>`: review a prompt, a tool definition or the code that draws a tree, and report each gap with the rule it breaks and the fix.
 
 ## The catalog comes first
@@ -47,11 +47,11 @@ alone, such as `StatTile`, `StatTileGroup`, `Chart` and its marks, `BarList`, `D
   out. A list above 50 items exists only where the entry says why (`capReasons`): 500 log lines,
   371 days of a year.
 
-| Who reads it             | Where                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| A model, through MCP     | the tool `get_generative_catalog` (components, schemas, how to write a tree, an example) |
-| An app, at run time      | `loadGenerativeCatalog()` from `@aziontech/ui/utils/generative`                          |
-| A server or a build step | the file `@aziontech/ui/catalog/generative.json`                                         |
+| Who reads it | Where |
+| --- | --- |
+| A model, through MCP | the tool `get_generative_catalog` (components, schemas, how to write a tree, an example) |
+| An app, at run time | `loadGenerativeCatalog()` from `@aziontech/ui/utils/generative` |
+| A server or a build step | the file `@aziontech/ui/catalog/generative.json` |
 
 Each entry has a one-sentence `description` (when to use it), `props` as JSON Schema with
 `additionalProperties: false`, `children` (`"none"`, `"text"`, or `{ components }`, where `"text"`

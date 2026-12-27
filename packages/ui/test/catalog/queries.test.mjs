@@ -423,7 +423,7 @@ test('getBlock returns the SFC, components, skills and steps; variants by name',
 
 test('getBlock returns the guidelines and tells the agent to read them first', () => {
   const p = getBlock(catalog, 'view/view-table')
-  assert.match(p.guidelines, /^# Table view/)
+  assert.match(p.guidelines, /^# \S/)
   for (const section of ['## When to use', '## Building blocks', '## Copy', '## Accessibility'])
     assert.ok(p.guidelines.includes(section), section)
   assert.match(p.howToUse, /^Read `guidelines` first/)

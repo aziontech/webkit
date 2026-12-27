@@ -3,14 +3,14 @@ name: azion-ui-site-pages
 description: Design, compose or audit an Azion web page (the marketing site, a product or Solution page, a campaign landing page) with @aziontech/ui page sections and SitePage, under the Web Design Guide (rule azion-ui-site-pages, SD-01 to SD-25). Runs the page task end to end — check the project is wired, classify the request, write a sourced brief, compose the page JSON from the sections' own site JSON, set the hero, pick bank assets by render, touch copy only when asked, verify the rendered page at four widths in both themes, and report findings by rule ID. Use when asked to create, lay out, rework or review a page, hero or band of an Azion web page. Product UI (console screens, sign-in, settings, create flows) uses azion-ui-product-screens instead.
 scope: general
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-27
 enforced_by:
   [azion-ui-site-pages, azion-ui-sections, azion-ui-page-layout, azion-ui-tokens, ui-verify, review]
 ---
 
 # Skill: azion-ui-site-pages
 
-The rules live in rule [Building a site page](../azion-ui-site-pages/SKILL.md) (the Web Design Guide). Read it at the start of every
+The rules live in rule [azion-ui-site-pages](../../rules/azion-ui-site-pages.md) (the Web Design Guide). Read it at the start of every
 run; every decision and report line cites the SD rule it rests on. This pattern owns layout: which
 sections a page uses, in which order, with which hero and which assets. It never invents a fact,
 and it changes copy only when the person asks (SD-03).
@@ -21,17 +21,18 @@ never apply to product UI.
 
 ## Content lives with marketing
 
-Azion UI owns the design; marketing owns the content and keeps it in its own toolkit. Read it there,
-never copy it into the page's repo or into Azion UI:
+Azion UI owns the design; marketing owns the content and keeps it in its own toolkit, which is not part
+of the package. Where the sources below are available, read the content there and never copy it into
+the page's repo or into Azion UI. Where they are not, ask the person for the source and never fill the gap:
 
-| Need                                              | Where                                                                                                                      |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Positioning, claims, proof for one product        | `azion-kb` `product-marketing/products/<group>/<product>/messaging-positioning.md`                                         |
+| Need | Where |
+| --- | --- |
+| Positioning, claims, proof for one product | `azion-kb` `product-marketing/products/<group>/<product>/messaging-positioning.md` |
 | Portfolio context, Solutions, Use Cases, personas | `azion-kb` `product-marketing/product-marketing-context.md`, `gtm-definitions/solutions.md`, `use-cases.md`, `personas.md` |
-| Voice, headline patterns, labels outside SD-04    | the `azion-brand-voice` skill                                                                                              |
-| Product names, terms, editorial style             | `azion-kb` `company-definitions/product-naming.md`, `brand-guidelines/terminology.md`, `editorial-style.md`                |
-| The copy of a product or Solution page            | the content parts of the `product-page-builder` and `solution-page-builder` skills                                         |
-| Translation into pt-BR and es                     | the `translate-content` skill                                                                                              |
+| Voice, headline patterns, labels outside SD-04 | the `azion-brand-voice` skill |
+| Product names, terms, editorial style | `azion-kb` `company-definitions/product-naming.md`, `brand-guidelines/terminology.md`, `editorial-style.md` |
+| The copy of a product or Solution page | the content parts of the `product-page-builder` and `solution-page-builder` skills |
+| Translation into pt-BR and es | the `translate-content` skill |
 
 The action labels of a page are Azion UI's (SD-04), not the toolkit's.
 
@@ -48,7 +49,7 @@ Run the stages in order; ask the person at every fork the rule does not decide.
    Note the page type (Home, product, Solution, pricing, trust page, Blog, campaign, other), the
    route, the languages, and what must not change. Ask when the page type is unclear or the
    request mixes copy with layout.
-2. **Load the rule.** Read rule `azion-ui-sections` and rule [Building a site page](../azion-ui-site-pages/SKILL.md); for the hero, the
+2. **Load the rule.** Read rule `azion-ui-sections` and rule [azion-ui-site-pages](../../rules/azion-ui-site-pages.md); for the hero, the
    `hero-section` component page (its When to use holds the page-type matrix).
 3. **Brief.** Read the content sources above for the subject. Every claim carries its source path;
    a slot with no source stays out and goes into the report (SD-16). Write nothing to the page yet.
@@ -75,12 +76,13 @@ Run the stages in order; ask the person at every fork the rule does not decide.
    closest candidates; place a stand-in only when the person picks it (SD-19). Never draw,
    download or generate art.
 8. **Copy, only when unlocked.** Copy stays as the example seeded it until the person asks for a
-   change to a named band (SD-03). Then draft with `azion-brand-voice`, check names and terms
+   change to a named band (SD-03). Then draft with `azion-brand-voice` when it is available (otherwise
+   ask the person for the wording), check names and terms
    (SD-17), keep plain text (SD-25) and the line budgets (SD-24), show the diff before writing, and
-   translate with `translate-content`.
+   translate with `translate-content` when it is available, or ask the person for the translation.
 9. **Verify.** Run the repo's gates (lint, `azion-ui check`), then `/azion-ui-verify` at 390, 768,
    1280 and 1440 px in both themes, checking the hero, frame, pattern, copy and asset rules by DOM
-   (rule [Building a site page](../azion-ui-site-pages/SKILL.md), Verify). Line counts fail at desktop widths only: a hero
+   (rule [azion-ui-site-pages](../../rules/azion-ui-site-pages.md), Verify). Line counts fail at desktop widths only: a hero
    headline or subheadline on a third line at 1280 or 1440 px fails (SD-07, SD-24).
 10. **Report:** what changed and the files touched; each section, variant and asset used, with
     where it was read; findings by SD ID with width and theme; slots left out for lack of a source;

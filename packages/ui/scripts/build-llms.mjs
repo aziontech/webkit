@@ -7,18 +7,23 @@ import { loadManifest as loadIconManifest } from '../../icons/scripts/lib/icons-
 
 import { parseSpecFile } from '../../../contributing/hooks/lib/spec.mjs'
 import { hydratePart } from '../src/catalog/catalog.js'
+import { anchorOf, resolveAnchors } from './lib/anchors.mjs'
 import { composableExports } from './lib/composable-docs.mjs'
 import { compoundParts } from './lib/compound-parts.mjs'
 import { demoPages, demosIndexLine } from './lib/demo-pages.mjs'
 import { buildDemosIndex } from './lib/demos-index.mjs'
+import { indexLine, wholeSentence } from './lib/index-line.mjs'
 import {
   apiNames,
+  cleanProse,
   commonMistakes,
+  isTemplateLine,
   leanSection,
   stripInternal,
   tagClassFact
 } from './lib/lean-component-doc.mjs'
 import { sentenceTitle } from './lib/sentence-title.mjs'
+import { findSection, sourceLinks } from './lib/source-links.mjs'
 import { expandType, typeLiterals } from './lib/type-literals.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
@@ -155,35 +160,6 @@ function firstSentence(text) {
   return s.length > 220 ? `${s.slice(0, 217).trimEnd()}…` : s
 }
 
-function firstClause(text, max = 64) {
-  const sentence = firstSentence(stripInternal(String(text ?? '')))
-  const plain = sentence.replace(/`[^`]*`/g, (m) => m.replace(/[;:,()]/g, ' '))
-  const cut = plain.search(/[;:]|\s[\u2014\u2013]\s/)
-  let clause = cut > 20 ? sentence.slice(0, cut).trim() : sentence
-  if (clause.length > max) {
-    const paren = plain.slice(0, max).lastIndexOf(' (')
-    const comma = plain.slice(0, max).lastIndexOf(', ')
-    const space = clause.slice(0, max).lastIndexOf(' ')
-    if (Math.max(paren, comma) > 24) clause = clause.slice(0, Math.max(paren, comma))
-    else clause = `${clause.slice(0, space).replace(/[\s,;:]+$/, '')}…`
-  }
-  const open = plain.slice(0, clause.length).lastIndexOf('(')
-  if (open > 24 && open > plain.slice(0, clause.length).lastIndexOf(')'))
-    clause = clause.slice(0, open).trimEnd()
-  clause = clause.replace(/[,.;:]$/, '')
-  if ((clause.match(/`/g) || []).length % 2) clause = clause.replace(/`[^`]*$/, '').trimEnd()
-  return /[.!?…]$/.test(clause) ? clause : `${clause}.`
-}
-
-function shortSummary(text) {
-  if (text.length <= 110) return text
-  const head = text.split(' (')[0]
-  const comma = head.indexOf(', ')
-  const colon = head.indexOf(': ')
-  if (colon > 12 && (comma < 0 || colon < comma)) return `${head.slice(0, colon)}.`
-  return comma > 24 ? `${head.slice(0, comma)}.` : firstClause(text, 100)
-}
-
 function titleOf(name) {
   return name
     .split(/[-/]/)
@@ -257,7 +233,7 @@ function apiJson(api, names) {
         ? value.map(({ sfc, ...x }) => x)
         : JSON.parse(specLinks(JSON.stringify(value), names))
   }
-  return JSON.stringify(linked, null, 1) + '\n'
+  return JSON.stringify(cleanProse(linked), null, 1) + '\n'
 }
 
 function proseSpecLinks(md, names) {
@@ -274,6 +250,8 @@ function proseSpecLinks(md, names) {
       if (split && names.has(split[1])) return m
       if (/^\.\.\/(foundations|blocks)\/[^/].*\.md$/.test(path)) return m
       if (resolved.startsWith('..')) return m
+      if (/^(?:skills|rules)\//.test(resolved) && existsSync(resolve(REPO_ROOT, resolved)))
+        return `](../../${resolved}${hash ? `#${hash}` : ''})`
       return `](${REPO_URL}/${resolved}${hash ? `#${hash}` : ''})`
     }
   )
@@ -456,7 +434,14 @@ function compactGuidelines(md, more) {
 
 function compactSpecSection(heading, text) {
   if (heading === 'Sub-components') return firstSentences(text)
-  if (heading === 'States') return firstSentences(text, handsToApp)
+  if (heading === 'States')
+    return firstSentences(
+      text
+        .split('\n')
+        .filter((line) => !isTemplateLine(line))
+        .join('\n'),
+      handsToApp
+    )
   if (heading === 'Accessibility (WCAG 2.1 AA)') {
     return firstSentences(withoutBuiltInGuarantees(text), handsToApp)
   }
@@ -471,6 +456,7 @@ function withoutBuiltInGuarantees(md) {
   const out = []
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
+    if (isTemplateLine(line)) continue
     if (!BUILT_IN_GUARANTEE.test(line)) {
       out.push(line)
       continue
@@ -675,14 +661,14 @@ function assetPages(catalog) {
       names.has(n) ? `[${binding(n)}](${link(path, `components/${n}.md`)})` : `\`${n}\``
     )
     const intro = [
-      meta.summary.slice(firstSentence(meta.summary).length).trim(),
+      meta.summary.slice(wholeSentence(meta.summary).length).trim(),
       `${items.length} names. These are the only values the components accept. ${meta.unknown} The MCP tool \`list_assets({ kind: "${kind}" })\` returns the same list (with a \`query\` to filter), and \`catalog.json#assets.${kind}\` points at it as data.`,
       usedBy.length ? `Used by: ${usedBy.join(', ')}.` : ''
     ]
     return {
       slug: ASSET_PAGES[kind] ?? kind,
       title: meta.title,
-      summary: firstSentence(meta.summary),
+      summary: wholeSentence(meta.summary),
       compact: [
         ...intro,
         `## Names\n\n${items.map((i) => `\`${i.class ?? i.name}\`${i.deprecated ? (i.replacedBy ? ` (deprecated, use \`${i.replacedBy}\`)` : ' (deprecated)') : ''}`).join(' · ')}\n\nDescriptions${kind === 'icons' ? ', groups and keywords' : ''}: [${path}](${path.split('/').pop()}).`
@@ -747,7 +733,23 @@ export function undocumentedExports(catalog, files) {
 }
 
 const PREVIEW_FACT =
-  'Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.'
+  'Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.'
+
+const DESCRIPTION_MAX = 220
+
+const CHANNEL_NAMES = {
+  app: 'Vue app',
+  chat: 'Generative UI',
+  docs: 'docs pages (MDX)',
+  site: 'site pages (page JSON)'
+}
+
+function availableFact({ channels = [], category }) {
+  const listed = new Set(category === 'section' ? [...channels, 'site'] : channels)
+  if (!listed.size) return null
+  const ways = Object.keys(CHANNEL_NAMES).filter((way) => way === 'app' || listed.has(way))
+  return `Available in: ${ways.map((way) => CHANNEL_NAMES[way]).join(', ')}`
+}
 
 function componentApi(catalog, name) {
   const e = catalog.imports[name]
@@ -854,6 +856,7 @@ export const PAGE_LIMITS = {
 }
 const COMPONENT_API_SECTIONS = ['Schema mapping', 'ui options', 'Assets']
 const PURPOSE_LEAD_MAX = 900
+const PURPOSE_LEAD_SHORT = 400
 const CONTENTS_AT = PAGE_LIMITS.target
 
 let literalCache
@@ -1078,13 +1081,7 @@ function tidy(text) {
 }
 
 function contentsLine(sections) {
-  const slug = (h) =>
-    h
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .trim()
-      .replace(/\s+/g, '-')
-  return `On this page: ${sections.map(([h]) => `[${h}](#${slug(h)})`).join(' · ')}`
+  return `On this page: ${sections.map(([h]) => `[${h}](#${anchorOf(h)})`).join(' · ')}`
 }
 
 function fullComponentPage(catalog, name, { inline = true } = {}) {
@@ -1095,7 +1092,7 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
   const head = [
     frontmatter({
       title: titleOf(name),
-      description: firstSentence(api.purpose),
+      description: indexLine(api.purpose, DESCRIPTION_MAX),
       import: api.import,
       structure: api.structure,
       stability: api.stability ?? 'ga',
@@ -1109,7 +1106,8 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
     `# ${titleOf(name)}`,
     ''
   ]
-  const { lead, rest: overview } = purposeLead(api.purpose)
+  let { lead, rest: overview } = purposeLead(api.purpose)
+  const leadAt = head.length
   if (lead) head.push(`> ${lead}`, '')
   const facts = []
   if (api.treeShakeableImport !== api.import) {
@@ -1121,12 +1119,14 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
     facts.push(`Import: \`import ${api.binding} from '${api.import}'\``)
   }
   facts.push(tagClassFact(api.styleSeam))
+  const available = availableFact(catalog.imports[name])
+  if (available) facts.push(available)
   if (api.stability === 'preview') facts.push(PREVIEW_FACT)
   facts.push(`API as JSON: [${name}.json](${name}.json)`)
   head.push(bullets(facts), '')
   let overviewMoved = false
   const overviewAt = head.length
-  if (overview) head.push(overview, '')
+  head.push(overview, '')
 
   const sections = []
   const add = (heading, ...body) => sections.push([heading, body])
@@ -1289,21 +1289,30 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
     const at = list.findIndex(([h]) => h === heading)
     if (at < 0) continue
     movedSections.push(list[at])
-    const where = `[${name}/api.md](${name}/api.md#${slugOf(heading)})`
+    const where = `[${name}/api.md](${name}/api.md#${anchorOf(heading)})`
     list = list.map((entry, i) =>
       i === at ? [heading, [`In full on the API page: ${where}.`]] : entry
     )
+  }
+  if (sized(list) > PAGE_LIMITS.target) {
+    const short = purposeLead(api.purpose, PURPOSE_LEAD_SHORT)
+    if (short.rest) {
+      ;({ lead, rest: overview } = short)
+      overviewMoved = true
+      head[leadAt] = `> ${lead}`
+      head[overviewAt] = `How it works, in full: [${name}/api.md](${name}/api.md#overview).`
+    }
   }
   if (apiRoot !== null || overviewMoved || movedSections.length) extra[apiPath] = apiPage()
   const contents = sized(list) > CONTENTS_AT || sizedSite(list) > CONTENTS_AT
   return { md: render(list, contents), extra }
 }
 
-function purposeLead(purpose) {
+function purposeLead(purpose, max = PURPOSE_LEAD_MAX) {
   const text = String(purpose ?? '')
     .replace(/\s+/g, ' ')
     .trim()
-  if (text.length <= PURPOSE_LEAD_MAX) return { lead: text, rest: '' }
+  if (text.length <= max) return { lead: text, rest: '' }
   const sentences = []
   let inCode = false
   let depth = 0
@@ -1321,8 +1330,7 @@ function purposeLead(purpose) {
   if (from < text.length) sentences.push(text.slice(from))
   let lead = ''
   for (const sentence of sentences) {
-    if (lead && (lead.length + sentence.length > PURPOSE_LEAD_MAX * 0.75 || lead.length > 300))
-      break
+    if (lead && (lead.length + sentence.length > max * 0.75 || lead.length > 300)) break
     lead += sentence
   }
   lead = lead.trim()
@@ -1684,14 +1692,6 @@ const BLOCK_API_STEPS = [
 ]
 const BLOCK_PAGE_SECTIONS = new Set(['## Files', '## Variants', '## Asked as'])
 
-const anchorOf = (heading) =>
-  heading
-    .replace(/^#+\s*/, '')
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-
 function blockApiSplit(guidelines, id, measure) {
   const stem = id.split('/').pop()
   let chunks = headingChunks(guidelines, 2)
@@ -1877,6 +1877,16 @@ function composableNames(catalog) {
     .sort()
 }
 
+export const COMPOSABLE_SUMMARIES = JSON.parse(
+  readFileSync(resolve(SCRIPT_DIR, 'lib/composable-summaries.json'), 'utf-8')
+)
+
+function composableSummary(name) {
+  const summary = COMPOSABLE_SUMMARIES[name]
+  if (!summary) throw new Error(`${name} has no line in scripts/lib/composable-summaries.json`)
+  return summary
+}
+
 function camel(name) {
   return name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 }
@@ -1953,6 +1963,8 @@ function composablePage(catalog, name) {
   ].filter(Boolean)
   const out = [
     `# ${fn}`,
+    '',
+    `> ${composableSummary(name)}`,
     '',
     `Composable \`${entry.import}\`. The signatures and option tables below are read from its typed source.`,
     '',
@@ -2054,14 +2066,54 @@ const SPACING_GROUPS = [
   'breakpoint'
 ]
 
+const SOURCE_PAGES = {
+  'skills/azion-ui-usage/SKILL.md': 'usage.md',
+  'skills/azion-ui-theming-dark-mode/SKILL.md': 'color.md',
+  'rules/azion-ui-strings.md': 'internationalization.md',
+  'rules/azion-ui-direction.md': 'right-to-left.md'
+}
+
+const RULE_PAGES = ['tokens', 'motion', 'accessibility', 'keyboard', 'site-pages']
+
+const FOUNDATION_LINKS = {
+  repoUrl: REPO_URL,
+  exists: (path) => existsSync(resolve(REPO_ROOT, path)),
+  pages: {
+    ...SOURCE_PAGES,
+    ...Object.fromEntries(RULE_PAGES.map((name) => [`rules/azion-ui-${name}.md`, `${name}.md`]))
+  }
+}
+
+const readSource = (file) => sourceLinks(readRepo(file) ?? '', file, FOUNDATION_LINKS)
+
+function skillSources(skill) {
+  const dir = `skills/${skill}`
+  const references = resolve(REPO_ROOT, dir, 'references')
+  const names = existsSync(references)
+    ? readdirSync(references).filter((name) => name.endsWith('.md'))
+    : []
+  return Object.fromEntries(
+    [`${dir}/SKILL.md`, ...names.sort().map((name) => `${dir}/references/${name}`)].map((file) => [
+      file,
+      readSource(file)
+    ])
+  )
+}
+
+function skillPart(sources, title) {
+  const found = findSection(sources, title)
+  if (!found) throw new Error(`no heading ${title} in ${Object.keys(sources)[0]} or its references`)
+  return found.text
+}
+
 function foundations(catalog) {
   const t = catalog.tokens || { groups: {}, typography: [], animations: [], animationGuide: {} }
-  const guidelines = readRepo('packages/ui/docs/GUIDELINES.md')
-  const styleguide = readRepo('packages/ui/docs/STYLEGUIDE.md')
-  const layout = readRepo('skills/azion-ui-layout/SKILL.md')
-  const usage = readRepo('skills/azion-ui-usage/SKILL.md')
+  const guidelines = readSource('packages/ui/docs/GUIDELINES.md')
+  const styleguide = readSource('packages/ui/docs/STYLEGUIDE.md')
+  const layout = skillSources('azion-ui-layout')
+  const usage = skillSources('azion-ui-usage')
   const section = (md, re) => demote(headingSection(md, re) ?? '', 0)
-  const rule = (name) => withoutTitle(readRepo(`rules/${name}.md`) ?? '')
+  const rule = (name) => withoutTitle(readSource(`rules/${name}.md`))
   const pages = [
     {
       slug: 'tokens',
@@ -2096,7 +2148,7 @@ function foundations(catalog) {
       title: 'Color',
       summary: 'Semantic color roles, light and dark themes, and the color tokens by group.',
       body: [
-        withoutTitle(readRepo('skills/azion-ui-theming-dark-mode/SKILL.md') ?? ''),
+        withoutTitle(readSource('skills/azion-ui-theming-dark-mode/SKILL.md')),
         '## Color tokens',
         groupsTable(t.groups, COLOR_GROUPS)
       ]
@@ -2130,13 +2182,13 @@ function foundations(catalog) {
       title: 'Spacing and layout',
       summary: 'Page levels, the six measures, the two rhythm steps and the spacing scale.',
       body: [
-        section(layout, /^## 1\. Three levels/),
-        section(layout, /^## 2\. The measure/),
-        section(layout, /^## 3\. The boundary/),
-        section(layout, /^## 4\. Rhythm/),
-        section(layout, /^## 5\. Every value/),
-        section(layout, /^## 6\. The site frame/),
-        section(layout, /^## 7\. The control cap/),
+        skillPart(layout, /^Three levels/),
+        skillPart(layout, /^The measure/),
+        skillPart(layout, /^The boundary/),
+        skillPart(layout, /^Rhythm/),
+        skillPart(layout, /^Every value/),
+        skillPart(layout, /^The site frame/),
+        skillPart(layout, /^The control cap/),
         '## Spacing and layout tokens',
         groupsTable(t.groups, SPACING_GROUPS)
       ]
@@ -2168,7 +2220,7 @@ function foundations(catalog) {
         'Built-in strings in en, pt-BR and es, the provider, useLocale and locale-aware formatting.',
       body: [
         'Azion UI ships every built-in string in three catalogs: `en` (built into the provider), `pt-BR` and `es` (opt-in entries `@aziontech/ui/locales/pt-BR` and `@aziontech/ui/locales/es`). Wrap the app in `ConfigProvider` with a `locale` and the catalogs it offers (`:catalogs="{ \'pt-BR\': ptBR, es }"`) and every component follows it; `useLocale()` from `@aziontech/ui/use-locale` gives your own code the same `t`, `dir` and `Intl` formatters.',
-        section(usage, /^## App-level setup/),
+        skillPart(usage, /^App-level setup/),
         rule('azion-ui-strings')
       ]
     },
@@ -2184,7 +2236,7 @@ function foundations(catalog) {
       title: 'Devices',
       summary:
         'Viewport breakpoints for the shell, container queries for the content, touch targets and reflow at 320 px.',
-      body: [section(layout, /^## 8\. Devices/)]
+      body: [skillPart(layout, /^Devices/)]
     },
     {
       slug: 'accessibility',
@@ -2200,7 +2252,7 @@ function foundations(catalog) {
         'The console keyboard contract: focus on open, Esc, Enter and Cmd+Enter, Cmd+S, Cmd+K, /, ?, list keys, and no single-key shortcut while typing.',
       body: [rule('azion-ui-keyboard')],
       compact: [
-        section(readRepo('rules/azion-ui-keyboard.md'), /^## The contract/),
+        section(readSource('rules/azion-ui-keyboard.md'), /^## The contract/),
         "Do, Don't, the Vue samples and what enforces each key, in full: `foundations/keyboard.md`."
       ]
     },
@@ -2211,8 +2263,8 @@ function foundations(catalog) {
         'The Web Design Guide, SD-01 to SD-25 (SD-07 headline lines, SD-04 action labels): sections, heroes, line budgets and assets of every Azion web page.',
       body: [rule('azion-ui-site-pages')],
       compact: [
-        section(readRepo('rules/azion-ui-site-pages.md'), /^## Index/),
-        section(readRepo('rules/azion-ui-site-pages.md'), /^## Where the content comes from/),
+        section(readSource('rules/azion-ui-site-pages.md'), /^## Index/),
+        section(readSource('rules/azion-ui-site-pages.md'), /^## Where the content comes from/),
         'Each rule in full, with Incorrect, Correct, Why and Exceptions: `foundations/site-pages.md`.'
       ]
     },
@@ -2221,7 +2273,10 @@ function foundations(catalog) {
       title: 'Using Azion UI in an app',
       summary:
         'Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.',
-      body: [withoutTitle(usage ?? ''), withoutTitle(section(guidelines, /^## Part B/))]
+      body: [
+        withoutTitle(usage['skills/azion-ui-usage/SKILL.md']),
+        withoutTitle(section(guidelines, /^## Part B/))
+      ]
     },
     {
       slug: 'surfaces',
@@ -2271,7 +2326,7 @@ function foundations(catalog) {
 
 export const GROUP_PAGE = (file, title) => `${file}-${slugOf(title)}.md`
 
-function groupIndex(files, { file, title, lead, sections }) {
+function groupIndex(files, { file, title, lead, groupLead, sections }) {
   const whole = withContents(
     tidy(
       [
@@ -2285,7 +2340,7 @@ function groupIndex(files, { file, title, lead, sections }) {
   )
   if (whole.length <= PAGE_LIMITS.target) {
     files[`${file}.md`] = whole
-    return sections.map((s) => ({ ...s, href: `${file}.md#${slugOf(s.title)}` }))
+    return sections.map((s) => ({ ...s, href: `${file}.md#${anchorOf(s.title)}` }))
   }
   const out = sections.map((s) => ({ ...s, href: GROUP_PAGE(file, s.title) }))
   for (const s of out)
@@ -2294,7 +2349,7 @@ function groupIndex(files, { file, title, lead, sections }) {
         [
           `# ${title}: ${s.title}`,
           '',
-          `> Part of [${title}](${file}.md). ${lead}`,
+          `> Part of [${title}](${file}.md). ${groupLead(s.title)}`,
           '',
           ...s.entries,
           ''
@@ -2368,14 +2423,6 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
 
   const found = foundations(catalog)
   const slugs = new Set(found.map((f) => f.slug))
-  const ruleLinks = (md) =>
-    md?.replace(/\]\(\.\/azion-ui-([a-z0-9-]+)\.md(#[^)\s]*)?\)/g, (m, name, hash = '') =>
-      slugs.has(name) ? `](./${name}.md${hash})` : `](${REPO_URL}/rules/azion-ui-${name}.md${hash})`
-    )
-  for (const f of found) {
-    f.md = ruleLinks(f.md)
-    if (f.compact) f.compact = ruleLinks(f.compact)
-  }
   const patternPages = patterns()
   const skillOf = (skill, file = 'SKILL.md') => `../skills/${skill}/${file}`
   const merged = new Map(
@@ -2386,7 +2433,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     Object.assign(files, splitFoundation(f))
     const skill = merged.get(f.slug)
     index.push(
-      `- [${f.title}](foundations/${f.slug}.md): ${shortSummary(f.summary)}${skill ? ` Working steps: [${skill.skill}](${skillOf(skill.skill)}).` : ''}`
+      `- [${f.title}](foundations/${f.slug}.md): ${indexLine(f.summary)}${skill ? ` Working steps: [${skill.skill}](${skillOf(skill.skill)}).` : ''}`
     )
     fullParts.push(`<!-- foundations/${f.slug}.md -->\n\n${namesOnly(f.compact ?? f.md)}`)
   }
@@ -2415,7 +2462,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
       const p = catalog.block(id)
       Object.assign(files, blockPages(catalog, id, { inline }))
       entries.push(
-        `- [${id}](blocks/${id}.md): ${p.stability === 'preview' ? 'Preview. ' : ''}${firstClause(p.guidelinesSummary || p.summary)}`
+        `- [${id}](blocks/${id}.md): ${p.stability === 'preview' ? 'Preview. ' : ''}${indexLine(p.guidelinesSummary || p.summary)}`
       )
       fullParts.push(
         `<!-- blocks/${id}.md -->\n\n${namesOnly(blockPage(catalog, id, { full: false }))}`
@@ -2431,6 +2478,8 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     file: 'blocks',
     title: 'Azion UI blocks',
     lead: `Every block of \`${catalog.package}\` with what it is for, by group. A block is a reviewed screen you copy with \`npx @aziontech/ui add <id>\`; start every screen from one.`,
+    groupLead: (group) =>
+      `The ${group} blocks of \`${catalog.package}\`, each with what it is for. Copy one with \`npx @aziontech/ui add <id>\`.`,
     sections: blockSections
   })
   index.push(
@@ -2458,7 +2507,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
       Object.assign(files, page.extra)
       files[`components/${n}.json`] = apiJson(componentApi(catalog, n), new Set(names))
       entries.push(
-        `- [${binding(n)}](components/${n}.md): ${catalog.imports[n].stability === 'preview' ? 'Preview. ' : ''}${firstClause(catalog.imports[n].purpose)}`
+        `- [${binding(n)}](components/${n}.md): ${catalog.imports[n].stability === 'preview' ? 'Preview. ' : ''}${indexLine(catalog.imports[n].purpose)}`
       )
       const surface = catalog.imports[n].surface ?? 'app'
       ;(surface === 'app' ? fullParts : siteParts).push(
@@ -2475,6 +2524,8 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     file: 'components',
     title: 'Azion UI components',
     lead: `Every component of \`${catalog.package}\` with what it is for, by category. Import each from its own subpath, \`@aziontech/ui/<name>\`.`,
+    groupLead: (group) =>
+      `The components of the ${group} category of \`${catalog.package}\`, each with what it is for. Import each from its own subpath, \`@aziontech/ui/<name>\`.`,
     sections: componentSections
   })
   index.push(
@@ -2494,7 +2545,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     index.push('## Composables', '')
     for (const [n, page] of composables) {
       files[`composables/${n}.md`] = withContents(page.md)
-      index.push(`- [${page.fn}](composables/${n}.md)`)
+      index.push(`- [${page.fn}](composables/${n}.md): ${composableSummary(n)}`)
       fullParts.push(`<!-- composables/${n}.md -->\n\n${page.compact}`)
     }
     index.push('')
@@ -2513,6 +2564,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     if (file.startsWith('product-ui/demos/'))
       files['llms-full.txt'] += `\n---\n\n<!-- ${file} -->\n\n${page.replaceAll('](../../', '](')}`
   }
+  Object.assign(files, resolveAnchors(files))
   const size = (file) => `${Math.round(Buffer.byteLength(files[file]) / 1024)} KB`
   index.push(
     '## Optional',

@@ -1,6 +1,8 @@
+> Historical review of 2026-11-18. The current rule is `rules/azion-ui-content-channels.md`.
+
 # Content channels — which content components are not yet usable from Markdown or page JSON
 
-Review for decisions RV-F2-1, RV-C2-1 and RV-K2-1 (2026-11-18). The rule is `rules/webkit-content-channels.md`: a content
+Review for decisions RV-F2-1, RV-C2-1 and RV-K2-1 (2026-11-18). The rule is `rules/azion-ui-content-channels.md`: a content
 component is usable from Vue (`app`), from a Markdown page (`docs`, a `DocMarkdown` tag) and from
 the site's page JSON (`site`, a `SitePage` entry: a page section by `_id` or a scene by name),
 unless the registry says why not. The registry is `scripts/lib/content-channels.mjs`; this list is

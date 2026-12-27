@@ -208,7 +208,7 @@ const TOKEN_CHECKS = [
       /(?<![\w-])(?:(?:group|peer)-)?(?:(?:aria|data)-)?\[?disabled(?![\w-])[^\s"'`:]*:(?:[^\s"'`]*:)?pointer-events-none(?![\w-])/g,
     message:
       'pointer-events-none on a disabled part hides the not-allowed cursor and the disabledReason title; the disabled attribute or the click guard already blocks the action. ' +
-      'Show `cursor-not-allowed`, with the hover and press fills off (contributing/rules/component-states.md, decision CR-DIS-1).'
+      'Show `cursor-not-allowed`, with the hover and press fills off (contributing/rules/component-states.md, decision F16-3).'
   },
   {
     id: 'arbitrary-transition',

@@ -47,7 +47,7 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
    - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
    - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
    - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
-2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
+2. Before writing any UI, read `AGENTS.md` and the `azion-ui-usage` skill in `.agents/skills/`. Then, for each task, open only the skill and the rules the index in `AGENTS.md` names for it (for a console, `azion-ui-navigation` first). The invariants in `AGENTS.md` always apply. Use the `azion-ui` MCP server for every lookup.
 3. Import correctly.
    - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
    - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
@@ -141,7 +141,7 @@ npx @aziontech/ui doctor
 
 ### Build each screen in this order
 
-1. **A demo flow** that does the job: `search_demos` in the MCP (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs, and the routes in `src/router/flows/<name>.ts` to import in your router; `--page <name>` takes only some of its pages). A flow runs on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
+1. **A demo flow** that does the job: `search_demos` in the MCP (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs, and its routes: import `src/router/flows` once in your router, and later flows add themselves; `--page <name>` takes only some of its pages). A flow runs on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
 2. **Otherwise a block**: `npx @aziontech/ui search <the screen in plain words>` (or `search_blocks`), then `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the reviewed SFC into your views and records it in `azion-ui.blocks.json`. Never edit the copy: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force` (`check --strict` fails an edited copy).
 3. **Otherwise existing components**, used exactly as `get_component` documents them (`suggest_component` finds one). Never hand-build a control.
 4. **Nothing fits?** Stop and report what is missing. Do not invent it.
@@ -214,38 +214,16 @@ Run them locally with `pnpm dev:docs`, `pnpm dev:demos` and `pnpm dev:icons-gall
 
 ## Changing Azion UI (contribute)
 
-The path for people and agents who maintain the design system itself, in the order of the
-[contribute prompt](#contribute-to-azion-ui) (also at the top of [CONTRIBUTING.md](./CONTRIBUTING.md#contribute-with-an-ai-agent)).
-
-1. Clone the repo and run `pnpm install` (it turns on the commit and push checks).
-2. Read [`AGENTS.md`](./AGENTS.md), [`contributing/AGENTS.md`](./contributing/AGENTS.md),
-   [`contributing/rules/README.md`](./contributing/rules/README.md) and
-   [`contributing/docs/BUILD_GUIDE.md`](./contributing/docs/BUILD_GUIDE.md); once you know the
-   change, read every rule in `contributing/rules/` that applies to it. Any agent reads the
-   rules in `contributing/rules/` and the skills in `contributing/skills/<name>/SKILL.md` itself: a
-   command names the skill, and the agent opens and follows it even when its tool did not load it.
-3. Every change starts from an issue made with its template: New component, New block, New demo
-   flow, Change a component or Visual bug.
-4. The flow by kind: a new component runs
-   [`contributing/commands/component-new.md`](./contributing/commands/component-new.md), a new block
-   [`contributing/commands/block-new.md`](./contributing/commands/block-new.md), a change or a fix the
-   same flow with the existing spec (spec first: bump `spec_version`, recompute the checksum, and
-   only the sections you touch must meet today's template), and a demo flow in `apps/demos` the
-   "Demo flow" section of the build guide (pages only from block copies; never edit a copy).
-5. The release type is honest, because the PR title is the commit release-please reads: `fix(ui):`
-   is a patch and leaves the public API as it is; `feat(ui):` is a minor (a new component or block,
-   which ships as preview, or a new optional prop, event or slot); a breaking change to a GA
-   component is a major with `!` in the title and a migration entry. A preview component may still
-   change its API in a minor. `docs(ui):` or `test(ui):` (examples, docs or tests only) releases
-   nothing on its own. `check:api-diff` fails a `fix` that changes the API and a breaking
-   change without `!`.
-6. Before the PR: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the
-   components and blocks you touched), `pnpm --filter @aziontech/ui check:demos` for a demo flow,
-   the `ui-craft` review and the usage check. Without Claude Code, run
-   `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every
-   write. Open the PR with
-   [`contributing/commands/pr-open.md`](./contributing/commands/pr-open.md) (signed commits, never
-   `--no-verify`); a gate you cannot fix stops the work.
+The path for people and agents who maintain the design system itself is the
+[contribute prompt](#contribute-to-azion-ui) (also at the top of
+[CONTRIBUTING.md](./CONTRIBUTING.md#contribute-with-an-ai-agent)). A person follows the same ten
+steps by hand. The files they send you to: [`AGENTS.md`](./AGENTS.md),
+[`contributing/AGENTS.md`](./contributing/AGENTS.md),
+[`contributing/rules/README.md`](./contributing/rules/README.md),
+[`contributing/docs/BUILD_GUIDE.md`](./contributing/docs/BUILD_GUIDE.md), then the flow for the
+change: [`component-new.md`](./contributing/commands/component-new.md),
+[`block-new.md`](./contributing/commands/block-new.md) and
+[`pr-open.md`](./contributing/commands/pr-open.md).
 
 Every component moves through one [component lifecycle](./CONTRIBUTING.md#component-lifecycle):
 Add, Change, Deprecate, Remove. Designers file the issue forms and review screenshots: see
@@ -293,21 +271,21 @@ If you are new (human or AI), open these in order — together they describe the
 
 ### Packages
 
-| Package                                                              | Description                                                    | CI                                                                                                                                                                                                                      | Version                                                                                                               |
-| -------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [@aziontech/icons](https://www.npmjs.com/package/@aziontech/icons)   | The Azion icon font used across products.                      | [![Publish Icons](https://github.com/aziontech/webkit/actions/workflows/publish-icons.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-icons.yml?query=branch%3Amain)          | [![npm version](https://img.shields.io/npm/v/@aziontech/icons.svg)](https://www.npmjs.com/package/@aziontech/icons)   |
-| [@aziontech/theme](https://www.npmjs.com/package/@aziontech/theme)   | Theme configuration, semantic tokens, and styling foundations. | [![Publish Theme](https://github.com/aziontech/webkit/actions/workflows/publish-theme.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-theme.yml?query=branch%3Amain)          | [![npm version](https://img.shields.io/npm/v/@aziontech/theme.svg)](https://www.npmjs.com/package/@aziontech/theme)   |
-| [@aziontech/ui](https://www.npmjs.com/package/@aziontech/ui)         | Reusable UI components and design system utilities.            | [![Publish Azion UI](https://github.com/aziontech/webkit/actions/workflows/publish-ui.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-ui.yml?query=branch%3Amain)             | [![npm version](https://img.shields.io/npm/v/@aziontech/ui.svg)](https://www.npmjs.com/package/@aziontech/ui)         |
-| [@aziontech/ui-mcp](https://www.npmjs.com/package/@aziontech/ui-mcp) | MCP server that gives AI tools the Azion UI catalog.           | [![Publish Azion UI MCP](https://github.com/aziontech/webkit/actions/workflows/publish-ui-mcp.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-ui-mcp.yml?query=branch%3Amain) | [![npm version](https://img.shields.io/npm/v/@aziontech/ui-mcp.svg)](https://www.npmjs.com/package/@aziontech/ui-mcp) |
+| Package | Description | CI | Version |
+| --- | --- | --- | --- |
+| [@aziontech/icons](https://www.npmjs.com/package/@aziontech/icons) | The Azion icon font used across products. | [![Publish Icons](https://github.com/aziontech/webkit/actions/workflows/publish-icons.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-icons.yml?query=branch%3Amain) | [![npm version](https://img.shields.io/npm/v/@aziontech/icons.svg)](https://www.npmjs.com/package/@aziontech/icons) |
+| [@aziontech/theme](https://www.npmjs.com/package/@aziontech/theme) | Theme configuration, semantic tokens, and styling foundations. | [![Publish Theme](https://github.com/aziontech/webkit/actions/workflows/publish-theme.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-theme.yml?query=branch%3Amain) | [![npm version](https://img.shields.io/npm/v/@aziontech/theme.svg)](https://www.npmjs.com/package/@aziontech/theme) |
+| [@aziontech/ui](https://www.npmjs.com/package/@aziontech/ui) | Reusable UI components and design system utilities. | [![Publish Azion UI](https://github.com/aziontech/webkit/actions/workflows/publish-ui.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-ui.yml?query=branch%3Amain) | [![npm version](https://img.shields.io/npm/v/@aziontech/ui.svg)](https://www.npmjs.com/package/@aziontech/ui) |
+| [@aziontech/ui-mcp](https://www.npmjs.com/package/@aziontech/ui-mcp) | MCP server that gives AI tools the Azion UI catalog. | [![Publish Azion UI MCP](https://github.com/aziontech/webkit/actions/workflows/publish-ui-mcp.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/publish-ui-mcp.yml?query=branch%3Amain) | [![npm version](https://img.shields.io/npm/v/@aziontech/ui-mcp.svg)](https://www.npmjs.com/package/@aziontech/ui-mcp) |
 
 ### Apps
 
-| App                                   | Description                                                                       | CI                                                                                                                                                                                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [docs](./apps/docs)                   | Docs site for `@aziontech/ui`: components, blocks and foundations from the files. | [![Governance](https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=branch%3Amain)                               |
-| [demos](./apps/demos)                 | Routed console flows on mock data, assembled from blocks with `azion-ui add`.     | [![Governance](https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=branch%3Amain)                               |
-| [visual](./apps/visual)               | Styled visual regression (Playwright) over examples, blocks and demos.            | [![Visual baselines](https://github.com/aziontech/webkit/actions/workflows/visual-baselines.yml/badge.svg)](https://github.com/aziontech/webkit/actions/workflows/visual-baselines.yml)                                             |
-| [icons-gallery](./apps/icons-gallery) | Interactive gallery for Azion icons. Live: <https://icons-gallery.azion.app/>     | [![Deploy icons gallery](https://github.com/aziontech/webkit/actions/workflows/deploy-icons-gallery.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/deploy-icons-gallery.yml?query=branch%3Amain) |
+| App | Description | CI |
+| --- | --- | --- |
+| [docs](./apps/docs) | Docs site for `@aziontech/ui`: components, blocks and foundations from the files. | [![Governance](https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=branch%3Amain) |
+| [demos](./apps/demos) | Routed console flows on mock data, assembled from blocks with `azion-ui add`. | [![Governance](https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=branch%3Amain) |
+| [visual](./apps/visual) | Styled visual regression (Playwright) over examples, blocks and demos. | [![Visual baselines](https://github.com/aziontech/webkit/actions/workflows/visual-baselines.yml/badge.svg)](https://github.com/aziontech/webkit/actions/workflows/visual-baselines.yml) |
+| [icons-gallery](./apps/icons-gallery) | Interactive gallery for Azion icons. Live: <https://icons-gallery.azion.app/> | [![Deploy icons gallery](https://github.com/aziontech/webkit/actions/workflows/deploy-icons-gallery.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/deploy-icons-gallery.yml?query=branch%3Amain) |
 
 ### Getting started (contributors)
 

@@ -11,11 +11,13 @@ packages/ui/src/
 │   └── input/  layout/  marketing/  navigation/  overlay/  section/
 ├── composables/         use-controllable, use-direction, use-focus-trap, use-placement, use-collection, …
 ├── utils/               cn (clsx + tailwind-merge), csv
-├── cli/                 `ui` bin — init / doctor / plan / apply
+├── cli/                 `azion-ui` bin: create, init, add, remove, diff, search, view, check, doctor, css,
+│                        report, canary, sync, migrate, page
 ├── catalog/             catalog query engine (`@aziontech/ui/catalog-queries`) — used by the CLI and `@aziontech/ui-mcp`
 ├── eslint-plugin/       consumer lint rules + the shared authoring/token check engines
 ├── stylelint-config.js  consumer stylelint config
-├── svg/, images/, styles/, vite/
+├── vite-plugin.js       consumer Vite plugin (`@aziontech/ui/vite-plugin`): the CSS scan list
+├── assets/  i18n/  images/  locales/  styles/  svg/  test/
 ```
 
 Component creation under `components/**` is **always** driven by the pipeline at [`../../contributing/`](../../contributing/) — the steps and checklists are the guide, [`../../contributing/docs/BUILD_GUIDE.md`](../../contributing/docs/BUILD_GUIDE.md); the orchestrator is [`../../contributing/commands/component-create.md`](../../contributing/commands/component-create.md). The end-to-end process (creation → release, adoption → enforcement) is mapped in [`contributing/docs/PROCESS.md`](../../contributing/docs/PROCESS.md).
@@ -29,7 +31,7 @@ Component creation under `components/**` is **always** driven by the pipeline at
 ## 3) Layer rules outside `components/**`
 
 - **`composables/*`** — Vue composables following [`../../contributing/rules/composables.md`](../../contributing/rules/composables.md) (`readonly` state out, `toValue` args, `onScopeDispose` cleanup); document the API in TSDoc; export through the root `packages/ui/package.json#exports` (one entry per public composable).
-- **`cli/` · `mcp/` · `eslint-plugin/` · `stylelint-config.js`** — the adoption toolkit. It ships inside `@aziontech/ui` (bins + subpath exports; no separate packages). Covered by `test/**/*.test.mjs` (`pnpm test:toolkit`) and documented in [`docs/toolkit/`](./docs/toolkit/). The check engines in `eslint-plugin/lib/*.js` are shared with the write-time hooks and the CI ratchet — changing them changes three enforcement surfaces at once.
+- **`cli/` · `eslint-plugin/` · `stylelint-config.js` · `vite-plugin.js`**: the adoption toolkit. It ships inside `@aziontech/ui` (a bin and subpath exports). The MCP server is its own package, [`packages/ui-mcp`](../ui-mcp), published as `@aziontech/ui-mcp`. Covered by `test/**/*.test.mjs` (`pnpm test:toolkit`) and documented in [`docs/toolkit/`](./docs/toolkit/). The check engines in `eslint-plugin/lib/*.js` are shared with the write-time hooks and the CI ratchet — changing them changes three enforcement surfaces at once.
 
 ## 4) Validation gate (must pass before reporting done)
 

@@ -2,7 +2,7 @@
 name: azion-ui-ai-surfaces
 description: Generative AI surfaces on @aziontech/ui — a chat page or drawer, a streamed response, thinking and loading states, citations, feedback, follow-up questions, generated artifacts and actions the assistant may only run after the reader approves. Picks the right AI component for each moment (Conversation, ChatMessage, PromptInput, StreamingResponse, Reasoning, Sources, Citation, SuggestionGroup, ToolCall, ToolApproval, ArtifactPreview, ResponseLoading), wires the message lifecycle (pending → streaming → success or error) and holds the safety line — model output is never rendered as HTML and nothing with side effects runs without an explicit approval. Use when building or reviewing anything where a person talks with an AI assistant or reads its output.
 status: active
-last_updated: 2026-12-03
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -22,7 +22,7 @@ shadcn's AI Elements.
 
 ## How to use
 
-- [AI chat and actions](../azion-ui-ai-surfaces/SKILL.md): apply these rules to the AI surface you are building in this conversation.
+- In a conversation: apply these rules to the AI surface you are building in this conversation.
 - `/azion-ui-ai-surfaces <file>`: review the file and report, per gap: the quoted line, the rule it breaks
   (from **Hard rules**), and the concrete fix with the component that solves it.
 
@@ -36,44 +36,44 @@ key there does not exist.
 
 ## Start from a block
 
-| The surface                                                   | Copy                    |
-| ------------------------------------------------------------- | ----------------------- |
-| The assistant as a page of its own                            | `ai/ai-chat`            |
-| The assistant beside a resource page, about what is on screen | `ai/ai-chat-drawer`     |
-| The assistant proposes a change the reader must allow         | `ai/ai-action-approval` |
+| The surface | Copy |
+| --- | --- |
+| The assistant as a page of its own | `ai/ai-chat` |
+| The assistant beside a resource page, about what is on screen | `ai/ai-chat-drawer` |
+| The assistant proposes a change the reader must allow | `ai/ai-action-approval` |
 
 Each block has the empty, streaming, error and long-thread states (or pending, approved, denied,
 expired and irreversible for approval) as variants. Adapt the words and the data; keep the structure.
 
 ## One component per moment
 
-| Moment                                                                  | Component                                                                       |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| The scrolling thread                                                    | `Conversation` (`layout="start"` in a drawer or side panel)                     |
-| One prompt or response, its author, lifecycle and actions               | `ChatMessage` + `ChatMessage.Actions`                                           |
-| Good / bad response rating (one Feedback menu) on a response            | `ChatMessage.Feedback`                                                          |
-| The composer                                                            | `PromptInput`                                                                   |
-| Waiting for the first token                                             | `ChatMessage status="pending"` (renders `ResponseLoading`)                      |
-| A table or code block about to appear while text streams                | `ResponseLoading variant="bar"`                                                 |
-| The model's Markdown, streamed or finished                              | `StreamingResponse`                                                             |
-| The model reasoning before it answers                                   | `Reasoning`                                                                     |
-| Where a statement comes from                                            | `[n]` in the Markdown > `Citation`; the list > `Sources` with the same `anchor` |
-| What to ask next, or what the assistant can do before the first message | `SuggestionGroup` (horizontal after a response, vertical in the empty state)    |
-| A tool or command the agent called                                      | `ToolCall`                                                                      |
-| Permission before something with side effects                           | `ToolApproval`                                                                  |
-| A file, snippet or table the assistant generated                        | `ArtifactPreview` (stacked under the message, not inside the text)              |
-| Before the first message                                                | `EmptyState` + vertical `SuggestionGroup`                                       |
-| The agent pauses to ask the reader something it cannot infer            | `AgentQuestion`                                                                 |
-| The steps an agent works through before or while it answers             | `AgentActivity`                                                                 |
-| A step handed to a helper agent with its own status                     | `SubagentCard`                                                                  |
-| Messages typed while a response is still streaming                      | `PromptQueue`                                                                   |
-| Several versions of one response (after Regenerate)                     | `ResponseBranches`                                                              |
-| A long generated document shown beside the thread                       | `ArtifactCanvas`                                                                |
-| A tool result that is a small app (an MCP app)                          | `McpAppFrame`                                                                   |
-| The reason after a thumbs down                                          | `FeedbackReasonDialog`                                                          |
-| Images, audio or video in a message                                     | `ImageGallery`, `AudioPlayer`, `VideoPlayer`                                    |
-| Past conversations                                                      | `ConversationHistory`                                                           |
-| The one AI entry point on a product screen                              | `HighlightButton`                                                               |
+| Moment | Component |
+| --- | --- |
+| The scrolling thread | `Conversation` (`layout="start"` in a drawer or side panel) |
+| One prompt or response, its author, lifecycle and actions | `ChatMessage` + `ChatMessage.Actions` |
+| Good / bad response rating (one Feedback menu) on a response | `ChatMessage.Feedback` |
+| The composer | `PromptInput` |
+| Waiting for the first token | `ChatMessage status="pending"` (renders `ResponseLoading`) |
+| A table or code block about to appear while text streams | `ResponseLoading variant="bar"` |
+| The model's Markdown, streamed or finished | `StreamingResponse` |
+| The model reasoning before it answers | `Reasoning` |
+| Where a statement comes from | `[n]` in the Markdown > `Citation`; the list > `Sources` with the same `anchor` |
+| What to ask next, or what the assistant can do before the first message | `SuggestionGroup` (horizontal after a response, vertical in the empty state) |
+| A tool or command the agent called | `ToolCall` |
+| Permission before something with side effects | `ToolApproval` |
+| A file, snippet or table the assistant generated | `ArtifactPreview` (stacked under the message, not inside the text) |
+| Before the first message | `EmptyState` + vertical `SuggestionGroup` |
+| The agent pauses to ask the reader something it cannot infer | `AgentQuestion` |
+| The steps an agent works through before or while it answers | `AgentActivity` |
+| A step handed to a helper agent with its own status | `SubagentCard` |
+| Messages typed while a response is still streaming | `PromptQueue` |
+| Several versions of one response (after Regenerate) | `ResponseBranches` |
+| A long generated document shown beside the thread | `ArtifactCanvas` |
+| A tool result that is a small app (an MCP app) | `McpAppFrame` |
+| The reason after a thumbs down | `FeedbackReasonDialog` |
+| Images, audio or video in a message | `ImageGallery`, `AudioPlayer`, `VideoPlayer` |
+| Past conversations | `ConversationHistory` |
+| The one AI entry point on a product screen | `HighlightButton` |
 
 ## Your own view of a tool
 
@@ -86,13 +86,13 @@ denied), and only for the calls you return something for. The `structured` slot 
 a `structured-output` answer: it gets `{ part, data }`, `data` being the partial object while the
 answer streams, and replaces the JSON `CodeBlock`; a failed answer keeps the block's alert.
 
-| The result                                                | Use                                                                    |
-| --------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Plain text, JSON or images the reader only needs to check | nothing: the `ToolCall` row shows it                                   |
-| Figures, a series or fields your app knows how to draw    | the `tool` slot with an Azion UI component                             |
-| An answer against your schema                             | the `structured` slot                                                  |
-| A view the model writes itself, a `render_ui` tree        | `GenerativeView` in the `tool` (or `structured`) slot                  |
-| HTML a server made for the result (an MCP app)            | nothing: it arrives as a `ui-resource` part and draws in `McpAppFrame` |
+| The result | Use |
+| --- | --- |
+| Plain text, JSON or images the reader only needs to check | nothing: the `ToolCall` row shows it |
+| Figures, a series or fields your app knows how to draw | the `tool` slot with an Azion UI component |
+| An answer against your schema | the `structured` slot |
+| A view the model writes itself, a `render_ui` tree | `GenerativeView` in the `tool` (or `structured`) slot |
+| HTML a server made for the result (an MCP app) | nothing: it arrives as a `ui-resource` part and draws in `McpAppFrame` |
 
 ```vue
 <AiChat :messages="messages" :tools="tools">
@@ -148,7 +148,7 @@ Drive `ChatMessage` from your request, never from timers in the view:
 1. Submit: push the user's message and an assistant message with `status="pending"`; set the
    composer's `status="pending"`. `ResponseLoading` shows only after one second, so fast responses never
    flicker.
-2. Reasoning tokens: `Reasoning :streaming="true"` inside the message (collapsed). Thinking ends > 
+2. Reasoning tokens: `Reasoning :streaming="true"` inside the message (collapsed). Thinking ends >
    `streaming=false` and, if the server reports it, `duration`.
 3. First answer token: `status="streaming"` on the message and the composer; pass the accumulated
    text to `StreamingResponse :streaming="true"`.

@@ -24,7 +24,7 @@ when you build on one. The cycle above starts when it becomes GA.
 ## Do
 
 - Write the tag as `@deprecated since <version>: use <replacement> instead. Removed in
-<version>.` Both the replacement and the removal version are required: a deprecation
+  <version>.` Both the replacement and the removal version are required: a deprecation
   with no exit is a warning that never ends.
 - Ship the marking as a `patch`/`minor`; ship the removal as a **major** (`!` on the
   commit type or a `BREAKING CHANGE:` footer).
@@ -51,7 +51,7 @@ when you build on one. The cycle above starts when it becomes GA.
 ```ts action-button.vue
 import type { ButtonVariant } from '@aziontech/ui/button'
 
-interface Props {
+export interface ActionButtonProps {
   /**
    * @deprecated since 4.2 — use `variant` instead. Removed in 5.0.
    */
@@ -73,7 +73,7 @@ Deprecating a whole component:
 ### Don't
 
 ```ts action-button.vue
-interface Props {
+export interface ActionButtonProps {
   /** @deprecated */ // bare tag: no replacement, no removal version — blocked by lint
   variant?: string
 }
@@ -82,7 +82,7 @@ interface Props {
 ```ts action-button.vue
 // Renamed `kind` to `variant` outright in a minor release — a silent breaking
 // change. Consumers get no migration window and no machine-readable warning.
-interface Props {
+export interface ActionButtonProps {
   variant?: ButtonVariant
 }
 ```

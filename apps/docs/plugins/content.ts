@@ -53,6 +53,7 @@ function highlight(hl: Highlighter, code: string, lang: string): string {
 }
 
 const REPOSITORY = 'https://github.com/aziontech/webkit/'
+const OWN_PAGE = /^https:\/\/design\.azion\.run(?=\/)/
 const NEW_TAB_NOTICE = '(opens in a new tab)'
 const SOURCE_REF = process.env.DOCS_SOURCE_REF || 'main'
 const SOURCE_URL = `${REPOSITORY}blob/${SOURCE_REF}/`
@@ -73,16 +74,24 @@ const PAGE_OF_FILE = new Map([
 
 export const MARKDOWN_PAGES = [...PAGE_OF_FILE.keys()].sort()
 
+const SERVED_SOURCE = /^(?:skills\/.+|rules\/[^/]+)\.md$/
+
+export function servedSource(target: string): string | null {
+  return SERVED_SOURCE.test(target) && existsSync(repoContent(target)) ? `/${target}` : null
+}
+
 function repositoryHref(href: string): string {
   const link = REPOSITORY_LINK.exec(href)
   if (!link) return href
   const [, kind, target = '', hash = ''] = link
   const page = PAGE_OF_FILE.get(target)
-  return page ? `${page}${hash}` : `${REPOSITORY}${kind}/${SOURCE_REF}/${target}${hash}`
+  const served = page ?? servedSource(target)
+  return served ? `${served}${hash}` : `${REPOSITORY}${kind}/${SOURCE_REF}/${target}${hash}`
 }
 
 function sourceHref(href: string, file: string): string {
   if (!href) return href
+  if (OWN_PAGE.test(href)) return href.replace(OWN_PAGE, '')
   if (ABSOLUTE_HREF.test(href)) return repositoryHref(href)
   const [path = '', hash = ''] = href.split('#')
   const target = relative(REPO, resolve(dirname(file), path))
@@ -92,7 +101,7 @@ function sourceHref(href: string, file: string): string {
   const anchor = hash ? `#${hash}` : ''
   const spec = /^\.specs\/([a-z0-9-]+)\.md$/.exec(target)
   if (spec && !spec[1]?.startsWith('_')) return `/components/${spec[1]}${anchor}`
-  const page = PAGE_OF_FILE.get(target)
+  const page = PAGE_OF_FILE.get(target) ?? servedSource(target)
   if (page) return `${page}${anchor}`
   return `${SOURCE_URL}${target}${anchor}`
 }
@@ -907,7 +916,8 @@ export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: st
         []) as string[]
     ).map((path) => path.replace('@aziontech/ui/', '')),
     layout: block.preview?.layout ?? 'padded',
-    shell: block.preview?.frame === 'primary' ? block.primary.file : null,
+    shell:
+      block.preview?.frame === 'primary' ? (block.primary.preview ?? block.primary.file) : null,
     llms: llmsFile(llms, 'blocks', block.id),
     demo: demos.has(block.id) ? `/demos${demos.get(block.id)}` : null
   }))

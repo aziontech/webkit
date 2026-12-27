@@ -374,10 +374,8 @@ export function foundationGroups(t: AreaLabels): NavGroup[] {
 export function patternGroups(labels: Record<string, string>): NavGroup[] {
   const groups = PATTERN_GROUPS.map((group) => ({
     label: labels[group] ?? titleCase(group),
-    items: PRODUCT_PATTERNS.filter(
-      (page) => page.group === group && !(page.slug in PATTERN_HOMES)
-    ).flatMap((page) => [
-      { label: page.title, to: patternHref(page.slug) },
+    items: PRODUCT_PATTERNS.filter((page) => page.group === group).flatMap((page) => [
+      ...(page.slug in PATTERN_HOMES ? [] : [{ label: page.title, to: patternHref(page.slug) }]),
       ...page.references.map((reference) => ({
         label: reference.title,
         to: referenceHref(page.slug, reference.slug)

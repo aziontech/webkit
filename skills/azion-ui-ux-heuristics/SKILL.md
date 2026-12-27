@@ -2,7 +2,7 @@
 name: azion-ui-ux-heuristics
 description: Component-map discovery pass — for each UX moment (loading→Skeleton, destructive→Dialog confirm, field error→Field/Alert inline, overlay→shipped focus-trap, empty→one action) name the @aziontech/ui component that already serves it, so the flow is sound before polish. Also owns three usability rules every surface follows — an external resource link opens in a new tab and says so (trailing az-external-link + new-tab hint), every long list (a "+N" Tag opening a Popover, an inline picker of existing resources in a create flow, a Select of existing resources) carries a count, search and Load more, and any list of options longer than 7 turns search on. State rendering + async behavior lives in /azion-ui-states.
 status: active
-last_updated: 2026-12-19
+last_updated: 2026-12-27
 scope: general
 # prettier-ignore
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, azion-ui-keyboard, ui-verify, review]
@@ -43,21 +43,21 @@ shape, the empty layout, the error affordance) and how **async behavior** sequen
 Each moment below is a Nielsen heuristic made concrete: the map **is** the checklist. Pick the
 component for the moment; don't re-derive the principle.
 
-| Moment                            | Use                                                                                                                 | Don't                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Loading (content vs. inline)      | `@aziontech/ui/skeleton` for content shape; the control's own loading / `@aziontech/ui/spinner` for inline busy     | a bare full-page spinner for content that has a shape |
-| Destructive / irreversible action | `@aziontech/ui/dialog` (confirm)                                                                                    | a silent immediate action                             |
-| Field validation error            | `@aziontech/ui/field` + `@aziontech/ui/alert` **next to the field**                                                 | a global toast for a field error                      |
-| Page / section status             | `@aziontech/ui/alert`, `@aziontech/ui/status-indicator`                                                             | inventing a banner                                    |
-| Empty state                       | `@aziontech/ui/button` for the one next action + a one-line reason it's empty                                       | a dead-end "no results" string                        |
-| Contextual actions / menu         | `@aziontech/ui/dropdown-menu`                                                                                       | a hand-rolled popover                                 |
-| Side surface                      | `@aziontech/ui/panel`, `@aziontech/ui/drawer`                                                                       | a fixed div without focus management                  |
-| Name of an icon-only control      | `@aziontech/ui/tooltip` (a few words)                                                                               | `title` attribute only                                |
-| Help beside a label or title      | a description first, then `@aziontech/ui/hint`; page help: Info trigger + `HelpPanel` (`/azion-ui-in-product-help`) | a typed `?`, a boxed icon button, a long tooltip      |
-| Field label                       | `Field.Label` from `@aziontech/ui/field` (`@aziontech/ui/field-label` beside a bare control)                        | placeholder-as-label                                  |
-| Link to an external resource      | `@aziontech/ui/link` with `target="_blank"` (trailing `az-external-link`) — see rule 1 below                        | a bare `<a>`, a `ButtonMini`, or a silent new tab     |
-| More items than the space holds   | first item + `+N` `@aziontech/ui/tag` opening a `@aziontech/ui/popover` with search and Load more — rule 2          | a wrapped inline list, or every item rendered at once |
-| Picking from more than 7 options  | `@aziontech/ui/select` with an `Input` in `Select.Content`'s `#search` slot, or one above the overlay list — rule 3 | a long list the user has to scroll to scan            |
+| Moment | Use | Don't |
+| --- | --- | --- |
+| Loading (content vs. inline) | `@aziontech/ui/skeleton` for content shape; the control's own loading / `@aziontech/ui/spinner` for inline busy | a bare full-page spinner for content that has a shape |
+| Destructive / irreversible action | `@aziontech/ui/dialog` (confirm) | a silent immediate action |
+| Field validation error | `@aziontech/ui/field` + `@aziontech/ui/alert` **next to the field** | a global toast for a field error |
+| Page / section status | `@aziontech/ui/alert`, `@aziontech/ui/status-indicator` | inventing a banner |
+| Empty state | `@aziontech/ui/button` for the one next action + a one-line reason it's empty | a dead-end "no results" string |
+| Contextual actions / menu | `@aziontech/ui/dropdown-menu` | a hand-rolled popover |
+| Side surface | `@aziontech/ui/panel`, `@aziontech/ui/drawer` | a fixed div without focus management |
+| Name of an icon-only control | `@aziontech/ui/tooltip` (a few words) | `title` attribute only |
+| Help beside a label or title | a description first, then `@aziontech/ui/hint`; page help: Info trigger + `HelpPanel` (`/azion-ui-in-product-help`) | a typed `?`, a boxed icon button, a long tooltip |
+| Field label | `Field.Label` from `@aziontech/ui/field` (`@aziontech/ui/field-label` beside a bare control) | placeholder-as-label |
+| Link to an external resource | `@aziontech/ui/link` with `target="_blank"` (trailing `az-external-link`) — see rule 1 below | a bare `<a>`, a `ButtonMini`, or a silent new tab |
+| More items than the space holds | first item + `+N` `@aziontech/ui/tag` opening a `@aziontech/ui/popover` with search and Load more — rule 2 | a wrapped inline list, or every item rendered at once |
+| Picking from more than 7 options | `@aziontech/ui/select` with an `Input` in `Select.Content`'s `#search` slot, or one above the overlay list — rule 3 | a long list the user has to scroll to scan |
 
 Overlays (`dialog`, `drawer`, `dropdown-menu`, `panel`) must trap focus and restore it on close: use
 the **shipped focus-trap composable** (discover its exact import via the MCP / catalog); don't rebuild
@@ -77,13 +77,13 @@ repository, a status page, a vendor console. A link to one:
 - **Opens in a new tab**: `target="_blank"` with `rel="noopener noreferrer"`. The user keeps their
   place in the app; losing a half-filled form to a docs link is the failure this prevents.
 - **Carries the trailing `az-external-link` mark** at a fixed 12px (`text-body-xs leading-none
-shrink-0`), never sized from the surrounding text. The mark is how the user knows before the click.
-- **Is the only trailing icon a `Link` has** (decision CR-NAV-2). `az-external-link` marks an
+  shrink-0`), never sized from the surrounding text. The mark is how the user knows before the click.
+- **Is the only trailing icon a `Link` has**. `az-external-link` marks an
   external reference and nothing else: leave `Link`'s `icon` empty and let `target="_blank"` draw
   it. Never pass another glyph (`az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`,
   `az-circle-plus`) and never set `icon` on a link that stays in the app; an in-app link has no
   trailing icon, and an action with an icon is a `Button`.
-  The rule is about `Link` wherever it sits, page sections included (decision F16-5); a `Button`,
+  The rule is about `Link` wherever it sits, page sections included; a `Button`,
   a `HighlightButton` or a section's title button (`ModuleHeaderAction` with `trailing`) is not a
   link and keeps its chevron.
 - **Tells assistive tech too.** The mark is `aria-hidden`, so the new-tab fact is said in text: an
@@ -93,12 +93,12 @@ shrink-0`), never sized from the surrounding text. The mark is how the user know
 
 Pick the element by where the link sits:
 
-| Where                                       | Use                                                                                                                                      |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Standalone (a domain, a repo, "Learn more") | `Link` with `target="_blank"` — it renders the mark and sets `rel` itself                                                                |
-| Inside running prose                        | `Link` with `inline` and the same `target`: it keeps the sentence's size and the underline, sets `rel` and draws the mark after the text |
-| A resource name in a table cell or panel    | the shared cross-resource link from `/azion-ui-tables`                                                                                   |
-| An empty value whose fix is an action       | `Button variant="link"` that emits an event (`Connect Git repository`); the app routes it. Never a `Link` with a placeholder `href="#…"` |
+| Where | Use |
+| --- | --- |
+| Standalone (a domain, a repo, "Learn more") | `Link` with `target="_blank"` — it renders the mark and sets `rel` itself |
+| Inside running prose | `Link` with `inline` and the same `target`: it keeps the sentence's size and the underline, sets `rel` and draws the mark after the text |
+| A resource name in a table cell or panel | the shared cross-resource link from `/azion-ui-tables` |
+| An empty value whose fix is an action | `Button variant="link"` that emits an event (`Connect Git repository`); the app routes it. Never a `Link` with a placeholder `href="#…"` |
 
 ```vue deployment-detail.vue
 <Link
@@ -122,11 +122,11 @@ Do not:
 
 Any list that can grow past what the space holds uses one anatomy, in one of three containers:
 
-| The moment                                                                                           | Container                                                                                     |
-| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **Overflow** — a slot shows more items than it fits (domains on a workload, tags on a row)           | the first item + a **`+N` `Tag`** opening a **`Popover`** with the full list                  |
-| **Picking an existing resource in a create flow** — the application for a workload, its firewall     | an **inline picker** in the band: selectable `Item` rows (see `/azion-ui-create-surface` § 6) |
-| **Picking an existing resource in a single field** — a certificate on a domain, a function on a rule | a **`Select`**: search in `Select.Content`'s `#search` slot, Load more in its `#footer` slot  |
+| The moment | Container |
+| --- | --- |
+| **Overflow** — a slot shows more items than it fits (domains on a workload, tags on a row) | the first item + a **`+N` `Tag`** opening a **`Popover`** with the full list |
+| **Picking an existing resource in a create flow** — the application for a workload, its firewall | an **inline picker** in the band: selectable `Item` rows (see `/azion-ui-create-surface` § 6) |
+| **Picking an existing resource in a single field** — a certificate on a domain, a function on a rule | a **`Select`**: search in `Select.Content`'s `#search` slot, Load more from its `more-rows` |
 
 For overflow, never wrap the items onto extra lines and never render them all inline. For picking,
 never render every resource at once and never hand the user a list they have to scroll to scan.
@@ -138,13 +138,15 @@ The anatomy, top to bottom, the same in all three:
 2. **Search**: an `Input` with a leading `az az-search`, only when the list passes the rule-3
    threshold (more than 7 items).
 3. **List**: scrolls inside the popover (`max-h-(--container-xs) overflow-auto
-overscroll-contain`). Each entry truncates; an entry that is an external resource follows rule 1.
-4. **Load more**: a full-width `Button variant="ghost" size="small"` in a bordered footer, labelled
-   with the count it adds (`Load 10 more`), present only while items remain. While it loads, the
-   button shows `loading` and `Skeleton` rows hold the place of the incoming batch.
+   overscroll-contain`). Each entry truncates; an entry that is an external resource follows rule 1.
+4. **Load more**: the row the component draws, labelled with the count it adds (`Load 10 more`), present
+   only while items remain; the button shows its loading state while the next batch arrives. A
+   `Select.Content` takes `more-rows`, `more-count`, `loading-more` and `@load-more`; a list you compose
+   in a `Popover` ends in a `ListState` with the same props. Never a Load more button of your own: the
+   pattern is in [Loading, empty and error states](../azion-ui-states/references/list-states.md).
 5. **No match**: a one-line muted message quoting the query: `No domain matches "api"`. In a
    create flow, where the user can make the thing instead, it says so: `No firewall matches "api".
-Create one instead, or clear the search.`
+   Create one instead, or clear the search.`
 
 Behavior:
 
@@ -153,7 +155,8 @@ Behavior:
 - Closing the popover or the Select clears the query and resets paging; the next open starts clean.
 - A picker that opens with a value already chosen loads as many batches as it takes to show that
   value: the selection is never hidden behind Load more.
-- A `role="status"` `sr-only` region announces the summary and `Loading N more <items>`.
+- The component announces loading, the arriving batch and the number of matches; do not add a
+  `role="status"` region of your own.
 - `@click.stop` on `Popover.Trigger` and `Popover.Content` when the badge sits in a clickable row.
 
 ```vue list-page.vue
@@ -169,12 +172,18 @@ Behavior:
       </Input>
     </div>
     <div class="max-h-(--container-xs) overflow-auto overscroll-contain p-(--spacing-2xs)">
-      <!-- visible entries, Skeleton rows while loading, no-match line -->
+      <!-- the loaded entries that match the search -->
     </div>
-    <div v-if="remaining" class="border-t border-(--border-default) p-(--spacing-2xs)">
-      <Button :label="`Load ${nextBatch} more`" variant="ghost" size="small" :loading="loading" class="w-full" @click.stop="loadMore" />
-    </div>
-    <span class="sr-only" role="status">{{ loading ? `Loading ${nextBatch} more domains` : summary }}</span>
+    <ListState
+      size="small"
+      :count="visible.length"
+      :filtered="query.length > 0"
+      :no-match="`No domain matches &quot;${query}&quot;`"
+      :more-rows="remaining > 0"
+      :more-count="nextBatch"
+      :loading-more="loading"
+      @load-more="loadMore"
+    />
   </Popover.Content>
 </Popover>
 ```
@@ -244,13 +253,13 @@ For `/azion-ui-ux-heuristics <file>`, list gaps grouped by moment. Each:
 
 End with: `flow sound` or `N gaps — fix before polish`.
 
-## Definition of Done
+## How to check it works
 
-- [ ] Every moment uses the correct Azion UI component (see map).
-- [ ] Every fetch/submit surface has loading + empty + error states (rendered per `/azion-ui-states`).
-- [ ] Destructive actions confirm; field errors sit next to their cause; paste is never blocked.
-- [ ] Overlays trap and restore focus via the shipped focus-trap composable (import resolved via the MCP/catalog).
-- [ ] Every external resource link opens in a new tab with the `az-external-link` mark and a new-tab hint for screen readers.
-- [ ] Every overflow is a `+N` Tag > Popover, and every pick of an existing resource is an inline picker or a `Select`: each with a count, search (past 7), Load more, and a no-match line.
-- [ ] Every pickable list longer than 7 options has search; none at 7 or fewer.
-- [ ] No motion or delight added here (structure only).
+- Every moment uses the correct Azion UI component (see map).
+- Every fetch/submit surface has loading + empty + error states (rendered per `/azion-ui-states`).
+- Destructive actions confirm; field errors sit next to their cause; paste is never blocked.
+- Overlays trap and restore focus via the shipped focus-trap composable (import resolved via the MCP/catalog).
+- Every external resource link opens in a new tab with the `az-external-link` mark and a new-tab hint for screen readers.
+- Every overflow is a `+N` Tag > Popover, and every pick of an existing resource is an inline picker or a `Select`: each with a count, search (past 7), Load more, and a no-match line.
+- Every pickable list longer than 7 options has search; none at 7 or fewer.
+- No motion or delight added here (structure only).

@@ -37,9 +37,7 @@ that state from the state switcher, and it renders inside its own frame.
 
 ## Enforcement
 
-- `packages/ui/test/standards/overlays-closed-on-load.test.mjs` (the `toolkit` tests) scans
-  every example and every block's primary file and fails on a floating overlay root with `open`,
-  `:open="true"`, `default-open` or `v-model:open` bound to a `ref(true)`.
-- `packages/ui/src/test/overlays-closed-on-load.test.ts` (the browser suite) mounts every
-  example and fails when a dialog, menu, listbox, tooltip or open panel is visible outside it on
-  mount.
+- Azion UI's own examples and blocks are tested to start with every overlay closed, so a copied block
+  already follows this rule.
+- In your app, `/azion-ui-verify` opens each route you built and review checks that nothing floats on
+  load.

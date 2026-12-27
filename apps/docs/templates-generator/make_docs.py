@@ -170,7 +170,7 @@ def brand_styles(doc):
         ("Heading 3", b.SANS_MEDIUM, 11.5, NB, 12, 4, 1.3, True),
         ("List Bullet", S, 10.5, NB, 0, 4, 1.4, False),
         ("List Number", S, 10.5, NB, 0, 4, 1.4, False),
-        ("Quote", b.SANS_LIGHT, 13, NB, 12, 12, 1.35, False),
+        ("Quote", b.SANS_LIGHT, 13, NB, 12, 4, 1.35, False),
         ("Caption", S, 8.5, MG, 4, 12, 1.3, False),
         ("Footer", M, 8, MG, 0, 0, 1.0, False),
         ("Header", M, 8, MG, 0, 0, 1.0, False),
@@ -198,7 +198,6 @@ def brand_styles(doc):
     border(co.element, "right", 0.5, b.LIGHT_GRAY, space=6)
     co.paragraph_format.left_indent = Mm(4)
     co.paragraph_format.right_indent = Mm(4)
-    q.paragraph_format.space_after = Pt(4)
     at = get_style(doc, "Attribution", base="Quote")
     set_font(at, M, 8, MG)
     para_fmt(at, 0, 12, 1.3)

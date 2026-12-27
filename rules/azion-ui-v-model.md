@@ -11,8 +11,8 @@ write instead.
 
 ## Do
 
-- Declare the primary two-way value as `const model = defineModel<Type>({ default: ... })`
- : consumers bind it with `v-model`.
+- Declare the primary two-way value as `const model = defineModel<Type>({ default: ... })`:
+  consumers bind it with `v-model`.
 - Declare each secondary two-way value as a **named** model:
   `const open = defineModel<boolean>('open', { default: false })`: consumers bind
   `v-model:open`.

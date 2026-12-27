@@ -1,21 +1,19 @@
 # Guidelines — building and using `@aziontech/ui`
 
-> This is the one-page digest. The **complete styleguide** (every code standard in full
+> This is the short guide. The **complete styleguide** (every code standard in full
 > detail, with the gate that blocks each one) is [`STYLEGUIDE.md`](./STYLEGUIDE.md). The
 > **end-to-end process map** (creation to release, adoption to enforcement) is
-> [`PROCESS.md`](https://github.com/aziontech/webkit/blob/main/contributing/docs/PROCESS.md) (in the repository).
+> `contributing/docs/PROCESS.md` in the Azion UI repository.
 
-One page to **see every pattern** you need, whether you are:
+One place to **see every pattern** you need, whether you are:
 
 - **A. Building a component by hand** (in the design system or in your own project): follow
   the **general construction patterns** below; or
 - **B. Using an Azion UI component in your project**: follow the **consumer rules** below.
 
 Everything here is **enforced** (automatically, by lint / CI, or by mandatory review), so the
-pattern is the path of least resistance, not a checklist you have to remember. The machine-
-readable source of these standards (and their `scope`) is
-[`contributing/hooks/lib/standards.mjs`](../../../contributing/hooks/lib/standards.mjs); each rule
-lives in [`contributing/rules/`](../../../contributing/rules/).
+pattern is the path of least resistance, not a checklist you have to remember. The full rules ship
+in `node_modules/@aziontech/ui/rules/`, and `npx @aziontech/ui init` copies them to `.agents/rules/`.
 
 > **General vs. Azion UI.** The patterns in **Part A** are `scope: general`: they ship to your
 > project and apply to any Vue component. The rules that are `scope: ui` (spec-first
@@ -88,7 +86,7 @@ typography) are **blocked** by lint and hooks; the token is always the answer.
 
 Tokens are light/dark aware: using them is what makes a component theme correctly for free.
 The full catalog lives in the theme package (`@aziontech/theme`) and renders on the docs
-site's **Foundations** pages (`pnpm dev:docs`).
+site's [Foundations](https://design.azion.run/foundations) pages.
 
 ---
 
@@ -96,25 +94,25 @@ site's **Foundations** pages (`pnpm dev:docs`).
 
 Each is a `scope: general` standard. Follow ✅, avoid ❌.
 
-| Pattern                 | ❌ Avoid                                                             | ✅ Do                                                                                   |
-| ----------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **Two-way value**       | `defineProps({ modelValue }) + emit('update:modelValue')`            | `const model = defineModel<string>()`                                                   |
-| **Props**               | `defineProps({ variant: { type: String } })` · `kind` · `isDisabled` | `withDefaults(defineProps<Props>(), {…})` · `variant` · `disabled`                      |
-| **Prop vocabulary**     | `sm/md/lg` · `kind` · `closeable`                                    | `small/medium/large` · `variant` · `dismissible`                                        |
-| **Emits**               | `defineEmits(['click'])` · echo events (`value-change`)              | `defineEmits<{ 'item-click':[e,item] }>()` · `v-model`/`@update:*` only                 |
-| **Event payloads**      | `emit('click', item)` · `{ value, event }` payload objects           | activation events emit `(event, item?)` — DOM event always first                        |
-| **Slots**               | `<slot/>` with no declaration                                        | `defineSlots<{ default():unknown }>()`                                                  |
-| **Composables**         | `return reactive({…})`                                               | `return { value: readonly(v), set }` · args via `toValue` · cleanup in `onScopeDispose` |
-| **Styling**             | `const variantClasses = {…}` · `#f3652b` · `text-blue-600`           | `data-[variant=primary]:bg-(--primary)` inline · tokens only                            |
-| **Component structure** | random `<script setup>` order                                        | fixed order: options → props → emits → models → slots → state                           |
-| **Root element**        | wrapper `<div>` that swallows attrs · `as` prop                      | own the root · `inheritAttrs:false` + `$attrs` + `cn` · polymorphism via `href`         |
-| **States**              | ad-hoc spinner / "no results" string                                 | `data-*` + `Skeleton` / `EmptyState`                                                    |
-| **Accessibility**       | `<div @click>`                                                       | `<button>` + `focus-visible` + `motion-reduce:` + `useId`                               |
-| **data-testid**         | (none)                                                               | `:data-testid="testId"` → the component's own name                                      |
-| **Deprecation**         | remove/rename silently                                               | `@deprecated` (name the replacement + version) → one major → remove                     |
+| Pattern                 | ❌ Avoid                                                             | ✅ Do                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Two-way value**       | `defineProps({ modelValue }) + emit('update:modelValue')`            | `const model = defineModel<string>()`                                                                       |
+| **Props**               | `defineProps({ variant: { type: String } })` · `kind` · `isDisabled` | `export interface TagChipProps` · `withDefaults(defineProps<TagChipProps>(), {…})` · `variant` · `disabled` |
+| **Prop vocabulary**     | `sm/md/lg` · `kind` · `closeable`                                    | `small/medium/large` · `variant` · `dismissible`                                                            |
+| **Emits**               | `defineEmits(['click'])` · echo events (`value-change`)              | `defineEmits<{ 'item-click':[e,item] }>()` · `v-model`/`@update:*` only                                     |
+| **Event payloads**      | `emit('click', item)` · `{ value, event }` payload objects           | activation events emit `(event, item?)` — DOM event always first                                            |
+| **Slots**               | `<slot/>` with no declaration                                        | `defineSlots<{ default():unknown }>()`                                                                      |
+| **Composables**         | `return reactive({…})`                                               | `return { value: readonly(v), set }` · args via `toValue` · cleanup in `onScopeDispose`                     |
+| **Styling**             | `const variantClasses = {…}` · `#f3652b` · `text-blue-600`           | `data-[variant=primary]:bg-(--primary)` inline · tokens only                                                |
+| **Component structure** | random `<script setup>` order                                        | fixed order: options → props → emits → models → slots → state                                               |
+| **Root element**        | wrapper `<div>` that swallows attrs · `as` prop                      | own the root · `inheritAttrs:false` + `$attrs` + `cn` · polymorphism via `href`                             |
+| **States**              | ad-hoc spinner / "no results" string                                 | `data-*` + `ListState` for a list (with `Skeleton` rows), `EmptyState` for a region that is not a list      |
+| **Accessibility**       | `<div @click>`                                                       | `<button>` + `focus-visible` + `motion-reduce:` + `useId`                                                   |
+| **data-testid**         | (none)                                                               | `:data-testid="testId"` → the component's own name                                                          |
+| **Deprecation**         | remove/rename silently                                               | `@deprecated` (name the replacement + version) → one major → remove                                         |
 
-Each links to its full rule in [`contributing/rules/`](../../../contributing/rules/) (e.g. `v-model.md`,
-`props.md`, `composables.md`); the index is [`rules/README.md`](../../../contributing/rules/README.md).
+Each pattern has its full rule in `node_modules/@aziontech/ui/rules/` (`azion-ui-v-model.md`,
+`azion-ui-props.md`, `azion-ui-composables.md`); `azion-ui-construction-standards.md` lists them all.
 
 ### Folder structure — one component, one folder
 
@@ -144,13 +142,14 @@ what they do, never in how their files are arranged:
 
 ## Part B — using an Azion UI component in your project
 
-Install the ESLint plugin and enable the `recommended` preset: **every rule is `error`**, so
-off-pattern usage fails your lint.
+`npx @aziontech/ui init` wires the ESLint plugin with the `strict` preset; `recommended` leaves out
+only `no-unowned-element` (hand-written native controls). In both, every rule is an error except the
+heuristics, which warn, so off-pattern usage fails your lint.
 
 ```js
 // eslint.config.js
 import azionUi from '@aziontech/ui/eslint-plugin'
-export default [...ui.configs.recommended]
+export default [...azionUi.configs.strict]
 ```
 
 | Do this                   | ❌ Avoid                                                | ✅ Do                                                    |
@@ -180,7 +179,7 @@ suggestion: every pattern blocks the merge, automatically or by mandatory review
 flowchart TD
   W["You write or use a component"] --> WT["Write-time hooks<br/>(design-system pipeline)"]
   WT -->|off-pattern| WTB["blocked on save (exit 2)"]:::block
-  WT -->|ok| LINT["Your app's lint<br/>eslint-plugin — every rule = error"]
+  WT -->|ok| LINT["Your app's lint<br/>eslint-plugin: errors, and heuristics that warn"]
   LINT -->|off-pattern usage| LB["lint fails"]:::block
   LINT -->|ok| PR["Pull request"]
   PR --> CI["CI: lint · types · authoring ratchet · a11y · security"]
@@ -198,7 +197,7 @@ flowchart TD
 1. **Write-time**: as the component is written (by the AI pipeline or an editor with the
    hooks), a wrong pattern is blocked on save (`exit 2`): manual `v-model`, runtime
    `defineProps`, `<slot>` without `defineSlots`, off-token styling, phantom imports.
-2. **Your app's lint**: the `@aziontech/ui` ESLint plugin (all rules `error`) blocks
+2. **Your app's lint**: the `@aziontech/ui` ESLint plugin (errors, plus heuristics that warn) blocks
    wrong _usage_: barrel imports, deep imports, style overrides, deprecated components.
 3. **CI**: the authoring **ratchet** re-runs the write-time checks over the changed source and
    fails the PR on any new violation; `lint` / `types` / `a11y` / `security` run alongside.

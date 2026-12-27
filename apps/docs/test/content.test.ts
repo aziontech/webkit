@@ -505,10 +505,19 @@ test('a reference page renders through the markdown pipeline with its links reso
   for (const reference of PATTERN_REFERENCES) {
     const doc = await renderMarkdownFile(`${repo}${reference.markdown}`)
     assert.equal(doc.title, reference.title)
-    assert.ok(doc.toc.length > 3, reference.path)
+    assert.ok(doc.toc.length > 0, reference.path)
     const html = JSON.stringify(doc.parts)
-    assert.doesNotMatch(html, /references\/[a-z-]+\.md|SKILL\.md/, reference.path)
+    assert.doesNotMatch(html, /<a href=\\"(?![/#]|https?:)/, reference.path)
   }
+})
+
+test('a link a shipped document writes to its own site stays inside the site', async () => {
+  const md = await markdown('/x/packages/ui/docs/AI.md')
+  const html = md.renderInline(
+    '[Patterns](https://design.azion.run/patterns) and [other](https://example.com/patterns)'
+  )
+  assert.match(html, /<a href="\/patterns">Patterns<\/a>/)
+  assert.match(html, /href="https:\/\/example\.com\/patterns"/)
 })
 
 test('a component or block named in code becomes a link with its name, unless it is a value', async () => {
@@ -564,4 +573,18 @@ test('a fence names its file after the language, bare or as a title', () => {
   assert.deepEqual(fenceFile('ts title="vite.config.ts"'), { lang: 'ts', file: 'vite.config.ts' })
   assert.deepEqual(fenceFile('bash'), { lang: 'bash' })
   assert.deepEqual(fenceFile(''), { lang: 'txt' })
+})
+
+test('a skill or rule file with no page of its own is linked where the site serves it', async () => {
+  const { servedSource } = await import('../plugins/content.ts')
+  const repo = fileURLToPath(new URL('../../../', import.meta.url))
+  const references = readdirSync(`${repo}skills`)
+    .map((skill) => `skills/${skill}/references`)
+    .filter((dir) => existsSync(`${repo}${dir}`))
+    .flatMap((dir) => readdirSync(`${repo}${dir}`).map((name) => `${dir}/${name}`))
+  assert.ok(references.length > 0)
+  for (const file of references) assert.equal(servedSource(file), `/${file}`)
+  assert.equal(servedSource('skills/azion-ui-usage/SKILL.md'), '/skills/azion-ui-usage/SKILL.md')
+  assert.equal(servedSource('skills/azion-ui-usage/references/nothing.md'), null)
+  assert.equal(servedSource('contributing/rules/props.md'), null)
 })

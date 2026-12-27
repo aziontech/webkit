@@ -6,7 +6,7 @@ ESLint rule reports every other comment (`prose-comment`) at its line.
 
 ## Allowed
 
-- **Component API docs**: JSDoc on `interface Props` entries, `defineEmits` / `defineSlots`
+- **Component API docs**: JSDoc on the entries of the props interface, `defineEmits` / `defineSlots`
   / `defineModel` declarations, `defineExpose` members, and exported types.
 - **Tool directives**: `eslint-*`, `@ts-*`, `prettier-ignore`, `@vite-ignore`, `#__PURE__`.
 - **`@deprecated`** JSDoc naming the replacement and the removal version.

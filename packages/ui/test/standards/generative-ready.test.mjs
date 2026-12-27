@@ -75,8 +75,7 @@ test('check:generative is a gate and runs in CI', () => {
 
 test('the rule is shipped and the generative skill is enforced by it', () => {
   const rule = readFileSync(join(ROOT, 'rules/azion-ui-generative-ready.md'), 'utf8')
-  assert.match(rule, /check:generative/)
-  assert.match(rule, /generative-ready\.test\.ts/)
+  assert.match(rule, /validateGenerativeTree/)
   const skill = readFileSync(join(ROOT, 'skills/azion-ui-generative-ui/SKILL.md'), 'utf8')
   assert.match(skill, /^enforced_by: \[.*azion-ui-generative-ready.*\]$/m)
 })

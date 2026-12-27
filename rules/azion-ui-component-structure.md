@@ -32,7 +32,7 @@ src/components/<name>/
 - Start every `<script setup lang="ts">` with `defineOptions({ name, inheritAttrs: false })`:
   `name` in PascalCase, then keep the fixed section order shown below. Omit a section that
   does not apply; never reorder.
-- Declare props, emits, models, and slots with the **type-based macros**: `defineProps<Props>()`,
+- Declare props, emits, models, and slots with the **type-based macros**: `defineProps<TagChipProps>()`,
   `defineEmits<{ ... }>()`, `defineModel<T>()`, `defineSlots<{ ... }>()`.
 - Author composables as `.ts` files returning refs/computed values.
 
@@ -61,10 +61,10 @@ src/components/<name>/
 
   // 3. types (props interfaces, exported variant unions)
   export type TagChipVariant = 'primary' | 'secondary'
-  interface Props { variant?: TagChipVariant; disabled?: boolean }
+  export interface TagChipProps { variant?: TagChipVariant; disabled?: boolean }
 
   // 4. props
-  const props = withDefaults(defineProps<Props>(), { variant: 'primary', disabled: false })
+  const props = withDefaults(defineProps<TagChipProps>(), { variant: 'primary', disabled: false })
 
   // 5. emits
   const emit = defineEmits<{ click: [event: MouseEvent, label: string] }>()

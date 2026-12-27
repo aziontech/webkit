@@ -83,9 +83,5 @@ default, is stuck in one language and drifts from the rest of the product.
 
 ## Notes
 
-- A `scope: general` standard: it applies to any screen in an app that uses Azion UI, not only to
-  Azion UI's own components.
-- Inside the package the same check runs at write time (the authoring hook) and in CI
-  (`scripts/check-authoring.mjs`): a literal UI string in a component template attribute, or an
-  English prop default, is blocked; the text goes to `src/locales/*.ts`.
+- It applies to any screen in an app that uses Azion UI, not only to Azion UI's own components.
 - Product copy, the text no component ships, follows the `azion-ui-microcopy` skill.

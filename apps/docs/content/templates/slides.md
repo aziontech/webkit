@@ -14,16 +14,16 @@ The master files (`.potx` and the Google Slides master) are for the Azion team a
 
 ## Canvas and grid
 
-| Property       | Value                                                                     |
-| -------------- | ------------------------------------------------------------------------- |
-| Aspect         | 16:9, widescreen                                                          |
-| Size           | 13.333 × 7.5 in (33.867 × 19.05 cm); Google Slides "Widescreen 16:9"      |
-| Reference grid | 1920 × 1080 px; 1 px = 0.5 pt = 1/144 in = 6,350 EMU                      |
-| Margins        | 96 px on every side; nothing but a full-bleed picture crosses them        |
-| Columns        | 12 columns of 112 px with 32 px gutters across the 1,728 px content width |
-| Title zone     | Eyebrow at y 96 (28 px tall), title at y 140 (up to two lines, 160 px)    |
-| Body           | Rubik Regular                                                             | 20 pt | 28 pt | Warm gray `#CBC7C8` | 6 lines or 40 words at most per text box |
-| Footer         | Roboto Mono Regular                                                       | 10 pt | 12 pt | Warm gray `#CBC7C8` | Deck name, classification, slide number  |
+| Property       | Value                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Aspect         | 16:9, widescreen                                                                         |
+| Size           | 13.333 × 7.5 in (33.867 × 19.05 cm); Google Slides "Widescreen 16:9"                     |
+| Reference grid | 1920 × 1080 px; 1 px = 0.5 pt = 1/144 in = 6,350 EMU                                     |
+| Margins        | 96 px on every side; nothing but a full-bleed picture crosses them                       |
+| Columns        | 12 columns of 112 px with 32 px gutters across the 1,728 px content width                |
+| Title zone     | Eyebrow at y 96 (28 px tall), title at y 140 (up to two lines, 160 px)                   |
+| Body zone      | y 320 to y 936                                                                           |
+| Footer row     | y 1000 to y 1032: logo on the left, footer text in the middle, slide number on the right |
 
 Positions below are in reference pixels (x, y, width, height). Divide by 144 for inches.
 
@@ -63,11 +63,11 @@ In PowerPoint, Word and Excel each weight is its own font name: pick **Rubik Lig
 | Slide title   | Rubik Regular            | 36 pt | 40 pt   | Light gray `#F4F0F2`     | Two lines at most; a sentence, in sentence case                 |
 | Eyebrow       | Roboto Mono Medium, CAPS | 14 pt | 18 pt   | Light gray `#F4F0F2`     | Letter spacing +10%; a 12 × 12 px orange square 12 px before it |
 | Subtitle      | Rubik Regular            | 24 pt | 30 pt   | Warm gray `#CBC7C8`      |                                                                 |
-| Body          | Rubik Regular            | 20 pt | 1.35    | Warm gray `#CBC7C8`      | 6 lines or 40 words at most per text box                        |
+| Body          | Rubik Regular            | 20 pt | 28 pt   | Warm gray `#CBC7C8`      | 6 lines or 40 words at most per text box                        |
 | Small body    | Rubik Regular            | 16 pt | 22 pt   | Warm gray `#CBC7C8`      | Captions, table cells, chart labels                             |
 | Big number    | Roboto Mono Regular      | 72 pt | 72 pt   | Light gray `#F4F0F2`     | One figure of five characters at most; its label in Small body  |
 | Quote         | Rubik Light              | 36 pt | 44 pt   | Light gray `#F4F0F2`     | No quotation-mark artwork; an orange bar on its left            |
-| Footer        | Roboto Mono Regular      | 10 pt | 1.0     | Warm gray `#CBC7C8`      | Deck name, classification, slide number                         |
+| Footer        | Roboto Mono Regular      | 10 pt | 12 pt   | Warm gray `#CBC7C8`      | Deck name, classification, slide number                         |
 | Code          | Roboto Mono Regular      | 16 pt | 22 pt   | Light gray on near black | In a near-black `#121212` box, 24 px padding                    |
 
 Leading is an exact value in points (PowerPoint: Line Spacing › Exactly; Google Slides: Custom spacing), never a multiple: Rubik's tall line metrics make a 1.1 multiple render about 30% taller in PowerPoint and LibreOffice than the same multiple on the web, and titles then run into the body. Nothing on a slide is smaller than 14 pt except the footer. Headings stay at regular weight and running text carries no bold.
@@ -154,7 +154,7 @@ deck:
   canvas: { width_in: 13.333, height_in: 7.5, reference_px: [1920, 1080], px_to_pt: 0.5, px_to_emu: 6350 }
   margins_px: 96
   grid: { columns: 12, column_px: 112, gutter_px: 32 }
-  zones_px: { eyebrow_y: 96, title_y: 140, title_h: 160, body_y: 320, body_bottom: 936, footer_y: 1000 }
+  zones_px: { eyebrow_y: 96, title_y: 140, title_h: 160, body_y: 320, body_bottom: 936, footer_y: 1000, footer_bottom: 1032 }
   leading: exact_points
   background: '#0A0A0C'
   theme:
@@ -169,13 +169,14 @@ deck:
     cover_title: { font: Rubik, weight: 400, pt: 60, leading_pt: 64, color: '#F4F0F2', max_lines: 2 }
     section_title: { font: Rubik, weight: 400, pt: 54, leading_pt: 58, color: '#F4F0F2' }
     slide_title: { font: Rubik, weight: 400, pt: 36, leading_pt: 40, color: '#F4F0F2', max_lines: 2 }
-    eyebrow: { font: Roboto Mono, weight: 500, pt: 14, caps: true, tracking: 0.1, color: '#F4F0F2', marker: { size_px: 12, color: '#F3652B' } }
+    eyebrow: { font: Roboto Mono, weight: 500, pt: 14, leading_pt: 18, caps: true, tracking: 0.1, color: '#F4F0F2', marker: { size_px: 12, color: '#F3652B' } }
     subtitle: { font: Rubik, weight: 400, pt: 24, leading_pt: 30, color: '#CBC7C8' }
     body: { font: Rubik, weight: 400, pt: 20, leading_pt: 28, color: '#CBC7C8', max_lines: 6 }
     small: { font: Rubik, weight: 400, pt: 16, leading_pt: 22, color: '#CBC7C8' }
     big_number: { font: Roboto Mono, weight: 400, pt: 72, leading_pt: 72, color: '#F4F0F2', max_chars: 5 }
     quote: { font: Rubik, weight: 300, pt: 36, leading_pt: 44, color: '#F4F0F2' }
-    footer: { font: Roboto Mono, weight: 400, pt: 10, color: '#CBC7C8' }
+    footer: { font: Roboto Mono, weight: 400, pt: 10, leading_pt: 12, color: '#CBC7C8' }
+    code: { font: Roboto Mono, weight: 400, pt: 16, leading_pt: 22, color: '#F4F0F2', fill: '#121212', padding_px: 24 }
   min_pt: 14
   logo:
     cover: { file: azion-logo-default-orange.svg, height_px: 40, at: [96, 96] }

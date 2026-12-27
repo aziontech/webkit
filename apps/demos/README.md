@@ -22,6 +22,9 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 
 ## Flows
 
+This table is the map from a route to its block. The routes of each installable flow are in
+[`flows.json`](./flows.json), and its steps, states and how to adapt it in [`flows/`](./flows).
+
 | Route                                                                                                                      | Page (block)                                                                                                                     | What it does                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/site`                                                                                                                    | `page/page-home` in `shell/shell-site`                                                                                           | Home from the page JSON: centred hero with the client marquee, platform, solutions, proof, closing                                                                                                                                                                                                                                                                                                               |
@@ -98,7 +101,8 @@ build:catalog` writes them into `catalog/demos.json` `flows` with the pages, blo
 each one runs, and `npx @aziontech/ui add flow/<name>` installs exactly those files into an app
 (`add flow` lists them), with the flow's routes generated from `src/routes/*.ts` into the app's
 `src/router/flows/<name>.ts` (static `meta` only; a title or breadcrumb computed at run time falls
-back to the route's `indexTitle`). Glue imports the router as the default export of `src/router`, so
+back to the route's `indexTitle`), joined with every other flow of the app in
+`src/router/flows/index.ts`, the one file the app router imports. Glue imports the router as the default export of `src/router`, so
 the same copy runs in a create-vue app (`src/router/index.ts`). The demo bar's Flows menu is generated from the same list, so a new route
 shows up there once it is in a flow; `labels` names a route whose title is set at run time.
 The store is in memory, so a session can delete the seeded resource the resource and workload
@@ -134,7 +138,8 @@ A state opens by its address: `/console?state=loading`, `empty` or `error`
   `../router`): a block reads only theme and Azion UI tokens.
 - a stale `catalog/demos.json`, a flow route that does not exist and a route in no flow.
 - a content file that names no flow, misses a section, misses a step for a route or names an unknown
-  route, opens a state outside the flow's routes, or is over 3,000 characters.
+  route, opens a state outside the flow's routes, or is over its limit: 3,000 characters, or 1,200
+  plus 250 per route when that is more.
 - a link that lands on not-found: every `to`, `href`, `router.push`, route `example` and path
   constant in `src` resolves against the real route table, and a param must be an id the seed
   lookups in `demos-allowed.json` know. `apps/visual/tests/demo-links.spec.ts` crawls every in-app
@@ -245,7 +250,7 @@ the built demos in the `visual` job, so a flow an agent cannot finish fails like
 one by hand against `pnpm preview:demos` (run it from `packages/ui`, which has Playwright):
 
 ```bash
-node src/cli/cli.js page http://localhost:4174/app/resources \
+node src/cli/cli.js page http://localhost:4174/console/resources \
   'type combobox "Filter resources" "resource-02"' 'press Enter' 'expect no link "resource-01"'
 ```
 

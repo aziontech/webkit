@@ -42,13 +42,13 @@ inside class strings is enforced separately by the stylelint config and the
 
   defineOptions({ name: 'DeployAction', inheritAttrs: false })
 
-  interface Props {
+  export interface DeployActionProps {
     /** The action's text. */
     label: string
     /** When set, the action renders as an anchor link to this URL. */
     href?: string
   }
-  withDefaults(defineProps<Props>(), { href: '' })
+  withDefaults(defineProps<DeployActionProps>(), { href: '' })
 </script>
 
 <template>

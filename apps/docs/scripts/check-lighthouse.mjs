@@ -47,7 +47,7 @@ const PAGES = [
     preset: 'mobile',
     interaction: SEARCH
   },
-  { name: 'demos-resources', site: 'demos', path: '/resources', preset: 'desktop' },
+  { name: 'demos-resources', site: 'demos', path: '/console/resources', preset: 'desktop' },
   {
     name: 'docs-data-table',
     site: 'docs',

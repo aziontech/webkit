@@ -16,9 +16,12 @@ Before you write UI, check whether the design system already has it. It almost a
 - Do not pull in another component library (a third-party UI kit, a headless UI kit, a random npm widget) for something Azion UI covers.
 - Do not copy a component's markup into your own file to tweak it: use the real component so it stays themed and accessible.
 
+- Do not put content between the tags of a component that has no default slot: Vue drops it without a warning. `Button` takes `label`, `Card` its `#content` slot (`azion-ui/no-dropped-children`).
+
 ## When Azion UI genuinely lacks it
 
-- Build the smallest custom piece you need, using `@aziontech/theme` tokens for all color/spacing/typography (see the tokens rule).
+- Stop and report the missing piece first; do not invent it.
+- When the person asks for it anyway, build the smallest custom piece you need, using `@aziontech/theme` tokens for all color/spacing/typography (see the tokens rule).
 - Keep it composable with Azion UI components rather than reinventing their look.
 - Consider raising the gap with the design-system team so it can be added once for everyone.
 

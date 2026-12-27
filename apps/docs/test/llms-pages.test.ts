@@ -114,3 +114,16 @@ test('every page the site serves fits its target once the code is inlined, with 
     )
   }
 })
+
+test('the contents list of a site page names its anchors as the library does', async () => {
+  const { anchorOf } = await import('../plugins/llms-pages.ts')
+  const library = await import('../../../packages/ui/scripts/lib/anchors.mjs')
+  for (const heading of [
+    '`parts/version-bar.vue`',
+    'Code (`Login`)',
+    '3. The boundary — `Esc`',
+    'Português_1',
+    '[Select](select.md) and more'
+  ])
+    assert.equal(anchorOf(heading), library.anchorOf(heading), heading)
+})

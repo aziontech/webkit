@@ -2,7 +2,7 @@
 name: azion-ui-api-data
 description: Showing API data correctly on @aziontech/ui screens — references rendered by name (never a bare ID) with one resolution order and a visible unresolved state, remote pickers on Select / MultiSelect (server search, loading, selected values that are not in the loaded page), data freshness (revalidate on open, on focus and after a save; no session-long cache), records typed from the API contract with one formatter per shape, codes turned into text, and server-owned lists (useCollection server mode, a default order that shows what the person is looking for). Use when a screen lists, edits or summarizes resources that come from an API, especially resources that point at other resources.
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-api-data, azion-ui-component-states, ui-verify, review]
 ---
@@ -18,9 +18,9 @@ hides on page 3, a state code reaches the reader as `pending_approval`. Each of 
 small bug and each comes back on the next screen, because the screen rebuilt something the API (or one
 shared module) should own.
 
-The contract is rule [[Showing API data](../azion-ui-api-data/SKILL.md)](../../rules/azion-ui-api-data.md). This page is how to meet it
+The contract is rule [azion-ui-api-data](../../rules/azion-ui-api-data.md). This page is how to meet it
 with Azion UI pieces. How the request reaches the API (proxy, token, status codes) is
-[[Calling the Azion API](../azion-ui-azion-api/SKILL.md)](../azion-ui-azion-api/SKILL.md).
+[Calling the Azion API](../azion-ui-azion-api/SKILL.md).
 
 ## When to use
 
@@ -188,7 +188,8 @@ options for the whole session, and never clear them only on sign-out.
 ## Do
 
 - Show a reference by its name, resolved through one shared lookup, and keep the ID for the request.
-- Resolve every ID a page shows in one batched request, and show an unresolved state while it runs.
+- Resolve every ID a page shows in one batched request, show the ID itself while the lookup runs, and
+  the unresolved state when it misses.
 - List the selected values first in a remote picker, so a value outside the results still shows.
 - Give fetched options an age: refresh them when they go stale or when the person reopens the picker.
 - Type every API record from its contract, and map codes to labels in one shared place.

@@ -74,14 +74,17 @@ function inlineBlockFiles(page: string, lines: string[]): string[] {
 
 const CONTENTS_AT = 20_000
 
+export function anchorOf(heading: string): string {
+  return heading
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+    .replace(/ /g, '-')
+}
+
 function contentsLine(headings: string[]): string {
-  const slug = (heading: string) =>
-    heading
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .trim()
-      .replace(/\s+/g, '-')
-  return `On this page: ${headings.map((heading) => `[${heading}](#${slug(heading)})`).join(' · ')}`
+  return `On this page: ${headings.map((heading) => `[${heading}](#${anchorOf(heading)})`).join(' · ')}`
 }
 
 function inlineLlmsPage(page: string, text: string): string {

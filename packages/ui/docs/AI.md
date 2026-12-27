@@ -17,7 +17,7 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
    - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
    - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
    - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
-2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
+2. Before writing any UI, read `AGENTS.md` and the `azion-ui-usage` skill in `.agents/skills/`. Then, for each task, open only the skill and the rules the index in `AGENTS.md` names for it (for a console, `azion-ui-navigation` first). The invariants in `AGENTS.md` always apply. Use the `azion-ui` MCP server for every lookup.
 3. Import correctly.
    - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
    - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
@@ -47,7 +47,7 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
   `src/main`.
 
 The full list, with every flag, is in the
-[CLI guide](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/toolkit/CLI.md).
+[CLI guide](./toolkit/CLI.md).
 
 ### The MCP server
 
@@ -71,13 +71,13 @@ The pages of this site are the same Markdown files an agent reads:
 
 - **Skills** (`node_modules/@aziontech/ui/skills/`): how to build a form, a table, an error,
   an empty or loading state, navigation and the rest. The docs show them under
-  [Patterns](/patterns). `azion-ui-usage` is the entry point: it sends the agent to the pattern for
+  [Patterns](https://design.azion.run/patterns). `azion-ui-usage` is the entry point: it sends the agent to the pattern for
   the job before it writes code.
 - **Rules** (`node_modules/@aziontech/ui/rules/`): the standards behind tokens, layout,
-  motion, keyboard and accessibility, shown under [Foundations](/foundations).
+  motion, keyboard and accessibility, shown under [Foundations](https://design.azion.run/foundations).
 - **Blocks** (`node_modules/@aziontech/ui/blocks/`): whole screens with their states and
-  guidelines, shown under [Blocks](/blocks) and copied with `npx @aziontech/ui add <id>`.
-- **llms.txt** (`node_modules/@aziontech/ui/llms/llms.txt`, also at [/llms.txt](/llms.txt)):
+  guidelines, shown under [Blocks](https://design.azion.run/blocks) and copied with `npx @aziontech/ui add <id>`.
+- **llms.txt** (`node_modules/@aziontech/ui/llms/llms.txt`, also at [/llms.txt](https://design.azion.run/llms.txt)):
   one Markdown page per component, block and foundation, for an agent with no MCP. The site serves the
   same tree at its root, with each example's code inlined: `/components/<name>.md` (and `.json`),
   `/blocks/<group>/<id>.md`, `/foundations/<slug>.md`, so every link in the package pages works on
@@ -94,7 +94,7 @@ the generative catalog. See [Generative UI](./GENERATIVE_UI.md).
 
 - **Lint**: the ESLint plugin and the Stylelint config block a raw colour, a left or right utility
   where start or end belongs, an icon button with no accessible name and the other mechanical
-  rules, every one at `error`.
+  rules. Every rule is an error except the heuristics, which warn.
 - **`npx @aziontech/ui doctor`**: checks that the setup is healthy (theme, MCP, lint).
 - **`npx @aziontech/ui check`**: one CI gate that runs doctor, the lint, the import check and
   the drift of every copied block.
