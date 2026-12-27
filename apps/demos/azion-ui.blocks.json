@@ -395,7 +395,7 @@
             "../account-change-plan-drawer.vue": "./account-change-plan-drawer.vue",
             "../change-plan-card": "./account-change-plan-drawer.change-plan-card"
           },
-          "checksum": "sha256:c1b8107b0fecdecdf46c4d08d5b1fdbc67aa6eb1237b8ee97e6ca1969d487965"
+          "checksum": "sha256:5f1bf3c6c983fd4abc1d0f4c8dfac4ef1ed83eb8bd79ba06b069dea445ad8f68"
         },
         {
           "path": "src/blocks/account-change-plan-drawer.vue",

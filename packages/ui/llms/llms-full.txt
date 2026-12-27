@@ -2436,7 +2436,7 @@ On the block page: [blocks/account/account-billing.md](blocks/account/account-bi
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: Alert, Button, Card, Checkbox, ConfirmDialog, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, EmptyState, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-leave-guard`, `use-shortcuts`
+- Components: Alert, Button, Card, Checkbox, ConfirmDialog, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, EmptyState, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-entry-focus`, `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
