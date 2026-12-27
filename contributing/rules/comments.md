@@ -1,3 +1,11 @@
+---
+paths:
+  - 'packages/**/*.vue'
+  - 'packages/**/*.ts'
+  - 'packages/**/*.js'
+  - 'packages/**/*.mjs'
+---
+
 # Rule: comments — API docs only, never prose
 
 The code is the document. Names, types and structure carry the intent; when a block needs a comment to be understood, rename or restructure it instead. The only comments that survive in implementation code are the ones a tool or a consumer reads: the documented component API and tool directives.

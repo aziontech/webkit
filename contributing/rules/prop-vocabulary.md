@@ -1,3 +1,10 @@
+---
+paths:
+  - '.specs/*.md'
+  - 'packages/ui/src/components/**/*.vue'
+  - 'contributing/hooks/lib/prop-vocabulary.mjs'
+---
+
 # Rule: prop vocabulary — one name, one type, one value set per concept
 
 The same concept ships under the **same prop name, type, value set and default** on every

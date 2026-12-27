@@ -5,7 +5,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, globSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 
@@ -345,4 +345,29 @@ test('naming: every engine rule id is documented in naming.md, and every documen
     [],
     'naming.md documents rule ids the engine does not have'
   )
+})
+
+const ALWAYS_LOADED = new Set(['README', 'git-workflow'])
+const pathsOf = (text) =>
+  [...frontmatterOf(text).matchAll(/^ {2}- '([^']+)'$/gm)].map(([, glob]) => glob)
+
+test('a rule loads only for the files it covers: every rule but the index and git-workflow names paths that exist', () => {
+  for (const file of readdirSync(join(ROOT, 'contributing/rules')).filter((f) =>
+    f.endsWith('.md')
+  )) {
+    const id = file.replace(/\.md$/, '')
+    const paths = pathsOf(readFileSync(join(ROOT, 'contributing/rules', file), 'utf-8'))
+    if (ALWAYS_LOADED.has(id)) {
+      assert.deepEqual(paths, [], `${file} loads in every session, so it names no paths`)
+      continue
+    }
+    assert.ok(paths.length > 0, `${file} has no paths: it would load in every session`)
+    for (const glob of paths) {
+      const [match] = globSync(glob, {
+        cwd: ROOT,
+        exclude: (name) => /(^|\/)(node_modules|dist|\.git)$/.test(String(name))
+      })
+      assert.ok(match, `${file}: no file matches ${glob}`)
+    }
+  }
 })

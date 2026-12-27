@@ -1,3 +1,10 @@
+---
+paths:
+  - 'packages/ui/examples/**'
+  - 'packages/ui/blocks/**'
+  - 'apps/demos/src/**'
+---
+
 # Rule: example data — reserved domains, one sample company, no national formats
 
 Every value a reader sees in an example, a block, a demo, a component default, a spec or a skill is **sample data**, and an agent copies it into a real app. So it follows one house format, the one shadcn, Stripe and Cloudscape use: domains reserved for documentation, a neutral fictional person and company, and no country-specific identity formats. The consumer-facing form of this rule is [`rules/azion-ui-example-data.md`](../../rules/azion-ui-example-data.md).

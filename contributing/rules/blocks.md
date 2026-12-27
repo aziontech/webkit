@@ -1,3 +1,9 @@
+---
+paths:
+  - 'packages/ui/blocks/**'
+  - 'packages/ui/src/test/blocks/**'
+---
+
 # Rule: blocks — a block is a folder, a variant is a state
 
 A block (`packages/ui/blocks/<group>/<block>/`) is a screen an agent copies into an app with

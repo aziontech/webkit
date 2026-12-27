@@ -1,3 +1,14 @@
+---
+paths:
+  - '.specs/*.md'
+  - 'packages/ui/package.json'
+  - 'packages/ui/blocks/**/block.json'
+  - 'packages/ui/examples/**/examples.json'
+  - 'packages/ui/scripts/lib/naming-rules.mjs'
+  - 'packages/theme/src/tokens/**'
+  - 'packages/icons/src/icons.json'
+---
+
 # Rule: naming — one standard for every name, old names never come back
 
 Every name in Azion UI follows one written standard: components, parts, blocks, examples, props

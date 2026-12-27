@@ -1,3 +1,9 @@
+---
+paths:
+  - '.specs/*.md'
+  - 'packages/ui/src/components/**/*.vue'
+---
+
 # Rule: no invention
 
 You are a transcriber, not an author. The spec at `.specs/<name>.md` is the contract. The `.vue`, `package.json`, exports entry, and examples you produce must match the spec **1-to-1**: nothing extra, nothing missing.

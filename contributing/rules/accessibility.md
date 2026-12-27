@@ -1,3 +1,10 @@
+---
+paths:
+  - '.specs/*.md'
+  - 'packages/ui/src/components/**/*.vue'
+  - 'packages/ui/blocks/**/*.vue'
+---
+
 # Rule: accessibility — role, keyboard, focus, motion, owned by the component
 
 A component in this package is accessible **by construction**, not by the consumer's remediation. Every interactive component ships its role, its keyboard model, its focus behaviour, and its reduced-motion fallback. This rule fixes that contract so a consumer who drops in `<Dialog>` or `<Table>` gets WCAG-correct behaviour without wiring anything.

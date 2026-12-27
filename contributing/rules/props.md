@@ -1,3 +1,8 @@
+---
+paths:
+  - 'packages/ui/src/components/**/*.vue'
+---
+
 # Rule: props — typed interface, `withDefaults`, JSDoc, exported variant unions
 
 Props are the **data + scalar configuration** surface of a component (anatomy is elements, not props; see [`compound-api.md`](./compound-api.md)). This rule fixes how that surface is _typed and defaulted_; the **naming** of each prop is fixed separately by [`prop-vocabulary.md`](./prop-vocabulary.md), and whether a prop is allowed at all by [`no-invention.md`](./no-invention.md) (only props the spec lists).

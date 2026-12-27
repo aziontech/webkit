@@ -1,3 +1,10 @@
+---
+paths:
+  - 'packages/ui/package.json'
+  - 'packages/ui/src/components/**/index.ts'
+  - 'packages/ui/src/components/**/injection-key.ts'
+---
+
 # Rule: compound API — composition first, props for data, names from anatomy
 
 Composition (`structure: composition`) components in the Azion UI layer expose a **compound API**: every structural sub-component is importable on its own **and** attached to the root for dot-notation (`<Table.Row>`, `<Pagination.Button>`). The root itself stays importable two ways: as the **compound** (`@aziontech/ui/table`, every structural sub-component attached; companion parts are imported on their own, see below) and as a **standalone, tree-shakeable root** (`@aziontech/ui/table-root`, nothing attached). This rule fixes how that API is shaped, named, and typed so every composition component reads the same way.

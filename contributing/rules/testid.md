@@ -1,3 +1,8 @@
+---
+paths:
+  - 'packages/ui/src/components/**/*.vue'
+---
+
 # Rule: `data-testid` — the component's own name, overridable
 
 Every component root carries a **`data-testid`** that is the component's own kebab name, so tests (and the consuming app's tests) can target it without the consumer inventing selectors. This rule fixes the derivation and the override path. The name is one of the six naming surfaces governed by [`naming.md`](./naming.md).

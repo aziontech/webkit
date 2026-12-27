@@ -1,3 +1,10 @@
+---
+paths:
+  - 'packages/ui/package.json'
+  - 'packages/ui/src/components/**/index.ts'
+  - 'packages/ui/examples/**/examples.json'
+---
+
 # Rule: imports — flat public name, category in the folder only
 
 Every Azion UI component is published under a **flat, single-segment public name**. The category (`feedback`, `content`, `input`, `data`, `action`, …) organizes the **source folder** and the **docs site's navigation**, but it never appears in the public import path or the `package.json` export key.

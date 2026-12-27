@@ -1,3 +1,10 @@
+---
+paths:
+  - '**/package.json'
+  - 'pnpm-workspace.yaml'
+  - 'packages/ui/src/composables/use-anchored-popover/**'
+---
+
 # Rule: dependencies — CSS-only, zero external positioning/animation libs
 
 The Azion UI layer **must not** depend on external libraries for positioning, anchoring, or animation. We control these concerns via plain CSS + the design tokens in [`packages/theme/src/tokens/`](../../packages/theme/src/tokens/). This rule is non-negotiable and exists for three reasons:

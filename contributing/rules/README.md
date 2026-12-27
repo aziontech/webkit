@@ -8,6 +8,11 @@ files is checked in CI by
 [`packages/ui/test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs).
 This table is the human-readable summary of that registry; when in doubt, the registry wins.
 
+**Read a rule when you change a file it covers.** Each rule names those files in its `paths:`
+frontmatter: Claude Code loads the rule when it opens one of them, and any other agent opens the
+rules whose `paths` match its change. Only this index and [git-workflow](./git-workflow.md) carry no
+`paths`, so only they load in every session (decision LEAN-21).
+
 ## Foundational (10)
 
 | Rule                                    | Scope   | Fixes                                                                  | Blocks via                                                           |
