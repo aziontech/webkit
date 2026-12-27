@@ -33,6 +33,25 @@ export function writeManifest(projectDir, manifest) {
   )
 }
 
+export function blocksAt(manifest, path) {
+  return Object.keys(manifest.blocks).filter((id) =>
+    (manifest.blocks[id].files || []).some((file) => file.path === path)
+  )
+}
+
+export function shareRecords(manifest, id, records) {
+  const fresh = new Map(records.map((file) => [file.path, file]))
+  for (const [other, entry] of Object.entries(manifest.blocks)) {
+    if (other === id) continue
+    entry.files = (entry.files || []).map((file) => {
+      const record = fresh.get(file.path)
+      return record && record.source === file.source ? { ...record } : file
+    })
+  }
+}
+
+export const sortFiles = (files) => [...files].sort((a, b) => a.path.localeCompare(b.path))
+
 export const normalize = (s) =>
   String(s || '')
     .toLowerCase()

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, relative } from 'node:path'
 
 import { PACKAGE_NAME } from '../source.js'
@@ -9,8 +9,18 @@ import {
   reachableFiles,
   rewriteImports
 } from './imports.js'
-import { checksum, MANIFEST, read, readManifest, toPosix, writeManifest } from './manifest.js'
+import {
+  checksum,
+  MANIFEST,
+  read,
+  readManifest,
+  shareRecords,
+  sortFiles,
+  toPosix,
+  writeManifest
+} from './manifest.js'
 import { resolveBlock } from './resolve.js'
+import { completeSharedRecords, sharedCopies, sharedStatus, supersededCopies } from './shared.js'
 import { suggestRoute, targetPaths } from './targets.js'
 
 function stripHeading(markdown) {
@@ -95,6 +105,29 @@ function sourceWarning(ui) {
   return null
 }
 
+function sharedWarnings(files, superseded) {
+  const warnings = []
+  for (const file of files) {
+    const users = file.sharedWith?.join(', ')
+    if (file.status === 'kept') {
+      warnings.push(
+        `${file.path} is shared with ${users} and was edited here: it is kept as it is. --force replaces it with the canonical file.`
+      )
+    }
+    if (file.status === 'update') {
+      warnings.push(
+        `${file.path} is shared with ${users} and changed in this version: it is updated, so review ${users} with \`npx ${PACKAGE_NAME} diff\`.`
+      )
+    }
+  }
+  for (const path of superseded.kept) {
+    warnings.push(
+      `${path} is an earlier copy of a file the block now shares: it was edited or is still imported, so it is kept.`
+    )
+  }
+  return warnings
+}
+
 function addWarnings(block, paths, keepPrimary, ui, imports) {
   const warnings = []
   if (block.note) warnings.push(block.note)
@@ -135,18 +168,34 @@ export function planAdd(projectDir, ui, catalog, id, opts = {}) {
   const paths = targetPaths(projectDir, block, opts.dest)
   const keep = keepRules(projectDir, block, paths, opts)
   paths.extras = variantExtras(block, paths, keep.keepPrimary)
+  const shared = sharedCopies(projectDir, ui, block, paths, keep.keepPrimary)
+  paths.extras = paths.extras.map((extra) => ({
+    ...extra,
+    path: shared.place(posix.normalize(extra.file), extra.path)
+  }))
   const targets = blockTargets(block, paths)
-  const dependencies = dependencyPieces(block, paths, targets)
-  const files = blockPieces(block, paths, dependencies, keep).map((piece) =>
-    pieceFile(projectDir, ui, block, targets, piece)
+  const dependencies = dependencyPieces(block, paths, targets, shared.place)
+  const pieces = blockPieces(block, paths, dependencies, keep)
+  const files = pieces.map((piece) =>
+    sharedStatus(
+      projectDir,
+      block,
+      shared.records,
+      pieceFile(projectDir, ui, block, targets, piece),
+      opts.force
+    )
   )
+  const superseded = supersededCopies(projectDir, block, shared.records, pieces, files)
   const guidelines = guidelinesFile(projectDir, block, paths, opts)
   const imports = checkImports(
     projectDir,
     ui,
     files.map((f) => f.content)
   )
-  const clashes = [...files, ...(guidelines ? [guidelines] : [])].filter((f) => f.exists)
+  const clashes = [
+    ...files.filter((f) => f.status === 'overwrite'),
+    ...(guidelines?.exists ? [guidelines] : [])
+  ]
   const errors = addErrors(ui, imports, clashes, opts)
 
   return {
@@ -157,21 +206,27 @@ export function planAdd(projectDir, ui, catalog, id, opts = {}) {
     viewsReason: paths.viewsReason,
     files,
     guidelines,
+    superseded: superseded.removed,
     imports,
     route: suggestRoute(projectDir, { id: block.id, name: block.meta.name, file: paths.primary }),
     errors,
-    warnings: addWarnings(block, paths, keep.keepPrimary, ui, imports)
+    warnings: [
+      ...addWarnings(block, paths, keep.keepPrimary, ui, imports),
+      ...sharedWarnings(files, superseded)
+    ]
   }
 }
 
 export function applyAdd(projectDir, plan) {
   const written = []
-  for (const f of [...plan.files, ...(plan.guidelines ? [plan.guidelines] : [])]) {
+  const writes = plan.files.filter((f) => f.status !== 'unchanged' && f.status !== 'kept')
+  for (const f of [...writes, ...(plan.guidelines ? [plan.guidelines] : [])]) {
     const abs = join(projectDir, f.path)
     mkdirSync(dirname(abs), { recursive: true })
     writeFileSync(abs, f.content)
     written.push(f.path)
   }
+  for (const path of plan.superseded) rmSync(join(projectDir, path), { force: true })
   const manifest = readManifest(projectDir)
   const previous = manifest.blocks[plan.id]?.files || []
   const fresh = plan.files.map(({ path, source, variant, imports, checksum: sum }) => ({
@@ -186,8 +241,14 @@ export function applyAdd(projectDir, plan) {
   )
   manifest.blocks[plan.id] = {
     version: plan.version,
-    files: [...kept, ...fresh].sort((a, b) => a.path.localeCompare(b.path))
+    files: sortFiles([...kept, ...fresh])
   }
+  shareRecords(manifest, plan.id, fresh)
+  completeSharedRecords(
+    manifest,
+    plan.id,
+    plan.files.map((f, index) => ({ path: f.path, content: f.content, record: fresh[index] }))
+  )
   writeManifest(projectDir, manifest)
   written.push(MANIFEST)
   return written

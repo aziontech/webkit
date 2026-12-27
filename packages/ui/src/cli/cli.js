@@ -64,16 +64,18 @@ Commands:
   init            Wire @aziontech/ui into the current project.
   add             Start a screen: copy a block (the reviewed SFC) into the project, check
                    its imports against the installed ui, record it in azion-ui.blocks.json
-                   and print the route entry to add.
+                   and print the route entry to add. A file several blocks share is
+                   copied once, and every block imports that copy.
                    add flow/<name> installs a demo flow (its pages, the block copies
                    they import and their glue in src/lib), byte for byte what the demo
-                   runs, and writes their routes to src/router/flows/<name>.ts for the app
-                   router to import; --page narrows it to some of its pages (route name or
+                   runs, writes their routes to src/router/flows/<name>.ts and joins every
+                   flow in src/router/flows/index.ts, under one console shell route, for
+                   the app router to import once; --page narrows it to some of its pages (route name or
                    path). A file that exists with other content is kept unless --force;
                    add flow lists the flows.
   remove          Delete a copied block: its files (the primary, variants, data files and
                    guidelines; a path removes that one file) and its azion-ui.blocks.json
-                   entry. Lists the app files that still import it and the route to drop.
+                   entry. A file another block uses too stays. Lists the app files that still import it and the route to drop.
                    --dry-run prints what would be deleted.
   diff            Compare a copied block with the canonical one of the installed version.
                    --rehash records the installed canonical as reviewed in
@@ -108,8 +110,10 @@ Commands:
 
 Options (init):
   --dry-run       Print the plan without writing anything.
-  --strict        Use the strict ESLint preset (default; every rule is an error).
-  --recommended   Use the recommended ESLint preset (also every rule an error).
+  --strict        Use the strict ESLint preset (default; every rule is an error
+                  except the heuristics, which warn).
+  --recommended   Use the recommended ESLint preset (the same levels, without
+                  no-unowned-element).
   -y, --yes       Accept every default; never prompt (CI / scripted runs).
   --no-icons      Skip @aziontech/icons (the icon font) and its entry import.
   --no-entry      Do not edit the app entry (src/main.*); print the imports instead.

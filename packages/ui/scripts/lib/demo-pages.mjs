@@ -78,7 +78,7 @@ function demoPage(index, flow, blocks) {
       flow.blocks.map((id) => `${blockLink(id)}: ${firstSentence(blocks[id]?.summary ?? id)}`)
     ),
     '## Files',
-    `The command writes ${flow.fileCount} files: the pages and shared files below, the copies of ${flow.installBlocks.length} blocks and their parts, and one file of routes.`,
+    `The command writes ${flow.fileCount} files: the pages and shared files below, the copies of ${flow.installBlocks.length} blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).`,
     '### Pages',
     list(flow.pages.map(code)),
     ...section('### Shared files', flow.shared.map(code)),

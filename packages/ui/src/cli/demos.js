@@ -229,9 +229,18 @@ export function blockFiles(root) {
   const manifest = JSON.parse(readFileSync(file, 'utf8'))
   const byFile = new Map()
   for (const [id, entry] of Object.entries(manifest.blocks ?? {})) {
-    for (const copied of entry.files ?? []) byFile.set(copied.path, id)
+    for (const copied of entry.files ?? []) {
+      byFile.set(copied.path, [...(byFile.get(copied.path) ?? []), id])
+    }
   }
   return byFile
+}
+
+function blocksOf(files, byFile) {
+  const owners = files.map((file) => byFile.get(file)).filter(Boolean)
+  const found = new Set(owners.filter((ids) => ids.length === 1).map(([id]) => id))
+  for (const ids of owners) if (!ids.some((id) => found.has(id))) found.add(ids[0])
+  return [...found].sort()
 }
 
 export function routeBlocks(root, record, byFile = blockFiles(root)) {
@@ -239,7 +248,7 @@ export function routeBlocks(root, record, byFile = blockFiles(root)) {
     types: false,
     skip: (file) => file.startsWith('src/lib/') || file.startsWith('src/routes/')
   })
-  return [...new Set(files.map((file) => byFile.get(file)).filter(Boolean))].sort()
+  return blocksOf(files, byFile)
 }
 
 export function pathPattern(path) {
@@ -275,7 +284,7 @@ function flowFiles(root, records, byFile = blockFiles(root)) {
     pages,
     glue,
     blockFiles: blockCopies,
-    blocks: [...new Set(blockCopies.map((file) => byFile.get(file)))].sort(),
+    blocks: blocksOf(blockCopies, byFile),
     requires: files.filter(isEntry),
     packages
   }

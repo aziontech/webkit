@@ -29,6 +29,7 @@ function addReport(plan, parsed, { written, sources }) {
     ...(plan.id ? { id: plan.id, version: plan.version } : {}),
     files: (plan.files || []).map(({ content: _content, ...f }) => f),
     ...(plan.guidelines ? { guidelines: plan.guidelines.path } : {}),
+    ...(plan.superseded?.length ? { superseded: plan.superseded } : {}),
     imports: plan.imports,
     route: plan.route,
     written,
@@ -44,10 +45,18 @@ function printAddFailure(plan) {
   if (plan.suggestions?.length) err(`Did you mean: ${plan.suggestions.join(', ')}?\n`)
 }
 
+function addFileLine(file, verb) {
+  if (file.status === 'unchanged' || file.status === 'kept') {
+    return `shared ${file.path}  ← already copied for ${file.sharedWith.join(', ')}\n`
+  }
+  return `${verb} ${file.path}${file.exists ? ' (overwritten)' : ''}  ← ${file.variant}\n`
+}
+
 function printAddFiles(plan, dryRun) {
   const verb = dryRun ? 'would write' : 'wrote'
-  for (const f of plan.files) {
-    out(`${verb} ${f.path}${f.exists ? ' (overwritten)' : ''}  ← ${f.variant}\n`)
+  for (const f of plan.files) out(addFileLine(f, verb))
+  for (const path of plan.superseded) {
+    out(`${dryRun ? 'would delete' : 'deleted'} ${path}  ← replaced by the shared copy\n`)
   }
   if (plan.guidelines) out(`${verb} ${plan.guidelines.path}  ← guidelines\n`)
   out(`${dryRun ? 'would record' : 'recorded'} ${plan.id} in ${MANIFEST}\n`)
@@ -82,8 +91,12 @@ function applyPlan(projectDir, plan, parsed, apply) {
   return { written, sources }
 }
 
+const flowOutput = (plan) => [...plan.files, ...plan.routeFiles]
+
 const filesWith = (plan, status) =>
-  [...plan.files, plan.routesFile].filter((file) => file.status === status).map((f) => f.path)
+  flowOutput(plan)
+    .filter((file) => file.status === status)
+    .map((f) => f.path)
 
 function flowReport(id, plan, parsed, { written, sources }) {
   return {
@@ -93,7 +106,10 @@ function flowReport(id, plan, parsed, { written, sources }) {
     ...(plan.ok
       ? {
           files: plan.files.map((file) => file.path),
-          routesFile: plan.routesFile.path,
+          routesFile: plan.routesFile?.path ?? null,
+          routesIndex: plan.routesIndex?.path ?? null,
+          shells: plan.hostedShells.map(({ path, routesFile }) => ({ path, routesFile })),
+          separateFlows: plan.separateFlows,
           unchanged: filesWith(plan, 'unchanged'),
           kept: filesWith(plan, 'kept'),
           blocks: Object.keys(plan.blocks),
@@ -122,13 +138,50 @@ function fileLine(file, dryRun) {
   return `${verb} ${file.path}${note}\n`
 }
 
-const camelCase = (name) => name.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase())
-
-function routesImport(plan) {
-  const binding = `${camelCase(plan.flow)}Routes`
-  const target = plan.routesFile.path.replace(/\.ts$/, '')
+function fromRouter(plan, path) {
+  const target = path.replace(/(?:\/index)?\.ts$/, '')
   const from = plan.router.path?.startsWith('src/router/') ? 'src/router/' : 'src/'
-  return { binding, spec: `./${target.slice(from.length)}` }
+  return `./${target.slice(from.length)}`
+}
+
+const spreadList = (plan, keys) => keys.map((key) => `...${plan.binding}.${key}`).join(', ')
+
+function printIndexWiring(plan) {
+  const { routesIndex } = plan
+  if (!routesIndex) return
+  const router = plan.router.path ?? 'your router'
+  if (routesIndex.status === 'kept') {
+    out(`\n${routesIndex.path} is yours (it was edited), so add this flow to it by hand:\n`)
+    out(`  import * as ${plan.binding} from './${plan.flow}'\n`)
+    if (plan.exported.routes) out(`  ${spreadList(plan, ['routes'])} in routes\n`)
+    for (const shell of plan.exported.shells)
+      out(`  ${spreadList(plan, [shell.binding])} in the children of ${shell.path}\n`)
+    return
+  }
+  out(`\n${routesIndex.path} joins the routes of every flow under one shell route.\n`)
+  if (routesIndex.imported) {
+    out('The app imports it already: there is nothing to register.\n')
+    return
+  }
+  out(
+    `Register it once in ${router}: import flowRoutes from '${fromRouter(plan, routesIndex.path)}', add ...flowRoutes to routes.\n`
+  )
+}
+
+function printHostedShells(plan) {
+  for (const shell of plan.hostedShells) {
+    out(
+      `\n${shell.routesFile} has the ${shell.path} shell route already: import * as ${plan.binding} from '../router/flows/${plan.flow}' there and add ${spreadList(plan, [shell.binding])} to its children.\n`
+    )
+  }
+}
+
+function printSeparateFlows(plan) {
+  if (!plan.separateFlows.length) return
+  const names = plan.separateFlows.join(', ')
+  out(
+    `\nAdded by an earlier version, with a shell route of their own: ${names}. They keep working. To share one shell route, take their imports out of the router and run add flow/<name> for each again.\n`
+  )
 }
 
 function printRouteWiring(plan) {
@@ -136,17 +189,13 @@ function printRouteWiring(plan) {
     out(`\nThe app registers these routes already, in src/routes/*.ts (an app made with create).\n`)
     return
   }
-  const { binding, spec } = routesImport(plan)
-  const router = plan.router.path ?? 'your router'
-  out(
-    `\nThe routes of these pages are in ${plan.routesFile.path}, the console 404 inside the shell.\n`
-  )
-  out(
-    `Register them in ${router}: import ${binding} from '${spec}', add ...${binding} to routes.\n`
-  )
+  out(`\nThe routes of these pages are in ${plan.routesFile.path}:\n`)
   for (const route of plan.routes) {
     out(`  ${route.path}${route.name ? `  (${route.name})` : ''}\n`)
   }
+  printIndexWiring(plan)
+  printHostedShells(plan)
+  printSeparateFlows(plan)
 }
 
 function printRouterNote(plan) {
@@ -157,7 +206,7 @@ function printRouterNote(plan) {
 
 function printFlowAdded(id, plan, dryRun) {
   out(`\n${id} (${plan.title}): the pages, block copies and glue the demo runs\n\n`)
-  const all = [...plan.files, plan.routesFile]
+  const all = flowOutput(plan)
   for (const file of all) if (file.status !== 'unchanged') out(fileLine(file, dryRun))
   const unchanged = all.filter((file) => file.status === 'unchanged').length
   if (unchanged) out(`unchanged ${unchanged} file(s) the app already has with the same content\n`)
@@ -237,6 +286,7 @@ function printRemoved(plan, dryRun) {
   out(
     `${dryRun ? 'would drop' : 'dropped'} ${plan.whole ? plan.id : `${plan.files.length} file(s) of ${plan.id}`} from ${MANIFEST}\n`
   )
+  for (const file of plan.shared) out(`kept ${file.path}: ${file.blocks.join(', ')} uses it too\n`)
   for (const path of plan.outside) out(`${path}: outside the project, left in place\n`)
   if (plan.importers.length) {
     out('\nStill imported by (remove these imports and the route):\n')

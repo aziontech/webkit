@@ -72,16 +72,16 @@ export function copyFindings(demosRoot, ui) {
       recorded.add(file.path)
       const source = String(file.source ?? '')
       const inBlock =
-        source.startsWith(`blocks/${id}/`) &&
+        source.startsWith('blocks/') &&
         !source.split('/').includes('..') &&
-        existsSync(join(ui.root, 'blocks', id, 'block.json'))
+        existsSync(join(ui.root, 'blocks', source.split('/')[1] ?? '', 'block.json'))
       if (!inBlock) {
         findings.push(
           finding(
             'copy',
             `copy-source:${file.path}`,
             file.path,
-            `${MANIFEST} records ${file.path} from "${source}", which is not a file of the block ${id} (blocks/${id}/…): a copy comes from its own block, never another file.`
+            `${MANIFEST} records ${file.path} from "${source}", which is not a file of a block (blocks/<name>/…): a copy comes from its own block or from the block that owns the shared file.`
           )
         )
       }

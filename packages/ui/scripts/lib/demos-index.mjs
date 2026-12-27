@@ -26,7 +26,7 @@ const SHARED_ROUTES = 'keyboard.ts'
 const DEMOS_URL = 'https://design.azion.run/demos'
 const DEMOS_PAGE = 'https://design.azion.run/product-ui/demos'
 
-const ROUTES_FILES = 1
+const ROUTES_FILES = 2
 
 const STARTERS = {
   app: 'npx @aziontech/ui create my-app --template app',

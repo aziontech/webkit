@@ -4,7 +4,15 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { aliasedPath, appLayout } from '../app-layout.js'
 import { appSourceFiles, specifiersIn } from '../css-sources.js'
 import { PACKAGE_NAME } from '../source.js'
-import { findInManifest, MANIFEST, read, readManifest, toPosix, writeManifest } from './manifest.js'
+import {
+  blocksAt,
+  findInManifest,
+  MANIFEST,
+  read,
+  readManifest,
+  toPosix,
+  writeManifest
+} from './manifest.js'
 
 function insideProject(projectDir, path) {
   const rel = relative(resolve(projectDir), resolve(projectDir, path))
@@ -15,7 +23,7 @@ function guidelinesOf(path) {
   return path.endsWith('.vue') ? `${path.slice(0, -'.vue'.length)}.guidelines.md` : null
 }
 
-function importersOf(projectDir, removed) {
+export function importersOf(projectDir, removed) {
   const gone = new Set(removed.map((path) => resolve(projectDir, path)))
   const layout = appLayout(projectDir)
   const out = []
@@ -44,11 +52,20 @@ export function planRemove(projectDir, target) {
     }
   }
   const whole = hit.files.length === (manifest.blocks[hit.id]?.files || []).length
-  const recorded = hit.files.map((file) => file.path)
+  const others = (path) => blocksAt(manifest, path).filter((id) => id !== hit.id)
+  const shared = hit.files
+    .map((file) => ({ path: file.path, blocks: others(file.path) }))
+    .filter((file) => file.blocks.length)
+  if (!whole && shared.length) {
+    return {
+      ok: false,
+      error: `${shared[0].path} is shared by ${[hit.id, ...shared[0].blocks].join(', ')}: remove those blocks, and the last one deletes it.`
+    }
+  }
+  const kept = new Set(shared.map((file) => file.path))
+  const recorded = hit.files.map((file) => file.path).filter((path) => !kept.has(path))
   const extras = whole
-    ? manifest.blocks[hit.id].files
-        .map((file) => guidelinesOf(file.path))
-        .filter((path) => path && !recorded.includes(path))
+    ? recorded.map(guidelinesOf).filter((path) => path && !recorded.includes(path))
     : []
   const paths = [...new Set([...recorded, ...extras])]
   const outside = paths.filter((path) => !insideProject(projectDir, path))
@@ -61,6 +78,7 @@ export function planRemove(projectDir, target) {
     id: hit.id,
     whole,
     files,
+    shared,
     outside,
     importers: importersOf(
       projectDir,
@@ -79,7 +97,7 @@ export function applyRemove(projectDir, plan) {
   const manifest = readManifest(projectDir)
   const entry = manifest.blocks[plan.id]
   if (entry) {
-    const gone = new Set(plan.files.map((file) => file.path))
+    const gone = new Set([...plan.files, ...plan.shared].map((file) => file.path))
     const left = entry.files.filter((file) => !gone.has(file.path))
     if (left.length) manifest.blocks[plan.id] = { ...entry, files: left }
     else delete manifest.blocks[plan.id]

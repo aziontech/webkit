@@ -273,6 +273,7 @@ test('the created app type-checks and builds with its own toolchain', (t) => {
   assert.equal(pkg.scripts.postinstall, 'azion-ui css')
   const tsconfig = JSON.parse(readFileSync(join(target, 'tsconfig.json'), 'utf8'))
   assert.ok(tsconfig.compilerOptions.types.includes('node'))
+  assert.ok(tsconfig.compilerOptions.lib.includes('ES2023'), 'toReversed and findLastIndex')
   assert.match(readFileSync(join(target, 'src/styles/main.css'), 'utf8'), /--demo-bar-height: 0;/)
 })
 

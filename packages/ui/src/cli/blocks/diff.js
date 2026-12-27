@@ -10,6 +10,7 @@ import {
   MANIFEST,
   read,
   readManifest,
+  shareRecords,
   writeManifest
 } from './manifest.js'
 
@@ -74,6 +75,11 @@ export function rehashBlock(projectDir, ui, target) {
     return { ...file, checksum: sum }
   })
   if (paths.size === entry.files.length) entry.version = ui.version
+  shareRecords(
+    manifest,
+    hit.id,
+    entry.files.filter((file) => paths.has(file.path))
+  )
   writeManifest(projectDir, manifest)
   return { ok: true, id: hit.id, version: ui.version, rehashed }
 }
@@ -133,11 +139,15 @@ export function blockDrift(projectDir, ui, { strict = false } = {}) {
     return [{ severity: 'error', file: MANIFEST, message: `unreadable: ${err.message}` }]
   }
   const findings = []
+  const reported = new Set()
   for (const [id, entry] of Object.entries(manifest.blocks)) {
     for (const file of entry.files || []) {
+      if (reported.has(file.path)) continue
       const info = inspectFile(projectDir, ui, file)
       const finding = driftFinding(id, entry, file, info, ui, strict)
-      if (finding) findings.push(finding)
+      if (!finding) continue
+      findings.push(finding)
+      reported.add(file.path)
     }
   }
   return findings

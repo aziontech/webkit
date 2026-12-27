@@ -270,13 +270,13 @@ test('add keeps the copies of earlier runs that still exist and drops the ones d
 test('add copies a shared SFC from the block files with a variant that renders it', () => {
   const dir = makeProject()
   try {
-    const r = cli(dir, 'add', 'auth/auth-sign-in', '--variant', 'RejectedToken')
+    const r = cli(dir, 'add', 'auth/auth-sign-in', '--variant', 'PersonalToken')
     assert.equal(r.code, 0, r.stderr)
     const card = join(dir, 'src/views/auth-sign-in-token-sign-in.vue')
     assert.ok(existsSync(card))
-    const variant = readFileSync(join(dir, 'src/views/auth-sign-in-rejected-token.vue'), 'utf8')
+    const variant = readFileSync(join(dir, 'src/views/auth-sign-in-personal-token.vue'), 'utf8')
     assert.match(variant, /from '\.\/auth-sign-in-token-sign-in\.vue'/)
-    assert.match(variant, /error="rejected"/)
+    assert.match(variant, /<TokenSignIn/)
   } finally {
     cleanup(dir)
   }

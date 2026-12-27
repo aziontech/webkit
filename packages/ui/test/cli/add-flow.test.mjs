@@ -14,7 +14,12 @@ import test from 'node:test'
 
 import { appVersion, createStarter, DEMO_ONLY } from '../../src/cli/create.js'
 import { flowRecords, resolveFlow } from '../../src/cli/demos.js'
-import { flowRoutesPath, flowRoutesSource } from '../../src/cli/flow-routes.js'
+import {
+  FLOW_ROUTES_INDEX,
+  flowFileSource,
+  flowRoutesPath,
+  flowRoutesSource
+} from '../../src/cli/flow-routes.js'
 import { readFlows } from '../../src/cli/flows.js'
 import { cleanup, cli, cliJson, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
 
@@ -62,11 +67,14 @@ for (const flow of flows) {
       const resolved = resolveFlow(DEMOS, flow)
       const expected = [...resolved.pages, ...resolved.blockFiles, ...resolved.glue].sort()
       const routesPath = flowRoutesPath(flow.name)
-      assert.deepEqual([...run.json.written].sort(), [...expected, routesPath].sort())
+      assert.deepEqual(
+        [...run.json.written].sort(),
+        [...expected, routesPath, FLOW_ROUTES_INDEX].sort()
+      )
       const { pages, fallbacks } = flowRecords(DEMOS, flow)
       assert.equal(
         readFileSync(join(dir, routesPath), 'utf8'),
-        flowRoutesSource(
+        flowFileSource(
           DEMOS,
           [...pages, ...fallbacks].map((record) => record.path)
         )
@@ -165,14 +173,16 @@ test('the routes file puts the console 404 inside the console shell', () => {
   const dir = makeProject({}, { installAzionUi: true })
   try {
     assert.equal(cliJson(dir, 'add', 'flow/resources').code, 0)
-    const text = readFileSync(join(dir, flowRoutesPath('resources')), 'utf8')
-    const shell = text.indexOf("path: '/console',")
+    const index = readFileSync(join(dir, FLOW_ROUTES_INDEX), 'utf8')
+    const shell = index.indexOf("path: '/console',")
     assert.ok(shell > 0)
-    assert.ok(text.indexOf("path: ':path(.*)*'") > shell)
-    assert.doesNotMatch(text, /path: '\/:path/)
+    assert.ok(index.indexOf("path: ':path(.*)*'") > shell)
+    assert.doesNotMatch(index, /path: '\/:path/)
+    assert.match(index, /export default routes/)
+    const text = readFileSync(join(dir, flowRoutesPath('resources')), 'utf8')
+    assert.doesNotMatch(text, /path: '\/console',|console-shell-page|:path\(/)
     assert.match(text, /name: 'resource-delete',\n\s+components: \{\n\s+default: .*\n\s+dialog: /)
     assert.match(text, /tab: 'versions'/)
-    assert.match(text, /export default routes/)
     assert.ok(existsSync(join(dir, 'src/pages/not-found-page.vue')))
   } finally {
     cleanup(dir)
@@ -250,7 +260,7 @@ test('add flow serves a create-vue app: src/router/index.ts with a default expor
     assert.equal(run.code, 0, run.stderr)
     assert.match(
       run.stdout,
-      /Register them in src\/router\/index\.ts: import resourcesRoutes from '\.\/flows\/resources'/
+      /Register it once in src\/router\/index\.ts: import flowRoutes from '\.\/flows', add \.\.\.flowRoutes to routes/
     )
     assert.doesNotMatch(run.stdout, /default export/)
     assert.match(

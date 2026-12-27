@@ -2,10 +2,26 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { checksum, readManifest, writeManifest } from './blocks/manifest.js'
+import {
+  checksum,
+  readManifest,
+  shareRecords,
+  sortFiles,
+  writeManifest
+} from './blocks/manifest.js'
+import { importersOf } from './blocks/remove.js'
 import { appName, appVersion, starterSource } from './create.js'
 import { AREAS, flowRecords, readAreaRoutes, resolveFlow } from './demos.js'
-import { flowRoutesPath, flowRoutesSource } from './flow-routes.js'
+import {
+  FLOW_ROUTES_INDEX,
+  flowBinding,
+  flowExports,
+  flowFileSource,
+  flowIndexSource,
+  flowRoutesPath,
+  flowRoutesSource,
+  routeShells
+} from './flow-routes.js'
 
 const FLOW_PREFIX = 'flow/'
 
@@ -24,11 +40,12 @@ export function readFlows(packageRoot = PACKAGE_ROOT) {
   return { routes: index.routes ?? [], flows: index.flows ?? [] }
 }
 
-function sourceManifestEntries(source, blockFiles) {
+function sourceManifestEntries(source, blockFiles, blocks) {
   const wanted = new Set(blockFiles)
   const manifest = readManifest(source)
   const entries = {}
   for (const [id, entry] of Object.entries(manifest.blocks)) {
+    if (!blocks.includes(id)) continue
     const files = (entry.files ?? []).filter((file) => wanted.has(file.path))
     if (files.length) entries[id] = { ...entry, files }
   }
@@ -91,7 +108,7 @@ function findFlow(packageRoot, id) {
   const name = id.slice(FLOW_PREFIX.length)
   const { routes, flows } = readFlows(packageRoot)
   const flow = flows.find((entry) => entry.name === name)
-  if (flow) return { flow, routes }
+  if (flow) return { flow, routes, flowNames: flows.map((entry) => entry.name) }
   const names = flows.map((entry) => entry.name).join(', ') || 'none'
   return { reason: `Unknown flow "${name}". Flows: ${names}.` }
 }
@@ -103,30 +120,99 @@ function appRouter(projectDir) {
   return { path, defaultExport: /^export\s+default\b/m.test(text) }
 }
 
-function registered(projectDir, paths) {
-  const own = new Set(AREAS.flatMap((area) => readAreaRoutes(projectDir, area)).map((r) => r.path))
-  return paths.length > 0 && paths.every((path) => own.has(path))
+const registeredPaths = (projectDir) =>
+  new Set(AREAS.flatMap((area) => readAreaRoutes(projectDir, area)).map((route) => route.path))
+
+const readApp = (projectDir, path) => {
+  const target = join(projectDir, path)
+  return existsSync(target) ? readFileSync(target, 'utf8') : null
 }
 
-function recordedRoutes(projectDir, flow) {
-  const recorded = readManifest(projectDir).flows?.[flow.name]
-  const target = join(projectDir, flowRoutesPath(flow.name))
-  if (!recorded || !existsSync(target)) return []
-  return checksum(readFileSync(target, 'utf8')) === recorded.checksum ? recorded.routes : []
+function recordedRoutes(projectDir, manifest, name) {
+  const recorded = manifest.flows?.[name]
+  const text = readApp(projectDir, flowRoutesPath(name))
+  if (!recorded || text === null) return []
+  return checksum(text) === recorded.checksum ? recorded.routes : []
 }
 
-function routesFile(projectDir, source, flow, opts) {
-  const recorded = recordedRoutes(projectDir, flow)
+const isSeparate = (text) => /^export default\b/m.test(text) && !/^export const \w/m.test(text)
+
+const importers = (projectDir, path) =>
+  importersOf(projectDir, [path]).filter(({ file }) => file !== FLOW_ROUTES_INDEX)
+
+function flowRoutesFile(projectDir, context) {
+  const { source, flow, declared, manifest, own, force } = context
+  const path = flowRoutesPath(flow.name)
+  const recorded = recordedRoutes(projectDir, manifest, flow.name)
   const wanted = new Set([...recorded, ...flow.routes])
-  const paths = opts.declared.routes.filter((path) => wanted.has(path))
+  const paths = declared.routes.filter((route) => wanted.has(route) && !own.has(route))
   const { pages, fallbacks } = flowRecords(source, { ...flow, routes: paths })
-  const content = flowRoutesSource(
-    source,
-    [...pages, ...fallbacks].map((record) => record.path)
-  )
-  const file = fileStatus(projectDir, flowRoutesPath(flow.name), content, [content], opts.force)
+  const records = [...pages, ...fallbacks].map((record) => record.path)
+  const current = readApp(projectDir, path)
+  const separate = current !== null && isSeparate(current) && importers(projectDir, path).length > 0
+  const content = separate ? flowRoutesSource(source, records) : flowFileSource(source, records)
+  const file = fileStatus(projectDir, path, content, [content], force)
   const status = recorded.length && file.status === 'kept' ? 'update' : file.status
   return { ...file, status, routes: paths }
+}
+
+function appFlows(projectDir, context, routesFile) {
+  const { source, flow, flowNames } = context
+  return flowNames.flatMap((name) => {
+    const mine = name === flow.name && routesFile.status !== 'kept'
+    const text = mine ? routesFile.content : readApp(projectDir, flowRoutesPath(name))
+    if (text === null) return []
+    return [{ name, separate: isSeparate(text), exported: flowExports(source, text) }]
+  })
+}
+
+function flowIndexFile(projectDir, context, flows, hosted) {
+  const { source, manifest, force } = context
+  const content = flowIndexSource(source, flows, hosted)
+  if (content === null) return null
+  const file = fileStatus(projectDir, FLOW_ROUTES_INDEX, content, [content], force)
+  const current = readApp(projectDir, FLOW_ROUTES_INDEX)
+  const untouched = current !== null && checksum(current) === manifest.flowRoutes?.checksum
+  return {
+    ...file,
+    status: file.status === 'kept' && untouched ? 'update' : file.status,
+    imported:
+      importersOf(projectDir, [FLOW_ROUTES_INDEX, FLOW_ROUTES_INDEX.replace(/\/index\.ts$/, '')])
+        .length > 0
+  }
+}
+
+const NO_ROUTE_FILES = {
+  registered: true,
+  routesFile: null,
+  routesIndex: null,
+  routeFiles: [],
+  hostedShells: [],
+  separateFlows: [],
+  exported: { routes: false, shells: [] }
+}
+
+function planRoutes(projectDir, options) {
+  const own = registeredPaths(projectDir)
+  const { flow } = options
+  if (flow.routes.length && flow.routes.every((path) => own.has(path))) return NO_ROUTE_FILES
+  const context = { ...options, own, manifest: readManifest(projectDir) }
+  const appShells = new Map(routeShells(projectDir).map((shell) => [shell.path, shell.routesFile]))
+  const routesFile = flowRoutesFile(projectDir, context)
+  const flows = appFlows(projectDir, context, routesFile)
+  const { exported } = flows.find((entry) => entry.name === flow.name)
+  const routesIndex = flowIndexFile(projectDir, context, flows, appShells)
+  return {
+    registered: false,
+    routesFile,
+    routesIndex,
+    routeFiles: [routesFile, ...(routesIndex ? [routesIndex] : [])],
+    hostedShells: exported.shells
+      .filter((shell) => appShells.has(shell.path))
+      .map((shell) => ({ ...shell, routesFile: appShells.get(shell.path) })),
+    separateFlows: flows.filter((entry) => entry.separate).map((entry) => entry.name),
+    exported
+  }
 }
 
 function resolveSources(projectDir, id, opts) {
@@ -137,11 +223,17 @@ function resolveSources(projectDir, id, opts) {
   if (!source) return { reason: 'This @aziontech/ui install ships no demo pages to copy.' }
   const narrowed = narrowFlow(source, found.flow, opts.pages)
   if (!narrowed.flow) return narrowed
-  return { flow: narrowed.flow, declared: found.flow, routes: found.routes, source }
+  return {
+    flow: narrowed.flow,
+    declared: found.flow,
+    routes: found.routes,
+    flowNames: found.flowNames,
+    source
+  }
 }
 
 export function planAddFlow(projectDir, id, opts = {}) {
-  const { flow, declared, routes, source, reason } = resolveSources(projectDir, id, opts)
+  const { flow, declared, routes, flowNames, source, reason } = resolveSources(projectDir, id, opts)
   if (!flow) return { ok: false, id, reason }
   const resolved = resolveFlow(source, flow)
   const paths = [...resolved.pages, ...resolved.blockFiles, ...resolved.glue]
@@ -158,22 +250,22 @@ export function planAddFlow(projectDir, id, opts = {}) {
     flow: flow.name,
     title: flow.title,
     files,
-    routesFile: routesFile(projectDir, source, flow, { declared, force: opts.force }),
-    blocks: sourceManifestEntries(source, blockFiles),
+    binding: flowBinding(flow.name),
+    ...planRoutes(projectDir, { source, flow, declared, flowNames, force: opts.force }),
+    blocks: sourceManifestEntries(source, blockFiles, resolved.blocks),
     routes: flow.routes.map((path) => {
       const route = routes.find((entry) => entry.path === path)
       return { path, name: route?.name ?? null, files: route?.files ?? [] }
     }),
     router: appRouter(projectDir),
     importsRouter: resolved.requires.includes(DEMO_ROUTER),
-    registered: registered(projectDir, flow.routes),
     requires: resolved.requires.filter((path) => path !== DEMO_ROUTER),
     packages: resolved.packages.filter((name) => !declaredPackages(projectDir).has(name))
   }
 }
 
 const flowWrites = (plan) =>
-  [...plan.files, plan.routesFile].filter((file) => WRITES.has(file.status))
+  [...plan.files, ...plan.routeFiles].filter((file) => WRITES.has(file.status))
 
 export function applyAddFlow(projectDir, plan) {
   const writes = flowWrites(plan)
@@ -188,12 +280,22 @@ export function applyAddFlow(projectDir, plan) {
     const kept = (manifest.blocks[id]?.files ?? []).filter((file) => !fresh.has(file.path))
     manifest.blocks[id] = {
       version: entry.version,
-      files: [...kept, ...entry.files].sort((a, b) => a.path.localeCompare(b.path))
+      files: sortFiles([...kept, ...entry.files])
+    }
+    shareRecords(manifest, id, entry.files)
+  }
+  if (plan.routesIndex && plan.routesIndex.status !== 'kept') {
+    manifest.flowRoutes = {
+      path: plan.routesIndex.path,
+      checksum: checksum(plan.routesIndex.content)
     }
   }
-  if (plan.routesFile.status !== 'kept') {
+  if (plan.routesFile && plan.routesFile.status !== 'kept') {
     const { routes, content } = plan.routesFile
-    manifest.flows = { ...manifest.flows, [plan.flow]: { routes, checksum: checksum(content) } }
+    const flows = { ...manifest.flows, [plan.flow]: { routes, checksum: checksum(content) } }
+    manifest.flows = Object.fromEntries(
+      Object.entries(flows).sort(([a], [b]) => a.localeCompare(b))
+    )
   }
   writeManifest(projectDir, manifest)
   return writes.map((file) => file.path)

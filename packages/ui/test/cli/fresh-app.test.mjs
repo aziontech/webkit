@@ -185,7 +185,7 @@ test('init upgrades the whole-tree hook an older init wrote, keeping the user li
 test('doctor warns about a whole-tree hook and about build output that is not ignored', () => {
   const dir = makeApp({
     'eslint.config.mjs':
-      "import azionUi from '@aziontech/ui/eslint-plugin'\nexport default [...ui.configs.recommended]\n",
+      "import azionUi from '@aziontech/ui/eslint-plugin'\nexport default [...azionUi.configs.recommended]\n",
     '.stylelintrc.json': '{ "extends": ["@aziontech/ui/stylelint-config"] }\n',
     '.husky/pre-commit': 'npx eslint .\nnpx stylelint "**/*.{css,scss,vue}"\n'
   })

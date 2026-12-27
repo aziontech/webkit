@@ -154,6 +154,16 @@ function blockImports(content, fromFile, blockDir) {
   return [...out]
 }
 
+export function importedPaths(content, fromPath, known) {
+  const out = new Set()
+  for (const m of String(content).matchAll(LOCAL_SPECIFIER)) {
+    const target = posix.normalize(posix.join(posix.dirname(fromPath), m[3].replace(/[?#].*$/, '')))
+    const suffix = RESOLVE_SUFFIXES.find((s) => known.has(target + s))
+    if (suffix !== undefined) out.add(target + suffix)
+  }
+  return [...out]
+}
+
 export function reachableFiles(blockDir, roots) {
   const seen = new Set(roots.map((file) => posix.normalize(file)))
   const queue = [...seen]
@@ -167,7 +177,7 @@ export function reachableFiles(blockDir, roots) {
   return seen
 }
 
-function dependencyPiece(file, block, paths, taken) {
+export function dependencyPiece(file, block, paths, taken) {
   const declared = (block.meta.variants || []).find((v) => posix.normalize(v.file) === file)
   const sibling =
     declared ||
@@ -181,7 +191,7 @@ function dependencyPiece(file, block, paths, taken) {
   return { path: clash ? long : short, file, variant: declared ? declared.name : 'Data' }
 }
 
-export function dependencyPieces(block, paths, targets) {
+export function dependencyPieces(block, paths, targets, place = (_file, path) => path) {
   const taken = new Set(Object.values(targets))
   const queue = Object.keys(targets)
   const found = []
@@ -189,7 +199,8 @@ export function dependencyPieces(block, paths, targets) {
     const content = read(join(block.dir, queue[i])) ?? ''
     for (const file of blockImports(content, queue[i], block.dir)) {
       if (targets[file]) continue
-      const piece = dependencyPiece(file, block, paths, taken)
+      const own = dependencyPiece(file, block, paths, taken)
+      const piece = { ...own, path: place(file, own.path, taken), ownPath: own.path }
       targets[file] = piece.path
       taken.add(piece.path)
       queue.push(file)

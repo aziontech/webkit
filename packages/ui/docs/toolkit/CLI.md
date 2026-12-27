@@ -1,12 +1,25 @@
-# Azion UI CLI — `init` + `add` / `diff` / `search` / `view` / `check` + `doctor` + `report` + `canary` + `sync`
+# Azion UI CLI
 
-One command to adopt the [`@aziontech/ui`](https://github.com/aziontech/webkit) design system in an existing project — correctly and performantly by construction. The CLI ships **inside** `@aziontech/ui` (the `ui` bin) — there is no separate CLI package.
+One command to adopt the [`@aziontech/ui`](https://github.com/aziontech/webkit) design system in an existing project — correctly and performantly by construction. The CLI ships **inside** `@aziontech/ui` (the `azion-ui` bin): there is no separate CLI package.
+
+| Command                                                                                                | What it does                                                             |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| [`create`](#create--start-an-app-from-the-demo-pages)                                                  | starts a new app from the demo pages                                     |
+| [`init`](#what-init-does)                                                                              | wires Azion UI into an existing project                                  |
+| [`add`, `diff`, `remove`, `search`, `view`](#add-diff-remove-search-view--start-a-screen-from-a-block) | find, copy, compare and delete blocks                                    |
+| [`check`](#check--one-ci-gate)                                                                         | the one CI gate                                                          |
+| [`page`](#page--use-a-running-page)                                                                    | opens a running page, runs steps on it and prints its accessibility tree |
+| [`report` and `canary`](#report-and-canary--measure-and-verify-azion-ui-adoption)                      | measure adoption and prove the lint reaches the project                  |
+| [`css`](#css--compile-only-the-azion-ui-files-the-app-imports)                                         | rewrites the list of files Tailwind compiles                             |
+| [`doctor`](#doctor--check-the-wiring-is-healthy)                                                       | checks the wiring                                                        |
+| [`sync`](#sync--reconcile-the-agent-files-and-the-agentsmd-block)                                      | brings the agent files to the installed version                          |
+| [`migrate`](#migrate--move-a-project-to-60)                                                            | rewrites a project for 6.0                                               |
 
 ```bash
 npx @aziontech/ui init
 ```
 
-It wires everything and then gets out of the way: after setup there are no extra commands to remember. The FORCE layer (ESLint + Stylelint) blocks incorrect usage on commit and in CI; the GUIDE layer (the Azion UI MCP + the agent files in `.agents/` and `AGENTS.md`) helps you and your AI write correct code from the start.
+`init` wires everything and then gets out of the way: after setup there are no extra commands to remember. The FORCE layer (ESLint + Stylelint) blocks incorrect usage on commit and in CI; the GUIDE layer (the Azion UI MCP + the agent files in `.agents/` and `AGENTS.md`) helps you and your AI write correct code from the start.
 
 ## What `init` does
 
@@ -28,7 +41,7 @@ On a TTY (and without `--yes`), `init` first asks about the optional pieces — 
 
    `init` also lists any stylesheet under `src/` with raw colours (hex, `rgb()`, `hsl()` — a starter template's `style.css` usually has them): the hook's stylelint rejects them, so replace them with tokens or delete the starter stylesheet before the first commit.
 
-7. **Agent files in `.agents/`** — every `rules/*.md` and `agents/*.md` template and the whole folder of every skill (its `SKILL.md` and every Markdown file beside it, such as `references/<topic>.md`), derived from the templates directory itself so a new template or reference file ships automatically instead of needing a hand-maintained list (decision F12-PV-12; a non-Markdown file in a skill folder is not shipped), copied via the same policy as `sync` (see below): on a fresh project every file is missing, so `init` copies all of them — each stamped with a provenance marker so a later `sync` can tell a pristine copy from one you have edited.
+7. **Agent files in `.agents/`** — every `rules/*.md` and `agents/*.md` template and the whole folder of every skill (its `SKILL.md` and every Markdown file beside it, such as `references/<topic>.md`), derived from the templates directory itself so a new template or reference file ships automatically (a non-Markdown file in a skill folder is not shipped), copied via the same policy as `sync` (see below): on a fresh project every file is missing, so `init` copies all of them — each stamped with a provenance marker so a later `sync` can tell a pristine copy from one you have edited.
    `.agents/` is the one real copy, read by any coding agent (Codex, Cursor, Copilot, Gemini CLI, Claude Code). When the project uses Claude Code (it has `.claude/` or `CLAUDE.md`), or with `--claude`, `init` also writes the **Claude Code adapter**: a short pointer file in `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md` for each skill and agent (a skill's reference files stay in `.agents/` only; the skill names them by their path beside `SKILL.md`) (the same frontmatter, and a body that says to read the `.agents/` file), plus a fenced `@AGENTS.md` import in `CLAUDE.md`. Rules are not copied to `.claude/`; `AGENTS.md` points at `.agents/rules/`.
 8. **`AGENTS.md` block** — kept in a fenced block (`<!-- @aziontech/ui:start -->` … `<!-- @aziontech/ui:end -->`) that is replaced in place on every `init` run, so template updates reach a project that already ran `init` once. A pre-fence legacy marker (`<!-- @aziontech/ui -->`) from an older `init` is migrated into the fence automatically; a fragment duplicated at more than one position (however it got that way) is repaired down to a single fenced block.
 9. **CSS scan list** — `src/azion-ui.sources.css`, one `@source` per Azion UI file the app imports (the components plus what they import), so the app's stylesheet holds only their classes; `src/azion-ui.css` imports it. An existing `vite.config` gets `azionUi()` from `@aziontech/ui/vite-plugin`, which rewrites the list on every dev start, build and import change (a changed file is read again once it settles, so a half-written file never shrinks the list); with no Vite config, `init` says to run `npx @aziontech/ui css` after changing imports. An `index.html` whose `<html>` has no `lang`, or an empty one (create-vue writes `lang=""`), gets `lang="en"`, since `check --url` fails a page without it; a language the app set is kept.
@@ -55,17 +68,19 @@ workflow `.github/workflows/azion-ui.yml` (`--no-ci` skips it). The folder
 must be empty or new. Run `npm install` and `npm run dev` in it. The MCP tool `search_demos`
 names the template of each demo page.
 
-## Options
+## `init` options
 
-| Flag            | Effect                                                          |
-| --------------- | --------------------------------------------------------------- |
-| `--dry-run`     | Print the plan; write nothing.                                  |
-| `--strict`      | Strict ESLint preset (default).                                 |
-| `--recommended` | Recommended preset — every rule is still `error`, never `warn`. |
-| `-y`, `--yes`   | Accept every default; never prompt (CI / scripted runs).        |
-| `--no-icons`    | Skip `@aziontech/icons` (the icon font) and its entry import.   |
-| `--no-entry`    | Do not edit `src/main.*`; print the imports to add instead.     |
-| `--no-ci`       | Do not write `.github/workflows/azion-ui.yml`.                  |
+| Flag            | Effect                                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`     | Print the plan; write nothing.                                                                                                                |
+| `--strict`      | Strict ESLint preset (default): every rule is an error except the heuristics, which warn.                                                     |
+| `--recommended` | Recommended preset: the same levels, without `no-unowned-element`.                                                                            |
+| `-y`, `--yes`   | Accept every default; never prompt (CI / scripted runs).                                                                                      |
+| `--no-icons`    | Skip `@aziontech/icons` (the icon font) and its entry import.                                                                                 |
+| `--no-entry`    | Do not edit `src/main.*`; print the imports to add instead.                                                                                   |
+| `--no-ci`       | Do not write `.github/workflows/azion-ui.yml`.                                                                                                |
+| `--claude`      | Also write the Claude Code adapter (`.claude/` pointers, `CLAUDE.md`). Written anyway when the project already has `.claude/` or `CLAUDE.md`. |
+| `-h`, `--help`  | Show the help.                                                                                                                                |
 
 Unknown flags are rejected (so a typo'd `--dryrun` never becomes a real write run).
 
@@ -94,7 +109,7 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   primary import, followed file by file (a part the state never renders stays out), and records every
   copied file. A part shared between blocks lives in one block and the others import it by its
   relative path (`../../<block>/parts/<part>.vue`); `add` follows that import and copies the part
-  beside the copy as `<block>-<part>.vue`, so a shared part needs no flag. `<views>` is
+  once for the whole app, so a shared part needs no flag (see the next point). `<views>` is
   the directory the router (`src/router/index.*`, `src/router.*`) imports its views from, else
   `src/views`, else `src/pages`; `--dest <dir|file.vue>` overrides it. Every
   `@aziontech/ui/*` import of the copy is checked against the installed package's `exports`
@@ -109,6 +124,18 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   one at a time: two runs at once both rewrite the manifest and the last one wins. On a merge
   conflict in the manifest, keep the files of both sides under the block id and run
   `azion-ui diff <block-id>` to confirm each copy is still tracked.
+- **A file several blocks share is copied once.** Its name comes from the block that owns it
+  (`<owner>-<part>.vue`, `<owner>.<file>.ts`), whichever block you add first. The next block that
+  needs it imports the copy the app has, from another folder too, and `add` prints `shared` for it.
+  Every block that uses the file lists it in `azion-ui.blocks.json`, so `check` and `diff` compare it
+  with the package for each of them, and `check` reports a difference once. A shared copy you did
+  not edit is updated when the installed version changed it, with a warning that names the other
+  blocks; a copy you edited is kept, and `--force` replaces it.
+- **Copies from an earlier version**, which wrote a shared file once per block, keep working and keep
+  passing `check --strict`. To move to one copy, run `add <block-id> --force` for each block: it
+  points the block at the shared copy and deletes the old one. `--force` also replaces the edits in
+  that block's files, so run `diff <block-id>` first. An old copy that you edited, or that another
+  file of the app imports, is kept with a warning.
 - **`add flow/<name>`** installs a demo flow from `catalog/demos.json` (`flows`): the pages,
   the block copies they import and their glue (`src/lib`), byte for byte what the demo at that
   route runs, and the flow's entries in `azion-ui.blocks.json`. It copies only the flow's own pages
@@ -117,16 +144,27 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   with the block files they import (the workspace switcher, the agent history, the sample records).
   `--page <name,...>` narrows the flow to some of its pages, by route name or path
   (`add flow/settings --page settings`); picking one tab of a tabbed page brings its sibling tabs.
-- **The flow's routes** are written to `src/router/flows/<name>.ts`, a `RouteRecordRaw[]` default
-  export: console pages are children of the `/console` shell route (with the `dialog` named view
-  and the `meta` the pages read: `tab`, `shell`, `breadcrumbs`, `activeKey`, `title`), and the
-  console 404 is a catch-all inside the shell, so a console URL that matches no page renders in the
-  layout. `add flow` prints the one line to wire it:
-  `import resourcesRoutes from './flows/resources'` in `src/router/index.ts`, then
-  `...resourcesRoutes` in `routes`. A later `add flow/<name> --page <other>` adds that page to
-  the same file, as long as you have not edited it (`azion-ui.blocks.json` `flows` records the
-  routes and the file's checksum). An app made with `create` registers every route in
-  `src/routes/*.ts` already, and `add flow` says so.
+- **The flow's routes** are written to `src/router/flows/<name>.ts`: `routes` holds the pages with
+  their own layout, and `consoleRoutes` (or `siteRoutes`, `docsRoutes`) the pages that open inside a
+  shell, with the `dialog` named view and the `meta` the pages read (`tab`, `shell`, `breadcrumbs`,
+  `activeKey`, `title`).
+- **Flows share one shell route.** `src/router/flows/index.ts` joins every flow the app has: one
+  `/console` route with the console shell page, the console routes of each flow as its children, and
+  one catch-all inside the shell, so a console URL that matches no page renders in the layout. The
+  file is the same whatever order you add the flows in. Register it once,
+  `import flowRoutes from './flows'` in `src/router/index.ts`, then `...flowRoutes` in `routes`; the
+  next flow needs no new line. Adding the same flow again changes nothing, and
+  `add flow/<name> --page <other>` adds that page to the flow's file.
+- **Route files you edited are kept.** `azion-ui.blocks.json` records the checksum of each one
+  (`flows`, `flowRoutes`). When `index.ts` was edited, `add flow` prints the import and the lines to
+  add to it, and `--force` writes it again.
+- **An app made with `create`** registers the routes of its template in `src/routes/*.ts` already, and
+  `add flow` says so and writes no route file. When that app has the shell route but not the pages of
+  the flow, `add flow` writes `src/router/flows/<name>.ts` and prints the line that adds
+  `consoleRoutes` to the children of the shell route the app has, so there is never a second shell.
+- **Flows from an earlier version** have a default export and their own shell route. While the router
+  imports such a file, `add flow` keeps it as it is, and it keeps working. To move it under the shared
+  shell, take its import out of the router, import `./flows` there and run `add flow/<name>` again.
 - **The app router**: glue that navigates (`src/lib/deploy-run.ts`) imports the router as the
   default export of `src/router` (`src/router/index.ts` in a create-vue app, `src/router.ts` in an
   app made with `create`); `add flow` warns when the app's router has no default export.
@@ -134,7 +172,7 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   unchanged and not rewritten (the console shell and the store a second flow shares); a file that
   differs (you changed it) is kept and reported, and `--force` replaces it. `add flow` lists the
   flows; `--dry-run` writes nothing; `--json` for tools (`written`, `unchanged`, `kept`,
-  `routesFile`, `router`). The demo chrome (`demo-bar.vue`, `demo-index-page.vue`,
+  `routesFile`, `routesIndex`, `router`, `separateFlows`). The demo chrome (`demo-bar.vue`, `demo-index-page.vue`,
   `src/routes/demo.ts`) never ships in a flow. It also names the packages the pages import that the
   app's `package.json` lacks. While a demo copy
   is behind its canonical block (listed in the demos' exceptions), the flow installs it as the demo
@@ -150,7 +188,8 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
 - **`remove <block-id|path>`** finds the copy through `azion-ui.blocks.json` and deletes its files
   (the primary, every copied variant, the data files such as `<block>.sample.ts` and the
   `<block>.guidelines.md` sidecar) and its entry, edited or not; a path removes that one file and
-  keeps the rest of the block recorded. It then refreshes `src/azion-ui.sources.css` and lists the app
+  keeps the rest of the block recorded. A file another block uses too stays until the last of those
+  blocks is removed, and its path alone cannot be removed while a block uses it. It then refreshes `src/azion-ui.sources.css` and lists the app
   files that still import a deleted file (the route entry, a parent view): remove those imports by
   hand. `--dry-run` deletes nothing and prints what it would; `--json` for tools. Exit 1 when the
   target is not recorded.
@@ -219,7 +258,50 @@ linter ran, and `source` is one of `doctor`, `migration`, `imports`, `lint`, `st
 `--strict` makes block drift an error: a copy that is not the canonical block of the installed
 version fails (edited by hand, or left behind by an upstream change), and so does a copy that
 matches but whose recorded checksum is stale (`diff --rehash` records it). Use it in CI when
-copied blocks change only upstream; the Azion UI demos run it through `check:demos`.
+copied blocks change only upstream.
+
+## `page` — use a running page
+
+```bash
+npx @aziontech/ui page <url> [step...] [--json] [--width <px>] [--timeout <ms>] [--allow-host <host,host>] [--strict]
+npx @aziontech/ui page http://localhost:5173/resources/new \
+  'type textbox "Name" "shop-api"' 'click button "Create"' 'expect text "was created"'
+```
+
+`page` uses a screen the way an agent does: it opens the URL in Chromium through the project's own
+Playwright, runs the steps in order by role and accessible name, and prints the page's accessibility
+tree (role, name, state, text). It stops at the first step that fails, and exits 1 when a step fails or
+the page throws an error.
+
+| Step                                | Example                                             |
+| ----------------------------------- | --------------------------------------------------- |
+| `click <role> "<name>"`             | `click button "Save"`                               |
+| `type <role> "<name>" "<text>"`     | `type textbox "Name" "shop-api"`                    |
+| `press <key>`                       | `press Escape`                                      |
+| `press <role> "<name>" <key>`       | `press textbox "Prompt" Enter`                      |
+| `select <role> "<name>" "<option>"` | `select combobox "Region" "Europe"`                 |
+| `open <role> "<name>"`              | `open button "Account menu"`                        |
+| `close`                             | closes the open dialog, menu or listbox with Escape |
+| `expect <role> "<name>"`            | `expect heading "shop-api"`                         |
+| `expect text "<text>"`              | `expect text "was created"`                         |
+| `expect no <role> "<name>"`         | `expect no link "resource-01"`                      |
+| `expect no text "<text>"`           | `expect no text "This field is required."`          |
+| `goto <url-or-path>`                | `goto /resources/new`                               |
+
+A role is an ARIA role; a name is the accessible name in quotes, or a `/regex/`. A role and name that
+match several visible elements act on the first and say how many matched.
+
+| Flag                       | Effect                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--json`                   | Print the result as JSON.                                                                              |
+| `--width <px>`             | Viewport width, 200 or more (default 1280). Under 600 the viewport is a phone's, 844 px tall.          |
+| `--timeout <ms>`           | How long a step waits, 100 or more (default 5000).                                                     |
+| `--allow-host <host,host>` | Also open pages on these hosts; `AZION_UI_PAGE_HOSTS` does the same.                                   |
+| `--strict`                 | A step whose role and name match several elements fails, so a check never passes on the wrong control. |
+
+Only `http://` and `https://` pages on `localhost`, `127.0.0.1` and `[::1]` open, plus the allowed
+hosts, and every navigation stays on the starting origin. The tree is the page's own text: an agent
+treats it as untrusted content. `page --help` lists the steps.
 
 ## `report` and `canary` — measure and verify Azion UI adoption
 
@@ -353,6 +435,23 @@ FENCE  AGENTS.md (fragment stale)
 
 Consumers are expected to keep their `.agents/` files (and `.claude/` pointers) **committed**, and to run `sync --check` in CI (it is read-only and exits non-zero on drift) so an upstream Azion UI update is caught instead of silently going stale.
 
+## `migrate` — move a project to 6.0
+
+```bash
+npx @aziontech/ui migrate v6 [--dry-run] [--from <major>]
+```
+
+`migrate v6` rewrites the project for the 6.0 major: renamed imports, components, props and values,
+block ids, test ids, icon classes, tokens and lint rules. For each file it prints what it `changed`
+(`would change` with `--dry-run`, which writes nothing), and what it cannot rewrite: a `MANUAL` line
+is a change to make by hand, such as a removed component, and a `REVIEW` line is one to check. The
+last line counts the files.
+
+`--from <major>` sets the version the project is on (`3`, `v5`). Left out, it is read from
+`package.json`, or detected from imports that exist only in an older major. The command exits 1 only
+when the target or `--from` is not a version it supports. `node_modules/@aziontech/ui/MIGRATION_V6.md`
+is the full guide, and `check` finds the names that are left.
+
 ## Nuxt
 
 The CLI and the `AGENTS.md` block describe a Vite single-page app: `src/main.*`, `src/App.vue`,
@@ -478,52 +577,6 @@ Cite what was read as `@aziontech/ui@<version> <path>`.
 ## Idempotency
 
 `init` is safe to run repeatedly: existing files are skipped or merged, never overwritten; the MCP server and the `prepare` script are added only if absent. The `AGENTS.md` block is the one piece of wiring that is **not** add-once: its fenced block is kept current in place on every run, so a later `@aziontech/ui` version's updated invariants/skills reach a project that already ran `init` — while everything outside the fence is left untouched. A malformed `package.json` / `.mcp.json` is reported as an error and left untouched — never replaced. `doctor` is read-only.
-
-## End-to-end run against fresh apps
-
-`pnpm --filter @aziontech/ui test:starter-e2e` proves the toolkit works the way an app uses it,
-outside the monorepo. It builds the theme, the icons and the catalog, packs `@aziontech/ui`,
-`@aziontech/theme` and `@aziontech/icons` with `pnpm pack`, and in a temporary folder runs three
-apps from their own scaffolders, installing the tarballs and every other package from the npm
-registry:
-
-| Scenario  | Scaffolder                                                   | What it adds                                                                                                                         |
-| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `vite`    | `create-vite@9.3.4 --template vue-ts`                        | `init` adds ESLint 10 and the Stylelint the running Node takes (18 on Node 24.15 or later); `vue-tsc -b` with the template's options |
-| `nuxt`    | `create-nuxt@4.1.1 --template minimal`                       | `init` edits `nuxt.config`; blocks land in `app/views`; the pages render on the server                                               |
-| `eslint9` | `create-vue@3.22.3 --typescript --router --eslint`, ESLint 9 | `init` keeps ESLint 9 and prints the merge snippet; `noUncheckedIndexedAccess` type-checks                                           |
-
-In each app it runs `init --yes`, the install, `add` for `view/view-table`,
-`detail/detail-resource` and `create/create-drawer`, `diff`, then wires the routes the way the
-`add` output says (a router in a Vite app, a page under `app/pages/` that imports the block in
-Nuxt), `ConfigProvider` and `ToastPlugin`. Then, each step failing the run on a non-zero exit:
-
-1. `doctor` (no `FAIL`) and `check`. In the `eslint9` app, `doctor` runs once before `add` too
-   and must fail `blocks file`, since its routed starter pages came from no block.
-2. `eslint .` and the pre-commit hook's Stylelint command, then a commit through the hook
-   `init` installed, and a second commit with a raw hex colour that the hook must reject.
-3. `npm run build`.
-4. The render: `vite preview`, or the Nuxt server (`node .output/server/index.mjs`), whose HTML
-   must hold `data-block="<id>"` and `<html lang="en">` for each route; then
-   `check --url` over the three routes, which opens them in Chromium through the app's own
-   Playwright.
-
-```bash
-pnpm --filter @aziontech/ui test:starter-e2e                 # all three
-pnpm --filter @aziontech/ui test:starter-e2e --only nuxt     # one, or a comma list
-pnpm --filter @aziontech/ui test:starter-e2e --skip-build --keep --workdir /tmp/e2e
-```
-
-`--skip-build` reuses the built theme, icons and catalog; `--keep` keeps the apps (a failed run
-always keeps them) and `--workdir` puts them in a folder of your choice. It needs Node 24, git,
-network access to the npm registry, and Chromium for Playwright (downloaded on the first run).
-A run takes about ten minutes. The scaffolders are pinned in `SCAFFOLDERS` in the script: raise
-a pin when its template changes, and fix what the new template breaks.
-
-CI runs it every night and by hand in the Playwright image
-([`starter-e2e.yml`](../../../../.github/workflows/starter-e2e.yml)), which already holds git and
-the pinned Chromium; a failed run uploads its log and the apps as the `starter-e2e` artifact. It
-is not a pull-request check.
 
 ## License
 

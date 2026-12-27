@@ -41,7 +41,7 @@ export default routes
 const TSCONFIG = {
   compilerOptions: {
     target: 'ES2022',
-    lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+    lib: ['ES2023', 'DOM', 'DOM.Iterable'],
     module: 'ESNext',
     moduleResolution: 'Bundler',
     resolveJsonModule: true,

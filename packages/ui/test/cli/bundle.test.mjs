@@ -402,7 +402,9 @@ test('the bundle is read from the repo-root layout: skills/, rules/, agents/, fr
   assert.ok(bundle.includes('agents/azion-ui-advisor.md'))
   assert.ok(bundle.includes('skills/azion-ui-product-screens/references/console-screens.md'))
   assert.ok(!bundle.includes('skills/azion-ui-azion-resources/SKILL.md'))
-  assert.equal(bundle.filter((rel) => rel.startsWith('skills/')).length, 28)
+  const onDisk = walkMarkdownRelative(join(AI_TEMPLATES, 'skills')).map((rel) => `skills/${rel}`)
+  assert.ok(onDisk.length >= 28)
+  assert.deepEqual(bundle.filter((rel) => rel.startsWith('skills/')).sort(), onDisk.sort())
 })
 
 test('copyAiBundle writes skills/, rules/, agents/ and fragments/ only — no legacy cli-templates/ copy', () => {
