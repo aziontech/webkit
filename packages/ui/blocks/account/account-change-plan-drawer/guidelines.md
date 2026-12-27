@@ -49,7 +49,7 @@ Says why the user is here before the cards: `Compare what each tier includes bef
 
 ### I. Plan — `Card` (required)
 
-One per tier, and every tier has the same head: the plan name as the card title (`text-title-sm`, sentence case, never a spaced uppercase eyebrow), the `Current plan` `Tag` beside it on the current tier, then the price in the body font with tabular numbers (`text-heading-md tabular-nums`) and its period in muted body text, the details line, and a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`). The marketing `PricingCard`, with its eyebrow, stays on the public pricing bands.
+One per tier, and every tier has the same head: the plan name as the card title (`text-title-sm`, sentence case, never a spaced uppercase eyebrow), the `Current Plan` `Tag` beside it on the current tier, then the price in the body font with tabular numbers (`text-heading-md tabular-nums`) and its period in muted body text, the details line, and a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`). The marketing `PricingCard`, with its eyebrow, stays on the public pricing bands.
 
 ### J. Divider — `Separator` (required)
 

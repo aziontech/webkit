@@ -326,13 +326,6 @@
     "/frame/block/auth/auth-sign-in/invite @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
-    "/frame/block/auth/auth-sign-in/locked @desktop": [
-      "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
-    ],
-    "/frame/block/auth/auth-sign-in/locked @phone": [
-      "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
-      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
     "/frame/block/auth/auth-sign-in/mfa-code @desktop": [
       "tap-target|a[data-testid=\"link\"] \"Sign in with another account\"",
       "tap-target|button[data-testid=\"button\"] \"Use a recovery code\""
@@ -341,17 +334,7 @@
       "tap-target-touch|a[data-testid=\"link\"] \"Sign in with another account\"",
       "tap-target-touch|button[data-testid=\"button\"] \"Use a recovery code\""
     ],
-    "/frame/block/auth/auth-sign-in/no-access-token @phone": [
-      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
     "/frame/block/auth/auth-sign-in/personal-token @phone": [
-      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
-    "/frame/block/auth/auth-sign-in/rate-limited @desktop": [
-      "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
-    ],
-    "/frame/block/auth/auth-sign-in/rate-limited @phone": [
-      "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
     "/frame/block/auth/auth-sign-in/rejected-token @phone": [
@@ -361,13 +344,6 @@
       "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
     ],
     "/frame/block/auth/auth-sign-in/server-error @phone": [
-      "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
-      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
-    "/frame/block/auth/auth-sign-in/service-unavailable @desktop": [
-      "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
-    ],
-    "/frame/block/auth/auth-sign-in/service-unavailable @phone": [
       "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
@@ -385,13 +361,6 @@
       "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
     ],
     "/frame/block/auth/auth-sign-in/submitting @phone": [
-      "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
-      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
-    "/frame/block/auth/auth-sign-in/timeout @desktop": [
-      "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
-    ],
-    "/frame/block/auth/auth-sign-in/timeout @phone": [
       "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
@@ -651,9 +620,6 @@
       "truncated-label|button[data-testid=\"item\"] \"CREATE TABLE IF NOT EXISTS customers ( i\"",
       "truncated-label|button[data-testid=\"item\"] \"CREATE TABLE IF NOT EXISTS orders ( id I\"",
       "truncated-label|button[data-testid=\"item\"] \"SELECT id, name, email, created_at FROM \""
-    ],
-    "/frame/block/view/view-query-editor/row-no-match @phone": [
-      "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""
     ],
     "/frame/block/view/view-query-editor/table-data @phone": [
       "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""

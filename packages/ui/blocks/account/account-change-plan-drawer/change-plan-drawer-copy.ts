@@ -4,7 +4,7 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   billingPeriod: 'Billing period',
   monthly: 'Monthly',
   yearly: 'Yearly',
-  currentPlan: 'Current plan',
+  currentPlan: 'Current Plan',
   noPlans: 'No plans to compare',
   noPlansDescription: 'No other plan is available to this account right now.',
 

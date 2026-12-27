@@ -21,7 +21,7 @@ export const TEAM_PERMISSIONS_COPY = {
   columnStatus: 'Status',
   columnActions: 'Actions',
   teamSettings: 'Team settings',
-  allPermissions: 'All permissions',
+  allPermissions: 'All Permissions',
   statusActive: 'Active',
   statusInactive: 'Inactive',
   edit: 'Edit',

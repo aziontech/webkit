@@ -176,6 +176,8 @@ const CENTRED_ON_PURPOSE: Record<string, string> = {
   'account/account-users/only-owner': 'the list has a row; the nudge below it keeps its height',
   'detail/detail-domains-card/empty': 'a card placed inside a detail page, not a page of its own',
   'detail/detail-domains-card/error': 'a card placed inside a detail page, not a page of its own',
+  'detail/detail-production-checklist/empty':
+    'a card placed inside a project page, not a page of its own',
   'detail/detail-version/not-found': 'a whole-page state, centred in the page',
   'view/view-query-editor/no-tables': 'centred in the editor pane on purpose',
   'view/view-query-editor/tables-unavailable':

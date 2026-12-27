@@ -387,7 +387,7 @@
 <template>
   <div
     data-block="edit/edit-schema"
-    class="flex flex-col gap-(--spacing-md) p-(--spacing-md)"
+    class="flex min-w-0 flex-1 flex-col gap-(--spacing-md) p-(--spacing-md)"
   >
     <SchemaColumnsTable
       :table="table"

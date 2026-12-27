@@ -310,6 +310,7 @@
           icon="az az-user"
           :title="copy.notFoundTitle"
           :description="copy.notFoundDescription"
+          class="flex-1"
           data-testid="detail-customer__not-found"
         />
         <div

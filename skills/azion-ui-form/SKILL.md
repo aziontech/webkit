@@ -22,7 +22,7 @@ rejects input. It owns **layout, labels, grouping, validation semantics, and sub
 This page holds what every form needs: the control table, the two layouts and the rules. Open one
 reference from "Read next" for the part you are building.
 
-## When to use
+## When to invoke
 
 - Building or reviewing any create or edit page, settings panel, drawer form, or multi-field form.
 - The user asks "is this form accessible", "wire up the labels", "the screen reader skips this",

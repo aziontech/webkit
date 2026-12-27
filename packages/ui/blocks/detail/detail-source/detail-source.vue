@@ -329,9 +329,10 @@
           />
           <div
             v-else-if="!file"
-            class="flex min-h-0 flex-1 items-center justify-center p-(--spacing-md)"
+            class="flex min-h-0 flex-1 flex-col p-(--spacing-md)"
           >
             <EmptyState
+              class="flex-1"
               icon="az az-file"
               :title="view === 'diff' ? copy.noChangesTitle : copy.noFileTitle"
               :description="view === 'diff' ? copy.noChangesDescription : copy.noFileDescription"

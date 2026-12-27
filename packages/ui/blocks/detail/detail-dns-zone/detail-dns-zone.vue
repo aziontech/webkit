@@ -244,7 +244,7 @@
     >
       <EmptyState
         bordered
-        fill
+        class="flex-1"
         icon="az az-edge-dns"
         :title="copy.notFoundTitle"
         :description="copy.notFoundDescription"

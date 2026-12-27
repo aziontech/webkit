@@ -52,7 +52,7 @@ grows a third level under it. Build the tree as `SidebarMenu` data (`groups`, `t
 `groups`), and derive `active-key` and `v-model:path` from the route, so Back, Forward and deep links
 select the right row ([Links and Vue Router](#links-and-vue-router)).
 
-**Don't** repeat a resource's pages in a second menu. A policy page with a rail that drills into the
+Do not repeat a resource's pages in a second menu. A policy page with a rail that drills into the
 default policy's pages, a breadcrumb, `PageTabs` and a `SidebarMenu` of the same pages in a left
 column shows four navigations at once: the rail marks one policy's page while the content shows
 another's, and the table keeps less than half of the width. Instead the rail drills into Security and
