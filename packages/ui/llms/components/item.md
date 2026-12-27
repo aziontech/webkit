@@ -1,6 +1,6 @@
 ---
 title: Item
-description: "Use Item rows for a short list of mixed rows (title, description, actions) that do not share columns; read-only label/value facts about one resource are KeyValueList, records compared across columns are a Table, and w…"
+description: "Use Item rows for a short list of mixed rows that do not share columns."
 import: "@aziontech/ui/item"
 structure: composition
 stability: ga
@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/item.json
 - Import (dot notation): `import Item from '@aziontech/ui/item'`
 - Root only (tree-shakeable): `import ItemRoot from '@aziontech/ui/item-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [item.json](item.json)
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)

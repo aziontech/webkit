@@ -20,7 +20,7 @@ It belongs here, not in each shell: the interaction is not small (a pointer drag
 | `expandAriaLabel` | `string` | `''` | Accessible name for the control and the grab bar that bring a collapsed rail back. Empty uses the locale catalog (`Expand sidebar`). |
 | `resizeAriaLabel` | `string` | `''` | Accessible name for the drag handle separator. Empty uses the locale catalog (`Resize sidebar`). |
 
-Two-way values (`v-model:open`, `v-model:width`) are in [v-model](#v-model).
+Two-way values (`v-model:open`, `v-model:width`) are in [v-model](../sidebar.md#v-model).
 
 ## Slots
 

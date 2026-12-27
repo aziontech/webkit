@@ -1,6 +1,6 @@
 # TopBarCreation (`top-bar/top-bar-creation`)
 
-> The console bar for the focused creation shell: create, import and deploy-template flows that run without the navigation rail (edit and settings pages stay in the console shell). A `AppHeader` in its default `content` placement, spanning the whole window. Start: a small back link with a `Tooltip`, the brand and the breadcrumb of where the flow lives. End: the account avatar alone, opening the account `DropdownMenu`, so the signed-in user stays visible. The bar carries no search, Create or Agent: the flow is the one thing on screen. Every one-screen create page (SinglePageCreate), every stepped one (MultipageCreate, with its CreateAndDeploy wizard), the deploy flows (DeployTemplate) and the Creation Center (`create/create-hub`) render it. The back button returns to the list the flow started from and emits `back` (event, href), so the app routes it through the router and the leave guard asks first; a wizard drops it and the crumb once they reach the provisioning and success screens. Built from `AppHeader`, `Breadcrumb`, `IconButton`, `Tooltip`, `AppHeaderAccount`, `DropdownMenu` and `Brand`.
+> The bar of a create, import or deploy flow, which runs without the console's navigation. People see where the flow lives, go back to the list it started from, and reach their account. It carries no search and no Create. Use it on every focused flow; signed-out screens use `top-bar/top-bar-auth`.
 
 - Surface: app
 - Source: `blocks/top-bar/top-bar-creation/top-bar-creation.vue` in `@aziontech/ui`
@@ -54,11 +54,11 @@ Names the icon-only back link with the same text as its `aria-label` (`Back to r
 
 ## Data
 
-The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the sample user the bar renders when `account` is left out.
+The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the user the preview passes. With `account` left out the bar shows no avatar and no menu, never a sample.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `account` | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. |
+| `account` | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. Left out, the bar shows no account. |
 | `backHref` | `string` | Where the back control goes (`/resources`); empty hides it on terminal screens. |
 | `backLabel` | `string` | The back control's name and tooltip (`Back to resources`). |
 | `homeHref` | `string` | Where the brand goes (`/home`). |
@@ -77,6 +77,7 @@ To go live, pass the session's user and the list the flow started from:
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
 
+  import { useSession } from '@/api'
   import TopBarCreation from './top-bar-creation.vue'
 
   const router = useRouter()
@@ -85,7 +86,7 @@ To go live, pass the session's user and the list the flow started from:
     event.preventDefault()
     router.push(href)
   }
-  const onAccount = (event: Event, value: unknown) => {
+  const onAccount = (_event: Event, value: unknown) => {
     if (value === 'logout') signOut()
   }
 </script>
@@ -103,7 +104,7 @@ To go live, pass the session's user and the list the flow started from:
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts`: the bar does not import it.
 
 ## Do
 
@@ -114,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Don't
 
+- Don't leave `account` out once the session is known: the avatar tells people they are still signed in.
 - Don't render the navigation rail or a second header under this one.
 - Don't add Create, search or the Agent button: they invite the user to start a second task.
 - Don't make the last crumb a link.
@@ -147,8 +149,8 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the files below)
-- `CreateHub` — The Creation Center header: the back control returns Home and the crumb is the single current page.
-- `Terminal` — A creation wizard once the last step is submitted: the provisioning and success screens keep only the brand and the avatar, with no back control and no crumb.
+- `CreateHub` — Use on the first screen of the flow, reached from Home: pass Home in `backHref` and `backLabel`, and one crumb for the page.
+- `Terminal` — Use on the progress and success screens, once there is nothing to go back to: pass an empty `backHref` and no crumbs.
 
 Each variant is the same screen in another state: `get_block("top-bar/top-bar-creation", { variant })`, or the file under `blocks/top-bar/top-bar-creation/variants/`.
 

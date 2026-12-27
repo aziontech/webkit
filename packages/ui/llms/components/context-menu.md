@@ -169,7 +169,7 @@ the area that opens the menu. Renders a block `div` that carries `data-testid` (
   - Focus on close after a pointer opened the menu: the focusable element at or around the pressed spot inside the area, else the first focusable element in the area, else the element that held focus before the menu opened (never `body`), so a right-click on an area with nothing focusable does not drop focus.
 - ARIA: the panel is `role="menu"` named by `aria-label` when set; items are `menuitem` / `menuitemcheckbox` / `menuitemradio` (shared parts). The trigger area keeps no role: it is a region of content, and the context menu is a shortcut layer over controls that are reachable on their own.
 - Teleported panel: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
-- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `menu-button`.
 
 ## Right-to-left
 
@@ -181,7 +181,6 @@ the area that opens the menu. Renders a block `div` that carries `data-testid` (
 - Container queries: none; the panel is sized between `--container-3xs` and `--container-2xs`.
 - Narrow (≤ 640 px or a narrow container): the placement picks the corner with room and keeps the panel inside the viewport; labels truncate.
 - Touch: a 500 ms long-press opens the menu at the touch point, so the right-click has a touch path; rows are 44 px on a coarse pointer.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

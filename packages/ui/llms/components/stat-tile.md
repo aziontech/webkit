@@ -1,6 +1,6 @@
 ---
 title: "Stat Tile"
-description: "Use StatTile to show one headline metric (figure, delta, sparkline) in product UI; the strip of related metrics is a StatTileGroup, one value against a range with thresholds is a GaugeChart, and a money amount on its…"
+description: "Use StatTile to show one headline metric in product UI; the strip of related metrics is a StatTileGroup, one value against a range with thresholds is a GaugeChart, and a money amount on its own is a CurrencyAmount."
 import: "@aziontech/ui/stat-tile"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/stat-tile.json
 
 - Import: `import StatTile from '@aziontech/ui/stat-tile'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [stat-tile.json](stat-tile.json)
 
 The delta reads good or bad for the metric, not merely up or down: `inverse` flips the polarity for metrics where a rise is bad (threats, errors, latency). A row of tiles sits above a dashboard's charts; without a `trend` the tile is the figure alone, the shape a usage strip uses. Inside a `StatTileGroup` the tiles become the cells of one card, split by dividers, with the delta aligned to the cell's end. `variant` picks the figure face: `mono` (the big-number mono figure of a usage strip) or `sans` (the large heading figure of a traffic summary).
@@ -38,7 +39,7 @@ The delta reads good or bad for the metric, not merely up or down: `inverse` fli
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `StatTile` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `StatTile` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <StatTile label="Blocked threats" value={48210} delta={12.4} />
@@ -48,7 +49,7 @@ The delta reads good or bad for the metric, not merely up or down: `inverse` fli
 { "component": "StatTile", "props": { "label": "Blocked threats", "value": 48210, "delta": 12.4 } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## When to use
 
@@ -117,10 +118,10 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Could not load (or beside the figure when neither the tile nor its group draws a band), never No data, neutral because the page's one danger `Alert` explains it and offers Try again. No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
+- Load states: the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Could not load (or beside the figure when neither the tile nor its group draws a band), never No data, neutral because the page's one danger `Alert` explains it and offers Try again. No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
 - Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null and the tile has a `trend` (or a sibling in its group shows a band), under the dash; `error` ("Could not load", neutral, because the danger `Alert` that explains the failure and offers Try again belongs to the page) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Could not load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
-- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (a tile with no `trend` that fails, alone or in a group with no bands, keeps its height: a dash and the Could not load `Tag` in its delta slot) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
-- Why a placeholder curve (reverses FR07): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
+- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (console review V2.1) (a tile with no `trend` that fails, alone or in a group with no bands, keeps its height: a dash and the Could not load `Tag` in its delta slot) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
+- Why a placeholder curve: a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row

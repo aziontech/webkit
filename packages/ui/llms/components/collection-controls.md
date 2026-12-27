@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/collection-controls.json
 
 - Import: `import CollectionControls from '@aziontech/ui/collection-controls'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [collection-controls.json](collection-controls.json)
 
 It works in both modes of `useCollection`. In client mode every control acts on the whole list. In server mode the host says what the server cannot do, and the row shows the reduced control instead of dropping it: `downloadScope="page"` labels Download "Download this page as CSV" (no `exportAll`, so only the loaded page is written), `downloadScope="none"` keeps the button disabled and focusable with the reason, and `filterableKeys` takes the properties the server cannot filter out of the suggestions and names them in a note under the row. The row never edits the query: `useCollection` does, when it gets the same keys as `propertyFiltering.filterableKeys`, by removing a token on such a property (from the URL or a default query) and announcing it, so nothing the person set disappears without a word. A list may lead the row with its own control (a saved-view `Select`) in the `leading` slot, and a list with no export at all sets `showDownload` to `false`; a list whose server cannot export keeps the button with `downloadScope="none"`. It replaces the controls part four blocks copied (`view/view-table`, `view/view-connectors`, `view/view-custom-pages`, `edit/edit-variables`); `TableToolbar`, `TableRefreshButton` and `TableExportButton` stay the controls that sit inside a `DataTable` toolbar and read its context.
@@ -154,7 +154,6 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 - Container queries: none: the row is a flex line where the filter takes the free width (`min-w-0 grow`) and the buttons keep their size.
 - Narrow (≤ 640 px or a narrow container): the filter shrinks first and its tokens wrap under the field (owned by `property-filter`); the three buttons stay on the row; the note wraps. A `leading` control takes its own line once the filter and buttons would get less than `--container-3xs`.
 - Touch: the buttons are 32 px with a 44 px hit area on `pointer: coarse` (`icon-button`); the tooltips repeat the accessible name and nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

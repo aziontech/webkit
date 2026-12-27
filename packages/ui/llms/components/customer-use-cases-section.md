@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/customer-use-cases-section.json
 
 - Import: `import CustomerUseCasesSection from '@aziontech/ui/customer-use-cases-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [customer-use-cases-section.json](customer-use-cases-section.json)
 
 ## Usage
@@ -85,7 +86,6 @@ json_url: https://design.azion.run/components/customer-use-cases-section.json
 
 ## States
 
-- Visual states: `default`
 - Empty: when `items` is empty the band renders nothing (not the title cell, not the frame) because a use-case band with no use cases is absent from the page, not an `empty-state`
 - The title cell spans two rows from `lg`, so four items fill a three-column grid exactly
 - An item with `href` renders its `feature-item` as a link to it, its headline closing on a trailing arrow; items without one stay plain cells
@@ -94,13 +94,12 @@ json_url: https://design.azion.run/components/customer-use-cases-section.json
 ## Accessibility
 
 - Keyboard map: `Tab` reaches the action link, then each linked use case in order; `Enter` follows it. Nothing else in the band is interactive.
-- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band > use cases. The overline is decorative text. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
+- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band → use cases. The overline is decorative text. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 
 ## Right-to-left
 
 - Layout: the composed `card-grid`, `registration-frame` and `feature-item` use logical utilities, so the intro cell sits at the inline start.
 - Icons: the trailing chevron of the action is the `button`'s own and follows its mirroring.
-- Keyboard: unchanged.
 
 ## Responsive
 

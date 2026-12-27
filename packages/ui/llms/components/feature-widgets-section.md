@@ -1,6 +1,6 @@
 ---
 title: "Feature Widgets Section"
-description: "The \"three ways to start\" band of a product page: a centered section title with up to two calls to action, over a bento grid where every cell is a live console scene (or an illustration) above a bold-led sentence and…"
+description: "The \"three ways to start\" band of a product page."
 import: "@aziontech/ui/feature-widgets-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
 
 - Import: `import FeatureWidgetsSection from '@aziontech/ui/feature-widgets-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [feature-widgets-section.json](feature-widgets-section.json)
 
 ## Usage
@@ -36,7 +37,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
       {
         title: 'Ask your coding agent.',
         description: 'Connect the Azion MCP servers to your agent.',
-        illustration: 'deploy-secure-mcp-server',
+        scene: { component: 'ConsoleMockup', props: { name: 'application-function' } },
         copy: {
           label: 'Copy prompt',
           text: 'Create a function that answers 401 when a request has no Authorization header.'
@@ -45,7 +46,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
       {
         title: 'Build it in the Console.',
         description: 'Write the handler in the editor and create it.',
-        illustration: 'build-applications',
+        scene: { component: 'ConsoleMockup', props: { name: 'functions-start' } },
         action: { label: 'Docs', href: '/docs' }
       }
     ]"
@@ -66,7 +67,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
 ## Do
 
 - Give each item an `action` (a link), a `copy` (text to put on the clipboard), or both when the reader may want the docs and the prompt.
-- On a product page give each item a `scene` naming a `ConsoleMockup` fragment (`{ component: 'ConsoleMockup', props: { name } }`); keep `illustration` for cells with no console to show.
+- On a product page give each item a `scene` naming a `ConsoleMockup` fragment (`{ component: 'ConsoleMockup', props: { name } }`). `illustration` is deprecated: keep it only on a page that already uses one.
 - Keep `copy.text` self-contained; it is what the reader pastes into their agent.
 - Set `anchor` when a hero button scrolls to this band.
 
@@ -110,7 +111,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
 - A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the state and its timer belong to `copy-prompt-button`. The button loads on demand, only when a cell carries `copy`, in a box of its own height, so nothing moves when it arrives. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-prompt-button` on the button, with the text selected in a read-only field

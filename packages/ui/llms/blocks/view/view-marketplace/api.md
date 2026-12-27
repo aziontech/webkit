@@ -18,7 +18,7 @@ Under the "More integrations" `h2` ("All integrations" while a filter is set, wh
 
 ### D. Integration tiles — `IntegrationCard`, `Button` (required)
 
-A `ul` grid, one to three tiles a row by width, of `IntegrationCard`: the logo, the name (the stretched target that emits `select`), "by" the publisher, two lines of description, the category as a secondary badge, the Installed tag from `installed`, and in the `action` slot an outlined small `Button`, Install for an available integration and Configure for an installed one, named with the integration (`Install Rate Guard`). Both the tile and its action open the drawer.
+A `ul` grid, one to three tiles a row by width, of `IntegrationCard`: the logo, the name (the stretched target that emits `select`), "by" the publisher, two lines of description, the category as a secondary badge, the Installed tag from `installed`, and in the `actions` slot an outlined small `Button`, Install for an available integration and Configure for an installed one, named with the integration (`Install Rate Guard`). Both the tile and its action open the drawer.
 
 ### E. No matching integrations — `ListState`, `Button` (required)
 
@@ -52,7 +52,7 @@ The second column is an `aside` named Integration details holding a one-column `
 
 ### J. Solution page — `Card`, `Select`, `Field`, `KeyValueList` (optional)
 
-The drawer's content as a page, for the integration's own URL (the variant renders `parts/solution-page.vue`, which adds `Tabs`, `Link`, `Table`, `Tag` and `StatusIndicator`). The `PageHeader` with a `Link` back to Marketplace in its `breadcrumbs` slot (so the title sits where every console page puts it), then `Tabs` for Overview (what it does and what it needs, under section headings smaller than the page title), Usage (how to set it up, with the setting names in code), Changelog (an ordered version history, newest first, `Latest` as an info `Tag`) and Applications (a `Table` of the applications running it with their version, `TableCellStatus` Up to date or Update available, and an `Update to <version>` button). Beside it, an install card: a required Application `Select` whose options carry an `Installed` or `Update available` `StatusIndicator` (installed and current ones are disabled) and a submit that reads Install or Update; under it the facts in `KeyValueList`. Install and Update are async runs with the same toast as the drawer (Configure, Open application). The page takes `integration` (`SolutionIntegration`; with one, Usage and Changelog hide, because their text belongs to the Waiting Room sample), `installs` (`SolutionInstall[]`), `applications` (`string[]`, the ones the Select offers; left out, only those in `installs`) and `running` (the application a run is on) and emits `install` (application, updating); the app runs it, raises the toasts and passes the new `installs`. The variant simulates the run.
+The drawer's content as a page, for the integration's own URL (the variant renders `parts/solution-page.vue`, which adds `Tabs`, `Link`, `Table`, `Tag` and `StatusIndicator`). The `PageHeader` with a `Link` back to Marketplace in its `breadcrumbs` slot (so the title sits where every console page puts it), then `Tabs` for Overview (what it does and what it needs, under section headings smaller than the page title), Usage (how to set it up, with the setting names in code), Changelog (an ordered version history, newest first, `Latest` as an info `Tag`) and Applications (a `Table` of the applications running it with their version, `TableCellStatus` Up to date or Update available, and an `Update to <version>` button). Beside it, an install card: a required Application `Select` whose options carry an `Installed` or `Update available` `StatusIndicator` (installed and current ones are disabled) and a submit that reads Install or Update; under it the facts in `KeyValueList`. Install and Update are async runs with the same toast as the drawer (Configure, Open application). The page takes `integration` (`SolutionIntegration`; left out, the page says Integration not found), `changelog` (`SolutionRelease[]`: `version`, `date` and `notes`, newest first; with none, the Changelog tab hides), a `usage` slot (left out, the Usage tab hides; `parts/waiting-room-usage.vue` is the one the variant passes), `installs` (`SolutionInstall[]`), `applications` (`string[]`, the ones the Select offers; left out, only those in `installs`) and `running` (the application a run is on) and emits `install` (application, updating); the app runs it, raises the toasts and passes the new `installs`. The variant simulates the run.
 
 ### K. Configure screen — `Field`, `Select`, `Alert`, `Button` (optional)
 
@@ -68,13 +68,13 @@ While `loading` is set, the Featured row and the heading of All integrations giv
 
 When `loadError` is set, a danger `Alert` with the reason and Try again (emits `retry`) takes the place of the Featured row, the filter and the tiles; the heading stays. When the catalog is `[]`, a medium `EmptyState` (the marketplace glyph, "No integrations yet", one sentence, an outlined Documentation link) takes the same place, so no empty heading, filter or grid shows.
 
-### Install toast — through `toast`
+### Outcomes — through `toast`
 
 Raised through `toast` with one id for the install, so progress turns into the outcome in place, and only while the drawer is closed: with it open, the header and the inline `Alert` carry the run, so no toast covers them; closing the drawer raises the toast for the run (an outcome once). Progress is `toast.loading` ("Installing Rate Guard on storefront…", "It keeps running while you work elsewhere."). Success is `toast.success`, closable, with Configure (reopens the drawer) and Open application (emits `open-application` with the integration and the application, for the app to navigate). Failure is `toast.error` with `duration: 0`, closable, with Edit (reopens the drawer) and Reinstall. Leaving the block dismisses it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
+The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the catalog and the applications the preview and the variants pass. With `integrations` left out the page says No integrations yet; with `applications` left out the drawer offers no Install.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -89,6 +89,7 @@ The block takes its records through props and emits every action; it fetches not
 | `activeKey` | `string` (`v-model`) | Id of the integration whose drawer is open; empty closes it. Bind it to the route to give each its URL. |
 | `defaultApplication` | `string` | Application a run already in flight, failed or finished was started on. |
 | `detailsHref` | `(integration) => string` | The page of an integration; the drawer header links it as View details. Left out or empty, no link shows. |
+| `labels` | `MarketplaceLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -98,10 +99,16 @@ The block takes its records through props and emits every action; it fetches not
 | `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates. |
 | `retry` | `(event)` | Try again in the catalog load-error `Alert`. |
 
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `header` |  | The catalog's page header; left out, the block's own title, description and Documentation link. |
+
 To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { installIntegration, reasonOf, useApplications, useIntegrations } from '@/api'
   import ViewMarketplace, { type MarketplaceInstall } from './view-marketplace.vue'
 
   const { data, pending } = useIntegrations()
@@ -110,7 +117,7 @@ To go live, render the block from a page that owns the requests and pass what th
   const installError = ref('')
   const installedOn = ref('')
 
-  const install = async (event: Event, { integration, application }: MarketplaceInstall) => {
+  const install = async (_event: Event, { integration, application }: MarketplaceInstall) => {
     installing.value = true
     installError.value = ''
     installedOn.value = ''
@@ -138,4 +145,4 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts` with the variants: the page imports neither.

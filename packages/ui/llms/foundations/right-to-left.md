@@ -62,5 +62,6 @@ UI built on `@aziontech/ui` works in right-to-left languages (Arabic, Hebrew, Pe
 
 ## Notes
 
-- A `scope: general` standard: it applies to any component in an app that uses Azion UI, not only to Azion UI's own.
+- It applies to any component in an app that uses Azion UI, not only to Azion UI's own.
+- Blocked by the `azion-ui/no-physical-direction` ESLint rule (error, autofix to the logical utility).
 - The rule reads class strings: static `class`, `:class`, `class`/`className` in JSX and Astro, and `cn`/`clsx`/`cva`/`tv` arguments. A class assembled from variables is a review concern.

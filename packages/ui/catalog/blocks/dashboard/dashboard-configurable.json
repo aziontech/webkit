@@ -2,22 +2,22 @@
  "variants": [
   {
    "name": "Editing",
-   "summary": "Edit mode. Drag a card by its handle onto another to swap their order, or drag its corner to change the span and the height. Focus the handle and use the arrow keys to move a card, or focus the corner and use Left and Right for the span, Up and Down for the height.",
+   "summary": "Use to open the board ready to arrange: bind `v-model:editing` to true. Cards move and resize by pointer or keyboard.",
    "file": "blocks/dashboard/dashboard-configurable/variants/editing.vue"
   },
   {
    "name": "Loading",
-   "summary": "While the data loads, every chart renders its own Skeleton inside its card, so the layout holds its shape.",
+   "summary": "Use while the data loads: pass `loading`. Each card keeps its place and holds a Skeleton.",
    "file": "blocks/dashboard/dashboard-configurable/variants/loading.vue"
   },
   {
    "name": "Empty",
-   "summary": "Nothing recorded yet. One bordered page-level EmptyState, No requests yet with Create application as the next step, replaces the grid and its layout controls instead of repeating the same empty card six times.",
+   "summary": "Use when nothing was recorded yet: one empty state offers Create application instead of six empty cards.",
    "file": "blocks/dashboard/dashboard-configurable/variants/empty.vue"
   },
   {
    "name": "Error",
-   "summary": "The request for the cards failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
+   "summary": "Use when the cards could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/dashboard/dashboard-configurable/variants/error.vue"
   }
  ],

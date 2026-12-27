@@ -167,7 +167,6 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
 - A `Checkbox` or a `Switch` in a cell keeps its own size at every width, at the start of the cell and centered on its height; every other control fills the cell.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

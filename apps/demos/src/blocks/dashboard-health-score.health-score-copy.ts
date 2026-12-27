@@ -44,6 +44,16 @@ export const HEALTH_SCORE_COPY = {
   realUserTitle: 'Real-user monitoring',
   realUserDescription: 'Real-user timings collected in the browser, for the selected period.',
   realUserTimings: (window: string) => `Real-user timings, ${window}`,
+  pageLoadTime: 'Page load time',
+  pageLoadTimeHint: 'Median time to load the page, as measured in the browser.',
+  largestContentfulPaint: 'Largest contentful paint',
+  largestContentfulPaintHint:
+    'Median time until the largest element on the page is painted, across sessions. Good is 2.5 s or less, poor over 4 s.',
+  interactionToNextPaint: 'Interaction to next paint',
+  interactionToNextPaintHint:
+    'Median time from a click, tap or key press to the next frame the page paints. Good is 200 ms or less, poor over 500 ms.',
+  sessions: 'Sessions',
+  sessionsHint: 'Real-user sessions measured in the period.',
   ratingGood: 'Good',
   ratingNeedsImprovement: 'Needs improvement',
   ratingPoor: 'Poor',

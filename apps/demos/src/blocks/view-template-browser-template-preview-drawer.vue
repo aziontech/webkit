@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CodeBlock from '@aziontech/ui/code-block'
   import DocProse from '@aziontech/ui/doc-prose'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -33,11 +32,9 @@
   const open = defineModel<boolean>('open', { default: false })
 
   defineSlots<{
-    /** The template's README, in the documentation type scale; left out, the sample README. */
+    /** The template's README, in the documentation type scale. */
     readme(props: { template: TemplateBrowserTemplate }): unknown
   }>()
-
-  const LOCAL_COMMANDS = 'npm install\nnpm run dev'
 
   const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
 </script>
@@ -103,20 +100,7 @@
                   <slot
                     name="readme"
                     :template="template"
-                  >
-                    <h4>{{ copy.readmeDeployTitle }}</h4>
-                    <p>{{ copy.readmeDeployBody }}</p>
-                    <h4>{{ copy.readmeLocalTitle }}</h4>
-                    <CodeBlock
-                      :code="LOCAL_COMMANDS"
-                      language="bash"
-                    />
-                    <h4>{{ copy.readmeSettingsTitle }}</h4>
-                    <ul>
-                      <li>{{ copy.readmeSettingsBuild }}</li>
-                      <li>{{ copy.readmeSettingsEnvironment }}</li>
-                    </ul>
-                  </slot>
+                  />
                 </DocProse>
               </template>
             </Card>

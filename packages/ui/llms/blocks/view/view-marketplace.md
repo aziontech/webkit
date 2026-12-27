@@ -1,6 +1,6 @@
 # ViewMarketplace (`view/view-marketplace`)
 
-> The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer` (`v-model:activeKey`, the id of the open integration; empty is closed). Its header carries the logo, the name, by the publisher and the state (Available, Installing on <application>, Installed, Installed everywhere) beside the actions: Configure once it runs somewhere, and Install, or Install on another once installed, a `DropdownMenu` of the applications with the ones that already run it disabled. The body is two columns once the panel is wide enough: the content (the inline outcome `Alert`, the description, Overview and Permissions) and, sticky while it scrolls, a `KeyValueList` of Status, Installed on, Publisher, Category, Context, Version, Updated and Documentation. Install is an async run (`state/state-async-submit`): the Install button shows `loading` and the header says Installing, the outcome lands as an inline `Alert` in the drawer, and once the drawer closes a toast follows the person; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The catalog of integrations people install on an application they already have: featured cards, a filter, tiles, and a drawer to read and install one. Use it for add-ons to something that exists. To start a new project from a template, use `view/view-template-browser`.
 
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
@@ -44,17 +44,19 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - K. Configure screen — `Field`, `Select`, `Alert`, `Button` (optional)
 - L. Loading catalog — `Card`, `Skeleton` (required)
 - M. Failed and empty catalog — `Alert`, `EmptyState`, `Button` (required)
-- Install toast — through `toast`
+- Outcomes — through `toast`
 
 What each part takes: [view-marketplace/api.md](view-marketplace/api.md#building-blocks).
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
+The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the catalog and the applications the preview and the variants pass. With `integrations` left out the page says No integrations yet; with `applications` left out the drawer offers no Install.
 
-Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`, `detailsHref`.
+Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`, `detailsHref`, `labels`.
 
 Event: `select`, `update:activeKey`, `install`, `open-application`, `retry`.
+
+Slot: `header`.
 
 Every prop, event and type, with the go-live code: [view-marketplace/api.md](view-marketplace/api.md#data).
 
@@ -108,11 +110,10 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 
 ## States
 
-- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and an application in its Install menu emits `install`; `installing`, `error` and `installedApplication` show its outcome.
+- Default: `integrations` and `applications` given; Featured, More integrations, the filter and the tiles; a tile opens the drawer and an application in its Install menu emits `install`; `installing`, `error` and `installedApplication` show its outcome.
 - Detail: `activeKey="request-signer"`; the drawer on Request Signer, Available, with the primary Install menu, the content and the sticky details.
 - Installing: `installing`, with `defaultApplication="storefront"`; the header reads Installing on storefront, Install is `loading` and the details say Installing.
-- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure and Install on another, storefront under Installed on; once the drawer closes, the success toast with Configure and Open application.
-- AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
+- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure and Install on another, storefront under Installed on; once the drawer closes, the success toast with Configure and Open application. An integration that was installed before opens the same way, with no Alert (`activeKey="waiting-room"`: Waiting Room runs on storefront, disabled in the Install on another menu).
 - InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
 - Error: `loadError`; the catalog failed to load; the danger Alert with Try again replaces the catalog.
@@ -132,17 +133,16 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 ## Variants
 
 - `Default` — primary (the files below)
-- `Detail` — The drawer open on Request Signer: Available in the header with the primary Install menu, the description, Overview and Permissions beside the sticky details.
-- `Installing` — Install is running on storefront: the header reads Installing on storefront, the Install button shows loading and the details say Installing.
-- `Installed` — The install succeeded on storefront: the success Alert at the top of the content, the Installed tag, Configure beside Install on another, storefront under Installed on, and the success toast once the drawer closes.
-- `AlreadyInstalled` — An integration that already runs on storefront (Waiting Room): the Installed tag, Configure and the outlined Install on another menu, with storefront disabled in it.
-- `InstallError` — The install failed on checkout: the danger Alert with the reason and Reinstall at the top of the content, and the permanent toast with Edit and Reinstall once the drawer closes.
-- `NoMatch` — The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium ListState offers Clear filters.
-- `Loading` — The catalog is loading: the integration search is disabled and skeleton integration tiles hold the grid.
-- `Error` — The catalog could not load: the heading stays and a danger Alert with Try again takes the place of the Featured row, the filter and the tiles; Try again emits `retry`.
-- `Empty` — No integration is published for the account: the heading stays and a medium EmptyState with the marketplace glyph and Documentation takes the place of the Featured row, the filter and the tiles.
-- `SolutionPage` — The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` marks each application Installed or Update available with a `StatusIndicator`. Install and Update are async runs that end in a toast with Configure and Open application.
-- `Configure` — The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) as `SettingsRow`s in a flush `Card` per `SettingsGroup`, errors after Save with a summary `Alert`, and the floating `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.
+- `Detail` — Use to link straight to one integration: pass its id in `activeKey` and the drawer opens on it.
+- `Installing` — Use while an install runs: pass `installing`. The header says where it installs.
+- `Installed` — Use when an integration runs somewhere: Configure and Install on another take the place of Install, and a finished run says so.
+- `InstallError` — Use when the install failed: pass the reason in `error`. The alert and the toast offer Reinstall.
+- `NoMatch` — Use to check a filter that hides every integration: the featured row leaves and Clear filters brings them back.
+- `Loading` — Use while the catalog loads: pass `loading`.
+- `Error` — Use when the catalog could not load: pass the message in `loadError`, and answer `retry`.
+- `Empty` — Use when no integration is published for the account: pass `[]`.
+- `SolutionPage` — Use when an integration needs its own address: the drawer's content as a page, with usage, changelog and where it runs.
+- `Configure` — Use for the settings of one installed integration: a short form with a save bar.
 
 Each variant is the same screen in another state: `get_block("view/view-marketplace", { variant })`, or the file under `blocks/view/view-marketplace/variants/`.
 
@@ -159,3 +159,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/view/view-marketplace/parts/solution-page.vue`
 - `blocks/view/view-marketplace/parts/featured-integrations.vue`
 - `blocks/view/view-marketplace/use-view-marketplace.ts`
+- `blocks/view/view-marketplace/parts/waiting-room-usage.vue`

@@ -74,7 +74,7 @@
    "name": "Link",
    "title": "Link",
    "group": "Compositions",
-   "summary": "A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version (LNK-2). Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).",
+   "summary": "A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version. Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).",
    "file": "examples/tag/link.vue"
   }
  ]

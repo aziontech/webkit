@@ -1,6 +1,6 @@
 # CreatePage API (`create/create-page`)
 
-> The sections of [CreatePage](../create-page.md) this page holds in full: Building blocks, Data, Live on API v6, Copy.
+> The sections of [CreatePage](../create-page.md) this page holds in full: Building blocks, Data, Live on API v6.
 
 ## Building blocks
 
@@ -59,7 +59,7 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 | `title`, `description` | `string` | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
 | `breadcrumb` | `BreadcrumbItemData[]` | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title). |
 | `backLabel` | `string` | The name of the header Back (empty reads Back to domains). |
-| `account` | `string` | The signed-in account, the avatar label. |
+| `account` | `string` | The signed-in account, the avatar label; empty, a neutral avatar. |
 | `homeHref`, `listHref` | `string` | Where the header `Brand` leads (default `/home`) and where the module crumb leads (default `/domains`). |
 | `errorTitle` | `string` | The title of the failed-request `Alert`. |
 | `values` | `object` | With your own fields: the values they edit, which the leave guard watches. |
@@ -71,6 +71,10 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 | `create` | `(event)` | Save on valid fields of the default slot; the app already holds their `values`. |
 | `cancel` | `(event)` | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
 | `account` | `(event)` | The account avatar in the header is clicked. |
+
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `default` | `{ disabled: boolean }` | Your own sections in place of the Create domain fields; Save then emits `create`. |
 
 ### Your own fields
 
@@ -90,7 +94,7 @@ The Create domain fields (`parts/create-domain-fields.vue`) are the default cont
   @cancel="toList"
 >
   <template #default="{ disabled }">
-    <SettingsGroup label="General">…</SettingsGroup>
+    <SettingsGroup label="General"><Input v-model="bucket.name" aria-label="Name" :disabled="disabled" /></SettingsGroup>
   </template>
 </CreatePage>
 ```
@@ -103,6 +107,7 @@ To go live, render the block from a page that owns the request:
   import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { useCreateDomain } from '@/api'
   import CreatePage, { type CreatePageValues } from './create-page.vue'
 
   const route = useRoute()
@@ -130,9 +135,9 @@ To go live, render the block from a page that owns the request:
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
-Each form ends in one create request, sent by the page that renders the block when the form submits; the block validates and shows the pending and failed states. The variant parts (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and `cancel`; the variant files stand in for the request and its toast. `CreateZoneForm` takes `default-values` (`CreateZoneValues`, the records included; pass `{}` to start blank, left out the sample renders) and `records-source`, the file name its Records hint shows.
+Each form ends in one create request, sent by the page that renders the block when the form submits; the block validates and shows the pending and failed states. The variant parts (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and `cancel`; the variant files stand in for the request and its toast. `CreateZoneForm` takes `default-values` (`CreateZoneValues`, the records included; left out, it starts blank) and `records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner` (`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is hidden) and `taken-names`, the organizations the user already belongs to: one of them is refused on submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the sample records, account and owner; no form reads it, the variants pass it as props.
 
 | Variant / event | API v6 (per the review) | Method |
 | --- | --- | --- |
@@ -150,17 +155,4 @@ CreatePurge maps its form onto the purge request:
 | `type` | the purge type (Cache key, URL, Wildcard) | value names not pinned yet |
 | `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet |
 
-A create route with no create endpoint, or no form the API can fill, has no guideline or `state/*` block yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
-- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb of every form, and `list-href` the module crumb of CreateZone (`/edge-dns`) and CreateService (`/services`); the block links nowhere else.
-- **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
-- **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
-- **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
-- **Row descriptions:** a full sentence with a period, saying what the value does, e.g. "Identifies the domain in this list. It is not the hostname."
-- **Submit:** one verb, e.g. "Save", "Purge", "Deploy". Cancel is always exactly "Cancel".
-- **Required message:** "This field is required."
-- **Invalid message:** what to enter, with an example, e.g. "Enter a valid domain name. Example: example.com."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no parentheses in labels, no "please".
+A create route with no create endpoint, or no form the API can fill, has no guideline or `state/*` block yet.

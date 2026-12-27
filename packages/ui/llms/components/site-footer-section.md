@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/site-footer-section.json
 
 - Import: `import SiteFooterSection from '@aziontech/ui/site-footer-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [site-footer-section.json](site-footer-section.json)
 
 The bottom bar is one row, as azion.com draws it: the Azion mark (the footer's `brand` slot) and the small social icon buttons at the start, the status indicator (`status`) and the compact language switcher, a `LanguageSelect` with `variant="ghost"` (round flag and country code, `language`), at the end; below `md` it stacks, the mark and icons over the status and language. In the `site` placement the footer spans the page like `site-header-section`, opening on a full-width rule with a corner mark at each end, with no side rules. The layout is CSS only, so the server HTML and the hydrated page are the same tree. The language select keeps its own value unless the page binds `v-model:language`; its options are BCP 47 tags (`EN`, `PT-BR`, `ES`), each shown with its round flag and its name in its own language.
@@ -99,7 +100,6 @@ Two-way values (`v-model:language`) are in [v-model](#v-model).
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop on the footer
 - The Azion mark opens the bottom bar at every width, in the footer's `brand` slot
 - The status indicator sits in the footer's `status` slot and the language select in its `language` slot; below `md` they share the bottom bar at its two ends, from `md` they sit side by side at its end
@@ -123,7 +123,6 @@ Two-way values (`v-model:language`) are in [v-model](#v-model).
 - Container queries: none; the bottom bar switches at the `md` viewport breakpoint.
 - Narrow (below `md`, 768 px; the footer reads the viewport, not its container): the bottom bar stacks (the Azion mark and the social icons first, then the status indicator and the language select at its two ends) and the columns fold to two as `footer` lays them out.
 - Touch: the small social buttons (28 px) and the select follow `icon-button` and `language-select`; the column links (26 px apart) and the Azion mark link (16 px tall, clear of the social buttons) are smaller than 24 px and rely on the WCAG 2.5.8 spacing exception; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

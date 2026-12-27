@@ -1,5 +1,7 @@
 # useHeadingNavigation
 
+> Lets a layout list the headings of its page and handle the jump to each one.
+
 Composable `@aziontech/ui/use-heading-navigation`. The signatures and option tables below are read from its typed source.
 
 ```ts

@@ -45,7 +45,7 @@ json_url: https://design.azion.run/components/skeleton.json
 ## When not to use
 
 - The duration is unknown and no layout is reserved: use `progress` with `indeterminate`, or `spinner`.
-- Rows in a data-driven `table`: use the `table` `loading` prop, which renders aligned skeleton rows.
+- Rows of a `data-table`: use its `loading` prop, which renders skeleton rows aligned to the columns.
 - Loading finished with no data: use `empty-state`.
 - A settled state such as Active or Failed: use `status-indicator`.
 
@@ -67,7 +67,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - [progress](progress.md): measured or indeterminate progress of a task, not a placeholder.
 - [spinner](spinner.md): compact busy glyph for buttons and inline status.
 - [empty-state](empty-state.md): what replaces the skeleton when the request returns nothing.
-- [table](table.md): its `loading` prop renders skeleton rows for you.
+- [data-table](data-table.md): its `loading` prop renders skeleton rows for you.
 
 ## API
 

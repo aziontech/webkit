@@ -17,7 +17,6 @@
     subjectNameOf
   } from './view-rule-list.rule-list'
   import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
-  import { sampleApplicationRules, sampleFirewallRules } from './view-rule-list.sample'
   import { useRuleListAnnouncement } from './view-rule-list.use-rule-list-announcement'
   import { useRuleListDraft } from './view-rule-list.use-rule-list-draft'
   import { emptyRuleFilter, useRuleListFilter } from './view-rule-list.use-rule-list-filter'
@@ -71,7 +70,7 @@
   export interface RuleListProps {
     /** What runs the rules; it sets the phases and the copy. */
     subject?: RuleListSubject
-    /** The saved rules of every phase, each phase in run order. Pass an empty list for none. Left out, the sample renders. */
+    /** The saved rules of every phase, each phase in run order. Left out or empty, each phase says it has no rules. */
     rules?: RuleListRule[]
     /** The rules are loading: each phase shows skeleton rows and the search and Add rule disable. */
     loading?: boolean
@@ -127,15 +126,7 @@
   const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
   const PHASES = computed(() => phasesFor(props.subject, copy.value))
 
-  const source = computed<RuleListRule[]>(
-    () =>
-      props.rules ??
-      (props.loading || props.error
-        ? []
-        : props.subject === 'firewall'
-          ? sampleFirewallRules
-          : sampleApplicationRules)
-  )
+  const source = computed<RuleListRule[]>(() => props.rules ?? [])
   const loadFailed = computed(() => props.error !== '')
 
   const draft = reactive<RuleListDraft>({ request: [], response: [] })

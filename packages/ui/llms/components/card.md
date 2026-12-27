@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/card.json
 
 - Import: `import Card from '@aziontech/ui/card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, site pages (page JSON)
 - API as JSON: [card.json](card.json)
 
 ## Usage
@@ -46,7 +47,7 @@ json_url: https://design.azion.run/components/card.json
 </template>
 ```
 
-**Three ways in**. Markdown writes `<Card>`, which renders `DocCard` (a docs piece). From the site's page JSON it is the `Card` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the body is a text child, and the `header`, `header-actions` and `footer` slots stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). Markdown writes `<Card>`, which renders `DocCard` (a docs piece). From the site's page JSON it is the `Card` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the body is a text child, and the `header`, `header-actions` and `footer` slots stay Vue.
 
 ## When to use
 
@@ -116,19 +117,18 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; with `href`, `focus-visible`. A static card takes no focus and has no pressed or disabled state; hovering or focusing inside it reveals the `header-actions` slot.
 - Hover-free devices: the `header-actions` slot stays visible where the pointer cannot hover (`@media (hover: none)`).
 - Footer: the footer row sets its content at the inline end (`justify-end`), the same as `PanelFooter` in a dialog or drawer; a footer that needs another layout fills the row with one `w-full` element of its own.
 - Header only: with `padded` off and nothing in the default slot, the empty content region collapses and the header draws no bottom rule, so the card's own frame is the only line under it.
 
 ## Accessibility
 
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
+- Keyboard map: with `href`, `Tab` focuses the card and `Enter` follows the link; without it the card is not focusable and only its own controls take `Tab`.
 - ARIA: the root is a `section`; with `href` it is a native anchor whose name is the card's text, so the title comes first in the content.
 
 ## Right-to-left
 
-- Icons: none of its own.
 - User data: the title and the slots are consumer content.
 
 ## Responsive
@@ -136,7 +136,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: the content region is `@container/card`, so content inside follows the card's width.
 - Narrow (≤ 640 px or a narrow container): the header keeps the title and the actions on one row; the content reflows.
 - Touch: the `header-actions` slot stays visible on hover-free devices.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

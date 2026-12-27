@@ -1,6 +1,6 @@
 # StateFirstUse (`state/state-first-use`)
 
-> The block a first-level list renders before the account owns any resource of that kind: a flush Card holding an EmptyState (the resource glyph, headline, lead and a Documentation link) over an Item.List of the ways to create the first one, from the `methods` prop, each led by `Item.Media type="icon"` (the CLI method copies `azion deploy`), with the promo cards of the `promos` prop below it (an empty list hides its section), each a link covering its card: Catalog templates (only for resource kinds that have a template catalog) and agent onboarding, whose frames carry the Claude, Codex, Gemini and Cursor marks from the Azion UI assets. The EmptyState’s icon slot shows the resource glyph; an app may draw a richer figure there. Every list that is still empty renders it with its own nouns, methods and promos. Built from Card, EmptyState, Item, Button, InputGroup, Input, CopyButton and Link. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> What a list page shows before the account has any resource of that kind: what the resource is, the ways to create the first one and optional promo cards. Use it for a list that was never filled. For a create route that cannot create, use `state/state-create-unavailable`.
 
 - Surface: app
 - Source: `blocks/state/state-first-use/state-first-use.vue` in `@aziontech/ui`
@@ -87,7 +87,7 @@ So the page renders this block only when the unfiltered request returns 0 and no
 
 ```vue
 <StateFirstUse v-if="!loading && !error && total === 0 && !filtered" />
-<TableView v-else :resources="rows" :loading="loading" :error="error" />
+<ViewTable v-else :resources="rows" :loading="loading" :error="error" />
 ```
 
 ## Data
@@ -114,13 +114,30 @@ To go live, render the block while the list request is pending or returns nothin
 
 ```vue
 <script setup lang="ts">
+  import { openCreate, openImport, useDomains } from '@/api'
   import type { FirstUseMethod } from './state-first-use.vue'
   import StateFirstUse from './state-first-use.vue'
-  import { sampleMethods, samplePromos } from './sample'
 
   const { data, pending } = useDomains()
+  const methods: FirstUseMethod[] = [
+    {
+      id: 'import',
+      icon: 'az az-github',
+      title: 'Import a zone file',
+      description: 'Bring the records of a domain you already run.',
+      action: 'Import',
+      primary: true
+    },
+    {
+      id: 'create',
+      icon: 'az az-globe',
+      title: 'Start from scratch',
+      description: 'Name the domain and add its records by hand.',
+      action: 'Create domain'
+    }
+  ]
 
-  const onSelect = (event: MouseEvent, method: FirstUseMethod) =>
+  const onSelect = (_event: MouseEvent, method: FirstUseMethod) =>
     method.id === 'import' ? openImport() : openCreate()
 </script>
 
@@ -130,8 +147,7 @@ To go live, render the block while the list request is pending or returns nothin
     :loading="pending"
     title="Create your first domain"
     docs-href="https://example.com/docs/domains"
-    :methods="sampleMethods"
-    :promos="samplePromos"
+    :methods="methods"
     @select="onSelect"
   />
 </template>
@@ -192,9 +208,9 @@ To go live, render the block while the list request is pending or returns nothin
 ## Variants
 
 - `Default` — primary (the files below)
-- `WithMethods` — The full first-use page: the sample methods (Import from GitHub as the one primary, the Via CLI command with its copy button, Create from scratch) under the empty state, and the Catalog template and coding-agent promos below.
-- `Loading` — While the account reloads, the page holds the block's own footprint in `Skeleton`s: the empty-state band, the three method rows and the two promo cards, in a busy status region.
-- `SingleMethod` — One way in and no promotion: `methods` holds only the From scratch record, marked `primary`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.
+- `WithMethods` — Three ways to create and two promo cards. Use it when the resource has more than one way in.
+- `Loading` — Skeletons in the same layout. Use it while the account loads and the list may turn out empty.
+- `SingleMethod` — One row with a primary Create and no promos. Use it when there is only one way to create the resource.
 
 Each variant is the same screen in another state: `get_block("state/state-first-use", { variant })`, or the file under `blocks/state/state-first-use/variants/`.
 

@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "NoEndpoint",
-   "summary": "No create endpoint: Resources can't be created yet, no surface can add one, existing ones stay editable; no CLI row.",
+   "summary": "No CLI row, because no surface can create one yet; existing ones stay editable. Use it when the API has no create endpoint.",
    "file": "blocks/state/state-create-unavailable/variants/no-endpoint.vue"
   }
  ],

@@ -1,6 +1,6 @@
 # SettingsForm (`settings/settings-form`)
 
-> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save that mounts (sliding up) only once the form differs from what was saved, as every settings bar does (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Try again; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `ThemePicker`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
+> A settings page for an account or a project, in three save strategies: one save for the whole form, one per group, or one per card; Profile is the full account page. Use it for settings read as rows of a label and a control. For the settings of one resource use `edit/edit-resource`.
 
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
@@ -33,7 +33,7 @@ The place the user goes to change how an account or a project behaves. They scan
 ## Building blocks
 
 - A. Page heading — `PageHeader` (required)
-- B. FeatureItem sections — `Subheader`, `Card`, `Item` (required)
+- B. Setting sections — `Subheader`, `Card`, `Item` (required)
 - C. Setting rows — `SettingsRow`, `Field`, `Input`, `Select`, `LanguageSelect`, `Switch` (required)
 - D. Save — `SaveBar`, `Button` (required)
 - E. Profile sections — `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch`, `Button` (Profile only)
@@ -43,9 +43,9 @@ What each part takes: [settings-form/api.md](settings-form/api.md#building-block
 
 ## Data
 
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Try again emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
+The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the values the preview and the variants pass, and the page never imports it: with no `profile` the form opens blank, and the Profile page hides Client ID and disables Delete account until an account is there. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Try again emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices, and its optional `sourceControls` (`ProfileSourceControl[]` from `lib/profile-account.ts`) lists the providers with their connections; left out, GitHub, GitLab and Bitbucket show as not connected. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
 
-Prop: `profile`, `defaultDraft`, `loading`, `error`.
+Prop: `profile`, `defaultDraft`, `loading`, `error`, `labels`.
 
 Event: `submit`, `discard`.
 
@@ -97,7 +97,7 @@ Every prop, event and type, with the go-live code: [settings-form/api.md](settin
 
 ## States
 
-- SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset; the sticky Discard and Save footer mounts on the first edit.
+- SaveAll: `profile` as an app passes it; Profile with General, Preferences and Notifications in one fieldset; the floating `SaveBar` with Discard and Save mounts on the first edit.
 - Saving: `loading` with an edit in `defaultDraft`; the whole fieldset and Discard are disabled and Save shows its loading state.
 - SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; the save bar says the profile wasn't saved with the reason beside Save, and the form stays dirty with every entry.
 - SavePerGroup: Preferences split into General and Notifications cards, each with its own secondary Save, disabled until that card changes.
@@ -120,15 +120,15 @@ Every prop, event and type, with the go-live code: [settings-form/api.md](settin
 ## Variants
 
 - `SaveAll` — primary (the files below)
-- `Saving` — While the save is in flight: the whole fieldset is disabled, Discard is disabled and Save shows its loading state.
-- `SaveError` — The server rejects the save: Save stops loading, the save bar says the profile was not saved with the reason beside Save, which retries; no toast covers the bar, and the form stays dirty with every entry in place.
-- `SavePerGroup` — A settings page split into topic groups that each save on their own: a page heading, then one section per topic, each a `Subheader` over a flush `Card` of `Item` rows whose footer carries a secondary Save for that group only, disabled until that group changes; Save emits `submit(event, { group, values })` and each group takes its own `loading` and `error`. Saving one group disables just its own fieldset; the other stays editable. Preferences is the example, with General (Full name, Language) and Notifications (Product updates, Security alerts). Built from `PageHeader`, `Subheader`, `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch` and `Button`.
-- `SavingOneGroup` — General is saving: its Save shows the loading state and its rows are disabled, while Notifications stays editable and can be saved on its own.
-- `SavePerCard` — A long configuration page split into titled cards that each own their save: a page heading, then one `Card` per topic with an info `Alert`, stacked label-and-control fields inside a fieldset, and a footer whose secondary Save commits that card alone, beside an optional docs `Link`; Save is disabled until that card changes and emits `submit(event, { card, values })`, and each card takes its own `loading` and `error`. Project settings is the example, with Preview Toolbar and Deployment Protection. Built from `PageHeader`, `Card`, `Alert`, `Field`, `Select`, `Switch`, `Link` and `Button`.
-- `SavingOneCard` — Preview Toolbar is saving: its Save shows the loading state and its selects are disabled, while Deployment Protection stays editable.
-- `Profile` — The profile page of a signed-in account: a small page heading over seven stacked `SettingsGroup`s (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each a flush `Card` of rows, with the `SaveBar` that rises once a saved field changes. Account name comes filled; Billing emails starts empty and is required; both are checked on Save. Requiring MFA lives in `account/account-mfa-settings`, linked from the Login settings row; source-control actions open the provider; Delete account asks in a `ConfirmDialog` that takes the account name typed. The page fetches nothing: `loading`/`error` drive the first load (Try again emits `retry`), `saving`/`saveError` the save (Save emits `submit`), and `deleting` the deletion (the dialog emits `delete`); a failed save raises an error toast with Try again and keeps the changes.
-- `ProfileLoading` — The profile's first load: three cards of Skeleton rows in place of the sections, the heading kept.
-- `ProfileError` — The account did not load: a danger Alert with Try again replaces the profile sections; Try again loads them.
+- `Saving` — Use while the whole form saves: the fields and Discard lock and Save spins.
+- `SaveError` — Use when the save was rejected: the save bar gives the reason beside Save, which retries, and every entry stays.
+- `SavePerGroup` — Use when one page holds topics the user commits apart: each group has its own Save, off until that group changes.
+- `SavingOneGroup` — Use while one group saves: its rows lock and its Save spins, and the other group stays editable.
+- `SavePerCard` — Use on a long configuration page where each topic needs an explanation: titled cards, each with its fields and its own Save.
+- `SavingOneCard` — Use while one card saves: its fields lock and its Save spins, and the other card stays editable.
+- `Profile` — Use for the full profile page of the signed-in account: company, address, sign-in, source control, theme and Delete account.
+- `ProfileLoading` — Use on the profile's first load: skeleton cards in place of the sections, the heading kept.
+- `ProfileError` — Use when the account did not load: an alert with Try again replaces the profile sections.
 
 Each variant is the same screen in another state: `get_block("settings/settings-form", { variant })`, or the file under `blocks/settings/settings-form/variants/`.
 
@@ -142,3 +142,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/settings/settings-form/form-copy.ts`
 - `blocks/settings/settings-form/composables/use-form-copy.ts`
 - `blocks/settings/settings-form/lib/profile-group.ts`
+- `blocks/settings/settings-form/lib/profile-account.ts`

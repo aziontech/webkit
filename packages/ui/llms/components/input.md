@@ -124,13 +124,13 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the input; standard text-editing keys apply.
-- Direction: the `<input>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
+- Direction: the `<input>` sets `dir="auto"` once it holds a value, so a value typed in another script keeps its own direction inside right-to-left UI. An empty field sets no `dir`: it follows the page direction, so its placeholder sits at the inline start. A `dir` attribute overrides it.
 - ARIA: `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; icon slots are `aria-hidden="true"` (decorative).
 
 ## Right-to-left
 
 - Icons: the icon slots are the consumer's; a directional glyph there is mirrored under `dir="rtl"` by the stylesheet, and Input adds no mirror class of its own.
-- User data: the `<input>` renders `dir="auto"`; a `dir` attribute overrides it.
+- User data: the `<input>` sets `dir="auto"` while it holds a value; a `dir` attribute overrides it.
 
 ## Responsive
 

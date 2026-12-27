@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/contact-hub-section.json
 
 - Import: `import ContactHubSection from '@aziontech/ui/contact-hub-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [contact-hub-section.json](contact-hub-section.json)
 
 ## Usage
@@ -85,7 +86,6 @@ json_url: https://design.azion.run/components/contact-hub-section.json
 
 ## States
 
-- Visual states: `default`
 - Empty: with neither `lanes` nor `channels` the band renders nothing but its root
 - Empty frame: with neither lanes nor channels the frame is left out; lanes alone or channels alone still draw one frame
 - A lane's action, secondary action and status link render only when given, in that order

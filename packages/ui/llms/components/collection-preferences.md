@@ -1,6 +1,6 @@
 ---
 title: "Collection Preferences"
-description: "The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog (or a drawer) with the page size, the columns (shown, hidden and ordered; a locked column always shows), wr…"
+description: "The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog with the page size, the columns, wrapped lines, striped rows and density."
 import: "@aziontech/ui/collection-preferences"
 structure: monolithic
 stability: ga

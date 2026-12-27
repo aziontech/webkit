@@ -99,6 +99,10 @@ The block takes its records through props, or a `fetch` function in server mode,
 | `row-action` | `(event, { value, resource })` | Deploy, View details or Clone in the row menu. |
 | `delete` | `(event, resource)` | The delete dialog was confirmed: run the request, drive `deleting` and `deleteError`, then pass `resources` without the row. |
 
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `first-use` |  | What the page shows before the collection has ever had an item; render `state/state-first-use` here. Left empty, a medium empty state with Create. |
+
 `DeploymentsPage` takes `deployments`, `loading`, `error`, `docsHref`, `promoting`, `promoteError` and `labels`, and emits `refresh`, `retry`, `open`, `redeploy` and `promote`, the last three with the DOM event first and the run second. It queues, promotes and navigates nothing itself. The Deployments variant plays the app from the sample runs in memory: Redeploy queues a run at the top and Promote makes the run current, each with a toast.
 
 To go live, render the block from a page that owns the request and pass what it returns:
@@ -107,12 +111,13 @@ To go live, render the block from a page that owns the request and pass what it 
 <script setup lang="ts">
   import { toResourceError } from '@aziontech/ui/utils/resource-error'
 
-  import ViewTable, { type TableViewResource } from './view-table.vue'
+  import { useDeleteResource, useResources } from '@/api'
+  import ViewTable, { type TableViewRow } from './view-table.vue'
 
   const { data, pending, error, refresh } = useResources()
   const { run: removeResource, pending: deleting, error: deleteError } = useDeleteResource()
 
-  const onDelete = async (_event: Event, resource: TableViewResource) => {
+  const onDelete = async (_event: Event, resource: TableViewRow) => {
     await removeResource(resource.id)
     if (!deleteError.value) await refresh()
   }
@@ -138,7 +143,7 @@ Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neit
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review (156 paths); a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 Every v6 list is paged on the server, so a live index binds the table through `useCollection` in server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
 

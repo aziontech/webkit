@@ -35,11 +35,11 @@
   export type ConfigurableDashboardLabels = Partial<ConfigurableCopy>
 
   export interface ConfigurableDashboardProps {
-    /** The interval names of the time charts, oldest first. Left out, the sample renders. */
+    /** The interval names of the time charts, oldest first. */
     periods?: string[]
-    /** The series of each chart card. Left out, the sample renders. */
+    /** The series of each chart card. A chart left out shows its empty state. */
     series?: ConfigurableDashboardSeries
-    /** The services ranked in Top sources. Left out, the sample renders. */
+    /** The services ranked in Top sources. Left out, the card shows its empty state. */
     sources?: BarListItem[]
     /** The period is loading: every card shows its skeleton. */
     loading?: boolean

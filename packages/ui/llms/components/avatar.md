@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/avatar.json
 
 - Import: `import Avatar from '@aziontech/ui/avatar'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [avatar.json](avatar.json)
 
 ## Usage
@@ -64,7 +65,7 @@ json_url: https://design.azion.run/components/avatar.json
 - Content precedence is `src`, then `pattern`, then `label`, then `icon` (default `az az-user`).
 - For a generated mark, pass the full name in `label` (`"Acme Inc."`) with `pattern="marble"`: the name seeds the shapes, so one organization keeps one mark. Pass `colors` to pick its palette (three theme colors, such as an accent the person chose); do not inline your own generator or a data-URL image.
 - Set `presence` only when the value is live (`online`, `away`, `busy`, `offline`); leave it empty when the app does not know, rather than showing `offline`. The presence joins the accessible name ("Jane Doe, away"), so keep `alt` to the name alone.
-- `size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `square` or `circle`.
+- `size` maps to 24 / 32 / 48 px with `medium` as the default; `variant` is `square` (the default) or `circle`.
 
 ## Common mistakes
 
@@ -100,7 +101,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default` only; the avatar is static, and a control around it owns hover, focus and disabled.
 - Content: `image` (`src`), `pattern` (`pattern` set, no `src`), `label` (initials), `icon`. `data-pattern` mirrors `pattern` on the root while the pattern renders.
 - Root attributes: `data-variant` and `data-size` mirror the props; `data-content` names the content that renders (`image`, `pattern`, `label`, `icon`). Variants are styled from these attributes.
 - Image error: when `src` fails to load, the avatar falls back to the next content in the precedence (`pattern`, `label`, `icon`) instead of a broken image; a new `src` tries the image again. An image that already failed before hydration is detected on mount.

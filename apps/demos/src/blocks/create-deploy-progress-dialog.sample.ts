@@ -3,6 +3,8 @@ import type {
   DeployProgressDialogTarget
 } from './create-deploy-progress-dialog.vue'
 
+export const sampleResourceName = 'web-app'
+
 const failure = 'A rule points at an integration that does not exist, so it kept its version.'
 
 const settings = [

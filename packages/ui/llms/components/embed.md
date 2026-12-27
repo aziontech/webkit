@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/embed.json
 
 - Import: `import Embed from '@aziontech/ui/embed'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [embed.json](embed.json)
 
 ## Usage
@@ -33,7 +34,7 @@ json_url: https://design.azion.run/components/embed.json
 </template>
 ```
 
-**Three ways in**. From a docs page it is the `<Embed src="…" title="…" />` tag `DocMarkdown` mounts. From the site's page JSON it is the `Embed` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). From a docs page it is the `<Embed src="…" title="…" />` tag `DocMarkdown` mounts. From the site's page JSON it is the `Embed` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
 
 ## When to use
 
@@ -53,7 +54,7 @@ json_url: https://design.azion.run/components/embed.json
 - The band draws no frame of its own: the rule and the corner marks belong to the `module` or `registration-frame` that the page assembles it into, so a band placed in a framed column never lands a second hairline on the column's own.
 - Always write a `title` that says what the embedded thing is. It is the frame's accessible name, and a screen-reader user meets it before the content.
 - Pick the `ratio` that matches the source. A `video` ratio around a square form leaves bands of empty frame.
-- Prefer `loading="lazy"` behaviour for anything below the fold: it is the default here, and an embed is usually the heaviest thing on a marketing page.
+- The frame always loads lazily (`loading="lazy"` is built in, not a prop), because an embed is usually the heaviest thing on a marketing page. Place it below the fold so it costs nothing until the reader reaches it.
 - Do not embed something essential. A blocked or failed third-party frame leaves a hole the page cannot fill.
 
 ## Related

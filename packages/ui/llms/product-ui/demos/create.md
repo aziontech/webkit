@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (250 files)
+- Install: `npx @aziontech/ui add flow/create` (255 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -55,18 +55,18 @@ demo_url: "https://design.azion.run/demos/console/create"
 ## Blocks
 
 - [`create/create-hub`](../../blocks/create/create-hub.md): The first screen of every new project.
-- [`create/create-deploy-template`](../../blocks/create/create-deploy-template.md): The deploy template page, a focused flow outside the console shell: the creation header with Back to Creation Center and the Start from a template crumb, the template preview card naming the repository it clones from, then the step the flow is on with Browse templates under it.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`create/create-resource-picker`](../../blocks/create/create-resource-picker.md): The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty; a resource that needs more than a name fills the `#create` slot instead, whose `create(event)` emits `create` so the app opens its own create flow.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`create/create-deploy-progress-dialog`](../../blocks/create/create-deploy-progress-dialog.md): The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it.
-- [`create/create-deploy-success`](../../blocks/create/create-deploy-success.md): The outcome screen a create flow ends on, in the terminal column of the wizard page: a heading with its lead; the deployment card with the service name with a Live StatusIndicator and its creation time, Visit site, the domain with Add custom domain, and the repository with its branch; the Resources list that tags each row Created or Bound; Next steps as `IntegrationCard`s that open the docs or carry on in the console; Get started with the CLI or GitHub Actions for a resource made from the CLI; and the Manage service button (Manage resource when nothing serves it yet).
-- [`top-bar/top-bar-creation`](../../blocks/top-bar/top-bar-creation.md): The console bar for the focused creation shell: create, import and deploy-template flows that run without the navigation rail (edit and settings pages stay in the console shell).
+- [`create/create-deploy-template`](../../blocks/create/create-deploy-template.md): The page that turns a chosen source into a running project: connect Git, name the repository, fill the settings and deploy.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`create/create-resource-picker`](../../blocks/create/create-resource-picker.md): The card a create flow uses to bind one resource to another.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`create/create-deploy-progress-dialog`](../../blocks/create/create-deploy-progress-dialog.md): The dialog that follows one deploy of several Deployment Settings, each going live on its own, and the confirm that starts it from a dropped folder.
+- [`create/create-deploy-success`](../../blocks/create/create-deploy-success.md): The screen a create flow ends on.
+- [`top-bar/top-bar-creation`](../../blocks/top-bar/top-bar-creation.md): The bar of a create, import or deploy flow, which runs without the console's navigation.
 
 ## Files
 
-The command writes 250 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
+The command writes 255 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

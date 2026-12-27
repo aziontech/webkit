@@ -11,16 +11,9 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { protocolCipherSuites, protocolPorts, protocolTlsVersions } from './edit-resource.resource-options'
   import {
-    sampleCipherSuites as cipherSuites,
-    sampleHttp3Ports as http3Ports,
-    sampleHttpPorts as httpPorts,
-    sampleHttpsPorts as httpsPorts,
-    sampleProtocolSettings,
-    sampleTlsVersions as tlsVersions,
-    sampleTrustedCas
-  } from './edit-resource.sample'
-  import {
+    NO_PROTOCOLS,
     type ProtocolsCertificateUpload,
     type ProtocolSettingsRecord,
     type ProtocolsTrustedCa,
@@ -28,15 +21,18 @@
   } from './edit-resource.use-protocols-settings'
   import ProtocolsMtlsGroup from './edit-resource-protocols-mtls-group.vue'
   import ProtocolsUploadDrawer from './edit-resource-protocols-upload-drawer.vue'
+  import SettingsNoRecord from './edit-resource-settings-no-record.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
 
   type LabeledOption = SelectOptionItem<string | number>
 
   export interface ProtocolsPageProps {
-    /** The saved protocol settings the form opens on. Left out, the sample renders. */
+    /** The saved protocol settings the form opens on. Left out, an empty state takes the form's place. */
     record?: ProtocolSettingsRecord
-    /** The trusted CA certificates of the account the picker lists. Left out, the sample renders. */
+    /** The trusted CA certificates of the account the picker lists. Left out, it offers only Upload certificate. */
     trustedCas?: ProtocolsTrustedCa[]
+    /** The certificate revocation lists of the account; left out, the picker is empty. */
+    revocationLists?: SelectOptionItem[]
     /** The save and deploy is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
     /** Why the save failed; the edits are kept for a retry. */
@@ -47,7 +43,8 @@
 
   const props = withDefaults(defineProps<ProtocolsPageProps>(), {
     record: undefined,
-    trustedCas: undefined,
+    trustedCas: () => [],
+    revocationLists: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -65,6 +62,9 @@
   const portsLabel = (values: unknown[] | undefined) => (values ?? []).join(', ')
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const ports = computed(() => protocolPorts(copy.value))
+  const tlsVersions = computed(() => protocolTlsVersions(copy.value))
+  const cipherSuites = computed(() => protocolCipherSuites(copy.value))
 
   const {
     form,
@@ -82,12 +82,12 @@
   } = provideProtocolsSettings(
     () => copy.value,
     {
-      record: () => props.record ?? sampleProtocolSettings,
+      record: () => props.record ?? NO_PROTOCOLS,
       loading: () => props.loading,
       error: () => props.error,
       submit: (event, values) => emit('submit', event, values)
     },
-    () => props.trustedCas ?? sampleTrustedCas
+    () => props.trustedCas
   )
 
   const uploadOpen = ref(false)
@@ -103,7 +103,12 @@
     data-block="edit/edit-resource"
     class="flex min-h-0 min-w-0 flex-1 flex-col"
   >
+    <SettingsNoRecord
+      v-if="!record"
+      :labels="labels"
+    />
     <form
+      v-else
       class="flex min-h-0 min-w-0 flex-1 flex-col"
       :aria-label="copy.protocolsFormLabel"
       novalidate
@@ -137,7 +142,7 @@
                       :description="copy.httpPortsDescription"
                     >
                       <MultiSelect
-                        :options="httpPorts"
+                        :options="ports.http"
                         v-model="form.httpPorts"
                         size="large"
                         class="w-full"
@@ -185,7 +190,7 @@
                       :depth="1"
                     >
                       <MultiSelect
-                        :options="httpsPorts"
+                        :options="ports.https"
                         v-model="form.httpsPorts"
                         size="large"
                         class="w-full"
@@ -233,7 +238,7 @@
                       :depth="1"
                     >
                       <MultiSelect
-                        :options="http3Ports"
+                        :options="ports.http3"
                         v-model="form.http3Ports"
                         size="large"
                         class="w-full"
@@ -301,6 +306,7 @@
             </Card>
           </SettingsGroup>
           <ProtocolsMtlsGroup
+            :revocation-lists="revocationLists"
             :labels="labels"
             @upload="uploadOpen = true"
           />

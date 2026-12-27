@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 > The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
 
-- Install: `npx @aziontech/ui add flow/custom-pages` (169 files)
+- Install: `npx @aziontech/ui add flow/custom-pages` (173 files)
 - Open: https://design.azion.run/demos/console/custom-pages
 - MCP: `search_demos("custom pages")`
 
@@ -47,14 +47,14 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`view/view-custom-pages`](../../blocks/view/view-custom-pages.md): The Custom Pages screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`).
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-custom-pages`](../../blocks/view/view-custom-pages.md): The Custom Pages list of the console and its create and settings form, for the pages visitors see in place of an error code.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
 
 ## Files
 
-The command writes 169 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 173 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

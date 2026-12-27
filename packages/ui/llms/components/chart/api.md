@@ -26,7 +26,7 @@
 | `tableView` | `boolean` | `false` | Shows the data table in place of the marks. The table is always present for assistive tech. |
 | `ariaLabel` | `string` | `''` | Accessible name of the chart when it is not inside a ChartCard with a title. |
 
-Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`, `v-model:range`) are in [v-model](#v-model).
+Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`, `v-model:range`) are in [v-model](../chart.md#v-model).
 
 ## Events
 

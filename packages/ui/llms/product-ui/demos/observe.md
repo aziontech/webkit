@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (232 files)
+- Install: `npx @aziontech/ui add flow/observe` (235 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -64,22 +64,22 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`edit/edit-resource`](../../blocks/edit/edit-resource.md): The settings page of a resource, a page body for ConsoleLayout (the layout's breadcrumb names the resource): a small Settings page heading over stacked `SettingsGroup` bands in the form column, each a heading with an anchor-link button and a hint glyph over a flush `Card` of field rows.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`dashboard/dashboard-health-score`](../../blocks/dashboard/dashboard-health-score.md): A health score dashboard: how well something performs for the people who use it, read as one score out of 100 and its bands.
-- [`dashboard/dashboard-analytics`](../../blocks/dashboard/dashboard-analytics.md): The analytics dashboard pattern: KPI tiles, charts and a table that all read the same period, so one change of range moves every region together: the Period Select in the PageHeader actions sets the comparison of every delta and the period in each exported CSV name.
-- [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md): The events explorer (the app marks its Events navigation entry active): the controls row (a `PropertyFilter` whose tokens are the applied fields, the exclusions and the free-text search, then a bordered Period `Select`, the time zone, Refresh and Download CSV), and the explorer.
-- [`create/create-page`](../../blocks/create/create-page.md): The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button.
-- [`dashboard/dashboard-switcher`](../../blocks/dashboard/dashboard-switcher.md): The dashboards hub: one page that switches between every dashboard of the account.
-- [`dashboard/dashboard-alerts`](../../blocks/dashboard/dashboard-alerts.md): An alerts dashboard: what is open, how severe it is, what kind it is and who is involved.
-- [`dashboard/dashboard-service-monitoring`](../../blocks/dashboard/dashboard-service-monitoring.md): The service monitoring dashboard pattern: a PageHeader with the one window ToggleGroup, status tiles with sparklines, multi-series charts and an alert rail.
-- [`dashboard/dashboard-configurable`](../../blocks/dashboard/dashboard-configurable.md): A configurable dashboard: the reader arranges the cards.
-- [`dashboard/dashboard-executive-summary`](../../blocks/dashboard/dashboard-executive-summary.md): An executive summary dashboard: one page a lead reads to see how the quarter went.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`edit/edit-resource`](../../blocks/edit/edit-resource.md): The settings page of one existing resource, as its Settings tab or as a page of its own: anchored sections of fields and a save bar that appears on the first edit.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`dashboard/dashboard-health-score`](../../blocks/dashboard/dashboard-health-score.md): How well applications perform for people, as one score out of 100: the score over time, rankings per application and location, hourly bands and open incidents.
+- [`dashboard/dashboard-analytics`](../../blocks/dashboard/dashboard-analytics.md): Traffic over one period: KPI tiles, time charts, requests by country and a top hosts table, all moved by one Period Select.
+- [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md): A log people explore over time: a filter and a period drive the totals, a volume chart and the rows, and one event opens beside the log in full.
+- [`create/create-page`](../../blocks/create/create-page.md): The page a first-level resource is created on when its fields fit on one screen: a creation header, stacked sections and a commit card that stays in view.
+- [`dashboard/dashboard-switcher`](../../blocks/dashboard/dashboard-switcher.md): One page that switches between the dashboards of an account, grouped in a Select, over a shared period or the quarter of the ones that own it.
+- [`dashboard/dashboard-alerts`](../../blocks/dashboard/dashboard-alerts.md): The alerts of a period: open counts, alerts per day by severity, alerts by type, riskiest entities and the open alerts table.
+- [`dashboard/dashboard-service-monitoring`](../../blocks/dashboard/dashboard-service-monitoring.md): The live health of each service: a tile with its p95 latency and state, latency and error rate charts over one window, and a rail of open alerts.
+- [`dashboard/dashboard-configurable`](../../blocks/dashboard/dashboard-configurable.md): A dashboard the reader arranges: Edit layout turns on dragging, resizing and arrow keys for every chart card, and the page binds the layout to save it.
+- [`dashboard/dashboard-executive-summary`](../../blocks/dashboard/dashboard-executive-summary.md): How the quarter went, on one page for a lead: a scorecard, twelve-month trends, goals against their targets and notes from the leads.
 
 ## Files
 
-The command writes 232 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 235 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

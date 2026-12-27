@@ -1,6 +1,6 @@
 # TopBarAuth (`top-bar/top-bar-auth`)
 
-> The console bar for the signed-out and onboarding screens: sign in, sign up, password recovery and the first-run steps. A `AppHeader` in its default `content` placement with the brand at the start and one outlined Documentation button at the end. There is no navigation, no search and no account control, because there is no session to act on yet. Built from `AppHeader`, `Button` and `Brand`.
+> The bar of the screens people see before they are signed in: sign in, sign up, password recovery and the first setup steps. It holds the brand and a link to the documentation, and nothing that needs a session. Once people are signed in use `shell/shell-console`; in a create flow use `top-bar/top-bar-creation`.
 
 - Surface: app
 - Source: `blocks/top-bar/top-bar-auth/top-bar-auth.vue` in `@aziontech/ui`
@@ -47,6 +47,7 @@ The bar shows no records and fetches nothing; a real app sets only where its two
 | --- | --- | --- |
 | `homeHref` | `string` | Where the brand goes (`/home`). |
 | `docsHref` | `string` | Where Documentation goes (`/docs`). |
+| `labels` | `AuthBarLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |

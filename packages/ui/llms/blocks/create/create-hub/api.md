@@ -4,25 +4,25 @@
 
 ## Data
 
-The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set; until the file arrives the list holds its skeleton and the gallery stays blank), so a page that passes both ships no sample. The variants import the sample and pass it as props.
+The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never reads the sample: a left-out `repositories` or `templates` shows its empty state. The variants import the sample and pass it as props.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `accounts` | `CreateHubAccount[]` | The connected GitHub accounts. `[]` (the default) shows the connect state. |
-| `repositories` | `CreateHubRepository[]` | The repositories of the selected scope, most recently pushed first. `owner` is optional: left out, the selected account owns it. |
-| `templates` | `CreateHubTemplateSection[]` | The template sections, Recommended first. |
+| `repositories` | `CreateHubRepository[]` | The repositories of the selected scope, most recently pushed first. `owner` is optional: left out, the selected account owns it. `[]` (the default) shows the empty account. |
+| `templates` | `CreateHubTemplateSection[]` | The template sections, Recommended first. `[]` (the default) shows the empty gallery. |
 | `connecting` | `boolean` | The GitHub authorization is in flight; Continue with GitHub spins. |
 | `connectError` | `string` | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
 | `loading` | `boolean` | The repositories of the selected scope are loading; skeleton rows show. |
 | `error` | `string` | Why the repositories failed to load, shown in the failed state of the list with Try again. |
 | `defaultSearch` | `string` | The repository search the page opens with. |
 | `backHref` | `string` | Where Back leads: the page Create was opened from (`?from=`), `/home` by default. |
-| `accountName` | `string` | The signed-in account shown at the bar's end. |
+| `accountName` | `string` | The signed-in account shown at the bar's end; left out, a neutral avatar. |
 | `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
 | `projectsHref` | `string` | Where a project the account already has is imported; adds the Import an existing project link beside the Import from GitHub heading. |
 | `homeHref` | `string` | Where the `Brand` leads, `/home` by default. |
 | `providersHref` | `string` | Where connected Git providers are managed; left out, the link is not shown. |
-| `now` | `string \| number \| Date` | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
+| `now` | `string \| number \| Date` | The time last-push dates count from; left out, the real time. |
 | `templateHref` | `(template) => string` | The link of a template card with no `href`; left out, `/create/templates/<slug>`. |
 | `labels` | `CreateHubLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:scope` | `string` | The selected account; empty, the first account is selected. |
@@ -42,11 +42,17 @@ To go live, render the block from a page that owns the GitHub requests and pass 
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { openImport, startUpload, useGitAccounts, useRepositories, useTemplates } from '@/api'
   import CreateHub from './create-hub.vue'
+
+  const router = useRouter()
 
   const { accounts, connect, connecting, connectFailed } = useGitAccounts()
   const scope = ref('')
   const { data, pending, error, refresh } = useRepositories(scope)
+  const { data: templates } = useTemplates()
   const connectError =
     "GitHub didn't connect. The authorization window closed before GitHub answered."
   const loadError = "GitHub didn't answer in time."
@@ -59,13 +65,14 @@ To go live, render the block from a page that owns the GitHub requests and pass 
     :connecting="connecting"
     :connect-error="connectFailed ? connectError : ''"
     :repositories="data ?? []"
+    :templates="templates ?? []"
     :loading="pending"
     :error="error ? loadError : ''"
     @connect="connect"
     @add-account="connect"
     @retry="refresh"
-    @import="(event, repository) => openImport(repository)"
-    @upload="(event, files) => startUpload(files)"
+    @import="(_event, repository) => openImport(repository)"
+    @upload="(_event, files) => startUpload(files)"
     @back="
       (event, href) => {
         event.preventDefault()
@@ -76,4 +83,4 @@ To go live, render the block from a page that owns the GitHub requests and pass 
 </template>
 ```
 
-Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
+The template sections come from your template catalog. Then delete `sample.ts` and every import of it.

@@ -29,7 +29,7 @@
   "Bind with `v-model` and apply the mode in the app (for example a `data-theme` attribute, resolving `system` from `prefers-color-scheme`); the component has no side effects.",
   "Persist the chosen mode on the app side so it survives a reload.",
   "Match `size` to the neighbouring controls: `medium` beside the 32 px header controls, `small` inside a 32 px menu row, `large` beside 40 px controls.",
-  "Localize `ariaLabel`; the segment names (System, Dark, Light) are fixed in the component.",
+  "Localize `ariaLabel`; the segment names (System, Dark, Light) come from the locale catalog (`themeSwitcher.system`, `themeSwitcher.dark`, `themeSwitcher.light`).",
   "**Do:** place it in the account menu, in a row labelled Theme, with `aria-label=\"Theme\"` and `size=\"small\"`, and bind it to the same app value as the ThemePicker of the settings page.",
   "**Don't:** put it in a settings section or a form; settings use ThemePicker, so the person sees what each theme looks like before choosing."
  ],

@@ -15,7 +15,7 @@
 | `highlightSlowest` | `boolean` | `false` | Flags the span that took longest, other than the root, in its row and its details. |
 | `highlightCriticalPath` | `boolean` | `false` | Draws the critical path of the run under the bars and flags the spans on it in their rows and details. |
 
-Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [v-model](#v-model).
+Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [v-model](../trace.md#v-model).
 
 ## Events
 

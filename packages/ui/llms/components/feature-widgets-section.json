@@ -24,7 +24,7 @@
  ],
  "bestPractices": [
   "Give each item an `action` (a link), a `copy` (text to put on the clipboard), or both when the reader may want the docs and the prompt.",
-  "On a product page give each item a `scene` naming a `ConsoleMockup` fragment (`{ component: 'ConsoleMockup', props: { name } }`); keep `illustration` for cells with no console to show.",
+  "On a product page give each item a `scene` naming a `ConsoleMockup` fragment (`{ component: 'ConsoleMockup', props: { name } }`). `illustration` is deprecated: keep it only on a page that already uses one.",
   "Keep `copy.text` self-contained; it is what the reader pastes into their agent.",
   "Set `anchor` when a hero button scrolls to this band."
  ],

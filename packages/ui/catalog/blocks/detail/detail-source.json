@@ -2,18 +2,33 @@
  "variants": [
   {
    "name": "Edit",
-   "summary": "The open file in a `CodeEditor` that fills the pane, with Cancel and Save changes in its bar; Save changes stays disabled until a file differs, and every edited file reads Edited in the tree.",
+   "summary": "Use to open the page in the editor: pass `edit` as the view. Save changes waits until a file differs.",
    "file": "blocks/detail/detail-source/variants/edit.vue"
   },
   {
    "name": "Diff",
-   "summary": "Only the changed files in the tree, each with its added and removed line counts, and the open file as a diff against the earlier version in the `CodeBlock`, with a Unified and Split `ToggleGroup` in the bar.",
+   "summary": "Use to review what a version changes: pass each file's `original` and `diff` as the view.",
    "file": "blocks/detail/detail-source/variants/diff.vue"
   },
   {
    "name": "Readonly",
-   "summary": "A version that cannot change: `readonly` drops Edit from the bar, so the files only read, and View changes opens the diff against the earlier version.",
+   "summary": "Use for a deployed or archived version: pass `readonly`, and the files only read and compare.",
    "file": "blocks/detail/detail-source/variants/readonly.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the files load: pass `loading`. The tree and the file pane show skeletons.",
+   "file": "blocks/detail/detail-source/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the version has no source files: pass `[]`.",
+   "file": "blocks/detail/detail-source/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the files could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-source/variants/error.vue"
   }
  ],
  "sfcFile": "blocks/detail/detail-source/detail-source.vue",

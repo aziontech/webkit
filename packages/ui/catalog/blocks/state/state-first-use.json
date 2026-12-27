@@ -2,17 +2,17 @@
  "variants": [
   {
    "name": "WithMethods",
-   "summary": "The full first-use page: the sample methods (Import from GitHub as the one primary, the Via CLI command with its copy button, Create from scratch) under the empty state, and the Catalog template and coding-agent promos below.",
+   "summary": "Three ways to create and two promo cards. Use it when the resource has more than one way in.",
    "file": "blocks/state/state-first-use/variants/with-methods.vue"
   },
   {
    "name": "Loading",
-   "summary": "While the account reloads, the page holds the block's own footprint in `Skeleton`s: the empty-state band, the three method rows and the two promo cards, in a busy status region.",
+   "summary": "Skeletons in the same layout. Use it while the account loads and the list may turn out empty.",
    "file": "blocks/state/state-first-use/variants/loading.vue"
   },
   {
    "name": "SingleMethod",
-   "summary": "One way in and no promotion: `methods` holds only the From scratch record, marked `primary`, so Create is the primary of a one-row list, the lead names the ways in the kind lacks, and no promo row is drawn.",
+   "summary": "One row with a primary Create and no promos. Use it when there is only one way to create the resource.",
    "file": "blocks/state/state-first-use/variants/single-method.vue"
   }
  ],

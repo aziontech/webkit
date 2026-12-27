@@ -10,19 +10,18 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, ref, useId } from 'vue'
 
-  import { mfaAccount, mfaSetupKey, recoveryCodes as sampleRecoveryCodes } from './auth-sign-in.sample'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
-  import { codeNotice } from './auth-sign-in.sign-in-rules'
+  import { type CardNotice, codeNotice } from './auth-sign-in.sign-in-rules'
   import { type AuthCodeFailure, useCodeCheck } from './auth-sign-in.use-code-check'
   import AuthCard from './auth-sign-in-auth-card.vue'
   import SignInNotice from './auth-sign-in-sign-in-notice.vue'
 
   export interface MfaSetupCardProps {
-    /** The account the authenticator entry is for; empty, the sample account. */
+    /** The account the authenticator entry is for; empty, the entry is named Azion. */
     account?: string
-    /** The setup key the API issued, in groups of four; empty, the sample key. */
+    /** The setup key the API issued, in groups of four; empty, the card says the key could not be loaded. */
     setupKey?: string
-    /** The recovery codes the API issues once the code is accepted; left out, the sample codes. */
+    /** The recovery codes the API issues once the code is accepted; left out, the card goes straight to Continue. */
     recoveryCodes?: string[]
     /** The app is checking the code: the field locks and Verify code spins. */
     loading?: boolean
@@ -39,7 +38,7 @@
   const props = withDefaults(defineProps<MfaSetupCardProps>(), {
     account: '',
     setupKey: '',
-    recoveryCodes: () => sampleRecoveryCodes,
+    recoveryCodes: () => [],
     loading: false,
     error: '',
     verified: false,
@@ -57,16 +56,15 @@
     ...props.labels
   }))
 
-  const account = computed(() => props.account || mfaAccount)
-  const setupKey = computed(() => props.setupKey || mfaSetupKey)
   const otpauthUri = computed(
     () =>
-      `otpauth://totp/Azion:${encodeURIComponent(account.value)}?secret=${setupKey.value.replaceAll(' ', '')}&issuer=Azion`
+      `otpauth://totp/Azion${props.account ? `:${encodeURIComponent(props.account)}` : ''}?secret=${props.setupKey.replaceAll(' ', '')}&issuer=Azion`
   )
 
   const recoveryText = computed(() => props.recoveryCodes.join('\n'))
   const codesSaved = ref(false)
-  const continueHint = computed(() => (codesSaved.value ? '' : copy.value.confirmCodesSaved))
+  const canContinue = computed(() => codesSaved.value || !props.recoveryCodes.length)
+  const continueHint = computed(() => (canContinue.value ? '' : copy.value.confirmCodesSaved))
 
   const downloadCodes = () => {
     const url = URL.createObjectURL(new Blob([`${recoveryText.value}\n`], { type: 'text/plain' }))
@@ -109,8 +107,13 @@
     if (props.loading || props.verified || !props.error || props.error === 'rejected') return ''
     return props.error === 'unreachable' ? copy.value.mfaUnreachable : props.error
   })
-  const cardNotice = computed(() =>
-    codeNotice(props.verified ? copy.value.mfaEnabled : '', notice.value, props.error)
+  const enabledCopy = computed(() =>
+    props.recoveryCodes.length ? copy.value.mfaEnabled : copy.value.mfaEnabledNoCodes
+  )
+  const cardNotice = computed<CardNotice | null>(() =>
+    !props.verified && !props.setupKey
+      ? { severity: 'warning', label: copy.value.mfaKeyMissing }
+      : codeNotice(props.verified ? enabledCopy.value : '', notice.value, props.error)
   )
 
   const SETUP_KEY_CLASS =
@@ -135,7 +138,7 @@
         @retry="verify"
       />
 
-      <template v-if="!verified">
+      <template v-if="!verified && setupKey">
         <ol
           class="flex list-decimal flex-col gap-(--spacing-xs) ps-(--spacing-lg) text-body-sm text-(--text-default)"
         >
@@ -147,7 +150,9 @@
         <div class="flex flex-col items-center gap-(--spacing-sm)">
           <QrCode
             :value="otpauthUri"
-            :aria-label="fillCopy(copy.qrCodeLabel, { account })"
+            :aria-label="
+              account ? fillCopy(copy.qrCodeLabel, { account }) : copy.qrCodeLabelNoAccount
+            "
           />
           <a
             :href="otpauthUri"
@@ -206,8 +211,9 @@
         </form>
       </template>
 
-      <template v-else>
+      <template v-else-if="verified">
         <section
+          v-if="recoveryCodes.length"
           class="flex flex-col gap-(--spacing-sm)"
           :aria-labelledby="recoveryTitleId"
         >
@@ -253,7 +259,10 @@
           </div>
         </section>
 
-        <Field orientation="horizontal">
+        <Field
+          v-if="recoveryCodes.length"
+          orientation="horizontal"
+        >
           <Checkbox
             :id="savedId"
             v-model="codesSaved"
@@ -270,8 +279,8 @@
             variant="primary"
             size="large"
             class="w-full"
-            :disabled="!codesSaved"
-            :href="codesSaved ? continueHref : ''"
+            :disabled="!canContinue"
+            :href="canContinue ? continueHref : ''"
             :aria-describedby="continueHintId"
           />
           <p

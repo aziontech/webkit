@@ -7,7 +7,7 @@
   import { computed } from 'vue'
 
   import { hintSegments, RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
-  import { buildApplication as APP } from './detail-resource.sample'
+  import type { BuildApplication } from './detail-resource.resource-types'
   import SummaryCreated from './detail-resource-summary-created.vue'
   import SummaryFact from './detail-resource-summary-fact.vue'
   import SummaryFacts from './detail-resource-summary-facts.vue'
@@ -15,6 +15,8 @@
   import SummarySubjectBand from './detail-resource-summary-subject-band.vue'
 
   export interface ApplicationBuildOverviewProps {
+    /** The application the summary card sums up. */
+    application: BuildApplication
     /** The production branch, named in the facts and the state band. */
     branch: string
     /** Copy that replaces the English defaults, key by key. */
@@ -44,9 +46,9 @@
       <template #default>
         <SummarySubjectBand
           icon="az az-globe"
-          :label="APP.host"
-          :href="`https://${APP.host}`"
-          :visit="`https://${APP.host}`"
+          :label="application.host"
+          :href="`https://${application.host}`"
+          :visit="`https://${application.host}`"
           :actions-label="copy.applicationActions"
           :menu="menu"
           :labels="labels"
@@ -59,8 +61,8 @@
             class="lg:col-span-2"
           >
             <TableCellLink
-              :label="APP.deployment"
-              :href="APP.deploymentHref"
+              :label="application.deployment"
+              :href="application.deploymentHref"
               :destination="copy.deployments"
             />
             <Tag
@@ -75,7 +77,7 @@
             value-class=""
             class="lg:col-span-2"
           >
-            <span class="min-w-0 text-body-sm text-(--text-default)">{{ APP.host }}</span>
+            <span class="min-w-0 text-body-sm text-(--text-default)">{{ application.host }}</span>
           </SummaryFact>
           <SummaryFact
             :label="copy.status"
@@ -92,9 +94,9 @@
             class="lg:col-span-2"
           >
             <SummaryCreated
-              :by="APP.createdBy"
-              :by-avatar="APP.createdByAvatar"
-              :at="APP.createdAt"
+              :by="application.createdBy"
+              :by-avatar="application.createdByAvatar"
+              :at="application.createdAt"
             />
           </SummaryFact>
           <SummaryFact
@@ -102,12 +104,17 @@
             value-class="gap-(--spacing-sm)"
             class="lg:col-span-2"
           >
-            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+            <span
+              v-if="application.repository"
+              class="flex min-w-0 items-center gap-(--spacing-xs)"
+            >
               <i
                 class="az az-github shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="min-w-0 text-body-sm text-(--text-default)">{{ APP.repository }}</span>
+              <span class="min-w-0 text-body-sm text-(--text-default)">{{
+                application.repository
+              }}</span>
             </span>
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
@@ -122,10 +129,13 @@
             class="lg:col-span-2"
           >
             <i
-              class="az-color az-vue shrink-0 text-body-lg"
+              v-if="application.frameworkIcon"
+              :class="[application.frameworkIcon, 'shrink-0 text-body-lg']"
               aria-hidden="true"
             />
-            <span class="min-w-0 text-body-sm text-(--text-default)">{{ APP.framework }}</span>
+            <span class="min-w-0 text-body-sm text-(--text-default)">{{
+              application.framework
+            }}</span>
           </SummaryFact>
         </SummaryFacts>
 

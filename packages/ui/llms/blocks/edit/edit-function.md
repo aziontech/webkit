@@ -1,6 +1,6 @@
 # EditFunction (`edit/edit-function`)
 
-> The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Source document and the Arguments document, each a `CodeEditor` filling the pane with zero-padded line numbers and the Monaco loader from the code-editor spec. Arguments holds the service's default arguments as a JSON object (the API's `default_args`); text that is not a JSON object shows a `FieldError` on Save. On Settings the tab holds the General, Runtime, Execution environment and Status sections. One unsaved-changes bar commits everything: Save shows its loading state while Discard and the fields wait, a saved change raises a success toast (`notify` false leaves it to the page), and a failed save keeps the bar with a danger `Alert`; the `save-bar` slot swaps it for a version lifecycle bar. Unsaved edits register with the app-wide leave guard (`useLeaveGuard`), so a route change asks first. While the service loads, skeletons hold the open tab; a failed load fails by status: no access or gone show an `EmptyState`, anything else a danger `Alert` with Try again. Every string comes from `lib/function-copy.ts` and `labels` replaces any of them. Its page-level parts are `PageTabs`, `SettingsGroup`, `SettingsRow` and `SaveBar`.
+> The page that edits a function: its source code, its default arguments as JSON and its settings, with one save bar for all three. Use it when a resource is mainly a document edited as text. For a resource made only of settings use edit/edit-resource; for conditions and actions without code use edit/edit-rule-builder.
 
 - Surface: app
 - Source: `blocks/edit/edit-function/edit-function.vue` in `@aziontech/ui`
@@ -45,7 +45,7 @@ What each part takes: [edit-function/api.md](edit-function/api.md#building-block
 
 ## Data
 
-The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service the block renders when `service` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests), `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
+The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the service and the test run the variants pass. With `service` left out and nothing loading or failed, the page shows the not-found empty state, never a sample. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests). The pane takes the last run as `run` (`FunctionTestRun`: `id`, `request`, `result`, `details`, `spans`, `lines`) and says no test has run yet when it is left out; set the composable's `selectedSpan` to open the trace on a span, `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
 Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `pageTabs`, `labels`.
 
@@ -108,7 +108,7 @@ Every prop, event and type, with the go-live code: [edit-function/api.md](edit-f
 - Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
 - LoadError: `error`: the service failed to load; a danger `Alert` with the message and Try again holds the open tab.
 - Forbidden: `error` with status 403: the no-access `EmptyState` holds the open tab.
-- NotFound: `error` with status 404: the gone `EmptyState` holds the open tab.
+- NotFound: `error` with status 404, or no `service` once nothing loads: the gone `EmptyState` holds the open tab.
 - Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only.
 
 ## Related
@@ -124,15 +124,15 @@ Every prop, event and type, with the go-live code: [edit-function/api.md](edit-f
 ## Variants
 
 - `Code` — primary (the files below)
-- `Arguments` — The Arguments document of image-optimizer: its default arguments, `defaultFormat` and `quality`, as a JSON object in a `CodeEditor` filling the pane. Save refuses text that is not a JSON object with a `FieldError` under the editor.
-- `NoArguments` — The Arguments document of auth-handler, a service whose instances start with no arguments: the editor holds `{}`.
-- `Settings` — The Settings tab of image-optimizer: the General, Runtime, Execution environment and Status sections in the form column, the runtime locked; editing anything raises the unsaved-changes bar.
-- `TestRun` — The Code document after a test run of image-optimizer: Run test in the editor toolbar, and under the editor a resizable Test run pane with the run status and ID, the request and its outcome, the run details, the `Trace` waterfall with the origin fetch selected, and the run logs in a `LogViewer`. Run test again shows the running state until the run finishes.
-- `Saving` — The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only until the request ends.
-- `Loading` — The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.
-- `LoadError` — The service failed to load for a reason other than access: a danger Alert titled Could not load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.
-- `Forbidden` — The service answered 403: an `EmptyState` with a lock glyph, You can't edit this function, and who to ask for access, holds the open tab; no Try again, no editor and no save bar.
-- `NotFound` — The service answered 404: an `EmptyState` with a search glyph, This function no longer exists, and where to open it again, holds the open tab; no Try again, no editor and no save bar.
+- `Arguments` — Use to open on the default arguments of the function, edited as a JSON object.
+- `NoArguments` — Use for a function with no arguments: the editor holds `{}`.
+- `Settings` — Use to open on the Settings tab: name, runtime, execution environment and status.
+- `TestRun` — Use when the code can be tested before it is saved: a pane under the editor with the trace and the logs.
+- `Saving` — Use while the save runs: pass `saving`.
+- `Loading` — Use while the function loads: pass `loading`.
+- `LoadError` — Use when the function did not load: pass `error`, and Try again emits `retry`.
+- `Forbidden` — Use when the API answers 401 or 403: pass that `error`.
+- `NotFound` — Use when the API answers 404 or 410, or there is no `service` to show.
 
 Each variant is the same screen in another state: `get_block("edit/edit-function", { variant })`, or the file under `blocks/edit/edit-function/variants/`.
 

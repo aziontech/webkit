@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-item.json
 
 - Import: `import DocItem from '@aziontech/ui/doc-item'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-item.json](doc-item.json)
 
 ## Usage

@@ -1,6 +1,9 @@
 export const TICKET_COPY = {
   titleFallback: 'Ticket',
   retry: 'Try again',
+  notFoundTitle: 'Ticket not found',
+  notFoundDescription:
+    'The ticket may have been deleted or merged, or the link may be out of date.',
   detailsLabel: 'Ticket details',
 
   statusNew: 'New',

@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/log-viewer.json
 - Import (dot notation): `import LogViewer from '@aziontech/ui/log-viewer'`
 - Root only (tree-shakeable): `import LogViewerRoot from '@aziontech/ui/log-viewer-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [log-viewer.json](log-viewer.json)
 
 ## Usage
@@ -96,7 +97,7 @@ json_url: https://design.azion.run/components/log-viewer.json
 - Rows of structured records with columns, sorting or paging: use `table`.
 - The steps of a form or setup the person moves through (no log under each step): use `stepper`.
 - The timed spans of one request or invocation: use `trace`.
-- In a docs Markdown page or the site's page JSON. LogViewer is app-only: it views a live run log (search, level filter, follow), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site shows sample output as a code fence or `CodeBlock`.
+- In a docs Markdown page or the site's page JSON. LogViewer is app-only (rule `azion-ui-content-channels`): it views a live run log (search, level filter, follow), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site shows sample output as a code fence or `CodeBlock`.
 
 ## Do
 

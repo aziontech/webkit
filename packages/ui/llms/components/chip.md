@@ -158,7 +158,6 @@ Two-way values (`v-model:selected`) are in [v-model](#v-model).
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`
 - `data-variant` mirrors the `variant` prop (`filled` | `outline` | `dashed`)
 - `data-size` mirrors the `size` prop (`small` | `medium`)
 - `data-removable` is present when the `removable` prop is true

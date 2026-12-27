@@ -13,3 +13,5 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-resource/parts/service-environment-switch.vue`
 - `blocks/detail/detail-resource/parts/topology-changes.vue`
 - `blocks/detail/detail-resource/parts/summary-created.vue`
+- `blocks/detail/detail-resource/resource-types.ts`
+- `blocks/detail/detail-resource/resource-defaults.ts`

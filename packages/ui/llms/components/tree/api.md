@@ -19,7 +19,7 @@
 | `noMatch` | `string` | `''` | Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied. |
 | `ariaLabel` | `string` | `''` | Accessible name of the tree. Empty uses the locale catalog (`tree.label`, `Tree`), so the `tree` role always has a name. |
 
-Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:selectedKeys`) are in [v-model](#v-model).
+Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:selectedKeys`) are in [v-model](../tree.md#v-model).
 
 ## Events
 

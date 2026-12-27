@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/code-block.json
 
 - Import: `import CodeBlock from '@aziontech/ui/code-block'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, site pages (page JSON)
 - API as JSON: [code-block.json](code-block.json)
 
 How it works, in full: [code-block/api.md](code-block/api.md#overview).
@@ -76,7 +77,7 @@ For several languages or files, pass one entry per snippet in **`tabs`** (each w
 
 Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should update reactively.
 
-**Three ways in**. Markdown writes a code fence, which renders `DocCodeGroup`. From the site's page JSON it is the `CodeBlock` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the props are data (`code`, `language`, `title`, `tabs`), and the `tab-icon` slot and the events stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). Markdown writes a code fence, which renders `DocCodeGroup`. From the site's page JSON it is the `CodeBlock` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the props are data (`code`, `language`, `title`, `tabs`), and the `tab-icon` slot and the events stay Vue.
 
 ## When to use
 
@@ -176,7 +177,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 - ARIA: tab list uses `role="tablist"` when visible; tabs use `role="tab"` with `aria-selected`; panel uses `role="tabpanel"` with `aria-labelledby`. Tab and panel ids come from `useId()` (`<uid>-tab-<index>`, one `<uid>-panel`), so two tabbed blocks on one page never share an id and a tab value with spaces is still a valid id; only the selected tab carries `aria-controls`, pointing at the one rendered panel; copy uses CopyButton `ariaLabel` (forwarded to its inner IconButton); diff `+`/`-` markers are `aria-hidden="true"` and every added or removed line also carries a visually hidden `Added` / `Removed` so the change is read, not only seen. In the split view each column is a named `group` (`Original`, `Modified`) and a focusable scroll region (`tabindex="0"`, the same focus ring) so its long lines scroll from the keyboard.
 - Under `prefers-reduced-motion` the block runs no line motion at all, on entrance (`animateLines`) and on a tab swap: every line renders fully visible immediately.
 - Copy control uses CopyButton `size="small"` (28×28 px).
-- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tabs`.
 
 ## Right-to-left
 

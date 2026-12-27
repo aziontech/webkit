@@ -1,6 +1,6 @@
 # CreateDeployDrawer (`create/create-deploy-drawer`)
 
-> The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready status, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Try again, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Once the user changed a choice, closing asks Keep editing or Discard changes first. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant="card"`), `Input`, `Avatar`, `StatusIndicator`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `ConfirmDialog`, `Tooltip` and `Button`. Project and Projects impacted hide when passed as empty lists, `targetLabel` renames the targets (Deployment for the deployments that use a resource), and `trigger` false leaves opening to the app through `v-model:open`.
+> The drawer that deploys one service or one project. It shows what goes out and at which version, where it goes live, and every other project the deploy reaches. Use it from a Deploy button on a page or a list. To release several resources together, use `create/create-release-impact`.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` in `@aziontech/ui`
@@ -37,7 +37,7 @@ The drawer a platform deploys from, opened by Deploy on a service or a project. 
 - D. Resources card — `Card`, `Separator`, `Item`, `StatusIndicator`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
 - E. Dependencies — `Accordion`, `Item`, `StatusIndicator`, `Tag`, `DropdownMenu` (required)
 - F. Project — `ToggleGroup`, `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `DropdownMenu` (required on a service)
-- G. Environment — `RadioGroup`, `Tag` (required)
+- G. Environment — `RadioGroup`, `Tag`, `EmptyState` (required)
 - H. Projects impacted and commit — `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `PanelFooter`, `Button` (required on a service)
 - I. Shortcut keycap — `Kbd` (optional)
 
@@ -45,11 +45,13 @@ What each part takes: [create-deploy-drawer/api.md](create-deploy-drawer/api.md#
 
 ## Data
 
-The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records the drawer renders when they are left out (never while `loading` or `error` is set). When `loading` ends on an open drawer the user has not changed, it takes `defaultValues` and the first environment again; a choice already made stays. With no environment chosen Deploy is disabled and the footer says why. An empty list is real data: `projectGroups` or `impacted` passed as `[]` hides its section.
+The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records. The block never reads the sample: the variants import it and pass it as props. Every list defaults to `[]`. When `loading` ends on an open drawer the user has not changed, it takes `defaultValues` and the first environment again; a choice already made stays. With no environment chosen Deploy is disabled and the footer says why. `projectGroups` or `impacted` left out or passed as `[]` hides its section.
 
-Prop: `resources`, `projectGroups`, `newProject`, `environments`, `impacted`, `targetLabel`, `targetHint`, `trigger`, `defaultValues`, `build`, `loading`, `error`, `v-model:open`, `dependenciesOpen`, `dependenciesLoadingKeys`, `impactedLoading`, `blocker`, `v-model:versions`, `v-model:environment`, `targets`.
+Prop: `resources`, `projectGroups`, `newProject`, `environments`, `impacted`, `targetLabel`, `targetHint`, `trigger`, `defaultValues`, `build`, `loading`, `error`, `v-model:open`, `dependenciesOpen`, `dependenciesLoadingKeys`, `impactedLoading`, `blocker`, `v-model:versions`, `v-model:environment`, `targets`, `labels`.
 
 Event: `submit`, `retry`, `handoff`, `load-versions`, `load-domains`.
+
+Slot: `environment-alerts`.
 
 The search stays on screen after the last Load more. The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.
 
@@ -118,9 +120,9 @@ In full on the API page: [create-deploy-drawer/api.md](create-deploy-drawer/api.
 
 ## States
 
-- Service: a service deploying environment first (the records passed in, or the sample); Resources, Project with the last used project, Environment and Projects impacted, and the footer counting the one version change that goes live in Production.
+- Service: a service deploying environment first (the records passed in); Resources, Project with the last used project, Environment and Projects impacted, and the footer counting the one version change that goes live in Production.
 - Building: no pinned version (`build` is set); titled Build and deployment with a Building row in place of Resources, the other sections faded and inert, Deploy disabled.
-- ServiceProjectFirst: the project-first flow, its own SFC on the sample resources; Resources, the Project card with the last used project and a Change popover, then every environment.
+- ServiceProjectFirst: the project-first flow, its own file (`parts/bound-project-card.vue` for the project); Resources, the Project card with the last used project and a Change popover, then every environment.
 - Project: deploying a project; its service and storage in Resources, Production and Preview, and a warning about other projects that share its storefront settings.
 - Environment: a locked Strict environment, an Also deploys tag, the replace and multi-environment `Alert`s, Projects impacted grouped per environment and reloaded on switch; the run ends in a success toast with Edit and Redeploy.
 - Loading: the resources and environments resolving (`loading` on the Service drawer; this variant shows the project drawer); `Skeleton` blocks under the Resources and Environment titles, an `aria-busy` region with a status line, Deploy disabled.
@@ -134,17 +136,45 @@ In full on the API page: [create-deploy-drawer/api.md](create-deploy-drawer/api.
 
 - `create/create-drawer`: the drawer that creates items rather than deploying.
 - `create/create-deploy-progress-dialog`: where a multi-target deploy goes after `handoff`.
-- `detail/detail-deployment-logs`: the run a deploy streams once it starts.
+- `detail/detail-deployment-logs`: the run a deploy streams once it starts, and its logs after it ran.
 - `state/state-async-submit`: the toast and outcome rule every deploy started here follows.
-- `detail/detail-deployment-logs`: the logs of a deploy after it ran.
 - `detail/detail-version`: what a version contains before it is deployed.
 - `create/create-resource-picker`: the Existing or New pattern the Project section follows.
 - `SettingsGroup`: the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.
 
 ## Variants
 
-`Service` (primary) · `Building` · `ServiceProjectFirst` · `Project` · `Environment` · `Dependencies` · `Loading` · `LoadError` · `NoEnvironment` · `ResourceDeployments` · `ProgressHandoff`. What each one shows: [create-deploy-drawer/api.md](create-deploy-drawer/api.md#variants).
+- `Service` — primary (the files below)
+- `Building` — Use when no version is pinned: pass `build` and the drawer waits until the new version is ready.
+- `ServiceProjectFirst` — Use when the person selects the project before the environment.
+- `Project` — Use to deploy a project: every resource it serves, and a warning when its settings also deploy elsewhere.
+- `Environment` — Use when the environment changes what the deploy reaches: locked, also deploying, or replacing another service.
+- `Dependencies` — Use when the service references other resources: each has its version, and one that is not ready blocks Deploy.
+- `Loading` — Use while the deploy targets load: pass `loading`.
+- `LoadError` — Use when the deploy targets fail to load: pass `error` and answer `retry`.
+- `NoEnvironment` — Use when the project has no environment yet: Add environment stands in for the choice.
+- `ResourceDeployments` — Use for a resource that deployments reference, such as a function: pass them as `environments` with `target-label`.
+- `ProgressHandoff` — Use when an environment goes live through several Deployment Settings: pass `targets` and answer `handoff`.
+
+Each variant is the same screen in another state: `get_block("create/create-deploy-drawer", { variant })`, or the file under `blocks/create/create-deploy-drawer/variants/`.
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-deploy-drawer`, or read every file on [create-deploy-drawer/code.md](create-deploy-drawer/code.md).
+
+- `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` (`Service`)
+- `blocks/create/create-deploy-drawer/sample.ts`
+- `blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts`
+- `blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts`
+- `blocks/create/create-deploy-drawer/parts/build-item.vue`
+- `blocks/create/create-deploy-drawer/parts/deploy-leave-dialog.vue`
+- `blocks/create/create-deploy-drawer/parts/deploy-loading.vue`
+- `blocks/create/create-deploy-drawer/parts/deploy-resources-card.vue`
+- `blocks/create/create-deploy-drawer/parts/domain-group-item.vue`
+- `blocks/create/create-deploy-drawer/parts/environment-choices.vue`
+- `blocks/create/create-deploy-drawer/parts/impacted-projects.vue`
+- `blocks/create/create-deploy-drawer/parts/project-card.vue`
+- `blocks/create/create-deploy-drawer/parts/version-picker.vue`
+- `blocks/create/create-deploy-drawer/types.ts`
+- `blocks/create/create-deploy-drawer/parts/deploy-drawer-frame.vue`
+- `blocks/create/create-deploy-drawer/parts/project-media.vue`

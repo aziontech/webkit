@@ -9,7 +9,7 @@
   import { computed, ref } from 'vue'
 
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from './create-deploy-template.deploy-template-copy'
-  import type { DeployFormVariable } from './create-deploy-template.sample'
+  import type { DeployFormVariable } from './create-deploy-template.types'
   import type { DeployTemplateLabels } from './create-deploy-template.vue'
 
   export interface DeployVariableFieldProps {

@@ -9,7 +9,8 @@
   import { computed } from 'vue'
 
   import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './state-async-submit.async-submit-copy'
-  import { REPO, useStateAsyncSubmit } from './state-async-submit.use-state-async-submit'
+  import type { AsyncSubmitService } from './state-async-submit.async-submit-run'
+  import { asyncSubmitNaming, useStateAsyncSubmit } from './state-async-submit.use-state-async-submit'
   import DeploymentLogsCard from './state-async-submit-deployment-logs-card.vue'
 
   /** Where the run stands, read from the props. */
@@ -41,6 +42,8 @@
   export type AsyncSubmitLabels = Partial<AsyncSubmitCopy>
 
   export interface AsyncSubmitProps {
+    /** The service the run deploys, named in the heading, the alerts and the toasts; left out, the text says your service. */
+    service?: AsyncSubmitService
     /** A run is in flight: the heading reads Deploying and the logs card streams the steps. */
     loading?: boolean
     /** Why the run failed, shown in the danger Alert with Edit and Redeploy. */
@@ -58,6 +61,7 @@
   }
 
   const props = withDefaults(defineProps<AsyncSubmitProps>(), {
+    service: undefined,
     loading: false,
     error: '',
     errorSummary: '',
@@ -75,6 +79,8 @@
   }>()
 
   const copy = computed<AsyncSubmitCopy>(() => ({ ...ASYNC_SUBMIT_COPY, ...props.labels }))
+
+  const naming = computed(() => asyncSubmitNaming(props.service, copy.value))
 
   const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(
     props,
@@ -99,8 +105,8 @@
   >
     <div class="layout-column-focused flex min-h-full flex-1 flex-col">
       <PageHeader
-        :title="copy.title(REPO.name)"
-        :description="copy.description(`${REPO.scope}/${REPO.name}`)"
+        :title="copy.title(naming.name)"
+        :description="copy.description(naming.path)"
       >
         <template #meta>
           <StatusIndicator
@@ -153,7 +159,7 @@
         >
           <Alert
             severity="success"
-            :label="copy.live(REPO.name, deployment.domain, deployment.attempts)"
+            :label="naming.sentence(copy.live(naming.name, deployment.domain, deployment.attempts))"
           >
             <template #actions>
               <div class="flex flex-wrap items-center gap-(--spacing-xs)">
@@ -202,7 +208,7 @@
           class="flex-1"
           icon="az az-cloud-upload"
           :title="copy.emptyTitle"
-          :description="copy.emptyDescription(REPO.name)"
+          :description="copy.emptyDescription(naming.name)"
         >
           <template #actions>
             <Button

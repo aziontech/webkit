@@ -1,6 +1,7 @@
 import type { DeploymentSettingsCopy } from './account-deployment-settings.deployment-settings-copy'
 import type {
   DeploymentSettingsBindingPolicy,
+  DeploymentSettingsDefaults,
   DeploymentSettingsDeploymentPolicy,
   DeploymentSettingsEnvironment,
   DeploymentSettingsService,
@@ -26,6 +27,11 @@ export interface DeploymentPolicyOption<T> {
   label: string
   /** What the policy does. */
   description: string
+}
+
+export const initialDefaults: DeploymentSettingsDefaults = {
+  bindingPolicy: 'STRICT',
+  deploymentPolicy: 'single_version'
 }
 
 export const bindingPolicies = (

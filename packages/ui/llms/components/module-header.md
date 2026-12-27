@@ -1,6 +1,6 @@
 ---
 title: "Module Header"
-description: "The framed header row that opens a page section: an optional overline, the section's `h2`, an optional description and an optional row of actions, held inside a registration frame whose bottom rule is what divides the…"
+description: "The framed header row that opens a page section."
 import: "@aziontech/ui/module-header"
 structure: monolithic
 stability: ga
@@ -102,7 +102,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-align` mirrors the `align` prop: `start` | `center` | `split`
 - `data-size` mirrors the `size` prop: `small` | `medium` | `large`
 - `data-framed` present when the header draws its own frame and padding

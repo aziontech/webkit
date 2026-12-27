@@ -1,5 +1,7 @@
 # useModelBindings
 
+> Forwards several `v-model` values to a child component as one bindings object.
+
 Composable `@aziontech/ui/use-model-bindings`. The signatures and option tables below are read from its typed source.
 
 ```ts

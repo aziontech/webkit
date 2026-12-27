@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/currency-amount.json
 
 - Import: `import CurrencyAmount from '@aziontech/ui/currency-amount'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [currency-amount.json](currency-amount.json)
 
 The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values. The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` sets the suffix on the baseline of the figure, at every width, rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
@@ -65,19 +66,19 @@ The suffix carries the code typeface (`text-label-code-*`), which keeps the unit
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | `''` | value. |
-| `prefix` | `string` | `'$'` | prefix. |
-| `suffix` | `string` | `''` | suffix. |
+| `value` | `string` | `''` | Amount, already formatted, without the symbol. |
+| `prefix` | `string` | `'$'` | Text before the amount, usually the currency symbol. Empty hides it. |
+| `suffix` | `string` | `''` | Text after the amount, such as `/ month`. Empty hides it. |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Size token; affects typography and the gap between the figure and the suffix. |
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default` only; the amount is static text.
 
 ## Accessibility
 
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
-- ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
+- Not interactive and not focusable; no keyboard map.
+- ARIA: no role; a `span` read as text, in the order prefix, value, suffix.
 - Right-to-left: the prefix and the value sit in one group with `dir="ltr"`, so `$184.20` keeps its order on a right-to-left page; the suffix is placed after it in the page direction.
 
 ## Right-to-left

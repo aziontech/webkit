@@ -14,7 +14,7 @@
   import type { SignUpFailure } from './auth-sign-in-sign-up-card.vue'
 
   export interface CheckInboxProps {
-    /** The address the verification link went to; empty, the sample address. */
+    /** The address the verification link went to; empty, the text names no address. */
     email?: string
     /** Another link is being sent: Resend email spins; when it ends with no error the card confirms the new link. */
     loading?: boolean
@@ -31,7 +31,7 @@
   }
 
   const props = withDefaults(defineProps<CheckInboxProps>(), {
-    email: '',
+    email: signUpEmail,
     loading: false,
     error: '',
     homeHref: '/home',
@@ -50,13 +50,14 @@
     ...props.labels
   }))
 
-  const address = computed(() => props.email || signUpEmail)
+  const withAddress = (named: string, unnamed: string) =>
+    props.email ? fillCopy(named, { email: props.email, address: props.email }) : unnamed
   const outcome = (): CardNotice | null =>
     props.error
       ? signUpFailureNotice(props.error, copy.value)
       : {
           severity: 'success',
-          label: fillCopy(copy.value.resent, { email: address.value })
+          label: withAddress(copy.value.resent, copy.value.resentNoAddress)
         }
 
   const { cardNotice, clearNotice } = useRequestNotice({
@@ -65,7 +66,7 @@
     outcome
   })
 
-  const requestResend = (event: MouseEvent) => emit('resend', event, address.value)
+  const requestResend = (event: MouseEvent) => emit('resend', event, props.email)
 
   const resend = (event: MouseEvent) => {
     clearNotice()
@@ -90,7 +91,7 @@
             <PageHeader
               size="large"
               :title="copy.sentTitle"
-              :description="fillCopy(copy.verifySent, { address })"
+              :description="withAddress(copy.verifySent, copy.verifySentNoAddress)"
             />
 
             <SignInNotice

@@ -5,16 +5,7 @@ import { useTimeRange } from '@aziontech/ui/use-time-range'
 import { computed, type Ref } from 'vue'
 
 import { type MetricFormat } from './dashboard-analytics.analytics-report'
-import {
-  type Breakdown,
-  type BreakdownRow,
-  type Panel,
-  type Period,
-  type Product,
-  seededFigure,
-  seededSeries,
-  type Tile
-} from './dashboard-analytics.metrics-data'
+import { type Breakdown, type BreakdownRow, type Period, type Product } from './dashboard-analytics.metrics-data'
 
 /** The measured part of one tile. */
 export interface MetricsFigure {
@@ -38,6 +29,9 @@ export interface MetricsPageData {
   breakdowns: Record<string, BreakdownRow[]>
 }
 
+/** What the page loaded for the period on screen, across products. */
+export type OverviewPageData = Omit<MetricsPageData, 'breakdowns'>
+
 /** What View in Events carries, so the Events page opens on the same slice. */
 export interface MetricsEventsFilters {
   /** Id of the product tab. */
@@ -55,7 +49,7 @@ export interface MetricsEventsFilters {
 export interface UseMetricsFiguresOptions {
   products: () => Product[]
   periods: () => Period[]
-  data: () => MetricsPageData | undefined
+  data: () => MetricsPageData
   product: Ref<string>
   view: Ref<string>
   period: Ref<string>
@@ -66,36 +60,12 @@ export interface UseMetricsFiguresOptions {
   customPeriod?: () => Pick<Period, 'label' | 'comparison'>
 }
 
-const tileFigure = (
-  data: MetricsPageData | undefined,
-  product: Product,
-  tile: Tile,
-  period: Period
-): MetricsFigure | { value: null; delta: null; trend: number[] } => {
-  if (!data)
-    return seededFigure(`${product.id}:${tile.id}:${period.value}`, tile.base, period, tile.rate)
-  return data.tiles[tile.id] ?? { value: null, delta: null, trend: [] }
-}
+const noFigure = { value: null, delta: null, trend: [] }
 
-const panelSeries = (
-  data: MetricsPageData | undefined,
-  product: Product,
-  panel: Panel,
-  period: Period
-): ChartSeries[] =>
-  data ? (data.panels[panel.id] ?? []) : seededSeries(product.id, panel.series, period, panel.rate)
-
-const breakdownSource = (
-  data: MetricsPageData | undefined,
-  breakdown: Breakdown,
-  period: Period
-): BreakdownRow[] =>
-  data
-    ? (data.breakdowns[breakdown.id] ?? [])
-    : breakdown.rows.map((row) => ({
-        ...row,
-        requests: Math.round(Number(row.requests) * period.scale)
-      }))
+export const tileFigure = (
+  data: OverviewPageData,
+  tile: string
+): MetricsFigure | { value: null; delta: null; trend: number[] } => data.tiles[tile] ?? noFigure
 
 export function useMetricsFigures(options: UseMetricsFiguresOptions) {
   const { from, to } = useTimeRange(() => options.range?.())
@@ -110,8 +80,8 @@ export function useMetricsFigures(options: UseMetricsFiguresOptions) {
       ...fallback,
       ...custom,
       value: 'custom',
-      begin: from.value?.toISOString() ?? fallback.begin,
-      end: to.value?.toISOString() ?? fallback.end
+      ...(from.value ? { begin: from.value.toISOString() } : {}),
+      ...(to.value ? { end: to.value.toISOString() } : {})
     }
   })
   const product = computed(() => {
@@ -121,12 +91,12 @@ export function useMetricsFigures(options: UseMetricsFiguresOptions) {
   const currentView = computed(
     () => product.value.views?.find((entry) => entry.id === options.view.value) ?? null
   )
-  const labels = computed(() => options.data()?.labels ?? currentPeriod.value.labels)
+  const labels = computed(() => options.data().labels)
 
   const tiles = computed(() =>
     product.value.tiles.map((tile) => ({
       ...tile,
-      ...tileFigure(options.data(), product.value, tile, currentPeriod.value),
+      ...tileFigure(options.data(), tile.id),
       formatValue: options.formatters[tile.format]
     }))
   )
@@ -136,12 +106,12 @@ export function useMetricsFigures(options: UseMetricsFiguresOptions) {
       .filter((panel) => !currentView.value || currentView.value.panels.includes(panel.id))
       .map((panel) => ({
         ...panel,
-        series: panelSeries(options.data(), product.value, panel, currentPeriod.value)
+        series: options.data().panels[panel.id] ?? []
       }))
   )
 
   const breakdownRows = (breakdown: Breakdown): BreakdownRow[] => {
-    const rows = breakdownSource(options.data(), breakdown, currentPeriod.value)
+    const rows = options.data().breakdowns[breakdown.id] ?? []
     if (!breakdown.classes) return rows
     return rows.map((row) => ({ ...row, statusClass: String(row.status).charAt(0) }))
   }

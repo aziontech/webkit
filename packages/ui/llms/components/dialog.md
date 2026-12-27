@@ -172,8 +172,8 @@ Import: `import DialogFooter from '@aziontech/ui/dialog-footer'` (companion part
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-state` values: `open` | `closed` (where applicable)
+- Visual states: `open`, `closed`. The surface has no hover, pressed or disabled look; the controls inside keep their own.
+- `data-state` values: `open` | `closed`, on the root, the overlay and the panel
 - `data-size` on the motion wrapper mirrors `size`, reactively (a later `size` change resizes an open dialog).
 - Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a dialog opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 
@@ -190,7 +190,7 @@ Import: `import DialogFooter from '@aziontech/ui/dialog-footer'` (companion part
 - Nested overlays: every open `DialogContent` joins the shared overlay layer stack (`composables/use-overlay-layer`). Only the top layer handles `Escape` and `Tab` trapping, so `Escape` in a dialog opened from a `Drawer` closes the dialog only, and a `Popover` teleported out of a dialog keeps its own `Tab` containment.
 - Overlay: every open dialog renders its overlay; there is no way to open a dialog without one, so the page behind is never clickable while it is open.
 - Teleported content: the portal wraps its content (overlay and panel) in a `display: contents` element that binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`.
 
 ## Examples
 

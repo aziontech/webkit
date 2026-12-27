@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/conversation.json
 
 - Import: `import Conversation from '@aziontech/ui/conversation'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [conversation.json](conversation.json)
 
 It follows the end only when the reader is there by their own scrolling or through that button, and stops the moment they scroll up to read or copy an older message. It is a `role="log"` whose own live behavior is off, so streamed tokens are never read one by one; instead each `ChatMessage` that finishes (or fails) hands its text to the conversation, which announces it once through the page's one polite live region (`useAnnouncer`). With `moreMessages`, a Load earlier messages button opens the thread and the log also emits `load-more` as the reader scrolls near the top; prepended messages never move what the reader sees. It also sets where messages sit for the whole thread (`layout`): `split` for a full chat page, `start` for a dense side panel or drawer (Cloudscape's rule for embedded surfaces). The thread is a centred reading column 752 px wide (`--container-2xl`, closest to ChatGPT's 48 rem) inside a 16 px gutter, with one even gap between messages: 24 px from `sm`, 16 px on a phone. The `composer` slot floats the composer over the bottom of the column: the thread scrolls under it behind a fade and is padded by its height, so at the end of the scroll the last message sits one message gap (`--spacing-lg`) above the composer, with no blank space under it; the Scroll to latest button floats just above it.
@@ -157,8 +157,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `conversation.loadMore` | `Load earlier messages` | — |
 | `conversation.loadingMore` | `Loading earlier messages` | — |
 | `conversation.moreLoaded` | `Earlier messages loaded` | — |
-
-- Formatting: none.
 
 ## Examples
 

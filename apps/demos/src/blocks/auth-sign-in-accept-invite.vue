@@ -4,12 +4,12 @@
   import { computed, nextTick } from 'vue'
 
   import { type InviteCopy, resolveInviteCopy } from './auth-sign-in.invite-copy'
-  import { sampleInvitation } from './auth-sign-in.sample'
   import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import AcceptInviteCard, {
     type AcceptInviteValues,
     type AuthInvitation
   } from './auth-sign-in-accept-invite-card.vue'
+  import RequestMissingCard from './auth-sign-in-request-missing-card.vue'
   import SignInFooter from './auth-sign-in-sign-in-footer.vue'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
 
@@ -23,7 +23,7 @@
   >
 
   export interface AcceptInviteProps {
-    /** The invitation the link resolved to; left out, the screen shows the sample invitation. */
+    /** The invitation the link resolved to; left out, the screen says the invitation was not found. */
     invitation?: AuthInvitation
     /** Accepting is in flight: the fieldset locks, the form is busy and Accept invitation spins. */
     loading?: boolean
@@ -80,10 +80,9 @@
     }
   })
   const copy = computed<InviteCopy>(() => ({ ...resolveInviteCopy(locale.value), ...props.labels }))
-  const invite = computed<AuthInvitation>(() => props.invitation ?? sampleInvitation)
 
   useEntryFocus(() => {
-    if (!props.autofocus || invite.value.expired) return
+    if (!props.autofocus || !props.invitation || props.invitation.expired) return
     nextTick(() => document.getElementById('invite-name')?.focus())
   })
 </script>
@@ -95,8 +94,16 @@
     :docs-href="docsHref"
     :labels="signInCopy"
   >
+    <RequestMissingCard
+      v-if="!invitation"
+      :title="copy.missingTitle"
+      :description="copy.missing"
+      :action-label="copy.returnToSignIn"
+      :action-href="signInHref"
+    />
     <AcceptInviteCard
-      :invitation="invite"
+      v-else
+      :invitation="invitation"
       :loading="loading"
       :error="error"
       :sign-in-href="signInHref"
@@ -105,7 +112,7 @@
     />
 
     <SignInFooter
-      v-if="!invite.expired"
+      v-if="invitation && !invitation.expired"
       :prompt="copy.haveAccount"
       :link-label="copy.signIn"
       :link-href="signInHref"

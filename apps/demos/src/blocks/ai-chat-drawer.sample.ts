@@ -281,8 +281,6 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
-export const favoriteModels = ['gemini-4-neon', 'claude-opus-4-5']
-
 export const sampleToggles: PromptInputMenuOption[] = [
   { value: 'ultracode', label: 'Ultracode' },
   { value: 'fast', label: 'Fast mode' }
@@ -474,4 +472,19 @@ export const sampleWorkload: AiChatDrawerWorkload = {
   cacheHitRatio: '91%',
   lastDeployment: 'Today, 13:58',
   region: 'US East (Washington)'
+}
+
+export const sampleDrawerProps = {
+  suggestions: sampleSuggestions,
+  providers: sampleProviders,
+  models: sampleModels,
+  modes: sampleModes,
+  contexts: sampleContexts,
+  toggles: sampleToggles,
+  accessModes: sampleAccessModes,
+  toolOptions: sampleTools,
+  workload: sampleWorkload,
+  modelKey: 'auto',
+  contextKey: 'storefront',
+  favoriteKeys: ['gemini-4-neon', 'claude-opus-4-5']
 }

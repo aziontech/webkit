@@ -1,6 +1,6 @@
 # CreateResourcePicker (`create/create-resource-picker`)
 
-> The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty; a resource that needs more than a name fills the `#create` slot instead, whose `create(event)` emits `create` so the app opens its own create flow. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.
+> The card a create flow uses to bind one resource to another. The person selects one that exists from a searchable list, or creates a new one in the same card. Use it when the bound resource may not exist yet. For a full create flow with this choice built in, use `create/create-wizard`.
 
 - Surface: app
 - Source: `blocks/create/create-resource-picker/create-resource-picker.vue` in `@aziontech/ui`
@@ -59,16 +59,17 @@ A `ListState` at `size="small"` under the list and outside the `radiogroup`: Loa
 
 ## Data
 
-The block takes its resources through props, keeps the answer in `v-model`s and emits Load more; it fetches nothing. `ResourcePickerOption`, `ResourcePickerMode` and `ResourcePickerProps` are exported from `create-resource-picker.vue`, and `sample.ts` holds the sample projects the block renders when `projects` is left out (and never while `loading` or `error` is set).
+The block takes its resources through props, keeps the answer in `v-model`s and emits Load more; it fetches nothing. `ResourcePickerOption`, `ResourcePickerMode` and `ResourcePickerProps` are exported from `create-resource-picker.vue`, and `sample.ts` holds the sample projects and firewalls. The block never reads the sample: the variants import it and pass it as props.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
-| `projects` | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. Pass `[]` when none exist. |
-| `loading` | `boolean` | The next page is loading: skeleton rows follow the visible ones and Load more spins. |
+| `projects` | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. `[]` (the default): none exist, and the card opens on New. |
+| `loading` | `boolean` | The next page is loading: skeleton rows follow the visible ones and Load more spins. With no `projects` yet, a skeleton of the first page. |
 | `error` | `string` | The required message, shown under the search above the list, or under the Name field in New. |
 | `v-model` | `string` | The `value` of the chosen resource. |
 | `v-model:mode` | `ResourcePickerMode` | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does. |
 | `v-model:name` | `string` | The Name of the resource to create in New. |
+| `labels` | `ResourcePickerLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -79,13 +80,14 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | --- | --- | --- |
 | `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
-The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page. The answer comes through its models: `v-model:bound` (the opt-in switch), `v-model:mode` (`existing` or `new`), `v-model:selected-key` (the chosen firewall), `v-model:name` and `v-model:module-keys` (the new firewall's name and the modules turned on, `['waf']` by default). `project-name` is the resource it protects; the new name starts from it.
+The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (empty, the Existing / New choice is hidden, one line says a new firewall is created and the band only creates one), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page. The answer comes through its models: `v-model:bound` (the opt-in switch), `v-model:mode` (`existing` or `new`), `v-model:selected-key` (the chosen firewall), `v-model:name` and `v-model:module-keys` (the new firewall's name and the modules turned on, `['waf']` by default). `project-name` is the resource it protects; the new name starts from it, and starts blank without it.
 
 To go live, render the block from the create flow that owns the request and the answer:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useProjects } from '@/api'
   import CreateResourcePicker from './create-resource-picker.vue'
 
   const { data, pending } = useProjects()
@@ -107,7 +109,7 @@ To go live, render the block from the create flow that owns the request and the 
 </template>
 ```
 
-Then delete `sample.ts` and its import. Set `error` when Next is pressed with nothing chosen and clear it once the user answers.
+Then delete `sample.ts` and every import of it. Set `error` when Next is pressed with nothing chosen and clear it once the user answers.
 
 ## Do
 
@@ -156,16 +158,15 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 - Existing: `projects` holds resources; the toggle sits on Existing with the `v-model` row chosen in the first batch.
 - New: `mode` is `new` (the user switched to New); the list gives way to the Name field with the allowed characters as helper text.
-- Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins.
+- Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins. When the first page is still loading (`loading` with no `projects`), the card stays on Existing and a skeleton of the first page shows, never the Empty state.
 - Required: `error` holds the required message after Next was pressed with nothing chosen; the required message sits under the search, above the list.
 - OwnCreateFlow: New with the `#create` slot filled; a Create project button emits `create` and the app opens its own flow.
-- Empty: `projects` is `[]`, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
+- Empty: `projects` is `[]` or left out, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
 - OptionalBinding: the Protect with a firewall switch is on and New firewall is selected; the Name is prefilled from the project and the Firewall modules list has DDoS Protection locked on.
 
 ## Related
 
-- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
-- `create/create-wizard`: the step wizard whose Where it runs chooser follows the same list rules.
+- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment; its Where it runs chooser follows the same list rules.
 - `state/state-form-validation`: how required and invalid messages appear on submit.
 - `Item`: the selectable row the list is built from; see `skills/azion-ui-form`.
 - `ToggleGroup`: the Existing / New segment; see `skills/azion-ui-create-surface`.
@@ -173,12 +174,12 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 ## Variants
 
 - `Existing` — primary (the files below)
-- `New` — New project: the list gives way to a Name field with the allowed characters as helper text. It only reads as required once Next is pressed with it empty.
-- `OwnCreateFlow` — New with the `#create` slot filled: the inline Name field gives way to a Create project button that emits `create(event)`, so the app opens its own create flow.
-- `Loading` — Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the Load more button spins.
-- `Required` — Next pressed with no project selected: the required message sits under the search, above the list.
-- `Empty` — Nothing exists to bind: the ToggleGroup is not rendered, one line says a new project is created with the service, and the card opens on the Name field.
-- `OptionalBinding` — An opt-in binding: a Protect with a firewall switch row, turned on, unfolds the Existing / New choice; New firewall shows the Name prefilled from the project and the Firewall modules switches, DDoS Protection disabled and always on with a tooltip that says why.
+- `New` — Use when the person switches to New: one Name field, checked only after Next.
+- `OwnCreateFlow` — Use when the new resource needs more than a name: fill the `#create` slot and open your own create flow.
+- `Loading` — Use while the next page of resources loads: pass `loading`.
+- `Required` — Use after Next is pressed with nothing selected: pass the message as `error`.
+- `Empty` — Use when nothing exists to bind: pass `projects` as `[]` and the card opens on the Name field.
+- `OptionalBinding` — Use when the binding is optional: a switch row unfolds the choice, here a firewall for a project.
 
 Each variant is the same screen in another state: `get_block("create/create-resource-picker", { variant })`, or the file under `blocks/create/create-resource-picker/variants/`.
 
@@ -191,3 +192,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/create/create-resource-picker/composables/use-paged-list.ts`
 - `blocks/create/create-resource-picker/resource-picker-copy.ts`
 - `blocks/create/create-resource-picker/parts/picker-wire-rows.vue`
+- `blocks/create/create-resource-picker/parts/picker-first-page.vue`

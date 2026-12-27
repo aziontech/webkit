@@ -20,9 +20,9 @@ A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions,
 
 ### C. Summary facts band — `TableCellLink`, `Tag`, `StatusIndicator`, `Avatar` (required)
 
-A grid of label and value pairs; below `sm` two short facts share a row, a long one takes the whole row, and a name is never cut: Deployment (the ID as a `TableCellLink` to `deploymentHref`, with a Production `Tag`), Domains, Status as a `StatusIndicator`, Created as a relative time with the author `Avatar`, Source and Framework. Each label is a small muted span over its value; a value that opens something is a `TableCellLink` (default text, underlined on hover, its own tooltip saying where it goes), never a blue `Link`, a `Button variant="link"` or a `Link` wrapped in a `Tooltip`. The route comes from the app (`deploymentHref`), never written in the block. Every fact uses `SummaryFacts` and `SummaryFact`; never hand-roll the grid or a `dl`. A service adds custom domains (with a transparent small `IconButton`, Add a custom domain, inside a `Tooltip`), environments and its ID with a `CopyButton`; a policy adds its rules and modules.
+A grid of label and value pairs; below `sm` two short facts share a row, a long one takes the whole row, and a name is never cut: Deployment (the ID as a `TableCellLink` to `deploymentHref`, with a Production `Tag`), Domains, Status as a `StatusIndicator`, Created as a relative time with the author `Avatar`, Source and Framework. Each label is a small muted span over its value; a value that opens something is a `TableCellLink` (default text, underlined on hover, its own tooltip saying where it goes), never a blue `Link`, a `Button variant="link"` or a `Link` wrapped in a `Tooltip`. The route comes from the app (`deploymentHref`), never written in the block. Every fact uses `SummaryFacts` and `SummaryFact`; never hand-roll the grid or a `dl`. A service adds custom domains (with a ghost small `IconButton`, Add a custom domain, inside a `Tooltip`), environments and its ID with a `CopyButton`; a policy adds its rules and modules.
 
-### Any other resource — compose the summary from the bands
+#### Any other resource — compose the summary from the bands
 
 `parts/resource-summary-card.vue` is the card of an application-shaped resource (deployment, domain, source, framework). Every other resource builds its own summary card from the same three bands, so every detail page reads the same:
 
@@ -43,18 +43,19 @@ For a resource made from the CLI, the `detail/detail-get-started` section follow
 
 ## Data
 
-The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the resource the preview passes. With `resource` left out and nothing loading or failed, the page shows its not-found state, never a sample. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too.
+The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the resource the preview passes. With `resource` left out and nothing loading or failed, the page shows its not-found state. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too. No part reads `sample.ts`: the variants and your page pass the data, and the fixed diagram edges, command defaults and status colors are in `resource-defaults.ts`.
 
-The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (ID, domains, custom domains, environments, author with photo, creation date, and `deploymentSetting`: its name, `href` (left out, the name is plain text), policies, canary, skew protection and the services it is `sharedWith`; left out, the card draws no Deployment Settings band, and the shared tag and warning show only when `sharedWith` names one) and emits `select` from its actions menu, `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the application tab panels, the application Build page and their variants emit `application-action (event, value)` (`copy-url`, `settings`) and `add-version`; the first deploy cards and the Application build overview emit `select`, which FirstDeploy reports as `resource-action` and `service-action (event, value, service)`; the Policy variant emits `policy-action` and `open-rules`; the production checklist card emits `expand` from its button and from every step; the resource versions table emits `refresh`, `open` and `deploy`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
+The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (required: ID, domains, custom domains, environments, author with photo, creation date, and `deploymentSetting`: its name, `href` (left out, the name is plain text), policies, canary, skew protection and the services it is `sharedWith`; left out, the card draws no Deployment Settings band, and the shared tag and warning show only when `sharedWith` names one) and emits `select` from its actions menu, `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the application tab panels, the application Build page and their variants emit `application-action (event, value)` (`copy-url`, `settings`) and `add-version`; the first deploy cards and the Application build overview emit `select`, which FirstDeploy reports as `resource-action` and `service-action (event, value, service)`; the Policy variant emits `policy-action` and `open-rules`; the production checklist card emits `expand` from its button and from every step; the resource versions table emits `refresh`, `open` and `deploy`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
 | `resource` | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses. |
-| `v-model:tab` | `ResourceDetailTab` | The open tab (`overview` by default); a route-driven page binds it to the `tab` query. |
-| `loading` | `boolean` | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
+| `v-model:tab` | `ResourceDetailTab` | The open tab (`overview` by default); a route-driven page sets it from the open child route (see the routes below). |
+| `loading` | `boolean` | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page. |
 | `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Could not find, with View resources; anything else: Could not load with Try again. |
 | `resourcesHref` | `string` | The address of the resource list, for View resources on the not-found state (default `/resources`). |
 | `tabHref` | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`. |
+| `labels` | `ResourceDetailLabels` | Copy that replaces the English defaults, key by key. |
 
 The Versions, Build, Deployments and Settings tabs take their content from slots named after them. Left out, a tab shows the `EmptyState` with Open, linking to its route through `tabHref`, so the app either renders the tab in the page or sends the person to its own route, without editing the copy.
 
@@ -71,17 +72,17 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 | `connect-repository` | `(event)` | Connect Git repository under Source. |
 | `retry` | `(event)` | Try again in the error state. |
 
-`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `providersHref` (where Manage connected providers leads; empty hides it) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
+`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `providersHref` (where Manage connected providers leads; empty hides it), `repository`, `framework` and `token` (an empty `framework` or `token` hides its row or band) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
 
-The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
+The Build pages (`parts/resource-build-page.vue` behind ResourceBuild, with a required `name`, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `disconnect` | `(event)` | Disconnect beside the connected repository. Confirm with an `AlertDialog`: pushes stop deploying. |
+| `disconnect` | `(event)` | Disconnect beside the connected repository. Confirm in a `ConfirmDialog`: pushes stop deploying. |
 
-`parts/application-build-page.vue` also takes `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. `saveError` shows in a danger `Alert` at the top of the Build form, scrolled into view and announced, until the next save starts. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
+`parts/application-build-page.vue` also takes `application` (required), `versions`, `deployments`, `settings`, `token`, `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. `saveError` shows in a danger `Alert` at the top of the Build form, scrolled into view and announced, until the next save starts. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
 
-- The Versions table (`parts/resource-versions-table.vue`) takes `versions` (`ResourceVersionRow[]`, newest first), falling back to the sample only when they are left out and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows loading rows and `versionHref` builds each name's `TableCellLink` and the link of Open configuration; left out, both emit `open` when `openable` is set, otherwise the name is plain text and the row menu holds Deploy alone. A `PropertyFilter` filters by free text, Version, Description, Status (the states) and Created; Columns is a checkbox menu that hides Description, Status or Created; Download CSV exports the rows shown. Filters that match nothing show a medium `ListState` (No matching versions) with Clear filters; a resource with no version reads No versions yet. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration when `openable` is set, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
+- The Versions table (`parts/resource-versions-table.vue`) takes `versions` (`ResourceVersionRow[]`, newest first), and says No versions yet when they are left out or empty and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows loading rows and `versionHref` builds each name's `TableCellLink` and the link of Open configuration; left out, both emit `open` when `openable` is set, otherwise the name is plain text and the row menu holds Deploy alone. A `PropertyFilter` filters by free text, Version, Description, Status (the states) and Created; Columns is a checkbox menu that hides Description, Status or Created; Download CSV exports the rows shown. Filters that match nothing show a medium `ListState` (No matching versions) with Clear filters; a resource with no version reads No versions yet. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration when `openable` is set, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
 
 The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
 
@@ -89,6 +90,9 @@ To go live, render the block from a page that owns the request and the route:
 
 ```vue
 <script setup lang="ts">
+  import { computed } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+  import { useResource } from '@/api'
   import DetailResource, { type ResourceDetailTab } from './detail-resource.vue'
 
   const route = useRoute()
@@ -113,7 +117,7 @@ To go live, render the block from a page that owns the request and the route:
 </template>
 ```
 
-The page is the parent of one child route per tab; a child renders nothing of its own (the block draws every panel), it only names the tab (`TabOutlet` renders nothing), and the parent redirects the old `?tab=` links. While `tab` is `settings` the page renders `edit/edit-resource` in place of this block, with the same tab bar:
+The page is the parent of one child route per tab; a child renders nothing of its own (the block draws every panel), it only names the tab (`TabOutlet` is the app's component that renders nothing), and the parent redirects the old `?tab=` links. While `tab` is `settings` the page renders `edit/edit-resource` in place of this block, with the same tab bar:
 
 ```ts
 const tabs = ['versions', 'build', 'deployments', 'settings'] as const
@@ -133,11 +137,11 @@ const routes = [
 ]
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `variants/`.
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
 
 | Prop / event | API v6 (per the review) | Method |
 | --- | --- | --- |
@@ -145,7 +149,7 @@ This repository holds no pinned API v6 contract. Every mapping below is per the 
 | `retry` | the same item again | `GET` |
 | `resource-action` | Copy URL copies; Settings opens its route | none |
 | `connect-repository` | opens the Build tab | none |
-| `v-model:tab` | the `tab` query | none |
+| `v-model:tab` | the open child route | none |
 
 An application in v6 has `id`, `name`, `modules`, `debug`, `last_editor` and `last_modified`. The summary card keeps every fact the pattern needs; `azion-application.ts` fills what v6 supplies and lists the rest in `unavailable`, so each reads Not available instead of a claim:
 
@@ -177,19 +181,16 @@ Addresses: the block builds the tab addresses from `name` by default; a v6 page 
 ## Variants
 
 - `ResourceOverview` — primary (the files of the block page)
-- `Resource` — The summary card that opens a resource Overview tab: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. It comes in three shapes — a resource, a service with its domains and environments, and a policy — each with its own facts and copy. Built from `Card`, `Button`, `IconButton`, `DropdownMenu`, `Popover`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton`, `Accordion`, `Alert` and `Tooltip`.
-- `Service` — The service summary: the domain with its aliases in the overflow popover, the environment menu (shown below md only; from md up the breadcrumb carries the environment) and actions, the custom domains, status, service ID and creation, and the shared Deployment Settings band that expands into its policies.
-- `Policy` — The policy summary: the resource it protects, a Rules shortcut and actions, then status, environment, rule count, last edit and the enabled modules, and what the policy inspects.
-- `ResourceVersions` — The Versions tab of the same resource: the small Versions heading with New version, the controls row (a `PropertyFilter` over version, description, status and created, Refresh, Download CSV, Columns) and the paginated versions table, each row with its code-set name and Latest mark, the comment, the state as a StatusIndicator, who built it and when, and the Open configuration or Deploy actions. A version name links to its page with `versionHref`, or emits `open` when the table is `openable`.
-- `ResourceBuild` — The Build tab of a resource made from the CLI: the small Build heading with an outlined Deploy, the Git repository band holding the Connect Git repository card, the Build configuration band with the read-only framework preset and the build and deploy commands, and the Deployment band with the API token. Editing a command raises the save bar.
-- `ServiceOverview` — A service (its environment crumb is a transparent small select the page sets with `ConsoleLayout.Breadcrumb`): the outlined Deploy action sits on the tab row, the summary carries its Deployment Settings band (its own environment menu shows only below md, where the layout hides the breadcrumb), the production checklist expands into a drawer, and the deployment topology is a `FlowDiagram` from domains to storage, whose Domains node adds a domain from its `actions` slot: Policy, Error Page and Origin are bindable slots whose changes are staged, counted beside Deploy and listed in the deploy drawer, ending in the toast with Edit and Redeploy.
-- `Application` — An application page body with the five resource tabs: Overview (the summary card with the live address, Visit and actions, the deployment, status, active version, framework, source and creation facts, and a band that sends settings changes to the active version, then the deployment topology, where `FlowDiagram` draws domain, workload, firewall, application and function instance), Versions and Deployments (a small `Subheader` over a `DataTable` each), and Build and Settings, which open their own routes. Binding or removing a firewall or function is staged: the tab row counts the changes in a warning `Tag`, Deploy opens a `Drawer` listing them, and the run reports through the state-async-submit toast with Edit (back to the topology on the Overview) and Redeploy.
-- `NoDeployment` — The Overview of a resource that was created but never deployed: the summary reads Not deployed yet in place of the address, None for Deployment and Domains, Not deployed as its status and no Visit, the state band names the three ways to deploy (drop the project, connect Git, or the CLI), and Get started follows.
-- `FirstDeploy` — The summary cards before and during the first deploy: a resource never deployed (Not deployed yet in place of the address, None for Deployment and Domains, Not deployed as its status, Not yet as its creation, Connect Git repository and Project upload under Source, and the state band naming the three ways to deploy), then two service cards whose Status reads Deploying: Build with a loading `StatusIndicator`, and Inactive.
-- `ResourceBuildConnected` — The Build tab of a resource with a connected repository: the Git repository band holds the repository row (connected with its account) with Disconnect and the Production branch and Preview branch rows, each with how a branch matches (is, starts with, matches), then the Build configuration band, whose commands run the default until Override is on, and the Deployment band. Editing a branch or a command raises the save bar.
-- `ApplicationBuild` — An application page body with the Overview, Versions, Build, Deployments and Settings tabs and no topology: the Overview summary says every push to the production branch deploys and that a project can be dropped on the page; dragging files over the page raises the dashed state-project-intake drop target, and dropping them (or Deploy on the tab row) opens a deploy `Drawer` that names the source and runs through the state-async-submit toast with Edit and Redeploy. The Build tab edits the connected repository branches and the build commands behind a save bar, and leaving it with unsaved changes asks first in a `ConfirmDialog` (`useUnsavedChanges`).
-- `Loading` — The first paint of a resource page (`loading` with no `resource`): a full-page wire of the tab bar, the summary card and Get started as `Skeleton` shapes inside a busy status region, named for screen readers; the sample never shows.
-- `Error` — A resource that failed to load (`error` with a 503 status): the page shows Could not load with the reason, a Try again that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Could not find with View resources.
-- `NotFound` — A resource link that points nowhere: the trail ends on the missing name and the body is the 404 error state, Could not find, saying it may have been deleted or the link may be out of date, with View resources back to the list.
+- `Service` — The summary card of a service. Use it when the resource has domains, environments and a deployment setting of its own.
+- `Policy` — The summary card of a policy. Use it when the resource protects or shapes another one and has no address.
+- `ResourceVersions` — The Versions tab with its table. Use it when the user finds a version to open or deploy.
+- `ResourceBuild` — The Build tab with no repository, and with one after Continue with GitHub. Use it when the user connects Git or changes how the resource builds.
+- `ServiceOverview` — A whole service page with its environment switch, checklist and topology. Use it when the user binds what a request passes through.
+- `Application` — A whole application page with a topology on its Overview. Use it when an application binds a firewall or functions.
+- `FirstDeploy` — The summary cards before and during the first deploy. Use it when the resource or its services serve nothing yet.
+- `ApplicationBuild` — A whole application page whose Build tab edits a connected repository, with a drop target. Use it when pushes or dropped files deploy the application.
+- `Loading` — The first load of the page. Use it while the request for the resource runs.
+- `Error` — A resource that failed to load, with Try again. Use it when the request fails or is not allowed.
+- `NotFound` — A link to no resource. Use it when the resource was deleted or its link is wrong.
 
 Each variant is the same screen in another state: `get_block("detail/detail-resource", { variant })`, or the file under `blocks/detail/detail-resource/variants/`.

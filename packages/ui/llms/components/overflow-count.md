@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/overflow-count.json
 
 # Overflow Count
 
-> Use OverflowCount for the '+N' that opens the hidden items of a truncated list; a plain number attached to something else is a Badge. A small `+N` chip that stands for the items a slot cannot show, and opens a popover with the whole list. It replaces the design sample's `DomainOverflowPopover`, the overflow badge of `TagListCell` and `WorkloadCell`, and the Console Kit's `OverflowCountButton`. The popover follows the overflow rule of `azion-ui-ux-heuristics`: a summary line (`12 domains`, `10 of 34 domains` while paged), a search box once the list holds more than 7 items, a scrolling list, a **Load N more** footer while items remain, a no-match line quoting the query, and the summary announced through `useAnnouncer` after a search or Load more. Closing it clears the query and the paging.
+> Use OverflowCount for the '+N' that opens the hidden items of a truncated list; a plain number attached to something else is a Badge. A small `+N` chip that stands for the items a slot cannot show, and opens a popover with the whole list. The popover follows the overflow rule of `azion-ui-ux-heuristics`: a summary line (`12 domains`, `10 of 34 domains` while paged), a search box once the list holds more than 7 items, a scrolling list, a **Load N more** footer while items remain, a no-match line quoting the query, and the summary announced through `useAnnouncer` after a search or Load more. Closing it clears the query and the paging.
 
 - Import: `import OverflowCount from '@aziontech/ui/overflow-count'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -91,7 +91,6 @@ json_url: https://design.azion.run/components/overflow-count.json
 ## Right-to-left
 
 - Icons: `az-external-link` and `az-search` are not mirrored.
-- Keyboard: unchanged.
 - User data: each entry is wrapped in `dir="auto"` so a domain keeps its order inside right-to-left text.
 
 ## Responsive
@@ -99,7 +98,6 @@ json_url: https://design.azion.run/components/overflow-count.json
 - Container queries: none; the popover is `width="small"` (`--container-xs`).
 - Narrow: the popover keeps its width and flips to fit (from `Popover`).
 - Touch: the chip sits in a 24 px row, and a hidden hit area (`data-slot="touch-target"`) grows its target to 44 px on a coarse pointer without changing its drawn size; the popover entries are 28 px tall with their own padding. A touch that opens the popover moves focus to the panel, not the search box, so the on-screen keyboard does not rise over the list; a keyboard or mouse open still focuses the search box.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

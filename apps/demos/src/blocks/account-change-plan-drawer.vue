@@ -13,7 +13,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, ref, useId, useTemplateRef, watch } from 'vue'
+  import { computed, nextTick, onMounted, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 
   import {
     addressOptionsOf,
@@ -23,13 +23,6 @@
     cardFormIdsOf
   } from './account-change-plan-drawer.change-plan-card'
   import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from './account-change-plan-drawer.change-plan-drawer-copy'
-  import {
-    sampleAccountAddress,
-    sampleCardLast4,
-    sampleCharges,
-    samplePlans,
-    sampleUpgradeFeatures
-  } from './account-change-plan-drawer.sample'
   import { useUpgradeCard } from './account-change-plan-drawer.use-upgrade-card'
   import ChangePlanCompare from './account-change-plan-drawer-change-plan-compare.vue'
   import UpgradeAddressCard from './account-change-plan-drawer-upgrade-address-card.vue'
@@ -143,15 +136,15 @@
   export type ChangePlanDrawerLabels = Partial<ChangePlanDrawerCopy>
 
   export interface ChangePlanDrawerProps {
-    /** The tiers to compare. Left out, the sample renders. */
+    /** The tiers to compare. Left out, the plan drawer shows its empty state. */
     plans?: ChangePlanDrawerPlan[]
-    /** What the upgrade includes. Left out, the sample renders. */
+    /** What the upgrade includes. Left out, the list is hidden. */
     upgradeFeatures?: ChangePlanDrawerFeature[]
-    /** The charge card per billing period. Left out, the sample renders. */
+    /** The charge card per billing period. Left out, the Summary card says that there is no price yet. */
     charges?: Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>
-    /** The account address the billing address starts from. Left out, the sample renders. */
+    /** The account address the billing address starts from. Left out, the address starts blank. */
     accountAddress?: ChangePlanDrawerAddress
-    /** Last four digits of the card on file. Left out, the sample renders. */
+    /** Last four digits of the card on file. Left out, the row says No card on file and Upgrade asks for a card. */
     cardLast4?: string
     /** Brand of the card on file, drawn by PaymentBrand. */
     cardBrand?: PaymentBrandId
@@ -170,11 +163,11 @@
   }
 
   const props = withDefaults(defineProps<ChangePlanDrawerProps>(), {
-    plans: undefined,
-    upgradeFeatures: undefined,
+    plans: () => [],
+    upgradeFeatures: () => [],
     charges: undefined,
     accountAddress: undefined,
-    cardLast4: undefined,
+    cardLast4: '',
     cardBrand: 'visa',
     terms: false,
     loading: false,
@@ -204,16 +197,12 @@
     ...props.labels
   }))
 
-  const planCards = computed(() => props.plans ?? samplePlans)
-  const includedFeatures = computed(() => props.upgradeFeatures ?? sampleUpgradeFeatures)
-  const chargeCards = computed(() => props.charges ?? sampleCharges)
-  const startAddress = computed(() => props.accountAddress ?? sampleAccountAddress)
+  const startAddress = computed(() => props.accountAddress ?? blankAddress())
   const submitting = computed(() => props.loading)
   const chosenPlan = ref<ChangePlanDrawerPlan | null>(null)
-  const currentPlanName = computed(() => planCards.value.find((plan) => plan.current)?.name ?? '')
+  const currentPlanName = computed(() => props.plans.find((plan) => plan.current)?.name ?? '')
   const targetPlanName = computed(
-    () =>
-      (chosenPlan.value ?? planCards.value.find((plan) => plan.action === 'upgrade'))?.name ?? ''
+    () => (chosenPlan.value ?? props.plans.find((plan) => plan.action === 'upgrade'))?.name ?? ''
   )
 
   const changePlanPeriod = ref<ChangePlanDrawerPeriod>('yearly')
@@ -255,7 +244,7 @@
   } = useUpgradeCard(
     { editing: editingCard, form: cardForm, summary: cardSummary, declined: cardDeclined },
     {
-      last4: () => props.cardLast4 ?? sampleCardLast4,
+      last4: () => props.cardLast4,
       brand: () => props.cardBrand,
       card: () => paymentCardEl.value,
       changeId: ids.change
@@ -291,6 +280,10 @@
   const submitUpgrade = (event: Event) => {
     if (submitting.value) return
     cardDeclined.value = false
+    if (!newCard.value && !shownCard.value.last4) {
+      startEditingCard()
+      return
+    }
     if (editingCard.value && !validateCard()) return
     if (props.terms && !termsAccepted.value) {
       termsError.value = copy.value.termsRequired
@@ -312,6 +305,16 @@
     })
   }
 
+  const showFailure = (message: string) =>
+    toast.error(copy.value.upgradeFailed(currentPlanName.value), {
+      id: UPGRADE_TOAST,
+      description: message,
+      action: {
+        label: copy.value.retry,
+        onClick: (event: MouseEvent) => submitUpgrade(event)
+      }
+    })
+
   watch(
     () => props.declined,
     (declined) => {
@@ -322,17 +325,14 @@
   watch(
     () => props.error,
     (message) => {
-      if (!message) return
-      toast.error(copy.value.upgradeFailed(currentPlanName.value), {
-        id: UPGRADE_TOAST,
-        description: message,
-        action: {
-          label: copy.value.retry,
-          onClick: (event: MouseEvent) => submitUpgrade(event)
-        }
-      })
+      if (message) showFailure(message)
     }
   )
+
+  onMounted(() => {
+    if (props.declined) declineCard()
+    if (props.error) showFailure(props.error)
+  })
 
   watch(
     () => props.loading,
@@ -374,7 +374,7 @@
     data-block="account/account-change-plan-drawer"
     v-model:open="changePlanOpen"
     v-model:period="changePlanPeriod"
-    :plans="planCards"
+    :plans="plans"
     :periods="billingPeriods"
     :labels="labels"
     @choose="choosePlan"
@@ -410,7 +410,7 @@
               <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
                 <UpgradeChargeCard
                   v-model:period="upgradePeriod"
-                  :charge-cards="chargeCards"
+                  :charge-cards="charges"
                   :billing-periods="billingPeriods"
                   :terms="terms"
                   :labels="labels"
@@ -437,6 +437,7 @@
                   :city-options="addressOptions.cities"
                   :labels="labels"
                   :address="address"
+                  :account-information="!!accountAddress"
                   :submitting="submitting"
                 />
                 <UpgradeTermsField
@@ -449,7 +450,8 @@
                 />
               </div>
               <UpgradeIncluded
-                :included-features="includedFeatures"
+                v-if="upgradeFeatures.length"
+                :included-features="upgradeFeatures"
                 :labels="labels"
               />
             </div>

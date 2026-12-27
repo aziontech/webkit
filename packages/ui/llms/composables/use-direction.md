@@ -1,5 +1,7 @@
 # useDirection
 
+> Reads the text direction of an element or the page, and maps the arrow keys to it.
+
 Composable `@aziontech/ui/use-direction`. The signatures and option tables below are read from its typed source.
 
 ```ts

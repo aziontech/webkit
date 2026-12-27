@@ -2,17 +2,17 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The first load: every tile, both charts and the rail hold Skeletons, and the window switches stay usable.",
+   "summary": "Use on the first load: pass `loading`. The tiles, charts and rail hold a Skeleton and the window stays usable.",
    "file": "blocks/dashboard/dashboard-service-monitoring/variants/loading.vue"
   },
   {
    "name": "Empty",
-   "summary": "No traffic yet: the tiles show a dash, both charts explain that metrics appear once a service serves requests, and the rail reads No open alerts.",
+   "summary": "Use before the services get traffic: the tiles read as dashes and the rail says no alert is open.",
    "file": "blocks/dashboard/dashboard-service-monitoring/variants/empty.vue"
   },
   {
    "name": "Error",
-   "summary": "The request for the window failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
+   "summary": "Use when the window could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/dashboard/dashboard-service-monitoring/variants/error.vue"
   }
  ],

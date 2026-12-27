@@ -1,6 +1,6 @@
 ---
 title: "Agent Question"
-description: "A question the agent asks the reader in the middle of a run, before it can go on (a human-in-the-loop interrupt, Cloudscape follow-up input, the \"ask the user\" step of coding agents): pick one of a few options, type a…"
+description: "A question the agent asks the reader in the middle of a run, before it can go on: pick one of a few options, type a short answer, or say yes or no."
 import: "@aziontech/ui/agent-question"
 structure: monolithic
 stability: preview
@@ -15,10 +15,10 @@ json_url: https://design.azion.run/components/agent-question.json
 
 - Import: `import AgentQuestion from '@aziontech/ui/agent-question'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [agent-question.json](agent-question.json)
 
-While the answer is sent the controls are inert and Submit shows its loading state; once answered, the controls give way to the answer in text (`Answered: Staging`) so the exchange stays in the thread; a failed send keeps the controls and shows the error under them, through the answer field's own `FieldError`. It differs from `tool-approval`, which approves or denies a tool call with consequences: this card collects information the agent needs, and nothing runs on the reader's behalf. It also says "answer in flight" with `status="running"` instead of tool-approval's `loading` boolean, on purpose: the pause it renders already has a lifecycle (TanStack AI's `pending`, `validating` / `submitting`, `error`), and one `status` maps onto it without a second flag that could disagree with it. A block maps the interrupt like this: `pending` > `pending`; `validating`, `staged` and `submitting` > `running`; `error` > `error`, with the first of `errors[]` as `error`; a resolved interrupt: `success`; `cancel()` after Skip: `skipped`; an interrupt the run dropped: `canceled`. It is a card in the conversation, not a dialog: it does not trap focus and does not take initial focus; `focus()` moves focus to its heading when the owner wants to bring the reader to it.
+While the answer is sent the controls are inert and Submit shows its loading state; once answered, the controls give way to the answer in text (`Answered: Staging`) so the exchange stays in the thread; a failed send keeps the controls and shows the error under them, through the answer field's own `FieldError`. It differs from `tool-approval`, which approves or denies a tool call with consequences: this card collects information the agent needs, and nothing runs on the reader's behalf. It also says "answer in flight" with `status="running"` instead of tool-approval's `loading` boolean, on purpose: the pause it renders already has a lifecycle (TanStack AI's `pending`, `validating` / `submitting`, `error`), and one `status` maps onto it without a second flag that could disagree with it. A block maps the interrupt like this: `pending` → `pending`; `validating`, `staged` and `submitting` → `running`; `error` → `error`, with the first of `errors[]` as `error`; a resolved interrupt: `success`; `cancel()` after Skip: `skipped`; an interrupt the run dropped: `canceled`. It is a card in the conversation, not a dialog: it does not trap focus and does not take initial focus; `focus()` moves focus to its heading when the owner wants to bring the reader to it.
 
 ## Usage
 
@@ -166,7 +166,6 @@ Props, events and slots, with their types and defaults: [agent-question/api.md](
 - Container queries: none: the card fills the message column.
 - Narrow: intrinsic wrapping only: the button row is `flex-wrap` and its buttons drop to a new line when they do not fit; options stay stacked.
 - Touch: targets from `Button`, the option cards and `Input` (44 px on `pointer: coarse`); no hover-only affordance.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

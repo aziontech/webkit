@@ -1,6 +1,6 @@
 ---
 title: "Theme Switcher"
-description: "A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select`…"
+description: "A compact segmented control drawn like `toggle-group` that lets the user pick the app color-theme mode via three icon-only segments."
 import: "@aziontech/ui/theme-switcher"
 structure: monolithic
 stability: ga
@@ -50,7 +50,7 @@ json_url: https://design.azion.run/components/theme-switcher.json
 - Bind with `v-model` and apply the mode in the app (for example a `data-theme` attribute, resolving `system` from `prefers-color-scheme`); the component has no side effects.
 - Persist the chosen mode on the app side so it survives a reload.
 - Match `size` to the neighbouring controls: `medium` beside the 32 px header controls, `small` inside a 32 px menu row, `large` beside 40 px controls.
-- Localize `ariaLabel`; the segment names (System, Dark, Light) are fixed in the component.
+- Localize `ariaLabel`; the segment names (System, Dark, Light) come from the locale catalog (`themeSwitcher.system`, `themeSwitcher.dark`, `themeSwitcher.light`).
 - **Do:** place it in the account menu, in a row labelled Theme, with `aria-label="Theme"` and `size="small"`, and bind it to the same app value as the ThemePicker of the settings page.
 - **Don't:** put it in a settings section or a form; settings use ThemePicker, so the person sees what each theme looks like before choosing.
 
@@ -85,7 +85,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, selected (`data-state="active"`) and `disabled` on each segment
 - `data-size` mirrors `size` on the root: 28 px (`small`), 32 px (`medium`), 40 px (`large`) tall, the same rhythm as `toggle-group`, `icon-button` and `select`; segments are 24 / 28 / 36 px wide and fill the inner height
 - `data-disabled` mirrors the `disabled` prop on the root
 - Selected segment carries `aria-checked="true"` and `data-state="active"`; unselected segments `aria-checked="false"` and `data-state="inactive"`
@@ -95,7 +95,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Keyboard map: `Tab` moves focus into the group (roving tabindex lands on the selected segment); `ArrowLeft`/`ArrowRight` (and `ArrowUp`/`ArrowDown`) move selection between segments; `Space`/`Enter` selects the focused segment; a key held with `Alt`, `Ctrl` or `⌘` is left to the browser.
 - ARIA: root is `role="radiogroup"` with `aria-label` from `ariaLabel`; each segment is `role="radio"` with `aria-checked` and its own `aria-label` (`System` / `Dark` / `Light`); the glyph is `aria-hidden`. `aria-disabled` mirrors `disabled`.
 - Each segment is wrapped in `@aziontech/ui/tooltip` (`side="bottom"`) surfacing its mode label (`System` / `Dark` / `Light`) on hover and keyboard focus; the tooltip owns its own `aria-describedby` wiring.
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Right-to-left
 

@@ -14,18 +14,22 @@
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
   import {
-    sampleCacheBrowserBehaviors as browserBehaviors,
-    sampleCacheEdgeBehaviors as edgeBehaviors,
-    sampleCacheSetting,
-    sampleCacheTopologies as topologies
-  } from './edit-resource.sample'
+    cacheBrowserBehaviors,
+    cacheEdgeBehaviors,
+    cacheTopologies
+  } from './edit-resource.resource-options'
   import { ttlDuration } from './edit-resource.ttl-duration'
-  import { type CacheSettingRecord, provideCacheSettings } from './edit-resource.use-cache-settings'
+  import {
+    type CacheSettingRecord,
+    NO_CACHE_SETTING,
+    provideCacheSettings
+  } from './edit-resource.use-cache-settings'
   import CacheKeyGroup from './edit-resource-cache-key-group.vue'
+  import SettingsNoRecord from './edit-resource-settings-no-record.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
 
   export interface CacheSettingsPageProps {
-    /** The saved cache setting the form opens on. Left out, the sample renders. */
+    /** The saved cache setting the form opens on. Left out, an empty state takes the form's place. */
     record?: CacheSettingRecord
     /** The save and deploy is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
@@ -51,11 +55,14 @@
     options.find((option) => option.value === value)?.label ?? value
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const browserBehaviors = computed(() => cacheBrowserBehaviors(copy.value))
+  const edgeBehaviors = computed(() => cacheEdgeBehaviors(copy.value))
+  const topologies = computed(() => cacheTopologies(copy.value))
 
   const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings(
     () => copy.value,
     {
-      record: () => props.record ?? sampleCacheSetting,
+      record: () => props.record ?? NO_CACHE_SETTING,
       loading: () => props.loading,
       error: () => props.error,
       submit: (event, values) => emit('submit', event, values)
@@ -71,7 +78,12 @@
     data-block="edit/edit-resource"
     class="flex min-h-0 min-w-0 flex-1 flex-col"
   >
+    <SettingsNoRecord
+      v-if="!record"
+      :labels="labels"
+    />
     <form
+      v-else
       class="flex min-h-0 min-w-0 flex-1 flex-col"
       :aria-label="copy.cacheFormLabel"
       novalidate

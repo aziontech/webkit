@@ -1,5 +1,7 @@
 # useFilePicker
 
+> Opens the system file or folder picker from a click and returns the chosen files.
+
 Composable `@aziontech/ui/use-file-picker`. The signatures and option tables below are read from its typed source.
 
 ```ts

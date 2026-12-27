@@ -2,7 +2,7 @@ import { toast } from '@aziontech/ui/toast'
 import { type MaybeRefOrGetter, reactive, readonly, toValue } from 'vue'
 
 import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './state-async-submit.async-submit-copy'
-import { REPO } from './state-async-submit.use-state-async-submit'
+import { asyncSubmitNaming } from './state-async-submit.use-state-async-submit'
 import type { AsyncSubmitLabels } from './state-async-submit.vue'
 
 /** How a run ends. */
@@ -15,7 +15,7 @@ export type AsyncSubmitRunStatus = 'idle' | 'running' | 'success' | 'error'
 export interface AsyncSubmitService {
   /** The service name the heading and the toasts show. */
   name: string
-  /** The owner the source path starts with; acme when left out. */
+  /** The owner the source path starts with; left out, the path is the name. */
   scope?: string
 }
 
@@ -72,7 +72,7 @@ export function asyncSubmitServiceLabels(
   labels: AsyncSubmitLabels = {}
 ): AsyncSubmitLabels {
   const text: AsyncSubmitCopy = { ...ASYNC_SUBMIT_COPY, ...labels }
-  const path = `${service.scope ?? REPO.scope}/${service.name}`
+  const path = asyncSubmitNaming(service, text).path
   return {
     ...labels,
     title: () => text.title(service.name),
@@ -164,7 +164,7 @@ export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmi
     state.status = 'running'
     toast.loading(text.toastRunning(current.name), {
       id: toastId,
-      description: text.toastRunningDescription(`${current.scope ?? REPO.scope}/${current.name}`)
+      description: text.toastRunningDescription(asyncSubmitNaming(current, text).path)
     })
     void finish(run, current)
   }

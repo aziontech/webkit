@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/link.json
 
 - Import: `import Link from '@aziontech/ui/link'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [link.json](link.json)
 
 ## Usage
@@ -115,7 +116,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `hover` and `focus-visible` underline the label (`underline-offset-4`); there is no surface behind the link
 - `data-disabled` mirrors the `disabled` prop
 - `disabled`: the `not-allowed` cursor and no hover underline; the anchor has no `href`, so neither a click, a middle click nor the browser's link menu can open it, and `click` is not emitted.

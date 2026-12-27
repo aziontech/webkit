@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/faq.json
 
 - Import: `import Faq from '@aziontech/ui/faq'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [faq.json](faq.json)
 
 ## Usage
@@ -48,7 +49,7 @@ json_url: https://design.azion.run/components/faq.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<Faq>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `faq-section`; the scoped `answer` slot stays Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Faq>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `faq-section`; the scoped `answer` slot stays Vue.
 
 ## When to use
 
@@ -77,7 +78,7 @@ json_url: https://design.azion.run/components/faq.json
 
 - [accordion](accordion.md): the disclosure primitive this band renders its answers through.
 - [module-header](module-header.md): the header for a section whose body is not a question list.
-- [registration-frame](registration-frame.md): the frame the band is drawn with, applied by whatever assembles the page; the band draws none of its own.
+- [registration-frame](registration-frame.md): the frame the band is drawn with, applied by whatever assembles the page; the band draws none of its own unless `framed` is on.
 
 ## API
 
@@ -97,7 +98,6 @@ json_url: https://design.azion.run/components/faq.json
 
 ## States
 
-- Visual states: `default`
 - Each answer is closed on load; open state is owned by the composed `accordion`
 - Empty: when `items` is empty the band renders no answer list and no frame
 

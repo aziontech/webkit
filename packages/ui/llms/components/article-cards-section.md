@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/article-cards-section.json
 
 - Import: `import ArticleCardsSection from '@aziontech/ui/article-cards-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [article-cards-section.json](article-cards-section.json)
 
 ## Usage
@@ -108,7 +109,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none; the grid is three columns from `md` and one column below (from `CardGrid`).
 - Narrow (≤ 640 px): the cards stack in one column and keep the 16:9 media cell.
 - Touch: the whole card is the target.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

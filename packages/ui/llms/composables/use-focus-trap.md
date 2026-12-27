@@ -1,5 +1,7 @@
 # useFocusTrap
 
+> Keeps the keyboard focus inside an open overlay.
+
 Composable `@aziontech/ui/use-focus-trap`. The signatures and option tables below are read from its typed source.
 
 ```ts

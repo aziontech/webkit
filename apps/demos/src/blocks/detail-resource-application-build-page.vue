@@ -7,23 +7,32 @@
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './detail-resource.resource-copy'
-  import {
-    buildApplication as APP,
-    buildApplicationDeployments as deployments,
-    buildApplicationVersions as versions,
-    buildDeploymentSeverity as deploymentSeverity,
-    buildSettingsSample
-  } from './detail-resource.sample'
+  import { BUILD_SETTINGS_DEFAULTS, DEPLOYMENT_SEVERITY } from './detail-resource.resource-defaults'
+  import type { BuildApplication } from './detail-resource.resource-types'
   import ApplicationBuildForm, { type ApplicationBuildSettings } from './detail-resource-application-build-form.vue'
   import ApplicationBuildOverview from './detail-resource-application-build-overview.vue'
-  import ApplicationDeploymentsTab from './detail-resource-application-deployments-tab.vue'
-  import ApplicationVersionsTab from './detail-resource-application-versions-tab.vue'
+  import ApplicationDeploymentsTab, {
+    type ApplicationDeploymentRow
+  } from './detail-resource-application-deployments-tab.vue'
+  import ApplicationVersionsTab, {
+    type ApplicationVersionRow
+  } from './detail-resource-application-versions-tab.vue'
   import DeployDrawer from './detail-resource-deploy-drawer.vue'
   import ProjectDropTarget from './detail-resource-project-drop-target.vue'
   import ResourceTabBar from './detail-resource-resource-tab-bar.vue'
   import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
 
   export interface ApplicationBuildPageProps {
+    /** The application the page shows. */
+    application: BuildApplication
+    /** The versions of the Versions tab, newest first. */
+    versions?: ApplicationVersionRow[]
+    /** The deployments of the Deployments tab, newest first. */
+    deployments?: ApplicationDeploymentRow[]
+    /** The stored build settings the form starts from, read once; left out, the defaults of a new application. */
+    settings?: ApplicationBuildSettings
+    /** The API token the build deploys with; empty hides its band. */
+    token?: string
     /** A save is in flight; the parent sets it while it stores the settings, and they count as saved when it turns false. */
     saving?: boolean
     /** The save failed with this message; the settings stay unsaved and the leave guard holds. */
@@ -35,6 +44,10 @@
   }
 
   const props = withDefaults(defineProps<ApplicationBuildPageProps>(), {
+    versions: () => [],
+    deployments: () => [],
+    settings: undefined,
+    token: '',
     saving: false,
     saveError: '',
     deploying: false,
@@ -61,7 +74,10 @@
 
   const tabs = computed(() => resourceTabsOf(copy.value))
 
-  const build = reactive<ApplicationBuildSettings>({ ...buildSettingsSample })
+  const build = reactive<ApplicationBuildSettings>({
+    ...BUILD_SETTINGS_DEFAULTS,
+    ...props.settings
+  })
   const saving = computed(() => props.saving)
   let pending: ApplicationBuildSettings | null = null
 
@@ -192,7 +208,7 @@
   >
     <ResourceTabBar
       v-model="activeTab"
-      :heading="APP.name"
+      :heading="application.name"
       :tabs="tabs"
       :dirty-tab="dirty ? 'build' : ''"
     >
@@ -210,7 +226,7 @@
 
     <section class="relative flex min-h-0 flex-1 flex-col">
       <ProjectDropTarget
-        :name="APP.name"
+        :name="application.name"
         :dragging="dragging"
         :labels="labels"
       />
@@ -218,7 +234,8 @@
       <ApplicationBuildForm
         v-if="activeTab === 'build'"
         :form="build"
-        :repository="APP.repository"
+        :repository="application.repository"
+        :token="token"
         :dirty="dirty"
         :saving="saving"
         :save-error="saveError"
@@ -232,7 +249,7 @@
       <TabRouteEmpty
         v-else-if="activeTab === 'settings'"
         :label="copy.tabSettings"
-        :href="`/applications/${APP.name}/settings`"
+        :href="`/applications/${application.name}/settings`"
         :labels="labels"
       />
 
@@ -242,6 +259,7 @@
       >
         <ApplicationBuildOverview
           v-if="activeTab === 'overview'"
+          :application="application"
           :branch="build.productionBranch"
           :labels="labels"
           @select="(event, value) => emit('application-action', event, value)"
@@ -250,7 +268,7 @@
         <ApplicationVersionsTab
           v-else-if="activeTab === 'versions'"
           :versions="versions"
-          :latest="APP.version"
+          :latest="application.version"
           :labels="labels"
           @add-version="(event) => emit('add-version', event)"
         />
@@ -258,7 +276,7 @@
         <ApplicationDeploymentsTab
           v-else
           :deployments="deployments"
-          :severity="deploymentSeverity"
+          :severity="DEPLOYMENT_SEVERITY"
           :labels="labels"
         />
       </div>
@@ -266,12 +284,12 @@
 
     <DeployDrawer
       v-model:open="deployOpen"
-      :title="copy.deployTitle(APP.name)"
+      :title="copy.deployTitle(application.name)"
       :labels="labels"
       @deploy="runDeploy"
     >
       <template #description>
-        {{ copy.deployDrawerDescription(APP.name, deploySource) }}
+        {{ copy.deployDrawerDescription(application.name, deploySource) }}
       </template>
       <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-(--spacing-md) gap-y-(--spacing-xs)">
         <dt class="text-label-sm text-(--text-muted)">{{ copy.source }}</dt>

@@ -5,12 +5,7 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
-  import {
-    productionSteps as sampleSteps,
-    serviceEdges,
-    serviceTargets,
-    serviceTopology
-  } from './detail-resource.sample'
+  import { SERVICE_EDGES } from './detail-resource.resource-defaults'
   import type { UseTopologyStagingReturn } from './detail-resource.use-topology-staging'
   import ProductionChecklistCard from './detail-resource-production-checklist-card.vue'
   import ProductionChecklistDrawer from './detail-resource-production-checklist-drawer.vue'
@@ -21,23 +16,25 @@
   } from './detail-resource-service-summary-card.vue'
   import TopologyPanel from './detail-resource-topology-panel.vue'
 
+  /** A fixed node of the service topology; the policy, error page and origin slots come from the staging. */
+  export type ServiceTopologyNode = 'domains' | 'service' | 'resource' | 'storage'
+
   export interface ServiceOverviewTabProps {
     /** The staged topology of the service. */
     staging: UseTopologyStagingReturn
-    /** The service the summary card sums up; left out, the sample. */
-    service?: ServiceSummary
-    /** The fixed nodes of the topology, by key: domains, service, resource and storage; a key left out draws the sample. */
-    nodes?: Partial<Record<keyof typeof serviceTopology, FlowDiagramNodeData>>
-    /** The production checklist; left out, the sample. */
+    /** The service the summary card sums up. */
+    service: ServiceSummary
+    /** The fixed nodes of the topology, by key: domains, service, resource and storage; a key left out is not drawn. */
+    nodes?: Partial<Record<ServiceTopologyNode, FlowDiagramNodeData>>
+    /** The production checklist; left out or empty, its card is hidden. */
     steps?: ProductionStep[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ServiceOverviewTabProps>(), {
-    service: undefined,
     nodes: () => ({}),
-    steps: undefined,
+    steps: () => [],
     labels: () => ({})
   })
 
@@ -51,25 +48,30 @@
   const expanded = ref<string[]>([])
   const topologyEl = ref<InstanceType<typeof TopologyPanel> | null>(null)
 
-  const productionSteps = computed(() => props.steps ?? sampleSteps)
-  const fixedNodes = computed(() => ({ ...serviceTopology, ...props.nodes }))
+  const SLOTS = ['policy', 'errorPage', 'origin']
 
-  const topologyNodes = computed(() => [
-    fixedNodes.value.domains,
-    fixedNodes.value.service,
-    props.staging.slotNode('policy'),
-    fixedNodes.value.resource,
-    props.staging.slotNode('errorPage'),
-    props.staging.slotNode('origin'),
-    fixedNodes.value.storage
-  ])
+  const topologyNodes = computed(() =>
+    [
+      props.nodes.domains,
+      props.nodes.service,
+      props.staging.slotNode('policy'),
+      props.nodes.resource,
+      props.staging.slotNode('errorPage'),
+      props.staging.slotNode('origin'),
+      props.nodes.storage
+    ].filter((node): node is FlowDiagramNodeData => node !== undefined)
+  )
+  const topologyEdges = computed(() => {
+    const drawn = new Set(topologyNodes.value.map((node) => node.id))
+    return SERVICE_EDGES.filter((edge) => drawn.has(edge.from) && drawn.has(edge.to))
+  })
 
   const reveal = () => topologyEl.value?.reveal()
 
   const showStep = (event: MouseEvent, key: string) => {
     detailOpen.value = false
     if (key === 'domain') emit('add-domain', event)
-    if (!(key in serviceTargets)) return
+    if (!SLOTS.includes(key)) return
     if (!expanded.value.includes(key)) expanded.value = [...expanded.value, key]
     reveal()
   }
@@ -93,7 +95,8 @@
           @add-environment="(event) => emit('add-environment', event)"
         />
         <ProductionChecklistCard
-          :steps="productionSteps"
+          v-if="steps.length"
+          :steps="steps"
           :labels="labels"
           @expand="detailOpen = true"
         />
@@ -104,7 +107,7 @@
           class="flex scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
           :description="copy.serviceTopologyDescription"
           :nodes="topologyNodes"
-          :edges="serviceEdges"
+          :edges="topologyEdges"
           :staged-count="staging.stagedCount.value"
           :staged-note="staging.stagedNote.value"
           :labels="labels"
@@ -131,7 +134,7 @@
     </div>
     <ProductionChecklistDrawer
       v-model:open="detailOpen"
-      :steps="productionSteps"
+      :steps="steps"
       :labels="labels"
       @step="showStep"
     />

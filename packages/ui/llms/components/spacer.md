@@ -76,7 +76,6 @@ json_url: https://design.azion.run/components/spacer.json
 
 ## States
 
-- Visual states: `default`
 - `data-size` mirrors the `size` prop: `small` | `medium` | `large`
 - `data-hatch` present when the hatch texture is drawn; the texture layer itself is addressable at `spacer__hatch`
 

@@ -1,6 +1,6 @@
 ---
 title: "Network Section"
-description: "The infrastructure band of a marketing page: a tall framed panel with the world network map drawn behind a small start-aligned title, a claims eyebrow and a row of claim chips, closed by a floor of client outcomes (a…"
+description: "The infrastructure band of a marketing page."
 import: "@aziontech/ui/network-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/network-section.json
 
 - Import: `import NetworkSection from '@aziontech/ui/network-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [network-section.json](network-section.json)
 
 It is a page section: the site places it from a `{ _id: 'network-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `network-map`, `module-header`, `card-grid`, `quote`, `feature-item` and `stats`. `variant` picks the floor: `outcomes` renders the quotes on one column per entry, two at least, four at most; `benefits` renders the topics on up to three columns, balanced so every row is full; `stats` renders the figures as a `stats` row. The band above is the same for those three. `globe` is the reach layout instead: a large centered title with its `description` over a stage where a dotted globe turns, only its top showing, with the `benefits` shown one at a time over it, each in its own spot on the stage; when `outcomes` are given, they close the band under the stage as the same floor of client quotes and marks the `outcomes` layout draws. The whole `globe` layout (stage, cards, pause control and the globe) is one private part, loaded in its own chunk only when `variant` is `globe`, so the other three layouts carry none of it. The globe is a canvas private to this section, with its land rows, network nodes and hub cities in the section's `lib/`. It is not `assets/spinning-globe`: that globe draws `network-map`'s data center tiers and eases to a stop as a scene, while this one is the reach art the site's design defines (an unbroken turn under a tilted, rolled axis, only its top on the stage, pulsing hub cities over a finer node field), and the design owner asked for it to live in this section alone. Its node and hub lists are the art's, not the network's figures, which the claims and the copy state.
@@ -120,7 +121,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and selects the layout (`outcomes`, `benefits`, `stats` or `globe`)
 - Globe layout props: it draws `eyebrow`, `title`, `description`, `benefits`, `outcomes` and `autoplayInterval`, and ignores `claimsEyebrow`, `claims` and `stats`; the outcomes close the band under the stage as the `outcomes` floor, one column per entry; the other three layouts ignore `description` and `autoplayInterval`
 - Globe stage: the globe enters (fades in and grows from 96 %) once a fifth of the stage is on screen, carrying `data-in-view`, and loses it when the stage leaves the screen entirely; it turns one full turn every 40 seconds while it is near the viewport, and stops off screen and under reduced motion
@@ -145,9 +145,8 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: logical utilities and the composed components' own mirroring, so the network map, title, chips and floor fill from the inline start.
 - User text: each claim chip and the benefit card and hidden benefit list of the `globe` layout carry `dir="auto"`, so a claim or a benefit written in the other direction keeps its own; the title, description and outcome text render through `module-header` and `quote`, which follow the page direction.
-- Icons: action chevrons mirror (owned by `button`).
+- Icons: none that mirror; the benefit glyphs come from data and the globe's control is play / pause.
 - Globe layout: the card spots use logical insets (top start, middle end, bottom at 16 % from the start), so they mirror; the pause control sits at the stage's top end. The globe canvas is geography: it is not mirrored and its turn keeps its direction. Benefit icons are not directional and do not mirror.
-- Keyboard: unchanged.
 
 ## Responsive
 

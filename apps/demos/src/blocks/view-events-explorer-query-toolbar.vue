@@ -6,7 +6,6 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
-  import { queryPropertiesOf } from './view-events-explorer.event-query'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
   import { defaultTimeZones, zoneLabel } from './view-events-explorer.time-zones'
   import type { UseEventQueryReturn } from './view-events-explorer.use-event-query'
@@ -50,10 +49,10 @@
   const refreshInterval = defineModel<number>('refreshInterval', { required: true })
 
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
-  const queryProperties = computed(() => queryPropertiesOf(copy.value))
 
   const { range, relativeOptions, rangeNow, rangeMin } = props.timeRange
-  const { queryText, queryNotice, matchedCount, recentQueries, submitQuery } = props.eventQuery
+  const { queryProperties, queryText, queryNotice, matchedCount, recentQueries, submitQuery } =
+    props.eventQuery
   const {
     savedQueries: savedEntries,
     savedOpen,

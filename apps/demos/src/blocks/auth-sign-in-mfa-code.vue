@@ -2,6 +2,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
+  import { mfaAccount } from './auth-sign-in.sample'
   import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import MfaCodeCard, { type MfaCodeCardProps, type MfaCodeValue } from './auth-sign-in-mfa-code-card.vue'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
@@ -14,7 +15,7 @@
   }
 
   const props = withDefaults(defineProps<MfaCodeProps>(), {
-    account: '',
+    account: mfaAccount,
     otherAccountHref: '/login',
     loading: false,
     error: '',

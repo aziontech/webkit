@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/color-swatch-picker.json
 
 - Import: `import ColorSwatchPicker from '@aziontech/ui/color-swatch-picker'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [color-swatch-picker.json](color-swatch-picker.json)
 
 It renders a horizontal `RadioGroup` root in its `card` variant (whose 8 px gap keeps six swatches in one 256 px settings column; the variant styles only `RadioGroup.Item`, which the swatches do not use), which owns the group role, the shared form `name`, the Field wiring and the `disabled`, `readonly`, `required` and `invalid` states, and draws each swatch as a private part that reads the group through `useRadioGroupContext` (the context RadioGroup exports for custom items), with a native radio covering it. `RadioGroup.Item` draws a circle beside a label or a card, never a colour fill, so the swatch is its own part. Each swatch is named by its label (a colour is never announced by its fill alone), and the chosen swatch draws a ring around it, a change of shape, so the choice reads without colour vision. React Aria's ColorSwatchPicker and the accent pickers of Linear, GitHub and Notion work the same way; a free colour picker (hue, saturation, a hex field) is a different component.
@@ -102,11 +102,10 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Keyboard map: `Tab` moves focus into the group, on the chosen swatch (or the first); `ArrowRight`/`ArrowDown` choose the next swatch and `ArrowLeft`/`ArrowUp` the previous one, wrapping and skipping disabled swatches; `Space` chooses the focused swatch; `Tab` and `Shift+Tab` leave the group; a disabled group is skipped by `Tab`; under `readonly` the arrows move focus without changing the choice.
 - ARIA: the root is the RadioGroup `role="radiogroup"`, named by the `Field.Label` through `aria-labelledby` or by the consumer's `aria-label` (there is no built-in name: a colour group always has a context, such as "Accent color"), described by the Field's description and error through `aria-describedby`, with `aria-required`, `aria-invalid` and `aria-readonly`. Each swatch is a native `input type="radio"` with `aria-label` from the option's `label`, `required` and `aria-invalid`; the fill is `aria-hidden`. No tooltip: it would repeat the name the radio already announces.
 - Contrast: the chosen ring is `--text-default` on `--bg-canvas` and `--bg-surface` (well over 3:1); the shape change marks the choice without colour (WCAG 1.4.1). The swatch fills are consumer data; Best practices ask for 3:1 against the canvas. A disabled swatch is an inactive component, exempt from the contrast minimum (WCAG 1.4.3).
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Right-to-left
 
-- Icons: none.
 - Keyboard: `ArrowRight` moves to the next swatch in left-to-right and to the previous one in right-to-left (`onNativeRadioKeydown` reads the direction).
 - User data: the labels are consumer text and are only announced.
 
@@ -115,7 +114,6 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Container queries: none: the RadioGroup root wraps its row.
 - Narrow (≤ 640 px or a narrow container): the row wraps onto a second line; the swatch size does not change.
 - Touch: the swatch is 36 px on a fine pointer and 44 px on `pointer: coarse`; no hover-only affordance (hover only draws a ring).
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

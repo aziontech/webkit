@@ -1,6 +1,6 @@
 # DashboardServiceMonitoring (`dashboard/dashboard-service-monitoring`)
 
-> The service monitoring dashboard pattern: a PageHeader with the one window ToggleGroup, status tiles with sparklines, multi-series charts and an alert rail. One StatTile per service carries its p95 latency, the change against the previous period and a sparkline, with a StatusIndicator naming its state in words. Below, Latency (p50, p95, p99) and Error rate (Status 4xx, Status 5xx) sit in ChartCards as multi-series line Charts read over that window, while an Open alerts rail holds the right edge: a fixed-width column that scrolls on its own, independent of the tiles and charts, listing each alert as a whole-row Item link to the alert in an Item.Group with a severity Tag. Under the xl breakpoint the rail folds below the charts and the page scrolls as one. Built from `PageHeader`, `StatTile`, `StatusIndicator`, `ChartCard`, `Chart`, `ToggleGroup`, `Hint`, `Item`, `Tag`, `Skeleton`, `ListState` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its root carries data-layout-fill and scrolls itself: from xl the charts and the alerts rail scroll on their own; below xl the page scrolls as one.
+> The live health of each service: a tile with its p95 latency and state, latency and error rate charts over one window, and a rail of open alerts. Use it to watch services now. For traffic volume and hosts use `dashboard/dashboard-analytics`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue` in `@aziontech/ui`
@@ -85,11 +85,11 @@ Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` un
 
 ### N. Opened clock — `ConfigProvider` (required)
 
-A `ConfigProvider` around the rail sets the moment the Opened times count from: the fixed sample clock while the block shows its sample alerts, and the real clock once the app passes its own `alerts`.
+A `ConfigProvider` around the rail sets the moment the Opened times count from: the `now` prop when the page passes one, else the real clock.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`, and `sample.ts` holds the sample services, series and alerts the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
@@ -97,6 +97,7 @@ The block takes its records through props and emits every action; it fetches not
 | `latency` | `ServiceMonitoringSeriesData` | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart. |
 | `errorRate` | `ServiceMonitoringSeriesData` | The `Status 4xx` and `Status 5xx` lines over the window. |
 | `alerts` | `ServiceMonitoringAlert[]` | The open alerts in the rail, each with `openedAt` as an ISO 8601 string. Pass `[]` for `No open alerts`. |
+| `now` | `Date` | The moment the Opened times count from. Left out, the real clock. |
 | `loading` | `boolean` | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `labels` | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`). |
@@ -111,6 +112,7 @@ Each alert row links to `/alerts/<id>`; point it at your alert page. To go live,
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useServiceMetrics } from '@/api'
   import DashboardServiceMonitoring, {
     type ServiceMonitoringWindow
   } from './dashboard-service-monitoring.vue'
@@ -133,7 +135,7 @@ Each alert row links to `/alerts/<id>`; point it at your alert page. To go live,
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -184,9 +186,9 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — The first load: every tile, both charts and the rail hold Skeletons, and the window switches stay usable.
-- `Empty` — No traffic yet: the tiles show a dash, both charts explain that metrics appear once a service serves requests, and the rail reads No open alerts.
-- `Error` — The request for the window failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Loading` — Use on the first load: pass `loading`. The tiles, charts and rail hold a Skeleton and the window stays usable.
+- `Empty` — Use before the services get traffic: the tiles read as dashes and the rail says no alert is open.
+- `Error` — Use when the window could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-service-monitoring", { variant })`, or the file under `blocks/dashboard/dashboard-service-monitoring/variants/`.
 

@@ -1,6 +1,6 @@
 ---
 title: "Template Gallery Section"
-description: "The templates band of a solution page: a framed media split whose copy side invites the reader to start from a template and whose media side is a two-column wall, scrolling once the band splits, of deployable template…"
+description: "The templates band of a solution page."
 import: "@aziontech/ui/template-gallery-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/template-gallery-section.json
 
 - Import: `import TemplateGallerySection from '@aziontech/ui/template-gallery-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [template-gallery-section.json](template-gallery-section.json)
 
 It is a page section (the site places it from a `{ _id: 'template-gallery-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `media-split`, `scroll-area`, `card-grid`, `button`, `registration-frame` and `marquee` rather than owning any anatomy of its own. With `closing` set it is the page's closing band: the hatched closing frame follows it, with no rules of its own, because the site footer under it opens with one (`hatch` turns that frame off when another closing band stacks directly below and draws the shared one).
@@ -116,7 +117,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them, and stretches to the height of the copy beside it, so the corner marks of the wall and of its cell coincide.
 - A card without an `href` is not interactive: no hand pointer, no hover light
 - Empty: when no template carries a title the band renders nothing, not the split, not the marquee, not the closing frame
@@ -132,7 +132,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: logical utilities and the composed components' own mirroring, so the ask and the template grid follow the reading direction.
 - Icons: action chevrons mirror (owned by `button`).
-- Keyboard: unchanged.
 
 ## Responsive
 

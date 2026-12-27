@@ -15,7 +15,7 @@
 
   import { headerProblem, isCredentialHeader } from './edit-resource.data-stream-checks'
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import { sampleDataStreamConnectors as connectorOptions } from './edit-resource.sample'
+  import { dataStreamConnectors } from './edit-resource.resource-options'
   import { useDataStreamContext } from './edit-resource.use-data-stream'
   import DataStreamInputRow from './edit-resource-data-stream-input-row.vue'
 
@@ -32,10 +32,10 @@
     useDataStreamContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const connectorOptions = computed(() => dataStreamConnectors(copy.value))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
-  const connectorLabel = labelOf(connectorOptions)
 
   const headerColumns = computed<AttributeEditorColumn[]>(() => [
     {
@@ -99,7 +99,7 @@
                 v-model="form.connector"
                 size="large"
                 class="w-full"
-                :display-value="connectorLabel"
+                :display-value="labelOf(connectorOptions)"
                 :readonly="saving"
                 @update:model-value="onDestinationChange('connector')"
               >

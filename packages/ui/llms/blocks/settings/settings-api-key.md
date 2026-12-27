@@ -1,6 +1,6 @@
 # SettingsApiKey (`settings/settings-api-key`)
 
-> Integration API key management: every supported provider (AI model providers, source control, observability) is a row, grouped in sections by what it does. A saved key shows its status (Connected, Key rejected, Testing, Not tested), only its masked tail and the date it was added; an outlined options menu tests, replaces or removes it, and a rejected key also offers Replace key on the row. A provider with no key offers Add key, which opens a `Drawer` with a masked `PasswordInput` (never prefilled, cleared once saved); a failed save shows in an `Alert` in the drawer, and Remove key asks in a `ConfirmDialog` that names the provider and what stops working. A failed load shows by status: a 403 the permission state, a 404 not found, anything else a danger `Alert` with Try again. Rows lay out by the card's width: on a narrow card the key details, Add key and Replace key move under the description. Every string comes from a copy catalog that `labels` replaces key by key. The block stores nothing: it emits save, test, remove and retry for the app's key store (a backend integration store or TanStack AI's `useByok`). Built from `PageHeader`, `Subheader`, `Card`, `Item`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `Button`, `Drawer`, `Field`, `PasswordInput`, `Alert`, `EmptyState` and `ConfirmDialog`. A page body for ConsoleLayout.
+> The page where a workspace connects external services with its own API keys: one row per provider with the status of its key and only the masked tail, and a drawer that adds or replaces it. Use it for keys of other vendors; for tokens this platform issues use `account/account-personal-tokens`.
 
 - Surface: app
 - Source: `blocks/settings/settings-api-key/settings-api-key.vue` in `@aziontech/ui`
@@ -55,7 +55,7 @@ Remove key opens a `variant="danger"` `ConfirmDialog` that names the provider an
 
 ## Data
 
-The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the page renders when `groups` and `savedKeys` are left out (`props.savedKeys ?? sampleSavedKeys`: `loading` and `error` here are a save, not a load, so they do not empty the list).
+The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the preview passes, and the page never imports it: with no `groups` it says No integrations to connect, and with no `savedKeys` every row offers Add key.
 
 Prop: `title`, `description`, `groups`, `savedKeys`, `loading`, `error`, `loadError`, `labels`, `storageNote`.
 
@@ -63,7 +63,7 @@ Model: `v-model:editingKey`, `v-model:apiKey`.
 
 Event: `save`, `test`, `remove`, `retry`.
 
-For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same events to `defineByok()` / `useByok(byok)` (`byok.update`, `byok.unlock`, `byok.clear`), await `byok.ready()` before rendering so the rows do not flash Add key, pass `title="Model provider keys"` and one group of model providers, and set `storage-note="Saved in this browser only and sent with your own requests to the provider."`. For a single-integration screen such as GitHub settings, pass one group with one provider and a tailored `title` and `description`. Then delete `sample.ts` and its import.
+For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same events to `defineByok()` / `useByok(byok)` (`byok.update`, `byok.unlock`, `byok.clear`), await `byok.ready()` before rendering so the rows do not flash Add key, pass `title="Model provider keys"` and one group of model providers, and set `storage-note="Saved in this browser only and sent with your own requests to the provider."`. For a single-integration screen such as GitHub settings, pass one group with one provider and a tailored `title` and `description`. Then delete `sample.ts`; the page never imports it.
 
 Every prop, event and type, with the go-live code: [settings-api-key/api.md](settings-api-key/api.md#data).
 
@@ -108,7 +108,7 @@ Every prop, event and type, with the go-live code: [settings-api-key/api.md](set
 
 ## States
 
-- Saved: the default props; OpenAI and GitHub connected, Anthropic rejected, Datadog not tested, the other providers with Add key.
+- Saved: `groups` and `savedKeys` as an app passes them; OpenAI and GitHub connected, Anthropic rejected, Datadog not tested, the other providers with Add key.
 - Empty: `savedKeys` is `[]`; every row offers Add key.
 - Saving: `loading` with the Anthropic drawer open (`v-model:editingKey`) and a typed replacement key (`v-model:apiKey`); the field and Cancel lock and Replace key spins.
 - Testing: Datadog's entry has `status="running"`; its row reads Testing with a spinner and Test key is locked in its menu.
@@ -126,11 +126,11 @@ Every prop, event and type, with the go-live code: [settings-api-key/api.md](set
 ## Variants
 
 - `Saved` — primary (the files below)
-- `Empty` — No key saved: every provider offers Add key.
-- `Saving` — A replacement key is saving: the drawer locks and Replace key spins.
-- `Testing` — A key test runs: its row reads Testing and Test key locks.
-- `SaveError` — The save failed: the drawer keeps the typed key and an Alert gives the reason; Replace key retries.
-- `NoAccess` — The keys did not load with a 403: the permission state replaces the sections.
+- `Empty` — Use when no key is saved yet: every provider offers Add key.
+- `Saving` — Use while a key saves: the drawer locks and its submit button spins.
+- `Testing` — Use while a saved key is tested: its row reads Testing and Test key locks in its menu.
+- `SaveError` — Use when a save failed: the drawer keeps the typed key and an alert gives the reason; the submit button retries.
+- `NoAccess` — Use when the reader may not see the keys (403): the permission state replaces the sections.
 
 Each variant is the same screen in another state: `get_block("settings/settings-api-key", { variant })`, or the file under `blocks/settings/settings-api-key/variants/`.
 

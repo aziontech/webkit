@@ -92,7 +92,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: the glyph sits at the inline end (`ms-*`).
 - Icons: `az-link` is not mirrored.
-- Keyboard: unchanged.
 
 ## Responsive
 

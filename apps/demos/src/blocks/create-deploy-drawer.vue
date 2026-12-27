@@ -1,20 +1,14 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, onMounted, ref, useId, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from './create-deploy-drawer.deploy-drawer-copy'
-  import {
-    sampleDefaultValues,
-    sampleEnvironments,
-    sampleImpacted,
-    sampleNewProject,
-    sampleProjectGroups,
-    sampleResources
-  } from './create-deploy-drawer.sample'
   import type {
     DeployDrawerBuild,
     DeployDrawerDependency,
@@ -59,15 +53,15 @@
   export type DeployDrawerLabels = Partial<DeployDrawerCopy>
 
   export interface DeployDrawerProps {
-    /** The resources and their dependencies. Left out, the sample renders. */
+    /** The resources and their dependencies. Empty, the Resources section says nothing is bound. */
     resources?: DeployDrawerResource[]
-    /** The projects to pick from, in groups. Empty hides the Project section; left out, the sample renders. */
+    /** The projects to pick from, in groups. Empty hides the Project section. */
     projectGroups?: DeployDrawerProjectGroup[]
-    /** The project Create new makes. Left out with projectGroups passed, Project offers no Create new. */
+    /** The project Create new makes. Left out, Project offers no Create new. */
     newProject?: DeployDrawerProject
-    /** The targets to go live in: environments, or the deployments that use this resource. Left out, the sample renders. */
+    /** The targets to go live in: environments, or the deployments that use this resource. Empty, the section says there is nowhere to deploy and Deploy waits. */
     environments?: DeployDrawerEnvironment[]
-    /** The projects reached through shared Deployment Settings. Empty hides Projects impacted; left out, the sample renders. */
+    /** The projects reached through shared Deployment Settings. Empty hides Projects impacted. */
     impacted?: DeployDrawerImpact[]
     /** What a target is called: the label of its section and its radio group, e.g. Deployment. Empty reads Environment. */
     targetLabel?: string
@@ -98,15 +92,15 @@
   }
 
   const props = withDefaults(defineProps<DeployDrawerProps>(), {
-    resources: undefined,
-    projectGroups: undefined,
-    newProject: undefined,
-    environments: undefined,
-    impacted: undefined,
+    resources: () => [],
+    projectGroups: () => [],
+    newProject: () => ({ name: '' }),
+    environments: () => [],
+    impacted: () => [],
     targetLabel: '',
     targetHint: '',
     trigger: true,
-    defaultValues: undefined,
+    defaultValues: () => ({}),
     build: undefined,
     loading: false,
     error: '',
@@ -142,23 +136,8 @@
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const pending = computed(() => props.loading || props.error !== '')
-  const resources = computed<DeployDrawerResource[]>(
-    () => props.resources ?? (pending.value ? [] : sampleResources)
-  )
   const projectGroups = computed<DeployDrawerProjectGroup[]>(() =>
-    (props.projectGroups ?? (pending.value ? [] : sampleProjectGroups)).filter(
-      (group) => group.projects.length
-    )
-  )
-  const newProject = computed<DeployDrawerProject>(
-    () =>
-      props.newProject ?? (pending.value || props.projectGroups ? { name: '' } : sampleNewProject)
-  )
-  const environmentChoices = computed<DeployDrawerEnvironment[]>(
-    () => props.environments ?? (pending.value ? [] : sampleEnvironments)
-  )
-  const impacted = computed<DeployDrawerImpact[]>(
-    () => props.impacted ?? (pending.value ? [] : sampleImpacted)
+    props.projectGroups.filter((group) => group.projects.length)
   )
   const hasProjects = computed(() => projectGroups.value.length > 0)
   const targetLabel = computed(() => props.targetLabel || copy.value.environment)
@@ -167,8 +146,8 @@
     versions: {},
     projectMode: 'existing',
     projectId: '',
-    environment: environmentChoices.value[0]?.name ?? '',
-    ...(props.defaultValues ?? (pending.value || props.resources ? {} : sampleDefaultValues))
+    environment: props.environments[0]?.name ?? '',
+    ...props.defaultValues
   }))
 
   type Dependency = DeployDrawerDependency
@@ -180,8 +159,8 @@
   const projectId = ref(initial.value.projectId)
 
   const project = computed<ProjectView>(() =>
-    projectMode.value === 'new' && newProject.value.name
-      ? newProject.value
+    projectMode.value === 'new' && props.newProject.name
+      ? props.newProject
       : (projectGroups.value
           .flatMap((group) => group.projects)
           .find((entry) => entry.id === projectId.value) ??
@@ -196,7 +175,7 @@
 
   const changeCount = computed(
     () =>
-      resources.value
+      props.resources
         .flatMap((row) => [row, ...row.dependencies])
         .filter((row) => row.versions.length && versionOf(row)?.id !== liveVersionId(row)).length
   )
@@ -241,7 +220,7 @@
   const blockedReason = computed(() => {
     if (props.blocker) return props.blocker
     if (pending.value || props.build || environment.value) return ''
-    return environmentChoices.value.length ? copy.value.pickTarget : copy.value.noTarget
+    return props.environments.length ? copy.value.pickTarget : copy.value.noTarget
   })
 
   const { announce, prepare } = useAnnouncer()
@@ -269,7 +248,7 @@
     if (blocked.value) return
     emit('submit', event, {
       versions: Object.fromEntries(
-        resources.value
+        props.resources
           .flatMap((row) => [row, ...row.dependencies])
           .filter((row) => row.versions.length)
           .map((row) => [row.key, versionOf(row)?.id ?? ''])
@@ -339,6 +318,9 @@
             :build="build"
             :labels="labels"
           />
+          <Card v-else-if="!resources.length">
+            <p class="text-body-sm text-(--text-muted)">{{ copy.noResources }}</p>
+          </Card>
           <DeployResourcesCard
             v-else
             v-model:picks="picks"
@@ -380,10 +362,20 @@
             :label="targetLabel"
             :hint="targetHint"
           >
+            <EmptyState
+              v-if="!environments.length"
+              bordered
+              size="small"
+              icon="az az-link"
+              :heading-level="3"
+              :title="copy.noTargetTitle"
+              :description="copy.noTargetDescription"
+            />
             <EnvironmentChoices
+              v-else
               v-model="environment"
               :label="targetLabel"
-              :environments="environmentChoices"
+              :environments="environments"
               name="service-deploy-environment"
               :labels="labels"
             />

@@ -14,3 +14,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-home/parts/home-first-access.vue`
 - `blocks/dashboard/dashboard-home/parts/home-panels.vue`
 - `blocks/dashboard/dashboard-home/parts/home-usage-band.vue`
+- `blocks/dashboard/dashboard-home/summary-types.ts`

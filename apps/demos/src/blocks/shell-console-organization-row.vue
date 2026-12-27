@@ -4,7 +4,7 @@
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
-  import type { ShellConsoleSwitchAccount } from './shell-console.sample'
+  import type { ShellConsoleSwitchAccount } from './shell-console.console-types'
 
   const props = withDefaults(
     defineProps<{

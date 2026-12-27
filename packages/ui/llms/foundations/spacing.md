@@ -27,7 +27,7 @@ Every page is the same three nested decisions. Each level owns exactly one, and 
 
 **The page stack never carries a vertical `gap`.** It holds the heading and one element below it, and that element carries the step. A `gap` is right on the parent section (within it, every child _is_ a section, so one rule spaces them all) and wrong on the page stack (the heading and the parent are different kinds of thing).
 
-**`layout-section-start` goes on exactly one element per page stack**: the parent section directly below the heading. Never on a section _inside_ the parent: `gap` and `margin` both apply in a flex column, so the two add up and that section lands at twice the step.
+**`layout-section-start` goes on exactly one element per page stack**: the parent section directly below the heading. Never on a section _inside_ the parent: `gap` and `margin` both apply in a flex column, so the two add up and that section lands lower than its siblings.
 
 It is safe to carry unconditionally. The utility zeroes its own margin when it happens to render first, so a page with no heading, or one whose opening band is a `v-if`, opens at exactly the boundary step. `v-if` bands are absent from the DOM, so `:first-child` reads the rendered truth.
 
@@ -40,7 +40,7 @@ A page does not pick its own `max-w-*`. It carries one of six column classes, ch
 | `layout-column` | `--layout-measure` | 1620px | **The standard page container.** Lists, home, product overviews, detail dashboards |
 | `layout-column-focused` | `--layout-measure-focused` | 1024px | One task, still multi-column — a deploy hero, a running log, a review column |
 | `layout-column-form` | `--layout-measure-form` | 1024px | Settings and in-page edit forms — a single stacked column of fields |
-| `layout-form-create` | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap — see §7) |
+| `layout-form-create` | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap, [section 7](../../skills/azion-ui-layout/references/boundary-and-bars.md)) |
 | `layout-column-form-single` | `--layout-measure-form-single` | 644px | A single-column create form — one short stack of fields read top to bottom (`Create variable`, `Create team`) |
 | `layout-column-content` | `--layout-measure-content` | 876px | Prose — documentation, blog |
 
@@ -62,6 +62,8 @@ Three things worth internalizing about the choice:
 ### Why the numbers are what they are
 
 The measures are rungs of the shared container ladder: an anchored geometric progression. A page snaps to the scale; the scale does not bend to a page. If a review asks for "about 1300", the answer is the rung, not a new number.
+
+**The boundary is padding that rides on the column class**: when `layout-boundary` or `layout-boundary-inline` sits on the same block as the measure, the cap grows by exactly the inset, so a self-padded page, a padded pane and a sticky bar all land on the same content column. The mechanism, the bar sample and the control cap are in [The boundary, sticky bars and field rows](../../skills/azion-ui-layout/references/boundary-and-bars.md).
 
 ## 3. The boundary is not part of the measure
 

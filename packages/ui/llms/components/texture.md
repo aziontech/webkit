@@ -89,7 +89,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-variant`, `data-size` and `data-fade` mirror their props and drive which texture paints, at what pitch, and how it fades out
 - `variant="none"` paints nothing, so a band can switch its texture off without unmounting the layer
 

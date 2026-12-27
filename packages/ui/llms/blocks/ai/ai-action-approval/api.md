@@ -4,13 +4,13 @@
 
 ## Data
 
-The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `structured-output`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. Parts it does not draw (images, audio) are skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local; the composer's settings are models the app owns: `v-model:modelKey`, `v-model:modeKey`, `v-model:contextKey`, `v-model:toolKeys` and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
+The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `structured-output`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. Parts it does not draw (images, audio) are skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local; the composer's settings are models the app owns.
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `messages` | `AiChatMessage[]` | The conversation, oldest first, as `useChat` returns it. Left out, the sample deployment renders. |
+| `messages` | `AiChatMessage[]` | The conversation, oldest first, as `useChat` returns it. Left out, an empty state shows. |
 | `loading` | `boolean` | `isLoading` from `useChat`: the last response thinks, then streams, and the composer shows Stop. |
 | `error` | `string \| Error` | `error` from `useChat` shows the standard sentence on the last response with Try again; a string shows that sentence instead. |
 | `tools` | `Record<string, AiChatTool>` | How each tool reads, by name: `title` for the call, `question`, `description`, `approveLabel`, `variant`, `confirmationPhrase` and `editable` for its approval card. |
@@ -18,10 +18,16 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 | `interruptErrors` | `interruptErrors` of `useChat` | Decisions that were not sent: an alert with the reason, and Try again when one is retryable. |
 | `attachable` | `boolean` | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`. |
 | `voice` | `boolean` | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`. |
-| `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the sample models. The choice is `v-model:modelKey`. |
-| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`. |
-| `contexts` | `PromptInputMenuOption[]` | The projects of the context picker; left out, the sample projects. The choice is `v-model:contextKey`. |
-| `toolOptions` | `PromptInputMenuOption[]` | The tools the "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`. |
+| `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`. |
+| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
+| `contexts` | `PromptInputMenuOption[]` | The projects of the context picker; left out, the composer has no context picker. The choice is `v-model:contextKey`. |
+| `toolOptions` | `PromptInputMenuOption[]` | The tools the "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`. |
+| `labels` | `AiActionApprovalLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:model-key` | `string` | The model chosen in the composer, one of `models`. |
+| `v-model:mode-key` | `string` | The effort mode chosen in the composer, one of `modes`. |
+| `v-model:context-key` | `string` | The project chosen in the composer footer, one of `contexts`. |
+| `v-model:tool-keys` | `string[]` | The tools turned on in the composer, in `toolOptions` order. |
+| `v-model:voice-active` | `boolean` | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -83,4 +89,4 @@ export async function POST(request: Request) {
 </template>
 ```
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model, no server and no key.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.

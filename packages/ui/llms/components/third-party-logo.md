@@ -15,9 +15,10 @@ json_url: https://design.azion.run/components/third-party-logo.json
 
 - Import: `import ThirdPartyLogo from '@aziontech/ui/third-party-logo'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [third-party-logo.json](third-party-logo.json)
 
-`ThirdPartyLogo` holds the rule once: a light/dark pair of files, or one file inverted on the theme where it would vanish, or one ink (the theme's black or white, the surrounding `currentColor`, or black pinned for a coloured fill), and the company's name as a typographic wordmark when there is no file yet. It replaces the design sample's `AgentMark` and `ClientMark`. It is a renderer: it takes the file URLs from a registry entry and imports no registry itself, so a page pays only for the marks it shows.
+`ThirdPartyLogo` holds the rule once: a light/dark pair of files, or one file inverted on the theme where it would vanish, or one ink (the theme's black or white, the surrounding `currentColor`, or black pinned for a coloured fill), and the company's name as a typographic wordmark when there is no file yet. It is a renderer: it takes the file URLs from a registry entry and imports no registry itself, so a page pays only for the marks it shows.
 
 ## Usage
 
@@ -41,7 +42,7 @@ json_url: https://design.azion.run/components/third-party-logo.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<ThirdPartyLogo>` tag `DocMarkdown` mounts (braced attribute values are JSON); `src` is the URL of the logo file. The site places logos through `logo-wall-section`.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<ThirdPartyLogo>` tag `DocMarkdown` mounts (braced attribute values are JSON); `src` is the URL of the logo file. The site places logos through `logo-wall-section`.
 
 ## When to use
 
@@ -115,14 +116,12 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: one inline element; no physical spacing.
 - Icons: logos are never mirrored.
-- Keyboard: none.
 - User data: the wordmark is the company name, wrapped in `dir="auto"` so a name in another script keeps its own direction.
 
 ## Responsive
 
 - Container queries: none; `size` sets the height and the caller sets the width cap (`max-w-*`).
 - Narrow: the files keep their aspect ratio inside the cap (`object-contain`); the wordmark does not wrap.
-- Touch: not interactive.
 - Reflow: no horizontal scroll at 320 px when the caller caps the width.
 
 ## Examples

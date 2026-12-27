@@ -13,7 +13,7 @@
   export interface HomeFirstAccessProps {
     /** Time-of-day greeting before the name. */
     greeting: string
-    /** First name in the greeting. */
+    /** First name in the greeting; empty leaves the greeting alone. */
     name: string
     /** Answer to the last check-domain event. */
     domainAvailability?: HomeDashboardDomainAvailability
@@ -47,7 +47,9 @@
     <div class="my-auto flex w-full flex-col gap-(--layout-section-gap) py-(--spacing-xl)">
       <div class="flex flex-col items-center gap-(--spacing-lg)">
         <div class="flex flex-col items-center gap-(--spacing-xs)">
-          <p class="text-center text-body-md text-(--text-muted)">{{ greeting }}, {{ name }}</p>
+          <p class="text-center text-body-md text-(--text-muted)">
+            {{ name ? `${greeting}, ${name}` : greeting }}
+          </p>
           <h1 class="text-balance text-center text-title-md text-(--text-default)">
             {{ copy.firstAccessTitle }}
           </h1>

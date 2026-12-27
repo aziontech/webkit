@@ -1,6 +1,6 @@
 ---
 title: "Theme Picker"
-description: "ThemePicker is the appearance choice of a settings page: three cards, Light, Dark and System, each showing a small drawing of the console in that theme, so the person sees what they pick before they pick it (GitHub's…"
+description: "ThemePicker is the appearance choice of a settings page: three cards, Light, Dark and System, each showing a small drawing of the console in that theme, so the person sees what they pick before they pick it."
 import: "@aziontech/ui/theme-picker"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/theme-picker.json
 
 - Import: `import ThemePicker from '@aziontech/ui/theme-picker'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [theme-picker.json](theme-picker.json)
 
 It renders a `RadioGroup` root with `orientation="horizontal"` and `variant="card"` (the card spacing and stretched row; no `RadioGroup.Item` is rendered, so the variant only sets the layout), which owns the group role, the shared form `name`, the Field wiring and the `disabled` state, and draws each card as a private part that reads the group through `useRadioGroupContext` (the context RadioGroup exports for custom items), with a native radio covering the card. `RadioGroup.Item` with `variant="card"` cannot hold the preview: its label row sizes to its text, so a full-width drawing collapses. ThemePicker reflects and emits the mode through `v-model` and applies no global side effect, as ThemeSwitcher does. It is used only in settings, always inside a settings section (a `SettingsRow` of an Appearance or Preferences page); the quick theme shortcut of the account menu is ThemeSwitcher. Its value type is ThemeSwitcher's, so one app value binds both.
@@ -95,7 +95,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 - Keyboard map: `Tab` moves focus into the group, on the chosen card; `ArrowRight`/`ArrowDown` choose the next card and `ArrowLeft`/`ArrowUp` the previous one, wrapping; `Space` chooses the focused card; `Tab` and `Shift+Tab` leave the group; a disabled group is skipped by `Tab`.
 - ARIA: the root is the RadioGroup `role="radiogroup"`, named by the `Field.Label` or a consumer `aria-labelledby`, else by `aria-label` (from `ariaLabel`, else the catalog); the catalog `aria-label` is set only when neither names the group, because the RadioGroup root drops `aria-labelledby` whenever `aria-label` is set, and described by the Field's description and error through `aria-describedby`; each card wraps a native `input type="radio"` named by the card's visible label; the preview drawing and the check glyph are `aria-hidden`.
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Right-to-left
 
@@ -107,7 +107,6 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Container queries: none: the RadioGroup root (card variant) lays the cards in one row with a `--spacing-xs` gap and stretches them to one height; each card takes an equal share (`flex-1 basis-0`), so the three always sit side by side and the previews scale with the row.
 - Narrow (≤ 640 px or a narrow container): the three cards stay in one row and shrink, about 80 px each at a 320 px screen; each preview keeps its 16:10 ratio and the labels stay on one line.
 - Touch: every card is far over 44 px; no hover-only affordance (hover only tints the card).
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

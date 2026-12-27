@@ -2,27 +2,32 @@
  "variants": [
   {
    "name": "Activity",
-   "summary": "The Activity tab: a `Timeline` with one group per day, newest first, each event with its marker, actor and time (ticket opened, replied, merged, rated, solved).",
+   "summary": "Use to open the page on what happened to the account: pass `activity` as the tab.",
    "file": "blocks/detail/detail-customer/variants/activity.vue"
   },
   {
    "name": "Notes",
-   "summary": "The Notes tab: the internal notes agents left on the customer as a `MessageThread` of notes, oldest first, then the Add a note field and the Add note button.",
+   "summary": "Use to open the page on the notes agents left: pass `notes` as the tab.",
    "file": "blocks/detail/detail-customer/variants/notes.vue"
   },
   {
    "name": "NoTickets",
-   "summary": "A customer created today: no phone and no tags, No ratings yet, the Tickets tab showing the No tickets yet empty state with New ticket, and one activity event.",
+   "summary": "Use for a new customer: no phone, no tags, no ratings and no tickets, each with its own empty text.",
    "file": "blocks/detail/detail-customer/variants/no-tickets.vue"
   },
   {
    "name": "Loading",
-   "summary": "While the customer loads: the Customer title with skeletons for the avatar and organization, the actions disabled, skeleton values in the details, and skeleton rows in the tickets table.",
+   "summary": "Use while the customer loads: pass `loading`. The actions wait and skeletons hold the data.",
    "file": "blocks/detail/detail-customer/variants/loading.vue"
   },
   {
+   "name": "NotFound",
+   "summary": "Use when no customer has the ID: leave `customer` out, and the page says it was not found.",
+   "file": "blocks/detail/detail-customer/variants/not-found.vue"
+  },
+  {
    "name": "Error",
-   "summary": "The customer failed to load: the Customer title with no actions and a danger `Alert` with Try again in place of the details and tabs.",
+   "summary": "Use when the customer could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/detail/detail-customer/variants/error.vue"
   }
  ],

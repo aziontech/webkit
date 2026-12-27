@@ -1,6 +1,6 @@
 ---
 title: "Photo Marquee Section"
-description: "The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is…"
+description: "The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control."
 import: "@aziontech/ui/photo-marquee-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/photo-marquee-section.json
 
 - Import: `import PhotoMarqueeSection from '@aziontech/ui/photo-marquee-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [photo-marquee-section.json](photo-marquee-section.json)
 
 ## Usage

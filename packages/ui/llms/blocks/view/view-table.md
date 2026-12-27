@@ -58,6 +58,8 @@ Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFo
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
+Slot: `first-use`.
+
 `DeploymentsPage` takes `deployments`, `loading`, `error`, `docsHref`, `promoting`, `promoteError` and `labels`, and emits `refresh`, `retry`, `open`, `redeploy` and `promote`, the last three with the DOM event first and the run second. It queues, promotes and navigates nothing itself. The Deployments variant plays the app from the sample runs in memory: Redeploy queues a run at the top and Promote makes the run current, each with a toast.
 
 `toResourceError` keeps the status, the title, the message and the request ID of what the request threw, so a 403 reads as the permission state and a 404 as the not-found state. Pass a sentence of your own instead when the API's messages are not written for people.

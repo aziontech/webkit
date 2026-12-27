@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (179 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (185 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -53,15 +53,15 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`view/view-marketplace`](../../blocks/view/view-marketplace.md): The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`view/view-template-browser`](../../blocks/view/view-template-browser.md): The template catalog people start a project from: a medium page heading with the outlined Documentation action, one `PropertyFilter` that searches the name and the description and filters by Category and Framework, then one section per category (Frameworks, Starters, Functions) with a grid of template tiles.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-marketplace`](../../blocks/view/view-marketplace.md): The catalog of integrations people install on an application they already have: featured cards, a filter, tiles, and a drawer to read and install one.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`view/view-template-browser`](../../blocks/view/view-template-browser.md): The gallery of templates people start a project from: a filter, tiles by category, and a drawer with the details, the README and Deploy.
 
 ## Files
 
-The command writes 179 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 185 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

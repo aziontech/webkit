@@ -6,6 +6,8 @@ export const PRODUCTION_CHECKLIST_COPY = {
   expandLabel: 'Expand the production checklist',
   loadError: (error: string) => `Could not load the checklist. ${error}`,
   retry: 'Try again',
+  emptyTitle: 'No steps yet',
+  emptyDescription: 'The steps that take this service to production show here.',
 
   stepDone: 'Done',
   stepNext: 'Next step',

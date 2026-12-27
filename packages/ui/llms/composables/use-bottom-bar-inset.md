@@ -1,5 +1,7 @@
 # useBottomBarInset
 
+> Publishes the height of a bar fixed to the bottom edge, so toasts and content stay clear of it.
+
 Composable `@aziontech/ui/use-bottom-bar-inset`. The signatures and option tables below are read from its typed source.
 
 ```ts

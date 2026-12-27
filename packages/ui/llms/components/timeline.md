@@ -1,6 +1,6 @@
 ---
 title: Timeline
-description: "Use Timeline for the history of one record: a vertical list of dated events joined by a line, newest or oldest first, such as the activity of a ticket (status changed, assigned, SLA breached, merged), the audit trail…"
+description: "Use Timeline for the history of one record."
 import: "@aziontech/ui/timeline"
 structure: composition
 stability: preview
@@ -16,7 +16,8 @@ json_url: https://design.azion.run/components/timeline.json
 - Import (dot notation): `import Timeline from '@aziontech/ui/timeline'`
 - Root only (tree-shakeable): `import TimelineRoot from '@aziontech/ui/timeline-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app, Generative UI
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [timeline.json](timeline.json)
 
 ## Usage
@@ -130,15 +131,13 @@ The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
-use Timeline with Timeline.Item and Timeline.Group (different API)", so `azion-ui migrate` points v3 apps at the new export.
-
 `./timeline` and `./timeline-root` export `TimelineProps`, `TimelineSize`, `TimelineTimeFormat`, `TimelineHeadingLevel` (`1` to `6`); `./timeline-item` exports `TimelineItemProps` and `TimelineItemSeverity` (derived from `Severity`); `./timeline-group` exports `TimelineGroupProps`; `./timeline` also exports `useTimelineContext` and `TimelineContext`.
 
 ### Timeline.Item
 
 Import: `import TimelineItem from '@aziontech/ui/timeline-item'`
 
-one event: `<li data-slot="timeline-item">` > the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
+one event: `<li data-slot="timeline-item">` → the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
 - Props:
 
 - Events: _none_.
@@ -159,7 +158,7 @@ one event: `<li data-slot="timeline-item">` > the marker column (`data-slot="tim
 
 Import: `import TimelineGroup from '@aziontech/ui/timeline-group'`
 
-the events of one period: `<li data-slot="timeline-group">` > the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
+the events of one period: `<li data-slot="timeline-group">` → the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
 - Props:
 
 - Events: _none_.

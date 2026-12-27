@@ -1,6 +1,6 @@
 ---
 title: "Message Thread"
-description: "The conversation of a support ticket, oldest first, as Help Scout, Front, Plain and the Zendesk Agent Workspace show it: each message names its author (avatar, name, customer or agent), the channel it came by, when it…"
+description: "The conversation of a support ticket, oldest first, as Help Scout, Front, Plain and the Zendesk Agent Workspace show it."
 import: "@aziontech/ui/message-thread"
 structure: composition
 stability: preview
@@ -16,7 +16,8 @@ json_url: https://design.azion.run/components/message-thread.json
 - Import (dot notation): `import MessageThread from '@aziontech/ui/message-thread'`
 - Root only (tree-shakeable): `import MessageThreadRoot from '@aziontech/ui/message-thread-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app, Generative UI
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [message-thread.json](message-thread.json)
 
 ## Usage
@@ -111,7 +112,7 @@ Tree-shaking alternative: the standalone root and each part from its own entry:
 ## When not to use
 
 - A chat with the generative AI assistant: `chat-message` inside `conversation`.
-- A log of what happened to a resource, with no messages (deploys, status changes, audit entries): the Timeline component planned.
+- A log of what happened to a resource, with no messages (deploys, status changes, audit entries): `timeline`.
 - A single notice on a page: `alert`.
 - Comments on a code line or a review: not this component; it carries support semantics (channels, recipients, internal notes).
 
@@ -128,7 +129,7 @@ Tree-shaking alternative: the standalone root and each part from its own entry:
 ## Related
 
 - [chat-message](chat-message.md): the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead.
-- Timeline: an activity log of events; a thread interleaves a few event lines between messages.
+- [timeline](timeline.md): an activity log of events; a thread interleaves a few event lines between messages.
 - [timestamp](timestamp.md): the sent time of each item; it opens the full date in every zone.
 - [avatar](avatar.md): the author's picture or initials.
 - [file-token-group](file-token-group.md), `file-preview`: the attachments composed into an item's `attachments` slot.
@@ -189,7 +190,7 @@ Props, events and slots of each part: [message-thread/api.md](message-thread/api
 - Container queries: none. The header is a non-wrapping row of three columns (avatar, meta block, actions), top-aligned (`items-start`): the avatar and the actions line up with the first line of the meta block, which is vertically centred against the avatar while it is one line tall. Only the meta block wraps.
 - Narrow: there is no breakpoint; at any width, and with every `timestampFormat` (a full `local` or `utc` date is the longest), the header wraps word by word and never letter by letter. The avatar and the `actions` stay on the first line at the inline start and end (they never shrink). The meta block between them takes the remaining width and wraps: the identity grows to fill its line, so on a wide card the time sits at the inline end next to the actions; when the identity and the time do not fit on one line, the time moves under the name, at the inline start. Inside the identity, the name, the role and the channel are separate pieces: the role and the channel never break inside (`whitespace-nowrap`) and move to the next line as a whole, and the name breaks only between words, unless one word is wider than the whole meta block (then it breaks inside that word, `[overflow-wrap:anywhere]`, which also lowers its min-content width so the card never overflows). The time text wraps at its spaces.
 - Recipients wrap address by address; long words and URLs in the body break (`break-words`).
-- Checked in a styled suite: at 280, 320 and 390 px, with `timestampFormat` `local` and `utc`, under `dir="ltr"` and `dir="rtl"`, nothing overflows the card, the name is never narrower than its longest word, and the actions stay on the avatar's line.
+- Checked in a styled suite (with the theme): at 280, 320 and 390 px, with `timestampFormat` `local` and `utc`, under `dir="ltr"` and `dir="rtl"`, nothing overflows the card, the name is never narrower than its longest word, and the actions stay on the avatar's line.
 - Touch: every control is a `Button` or `IconButton` with a 44 px hit area on `pointer: coarse`; nothing appears only on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; attachments wrap inside their own group.
 

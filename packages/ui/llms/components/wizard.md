@@ -93,7 +93,7 @@ Tree-shaking alternative: import the standalone root and the sub-component from 
 ## When to use
 
 - Use Wizard for any ordered multi-step create: Stepper + step content + Previous/Next footer; compose Stepper alone only when the footer and gating must be custom.
-- Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the reader (a create page split into Configure > Settings > Review).
+- Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the reader (a create page split into Configure → Settings → Review).
 - The reader has to finish a step before moving on. Validation runs on Next and can stop the move.
 - The flow needs a review step before the final submit, and earlier steps must stay reachable to fix an answer.
 
@@ -225,7 +225,6 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 
 ## Right-to-left
 
-- Icons: none.
 - User data: step titles are the consumer's text; the "Step n of N" line comes from the locale catalog.
 
 ## Responsive

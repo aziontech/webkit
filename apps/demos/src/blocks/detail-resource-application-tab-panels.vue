@@ -4,23 +4,26 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, resourceTabsOf } from './detail-resource.resource-copy'
-  import {
-    applicationDeployments,
-    applicationDeploymentSeverity,
-    applicationEdges,
-    applicationVersions
-  } from './detail-resource.sample'
-  import ApplicationDeploymentsTab from './detail-resource-application-deployments-tab.vue'
+  import { APPLICATION_EDGES, DEPLOYMENT_SEVERITY } from './detail-resource.resource-defaults'
+  import ApplicationDeploymentsTab, {
+    type ApplicationDeploymentRow
+  } from './detail-resource-application-deployments-tab.vue'
   import ApplicationOverview, {
     type ApplicationOverviewApplication
   } from './detail-resource-application-overview.vue'
-  import ApplicationVersionsTab from './detail-resource-application-versions-tab.vue'
+  import ApplicationVersionsTab, {
+    type ApplicationVersionRow
+  } from './detail-resource-application-versions-tab.vue'
   import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
   import TopologyPanel from './detail-resource-topology-panel.vue'
 
   export interface ApplicationTabPanelsProps {
     /** The application the panels show. */
     application: ApplicationOverviewApplication
+    /** The versions of the Versions tab, newest first. */
+    versions?: ApplicationVersionRow[]
+    /** The deployments of the Deployments tab, newest first. */
+    deployments?: ApplicationDeploymentRow[]
     /** What the topology shows and what can change in it. */
     topologyDescription: string
     /** The nodes of the topology diagram. */
@@ -31,7 +34,10 @@
     stagedNote: string
   }
 
-  const props = defineProps<ApplicationTabPanelsProps>()
+  const props = withDefaults(defineProps<ApplicationTabPanelsProps>(), {
+    versions: () => [],
+    deployments: () => []
+  })
 
   const activeTab = defineModel<string>({ required: true })
   const openKeys = defineModel<string[]>('openKeys', { required: true })
@@ -75,7 +81,7 @@
           class="flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
           :description="topologyDescription"
           :nodes="nodes"
-          :edges="applicationEdges"
+          :edges="APPLICATION_EDGES"
           :staged-count="stagedCount"
           :staged-note="stagedNote"
           @bind="(key: string, value: string) => emit('bind', key, value)"
@@ -85,14 +91,14 @@
       </template>
       <ApplicationVersionsTab
         v-else-if="activeTab === 'versions'"
-        :versions="applicationVersions"
+        :versions="versions"
         :latest="application.version"
         @add-version="(event) => emit('add-version', event)"
       />
       <ApplicationDeploymentsTab
         v-else-if="activeTab === 'deployments'"
-        :deployments="applicationDeployments"
-        :severity="applicationDeploymentSeverity"
+        :deployments="deployments"
+        :severity="DEPLOYMENT_SEVERITY"
       />
     </div>
   </section>

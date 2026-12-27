@@ -1,11 +1,11 @@
 # ViewConnectors (`view/view-connectors`)
 
-> The Connectors screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`). The list is the `view/view-table` shape with the connector's own columns: a medium `PageHeader` (Connectors, its one-line description, the outlined medium Documentation and the primary medium Create connector), the `CollectionControls` row (its filter over Name, Type, Status and Target, with the API codes read through the definition's labels: HTTP, Object Storage, Live Ingest; Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection` (Name as a `TableCellLink` to the connector, Type, Status as `TableCellStatus`, a hidden ID as `TableCellId`, Target as a `TableCellLink` with its glyph: the bucket links to Object Storage, the addresses copy and show the rest behind `+N`, and Last modified as `TableCellTime`), the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` whose sentence of consequence comes from the definition. Loading keeps the heading and shows skeleton rows; a failed load swaps the table for a danger `Alert` with Try again; no match fills the table with Clear filters; an account with none shows a flush `Card` with one medium `EmptyState` and the only Create connector. The form (`parts/connector-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create connector, Escape cancels through the unsaved-changes guard), and settings, titled with the connector's name, its status `StatusIndicator` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s: General (Name, the type as card radios, locked once created, and Active), Origin (by type: an `AttributeEditor` of addresses with port, Primary or Backup role and weight, plus the load balancer switch with its method and retries; an Object Storage bucket `Select` and prefix; or the Live Ingest endpoint) and Connection, a collapsed Advanced band (transport policy, host header, path prefix, timeouts, follow redirects). Fields turn invalid only after a save press, with a `FieldError` under each and focus on the first; the block emits `submit` with the typed values and the app passes `saving` or `saveError`.
+> The Connectors list of the console and its create and settings form, for the origins an application reads from: HTTP addresses, an Object Storage bucket or Live Ingest. Use it for that product, or copy its form for a resource whose fields change with its type. For a plain list, use `view/view-table`.
 
 - Surface: app
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
@@ -74,13 +74,15 @@ Fields turn invalid only after a save press: a `FieldError` under each, the addr
 
 ## Data
 
-The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
+The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; the page and the form never read it. With `connectors` left out the list is empty; the form in edit mode with no `connector` and nothing loading opens blank, so check that the connector exists before you render it. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
 
-List prop: `connectors`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
+Prop: `connectors`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `labels`.
 
-List event: `create`, `refresh`, `retry`, `row-action`, `delete`.
+Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
-Form prop: `mode`, `connector`, `connectorId`, `buckets`, `loading`, `error`, `saving`, `saveError`.
+The form, `parts/connector-form.vue`, takes:
+
+Prop: `mode`, `connector`, `connectorId`, `buckets`, `loading`, `error`, `saving`, `saveError`.
 
 The form emits `submit(event, values)` only once the values pass `connectorErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
@@ -127,7 +129,7 @@ In full on the API page: [view-connectors/api.md](view-connectors/api.md#live-on
 
 ## States
 
-- List: the sample connectors, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
+- List: the connectors passed in `connectors`, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the connectors could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no connectors (`[]`); a flush card with one `EmptyState` and the only Create connector.
@@ -149,15 +151,15 @@ In full on the API page: [view-connectors/api.md](view-connectors/api.md#live-on
 ## Variants
 
 - `List` — primary (the files below)
-- `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The connectors could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place.
-- `Empty` — An account with no connectors left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create connector.
-- `NoMatch` — A search that matches no connector: the token stays in the filter and the table's empty slot says No matching connectors with Clear filters.
-- `Create` — The create page body: Create connector with a blank HTTP connector (one primary address on port 443, Active on), the Origin band of addresses and the collapsed Connection band, and the persistent centred SaveBar with Cancel and Create connector; a save press flags the empty Name and the address, and emits submit only once the form is valid.
-- `Settings` — An HTTP connector's settings page, titled with its name, its Active tag and ID: three addresses (two primaries with weights 3 and 1, a backup on port 8443), the load balancer on with Least connections, HTTPS only under Connection; the type is locked, and Discard and Save appear only once a field changes.
-- `StorageSettings` — An Object Storage connector's settings: the Origin band holds the bucket Select and the /public prefix in place of the addresses and the load balancer.
-- `SettingsLoading` — The connector is still arriving: the settings heading stays and skeleton bands stand in for the form.
-- `SaveError` — A create that failed: a danger Alert under the title says the connector was not created, with Try again, and every value stays as typed.
+- `Loading` — Use while the first request runs: pass `loading` with no rows.
+- `Error` — Use when the connectors could not load: pass the message in `error`, and answer `retry`.
+- `Empty` — Use when the account has no connectors: pass `[]`. The empty state holds the one Create.
+- `NoMatch` — Use to check a filter that hides every row: the token stays and Clear filters brings the rows back.
+- `Create` — Use to create a connector: `mode="create"` on the form part, with its save bar always on screen.
+- `Settings` — Use to edit an HTTP connector: pass it in `connector`. The type is locked and the save bar shows after a change.
+- `StorageSettings` — Use to edit an Object Storage connector: the Origin band holds a bucket and a prefix in place of addresses.
+- `SettingsLoading` — Use while the connector to edit loads: pass `loading` to the form.
+- `SaveError` — Use when the save failed: pass the reason in `saveError`. Every value stays as typed.
 
 Each variant is the same screen in another state: `get_block("view/view-connectors", { variant })`, or the file under `blocks/view/view-connectors/variants/`.
 

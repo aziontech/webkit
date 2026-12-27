@@ -1,6 +1,6 @@
 ---
 title: "Job Posting Section"
-description: "The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the pos…"
+description: "The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting, beside a sticky rail that restates the posting with the link to the application."
 import: "@aziontech/ui/job-posting-section"
 structure: monolithic
 stability: ga
@@ -15,9 +15,10 @@ json_url: https://design.azion.run/components/job-posting-section.json
 
 - Import: `import JobPostingSection from '@aziontech/ui/job-posting-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [job-posting-section.json](job-posting-section.json)
 
-From the design sample's careers job page. It is a page section: the site places it from a `{ _id: 'job-posting-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `module-header`, `eyebrow`, `button`, `field`, `label`, `input`, `phone-input`, `file-dropzone`, `file-token-group`, `alert`, `dialog` and `panel`. It collects data, so it follows the forms exception of the page-section contract: it validates on submit only and emits `submit`; the site sends the application and hands the outcome back through `loading`, `submitted` and `failed`.
+It is a page section: the site places it from a `{ _id: 'job-posting-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `module-header`, `eyebrow`, `button`, `field`, `label`, `input`, `phone-input`, `file-dropzone`, `file-token-group`, `alert`, `dialog` and `panel`. It collects data, so it follows the forms exception of the page-section contract: it validates on submit only and emits `submit`; the site sends the application and hands the outcome back through `loading`, `submitted` and `failed`.
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 

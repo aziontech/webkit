@@ -1,6 +1,6 @@
 # ViewQueryEditor (`view/view-query-editor`)
 
-> The query editor page (the app passes the Databases breadcrumb to the layout): the Tables and Editor tabs, each pairing a resizable, collapsible `Sidebar` (288px at rest) with a working pane. On Editor the panel holds the query history and the pane stacks the Run query, Prettify and Templates toolbar, the SQL `CodeEditor`, and the Results band (rows paged in a `DataTable`, or JSON in a copyable `CodeBlock`); on Tables the panel lists the tables as option `Item` rows and the pane holds the selected table with its Data and Definition switch, its rows in a paged, selectable `DataTable`. A database with no tables shows the Create table empty state, and the Templates button opens the SQL quick templates drawer. Its page-level parts are `PageTabs`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main; CreateDatabase is a focused create page with its own header and no rail, rendered outside it. Its root carries data-layout-fill (every variant but CreateDatabase), so the main stops scrolling and the panel, the rows, the editor and the results scroll on their own.
+> A SQL database in the browser: the Tables tab browses and edits rows, the Editor tab runs statements and shows the results. Its parts import a CSV file and create a database. Use it when people work on data by hand. For a log of events over time, use `view/view-events-explorer`.
 
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
@@ -50,9 +50,9 @@ What each part takes: [view-query-editor/api.md](view-query-editor/api.md#buildi
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the tables, the history, the statement and the templates the preview and the variants pass. With `tables` left out the page says No tables yet; with `history` left out, No queries yet; with `sql` left out the editor is blank; with `templates` left out the drawer says No templates yet.
 
-Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`.
+Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `labels`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
@@ -88,7 +88,7 @@ In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#liv
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
 - **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
-- **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
+- **Editor:** no placeholder text; its accessible name is the `sqlEditorAriaLabel` key.
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
 - **Empty states:** title states the fact and the description says what to do, e.g. "No tables yet" with "Create your first table to store your data."; "Ready to execute" with "Execute a query to see the results here."
 - **Import:** `Import data from CSV` opens `Import data into <table>`; the submit is `Insert <n> rows`; per-line errors read `Line <n>: <column> “<value>” is not <expected> (<type>).` or `<column> is empty and cannot be.`
@@ -111,19 +111,19 @@ In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#liv
 
 ## States
 
-- Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
+- Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (`tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
 - NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
 - TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Try again, and nothing offers Create table.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
-- TableData: `table="tbl-events"` and `defaultSelectedKeys`, the events table, 137 rows paged 25 at a time, with two rows selected and Delete 2 rows in the selection bar.
 - ImportCsv: the empty subscribers table with the import drawer open on a seven-row file: `plan_name` still on Skip (Insert asks to map `plan`), `referrer` skipped, three lines with errors (a non-boolean, an empty required email, a date that does not parse).
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Try again.
 - NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
-- RowNoMatch: `table="tbl-events"` and `defaultRowFilter="refund"`, a row filter that matches no event; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
+- Rows selected (any variant with rows): `defaultSelectedKeys` selects rows when the page opens; the selection bar counts them and offers Clear selection and Delete, which asks first. A long table is paged 25 rows at a time.
+- Row filter with no match (any variant with rows): `defaultRowFilter`; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
 
 ## Related
 
@@ -138,18 +138,16 @@ In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#liv
 ## Variants
 
 - `Tables` — primary (the files below)
-- `Schema` — The Definition view of customers: the Columns heading with Add column over a card holding the column name, its type as a category chip, and its constraints.
-- `NoTables` — A database with no tables yet: the side panel says so and the working pane shows the Create table empty state.
-- `TablesUnavailable` — A database whose tables cannot be listed (it does not answer the schema catalog query): the side panel says Tables not available with its search off and no Create table, and the pane says the same with the reason, Open editor (which switches to the Editor tab, where queries still run) and Try again. It never claims No tables yet.
-- `NoMatch` — A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.
-- `RowNoMatch` — A row filter that matches no row of the events table: the Data toolbar keeps the filter, and the rows table says No rows match with Clear filter, which brings the 137 rows back.
-- `Query` — The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.
-- `Templates` — The Editor tab before anything ran, with the SQL quick templates drawer open over it: a search and one outlined clickable Item per snippet; choosing one loads its SQL into the editor and closes the drawer.
-- `Loading` — The tables and the selected table's rows are loading: Skeleton lines hold the side panel and the rows DataTable shows its loading state.
-- `Error` — The rows of the selected table failed to load: the Tables tab keeps the side panel and the table toolbar, and the Data view shows a danger Alert that names the table and offers Try again.
-- `TableData` — The events table in the Data view: 137 rows in a compact `DataTable` paged 25 at a time, each column header naming its type with a key on the primary key, `NULL` in muted italics, sortable headers and row selection. Two rows are selected, so a selection bar under the toolbar shows 2 selected, Clear selection and Delete 2 rows while Sort stays in place; Delete asks in a `ConfirmDialog`, then removes the rows and emits `delete-rows`.
-- `ImportCsv` — An empty table's Import data from CSV (also a CSV dropped on its empty state): a drawer that reads the file (`FileDropzone`, `FileTokenGroup`), maps each CSV column to a table column or Skip in a `Select` (matched by name first), checks every value against its column's type and NOT NULL with the errors listed per line, previews the first rows as they will be inserted, and inserts the valid rows with a spinner, then a toast with Undo that says how many rows were skipped.
-- `CreateDatabase` — The Create database page from the design sample: Name (6 to 50 letters, numbers and hyphens) and an Advanced section with Active, under a centred save bar card with Cancel and Create database. A taken name comes back on the field, a failed request is a toast with Try again, and success is a toast with Open database and Create table.
+- `Schema` — Use to open a table on its columns: set `defaultTableView="definition"`.
+- `NoTables` — Use when the database has no tables yet: pass `[]`. The page offers Create table.
+- `TablesUnavailable` — Use when the database cannot list its tables: pass the reason in `tablesUnavailableReason`. Queries still run.
+- `NoMatch` — Use to check a table search that finds nothing: the selected table stays open.
+- `Query` — Use for the Editor tab after a run: pass the statement in `sql`, the past ones in `history` and the answer in `result`.
+- `Templates` — Use to help people write a first query: the drawer offers the snippets passed in `templates`.
+- `Loading` — Use while the tables and the rows load: pass `loading`.
+- `Error` — Use when the rows of a table could not load: pass the message in `error`, and answer `retry`.
+- `ImportCsv` — Use to fill a table from a CSV file: map its columns, check each row, then insert the valid ones.
+- `CreateDatabase` — Use to create a database: a focused page with its own header, outside the console layout.
 
 Each variant is the same screen in another state: `get_block("view/view-query-editor", { variant })`, or the file under `blocks/view/view-query-editor/variants/`.
 

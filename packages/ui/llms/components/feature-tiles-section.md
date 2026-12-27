@@ -1,6 +1,6 @@
 ---
 title: "Feature Tiles Section"
-description: "The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual (a `console-mockup` widget, the product'…"
+description: "The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual or a registry illustration."
 import: "@aziontech/ui/feature-tiles-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/feature-tiles-section.json
 
 - Import: `import FeatureTilesSection from '@aziontech/ui/feature-tiles-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [feature-tiles-section.json](feature-tiles-section.json)
 
 ## Usage
@@ -32,12 +33,12 @@ json_url: https://design.azion.run/components/feature-tiles-section.json
     description="Build, ship, and run an application on the same platform that serves it."
     :tiles="[
       {
-        illustration: 'branches',
+        widget: 'workload-deploy',
         title: 'Build at AI speed.',
         description: 'Go from commit to a live URL in minutes.'
       },
       {
-        illustration: 'personal-tokens',
+        widget: 'waf-threat',
         title: 'Secure by default.',
         description: 'Every workload runs in its own isolated environment.'
       }
@@ -94,7 +95,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the column count and the frame marks
 - Empty: when `tiles` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set

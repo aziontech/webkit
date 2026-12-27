@@ -1,12 +1,12 @@
 # DetailTicket (`detail/detail-ticket`)
 
-> The support agent's view of one ticket, as in Zendesk Agent Workspace, a Freshdesk ticket or a Help Scout conversation. A `PageHeader` carries the subject as the h1, the ticket number, the status `StatusIndicator`, a `PriorityTag` and the next SLA as a `Countdown` (paused while Pending or On hold), and its actions: the teammates who have the ticket open (an `Avatar` with presence each and Sam Lee is viewing), Merge and a More menu (Copy link, Print, Mark as spam, Delete ticket). The main column is a `MessageThread` of the conversation (customer emails with attachments and quoted text, agent replies, internal notes, system events, the middle of a long thread collapsed behind Show N earlier messages) over the composer: a `ToggleGroup` of Reply and Internal note, the To line and a Cc `MultiSelect` for a reply, a warning-edged card that says Only your team can see internal notes for a note, a `MarkdownEditor` with @mentions of teammates, and in its footer Attach files, Insert response (saved replies), the attached files and a `SplitButton` Send with Send and set Pending and Send and set Solved (Add note for a note); files dropped on the composer attach through a `FileDropzone`. The side column, under the thread on narrow screens, holds the ticket's properties (`Field` and `Select` for status, priority, type, group and the assignee with their `Avatar`, and a `MultiSelect` of tags), the requester card (avatar, name, email, organization, other tickets and View customer profile) and the ticket's activity as a small `Timeline`. A failed load is a danger `Alert` with Try again; a failed send keeps the draft and shows an `Alert` with Try again in the composer; a solved ticket replaces the composer with Reopen. A page body for ConsoleLayout, rendered in its default slot.
+> The page where a support agent works one ticket: read the conversation, answer or leave a note, set its status, priority and assignee, and see who asked. Use it for any case where a person and a team trade messages; for the queue that opens it use `view/view-ticket-inbox`.
 
 - Surface: app
 - Source: `blocks/detail/detail-ticket/detail-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-ticket")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [Countdown](../../components/countdown.md), `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MarkdownEditor](../../components/markdown-editor.md), [MessageThread](../../components/message-thread.md), `MessageThreadItem`, [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [SplitButton](../../components/split-button.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Timeline](../../components/timeline.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-shortcuts`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
+- Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [Countdown](../../components/countdown.md), `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MarkdownEditor](../../components/markdown-editor.md), [MessageThread](../../components/message-thread.md), `MessageThreadItem`, [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [SplitButton](../../components/split-button.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Timeline](../../components/timeline.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`, `azion-ui-errors`
 
 ## Asked as
@@ -31,7 +31,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `StatusIndicator`, `PriorityTag`, `Countdown`, `Skeleton` (required)
 
-`PageHeader` at the small size: the subject is the page's only h1. Its `meta` slot holds the ticket number (`#4812`), the status as a `StatusIndicator` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success, the colours of the inbox), a small `PriorityTag` and the next SLA target as a small `Countdown` labelled `Next reply`, paused while the ticket is Pending or On hold and gone once it is Solved. While the ticket loads the title reads `Ticket` and a `Skeleton` line stands in for the meta. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render; with a live ticket and no `now` the countdown reads the real clock.
+`PageHeader` at the small size: the subject is the page's only h1. Its `meta` slot holds the ticket number (`#4812`), the status as a `StatusIndicator` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success, the colours of the inbox), a small `PriorityTag` and the next SLA target as a small `Countdown` labelled `Next reply`, paused while the ticket is Pending or On hold and gone once it is Solved. While the ticket loads the title reads `Ticket` and a `Skeleton` line stands in for the meta. `ConfigProvider` only fixes the clock (`now`) for a preview, a test or a server render; with no `now` the countdown reads the real clock.
 
 ### B. Header actions — `Avatar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `IconButton` (required)
 
@@ -65,15 +65,19 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 A danger `Alert` with Try again takes the place of the page body; the header stays with the title `Ticket`.
 
+### J. Not found — `EmptyState` (conditional)
+
+With no `ticket`, no `loading` and no `error`, the header keeps the title `Ticket` and an `EmptyState` reads Ticket not found.
+
 ## Data
 
-The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the sample ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock the block renders when those props are left out (none of it while `loading` or `error` is set). `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
+The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock `variants/preview.vue` passes; the block never reads it. `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
 
-Prop: `ticket`, `messages`, `requester`, `activity`, `agents`, `viewers`, `responses`, `groups`, `tagOptions`, `draft`, `now`, `loading`, `error`, `sending`, `sendError`.
+Prop: `ticket`, `messages`, `requester`, `activity`, `agents`, `viewers`, `responses`, `groups`, `tagOptions`, `draft`, `now`, `loading`, `error`, `sending`, `sendError`, `labels`.
 
 Event: `send`, `property-change`, `open-customer`, `merge`, `ticket-action`, `reopen`, `retry`, `update:draft`.
 
-After a send succeeds, clear the draft, append the message and confirm in a toast; after a failure, keep the draft and set `sendError`. Then delete `sample.ts` and its import.
+After a send succeeds, clear the draft, append the message and confirm in a toast; after a failure, keep the draft and set `sendError`. Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 Every prop, event and type, with the go-live code: [detail-ticket/api.md](detail-ticket/api.md#data).
 
@@ -116,9 +120,10 @@ Every prop, event and type, with the go-live code: [detail-ticket/api.md](detail
 
 ## States
 
-- Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the sample clock fixed.
+- Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the clock fixed by the preview.
 - Loading: the ticket is loading (`loading`); skeletons in the header, the thread, the properties, the requester and the activity, and a disabled composer.
 - Error: the ticket did not load (`error` is set); a danger Alert with the message and Try again.
+- NotFound: no `ticket`, no `loading` and no `error`; the title Ticket with no actions over Ticket not found.
 - Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is disabled, so the draft stays in place and cannot change.
 - SendError: the reply was not sent (`sendError` with a draft); the Alert with Try again above the kept draft.
 - Solved: the ticket is solved (`ticket.status` is Solved); no countdown, and Reopen in place of the composer.
@@ -133,12 +138,13 @@ Every prop, event and type, with the go-live code: [detail-ticket/api.md](detail
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — The ticket is loading: the header shows Ticket with a placeholder line, the thread, the properties, the requester and the activity show their skeletons and the composer is disabled.
-- `Error` — The ticket could not load: the header stays and a danger Alert with Try again takes the page body's place.
-- `Sending` — A reply is on its way: Send spins, the editor is read-only and the composer is marked busy, with the draft still in view.
-- `SendError` — The reply was not sent: the composer keeps the draft and shows a danger Alert with Try again above the editor.
-- `Solved` — A solved ticket: the status reads Solved, the SLA countdown is gone and the composer gives way to This ticket is solved with Reopen.
-- `InternalNote` — The composer on Internal note: the warning edge, the lock line Only your team can see internal notes, no recipients, a draft that mentions a teammate and Add note in place of Send.
+- `Loading` — Use while the ticket loads: pass `loading`. Skeletons hold the page and the composer waits.
+- `NotFound` — Use when no ticket has the number: leave `ticket` out, and the page says it was not found.
+- `Error` — Use when the ticket could not load: pass the message in `error`, and answer `retry`.
+- `Sending` — Use while a reply is on its way: pass `sending`. Send spins and the draft stays in view.
+- `SendError` — Use when a send failed: pass the message in `sendError`. The draft stays, with Try again.
+- `Solved` — Use for a solved ticket: the countdown is gone and Reopen takes the composer's place.
+- `InternalNote` — Use to open the composer on a note for the team: pass a draft whose mode is `note`.
 
 Each variant is the same screen in another state: `get_block("detail/detail-ticket", { variant })`, or the file under `blocks/detail/detail-ticket/variants/`.
 

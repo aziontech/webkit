@@ -2,28 +2,33 @@
  "variants": [
   {
    "name": "Irreversible",
-   "summary": "The assistant proposes deleting a domain nobody uses: the card turns danger and Delete stays disabled until the reader types the domain name.",
+   "summary": "Use for a change nobody can undo: the button stays off until people type the name of what goes away.",
    "file": "blocks/ai/ai-action-approval/variants/irreversible.vue"
   },
   {
    "name": "Approved",
-   "summary": "After Deploy: the card reads Approved, the deployment call completed, and the assistant reports the new build is live with the previous one kept for rollback.",
+   "summary": "Use once the change went through: the card reads Approved and the assistant says what is live now.",
    "file": "blocks/ai/ai-action-approval/variants/approved.vue"
   },
   {
    "name": "Denied",
-   "summary": "After Deny: the card reads Denied, the deployment call is recorded as denied, and the assistant acknowledges that nothing was deployed.",
+   "summary": "Use when people refuse: the card reads Denied and the assistant confirms that nothing changed.",
    "file": "blocks/ai/ai-action-approval/variants/denied.vue"
   },
   {
    "name": "Running",
-   "summary": "After Deploy: the card reads Approved, the deployment call runs under it and the composer shows Stop until it finishes.",
+   "summary": "Use while the approved change runs: pass `loading`, and the composer shows Stop.",
    "file": "blocks/ai/ai-action-approval/variants/running.vue"
   },
   {
    "name": "Error",
-   "summary": "The approved deployment fails: the deployment call reads failed, and the assistant says what failed and that production still serves the previous version, with Deploy again (the action named, never a bare Try again) beside Copy.",
+   "summary": "Use when the approved change failed: what broke, what still works, and the same action to try again.",
    "file": "blocks/ai/ai-action-approval/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use before anything was asked: pass no `messages`; the screen says what it is for.",
+   "file": "blocks/ai/ai-action-approval/variants/empty.vue"
   }
  ],
  "sfcFile": "blocks/ai/ai-action-approval/ai-action-approval.vue",

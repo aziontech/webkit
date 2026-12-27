@@ -82,7 +82,6 @@ json_url: https://design.azion.run/components/container.json
 
 ## States
 
-- Visual states: `default`
 - `data-width` carries the resolved width key
 - `data-bordered` present when the vertical rules are drawn
 - `data-padded` present when the column pads its own content

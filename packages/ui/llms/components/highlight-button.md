@@ -1,6 +1,6 @@
 ---
 title: "Highlight Button"
-description: "Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s) (ported from the `azion-console-kit` Copilot…"
+description: "Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s)."
 import: "@aziontech/ui/highlight-button"
 structure: monolithic
 stability: ga
@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/highlight-button.json
 
 # Highlight Button
 
-> Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s) (ported from the `azion-console-kit` Copilot button). Use it to draw attention to a primary AI / highlight flow that needs to stand out from a regular `Button`. One visual treatment (the gradient + glow); same prop surface as `Button` minus the `variant` axis.
+> Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s). Use it for the one AI entry point on a screen, which must stand out from the regular `Button`s around it. One visual treatment (the gradient + glow); same prop surface as `Button` minus the `variant` axis.
 
 - Import: `import HighlightButton from '@aziontech/ui/highlight-button'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -35,8 +35,7 @@ json_url: https://design.azion.run/components/highlight-button.json
 ## When to use
 
 - Use HighlightButton only for the one AI entry point on a screen (Copilot); every other action is Button.
-- The single entry point to an AI assistant or highlight flow (for example "Ask Azion") that must stand out from the actions around it.
-- A headline action in a header or marketing band where a primary `button` would blend in.
+- The single entry point to an AI assistant (for example "Ask Azion") that must stand out from the actions around it.
 
 ## When not to use
 
@@ -84,7 +83,6 @@ json_url: https://design.azion.run/components/highlight-button.json
 
 ## States
 
-- Visual states: `default`, `hover`, `pressed`, `focus-visible`, `disabled`, `loading`
 - `data-disabled` mirrors the `disabled` prop
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this; a styled `Tooltip` around it is the consumer's choice.
 - `data-loading` mirrors the `loading` prop

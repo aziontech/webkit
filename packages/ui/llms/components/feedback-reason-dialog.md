@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/feedback-reason-dialog.json
 
 - Import: `import FeedbackReasonDialog from '@aziontech/ui/feedback-reason-dialog'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [feedback-reason-dialog.json](feedback-reason-dialog.json)
 
 ## Usage
@@ -105,7 +105,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 ## Right-to-left
 
 - Layout: logical spacing only; the footer actions sit at the inline end.
-- Icons: none.
 - Keyboard: radio arrows follow the page direction (native).
 - User data: details render with `dir="auto"` through `Textarea`.
 
@@ -114,7 +113,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Container queries: the dialog body is the `@container/panel` from `PanelBody`.
 - Narrow: the dialog is the `small` size and becomes full width under `sm`; the footer buttons stretch (from `PanelFooter`).
 - Touch: radios and buttons have a 44 × 44 px hit area on a coarse pointer (the radio's input and the `Button` `touch-target` span).
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

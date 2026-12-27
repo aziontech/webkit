@@ -21,12 +21,12 @@
   "The page strip needs custom content (a different info line, extra controls): compose `Pagination.Description`, `Pagination.Button` and `Pagination.PageSize` through the slots."
  ],
  "avoidWhen": [
-  "The rows live in a data-driven `table`: set `paginated` on the table; it renders this pagination in its footer and wires it for you.",
+  "The rows live in a `data-table`: set `paginated` on it; it renders this pagination under the rows and wires it for you.",
   "It is the previous / next pair at the end of a documentation page: use `doc-previous-next`.",
   "The content loads more as the reader scrolls or clicks \"Load more\": use a `button` at the end of the list."
  ],
  "related": [
-  "`table`: renders a wired pagination in its footer when `paginated` is set.",
+  "`data-table`: renders a wired pagination under its rows when `paginated` is set.",
   "`doc-previous-next`: previous / next links between documentation pages, not numbered pages of a list."
  ],
  "bestPractices": [
@@ -85,7 +85,7 @@
   {
    "name": "info",
    "scope": "—",
-   "notes": "Left region: page-info text (typically PaginatorInfo). In data-driven mode, overrides the default \"Showing X to Y of Z entries\" text."
+   "notes": "Left region: page-info text (typically `Pagination.Description`). In data-driven mode, overrides the default \"Showing X to Y of Z entries\" text."
   },
   {
    "name": "default",
@@ -95,7 +95,7 @@
   {
    "name": "controls",
    "scope": "—",
-   "notes": "Right region: rows-per-page selector (PaginatorPageSize). In data-driven mode, overrides the internally-rendered selector."
+   "notes": "Right region: rows-per-page selector (`Pagination.PageSize`). In data-driven mode, overrides the internally-rendered selector."
   }
  ],
  "styleSeam": false,

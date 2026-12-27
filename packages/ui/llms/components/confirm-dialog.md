@@ -131,7 +131,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is named "Copy `name`". It turns off spellcheck, autocomplete, autocapitalize and autocorrect, so a phone keyboard never changes the case of a typed name the match then rejects. Pressing `Enter` with a non-empty phrase that does not match marks the field invalid and shows "This does not match `name`. Type it exactly to confirm." under it (`confirmDialog.phraseMismatch`, `role="alert"`, tied to the field by `aria-describedby`); the message clears on the next keystroke and when the dialog opens.
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
-- WAI-ARIA patterns: `alertdialog`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `alertdialog`.
 
 ## Examples
 

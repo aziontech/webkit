@@ -6,14 +6,13 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import {
-    sampleDeployableEnvironments as environments,
-    sampleDeployableResource as record
-  } from './edit-resource.sample'
+  import type { DeployableEnvironment } from './edit-resource.use-deployable-settings'
 
   export interface DeployableEnvironmentSwitcherProps {
-    /** The resource name in the trail. Left out, the sample resource name. */
-    name?: string
+    /** The resource name in the trail. */
+    name: string
+    /** The environments the switcher lists; left out, the trail ends on the resource. */
+    environments?: DeployableEnvironment[]
     /** Where the resources list links. */
     listHref?: string
     /** Where the resource itself links. */
@@ -23,19 +22,24 @@
   }
 
   const props = withDefaults(defineProps<DeployableEnvironmentSwitcherProps>(), {
-    name: '',
+    environments: () => [],
     listHref: '/resources',
     resourceHref: '/resources/1020655',
     labels: () => ({})
   })
 
-  const environment = ref('Production')
+  const emit = defineEmits<{
+    'add-environment': [event: MouseEvent | KeyboardEvent]
+  }>()
+
+  const environment = defineModel<string>('environment', { default: '' })
+  const shownEnvironment = computed(() => environment.value || (props.environments[0]?.name ?? ''))
   const environmentQuery = ref('')
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const environmentMatches = computed(() => {
     const needle = environmentQuery.value.trim().toLowerCase()
-    if (!needle) return environments
-    return environments.filter((option) => option.name.toLowerCase().includes(needle))
+    if (!needle) return props.environments
+    return props.environments.filter((option) => option.name.toLowerCase().includes(needle))
   })
 </script>
 
@@ -43,11 +47,12 @@
   <ConsoleLayout.Breadcrumb
     :items="[
       { label: copy.breadcrumbResources, href: listHref },
-      { label: name || record.name, href: resourceHref }
+      { label: name, href: resourceHref }
     ]"
   >
     <Select
-      :model-value="environment"
+      v-if="environments.length"
+      :model-value="shownEnvironment"
       :display-value="(value) => String(value ?? '')"
       variant="ghost"
       size="small"
@@ -67,6 +72,7 @@
         :no-match="copy.environmentNoMatch(environmentQuery)"
         :action-label="copy.addEnvironment"
         action-icon="az az-circle-plus"
+        @action="(event: MouseEvent | KeyboardEvent) => emit('add-environment', event)"
       >
         <template #search>
           <Input

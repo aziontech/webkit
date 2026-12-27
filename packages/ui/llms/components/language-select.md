@@ -1,6 +1,6 @@
 ---
 title: "Language Select"
-description: "A picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's flag (the same flag PhoneInput dr…"
+description: "A picker for the interface language, built like the country picker inside `phone-input`."
 import: "@aziontech/ui/language-select"
 structure: monolithic
 stability: ga
@@ -61,7 +61,7 @@ json_url: https://design.azion.run/components/language-select.json
 - Name languages in their own language (`Português (Brasil)`, not `Portuguese (Brazil)`): a reader who cannot read the current language still finds theirs.
 - Name every option with a BCP 47 tag (RFC 5646): the ISO 639 language, then the ISO 3166-1 region only when the option is a regional variant. The main variant of a language is the bare language (`en`, `es`); each regional variant adds its region (`en-GB`, `en-CA`, `pt-BR`), never an invented one (`en-UK` is not a tag; the United Kingdom is `GB`). The compact switcher shows the tag as it is, in capitals (`EN`, `EN-GB`, `PT-BR`).
 - A regional variant needs no catalog of its own: `ConfigProvider` reads `en-GB` from the `en-GB` catalog when one is registered, else from `en`. Register one only where the wording differs.
-- A tag with no region takes the flag of its likely region (`en` > `US`, `ar` > `EG`); set `country` when that is not the one you mean (`ar` > `SA`).
+- A tag with no region takes the flag of its likely region (`en` → `US`, `ar` → `EG`); set `country` when that is not the one you mean (`ar` → `SA`).
 - Use `variant="ghost"` in a header, a toolbar or a footer, never the field: the switcher reads as one more quiet control of the row. Use the default `outline` in a form, where the outline marks the field.
 - Put it in a `Field` with a `Field.Label` in a form; on a toolbar or a footer, give it an `aria-label` only if the built-in `Language` name does not fit.
 
@@ -112,9 +112,9 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - States that cannot occur: `loading` and `error` (the options are static data, never fetched), and `readonly` (no prop; a fixed language is shown as text, or with `select` and its `readonly`).
 - An empty `options` array: the trigger still opens, and the list shows only the empty line (`No language found.`).
 - Each row shows the flag and the language name; the picked row carries the Select's check mark. The tag is not shown; the search still matches it.
-- Search shows only past 7 options. With 7 or fewer the list is a plain `Select` list: no search box, the selected option (else the first) takes focus on open, and typing jumps to the option whose name starts with the typed text, as in `Select`. The built-in three languages open without search.
+- Search shows only past 7 options (rule 3 of `azion-ui-ux-heuristics`: more than 7 options turns search on, 7 or fewer hides it). With 7 or fewer the list is a plain `Select` list: no search box, the selected option (else the first) takes focus on open, and typing jumps to the option whose name starts with the typed text, as in `Select`. The built-in three languages open without search.
 - Search (more than 7 options): typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive. No match shows the `noMatch` line through `SelectContent`'s list state (`ListState`), announced by the page's one announcer, never by an own `role="status"` node.
-- The flag sprite loads with a dynamic `import` after mount in the browser; until it arrives the flag boxes stay blank.
+- The flag sprite (shared with `phone-input`) loads with a dynamic `import` after mount in the browser; until it arrives the flag boxes stay blank.
 
 ## Accessibility
 
@@ -123,7 +123,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - ARIA: the WAI-ARIA APG select-only combobox with a listbox popup: the trigger is the `Select` combobox button with `aria-expanded`, `aria-haspopup="listbox"`, and its name from the enclosing `Field.Label`, else `ariaLabel`, else the catalog (`Language`); rows are `role="option"` with `aria-selected`; the search box inside the listbox popup has an accessible name and drives `aria-activedescendant`; flags are `aria-hidden="true"` (the name carries the meaning).
 - Each option row renders the label inside the row with `lang` set to its own tag, so a screen reader reads `Español` with Spanish pronunciation.
 - In `variant="ghost"` the visible short code is `aria-hidden`; the trigger's value is the full name in visually hidden text.
-- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `listbox`.
 
 ## Right-to-left
 
@@ -136,7 +136,6 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Container queries: none: the `outline` trigger fills the width its container gives it, like `Select`; the `ghost` trigger sizes to its flag and code (about 64 px at `medium`), so it fits a 390 px header.
 - Narrow (≤ 640 px or a narrow container): the `outline` trigger truncates the name with an ellipsis; the open list keeps full names and is at least as wide as its widest row (at least `--container-3xs` under `ghost`).
 - Touch: targets ≥ 24 px (the rows are 32 px; `size="large"` gives a 40 px trigger); on `pointer: coarse` the trigger keeps its size and answers across 44 px, and every row grows to 44 px (`--height-touch`); no hover-only affordance.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

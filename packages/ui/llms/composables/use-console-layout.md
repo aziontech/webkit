@@ -1,5 +1,7 @@
 # useConsoleLayout
 
+> Reads and drives the state of the `ConsoleLayout` a component is rendered in.
+
 Composable `@aziontech/ui/use-console-layout`. The signatures and option tables below are read from its typed source.
 
 ```ts

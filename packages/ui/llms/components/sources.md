@@ -1,6 +1,6 @@
 ---
 title: Sources
-description: "The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest…"
+description: "The sources a generative AI response drew on."
 import: "@aziontech/ui/sources"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/sources.json
 
 - Import: `import Sources from '@aziontech/ui/sources'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [sources.json](sources.json)
 
 ## Usage
@@ -109,7 +109,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
 - ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the toggle's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 - Touch: the toggle grows to 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
@@ -119,13 +119,11 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows start at the inline start.
 - Icons: site glyphs and favicons are not mirrored; the chevron is (it points to the inline end and turns down when open).
-- Keyboard: none.
 - Hidden count: `+N` is `dir="ltr"`, so its plus stays before the number.
 - User data: site names, titles and snippets render with the document direction.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: titles and lines cut with an ellipsis on one line each.
 - Touch: the toggle grows to 44 px on coarse pointers.
 - Reflow: no horizontal scroll.

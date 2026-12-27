@@ -125,21 +125,20 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 ## Accessibility
 
 - Keyboard map: `Tab` focuses; typing inserts text; `Enter` inserts a newline; `Shift+Tab` moves focus to the previous element.
-- Direction: the `<textarea>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
+- Direction: the `<textarea>` sets `dir="auto"` once it holds a value, so a value typed in another script keeps its own direction inside right-to-left UI. An empty field sets no `dir`: it follows the page direction, so its placeholder sits at the inline start. A `dir` attribute overrides it.
 - ARIA: root is a native `<textarea>`; `aria-invalid` mirrors `invalid`; `aria-required` mirrors `required`; `aria-disabled` mirrors `disabled` when applicable.
 - `autoResize` changes only the height: the field keeps its native role, and a capped field scrolls with the keyboard like any textarea.
 
 ## Right-to-left
 
-- Icons: none.
-- User data: the `<textarea>` renders `dir="auto"`; a `dir` attribute overrides it.
+- User data: the `<textarea>` sets `dir="auto"` while it holds a value; a `dir` attribute overrides it.
 
 ## Responsive
 
 - Container queries: none; the field is `width: 100%` of its container.
 - Narrow (≤ 640 px or a narrow container): the text wraps (a `monospace` field keeps each line whole and scrolls sideways); with `autoResize` a narrower field grows taller, since the height follows the wrapped lines.
 - Touch: the field is the target (≥ 32 px with `autoResize` and one row, 80 px otherwise); no hover-only affordance.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom; a `resizable="horizontal"` or `"both"` field can be dragged wider by the person.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom; a `resize="horizontal"` or `"both"` field can be dragged wider by the person.
 - Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-body-code-lg` in the code face, whose line height keeps the lines of a multi-line field apart), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
 
 ## Examples

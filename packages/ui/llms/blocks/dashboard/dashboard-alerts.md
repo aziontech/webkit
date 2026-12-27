@@ -1,6 +1,6 @@
 # DashboardAlerts (`dashboard/dashboard-alerts`)
 
-> An alerts dashboard: what is open, how severe it is, what kind it is and who is involved. A page heading with the period Select sits over four StatTiles (open, critical or high open, alerts in the period and the false positive rate), each with its delta and a Hint. Below, a ChartCard stacks the alerts raised each day by severity level, with every series colored from the severity ramp so the bars, the legend and the tooltip read the same scale as the tables. Beside it, Open by severity lists one SeverityTag per level with its open count and its share of the open alerts. A BarList ranks the alerts by type, the Highest risk table pairs each entity with its risk score and the SeverityTag of its worst open alert, and the Open alerts table leads every row with its SeverityTag, sortable from critical to info. Built from `BarList`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `PageHeader`, `Select`, `SeverityTag`, `Skeleton`, `StatTile`, `DataTable`, `TableCellCategory` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The alerts of a period: open counts, alerts per day by severity, alerts by type, riskiest entities and the open alerts table. Use it to triage by severity. For requests and the rules that decided them use `dashboard/dashboard-security`; for only a list, `view/view-table`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
@@ -72,7 +72,7 @@ The level, on the severity ramp, in Open by severity, Highest risk and as the le
 
 ### J. Empty regions — `EmptyState`, `Button` (required)
 
-When the whole period is empty, the tiles print `0` (zero is the truth, never a dash) and one bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 days`, what fills the page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing. When only some regions are empty, each renders its own empty state with a reason and the next step: the chart (`No alerts in this period` / `Select a longer period.`), Open by severity (`No open alerts`, a `ListState`), Highest risk (`No entities at risk yet`) and the table (each a `DataTableEmpty` in its `DataTable`).
+When the whole period is empty, pass every `kpis` value as `0`: the tiles print `0` (zero is the truth; a metric left out reads as a dash) and one bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 days`, what fills the page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing. When only some regions are empty, each renders its own empty state with a reason and the next step: the chart (`No alerts in this period` / `Select a longer period.`), Open by severity (`No open alerts`, a `ListState`), Highest risk (`No entities at risk yet`) and the table (each a `DataTableEmpty` in its `DataTable`).
 
 ### K. Alerts by type — `BarList` (required)
 
@@ -92,11 +92,11 @@ When `error` is set, one danger `Alert` under the page heading says `Could not l
 
 ### O. Opened clock — `ConfigProvider` (required)
 
-A `ConfigProvider` inside the page boundary sets the moment the Opened times count from: the `now` prop when the app passes one, the fixed sample clock while the block shows its sample alerts, and the real clock once the app passes its own `alerts`.
+A `ConfigProvider` inside the page boundary sets the moment the Opened times count from: the `now` prop when the page passes one, else the real clock.
 
 ## Data
 
-The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ The block takes its figures and records through props and emits every action; it
 | `types` | `BarListItem[]` | Alerts raised in the period, by type. |
 | `entities` | `AlertsDashboardEntity[]` | The Highest risk rows. `[]` shows No entities at risk yet. |
 | `alerts` | `AlertsDashboardAlert[]` | The Open alerts rows. `[]` shows No open alerts. |
-| `now` | `Date` | The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts. |
+| `now` | `Date` | The moment the Opened times count from. Left out, the real clock. |
 | `filterable` | `boolean` | Shows the filter above Open alerts. Default `false`. |
 | `loading` | `boolean` | The period is loading; every region shows its skeleton. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
@@ -125,6 +125,8 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useAlertsSummary } from '@/api'
   import DashboardAlerts from './dashboard-alerts.vue'
 
   const period = ref('30d')
@@ -148,7 +150,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -190,17 +192,16 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-security` (ByActor): every request and its outcome, not only alerts.
-- `dashboard/dashboard-security`: blocked traffic and the rules that block it.
+- `dashboard/dashboard-security`: blocked traffic and the rules that block it; its ByActor variant shows every request and its outcome, not only alerts.
 - `dashboard/dashboard-service-monitoring`: threshold alerts beside service health.
 - `SeverityTag`: the one severity scale the page shares.
 
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — While the period loads, the tiles, the chart, the bar list and both tables render their own Skeleton, and Open by severity holds Skeleton rows, so nothing reflows when data arrives.
-- `Empty` — A period with no alerts. The tiles print 0 with no delta, and one bordered page-level EmptyState, No alerts in the last 30 days with Show the last 90 days as the next step, replaces the cards.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Loading` — Use while the period loads: pass `loading`. Every region holds its Skeleton, so nothing moves.
+- `Empty` — Use when the period has no alerts: pass zeros and empty lists. One empty state offers a longer period.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-alerts", { variant })`, or the file under `blocks/dashboard/dashboard-alerts/variants/`.
 

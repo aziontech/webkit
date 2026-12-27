@@ -1,6 +1,6 @@
 ---
 title: "Phone Input"
-description: "International phone-number control: an `InputGroup` with a searchable country `Select` on the left (the closed trigger shows the selected country's flag, its name and, at the end, its dial code, like a row of the list…"
+description: "International phone-number control."
 import: "@aziontech/ui/phone-input"
 structure: monolithic
 stability: ga
@@ -119,7 +119,7 @@ Two-way values (`v-model`, `v-model:country`) are in [v-model](#v-model).
 - Searching the dial-code list announces the outcome through the shared polite live region (`useAnnouncer`): the number of countries that match (`phoneInput.results`). When none does, the list hands `noMatch` to `SelectContent`, whose shared `ListState` shows the no-match line outside the `listbox` and announces it once; the control draws no no-match row of its own.
 - Parts carry `data-slot`: `input` (the tel input), `flag` and `dial-code` (the closed trigger); the no-match line is the `ListState` of the list (`select-content__list-state`).
 - The value logic (selected country, mask, E.164 snapshot, digit cap) lives in `composables/use-phone-input-value.ts`, the country list in `lib/country-data.ts` and the mask functions in `lib/phone-mask.ts`; `PhoneInputValue` and `PhoneInputCountry` are still exported from the component.
-- The flag sprite (`country-flags.png`, about 80 KB) loads with a dynamic `import()` after the field mounts in the browser (never on the server), so the closed trigger can show the selected flag; until it arrives the flag boxes stay blank. It is one shared request for every PhoneInput on the page.
+- The flag sprite (`country-flags.webp`, about 74 KB) loads with a dynamic `import()` after the field mounts in the browser (never on the server), so the closed trigger can show the selected flag; until it arrives the flag boxes stay blank. It is one shared request for every PhoneInput on the page.
 
 ## Accessibility
 

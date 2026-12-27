@@ -15,3 +15,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-marketplace/parts/solution-page.vue`
 - `blocks/view/view-marketplace/parts/featured-integrations.vue`
 - `blocks/view/view-marketplace/use-view-marketplace.ts`
+- `blocks/view/view-marketplace/parts/waiting-room-usage.vue`

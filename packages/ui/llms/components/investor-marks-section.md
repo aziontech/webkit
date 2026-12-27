@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/investor-marks-section.json
 
 - Import: `import InvestorMarksSection from '@aziontech/ui/investor-marks-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [investor-marks-section.json](investor-marks-section.json)
 
 ## Usage
@@ -96,7 +97,6 @@ json_url: https://design.azion.run/components/investor-marks-section.json
 - Container queries: none of its own; `bento-grid` lays the cells in two columns.
 - Narrow (below `md`): the cells keep two columns and the marks scale down to their `max-w-48` box.
 - Touch: each link is a full 12rem-tall cell; the hover reveal also shows on focus, and the link works without it.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

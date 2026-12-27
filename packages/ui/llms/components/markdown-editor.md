@@ -1,6 +1,6 @@
 ---
 title: "Markdown Editor"
-description: "The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, di…"
+description: "The text area of a reply composer."
 import: "@aziontech/ui/markdown-editor"
 structure: monolithic
 stability: preview
@@ -15,8 +15,10 @@ json_url: https://design.azion.run/components/markdown-editor.json
 
 - Import: `import MarkdownEditor from '@aziontech/ui/markdown-editor'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [markdown-editor.json](markdown-editor.json)
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
 ## Usage
 
@@ -83,8 +85,6 @@ json_url: https://design.azion.run/components/markdown-editor.json
 - [prompt-input](prompt-input.md): the AI prompt box; this component reuses its pure `findQuery` and `filterOptions` for the `@` token, and its `@` menu list (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components), filling the list's `leading` slot with an `Avatar` per person (the person's icon when the option has one and no avatar).
 - [streaming-response](streaming-response.md): the Markdown renderer a `readonly` editor uses; render the sent message with it so the note and the posted message match.
 - [avatar](avatar.md): each mention option shows the person's avatar (`size="small"`, `variant="circle"`), the image from `avatar` or the initials of `label`.
-- [prompt-input](prompt-input.md)/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating.
-- [streaming-response](streaming-response.md)/streaming-response.vue` merges the consumer `class` with `cn`.
 - [field](field.md): wraps the editor with its label, description and error.
 
 ## API
@@ -156,7 +156,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
   - Toolbar (`role="toolbar"`, WAI-ARIA toolbar pattern): Tab enters on one button (roving `tabindex`), ArrowRight / ArrowLeft move to the next / previous button (swapped under `dir="rtl"`), Home / End go to the first / last (the Show formatting toggle is the first); Enter or Space applies the format or flips the toggle and returns focus to the field with the new selection.
 - ARIA: the toolbar carries `aria-label` "Formatting" and `aria-controls` the field; each button has its accessible name ("Bold") and `aria-keyshortcuts` (`Meta+B Control+B`) for the three with shortcuts; the Show formatting toggle carries `aria-pressed`; the separator before the footer is decorative. The Expand button carries `aria-controls` the field. Each mention avatar is `aria-hidden`, so an option reads as the name and the description. The field keeps its native textbox role (ARIA in HTML allows no `combobox` role on `textarea`) and takes the combobox attributes the role allows: `aria-autocomplete="list"`, `aria-controls` (the listbox, while open) and `aria-activedescendant` (the highlighted option). The menu is `role="listbox"` with `aria-label` "People"; options are `role="option"` with `aria-selected`. The match count is announced in a polite live region ("3 people").
 - Accessible name: from the wrapping `Field` label, or `aria-label` / `aria-labelledby` passed to the editor (forwarded to the field); with neither, the built-in "Message". A `readonly` note is a `group` with the same name, id and description: the wrapping `Field` label through `aria-labelledby`, the Field description through `aria-describedby`.
-- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `toolbar`.
 
 ## Right-to-left
 
@@ -204,4 +204,38 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Examples
 
-5 examples: Default, Disabled, Readonly, Invalid, With footer. Each one with its summary and code: [markdown-editor/examples.md](markdown-editor/examples.md).
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use it for a reply or a note that people write in Markdown. One box holds the text and the toolbar: people format the selection from the buttons or with Ctrl/⌘+B, I and K, hide the buttons with Show formatting, and type @ to mention a teammate from `mentions`, each with an avatar. The `footer` slot holds attach, a reaction added through `insert()`, schedule and send; Enter sends and Shift+Enter adds a new line.
+
+File: `examples/markdown-editor/default.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` when the note cannot be written right now. It turns off the field, the toolbar, the Expand button and the mention menu.
+
+File: `examples/markdown-editor/disabled.vue`
+
+#### Readonly
+
+Use `readonly` to show a note someone wrote. It renders the Markdown in place of the field and hides the toolbar, so a reader sees the formatted note. This note uses every format.
+
+File: `examples/markdown-editor/readonly.vue`
+
+#### Invalid
+
+Use it inside a `Field` with an error when the text breaks a rule, such as an empty required reply. `invalid` draws the danger border on the editor box.
+
+File: `examples/markdown-editor/invalid.vue`
+
+### Compositions
+
+#### With footer
+
+Use the `footer` slot for what the writer must know or do beside the formatting buttons. It renders on the toolbar row inside the box; here a line of muted text says who reads an internal note.
+
+File: `examples/markdown-editor/with-footer.vue`

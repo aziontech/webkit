@@ -1,6 +1,6 @@
 # ShellSite (`shell/shell-site`)
 
-> The website shell: `SiteLayout` composed once in the app around RouterView, so the chrome is never rebuilt per page. The navigation is the SiteHeaderSection data (the azion.com mega-menus, Pricing, Contact, Login and Start for free, every item with its `href`) in `navigation`, and the footer is the SiteFooterSection data (`variant: 'site'`, columns, socials, status line, languages) in `footer`; the layout paints the canvas, owns the single `<main>`, and opens a ⌘K / Ctrl K Command palette that lists every navigation destination. Every page is only its sections in the default slot: one `Hero` band opening the page, then every section stacked inside one framed `Container max-width="site"` separated by hatched `Spacer`s, ending on a closing frame that draws no rule of its own, so the SiteFooterSection's full-width top rule, with its corner marks, closes the page frame. The hero and the sections resolve to the site measure, which is the only reason the side rules running down the page are continuous; the footer spans the page like the bar. Built from `SiteLayout`, `Hero`, `Button`, `Container`, `Spacer`, `Module`, `RegistrationFrame`, `Stats` and `Texture`. The full mega-menus and the navigation sheet are documented on the SiteHeaderSection component page (Marketing › Website › Website sections).
+> The frame of a public website: the bar with its menus, the search palette and the footer, composed once around the app's routes so a page is only its sections. Use it for every page of the site; the docs use `shell/shell-docs` and the signed-in product uses `shell/shell-console`.
 
 - Surface: site
 - Source: `blocks/shell/shell-site/shell-site.vue` in `@aziontech/ui`
@@ -27,7 +27,7 @@ The marketing shell: one continuous frame: the site bar, a hero band that states
 
 ### A. Site chrome — `SiteLayout` (required)
 
-Composed once in the app's root around `RouterView`. `navigation` is the `SiteHeaderSection` data (menus, Pricing link, Contact, Login, Start for free) with an `href` on every item, so each one is also a palette destination; `footer` is the `SiteFooterSection` data with `variant: 'site'` (columns, socials, status line, languages). It owns the bar, the single `<main>`, the footer, the ⌘K / Ctrl K search palette and the canvas paint. The block takes both through its own `navigation` and `footer` props (`ShellSiteProps` is exported from `shell-site.vue`); left out, the azion.com data in `sample.ts` renders. Its default slot is the page's sections (`<RouterView />` in the app); left empty, a sample landing page (hero, figures, closing frame) stands in.
+Composed once in the app's root around `RouterView`. `navigation` is the `SiteHeaderSection` data (menus, Pricing link, Contact, Login, Start for free) with an `href` on every item, so each one is also a palette destination; `footer` is the `SiteFooterSection` data with `variant: 'site'` (columns, socials, status line, languages). It owns the bar, the single `<main>`, the footer, the ⌘K / Ctrl K search palette and the canvas paint. The block takes both through its own `navigation` and `footer` props (`ShellSiteProps` is exported from `shell-site.vue`); left out, the bar shows no menus and the page has no footer, never a sample. Its default slot is the page's sections (`<RouterView />` in the app); left empty, a stand-in page (hero, the `figures` it is given, closing frame) shows.
 
 ### B. Opening band — `Hero` (required)
 
@@ -60,6 +60,21 @@ A row of headline figures inside a `RegistrationFrame`.
 ### I. Texture — `Texture` (optional)
 
 `variant="lines"`, the decorative fill of the closing frame.
+
+## Data
+
+The shell takes its navigation and footer through props (`ShellSiteProps` is exported from `shell-site.vue`); `sample.ts` holds the azion.com navigation, footer and figures that `variants/preview.vue` passes.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `navigation` | `SiteLayoutNavigation` | The header's menus and actions. Left out, the bar shows no menus. |
+| `footer` | `SiteLayoutFooter` | The footer's columns, socials and status line. Left out, the page has no footer. |
+| `figures` | `StatsItem[]` | The headline figures of the stand-in page. Left out, the stand-in has no figures band. |
+| `labels` | `ShellSiteLabels` | Copy that replaces the English defaults, key by key. |
+
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `default` |  | The page's sections: the route's view; a stand-in opening band renders while it is empty. |
 
 ## Do
 
@@ -102,6 +117,7 @@ A row of headline figures inside a `RegistrationFrame`.
 ## Related
 
 - `shell/shell-console`: the signed-in counterpart, on `ConsoleLayout`.
+- `SiteHeaderSection`: its component page shows the full mega-menus and the navigation sheet.
 - `shell/shell-docs`: the docs counterpart, shares the footer anatomy in its `content` placement.
 
 ## Variants

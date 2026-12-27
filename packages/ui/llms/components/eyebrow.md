@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/eyebrow.json
 
 - Import: `import Eyebrow from '@aziontech/ui/eyebrow'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [eyebrow.json](eyebrow.json)
 
 ## Usage

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 > The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.
 
-- Install: `npx @aziontech/ui add flow/workloads` (245 files)
+- Install: `npx @aziontech/ui add flow/workloads` (252 files)
 - Open: https://design.azion.run/demos/console/workloads
 - MCP: `search_demos("workloads and domains")`
 
@@ -60,19 +60,19 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 - [`view/view-table`](../../blocks/view/view-table.md): The list page of one resource type, in rows.
-- [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card.
-- [`create/create-drawer`](../../blocks/create/create-drawer.md): The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer that reads Add, or Save when the drawer edits, so it never repeats the name of the trigger that opened it; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Try again above the footer.
-- [`detail/detail-domains-card`](../../blocks/detail/detail-domains-card.md): The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one category chip, its deployment policy as text, its certificate as a verified glyph and text, and a row actions menu, over a footer that counts them and adds one.
-- [`create/create-page`](../../blocks/create/create-page.md): The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button.
-- [`create/create-deploy-drawer`](../../blocks/create/create-deploy-drawer.md): The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project.
-- [`detail/detail-production-checklist`](../../blocks/detail/detail-production-checklist.md): A production checklist on a resource overview: a card that names the gates between the generated hostname and production, counts how many are done and lists each as a row, with an expand button (named by a `Tooltip`) and clickable rows that open the same list as a drawer where every step carries its description and its action.
+- [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The page of one resource, opened from a list row or a deploy flow: its concerns in tabs and an Overview that opens on one summary card of facts, then the next step.
+- [`create/create-drawer`](../../blocks/create/create-drawer.md): The side drawer that adds or edits an item inside another resource, such as a domain, a record or an environment.
+- [`detail/detail-domains-card`](../../blocks/detail/detail-domains-card.md): The domains one resource answers on, with the environment, policy and certificate of each, and one action to add another.
+- [`create/create-page`](../../blocks/create/create-page.md): The page a first-level resource is created on when its fields fit on one screen: a creation header, stacked sections and a commit card that stays in view.
+- [`create/create-deploy-drawer`](../../blocks/create/create-deploy-drawer.md): The drawer that deploys one service or one project.
+- [`detail/detail-production-checklist`](../../blocks/detail/detail-production-checklist.md): The few setup gates between a live service and production traffic: how many are done, which is next, and a drawer that explains and starts each one.
 
 ## Files
 
-The command writes 245 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 252 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

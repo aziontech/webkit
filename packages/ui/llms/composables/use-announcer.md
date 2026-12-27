@@ -1,5 +1,7 @@
 # useAnnouncer
 
+> Speaks a status to screen readers through the page's one polite live region.
+
 Composable `@aziontech/ui/use-announcer`. The signatures and option tables below are read from its typed source.
 
 ```ts

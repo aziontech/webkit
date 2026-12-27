@@ -4,13 +4,13 @@
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the sample ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock the block renders when those props are left out (none of it while `loading` or `error` is set). `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
+The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock `variants/preview.vue` passes; the block never reads it. `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `ticket` | `DetailTicketTicket` | The ticket: subject, status, priority, type, group, assignee, tags, next SLA. |
+| `ticket` | `DetailTicketTicket` | The ticket: subject, status, priority, type, group, assignee, tags, next SLA; left out, Ticket not found. |
 | `messages` | `DetailTicketMessage[]` | The conversation, oldest first: replies, notes and events. |
-| `requester` | `DetailTicketRequester` | The customer who asked. |
+| `requester` | `DetailTicketRequester` | The customer who asked; left out, no Requester card. |
 | `activity` | `DetailTicketActivity[]` | The ticket's history, newest first, each with its day label. |
 | `agents` | `DetailTicketAgent[]` | The agents to assign, mention and copy, with presence. |
 | `viewers` | `DetailTicketAgent[]` | The other agents who have the ticket open now; `[]` hides the indicator. |
@@ -23,6 +23,7 @@ The block takes its records through props and emits every action; it fetches, se
 | `error` | `string` | Why the ticket did not load, shown in the danger `Alert` with Try again. |
 | `sending` | `boolean` | The draft is being sent; the composer is busy. |
 | `sendError` | `string` | Why the last send failed, shown in the composer with Try again; the draft is kept. |
+| `labels` | `DetailTicketLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -39,10 +40,23 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { useTicket, useTicketReply } from '@/api'
   import DetailTicket from './detail-ticket.vue'
 
-  const { ticket, messages, requester, activity, agents, viewers, pending, error, refresh } =
-    useTicket()
+  const {
+    ticket,
+    messages,
+    requester,
+    activity,
+    agents,
+    viewers,
+    groups,
+    tagOptions,
+    responses,
+    pending,
+    error,
+    refresh
+  } = useTicket()
   const { draft, sending, sendError, send } = useTicketReply()
   const loadError = 'The ticket could not be loaded. Nothing was changed; try again.'
 </script>
@@ -54,16 +68,19 @@ To go live, render the block from a page that owns the requests and pass what th
     :messages="messages ?? []"
     :requester="requester"
     :activity="activity ?? []"
-    :agents="agents"
+    :agents="agents ?? []"
     :viewers="viewers ?? []"
+    :groups="groups ?? []"
+    :tag-options="tagOptions ?? []"
+    :responses="responses ?? []"
     :loading="pending"
     :error="error ? loadError : ''"
     :sending="sending"
     :send-error="sendError"
-    @send="(event, payload) => send(payload)"
+    @send="(_event, payload) => send(payload)"
     @retry="refresh"
   />
 </template>
 ```
 
-After a send succeeds, clear the draft, append the message and confirm in a toast; after a failure, keep the draft and set `sendError`. Then delete `sample.ts` and its import.
+After a send succeeds, clear the draft, append the message and confirm in a toast; after a failure, keep the draft and set `sendError`. Then delete `sample.ts` and `variants/`; nothing else imports the sample.

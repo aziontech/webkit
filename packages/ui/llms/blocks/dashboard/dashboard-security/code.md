@@ -15,3 +15,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-security/parts/source-ip-search.vue`
 - `blocks/dashboard/dashboard-security/security-cards.ts`
 - `blocks/dashboard/dashboard-security/security-copy.ts`
+- `blocks/dashboard/dashboard-security/security-actors.ts`

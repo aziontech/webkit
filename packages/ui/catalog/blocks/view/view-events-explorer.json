@@ -2,42 +2,42 @@
  "variants": [
   {
    "name": "Filtered",
-   "summary": "Errors from the Security and Access Control sources: each applied value shows as a `Field = value` token of the filter, removable on its own.",
+   "summary": "Use to open the page already filtered, for example from a link: pass the values in `filters`.",
    "file": "blocks/view/view-events-explorer/variants/filtered.vue"
   },
   {
    "name": "Empty",
-   "summary": "A workspace with no traffic yet: the summary reads zero, the chart is flat and the log shows its No events yet state.",
+   "summary": "Use when nothing was logged yet: pass `[]`. The totals read zero and the log says so.",
    "file": "blocks/view/view-events-explorer/variants/empty.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A free-text filter that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match these filters with Clear filters.",
+   "summary": "Use to check a filter that hides every event: Clear filters brings them back.",
    "file": "blocks/view/view-events-explorer/variants/no-match.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: Skeletons hold the Events, Errors and Avg request time values and the chart band, and the event table shows its loading rows.",
+   "summary": "Use while the first request runs: pass `loading` with no events.",
    "file": "blocks/view/view-events-explorer/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The event log request failed: the fields panel stays, and the log pane shows a danger Alert that says the events did not load and offers Try again.",
+   "summary": "Use when the events could not load: pass the message or the typed API error in `error`, and answer `retry`.",
    "file": "blocks/view/view-events-explorer/variants/error.vue"
   },
   {
    "name": "Query",
-   "summary": "A typed query bar: a `DateRangePicker` (relative ranges, an absolute range typed in the chosen time zone, Previous and Next) drives the period beside an always-visible Time zone `Select`, and `PropertyFilter` in query mode takes `level = Error AND host = api.example.com`, suggests fields, operators and values at the caret, explains an invalid query under the field and applies it on Enter. Saved queries (name, apply, delete) and Recent queries sit in two popovers beside the bar; the field values in the fields panel add or remove clauses of the query; the log, chart and times follow the chosen zone.",
+   "summary": "Use for people who type queries: a query bar with saved and recent queries takes the toolbar's place.",
    "file": "blocks/view/view-events-explorer/variants/query.vue"
   },
   {
    "name": "Sessions",
-   "summary": "Several investigations open as tabs above the explorer, each keeping its own filters, search and period: API errors is active, with All traffic and Security blocks beside it. New investigation adds a tab (up to five, then a message says to close one); the actions menu renames (also F2 or a double click, with an inline field: Enter keeps, Escape cancels), duplicates or closes the active one (also Delete on the focused tab).",
+   "summary": "Use when people follow several investigations at once: each tab keeps its own filters, search and period.",
    "file": "blocks/view/view-events-explorer/variants/sessions.vue"
   },
   {
    "name": "EventDocument",
-   "summary": "An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as a `Field != value` token of the filter), and Copy that copies the fields shown as JSON; the full JSON document follows.",
+   "summary": "Use when people narrow the log from one event: search its fields, then filter by a value or exclude it.",
    "file": "blocks/view/view-events-explorer/variants/event-document.vue"
   }
  ],

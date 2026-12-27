@@ -48,6 +48,8 @@ export const NETWORK_LISTS_COPY = {
   deleteConsequence: 'Firewall rules that use this network list stop matching its entries.',
 
   detailFallbackTitle: 'Network list',
+  notFoundTitle: 'Network list not found',
+  notFoundDescription: 'It may have been deleted, or the link may be out of date.',
   detailDescription: (type: string, count: number) =>
     `${type} list with ${count} ${count === 1 ? 'entry' : 'entries'}.`,
   summaryAriaLabel: 'Network list details',

@@ -1,3 +1,4 @@
+import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
 import type { TraceSpan } from '@aziontech/ui/trace'
 
 import type { QueryEntry, SavedQuery } from './view-events-explorer.event-query'
@@ -375,6 +376,14 @@ const seedEvents = (): EventsExplorerEvent[] => {
 }
 
 export const sampleEvents: EventsExplorerEvent[] = seedEvents()
+
+export const sampleQuery: PropertyFilterQuery = {
+  tokens: [
+    { propertyKey: 'level', operator: '=', value: 'Error' },
+    { propertyKey: 'host', operator: '=', value: 'api.example.com' }
+  ],
+  operation: 'and'
+}
 
 export const sampleRecentQueries = (): QueryEntry[] => [
   {

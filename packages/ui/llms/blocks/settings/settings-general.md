@@ -1,11 +1,11 @@
 # SettingsGeneral (`settings/settings-general`)
 
-> The general settings page of an organization, saved as one unit: a small page heading, then three `SettingsGroup`s of flush `Card`s of rows. Organization holds the required Organization name, the read-only Organization ID as a `CopyText`, an optional Website in an `InputGroup` with an `https://` addon, and the Accent color as a `ColorSwatchPicker` whose title carries an Upgrade to Pro `Tag`. Appearance holds the Theme as a `ThemePicker` (Light, Dark and System cards that preview the console in each theme) and Keyboard shortcuts as a `Switch`; both apply on change through `v-model:theme` and `v-model:keyboard-shortcuts` and are not part of Save. Language and region holds Language (`LanguageSelect`), Time zone, Date format and Week starts on (`Select`). The floating `SaveBar` with Discard and Save rises once a saved field changes, and leaving with edits asks first (`useLeaveGuard`); Save checks the name and the website, a successful save confirms with a `Settings saved.` toast, and a rejected one says the settings weren't saved in the bar beside Save, which retries. The page fetches nothing: `loading` and `error` drive the first load (Try again emits `retry`), `saving` and `saveError` the save (Save emits `submit`). A page body for ConsoleLayout. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `InputGroup`, `FieldError`, `CopyText`, `Tag`, `ColorSwatchPicker`, `ThemePicker`, `Switch`, `LanguageSelect`, `Select`, `SaveBar`, `Kbd`, `ConfirmDialog`, `Alert`, `Skeleton` and `Button`.
+> The first page of an organization's settings, saved as one unit: name, ID, website, accent color, language, time zone and dates, plus the theme and shortcuts of this browser, which apply at once. For the signed-in person's own profile use `settings/settings-form`.
 
 - Surface: app
 - Source: `blocks/settings/settings-general/settings-general.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-general")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyText](../../components/copy-text.md), `FieldError`, [Input](../../components/input.md), [InputGroup](../../components/input-group.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ThemePicker](../../components/theme-picker.md), [Toast](../../components/toast.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
@@ -17,7 +17,7 @@ The general settings page of an organization: what it is called, how the console
 
 ## When to use
 
-- Use settings-general for the first page of an organization's settings: its name, ID, website and accent colour, the theme, and the language and region.
+- Use settings-general for the first page of an organization's settings: its name, ID, website and accent color, the theme, and the language and region.
 - An onboarding step that asks for the same values can reuse its parts; the accent row is a `ColorSwatchPicker` and the theme row a `ThemePicker`.
 
 ## When not to use
@@ -63,11 +63,11 @@ Leaving with edits opens the unsaved-changes `ConfirmDialog` from `useLeaveGuard
 
 ## Data
 
-The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the page opens on when `settings` is left out. Every visible string, the choice labels included (accent colours, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
+The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the preview passes, and the page never imports it: with no `settings` the form opens blank, with the neutral choices of `general-defaults.ts` and no Organization ID row. Every visible string, the choice labels included (accent colors, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `settings` | `GeneralSettings` | The saved values the form opens on and compares against; a new value resets the form to it. |
+| `settings` | `GeneralSettings` | The saved values the form opens on and compares against; a new value resets the form to it. Left out, the form opens blank. |
 | `defaultDraft` | `Partial<GeneralSettings>` | Unsaved edits the form opens with on top of `settings`, so it starts dirty. |
 | `loading` | `boolean` | The first load is in flight: Skeleton rows replace the groups. |
 | `error` | `string` | Why the first load failed, in a danger Alert with Try again. |
@@ -83,14 +83,14 @@ The page takes the saved settings and the requests' state through props and emit
 | `retry` | `(event)` | Try again after a failed first load. |
 | `discard` | `(event)` | Discard; the draft is already back to `settings`. |
 
-To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and delete `sample.ts` and its import.
+To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and render it once the settings arrive (`loading` until then). Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
 - Keep preferences that apply immediately (Theme, Keyboard shortcuts) out of Save, and say so in the group hint.
 - Mark a required row with `required` on its `SettingsRow`, which puts `*` after its title.
 - Validate on Save only, show the error at its field and move focus to the first field in error.
-- Pass accent colours that read on both themes, and name every swatch.
+- Pass accent colors that read on both themes, and name every swatch.
 
 ## Don't
 
@@ -117,7 +117,7 @@ To go live, render the page from a route that owns the requests, bind `theme` an
 
 ## States
 
-- Saved: the saved settings and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
+- Saved: `settings` as an app passes them and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
 - Loading: `loading`; Skeleton cards in place of the groups.
 - Error: `error`; a danger Alert with Try again in place of the groups.
 - SaveError: `saveError` with an edited time zone (`defaultDraft`); the reason beside Save, which retries.
@@ -130,9 +130,9 @@ To go live, render the page from a route that owns the requests, bind `theme` an
 ## Variants
 
 - `Saved` — primary (the files below)
-- `Loading` — The first load: three cards of Skeleton rows in place of the groups, the heading kept.
-- `Error` — The settings did not load: a danger Alert with Try again replaces the groups; Try again emits `retry`.
-- `SaveError` — The server rejects the save: the save bar says the settings weren't saved with the reason beside Save, which retries; the edited time zone stays in place.
+- `Loading` — Use on the first load: skeleton cards in place of the groups, the heading kept.
+- `Error` — Use when the settings did not load: an alert with Try again replaces the groups.
+- `SaveError` — Use when the save was rejected: the save bar gives the reason beside Save, which retries, and the edits stay.
 
 Each variant is the same screen in another state: `get_block("settings/settings-general", { variant })`, or the file under `blocks/settings/settings-general/variants/`.
 
@@ -143,6 +143,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/settings/settings-general/settings-general.vue` (`Saved`)
 - `blocks/settings/settings-general/sample.ts`
 - `blocks/settings/settings-general/general-copy.ts`
+- `blocks/settings/settings-general/general-defaults.ts`
 - `blocks/settings/settings-general/parts/organization-group.vue`
 - `blocks/settings/settings-general/parts/appearance-group.vue`
 - `blocks/settings/settings-general/parts/region-group.vue`

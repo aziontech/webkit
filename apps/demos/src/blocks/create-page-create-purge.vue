@@ -3,6 +3,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import { PAGE_COPY } from './create-page.page-copy'
+  import { sampleAccount } from './create-page.sample'
   import CreatePurgeForm, { type CreatePurgeValues } from './create-page-create-purge-form.vue'
 
   const loading = ref(false)
@@ -21,6 +22,7 @@
 
 <template>
   <CreatePurgeForm
+    :account="sampleAccount"
     :loading="loading"
     @submit="onSubmit"
   />

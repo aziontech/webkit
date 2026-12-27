@@ -11,13 +11,11 @@ json_url: https://design.azion.run/components/upload-progress.json
 
 # Upload Progress
 
-> Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress. A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them.
+> Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress. A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them. Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Try again button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Try failed again) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell.
 
 - Import: `import UploadProgress from '@aziontech/ui/upload-progress'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [upload-progress.json](upload-progress.json)
-
-Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Try again button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Try failed again) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.
 
 ## Usage
 
@@ -132,7 +130,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Container queries: none. Floating, the card is `--container-xs` wide and capped to the viewport minus the gutters; below 640 px it spans the viewport width minus the gutters.
 - Narrow: names truncate with an ellipsis and keep the full name in `title`; the list scrolls inside a capped height.
 - Touch: buttons are `IconButton` and `Button` small (32 px).
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

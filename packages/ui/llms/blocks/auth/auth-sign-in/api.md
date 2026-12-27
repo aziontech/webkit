@@ -35,12 +35,12 @@ One `Card` with `:padded="false"`, capped at `max-w-(--container-sm)` and centre
 The one place for every outcome no field can fix. It sits under the card heading and above the fields, always `size="small"`, always in the same slot:
 
 - **Session expired** (primary, `SessionExpired`): `severity="info"`, clears on the next action. Only for a person who had a session that ended: a 401 to a request that carried their token, or a server that reports the session cookie it received as ended. A first visit, or a cold load with no credential, opens the card with no notice.
-- **503** (`ServiceUnavailable`) and **no response** (`Timeout`): `warning`, with **Try again** in the `#actions` slot. Severity follows certainty: a timeout is an unknown.
-- **429** (`RateLimited`): `warning`, with **Try again**: the credentials are kept and the same request works after a minute.
-- **Locked account** (`Locked`): `danger`, no Try again, because retrying cannot work; the message says the two ways out (reset the password, or wait 30 minutes).
+- **503** (`error="service-unavailable"`) and **no response** (`error="timeout"`): `warning`, with **Try again** in the `#actions` slot. Severity follows certainty: a timeout is an unknown.
+- **429** (`error="rate-limited"`): `warning`, with **Try again**: the credentials are kept and the same request works after a minute.
+- **Locked account** (`error="locked"`): `danger`, no Try again, because retrying cannot work; the message says the two ways out (reset the password, or wait 30 minutes).
 - **Expired reset link** (`LinkExpired`, `link-expired` notice): `warning` on the reset step, asking for the email so a new link goes out.
 - **500** (`ServerError`): `danger`, with **Try again**. Tied to no field, so where the console would toast, the card keeps it.
-- **409** (`EmailAlreadyRegistered`): no error on screen. The card answers with the same `success` Check your inbox notice as a new sign-up, so the form never tells anyone which addresses have an account (account enumeration); the server emails the owner how to sign in or reset the password.
+- **409** (`error="email-taken"` on sign up): no error on screen. The card answers with the same `success` Check your inbox notice as a new sign-up, so the form never tells anyone which addresses have an account (account enumeration); the server emails the owner how to sign in or reset the password.
 - **Success** (signed in, account created, password updated, link resent): `success`, no action. Sign up reads `Check your inbox at jane.doe@example.com to finish.`, and how to sign in when the address already has an account. A resent link is confirmed only when `loading` ends with no `error` (with no `loading` at all, right after `resend`).
 
 Put the copy in the default slot when it carries links; animate the entrance on a wrapper, not on the `Alert` itself.
@@ -95,11 +95,11 @@ Live checklist bound to the new password (`:value`), driven by `DEFAULT_PASSWORD
 
 Two bars of the provider buttons' height (`height="2.5rem"`) in a `role="status"` region named `Preparing sign-in providers`, in place of Google and GitHub over the `or` divider. The email field stays usable.
 
-### R. Personal token — `PasswordInput` (PersonalToken, RejectedToken and NoAccessToken)
+### R. Personal token — `PasswordInput` (PersonalToken)
 
-For an app that signs in with an Azion personal token instead of an account. The card is its own file, `token-sign-in.vue`, and the three variants render it with props. One `Field` labelled `Personal token` over a `PasswordInput` with `monospace`, `autocomplete="off"`, `spellcheck="false"` and the show and hide toggle it ships, a `Field.Description` that links to how a token is created (a real Azion documentation link, `target="_blank"`), and a `Field.Error` for the client checks: empty (`Paste your personal token.`) and inner spaces (`A token has no spaces. Copy it again from Personal tokens.`). Under it a `Checkbox` `Remember for this tab`, off by default. The card has no Google or GitHub buttons and no steps.
+For an app that signs in with an Azion personal token instead of an account. The card is its own file, `token-sign-in.vue`, and the PersonalToken variant renders it. One `Field` labelled `Personal token` over a `PasswordInput` with `monospace`, `autocomplete="off"`, `spellcheck="false"` and the show and hide toggle it ships, a `Field.Description` that links to how a token is created (a real Azion documentation link, `target="_blank"`), and a `Field.Error` for the client checks: empty (`Paste your personal token.`) and inner spaces (`A token has no spaces. Copy it again from Personal tokens.`). Under it a `Checkbox` `Remember for this tab`, off by default. The card has no Google or GitHub buttons and no steps.
 
-The card checks nothing against the API itself: it emits `sign-in` with `(event, token)`, the token trimmed, and the app answers with `loading` and then `error`. It stores nothing: the `remember` model only tells the app where to keep the token (on: `sessionStorage`, which lasts while the tab is open; off: memory, gone on reload; never `localStorage`; a cookie only when the app's own server holds the session and the browser never holds the Azion token, as `skills/azion-ui-azion-api` describes). Attaching it to requests is the app's job; see `skills/azion-ui-azion-api`. `rejected` (401) and `no-access` (403) go on the field: it is cleared, turns `invalid` with the reason in its `Field.Error` and takes focus, with no notice and no action (RejectedToken, NoAccessToken); `rate-limited` (429) and `unreachable` (no answer) are warning notices with Try again and the entry kept; any other text is a danger notice with Try again.
+The card checks nothing against the API itself: it emits `sign-in` with `(event, token)`, the token trimmed, and the app answers with `loading` and then `error`. It stores nothing: the `remember` model only tells the app where to keep the token (on: `sessionStorage`, which lasts while the tab is open; off: memory, gone on reload; never `localStorage`; a cookie only when the app's own server holds the session and the browser never holds the Azion token, as `skills/azion-ui-azion-api` describes). Attaching it to requests is the app's job; see `skills/azion-ui-azion-api`. `rejected` (401) and `no-access` (403) go on the field: it is cleared, turns `invalid` with the reason in its `Field.Error` and takes focus, with no notice and no action; `rate-limited` (429) and `unreachable` (no answer) are warning notices with Try again and the entry kept; any other text is a danger notice with Try again.
 
 ### S. Invitation — `Input`, `PasswordInput` (Invite and InviteExpired)
 
@@ -109,7 +109,7 @@ The card checks nothing against a server: it emits `accept` with `(event, { name
 
 ## Data
 
-The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records of its own: the variants pass the props of each state, and `sample.ts` holds the account, apps, codes and invitations they show. PersonalToken, RejectedToken and NoAccessToken render their own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
+The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records of its own: the variants pass the props of each state, and `sample.ts` holds the account, apps, codes and invitations they show. PersonalToken renders its own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -121,6 +121,8 @@ The block takes its starting values and the request state through props and emit
 | `providersLoading` | `boolean` | The identity providers are still loading; two `Skeleton` bars hold the place of Google and GitHub. |
 | `lastUsed` | `SignInMethod \| ''` | The method this browser signed in with last time (`email`, `google` or `github`); its button carries the `Last Used` tag. Empty by default: no tag. |
 | `homeHref`, `docsHref`, `signUpHref`, `termsHref`, `privacyHref` | `string` | Where the product mark, Documentation, Sign up and the two terms links lead. |
+| `autofocus` | `boolean` | Focus the step's field when the screen mounts; turn off when the screen is embedded in a longer page. |
+| `labels` | `SignInLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -149,7 +151,7 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `invitation` | `AuthInvitation` | The invitation the link resolved to: `organization`, `inviter`, `email`, `role` and `expired`; left out, the screen shows `sampleInvitation`. Resolving the link is the app's job. |
+| `invitation` | `AuthInvitation` | The invitation the link resolved to: `organization`, `inviter`, `email`, `role` and `expired`; left out, the screen says the invitation was not found and offers Return to sign in. Resolving the link is the app's job. |
 | `loading` | `boolean` | Accepting is in flight: the fieldset disables, the form is `aria-busy` and Accept invitation spins. |
 | `error` | `string` | Why accepting failed, as a danger notice with Try again; the name and password are kept. |
 | `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` | `string` | Where the product mark, Documentation, Sign in (and Return to sign in) and the two terms links lead. |
@@ -163,6 +165,7 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 <script setup lang="ts">
   import { computed, ref, watchEffect } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
+  import { invitations } from '@/api'
   import AcceptInvite from './auth-sign-in-accept-invite.vue'
   import type { AcceptInviteValues } from './auth-sign-in-accept-invite-card.vue'
 
@@ -204,7 +207,8 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
-  import TokenSignIn from './sign-in.token-sign-in.vue'
+  import { session } from '@/api'
+  import TokenSignIn from './auth-sign-in-token-sign-in.vue'
 
   const loading = ref(false)
   const error = ref('')
@@ -236,7 +240,7 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 </template>
 ```
 
-Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each emits the code and takes the answer through props; it checks nothing on its own. Always pass `account`, `setupKey` and `recoveryCodes`: left out, the cards show the sample account, secret and codes.
+Multi-factor authentication: the MfaCode and MfaSetup cards are the parts `parts/mfa-code-card.vue` and `parts/mfa-setup-card.vue`, which the app renders for its MFA routes inside the sign-in frame, as their variants do; the primary does not show them. Each emits the code and takes the answer through props; it checks nothing on its own. Always pass `account`, `setupKey` and `recoveryCodes`: with no account the help names none, with no setup key the setup card says it could not be loaded and shows no code to scan, and with no recovery codes it goes straight to Continue.
 
 | Prop / event | Type | What it does |
 | --- | --- | --- |
@@ -257,7 +261,7 @@ Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app re
   :loading="checking"
   :error="mfaError"
   :verified="verified"
-  @verify="(event, { code, type }) => checkCode(code, type)"
+  @verify="(_event, { code, type }) => checkCode(code, type)"
 />
 ```
 
@@ -266,7 +270,11 @@ To go live, render the block from the route that owns the session and pass what 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { session } from '@/api'
   import AuthSignIn, { type SignInValues } from './auth-sign-in.vue'
+
+  const router = useRouter()
 
   const loading = ref(false)
   const error = ref('')
@@ -278,7 +286,8 @@ To go live, render the block from the route that owns the session and pass what 
       await session.signIn(values)
       router.push('/')
     } catch (failure) {
-      error.value = failure.status === 401 ? 'bad-credentials' : 'server-error'
+      const { status } = failure as { status?: number }
+      error.value = status === 401 ? 'bad-credentials' : 'server-error'
     } finally {
       loading.value = false
     }
@@ -325,27 +334,19 @@ To go live, render the block from the route that owns the session and pass what 
 ## Variants
 
 - `Login` — primary (the files of the block page)
-- `SignUp` — The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`, then `error` when the request failed (a notice with Try again).
-- `SessionExpired` — The /login screen after a session expires: it opens on the password step for the same email, with an info Alert that clears on the next action.
-- `ProvidersLoading` — The /login screen while the identity providers load: two `Skeleton` bars in a `role="status"` region named Preparing sign-in providers take the place of the Google and GitHub buttons; email sign-in works meanwhile.
-- `Submitting` — Sign in in flight: the password step with the primary Button loading, the fieldset disabled and the form marked busy until the request answers.
-- `CheckInbox` — The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`, then `error` when it failed), and a secondary Return to sign in action (`signInHref`).
-- `IncorrectCredentials` — 401 on Sign in, on the password step of the same two-step card: the message on the password field (`invalid`, `Field.Error`, neutral words that never say which half was wrong), the password cleared and focused, and no notice.
-- `ServiceUnavailable` — 503 on Sign in, on the password step: a warning message that keeps the credentials and carries Try again, the only move left.
-- `ServerError` — 500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Try again.
-- `Timeout` — No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Try again.
-- `Locked` — Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Try again, because retrying cannot work.
-- `RateLimited` — 429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Try again.
-- `LinkExpired` — A password reset link that expired or was already used (`notice="link-expired"`): the reset step, Reset your password, with a warning notice under the heading asking for the email so a new link goes out; the email field starts empty and Send reset link emits `reset-request`.
-- `EmailAlreadyRegistered` — 409 on Sign up (the address already has an account): the card answers exactly as for a new address, Check your inbox, so nobody can test which addresses are registered; the email to the owner explains how to sign in.
-- `MfaSetup` — Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Try again) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.
-- `MfaCode` — The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that emits `verify` `(event, { code, type })` when full, a recovery-code mode (8 characters, grouped), and Sign in with another account (`otherAccountHref`). The app answers with `loading`, then `error` (`rejected`, `unreachable` or a message) or `verified`.
-- `OauthConsent` — The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Try again.
-- `DeviceAuthorization` — Device or CLI authorization: the code the terminal printed (`request`), shown large to compare, the request details (application, device, IP address, time), the account and scopes, Cancel / Confirm (`cancel`, `confirm` `(event, code)`), and a typed code entry (8 characters, grouped by 4) that emits `verify` when the codes do not match. The app answers with `loading`, then `result` (`connected` or `canceled`) or `error`.
-- `PersonalToken` — Sign in with an Azion personal token, for an app with no accounts of its own. The card is `token-sign-in.vue`, driven by props: one masked, monospace `PasswordInput` with show and hide, a link to how tokens are created, required and no-spaces checks on the field, a Remember for this tab `Checkbox` (`v-model:remember`, off by default; the block stores nothing), and a `sign-in` event `(event, token)`. The app checks the token and answers with `loading`, then `error` (`rejected`, `no-access`, `rate-limited`, `unreachable` or a message).
-- `RejectedToken` — `error="rejected"` (a 401 on the personal token): the same card with the reason on the token field (`invalid`, `Field.Error`), the field cleared and focused for another paste, and no notice.
-- `NoAccessToken` — `error="no-access"` (a 403: the token is valid but lacks the permissions the app reads): the reason on the token field says to create a token with access, the field cleared and focused, and no notice.
-- `Invite` — Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Try again) or its own redirect.
-- `InviteExpired` — `invitation.expired`: the same screen with no form. A warning message names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the one action.
+- `SignUp` — Creates an account with a work email, Google or GitHub. Use it for /signup.
+- `SessionExpired` — The password step for the same email, with an info notice. Use it when a session the person had has ended.
+- `ProvidersLoading` — Placeholders where the Google and GitHub buttons go. Use it while the identity providers load; email sign-in works meanwhile.
+- `CheckInbox` — Says where the verification link went and offers to send another. Use it for /signup/verify.
+- `IncorrectCredentials` — The error on the password field, cleared and focused. Use it when the server refuses the email and password (401).
+- `ServerError` — A notice in the card with Try again. Use it when a request fails for a reason no field can fix; `error` picks the text for a 503, 500, timeout, 429 or locked account.
+- `LinkExpired` — The reset step with a warning that asks for the email again. Use it when a password reset link expired or was already used.
+- `MfaSetup` — The QR code, the setup key and a code field, then the recovery codes to save. Use it when a person turns on multi-factor authentication.
+- `MfaCode` — Asks for the 6-digit code or a recovery code. Use it after the password when the account has multi-factor authentication.
+- `OauthConsent` — The app, the signed-in account and the permissions asked for, with Deny and Allow. Use it for the OAuth authorize page.
+- `DeviceAuthorization` — The code a terminal or device shows, to compare and confirm. Use it for a CLI or device sign-in.
+- `PersonalToken` — One masked token field and Remember for this tab. Use it for an app with no accounts of its own that calls the Azion API.
+- `Invite` — Who invited which address to which account, then a name and a password. Use it for the page an invite link opens.
+- `InviteExpired` — No form: who to ask for a new link, and Return to sign in. Use it when the invite link is past its expiry.
 
 Each variant is the same screen in another state: `get_block("auth/auth-sign-in", { variant })`, or the file under `blocks/auth/auth-sign-in/variants/`.

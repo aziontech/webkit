@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 > The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.
 
-- Install: `npx @aziontech/ui add flow/network-lists` (132 files)
+- Install: `npx @aziontech/ui add flow/network-lists` (136 files)
 - Open: https://design.azion.run/demos/console/network-lists
 - MCP: `search_demos("network lists")`
 
@@ -49,15 +49,15 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`view/view-network-lists`](../../blocks/view/view-network-lists.md): The Network Lists page and the page of one list.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`create/create-wizard`](../../blocks/create/create-wizard.md): The page a first-level resource is created on one step at a time, built on the `Wizard` component: the creation header, then the Wizard filling the page: its step rail in a full-height column on the start side (completed steps reachable, later ones locked) and a content column that scrolls on its own with the page heading, the current step's heading and fields, and its footer bar fixed at the bottom of the view with Previous and Next, the content fading into it as it scrolls, Next turning into the create action on the last step.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-network-lists`](../../blocks/view/view-network-lists.md): The Network Lists page of the console and the page of one list: the IP addresses, ASNs or countries that firewall rules match.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`create/create-wizard`](../../blocks/create/create-wizard.md): The page a first-level resource is created on one step at a time, with a step rail and one create action at the end.
 
 ## Files
 
-The command writes 132 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 136 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (257 files)
+- Install: `npx @aziontech/ui add flow/resources` (267 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -61,19 +61,19 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 - [`view/view-table`](../../blocks/view/view-table.md): The list page of one resource type, in rows.
-- [`create/create-page`](../../blocks/create/create-page.md): The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button.
-- [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card.
-- [`edit/edit-resource`](../../blocks/edit/edit-resource.md): The settings page of a resource, a page body for ConsoleLayout (the layout's breadcrumb names the resource): a small Settings page heading over stacked `SettingsGroup` bands in the form column, each a heading with an anchor-link button and a hint glyph over a flush `Card` of field rows.
-- [`state/state-async-submit`](../../blocks/state/state-async-submit.md): The async counterpart of the server rejection in the SectionRejected state of the `state/state-form-validation` block: a deploy that runs for about half a minute, so the user walks away before it ends.
-- [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md): The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource (`consequence`) and, when `docsHref` is set, a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
+- [`create/create-page`](../../blocks/create/create-page.md): The page a first-level resource is created on when its fields fit on one screen: a creation header, stacked sections and a commit card that stays in view.
+- [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The page of one resource, opened from a list row or a deploy flow: its concerns in tabs and an Overview that opens on one summary card of facts, then the next step.
+- [`edit/edit-resource`](../../blocks/edit/edit-resource.md): The settings page of one existing resource, as its Settings tab or as a page of its own: anchored sections of fields and a save bar that appears on the first edit.
+- [`state/state-async-submit`](../../blocks/state/state-async-submit.md): A deploy page for a run of about half a minute that goes on if the person leaves: Deploy, live logs, then a danger or success alert, with toasts wherever they are.
+- [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md): The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
 
 ## Files
 
-The command writes 257 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 267 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

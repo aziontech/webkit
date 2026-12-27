@@ -5,6 +5,7 @@
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import EmptyState from '@aziontech/ui/empty-state'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
@@ -64,12 +65,21 @@
           <DrawerDescription class="w-full">
             {{ copy.compareDescription }}
           </DrawerDescription>
+          <EmptyState
+            v-if="!plans.length"
+            size="medium"
+            icon="az az-credit-card"
+            :title="copy.noPlans"
+            :description="copy.noPlansDescription"
+          />
           <ToggleGroup
+            v-if="plans.length"
             v-model="changePlanPeriod"
             :options="billingPeriods"
             :aria-label="copy.billingPeriod"
           />
           <div
+            v-if="plans.length"
             data-slot="plan-grid"
             class="flex w-full min-w-0 flex-col gap-(--spacing-md)"
           >

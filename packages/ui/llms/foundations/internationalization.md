@@ -36,6 +36,10 @@ A few components need **one-time wiring in the app entry before first use**: the
 
 In your own components, `useLocale()` from `@aziontech/ui/use-locale` returns the active `locale`, `dir`, `t(key, params)` and the `Intl` helpers (`formatNumber`, `formatDate`, `formatRelativeTime`, `formatList`, `formatFileSize`, `plural`), so your numbers and dates match Azion UI's. `t` reads the provider's catalog; pass the English messages it should fall back to when no provider is mounted (`useLocale(en)`, with `en` from the same import).
 
+### Do not translate instance by instance
+
+Set the locale on `ConfigProvider`. Never pass a translated label to every instance (`aria-label="Fechar"` on each close button).
+
 Azion UI components carry their own interface text: close buttons, pagination, empty states, calendar fields, keycaps, wizard steps, screen-reader labels. Each one is read from a locale catalog (`en`, `pt-BR`, `es`) through `useLocale`, so it follows the language set on `ConfigProvider`. A string typed by hand next to the component, or passed into a prop to repeat the default, is stuck in one language and drifts from the rest of the product.
 
 ## Do
@@ -87,6 +91,5 @@ Azion UI components carry their own interface text: close buttons, pagination, e
 
 ## Notes
 
-- A `scope: general` standard: it applies to any screen in an app that uses Azion UI, not only to Azion UI's own components.
-- Inside the package the same check runs at write time (the authoring hook) and in CI (`scripts/check-authoring.mjs`): a literal UI string in a component template attribute, or an English prop default, is blocked;
+- It applies to any screen in an app that uses Azion UI, not only to Azion UI's own components.
 - Product copy, the text no component ships, follows the `azion-ui-microcopy` skill.

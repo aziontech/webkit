@@ -1,6 +1,6 @@
 ---
 title: "Page Tabs"
-description: "The second-level navigation strip of a resource detail page: a full-bleed bar ruled at the bottom, its `Tabs` at the page boundary inset, with room for the actions the whole resource owns on the right (a staged-change…"
+description: "The second-level navigation strip of a resource detail page: a full-bleed bar ruled at the bottom, its `Tabs` at the page boundary inset, with room for the actions the whole resource owns on the right."
 import: "@aziontech/ui/page-tabs"
 structure: monolithic
 stability: ga
@@ -108,11 +108,10 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 - Keyboard map: the tablist follows `tabs` (arrows move between tabs, `Home`/`End` jump); `Tab` leaves the tablist for the actions.
 - ARIA: `role="tablist"` and `role="tab"` come from `tabs`.
-- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tabs`.
 
 ## Right-to-left
 
-- Icons: none of its own.
 - Keyboard: owned by `tabs` (the arrow keys follow the reading direction).
 
 ## Responsive

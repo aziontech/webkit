@@ -163,7 +163,6 @@ One cell of the grid, an `<li>` that spans the entry's columns (capped at the gr
 
 ## Right-to-left
 
-- Icons: none of its own.
 - Keyboard: the card's handles read arrows logically, so under `rtl` `ArrowLeft` moves an item later and widens it.
 
 ## Responsive
@@ -171,7 +170,6 @@ One cell of the grid, an `<li>` that spans the entry's columns (capped at the gr
 - Container queries: `@container/dashboard-grid`; one column below `@3xl` (876 px), `columns` from `@3xl`. An item spans `min(span, current columns)`.
 - Narrow (≤ 640 px or a narrow container): one card a row at full width; reordering still works, span changes take effect once the board is wide again.
 - Touch: dragging needs a pointer; the keyboard map is the alternative.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

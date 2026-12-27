@@ -2,8 +2,18 @@
  "variants": [
   {
    "name": "CliCreated",
-   "summary": "A resource made from the CLI that nothing serves yet: no deployment card, the resource as the only row, next steps that deploy it here (Recommended) or on a new service, and Get started with the CLI and GitHub Actions paths.",
+   "summary": "Use when the CLI made the resource and nothing serves it yet: pass `deployment` as `null` and set `getStarted`.",
    "file": "blocks/create/create-deploy-success/variants/cli-created.vue"
+  },
+  {
+   "name": "Uploaded",
+   "summary": "Use when the project came from an upload: a `deployment` with no `source` shows no repository row.",
+   "file": "blocks/create/create-deploy-success/variants/uploaded.vue"
+  },
+  {
+   "name": "BoundResources",
+   "summary": "Use when the flow only bound resources that already existed: every row is tagged Bound.",
+   "file": "blocks/create/create-deploy-success/variants/bound-resources.vue"
   }
  ],
  "sfcFile": "blocks/create/create-deploy-success/create-deploy-success.vue",

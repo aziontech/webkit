@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/tabs.json
 - Import (dot notation): `import Tabs from '@aziontech/ui/tabs'`
 - Root only (tree-shakeable): `import TabsRoot from '@aziontech/ui/tabs-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [tabs.json](tabs.json)
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Examples](#examples)
@@ -159,7 +160,7 @@ Public sub-component `tabs-content` (`@aziontech/ui/tabs-content`), attached as 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, selected (`data-state="active"`) and `disabled` on each tab
 - `data-state` values on panels: `active` | `inactive`
 - Root: `data-tabs-root` (and the legacy `data-tab-view-root`, kept for selectors written against the v5 name).
 - Panel motion: the incoming panel's inner element plays `content-enter` once on a tab switch, while it carries `data-entering` (set on the switch, cleared on `animationend`).
@@ -172,7 +173,7 @@ Public sub-component `tabs-content` (`@aziontech/ui/tabs-content`), attached as 
 - Scroll buttons: the previous / next `IconButton`s sit outside `role="tablist"` (siblings of it), so the tablist keeps only `tab` children (axe `aria-required-children`). They carry `tabindex="-1"`: the tabs keyboard model already scrolls the list (an arrow key focuses the next tab and reveals it, `Home` / `End` jump to the ends), so a keyboard user needs no extra stop and the roving tab order is unchanged, while pointer, touch and screen-reader (browse-mode) users get a visible, named control. Names come from the `tabs.previous` / `tabs.next` catalog keys; the chevrons are directional glyphs the stylesheet mirrors under `dir="rtl"` (no `rtl:` utility). A press does not move focus to them (`mousedown` is prevented), so focus is never lost when one leaves at the end of the list. The scroll honours `prefers-reduced-motion` (instant, no smooth scroll).
 - Close control: the `closable` glyph is a pointer target only (`aria-hidden="true"`, no role, no `tabindex`, a `title` with "Close tab"); keyboard and screen-reader users close with `Delete`, the WAI-ARIA tabs pattern. The glyph box is 14 px (`size-3.5`) on a fine pointer and 24 px (`pointer-coarse:size-6`) on a coarse pointer, so a touch user, who has no `Delete` key, gets a WCAG 2.5.8 target inside the 44 px tab. A focusable close button cannot sit next to the tab: anything focusable inside `role="tablist"` that is not a `tab` fails axe `aria-required-children` (unallowed child), and inside the tab it is `nested-interactive`.
 - ARIA: inside `Tabs.List` each item is `role="tab"` with `aria-selected` and `aria-controls` (when its panel exists); a `Tabs.Trigger` belongs inside a `Tabs.List` only (a toggle on its own is `ToggleGroup`). `Tabs.Content` is `role="tabpanel"` labelled by its tab. An inactive panel's `hidden="until-found"` keeps it out of the accessibility tree and the tab order, as `hidden` did, while find in page still reaches its text.
-- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tabs`.
 
 ## Right-to-left
 

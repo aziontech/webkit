@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/trace.json
 
 - Import: `import Trace from '@aziontech/ui/trace'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [trace.json](trace.json)
 
 It reads a flat `spans` list with `parentId` links and never fetches anything. With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` (moments inside it, drawn as markers on its bar and listed in its details) and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path (the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point) and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster. The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path. The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.
@@ -63,7 +64,7 @@ It reads a flat `spans` list with `parentId` links and never fetches anything. W
 - Durations to compare across many items with no parent/child relation: use `bar-list` or `chart`.
 - Status history of a service over days: use `tracker`.
 - A hierarchy without time: use `tree`.
-- In a docs Markdown page or the site's page JSON. Trace is app-only: it explores one run (expand, search, select a span for its details), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site explains where the time went with a `FlowDiagram` or a `Chart`.
+- In a docs Markdown page or the site's page JSON. Trace is app-only (rule `azion-ui-content-channels`): it explores one run (expand, search, select a span for its details), so it has no `DocMarkdown` tag and no page JSON entry. A docs page or the site explains where the time went with a `FlowDiagram` or a `Chart`.
 
 ## Do
 
@@ -131,7 +132,7 @@ Props, events and slots, with their types and defaults: [trace/api.md](trace/api
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
-- WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows).
 
 ## Right-to-left
 
@@ -149,7 +150,6 @@ Props, events and slots, with their types and defaults: [trace/api.md](trace/api
 - Toolbar: the search and the view switch wrap onto two lines when the trace is narrower than both; the search then fills its line and the switch starts under it.
 - Narrow: the timeline view needs no name column and reads best in a narrow panel; names truncate (each name carries the full name as its `title`), the duration labels stay on the bars, the details facts take two columns.
 - Touch: rows and timeline lanes are 44 px high on `pointer: coarse`; a timeline bar narrower than a touch target is still reached from the keyboard and through the Waterfall and Tree views, which show the same span; nothing depends on hover. The minimap track sets `touch-action: none` so a drag zooms instead of scrolling, and its thumbs widen to 24 px on `pointer: coarse`, with an invisible layer that takes taps across 44 px of height and 44 px of width. The span search is the small `Input`, whose own touch-target layer answers taps across 44 px. With a mouse the thumbs are drawn 12 px wide and answer across 24 px.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

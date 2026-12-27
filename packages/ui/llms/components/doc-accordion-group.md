@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-accordion-group.json
 
 - Import: `import DocAccordionGroup from '@aziontech/ui/doc-accordion-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-accordion-group.json](doc-accordion-group.json)
 
 ## Usage
@@ -92,7 +93,6 @@ json_url: https://design.azion.run/components/doc-accordion-group.json
 ## Responsive
 
 - Fills its column; triggers wrap with `text-wrap-style: pretty` so a wrapped question keeps its chevron at the inline end.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Examples
 

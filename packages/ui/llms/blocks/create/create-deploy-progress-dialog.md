@@ -1,6 +1,6 @@
 # CreateDeployProgressDialog (`create/create-deploy-progress-dialog`)
 
-> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `StatusIndicator` whose dot turns to a spinner while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Try failed again. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `StatusIndicator`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
+> The dialog that follows one deploy of several Deployment Settings, each going live on its own, and the confirm that starts it from a dropped folder. Use it only when one deploy has several targets. For one service or project use `create/create-deploy-drawer`, which reports through a toast.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
@@ -31,7 +31,7 @@ The modal progress of one deploy that sends several Deployment Settings live, ea
 
 ### A. Drop confirm — `Dialog`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `Tag`, `PanelFooter`, `Button` (required on the drop path)
 
-Titled "New production deployment" (the environment in lower case), with the dialog's own close button in the header. The service name with the environment as a secondary `Tag`, one sentence on what the files replace and how many Deployment Settings the environment deploys with, then the dropped folder: its file count and total size, and a scrollable list (focusable, named "Dropped files") of the first 100 paths in code type with their sizes, and an "and N more" line for the rest. Sizes go through `Intl.NumberFormat` with `style: 'unit'`. The footer has Cancel (transparent) and "Deploy to production" (primary).
+Titled "New production deployment" (the environment in lower case), with the dialog's own close button in the header. The service name with the environment as a secondary `Tag`, one sentence on what the files replace and how many Deployment Settings the environment deploys with, then the dropped folder: its file count and total size, and a scrollable list (focusable, named "Dropped files") of the first 100 paths in code type with their sizes, and an "and N more" line for the rest. `parts/drop-confirm-dialog.vue` takes the dropped `files` (`path` and `size` in bytes) and `resource-name`; with no file, Deploy is disabled. Sizes go through `Intl.NumberFormat` with `style: 'unit'`. The footer has Cancel (ghost) and "Deploy to production" (primary).
 
 ### B. Progress frame — `Dialog`, `DialogContent`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `OutcomeIcon` (required)
 
@@ -53,21 +53,22 @@ An `Item.List` with one small `Item variant="outline"` per Deployment Setting: i
 
 Try failed again appears only when the run settled with failures, as a secondary button (never primary: a failure carries no orange button) after an outlined Close, so the footer ends on the action like every other footer of the block; otherwise the primary button reads Hide while the run goes on and Close once it settled; both close the dialog, and Show progress reopens it.
 
-### Outcome toast — through `toast`
+### Outcomes — through `toast`
 
 The run lives in the package run store (`@aziontech/ui/use-async-run`) under one id, so it keeps reporting after the page unmounts. Its toast shows only while the dialog is hidden, so it never covers the dialog's own footer: the block starts the run in the store (`startRun`) as soon as a row leaves the queue, with `reportsInline` true while the dialog is open, so the loading toast ("It keeps running if you leave.") shows only while the dialog is hidden, and when the rows settle `settleRun` turns it into the success toast or the permanent failure toast (`closable`) with exactly **Edit** and **Redeploy**. Opening the dialog dismisses the progress toast and hiding it raises it again, and a run that settles while the dialog is open (`reportsInline`) already showed its outcome there, so closing it raises no toast. Leaving the page never dismisses the run's toast. Edit reopens the dialog on the failed rows; Redeploy emits `redeploy` so the page runs every setting again. Never View deployments. This page body raises its toasts only through the run store and `toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs (`sampleRunningItems` renders when `items` is left out; `sampleDeployedItems` and `samplePartialItems` are what the variants pass). The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
+The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs. The block never reads the sample: the variants import it and pass it as props. With no `items` the dialog is titled Nothing to deploy, says so in one line and offers only Close. The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `items` | `DeployProgressDialogTarget[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. |
+| `items` | `DeployProgressDialogTarget[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. Empty, there is nothing to deploy. |
 | `statuses` | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged. |
 | `messages` | `Record<string, string>` | The failure reason per item id; it wins over the item's own. |
-| `resourceName` | `string` | The resource being deployed, the page heading and the toast description. |
+| `resourceName` | `string` | The resource being deployed, the page heading and the toast description. Empty, the heading reads Deployment. |
 | `v-model:open` | `boolean` | Whether the dialog shows; `true` by default, Hide and Close set it to `false`. |
+| `labels` | `DeployProgressDialogLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -84,6 +85,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 
 ```vue
 <script setup lang="ts">
+  import { deploymentId, useDeployment } from '@/api'
   import CreateDeployProgressDialog from './create-deploy-progress-dialog.vue'
 
   const { settings, retry, redeploy } = useDeployment(deploymentId)
@@ -93,7 +95,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
   <CreateDeployProgressDialog
     :items="settings"
     resource-name="web-app"
-    @retry="(event, failed) => retry(failed)"
+    @retry="(_event, failed) => retry(failed)"
     @redeploy="redeploy"
   />
 </template>
@@ -101,7 +103,7 @@ To go live, render the block from a page that owns the deploy and pass its rows 
 
 From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it. The Handoff variant shows this side of it (the targets as the drawer emits them, each reported through `statuses`), and the drawer's ProgressHandoff variant the other (Deploy emits `handoff` when the environment has two or more Deployment Settings). A block copies only its own files, so the page that renders both wires the event to the dialog. A page that puts the drawer in the `actions` slot keeps an outline Show progress button beside it (shown once a deploy is handed off), since the slot replaces the default one and the dialog must stay reopenable while the run goes on.
 
-`useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
+`useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and every import of it.
 
 ## Do
 
@@ -139,6 +141,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - Running: `items` has two settled, one deploying and two queued; it advances as the page updates their `status`.
 - Drop: the confirm that starts a drop-to-deploy run.
 - PartialError: `items` settled with one failed row and its `message`; Try failed again. The dialog shows the outcome, so no toast covers it; the error toast appears only for a run that settles while the dialog is hidden.
+- With no `items`: titled Nothing to deploy, no bar, no filter and no toast.
 - Success: every row in `items` is done; the dialog shows the outcome, and the success toast appears only for a run that settles while the dialog is hidden.
 - Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Try failed again sends it again.
 
@@ -152,10 +155,10 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 ## Variants
 
 - `Running` — primary (the files below)
-- `Drop` — The drop-to-deploy confirm: New production deployment, the service with a Production `Tag`, what the files replace, and the dropped folder with its file count, total size and a scrollable list of up to 100 paths (an 'and N more' line counts the rest) with sizes formatted by `Intl.NumberFormat`. Cancel closes; Deploy to production opens the progress dialog and starts the run.
-- `PartialError` — Settled with one failure: Deployed 4 of 5 Deployment Settings with a warning `OutcomeIcon`, staging-settings marked Failed with the reason, the bar at the 4 of 5 that succeeded, an outlined Close then Try failed again as the main action at the end of the footer, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises an error toast with Edit (reopens the dialog on the failed rows) and Redeploy.
-- `Success` — Every Deployment Setting deployed: a large animated success `OutcomeIcon` beside Deployed 5 Deployment Settings, every row Done, no filter (nothing to filter), Close enabled, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises a success toast with Edit and Redeploy.
-- `Handoff` — A multi-target deploy handed off by `create/create-deploy-drawer`: the three Deployment Settings arrive as the drawer emits them in `handoff`, with no status of their own, and the page reports each one through `statuses` and `messages`. They deploy one at a time, the last fails on the first run with its reason, and Try failed again sends it again until every row is Done.
+- `Drop` — Use when a folder dropped on a service starts the deploy: a confirm lists the files before the run.
+- `PartialError` — Use when some targets failed: each failed row says why, and Try failed again sends only those.
+- `Success` — Use when every target deployed: the dialog shows the outcome and only Close remains.
+- `Handoff` — Use with `create/create-deploy-drawer`: pass the targets of its `handoff` event and report each through `statuses`.
 
 Each variant is the same screen in another state: `get_block("create/create-deploy-progress-dialog", { variant })`, or the file under `blocks/create/create-deploy-progress-dialog/variants/`.
 

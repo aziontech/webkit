@@ -11,3 +11,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-health-score/health-score-copy.ts`
 - `blocks/dashboard/dashboard-health-score/parts/hourly-score-card.vue`
 - `blocks/dashboard/dashboard-health-score/parts/open-incidents-card.vue`
+- `blocks/dashboard/dashboard-health-score/real-user-vitals.ts`

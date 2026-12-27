@@ -2,17 +2,17 @@
  "variants": [
   {
    "name": "Required",
-   "summary": "MFA required for the account: the Switch on, no password-only warning; people without MFA still listed as Not set up until their next sign-in.",
+   "summary": "Use when the account requires MFA: pass `required`. The warning goes, and people without a factor stay listed.",
    "file": "blocks/account/account-mfa-settings/variants/required.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: the Switch disabled and the table's loading rows.",
+   "summary": "Use while the first request runs: pass `loading` with no people. The Switch is disabled.",
    "file": "blocks/account/account-mfa-settings/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The MFA status did not load: a danger Alert with Try again replaces the table and the Switch is disabled.",
+   "summary": "Use when the MFA status could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/account/account-mfa-settings/variants/error.vue"
   }
  ],

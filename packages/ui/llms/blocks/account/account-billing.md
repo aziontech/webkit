@@ -1,6 +1,6 @@
 # AccountBilling (`account/account-billing`)
 
-> The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods). Plan follows a sectioned billing summary: a `Subheader` Plan over the plan `Card` (an icon plate, the plan name with a Current plan `Tag`, the next charge as `CurrencyAmount` and one line on what it bills, beside a stacked `KeyValueList` of plan start, next charge date and the default card with its `PaymentBrand`; a footer with what an invoice includes and Change plan, or Choose a plan when there is no subscription), a usage strip `Card` of three counters (`usage`) with a footer on when they reset and View usage (emits `view-usage`), then a `Subheader` Upgrade to Enterprise over a `Card` whose six perks sit in one framed, striped box, with a pricing `Link` and Contact sales in its footer. Invoices is one `useCollection`: the view-table `CollectionControls` row (filter, Refresh, Download CSV, preferences) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, which opens the Update payment information `Drawer` (billing email, auto-renewal, address, tax ID) and emits `update-payment-information` with the values on save, and a `DataTable` of cards under Add payment method, which opens a `large` card `Drawer` (a `PaymentCardForm` for number, expiry, security code and name, then Make this the default card) and emits `add-payment-method` with the card on save; both drawers lock while `saving`, keep their entries and show `saveError`, and ask before dropping typed work through `useLeaveGuard` (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Set as default and Remove with your data emit and wait: `pending` holds their toast until the page answers, and `actionError` turns it into a danger toast with Try again. A 403 shows the permission state and a 404 not found. With the sample, outcomes go through `toast`; with your data the drawers only emit and the page toasts once the request resolves. A page body for ConsoleLayout, rendered in its default slot.
+> The Billing page of the account, on three tabs: the current plan with its next charge and usage, the invoice history, and the payment information with the cards on file. Use it for what the account pays and how; for limits and usage per product use `account/account-usage`.
 
 - Surface: app
 - Source: `blocks/account/account-billing/account-billing.vue` in `@aziontech/ui`
@@ -29,26 +29,66 @@ What the account pays, what it paid and which card it is charged to. An admin ch
 
 ## Building blocks
 
-- A. Page heading — `PageHeader`, `Tooltip`, `IconButton`, `Button` (required)
-- B. Tabs — `PageTabs`, `Tabs` (required)
-- C. Load failure — `Alert` (conditional)
-- D. Plan card — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand`, `Button` (required)
-- E. Upgrade region — `Link`, `Button` (required below the top tier)
-- F. Invoices controls — `Subheader`, `CollectionControls` (required)
-- G. Invoices table — `DataTable`, `TableCellActions`, `TableCellStatus`, `useCollection` (required)
-- H. No invoices and no match — `EmptyState`, `ListState` (conditional)
-- I. Payment information — `StatusIndicator` (required on the Payment methods tab)
-- J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
-- K. Payment drawers — `Drawer`, `SettingsGroup`, `Field`, `Input`, `PaymentCardForm`, `Checkbox`, `Alert` (required on the Payment methods tab)
-- Outcomes — through `toast`
+### A. Page heading — `PageHeader`, `Tooltip`, `IconButton`, `Button` (required)
 
-What each part takes: [account-billing/api.md](account-billing/api.md#building-blocks).
+Title `Billing` and one sentence on what the page holds. Actions: the time of the last update as muted text (a fixed, formatted date in UTC, never the clock at render), Refresh as an outlined icon button in a tooltip, named `Refresh billing data`, which shows its loading state, and Documentation.
+
+### B. Tabs — `PageTabs`, `Tabs` (required)
+
+`PageTabs` with one `Tabs.Trigger` per tab: `Plan`, `Invoices` and `Payment methods`. The strip spans the whole page under the heading (`column="data"`, sticky), so its rule runs edge to edge and the first tab lines up with the content. Only the active tab's content renders; the heading and the load state are shared. Plan holds one card with the subscription and the upgrade; Invoices holds the invoice history alone, so the table gets the full tab.
+
+### C. Load failure — `Alert` (conditional)
+
+When the billing data fails to load, a danger `Alert` with Try again takes the tab's place and says that nothing was charged or changed.
+
+### D. Plan card and usage strip — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand`, `Button` (required)
+
+The Plan tab centres its content in the settings column (`layout-column-form`, as on the General and Usage pages), while the heading, the tabs and the other tabs keep the data column. A `Subheader` `Plan` sits over one flush `Card`: a card icon plate, the plan name (`Pro plan`, an h3) with a small neutral `Current plan` `Tag` (a `Skeleton` while loading), the next charge as `CurrencyAmount` and one line on what it bills, beside a stacked `KeyValueList` of Plan start date, Next charge date and the default card as a decorative `PaymentBrand` plate with its brand and last four. The footer says what an invoice includes and holds an outlined Change plan, which emits `change-plan`; the app opens `account/account-change-plan-drawer` with `v-model:open` (and `show-trigger="false"`) or routes to its plans page. An account with no subscription (`subscription` is `null` or left out) titles the card `No plan yet`, swaps the facts for one sentence and Change plan for a primary `Choose a plan`, which emits the same `change-plan`.
+
+Under it, a second `Card` holds the usage strip: up to three counters of this cycle (`usage`), each with its icon plate, label, scope and value, over a footer that says when they reset and an outlined View usage, which emits `view-usage` (the app routes to `account/account-usage`). With no counters or no plan the strip is left out.
+
+### E. Upgrade section — `Subheader`, `Card`, `Link`, `Button` (required below the top tier)
+
+A `Subheader` `Upgrade to Enterprise` with one sentence on what the tier adds, over a `Card` whose six perks sit in one bordered frame (`--shape-card`, `--border-default`) with continuous hairlines between rows and between the two columns, and every other row striped in `--bg-canvas` (by row, so both cells of a row share the stripe; one column under the container's `xl`). Each row holds its icon, its label and a check in `--info-mark`. The card footer reads `Learn more about` a small `Link` to pricing that opens in a new tab, at the start, and a primary `Contact sales` at the end (the tier is sold by the sales team). Show the next tier only; on the top tier the section is left out.
+
+### F. Invoices controls — `Subheader`, `CollectionControls` (required)
+
+A small `Subheader` `Invoices` over one `CollectionControls`, bound with `:property-filter-props` and `:preferences-props`: its filter (Invoice ID free text, Plan, Cycle and Status with options), then Refresh, Download CSV (the table's `exportCsv`, disabled with its reason when nothing matches) and the Preferences cog (page size 10, 25 or 50; columns), saved under `storageKey`. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters.
+
+### G. Invoices table — `DataTable`, `TableCellActions`, `TableCellStatus`, `useCollection` (required)
+
+One `useCollection` over the invoices, newest first, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: No., Invoice ID (left to right), Plan, Cycle, Seats, Billing date as a formatted date, Amount as `CurrencyAmount`, Payment method with its plate, Status as `TableCellStatus` (`paid` success, `refunded` secondary, `overdue` danger, each labelled from the copy), and a download icon button per row named `Download invoice <id>` that saves the invoice's `pdfHref` as `<id>.pdf`; an invoice with no `pdfHref` shows no button. Cycle reads `monthly` or `yearly` through the copy, and the Plan filter offers the plans the invoices hold.
+
+### H. No invoices and no match — `EmptyState`, `ListState` (conditional)
+
+An account with no invoice yet replaces the table with `No invoices yet` and a link to how billing works. Filters that hide every invoice fill the table's `#empty` slot with a `ListState` (`size="medium"`): `No matching invoices` and Clear filters.
+
+### I. Payment information — `StatusIndicator` (required on the Payment methods tab)
+
+A `Subheader` with Update, which opens the Update payment information drawer (K), over a `Card` of four-column `KeyValueList`: Billing email, Auto-renewal as a `StatusIndicator` (On or Off, never colour alone), Billing address and Tax ID (empty shows the empty-value marker).
+
+### J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
+
+A `Subheader` with Add payment method, which opens the Add payment method drawer (K), over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default emits at once; Remove asks in a `ConfirmDialog` first.
+
+### K. Payment drawers — `Drawer`, `SettingsGroup`, `Field`, `Input`, `PaymentCardForm`, `Checkbox`, `Alert` (required on the Payment methods tab)
+
+Update and Add payment method edit items of the Payment methods tab, so each opens a `large` `Drawer` over the tab, never a page of its own (`azion-ui-navigation`, N7). Both share one shell: a form with the title and one sentence in the `PanelHeader`, the fields in `SettingsGroup`s, a danger `Alert` with `saveError` over them, and Cancel and the submit (⌘ Enter) in the `PanelFooter`. A dirty Cancel, Escape or click outside asks through `useLeaveGuard` from `@aziontech/ui/use-leave-guard`.
+
+- **Update payment information:** Invoices (Billing email, required and checked as an address; Renew the plan automatically as a `Checkbox`) and Billing address (Address, Tax ID, optional). It opens with the values on the page; Save changes emits `update-payment-information` with them.
+- **Add payment method:** Card, a `PaymentCardForm` without the country field (card number with its brand, expiration date, security code and name on card, each checked by the form), and Charges (Make this the default card). It opens empty; Add payment method emits `add-payment-method` with the card.
+
+The first invalid field takes focus. The drawer waits for `saving`: its fields lock and the submit spins, it closes when `saving` ends with no `saveError`, and stays open with the entries kept when it ends with one.
+
+### Outcomes — through `toast`
+
+Set as default and Remove emit and wait: while the app's request runs it sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Try again, which emits the same event again. The drawers' saves only emit: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the sample plan, invoices, cards and payment information the block renders when every data prop is left out (and never while `loading` or `error` is set). Pass any of `invoices`, `paymentMethods`, `subscription` or `paymentInformation` and the block is in data mode: nothing else falls back to the sample, a missing plan shows Choose a plan, and a missing `updatedAt` hides the Updated time.
+The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the plan, invoices, cards and payment information the preview passes. The page never imports it: left out, `subscription` shows Choose a plan, `invoices` the empty card, `paymentMethods` the empty table, and `updatedAt` no Updated time. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `invoices`, `paymentMethods`, `subscription`, `paymentInformation`, `updatedAt`, `defaultQuery`, `tab`, `loading`, `error`, `pending`, `actionError`, `saving`, `saveError`, `labels`.
+Prop: `invoices`, `paymentMethods`, `subscription`, `paymentInformation`, `updatedAt`, `defaultQuery`, `tab`, `loading`, `error`, `pending`, `actionError`, `saving`, `saveError`, `labels`, `usage`.
 
 Event: `refresh`, `retry`, `set-default`, `remove`, `change-plan`, `view-usage`, `add-payment-method`, `update-payment-information`.
 
@@ -60,7 +100,7 @@ Every prop, event and type, with the go-live code: [account-billing/api.md](acco
 - Name the card by brand and last four everywhere: the plan card, the invoices and the methods table.
 - Keep the default card from being removed; ask for another default first by disabling Remove on it.
 - Keep the filter first, the export last but one and preferences last in the controls row.
-- Open Change plan, Add payment method and Update from their events, in a drawer over this page; the block links nowhere. No block ships the add payment method drawer yet: build it as a large `Drawer` with the card fields of `account/account-change-plan-drawer`'s payment card.
+- Open Change plan from its event, in the drawer of `account/account-change-plan-drawer` over this page; the block links nowhere. Add payment method and Update open the block's own drawers (K).
 
 ## Don't
 
@@ -72,7 +112,7 @@ Every prop, event and type, with the go-live code: [account-billing/api.md](acco
 
 - **Translate or reword through `labels`:** every string lives in `billing-copy.ts`; pass `labels` with any key (`{ tabInvoices: 'Faturas' }`) to replace it, and a function for a string that holds a value (`planName`, `usageResets`).
 - **Title:** `Billing`. **Tabs:** `Plan`, `Invoices`, `Payment methods`.
-- **Plan card:** `Pro Plan`, `No plan yet`, `Current Plan`, `Invoices`, `Usage`, `Change plan`, `Choose a plan`, `Each invoice includes all usage up to the last day of the month.`, `Upgrade to Enterprise`, `Learn more about`, `Pricing and plans`, `Contact sales`, `This account has no subscription yet. Choose a plan to start deploying beyond the free limits.`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
+- **Plan card:** `Pro plan`, `No plan yet`, `Current plan`, `Invoices`, `Usage`, `Change plan`, `Choose a plan`, `Each invoice includes all usage up to the last day of the month.`, `Upgrade to Enterprise`, `Learn more about`, `Pricing and plans`, `Contact sales`, `This account has no subscription yet. Choose a plan to start deploying beyond the free limits.`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
 - **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
 - **Payment methods:** `Set as default`, `Remove`; confirm `Remove payment method`; toasts `Mastercard •••• 1702 is now the default.`, `Visa •••• 4431 removed.`
 - **Payment drawers:** `Update payment information`, `Save changes`, `Payment information updated.`; `Add payment method`, `Name on card`, `Card number`, `Expiration date`, `Security code`, `Make this the default card`, `Visa •••• 4242 added.`; failures `The payment information wasn't saved.`, `The card wasn't added.`
@@ -95,7 +135,7 @@ Every prop, event and type, with the go-live code: [account-billing/api.md](acco
 - Error: the billing data did not load (`error` is set); a danger Alert with the message and Try again.
 - NoInvoices: no invoice yet (`invoices` is `[]`), on the Invoices tab; a flush empty state says when the first one appears.
 - NoMatch: a filter that matches no invoice (`defaultQuery` is Status = Overdue), on the Invoices tab; No matching invoices with Clear filters.
-- NoSubscription: data passed with `subscription` `null`; the plan card says so and offers Choose a plan.
+- NoSubscription: `subscription` is `null`; the plan card says so and offers Choose a plan.
 - PaymentMethods: the Payment methods tab (`tab` is `payment-methods`) with payment information and three cards.
 
 ## Related
@@ -108,12 +148,12 @@ Every prop, event and type, with the go-live code: [account-billing/api.md](acco
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — The first load on the Plan tab: the plan name and every value as skeletons, Change plan and Contact sales disabled.
-- `Error` — The billing data did not load: a danger Alert with Try again replaces the tab's content; Try again loads it. A 403 shows the permission state and a 404 not found instead.
-- `NoInvoices` — A new account before its first billing cycle closes, on the Invoices tab: a flush EmptyState that says when the first invoice appears.
-- `NoSubscription` — An account with no plan yet: the plan card is titled No plan yet and offers a primary Choose a plan that emits change-plan.
-- `NoMatch` — The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot is a ListState that says so and offers Clear filters.
-- `PaymentMethods` — The Payment methods tab: Payment information with Update, then the cards with the default one tagged; Set as default and Remove (after confirmation) apply at once with the sample and toast, and with your data they emit and their toasts wait for the app's `pending` and `actionError`.
+- `PaymentMethods` — Use to open on the Payment methods tab: payment information with Update, then the cards with the default one tagged, Set as default and Remove.
+- `NoSubscription` — Use for an account with no plan yet: the plan card is titled No plan yet and its primary button is Choose a plan.
+- `NoInvoices` — Use before the first billing cycle closes, on the Invoices tab: an empty card says when the first invoice appears.
+- `NoMatch` — Use when a filter hides every invoice: the table says so and offers Clear filters.
+- `Loading` — Use on the first load: the plan name and every value as skeletons, with Change plan and Contact sales disabled.
+- `Error` — Use when the billing data did not load: a danger alert with Try again replaces the tab's content; a 403 or a 404 shows its own state instead.
 
 Each variant is the same screen in another state: `get_block("account/account-billing", { variant })`, or the file under `blocks/account/account-billing/variants/`.
 
@@ -125,6 +165,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-billing/billing-card.ts`
 - `blocks/account/account-billing/billing-format.ts`
 - `blocks/account/account-billing/sample.ts`
+- `blocks/account/account-billing/sample-requests.ts`
 - `blocks/account/account-billing/billing-copy.ts`
 - `blocks/account/account-billing/parts/billing-card-drawer.vue`
 - `blocks/account/account-billing/parts/billing-drawer.vue`

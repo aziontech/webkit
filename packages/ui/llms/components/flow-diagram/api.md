@@ -1,6 +1,10 @@
 # Flow Diagram API
 
-> The sections of [Flow Diagram](../flow-diagram.md) this page holds in full: props, events and slots, the API of each part.
+> The sections of [Flow Diagram](../flow-diagram.md) this page holds in full: how it works, props, events and slots, the API of each part.
+
+## Overview
+
+**Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot.
 
 ## Props
 
@@ -19,7 +23,7 @@
 | `showPorts` | `boolean` | `true` | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
 | `ariaLabel` | `string` | `''` | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
 
-Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:orientation`, `v-model:positions`, `v-model:zoom`) are in [v-model](#v-model).
+Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:orientation`, `v-model:positions`, `v-model:zoom`) are in [v-model](../flow-diagram.md#v-model).
 
 ## Events
 

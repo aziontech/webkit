@@ -1,6 +1,6 @@
 # ViewEventsExplorer (`view/view-events-explorer`)
 
-> The events explorer (the app marks its Events navigation entry active): the controls row (a `PropertyFilter` whose tokens are the applied fields, the exclusions and the free-text search, then a bordered Period `Select`, the time zone, Refresh and Download CSV), and the explorer. The explorer is one horizontal `Resizable`: a collapsible fields pane (each field a column checkbox and a popover of its top values, grouped in an `Accordion` by category) beside the log: the Events, Errors and Avg request time summary, the stacked volume chart whose buckets filter the period on click or drag, and the event `DataTable`. Each row's detail `IconButton` (or a row click) opens the event document (its fields, the request's `Trace` with the critical path when the event carries spans, and the JSON) beside the log in the end pane of a `Resizable` when the explorer is wide enough, and in a `Drawer` when it is not. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. Its root carries data-layout-fill, so the main stops scrolling and the fields panel, the log and the document scroll on their own.
+> A log people explore over time: a filter and a period drive the totals, a volume chart and the rows, and one event opens beside the log in full. Use it to find what happened in traffic or audit events. For the log of one build or deployment, use `detail/detail-deployment-logs`.
 
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
@@ -48,7 +48,7 @@ What each part takes: [view-events-explorer/api.md](view-events-explorer/api.md#
 
 ## Data
 
-The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock. The block never imports it statically: only when `events` or `fields` is left out does it load the file with `import('../sample')` (holding its loading state until the sample events arrive, and never rendering them while `loading` or `error` is set), so a page that passes both ships no sample. The variants import the sample and pass it as props. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
+The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the events, fields and clock the preview and the variants pass; the block never reads it. With `events` left out the log says No events yet; with `fields` left out it shows the four fields every event has: Time, Level, Source and Event. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
 
 Prop / model: `events`, `fields`, `categories`, `buckets`, `summary`, `total`, `now`, `paging`, `moreRows`, `loadingMore`, `loading`, `error`, `v-model:filters`, `v-model:search`, `v-model:page`, `v-model:page-size`, `timeZone`, `match`, `v-model:exclusions`, `v-model:selected-key`, `labels`.
 
@@ -56,7 +56,7 @@ Slot: `toolbar`, `document-fields`.
 
 Event: `refresh`, `retry`, `select`, `load-more`.
 
-Pass `events` and `fields` (its own list) and the sample never loads; then delete `sample.ts`. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
+Pass `events` and `fields` (its own list), then you may delete `sample.ts` with the variants: the page imports neither. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
 
 **The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
 
@@ -81,18 +81,29 @@ Every prop, event and type, with the go-live code: [view-events-explorer/api.md]
 ## Don't
 
 - Don't navigate away to read one event; the document opens beside the log.
-- Don't add a second filter surface (a row of `Select`s, a filter bar in the fields panel) beside the Filter menu.
+- Don't add a second filter surface (a row of `Select`s, a filter bar in the fields panel) beside the property filter.
 - Don't hide the controls row or the summary when the log is empty.
-- Don't encode level by colour alone; the chart has a card with level names and counts, and the table shows level as text.
+- Don't encode level by colour alone; the chart's legend names each level, its tooltip counts them, and the table shows level as text.
 - Don't let a wide log scroll the page sideways.
 - Don't size the root with `calc(100dvh - …)`; `data-layout-fill` fits it to the layout's `main`.
-- Don't offer the query bar and the Filter menu at once; pick the one that fits the users.
+- Don't offer the query bar and the property filter at once; pick the one that fits the users.
 - Don't guess the meaning of a query that mixes AND and OR; say so and let the user fix it.
 - Don't let investigation tabs grow without a limit, and never close the last one.
 
 ## Copy
 
-In full on the API page: [view-events-explorer/api.md](view-events-explorer/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ filterAriaLabel: 'Filtrar eventos' }`) to replace it.
+- **Filter:** placeholder names what is filtered, e.g. "Filter events, hosts, paths or addresses"; `aria-label` "Filter events". No match: "No events match these filters", "Clear filters".
+- **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
+- **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
+- **Empty log:** title states the fact and the description says what to do, e.g. "No events in this window" with "Widen the period or clear a filter to see more of the log."
+- **Fields panel:** controls name the panel, e.g. "Hide the fields panel", "Show the fields panel".
+- **Document:** drawer title "Event"; close button "Close the event document".
+- **Query bar:** `aria-label` "Query events"; placeholder with one real example; the range "Events time range".
+- **Saved queries:** "Name the current query", Save, "Delete <name>"; empty "No saved queries yet. Name the current query to keep it."
+- **Tabs:** "New investigation", "Actions for <name>", Rename, Duplicate, "Close investigation"; limit "Up to 5 investigations stay open. Close one to start another."
+- **Document tools:** "Search in this event", "Filter by <field> <value>", "Exclude <field> <value>", "Copy the fields shown as JSON"; no match "No field matches “<text>”."
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
 
@@ -109,7 +120,7 @@ In full on the API page: [view-events-explorer/api.md](view-events-explorer/api.
 
 ## States
 
-- Default: live traffic with the summary, the chart and the log filled, and no filters applied; while the page refreshes (`loading` with `events`) the summary values and the chart show `Skeleton`s and the table its loading rows.
+- Default: `events` and `fields` given; live traffic with the summary, the chart and the log filled, and no filters applied; while the page refreshes (`loading` with `events`) the summary values and the chart show `Skeleton`s and the table its loading rows.
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
 - Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); each applied value shows as a `Field = value` token of the filter.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
@@ -130,14 +141,14 @@ In full on the API page: [view-events-explorer/api.md](view-events-explorer/api.
 ## Variants
 
 - `Default` — primary (the files below)
-- `Filtered` — Errors from the Security and Access Control sources: each applied value shows as a `Field = value` token of the filter, removable on its own.
-- `Empty` — A workspace with no traffic yet: the summary reads zero, the chart is flat and the log shows its No events yet state.
-- `NoMatch` — A free-text filter that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match these filters with Clear filters.
-- `Loading` — The first load: Skeletons hold the Events, Errors and Avg request time values and the chart band, and the event table shows its loading rows.
-- `Error` — The event log request failed: the fields panel stays, and the log pane shows a danger Alert that says the events did not load and offers Try again.
-- `Query` — A typed query bar: a `DateRangePicker` (relative ranges, an absolute range typed in the chosen time zone, Previous and Next) drives the period beside an always-visible Time zone `Select`, and `PropertyFilter` in query mode takes `level = Error AND host = api.example.com`, suggests fields, operators and values at the caret, explains an invalid query under the field and applies it on Enter. Saved queries (name, apply, delete) and Recent queries sit in two popovers beside the bar; the field values in the fields panel add or remove clauses of the query; the log, chart and times follow the chosen zone.
-- `Sessions` — Several investigations open as tabs above the explorer, each keeping its own filters, search and period: API errors is active, with All traffic and Security blocks beside it. New investigation adds a tab (up to five, then a message says to close one); the actions menu renames (also F2 or a double click, with an inline field: Enter keeps, Escape cancels), duplicates or closes the active one (also Delete on the focused tab).
-- `EventDocument` — An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as a `Field != value` token of the filter), and Copy that copies the fields shown as JSON; the full JSON document follows.
+- `Filtered` — Use to open the page already filtered, for example from a link: pass the values in `filters`.
+- `Empty` — Use when nothing was logged yet: pass `[]`. The totals read zero and the log says so.
+- `NoMatch` — Use to check a filter that hides every event: Clear filters brings them back.
+- `Loading` — Use while the first request runs: pass `loading` with no events.
+- `Error` — Use when the events could not load: pass the message or the typed API error in `error`, and answer `retry`.
+- `Query` — Use for people who type queries: a query bar with saved and recent queries takes the toolbar's place.
+- `Sessions` — Use when people follow several investigations at once: each tab keeps its own filters, search and period.
+- `EventDocument` — Use when people narrow the log from one event: search its fields, then filter by a value or exclude it.
 
 Each variant is the same screen in another state: `get_block("view/view-events-explorer", { variant })`, or the file under `blocks/view/view-events-explorer/variants/`.
 

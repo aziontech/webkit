@@ -1,6 +1,6 @@
 ---
 title: "Code Editor"
-description: "Use CodeEditor only when the person edits the code (its diff mode is for editing one side beside the original); to show code, config or JSON the person reads or copies, including read-only diffs, use CodeBlock, and fo…"
+description: "Use CodeEditor only when the person edits the code; to show code, config or JSON the person reads or copies, including read-only diffs, use CodeBlock, and for build, deploy or runtime log lines use LogViewer."
 import: "@aziontech/ui/code-editor"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/code-editor.json
 
 - Import: `import CodeEditor from '@aziontech/ui/code-editor'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app
 - API as JSON: [code-editor.json](code-editor.json)
 
 ## Usage
@@ -80,7 +81,7 @@ json_url: https://design.azion.run/components/code-editor.json
 - Free prose or a description: use `textarea`.
 - A stream of log lines: use `log-viewer`.
 - A form generated from a JSON schema: use `schema-form` (the arguments tab of a function pairs both).
-- In a docs Markdown page or the site's page JSON. CodeEditor is app-only: the person edits code in it, so it has no `DocMarkdown` tag and no page JSON entry. A docs page shows code as a code fence (`DocCodeGroup`); the site uses `CodeBlock`.
+- In a docs Markdown page or the site's page JSON. CodeEditor is app-only (rule `azion-ui-content-channels`): the person edits code in it, so it has no `DocMarkdown` tag and no page JSON entry. A docs page shows code as a code fence (`DocCodeGroup`); the site uses `CodeBlock`.
 
 ## Do
 

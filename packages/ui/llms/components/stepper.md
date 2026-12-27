@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/stepper.json
 - Import (dot notation): `import Stepper from '@aziontech/ui/stepper'`
 - Root only (tree-shakeable): `import StepperRoot from '@aziontech/ui/stepper-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [stepper.json](stepper.json)
 
 ## Usage
@@ -134,7 +135,7 @@ One dot, its title and description, and the connector down to the step below it.
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; `hover`, `focus-visible` and `disabled` on each step; the current step is `data-active`
 - `data-status` on `Stepper.Step` mirrors `status`: `pending` | `running` | `success` | `error`
 - `data-active` on the step the reader is on (unless it is `error` or `running`); `data-completed` on a `success` step that is not active
 - `data-active` on the root mirrors `modelValue`

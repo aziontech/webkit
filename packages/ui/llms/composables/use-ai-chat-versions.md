@@ -1,5 +1,7 @@
 # useAiChatVersions
 
+> Keeps earlier versions of a chat answer when a message is edited or tried again, and switches between them.
+
 Composable `@aziontech/ui/use-ai-chat-versions`. The signatures and option tables below are read from its typed source.
 
 ```ts

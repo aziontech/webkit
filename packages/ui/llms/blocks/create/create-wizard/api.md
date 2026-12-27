@@ -18,7 +18,7 @@ One `Wizard` labelled with the create label, `v-model` bound to the step index, 
 
 ### D. Where it runs — `Input`, `Item`, `Tag`, `Button` (required)
 
-The first step is a chooser, a `Wizard.Step` with `type="choice"`: the Wizard hides the page heading and the footer actions while it is on screen, and picking answers the step and moves on. The chooser is one centered column (`--container-md`): a header with the resource icon in a bordered box, the create label as the `h1` (`text-heading-xs`) and "Choose a policy to continue", then a large search `Input` and up to six host rows. The rows are one `radiogroup` named Policies; each row is an `Item variant="option"` (`clickable`, a native `button`) with `role="radio"` and `aria-checked`, which fills the chosen row and shows a check at its end; rows at rest carry no mark. The arrow keys only move the focus along the rows; Enter, Space or a click picks (`onRadioListFocusKeydown` from `@aziontech/ui/utils/radio-list`), because a pick leaves the step. A host missing the module the resource needs carries a small warning `Tag`. A chosen host past the first six is kept visible. A count line tells how many more match, a no-match line replaces the rows, and a Create policy row with a plus closes the list, outside the radio group. Under the list, one transparent small `Button` continues without a host.
+The first step is a chooser, a `Wizard.Step` with `type="choice"`: the Wizard hides the page heading and the footer actions while it is on screen, and picking answers the step and moves on. The chooser is one centered column (`--container-md`): a header with the resource icon in a bordered box, the create label as the `h1` (`text-heading-xs`) and "Select a policy to continue", then a large search `Input` and up to six host rows. The rows are one `radiogroup` named Policies; each row is an `Item variant="option"` (`clickable`, a native `button`) with `role="radio"` and `aria-checked`, which fills the chosen row and shows a check at its end; rows at rest carry no mark. The arrow keys only move the focus along the rows; Enter, Space or a click picks (`onRadioListFocusKeydown` from `@aziontech/ui/utils/radio-list`), because a pick leaves the step. A host missing the module the resource needs carries a small warning `Tag`. A chosen host past the first six is kept visible. A count line tells how many more match, a no-match line replaces the rows, and a Create policy row with a plus closes the list, outside the radio group. Under the list, one ghost small `Button` continues without a host.
 
 ### E. Module step — `Card`, `Alert`, `Field`, `Switch` (conditional)
 
@@ -26,7 +26,7 @@ Inserted only when the chosen host has the needed module off. A flush `Card` hol
 
 ### F. Field steps — `Card`, `Item`, `SettingsRow`, `Input`, `FieldError` (required)
 
-Each step's fields are `SettingsRow`s in an `Item.List` inside a flush `Card`, the same anatomy as a single page create. A large `Input` takes an `aria-label` matching the row title. Next validates only the current step: an empty required field gets `:required` and a `FieldError` with the message, cleared as soon as the field is edited.
+Each step's fields are `SettingsRow`s in an `Item.List` inside a flush `Card`, the same anatomy as a single page create. Add an Advanced step when the endpoint has optional settings. A large `Input` takes an `aria-label` matching the row title. Next validates only the current step: an empty required field gets `:required` and a `FieldError` with the message, cleared as soon as the field is edited.
 
 ### G. Choice cards — `RadioGroup` (optional)
 
@@ -44,12 +44,13 @@ The last step, read-only: four bands under small `Subheader`s (Where it runs, Ge
 
 Two steps, Project then Domain and deployment, with the last action reading "Create and deploy".
 
-- **Project.** The `create/create-resource-picker` band, copied from that block (the source of truth for the paged picker; change it there first): a flush `Card` titled Project, a lead sentence, a large fluid `ToggleGroup` of Existing project and New project, then either a searchable `Item` list paged five at a time with `Skeleton` rows and a small `ListState` under it for Load more and the no-match line, or a Name `Field`. In New mode the project is configured in place: a Cache Settings `Card` whose policy `Switch`es open their fields, and an Add an origin `SettingsRow` whose `Switch` opens a `RadioGroup variant="card"` of origin types and the type's fields. Each opened field is required only while its switch is on.
-- **Domain and deployment.** A read-back `Item` of the bound project with a transparent Change `Button` back to step one (the answer is kept); a Domain `Card` with a `ToggleGroup` of Free platform domain and Your own domain and a preview line of the address traffic arrives on; Environment as a `RadioGroup variant="card"` and Certificate as a `Select`; a Deployment `Card` with Create one or Use existing (the paged picker again); and a collapsed `SettingsGroup` titled Advanced holding only fields that have defaults.
+- **Project.** The `create/create-resource-picker` band, the same paged picker: a flush `Card` titled Project, a lead sentence, a large fluid `ToggleGroup` of Existing project and New project, then either a searchable `Item` list paged five at a time with `Skeleton` rows and a small `ListState` under it for Load more and the no-match line, or a Name `Field`. In New mode the project is configured in place: a Cache Settings `Card` whose policy `Switch`es open their fields, and an Add an origin `SettingsRow` whose `Switch` opens a `RadioGroup variant="card"` of origin types and the type's fields. Each opened field is required only while its switch is on.
+- **Domain and deployment.** A read-back `Item` of the bound project with a ghost Change `Button` back to step one (the answer is kept); a Domain `Card` with a `ToggleGroup` of Free platform domain and Your own domain and a preview line of the address traffic arrives on; Environment as a `RadioGroup variant="card"` and Certificate as a `Select`; a Deployment `Card` with Create one or Use existing (the paged picker again); and a collapsed `SettingsGroup` titled Advanced holding only fields that have defaults.
 - **Options.** `ServiceWizard` takes `projects` and `deployments`; each picker reads them reactively, so a list that arrives or changes after mount re-renders, keeps the chosen row in view and drops a choice that is no longer offered.
 - **After submit.** `ServiceWizard` sends no request: it emits `submit` (`event`, `ServiceWizardValues`) and takes `loading` and `error` (an error toast with Try again), as the access-list page does. Create and deploy shows its loading state while `loading` is on; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
 - **Header and leave dialog.** `ServiceWizard` takes `accountName`, `homeHref` and `leaveDescription` like the access-list page.
-- **Paged lists.** `projects` and `deployments` replace the sample lists. Load more emits `load-more` (`event`, `'projects' | 'deployments'`); while `loadingMore` names that list its placeholder rows show, and the next five rows appear when it clears.
+- **Lists.** `projects`, `deployments`, `errorPages` (the error pages Advanced can bind) and `storageLocations` (what a Storage origin can read from) default to `[]`; each control says when it has nothing to offer. `platformDomainSuffix` is the end of every free platform domain, `.azion.app` by default.
+- **Paged lists.** Load more emits `load-more` (`event`, `'projects' | 'deployments'`); while `loadingMore` names that list its placeholder rows show, and the next five rows appear when it clears.
 
 ### K. Leaving with typed work — `useLeaveGuard`, `ConfirmDialog` (required)
 
@@ -63,18 +64,18 @@ New in 6.0 and preview: its API may change in a minor release. When `stages` is 
 
 ## Data
 
-The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
+The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies, projects and deployments. The block never reads the sample: the variants import it and pass it as props. With no `policies` the chooser says there is none yet and keeps Create policy and Continue without a policy. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `policies` | `CreateWizardPolicy[]` | The policies Where it runs offers; `ready` says whether IP filtering is on in each. |
+| `policies` | `CreateWizardPolicy[]` | The policies Where it runs offers; `ready` says whether IP filtering is on in each. `[]` by default. |
 | `defaultStep` | `CreateWizardStep` | The step the wizard opens on; `where-it-runs` by default. |
 | `defaultPolicy` | `string` | The policy already picked; empty, Where it runs waits for an answer. |
 | `defaultValues` | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from. |
 | `loading` | `boolean` | The create request is in flight; Create access list spins and the wizard locks. |
 | `error` | `string` | Why the request failed, the description of the error toast with Try again. |
 | `stages` | `CreateWizardStage[]` | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
-| `accountName` | `string` | The account in the header; left out, the catalog's sample account. |
+| `accountName` | `string` | The account in the header; left out, a neutral avatar. |
 | `homeHref` | `string` | Where the brand links; `/home` by default. |
 | `leaveDescription` | `string` | Replaces the message of the Unsaved changes dialog. |
 | `listHref` | `string` | Where the list crumb links; `/access-lists` by default. |
@@ -94,6 +95,7 @@ To go live, render the block from a page that owns the policies and the request:
   import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
   import { useRouter } from 'vue-router'
 
+  import { useCreateAccessList, usePolicies } from '@/api'
   import CreateWizard, { type CreateWizardSubmission } from './create-wizard.vue'
 
   const router = useRouter()
@@ -117,4 +119,4 @@ To go live, render the block from a page that owns the policies and the request:
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and every import of it.

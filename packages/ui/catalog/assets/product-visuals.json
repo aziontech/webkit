@@ -169,6 +169,12 @@
    "category": "dns"
   },
   {
+   "name": "environment-summary",
+   "type": "fragment",
+   "product": "platform",
+   "category": "platform"
+  },
+  {
    "name": "firewall-function",
    "type": "fragment",
    "product": "firewall",
@@ -289,6 +295,12 @@
    "category": "storage"
   },
   {
+   "name": "personal-tokens-list",
+   "type": "fragment",
+   "product": "platform",
+   "category": "platform"
+  },
+  {
    "name": "real-time-events-filter",
    "type": "fragment",
    "product": "real-time-events",
@@ -359,6 +371,24 @@
    "type": "fragment",
    "product": "sql-database",
    "category": "storage"
+  },
+  {
+   "name": "sso-sign-in",
+   "type": "fragment",
+   "product": "platform",
+   "category": "platform"
+  },
+  {
+   "name": "team-permissions",
+   "type": "fragment",
+   "product": "platform",
+   "category": "platform"
+  },
+  {
+   "name": "variables-list",
+   "type": "fragment",
+   "product": "platform",
+   "category": "platform"
   },
   {
    "name": "waf-allowed-rule",

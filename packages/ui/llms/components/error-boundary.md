@@ -117,7 +117,6 @@ json_url: https://design.azion.run/components/error-boundary.json
 - Container queries: none of its own; the `Alert` is `@container/alert` and moves its action under the copy in a narrow region.
 - Narrow (≤ 640 px or a narrow container): the action wraps under the text (from `alert`).
 - Touch: the Try again button is 40 px; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 
@@ -126,8 +125,6 @@ json_url: https://design.azion.run/components/error-boundary.json
 | `errorBoundary.title` | This section failed to load | `title` |
 | `errorBoundary.description` | Something went wrong while showing this part of the page. The rest of the page still works. | `description` |
 | `errorBoundary.retry` | Try again | `retryLabel` |
-
-- Formatting: none.
 
 ## Examples
 

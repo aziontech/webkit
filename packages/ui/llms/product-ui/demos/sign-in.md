@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/auth/sign-in"
 
 > Every page an account needs before the console: sign in, reset the password, sign up, check the inbox, verify a code and accept an invitation. The pages share one card and lead into each other.
 
-- Install: `npx @aziontech/ui add flow/sign-in` (42 files)
+- Install: `npx @aziontech/ui add flow/sign-in` (44 files)
 - Open: https://design.azion.run/demos/console/auth/sign-in
 - MCP: `search_demos("sign in")`
 
@@ -50,11 +50,11 @@ demo_url: "https://design.azion.run/demos/console/auth/sign-in"
 
 ## Blocks
 
-- [`auth/auth-sign-in`](../../blocks/auth/auth-sign-in.md): The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it.
+- [`auth/auth-sign-in`](../../blocks/auth/auth-sign-in.md): The signed-out screens of an app, frame included: sign in, sign up, reset password, check your inbox, MFA, OAuth and device authorization, personal token and invites.
 
 ## Files
 
-The command writes 42 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
+The command writes 44 files: the pages and shared files below, the copies of 1 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

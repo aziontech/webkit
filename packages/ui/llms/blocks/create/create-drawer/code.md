@@ -17,3 +17,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-drawer/parts/nested-form-drawer.vue`
 - `blocks/create/create-drawer/parts/submit-button.vue`
 - `blocks/create/create-drawer/parts/unsaved-changes-dialog.vue`
+- `blocks/create/create-drawer/parts/origins-page.vue`

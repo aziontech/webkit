@@ -1,5 +1,7 @@
 # useUnsavedChanges
 
+> Tells whether a form differs from its saved values, and saves, discards or asks before the page closes.
+
 Composable `@aziontech/ui/use-unsaved-changes`. The signatures and option tables below are read from its typed source.
 
 ```ts

@@ -1,12 +1,8 @@
 # CreateDrawer API (`create/create-drawer`)
 
-> The sections of [CreateDrawer](../create-drawer.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+> The sections of [CreateDrawer](../create-drawer.md) this page holds in full: Building blocks, Data, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
-
-## Asked as
-
-create domain; add domain; create domain form; add domain drawer; edit domain; new domain; create drawer; custom domain; criar domínio; adicionar domínio; novo domínio; create in drawer; add record; add environment; criar em gaveta; form drawer; side drawer form; add item drawer; edit drawer; dns record form; nested resource form; gaveta de formulário; adicionar registro; formulário lateral; add origin drawer; form in drawer; formulário em gaveta; nested drawer; stacked drawers; drawer on drawer; create related item; create option in select; child form; gaveta aninhada; gavetas empilhadas; criar item relacionado; add page; create connector in drawer; build and deployment; build deployment settings; deployment settings; deployment defaults; deploy configuration; workload deployment defaults; build settings; configurações de build; configurações de deploy; implantação; create deployment settings; deployment settings drawer; criar configuração de deploy; certificate; upload certificate; tls certificate; pem; certificate expiry; certificado; importar certificado; certificado tls; create environment; environment form; ip allowlist; branch tracking; function instance; function arguments; schema form in drawer; criar ambiente; instância de função; edit loading; load error in drawer; carregando instância
+On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
 
 ## Building blocks
 
@@ -68,13 +64,13 @@ The reusable child drawer for a missing item, opened from a `Select` footer opti
 
 ## Data
 
-The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
+The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the sample environments, certificates and items. The block never reads the sample: the variants import it and pass it as props. With no `environments` the Environment select offers only Create environment; with no `certificates` the Certificate select offers only the free platform certificate.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). AddRecord also edits: pass `record` (`AddRecordValues`) and it reads Edit record with those values and Save, and `trigger="false"` when a list's own Add record button or row menu opens it through `v-model:open`. FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Try again replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Try again); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. Certificate takes `default-values` (`name`, `kind`, `certificate`, `privateKey`; pass `{}` to open blank, left out the sample renders) and `now`, the moment the expiry is counted from (left out, the `ConfigProvider` `now`, else the clock when the drawer opens). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`, `connected-environments` and `certificates`, the option lists of the Add domain drawer under it; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). AddRecord takes `zone`, the domain of the zone: it is the addon after Name and is named in the description. AddRecord also edits: pass `record` (`AddRecordValues`) and it reads Edit record with those values and Save, and `trigger="false"` when a list's own Add record button or row menu opens it through `v-model:open`. FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Try again replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Try again); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. Certificate takes `default-values` (`name`, `kind`, `certificate`, `privateKey`; left out, it opens blank) and `now`, the moment the expiry is counted from (left out, the `ConfigProvider` `now`, else the clock when the drawer opens). The drawers never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `environments` | `CreateDrawerEnvironment[]` | Every environment of the account, listed in the Environment select. |
+| `environments` | `CreateDrawerEnvironment[]` | Every environment of the account, listed in the Environment select. `[]` by default. |
 | `connectedEnvironments` | `string[]` | The environments the resource already publishes to; picking another one says it connects it. |
 | `certificates` | `CreateDrawerCertificate[]` | The certificates Bring my own domain can pick; the one covering the address is preselected. |
 | `defaultValues` | `Partial<CreateDrawerValues>` | The values the form opens on (the edited domain); every open resets to them. |
@@ -87,6 +83,7 @@ The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, Depl
 | `environmentOpen` (`v-model:environment-open`) | `boolean` | Set when Create environment is picked; the page opens its Create environment drawer, and an environment it then adds to `environments` is selected. |
 | `loading` | `boolean` | The save is in flight: the fieldset locks and the footer button spins. |
 | `error` | `string` | Why the save failed, shown in the danger `Alert` with Try again above the footer; the values stay. |
+| `labels` | `CreateDrawerLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -94,7 +91,11 @@ The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, Depl
 | `update:open` | `(open)` | The trigger, or Cancel, the close button, the overlay or Escape once the guard allows it. |
 | `update:environmentOpen` | `(open)` | The Create environment action at the foot of the Environment select. |
 
-The `trigger` slot replaces the Add button (an environment menu, a row menu) and receives `open` to call.
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `trigger` | `{ open: () => void }` | Replaces the Add button; call open to show the drawer. |
+
+The `trigger` slot replaces the Add button and receives `open` to call. Put the menu that starts the task there: the same Add domain form opens from Add environment in the resource's environment menu, with `title` set to Add environment, and from Edit in a domain's row menu (the EditDomain variant).
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -103,6 +104,7 @@ To go live, render the block from a page that owns the request and pass what it 
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
 
+  import { useCreateDomain, useDomainOptions } from '@/api'
   import CreateDrawer, { type CreateDrawerSubmission } from './create-drawer.vue'
 
   const { environments, certificates, connected } = useDomainOptions()
@@ -135,13 +137,13 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete the `sample.ts` import of `create-drawer.vue`.
+Then delete `sample.ts` and every import of it.
 
 An environment added to `environments` is selected only after the user chose Create environment; a list that loads or refreshes never changes the choice.
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/drawer-copy.ts`; pass `labels` with any key (`{ title: 'Adicionar domínio' }`) to replace it. Every part of the block (the record, certificate, environment, deployment settings, function instance, origins and custom pages drawers, and the nested form drawer) takes the same `labels`.
+- **Translate or reword through `labels`:** every string lives in `lib/drawer-copy.ts`; pass `labels` with any key (`{ title: 'Adicionar domínio' }`) to replace it. Every part of the block (the record, certificate, environment, function instance, origins and custom pages drawers, and the nested form drawer) takes the same `labels`.
 - **Trigger and title:** one string, `Add <object>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used ("Edit domain").
 - **Commit:** "Add" when the drawer creates, "Save" when it edits; never the trigger's full label, so two controls never share one accessible name.
 - **Delete:** the confirm names the item and what deleting it does ("resize-product-images stops running on this resource. The function itself is kept."), commits with `Delete <object>` and ends in a toast "resize-product-images deleted.".
@@ -156,17 +158,15 @@ An environment added to `environments` is selected only after the user chose Cre
 ## Variants
 
 - `Default` — primary (the files of the block page)
-- `AddEnvironment` — The same form opened from Add environment in the resource environment menu, titled and saved as Add environment.
-- `EditDomain` — Edit from a domain row menu: the drawer opens on www.example.com as a domain of its own with `mode="edit"`, so the Certificate select shows with example.com wildcard and the footer reads Save.
-- `AddRecord` — Closed until Add record opens it, here as a DNS zone renders it: Name with the zone as an addon, Record type, TTL, Value with the placeholder and helper of the selected type, and Description under Settings; Policy type under Policy, with Weight appearing only for the weighted policy. Save on an empty form flags Name and Value as required.
-- `ItemRows` — An in-context add whose body is the settings layout: an Origins page inside the storefront resource whose heading action opens a large right-side drawer, and inside it section-titled groups of `Item` rows, each a small heading over a flush `Card`, saved together by the one Add origin in the footer. An origin lives inside its resource, so it adds in a drawer; a first-level resource such as a service creates on a page instead. General, Connection and Options are the sections. The drawer clears its fields and errors each time it opens, so its content stays in place while it closes. Name and Protocol flag only after Add origin is pressed. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `Switch` and `FieldError`. The page is a page body for ConsoleLayout.
-- `NestedDrawer` — A create drawer whose select needs another item of the same resource that may not exist yet: the Custom pages page of the storefront resource opens a large Add page drawer, and the Create connector action row pinned to the foot of its Connector select opens `parts/nested-form-drawer.vue`, a reusable medium drawer stacked above it with its own form, footer, leave guard and Keep editing / Discard changes dialog. Page and connector both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child closes it and selects the new connector back into the page; with `saving` set, Create spins first, and an `error` keeps the child open with Try again. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `FieldError` and `Alert`. The page is a page body for ConsoleLayout.
-- `DeploymentSettings` — The drawer that creates a Deployment Setting, opened from the Create deployment settings heading action of a Build and deployment settings panel. A form drawer with the title and its description, a General section with the required Name, an optional Description and the Active switch, and a Routing and policy section with the Strict or Flexible binding policy, the Single or Versioned deployment version policy and the Share across services switch, then a submit footer. The form resets every time the drawer opens, never on close, and Name only reads as required once the form is submitted empty. Built from `SettingsGroup`, `Drawer`, the `Panel` parts, `Field` with `Input`, `Textarea` and `Switch` choice cards, `RadioGroup`, `Field.Legend`, `FieldError`, `Hint` and `Button`.
-- `Certificate` — Create certificate: a Server certificate or Trusted CA `ToggleGroup`, a PEM `Textarea` with Upload file, a details panel read from the pasted certificate (issued to, issued by, valid from, and the expiry with a `StatusIndicator` that warns within 30 days and blocks an expired one) and, for a server certificate, the private key; opened with a sample certificate pasted and the key empty.
-- `CreateEnvironment` — Create environment: Name, Description, a Deployment policy and a Robots policy Select whose helpers say what each choice does, an IP allowlist Switch that reveals a Textarea of IPv4 addresses and CIDR ranges checked on submit, and a Branch tracking Switch that reveals the match Mode and the Branch match. It opens on its own at large size, or stacked at medium size above Add domain from the Environment select's Create environment option, and the new environment comes back selected.
-- `FunctionInstance` — Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments. A function with no schema properties takes JSON only. The drawer is controlled (`functions`, `saving`, `error` with Try again), and each row's Delete emits `delete`, confirmed here in a `ConfirmDialog` that names the instance and what deleting it does, with a danger Delete function instance and a toast naming it once deleted.
-- `InstanceLoading` — Edit function instance while the instance's arguments load (`instance-loading` with `edit-key`): the title and footer stay, a busy `status` region of `Skeleton`s shaped like the General and Arguments groups holds the form, and Save is disabled with its reason, so nothing half-loaded can be sent.
-- `InstanceError` — Edit function instance after the instance failed to load (`instance-error`): a danger `Alert` titled Could not load resize-product-images with the reason and Try again replaces the form, Save stays disabled with its reason, and Try again emits `retry` with the instance; once the app clears the error and loading ends, the form fills from `instances`. A typed error picks the state by status: 401 or 403 says the person cannot edit it, 404 or 410 that it no longer exists, both without Try again.
-- `SaveError` — Add domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Try again.
+- `EditDomain` — Use to edit an item from its row menu: pass `defaultValues` and `mode="edit"`.
+- `AddRecord` — Use to add or edit a DNS record in a zone: the fields follow the record type.
+- `ItemRows` — Use when the form reads better as rows, like a settings page: here an origin of a resource.
+- `NestedDrawer` — Use when a select needs an item that may not exist yet: a second drawer creates it and selects it back.
+- `Certificate` — Use to import a TLS certificate: the drawer reads the pasted PEM text and shows its expiry.
+- `CreateEnvironment` — Use to create an environment, on its own or stacked over Add domain.
+- `FunctionInstance` — Use to add, edit or delete a function instance: its arguments follow the schema of the function.
+- `InstanceLoading` — Use while the item being edited loads: skeletons hold the form and Save stays off.
+- `InstanceError` — Use when the item being edited could not load: the reason and Try again replace the form.
+- `SaveError` — Use when the save failed: pass `error`; the drawer stays open with every value.
 
 Each variant is the same screen in another state: `get_block("create/create-drawer", { variant })`, or the file under `blocks/create/create-drawer/variants/`.

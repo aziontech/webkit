@@ -3,11 +3,7 @@ import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
 import type { RevocationListsCopy } from './view-revocation-lists.revocation-lists-copy'
 import { STATUS_OPTIONS, statusLabel } from './view-revocation-lists.revocation-status'
-import type {
-  RevocationList,
-  RevocationListStatus,
-  RevocationListValues
-} from './view-revocation-lists.vue'
+import type { RevocationList, RevocationListStatus } from './view-revocation-lists.vue'
 
 export type RevocationListRow = RevocationList & { status: RevocationListStatus }
 
@@ -47,23 +43,6 @@ export const revocationListComparators: Record<
   usedBy: (a, b) => a.usedBy.length - b.usedBy.length,
   status: (a, b) => STATUS_OPTIONS.indexOf(a.status) - STATUS_OPTIONS.indexOf(b.status)
 }
-
-export const sampleRowFrom = (
-  values: RevocationListValues,
-  modifiedAt: number,
-  id: string,
-  base?: RevocationList
-): RevocationList => ({
-  id: base?.id ?? id,
-  name: values.name,
-  issuer: values.issuer,
-  lastUpdate: values.lastUpdate,
-  nextUpdate: values.nextUpdate,
-  revokedCount: values.revokedCount,
-  usedBy: base?.usedBy ?? [],
-  modifiedAt: new Date(modifiedAt),
-  modifiedBy: 'Jane Doe'
-})
 
 export const revocationListProperties = (
   copy: RevocationListsCopy,

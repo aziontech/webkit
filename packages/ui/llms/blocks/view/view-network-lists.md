@@ -1,11 +1,11 @@
 # ViewNetworkLists (`view/view-network-lists`)
 
-> The Network Lists page and the page of one list. The list page is the console list shape: a medium `PageHeader` with Documentation and Create network list, then `CollectionControls` (a filter over Name, Type, Status and Last editor, Refresh, Download CSV and preferences) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus`, then ID, Type (IP/CIDR, ASN or Countries), Entries as `TableCellTags` counted in addresses, ASNs or countries, and Last modified with its author; the row menu holds View details, Clone and Delete. Delete asks in a `ConfirmDialog` that takes the list's name as its confirmation phrase. The detail page (the network-list-detail part) shows the facts in a `KeyValueList` card, the entries in a bordered `Table` and a Danger zone with Delete. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.
+> The Network Lists page of the console and the page of one list: the IP addresses, ASNs or countries that firewall rules match. Use it for that product or for any short list of named sets of values. For lists of certificates that expire, use `view/view-revocation-lists`.
 
 - Surface: app
 - Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-network-lists")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
@@ -76,7 +76,26 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## Data
 
-`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the sample in `sample.ts` renders and Delete removes a sample row. With records passed the block only emits: `create`, `delete`, `refresh`, `retry` and `row-action` (`view`, `duplicate`). The detail part takes one record as `list` and emits `delete` and `retry`. Both read `loading` and `error`; Delete reads `deleting` and `deleteError`. `createDisabledReason` disables Create network list (heading and empty state) with its text as the reason, still focusable, for an app where creating is not available.
+`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the page says No network lists yet. The block only emits; the app removes the row and ends `deleting`, which closes the dialog. `sample.ts` holds the lists the preview and the variants pass. The detail part takes one record as `list` and emits `delete` and `retry`. With no `list` and nothing loading or failed, it says Network list not found. It reads `loading`, `error`, `deleting` and `deleteError` as the page does.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `networkLists` | `NetworkList[]` | The lists; filtered, sorted and paged in the browser. Left out, the list is empty. |
+| `loading` | `boolean` | A request is in flight: with no rows it is the first load, with rows a refresh. |
+| `error` | `string` | Why the lists could not load; a danger alert with Try again replaces the table. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog in place of the warning. |
+| `createDisabledReason` | `string` | Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason. |
+| `labels` | `ViewNetworkListsLabels` | Copy that replaces the English defaults, key by key. |
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create network list, in the heading or the empty state. |
+| `delete` | `(event, list)` | The delete dialog was confirmed. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the alert of a failed load. |
+| `row-action` | `(event, { value, list })` | An entry of the row menu (`view` or `duplicate`). |
 
 ## Do
 
@@ -109,7 +128,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## States
 
-- Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
+- Default: `networkLists` with lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete emits after the confirmation; the preview then removes the row.
 - Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
 - Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
@@ -117,6 +136,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 - Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
 - DetailLoading: the facts and the entries show skeletons.
 - DetailError: a danger `Alert` with Try again in place of the body.
+- DetailNotFound: no `list`; the heading reads Network list and the body says Network list not found.
 
 ## Related
 
@@ -128,13 +148,14 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 ## Variants
 
 - `Default` — primary (the files below)
-- `Empty` — No network list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create network list.
-- `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.
-- `NoMatch` — A search that matches no list: the filter keeps its token and the table says No matching network lists with Clear filters.
-- `Detail` — The page of one list: its name and type in the heading, the facts card (Type, Status, ID, Last modified), the entries table and the Danger zone.
-- `DetailLoading` — The detail page while the list loads: the facts and the entries show their skeletons.
-- `DetailError` — The list could not load: a danger Alert with Try again takes the page body.
+- `Empty` — Use when the account has no list: pass `[]`. The empty state holds the one Create.
+- `Loading` — Use while the first request runs: pass `loading` with no rows.
+- `Error` — Use when the lists could not load: pass the message in `error`, and answer `retry`.
+- `NoMatch` — Use to check a filter that hides every row: Clear filters brings the rows back.
+- `Detail` — Use for the page of one list: pass it in `list` to the detail part.
+- `DetailLoading` — Use while one list loads: pass `loading` to the detail part.
+- `DetailError` — Use when one list could not load: pass the message in `error`, and answer `retry`.
+- `DetailNotFound` — Use when the list was deleted or the link is wrong: pass no `list`, with nothing loading.
 
 Each variant is the same screen in another state: `get_block("view/view-network-lists", { variant })`, or the file under `blocks/view/view-network-lists/variants/`.
 

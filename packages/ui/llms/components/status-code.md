@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/status-code.json
 
 - Import: `import StatusCode from '@aziontech/ui/status-code'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [status-code.json](status-code.json)
 
 ## Usage
@@ -79,16 +80,11 @@ json_url: https://design.azion.run/components/status-code.json
 ## Right-to-left
 
 - Layout: the pill renders `dir="ltr"` so `GET 404` keeps its order inside right-to-left text; it uses logical gap only.
-- Icons: none.
-- Keyboard: none.
 - User data: the method and code are Latin protocol tokens, isolated with `dir="ltr"`.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: `whitespace-nowrap` and `shrink-0`; at most about 9 characters wide, so it fits a 320 px column and a narrow table cell.
-- Touch: not interactive.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Examples
 

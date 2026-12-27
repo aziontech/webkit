@@ -1,12 +1,16 @@
 # Console Layout API
 
-> The sections of [Console Layout](../console-layout.md) this page holds in full: props, events and slots, the API of each part.
+> The sections of [Console Layout](../console-layout.md) this page holds in full: how it works, props, events and slots, the API of each part.
+
+## Overview
+
+The navigation is data (`navigation`), the active row follows the current route, and the page body is the default slot inside the layout's `<main>`. Platform blocks are only page bodies in this slot, never the chrome.
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `navigation` | `ConsoleLayoutNavGroup[]` | `[]` | The navigation tree: groups (`{ id?, label?, icon?, pinned?, items, groups? }`, where `groups` are labelled groups inside the group: the activity bar opens them under its button, the plain rail lists them in its place; `pinned` puts the group's button at the foot of the activity bar, apart from the product groups) of rows, each `{ id, label, lang?, icon?, href?, tagValue?, disabled?, kind?, children?, groups? }` (`lang` marks a label in another language than the page, on the row and its rail tooltip); an in-app `href` is followed with the app's router. |
+| `navigation` | `ConsoleLayoutNavGroup[]` | `[]` | The navigation tree: groups (`{ id?, label?, icon?, pinned?, items, groups? }`, where `groups` are labelled groups inside the group: the activity bar opens them under its button, the plain rail lists them in its place; `pinned` puts the group's button at the foot of the activity bar, apart from the product groups) of rows, each `{ id, label, lang?, icon?, href?, tagValue?, disabled?, type?, children?, groups? }` (`lang` marks a label in another language than the page, on the row and its rail tooltip); an in-app `href` is followed with the app's router. |
 | `activeKey` | `string` | `''` | Id of the current row. Empty matches the current route against each row's `href`. |
 | `breadcrumbs` | `BreadcrumbItemData[]` | `[]` | The trail shown in the header (while compact, hidden below a 28rem header); each is `{ label, href? }` and the last one is the current page. |
 | `home` | `string` | `'/'` | Where the brand mark links. |
@@ -17,7 +21,7 @@
 | `activityBar` | `boolean` | `false` | Shows the navigation as two bars, both at the layout's full height beside the content: an icon bar that never collapses, with the symbol, one button per group (its `id`, `label` and `icon`) and the account, and the sidebar with the open group's labelled groups (its own rows, then its `groups`), which collapses. |
 | `navigationCollapsible` | `'offcanvas' \| 'icon' \| 'column'` | `'offcanvas'` | How the rail collapses on wide layouts: `'offcanvas'` takes it out of the layout (with the edge affordance that brings it back), `'icon'` keeps it as an icon rail (the Sidebar's `collapsible`). It has no effect while compact, where the rail is a drawer. |
 
-Two-way values (`v-model:searchOpen`, `v-model:toolsOpen`, `v-model:navigationOpen`, `v-model:activityKey`) are in [v-model](#v-model).
+Two-way values (`v-model:searchOpen`, `v-model:toolsOpen`, `v-model:navigationOpen`, `v-model:activityKey`) are in [v-model](../console-layout.md#v-model).
 
 ## Events
 

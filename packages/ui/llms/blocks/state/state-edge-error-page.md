@@ -1,6 +1,6 @@
 # StateEdgeErrorPage (`state/state-edge-error-page`)
 
-> The page Azion serves to a visitor of a customer's site when a request fails: a standalone page, no Azion product chrome, no account actions. Left-aligned and diagnostic: the `StatusCode` with its reason phrase, a title in plain words, the request path You → Azion → Application drawn with `FlowDiagram` (one data card per hop, `uniform` so every card has the same width and height, each with its status dot and text; one `orientation="responsive"` diagram, side by side when the row fits and stacked when it does not), What happened? and What can I do? side by side, Try again or Go to home page with Go back, then the request details in a `KeyValueList` (request ID with `CopyButton`, `Timestamp` in UTC, data center, host) and a Served by `Brand` footer. Azion here is Azion's infrastructure; the Application is the site's application, on Azion's infrastructure or on the customer's own servers. The primary is the 502 (application unreachable); variants cover 504, 500, 503, 403 (blocked by the site's firewall), 429 and 404. Azion's own console, site and docs use `state/state-error-page` instead.
+> The page Azion serves to a visitor of a customer's site when a request fails: the code, the path You, Azion, Application, what happened, what to do and the request details. It has no console frame and no account actions. For errors in Azion's own console, site or docs, use `state/state-error-page`.
 
 - Surface: edge
 - Source: `blocks/state/state-edge-error-page/state-edge-error-page.vue` in `@aziontech/ui`
@@ -53,7 +53,7 @@ Under them, two `Button`s at most. The first is Try again (reloads the address) 
 
 ### D. Request details — `KeyValueList`, `CopyButton`, `Timestamp`
 
-Four facts in a two-column `KeyValueList` (one column on a phone): the request ID with a `CopyButton`, the time as a `Timestamp` in UTC, the Azion data center and the host. These are what the site owner needs to find the request in their logs.
+Four facts in a two-column `KeyValueList` (a value that does not fit half a row takes the whole row): the request ID with a `CopyButton`, the time as a `Timestamp` in UTC, the Azion data center and the host. These are what the site owner needs to find the request in their logs.
 
 ### E. Footer — `Brand`
 
@@ -70,12 +70,13 @@ The block fetches nothing: Azion fills the props from the request it failed to s
 | `title` | `string` | What happened, in the visitor's words; the page's `h1`. |
 | `cause` | `string` | The answer to What happened? |
 | `advice` | `string` | The answer to What can I do?; never an account action. |
-| `host` | `string` | The host the visitor asked for; the Application hop and the Host fact. |
-| `requestId` | `string` | The request ID to quote. |
-| `time` | `string` | When the request was answered, ISO 8601. |
-| `location` | `string` | The Azion data center, its place then its code (`Ashburn, US (IAD)`); the Azion hop and its fact. |
+| `host` | `string` | The host the visitor asked for; the Application hop and the Host fact. Empty hides the fact. |
+| `requestId` | `string` | The request ID to quote; empty hides the fact. |
+| `time` | `string` | When the request was answered, ISO 8601; empty hides the fact. |
+| `location` | `string` | The Azion data center, its place then its code (`Ashburn, US (IAD)`); the Azion hop and its fact. Empty hides the fact. |
 | `path` | `StateEdgeErrorPagePath` | `{ visitor, azion, application }`, each `{ status, severity }`. |
 | `recovery` | `'retry' \| 'home'` | The first button: Try again, or Go to home page. |
+| `labels` | `StateEdgeErrorPageLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -115,7 +116,7 @@ The block fetches nothing: Azion fills the props from the request it failed to s
 - The request path is a `FlowDiagram` (`role="group"`) named by the Request path heading (`aria-labelledby`), holding a list of hops; each card's Details button opens its explanation (`aria-expanded`). The connectors are decorative, and a hidden list reads the connections.
 - Severity is never colour alone: every status dot has its label.
 - Long hosts truncate on a phone and wrap in the details; hosts and IDs sit in `<bdi>` so they keep their order on right-to-left pages.
-- The phone and wide layouts of the path are the same content; the hidden one is `display: none`, so a screen reader hears it once.
+- One responsive `FlowDiagram` draws the path at every width, so a screen reader hears it once.
 
 ## States
 
@@ -136,12 +137,12 @@ The block fetches nothing: Azion fills the props from the request it failed to s
 ## Variants
 
 - `Default` — primary (the files below)
-- `ApplicationTimeout` — 504: Azion reached the application, but it did not answer in time. The Application hop reads Timed out; Try again and Go back.
-- `ApplicationError` — 500: the application answered with an error while building the page. The Application hop reads Error; Try again and Go back.
-- `ApplicationUnavailable` — 503: the application is down for maintenance or too busy. The Application hop reads Unavailable; the copy says the site usually comes back on its own.
-- `Blocked` — 403: a firewall or WAF rule the site owner set on Azion matched the request, so it never reached the application. The Azion hop reads Blocked and the Application Not reached; Go to home page and Go back, and the advice is to contact the site owner with the request ID.
-- `RateLimited` — 429: the visitor's connection sent more requests than the site allows. The Azion hop reads Rate limited and the Application Not reached; wait a minute, then Try again.
-- `NotFound` — 404: the application has no page at the address. Every hop worked and the Application reads Not found; Go to home page and Go back.
+- `ApplicationTimeout` — 504. Use it when Azion reached the application but it did not answer in time.
+- `ApplicationError` — 500. Use it when the application answered with an error.
+- `ApplicationUnavailable` — 503. Use it when the application is down for maintenance or too busy, and usually comes back on its own.
+- `Blocked` — 403. Use it when a firewall rule the site owner set stopped the request before the application.
+- `RateLimited` — 429. Use it when the visitor sent more requests than the site allows.
+- `NotFound` — 404. Use it when every hop worked but the application has no page at the address.
 
 Each variant is the same screen in another state: `get_block("state/state-edge-error-page", { variant })`, or the file under `blocks/state/state-edge-error-page/variants/`.
 
@@ -151,3 +152,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 
 - `blocks/state/state-edge-error-page/state-edge-error-page.vue` (`Default`)
 - `blocks/state/state-edge-error-page/edge-error-page-copy.ts`
+- `blocks/state/state-edge-error-page/sample.ts`

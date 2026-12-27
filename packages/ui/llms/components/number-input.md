@@ -136,15 +136,15 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the input; `ArrowUp`/`ArrowDown` increment/decrement by `step`; `PageUp`/`PageDown`, or `Shift` with an arrow, by ten steps; `Home`/`End` jump to `min`/`max` when defined; `Enter` commits and emits `change`.
-- Direction: the `<input>` renders `dir="auto"` (digits resolve to left-to-right inside right-to-left UI); a `dir` attribute overrides it.
+- Direction: the `<input>` sets `dir="auto"` once it holds a value (digits resolve to left-to-right inside right-to-left UI). An empty field sets no `dir`: it follows the page direction, so its placeholder sits at the inline start. A `dir` attribute overrides it.
 - ARIA: `role="spinbutton"` on the input (native `<input type="number">` provides this); `aria-valuenow`, `aria-valuemin`, `aria-valuemax` mirror the props; `aria-invalid` mirrors `invalid`; `aria-required` mirrors `required`; spinner buttons have `aria-label` ("Increment" / "Decrement") and `tabindex="-1"` so keyboard users use arrow keys.
-- Hit area: the two steppers sit side by side at the end of the field, decrement first, on every device: a 64 px column with a mouse (about 32 px each, at least 24 × 24 px at every size) and an 80 px column on a coarse pointer (about 40 px each), where each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). Arrow keys are the primary keyboard interaction. The input fills the field's height, and the field also has `Input`'s touch target; a press on the frame focuses the input.
-- WAI-ARIA patterns: `spinbutton`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Hit area: the two steppers sit side by side at the end of the field, decrement first, on every device: a 64 px column with a mouse (about 32 px each, at least 24 × 24 px at every size) and a 90 px column on a coarse pointer (at least 44 px each), where each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). Arrow keys are the primary keyboard interaction. The input fills the field's height, and the field also has `Input`'s touch target; a press on the frame focuses the input.
+- WAI-ARIA patterns: `spinbutton`.
 
 ## Right-to-left
 
 - Icons: the stepper buttons point up and down and do not mirror.
-- User data: the `<input>` renders `dir="auto"`; a `dir` attribute overrides it.
+- User data: the `<input>` sets `dir="auto"` while it holds a value; a `dir` attribute overrides it.
 
 ## Responsive
 

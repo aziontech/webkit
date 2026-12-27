@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/hero.json
 - Import (dot notation): `import Hero from '@aziontech/ui/hero'`
 - Root only (tree-shakeable): `import HeroRoot from '@aziontech/ui/hero-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [hero.json](hero.json)
 
 ## Usage
@@ -171,7 +172,6 @@ the page's leading statement: overline, `h1` with an optionally accented opening
 
 ## States
 
-- Visual states: `default`
 - `data-variant` carries the band's height mode (`band` or `screen`)
 - `data-width` carries the resolved width key
 - `data-bordered` present when the bottom rule is drawn

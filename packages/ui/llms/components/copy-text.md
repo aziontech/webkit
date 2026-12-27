@@ -1,6 +1,6 @@
 ---
 title: "Copy Text"
-description: "CopyText shows one code value (a CSS custom property, a utility class, a CNAME, a key ID, a one-line command) in monospace inside a quiet bordered box, with an always-visible `CopyButton` at its inline end that copies…"
+description: "CopyText shows one code value in monospace inside a quiet bordered box, with an always-visible `CopyButton` at its inline end that copies the value."
 import: "@aziontech/ui/copy-text"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/copy-text.json
 
 - Import: `import CopyText from '@aziontech/ui/copy-text'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [copy-text.json](copy-text.json)
 
 ## Usage
@@ -77,7 +78,7 @@ json_url: https://design.azion.run/components/copy-text.json
 
 ## States
 
-- Visual states: `idle`, `copied` (owned by the composed `CopyButton`: check glyph, tooltip and `role="status"` announcement for 2 s), `focus-visible` on the copy button.
+- Visual states: `idle`, `copied` (owned by the composed `CopyButton`: check glyph, tooltip and polite announcement for 2 s), `focus-visible` on the copy button.
 - `data-size` mirrors `size` on the root.
 - `data-wrap` is present while `wrapLines` is on; the copy button then stays level with the first line.
 - The composed `CopyButton` carries `data-state` (`idle` | `copied`).
@@ -89,7 +90,7 @@ json_url: https://design.azion.run/components/copy-text.json
 
 - Pattern: static text plus a native `button` (WAI-ARIA APG Button pattern, provided by `CopyButton`). The value is plain text, readable and selectable; only the copy button is interactive, so there is one tab stop.
 - Keyboard map: `Tab` focuses the copy button; `Enter` / `Space` copies; `Esc` closes the manual-copy popover when the clipboard is blocked (owned by `CopyButton`).
-- ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even when the visible text truncates); `Copied` replaces it for 2 s and is announced through CopyButton's `role="status"` region. The value has `title` set to the full value.
+- ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even when the visible text truncates); `Copied` replaces it for 2 s and is announced through CopyButton (`useAnnouncer`). The value has `title` set to the full value.
 - Attributes: consumer `class`, `id` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
 
 ## Right-to-left

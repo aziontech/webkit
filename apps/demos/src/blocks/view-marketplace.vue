@@ -10,7 +10,6 @@
   import { computed, ref, watch } from 'vue'
 
   import { MARKETPLACE_COPY, type MarketplaceCopy } from './view-marketplace.marketplace-copy'
-  import { sampleApplications, sampleIntegrations } from './view-marketplace.sample'
   import { useViewMarketplace } from './view-marketplace.use-view-marketplace'
   import FeaturedIntegrations from './view-marketplace-featured-integrations.vue'
   import IntegrationDrawer from './view-marketplace-integration-drawer.vue'
@@ -59,9 +58,9 @@
   export type MarketplaceLabels = Partial<MarketplaceCopy>
 
   export interface MarketplaceProps {
-    /** The catalog; filtered in the browser. Left out, the sample renders. */
+    /** The catalog; filtered in the browser. Left out, the empty state shows. */
     integrations?: MarketplaceIntegration[]
-    /** The applications an integration can be installed on. Left out, the sample renders. */
+    /** The applications an integration can be installed on. */
     applications?: string[]
     /** The catalog is loading: the search disables and skeleton tiles hold the grid. */
     loading?: boolean
@@ -85,7 +84,7 @@
 
   const props = withDefaults(defineProps<MarketplaceProps>(), {
     integrations: undefined,
-    applications: undefined,
+    applications: () => [],
     loading: false,
     loadError: '',
     installing: false,
@@ -118,18 +117,14 @@
     firewall: copy.value.contextFirewall
   }))
 
-  const source = computed<MarketplaceIntegration[]>(
-    () => props.integrations ?? (props.loading || props.loadError ? [] : sampleIntegrations)
-  )
   const catalog = ref<MarketplaceIntegration[]>([])
   watch(
-    source,
+    () => props.integrations,
     (next) => {
-      catalog.value = next.map((item) => ({ ...item, installedOn: [...item.installedOn] }))
+      catalog.value = (next ?? []).map((item) => ({ ...item, installedOn: [...item.installedOn] }))
     },
     { immediate: true }
   )
-  const applications = computed(() => props.applications ?? sampleApplications)
 
   const withStatus = (item: MarketplaceIntegration) => ({
     ...item,

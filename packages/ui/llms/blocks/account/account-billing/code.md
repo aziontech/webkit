@@ -10,6 +10,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-billing/billing-card.ts`
 - `blocks/account/account-billing/billing-format.ts`
 - `blocks/account/account-billing/sample.ts`
+- `blocks/account/account-billing/sample-requests.ts`
 - `blocks/account/account-billing/billing-copy.ts`
 - `blocks/account/account-billing/parts/billing-card-drawer.vue`
 - `blocks/account/account-billing/parts/billing-drawer.vue`

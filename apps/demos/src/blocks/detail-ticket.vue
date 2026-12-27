@@ -3,6 +3,7 @@
   import type { AvatarPresence } from '@aziontech/ui/avatar'
   import ConfigProvider from '@aziontech/ui/config-provider'
   import Countdown from '@aziontech/ui/countdown'
+  import EmptyState from '@aziontech/ui/empty-state'
   import type {
     MessageThreadChannel,
     MessageThreadFrom,
@@ -15,18 +16,6 @@
   import type { TimelineItemSeverity } from '@aziontech/ui/timeline'
   import { computed } from 'vue'
 
-  import {
-    sampleActivity,
-    sampleAgents,
-    sampleGroups,
-    sampleMessages,
-    sampleNow,
-    sampleRequester,
-    sampleResponses,
-    sampleTagOptions,
-    sampleTicket,
-    sampleViewers
-  } from './detail-ticket.sample'
   import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
   import { slaPaused, statusSeverity, ticketStatusLabel } from './detail-ticket.ticket-fields'
   import TicketActivity from './detail-ticket-ticket-activity.vue'
@@ -196,15 +185,15 @@
   export type DetailTicketLabels = Partial<TicketCopy>
 
   export interface DetailTicketProps {
-    /** The ticket. Left out, the sample renders. */
+    /** The ticket. Left out with no request in flight, the page says it was not found. */
     ticket?: DetailTicketTicket
-    /** The conversation, oldest first. Left out, the sample renders. */
+    /** The conversation, oldest first; left out or empty, its empty state. */
     messages?: DetailTicketMessage[]
-    /** The customer who asked. Left out, the sample renders. */
+    /** The customer who asked; left out, the Requester card is gone. */
     requester?: DetailTicketRequester
-    /** The ticket's activity, newest first. Left out, the sample renders. */
+    /** The ticket's activity, newest first; left out or empty, its empty state. */
     activity?: DetailTicketActivity[]
-    /** Agents to assign, mention and copy. Left out, the sample agents render. */
+    /** Agents to assign, mention and copy. */
     agents?: DetailTicketAgent[]
     /** Other agents who have the ticket open now. */
     viewers?: DetailTicketAgent[]
@@ -230,14 +219,14 @@
 
   const props = withDefaults(defineProps<DetailTicketProps>(), {
     ticket: undefined,
-    messages: undefined,
+    messages: () => [],
     requester: undefined,
-    activity: undefined,
-    agents: undefined,
-    viewers: undefined,
-    responses: undefined,
-    groups: undefined,
-    tagOptions: undefined,
+    activity: () => [],
+    agents: () => [],
+    viewers: () => [],
+    responses: () => [],
+    groups: () => [],
+    tagOptions: () => [],
     now: undefined,
     loading: false,
     error: '',
@@ -262,35 +251,19 @@
 
   const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
-  const blank = computed(() => props.loading || props.error !== '')
-  const list = <T>(value: T[] | undefined, sample: T[]): T[] => value ?? (blank.value ? [] : sample)
-  const one = <T>(value: T | undefined, sample: T): T | undefined =>
-    value ?? (blank.value ? undefined : sample)
-
-  const current = computed(() => one(props.ticket, sampleTicket))
-  const customer = computed(() => one(props.requester, sampleRequester))
-  const thread = computed(() => list(props.messages, sampleMessages))
-  const history = computed(() => list(props.activity, sampleActivity))
-  const team = computed(() => list(props.agents, sampleAgents))
+  const missing = computed(() => !props.ticket && !props.loading && !props.error)
   const avatars = computed(() =>
     Object.fromEntries(
-      [...team.value, ...(customer.value ? [customer.value] : [])].flatMap(({ name, avatar }) =>
+      [...props.agents, ...(props.requester ? [props.requester] : [])].flatMap(({ name, avatar }) =>
         avatar ? [[name, avatar]] : []
       )
     )
-  )
-  const watching = computed(() => list(props.viewers, sampleViewers))
-  const saved = computed(() => list(props.responses, sampleResponses))
-  const groupList = computed(() => list(props.groups, sampleGroups))
-  const tagList = computed(() => list(props.tagOptions, sampleTagOptions))
-  const clock = computed(
-    () => props.now ?? (props.ticket || props.loading || props.error ? undefined : sampleNow)
   )
 
   const withTicket =
     <E>(handler: (event: E, ticket: DetailTicketTicket) => void) =>
     (event: E) => {
-      if (current.value) handler(event, current.value)
+      if (props.ticket) handler(event, props.ticket)
     }
   const onMerge = withTicket<MouseEvent>((event, ticket) => emit('merge', event, ticket))
   const onReopen = withTicket<MouseEvent>((event, ticket) => emit('reopen', event, ticket))
@@ -299,37 +272,37 @@
 <template>
   <ConfigProvider
     data-block="detail/detail-ticket"
-    :now="clock"
+    :now="now"
   >
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full min-w-0 flex-col">
         <PageHeader
-          :title="current?.subject ?? copy.titleFallback"
+          :title="ticket?.subject ?? copy.titleFallback"
           size="small"
         >
           <template #meta>
             <div
-              v-if="current"
+              v-if="ticket"
               class="flex flex-wrap items-center gap-(--spacing-xs)"
             >
               <span
                 class="text-body-sm text-(--text-muted)"
                 dir="ltr"
-                >#{{ current.id }}</span
+                >#{{ ticket.id }}</span
               >
               <StatusIndicator
-                :label="ticketStatusLabel(copy, current.status)"
-                :severity="statusSeverity[current.status]"
+                :label="ticketStatusLabel(copy, ticket.status)"
+                :severity="statusSeverity[ticket.status]"
               />
               <PriorityTag
-                :priority="current.priority"
+                :priority="ticket.priority"
                 size="small"
               />
               <Countdown
-                v-if="current.status !== 'Solved'"
-                :label="current.slaLabel"
-                :deadline="current.slaDueAt ?? undefined"
-                :paused="slaPaused(current)"
+                v-if="ticket.status !== 'Solved'"
+                :label="ticket.slaLabel"
+                :deadline="ticket.slaDueAt ?? undefined"
+                :paused="slaPaused(ticket)"
                 size="small"
               />
             </div>
@@ -340,11 +313,11 @@
             />
           </template>
           <template
-            v-if="current"
+            v-if="ticket"
             #actions
           >
             <TicketHeaderActions
-              :viewers="watching"
+              :viewers="viewers"
               :labels="labels"
               @merge="onMerge"
               @action="(event, action) => emit('ticket-action', event, action)"
@@ -360,24 +333,32 @@
             :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
+          <EmptyState
+            v-else-if="missing"
+            bordered
+            icon="az az-ticket"
+            :title="copy.notFoundTitle"
+            :description="copy.notFoundDescription"
+            data-testid="detail-ticket__not-found"
+          />
           <div
             v-else
             class="grid min-w-0 grid-cols-1 items-start gap-(--layout-section-gap) @2xl/ticket:grid-cols-[minmax(0,1fr)_var(--container-2xs)]"
           >
             <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
               <TicketConversation
-                :messages="thread"
-                :ticket-id="current?.id ?? ''"
+                :messages="messages"
+                :ticket-id="ticket?.id ?? ''"
                 :avatars="avatars"
                 :loading="loading"
                 :labels="labels"
               />
               <TicketComposer
                 v-model:draft="draft"
-                :requester="customer"
-                :agents="team"
-                :responses="saved"
-                :solved="current?.status === 'Solved'"
+                :requester="requester"
+                :agents="agents"
+                :responses="responses"
+                :solved="ticket?.status === 'Solved'"
                 :disabled="loading"
                 :sending="sending"
                 :send-error="sendError"
@@ -391,22 +372,23 @@
               :aria-label="copy.detailsLabel"
             >
               <TicketProperties
-                :ticket="current"
-                :agents="team"
-                :groups="groupList"
-                :tag-options="tagList"
+                :ticket="ticket"
+                :agents="agents"
+                :groups="groups"
+                :tag-options="tagOptions"
                 :loading="loading"
                 :labels="labels"
                 @change="(change) => emit('property-change', change)"
               />
               <TicketRequester
-                :requester="customer"
+                v-if="requester || loading"
+                :requester="requester"
                 :loading="loading"
                 :labels="labels"
                 @open="(event, requester) => emit('open-customer', event, requester)"
               />
               <TicketActivity
-                :activity="history"
+                :activity="activity"
                 :loading="loading"
                 :labels="labels"
               />

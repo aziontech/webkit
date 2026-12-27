@@ -2,49 +2,49 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
    "file": "blocks/view/view-connectors/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The connectors could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place.",
+   "summary": "Use when the connectors could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/view/view-connectors/variants/error.vue"
   },
   {
    "name": "Empty",
-   "summary": "An account with no connectors left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create connector.",
+   "summary": "Use when the account has no connectors: pass `[]`. The empty state holds the one Create.",
    "file": "blocks/view/view-connectors/variants/empty.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no connector: the token stays in the filter and the table's empty slot says No matching connectors with Clear filters.",
+   "summary": "Use to check a filter that hides every row: the token stays and Clear filters brings the rows back.",
    "file": "blocks/view/view-connectors/variants/no-match.vue"
   },
   {
    "name": "Create",
-   "summary": "The create page body: Create connector with a blank HTTP connector (one primary address on port 443, Active on), the Origin band of addresses and the collapsed Connection band, and the persistent centred SaveBar with Cancel and Create connector; a save press flags the empty Name and the address, and emits submit only once the form is valid.",
+   "summary": "Use to create a connector: `mode=\"create\"` on the form part, with its save bar always on screen.",
    "file": "blocks/view/view-connectors/variants/create.vue"
   },
   {
    "name": "Settings",
-   "summary": "An HTTP connector's settings page, titled with its name, its Active tag and ID: three addresses (two primaries with weights 3 and 1, a backup on port 8443), the load balancer on with Least connections, HTTPS only under Connection; the type is locked, and Discard and Save appear only once a field changes.",
+   "summary": "Use to edit an HTTP connector: pass it in `connector`. The type is locked and the save bar shows after a change.",
    "products": ["Connectors","Load Balancer"],
    "file": "blocks/view/view-connectors/variants/settings.vue"
   },
   {
    "name": "StorageSettings",
-   "summary": "An Object Storage connector's settings: the Origin band holds the bucket Select and the /public prefix in place of the addresses and the load balancer.",
+   "summary": "Use to edit an Object Storage connector: the Origin band holds a bucket and a prefix in place of addresses.",
    "products": ["Connectors","Object Storage"],
    "file": "blocks/view/view-connectors/variants/storage-settings.vue"
   },
   {
    "name": "SettingsLoading",
-   "summary": "The connector is still arriving: the settings heading stays and skeleton bands stand in for the form.",
+   "summary": "Use while the connector to edit loads: pass `loading` to the form.",
    "file": "blocks/view/view-connectors/variants/settings-loading.vue"
   },
   {
    "name": "SaveError",
-   "summary": "A create that failed: a danger Alert under the title says the connector was not created, with Try again, and every value stays as typed.",
+   "summary": "Use when the save failed: pass the reason in `saveError`. Every value stays as typed.",
    "file": "blocks/view/view-connectors/variants/save-error.vue"
   }
  ],

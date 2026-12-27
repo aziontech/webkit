@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/story-index-section.json
 
 - Import: `import StoryIndexSection from '@aziontech/ui/story-index-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [story-index-section.json](story-index-section.json)
 
 Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company and the words it shows: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. With no story published at all (`items` empty) the toolbar is not drawn, since a search or a filter could only return nothing. It is a page section: the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
@@ -153,7 +154,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `common.newTab` | `(opens in a new tab)` | — |
 
 - Every other string arrives through props.
-- Formatting: none.
 
 ## Examples
 

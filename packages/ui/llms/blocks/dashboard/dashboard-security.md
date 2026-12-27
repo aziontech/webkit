@@ -1,6 +1,6 @@
 # DashboardSecurity (`dashboard/dashboard-security`)
 
-> The security dashboard pattern: blocked and allowed requests over time, breakdowns by attack category and origin, the top sources and an attention list, under a PageHeader whose Period Select sets the comparison of every delta and the period in each exported CSV name. A row of three StatTiles (Requests blocked, Requests inspected, Block rate, each with its delta against the previous period and a sparkline) sits over a 12-column grid of ChartCards. Matched requests over time plots blocked and logged requests; Needs attention lists the settings and traffic that ask for a decision, each with a severity Tag and one action Link; attack categories and countries read as ranked BarLists, and the top source IPs as a searchable, paginated DataTable. With no rule set in place the tiles stay as dashes and one setup EmptyState that offers Add rule set replaces the grid. Built from `PageHeader`, `StatTile`, `ChartCard`, `Chart`, `BarList`, `Item`, `Tag`, `Link`, `DataTable`, `Hint`, `ToggleGroup`, `DropdownMenu`, `PropertyFilter`, `Skeleton`, `EmptyState`, `ListState` and `Button`. The ByActor variant pivots the same blocked and allowed data per actor: a PropertyFilter of actor, outcome, category and destination, seven outcome StatTiles, outcomes over time as stacked bars in status colors, breakdowns by actor, category and destination, and a request log DataTable naming the rule that decided each request. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> What the security rules blocked: requests blocked and inspected, attacks by category and country, top source IPs and a list that needs attention. Use it to review protection and act on gaps. For a queue of alerts by severity use `dashboard/dashboard-alerts`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
@@ -117,13 +117,21 @@ The primary action of the empty state, linking to the rules page.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Download CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
+The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. Download CSV and Copy query run in the browser on the data the block holds.
 
-Prop / model: `summary`, `matchedRequests`, `categories`, `countries`, `sourceIps`, `attention`, `changes`, `range`, `loading`, `error`, `v-model:period`, `defaultSearch`.
+Prop / model: `summary`, `matchedRequests`, `categories`, `countries`, `sourceIps`, `attention`, `changes`, `range`, `loading`, `error`, `v-model:period`, `defaultSearch`, `labels`.
 
 Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
 
 Event: `retry`.
+
+**By actor (`parts/actor-page.vue`).** The ByActor variant is a separate page with its own props; the record types are exported from `security-actors.ts`. A list left out shows its empty state and a figure left out reads as a dash.
+
+Prop / model: `figures`, `intervals`, `outcomes`, `actors`, `categories`, `destinations`, `rows`, `labels`, `v-model:period`.
+
+It emits `refresh (event)` from the page heading.
+
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 Every prop, event and type, with the go-live code: [dashboard-security/api.md](dashboard-security/api.md#data).
 
@@ -180,11 +188,11 @@ Every prop, event and type, with the go-live code: [dashboard-security/api.md](d
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — The first load: every tile, chart and the table hold a Skeleton, and Needs attention shows three placeholder rows.
-- `Empty` — No security rules set up yet: the tiles read as dashes, and one bordered EmptyState names the reason and offers Add rule set instead of a grid of empty charts.
-- `SourceIpNoMatch` — A search of the source IP table that matches no address, network or attack: every other card keeps its figures, and the table keeps its header and search over a ListState, No matching rows.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `ByActor` — Request activity per actor: a Time range Select and a Refresh IconButton in the header over a full-width PropertyFilter (free text, actor, outcome, category, destination); seven outcome StatTiles (requests, allowed, blocked, held, approved, denied, over budget), outcomes over time as stacked bars in status colors, three BarList breakdowns (actor, category, destination) and a request log DataTable with an outcome Tag, a SeverityTag and the rule that decided each request. A filter that matches nothing shows Clear filters.
+- `Loading` — Use on the first load: pass `loading`. The tiles, charts, table and Needs attention hold a Skeleton.
+- `Empty` — Use when no rule set protects a service: one empty state offers Add rule set instead of empty charts.
+- `SourceIpNoMatch` — Use to check a source IP search that matches nothing: Clear search brings the rows back.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
+- `ByActor` — Use for the same traffic per actor: outcomes over time, breakdowns and a log naming the rule that decided.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-security", { variant })`, or the file under `blocks/dashboard/dashboard-security/variants/`.
 
@@ -201,3 +209,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/dashboard/dashboard-security/parts/source-ip-search.vue`
 - `blocks/dashboard/dashboard-security/security-cards.ts`
 - `blocks/dashboard/dashboard-security/security-copy.ts`
+- `blocks/dashboard/dashboard-security/security-actors.ts`

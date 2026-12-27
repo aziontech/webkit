@@ -1,6 +1,6 @@
 ---
 title: "Tool Call"
-description: "One tool or command the agent invoked, shown in the conversation (AI Elements Tool, Cloudscape progressive steps): a row with the tool name in code font, an optional plain description, and a status (`Waiting`, `Prepar…"
+description: "One tool or command the agent invoked, shown in the conversation."
 import: "@aziontech/ui/tool-call"
 structure: monolithic
 stability: preview
@@ -11,11 +11,11 @@ json_url: https://design.azion.run/components/tool-call.json
 
 # Tool Call
 
-> One tool or command the agent invoked, shown in the conversation (AI Elements Tool, Cloudscape progressive steps): a row with the tool name in code font, an optional plain description, and a status (`Waiting`, `Preparing…`, `Running…`, `Completed`, `Failed`, `Canceled`, `Denied`), with the call's input and output in a collapsible panel. It is the record of what the agent did; authorization before it runs is `ToolApproval`.
+> One tool or command the agent invoked, shown in the conversation. It is a row with the tool name in code font, an optional plain description, and a status (`Waiting`, `Preparing…`, `Running…`, `Completed`, `Failed`, `Canceled`, `Denied`), with the call's input and output in a collapsible panel. It is the record of what the agent did; authorization before it runs is `ToolApproval`.
 
 - Import: `import ToolCall from '@aziontech/ui/tool-call'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [tool-call.json](tool-call.json)
 
 ## Usage
@@ -113,18 +113,16 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - ARIA: the trigger is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the ToolCall owns (StatusIndicator itself is not live), so a change from Preparing to Running to Completed (or Canceled) is announced; Input and Output are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
 - Extension points: the root carries `data-slot="tool-call"` and the `data-testid` fallback `tool-call` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolCallProps` and `ToolCallStatus` are exported.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Right-to-left
 
 - Layout: logical utilities (`ms-auto` on the status, `text-start`, `ms` and `border-s` on the details rule).
 - Icons: the wrench is not mirrored; the chevron is (it points to the inline end and turns down when open).
-- Keyboard: none.
 - User data: the tool name is `dir="ltr"` code.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: when the row has less than 12rem for the title beside the status, the status drops to its own line under the title, so the title keeps the row's width. The title wraps to two lines before it clamps, and the tool name drops to its own line under it when the row has no room for both, breaking anywhere instead of truncating, so the whole name always shows; the status stays visible.
 - Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`--height-touch`), as in `SubagentCard`.
 - Reflow: code in details scrolls inside its block.
@@ -142,8 +140,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 | `toolCall.denied` | `Denied` | — |
 | `toolCall.input` | `Input` | — |
 | `toolCall.output` | `Output` | — |
-
-- Formatting: none.
 
 ## Examples
 

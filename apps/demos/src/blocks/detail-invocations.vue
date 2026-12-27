@@ -15,7 +15,6 @@
   import { INVOCATIONS_COPY, type InvocationsCopy } from './detail-invocations.invocations-copy'
   import { formatInvocationDuration, formatInvocationTime } from './detail-invocations.invocations-format'
   import { invocationPath } from './detail-invocations.invocations-path'
-  import { sampleFunction, sampleInvocations } from './detail-invocations.sample'
   import InvocationRequestPath from './detail-invocations-invocation-request-path.vue'
   import InvocationSummaryCard from './detail-invocations-invocation-summary-card.vue'
 
@@ -86,11 +85,11 @@
   export type InvocationsLabels = Partial<InvocationsCopy>
 
   export interface InvocationsProps {
-    /** The function and its request path. Left out, the sample renders. */
+    /** The function and its request path. Left out, the page shows its empty state. */
     functionDetail?: InvocationsFunction
-    /** Recent invocations, newest first; the Recent menu lists them. Left out, the sample renders. */
+    /** Recent invocations, newest first; the Recent menu lists them. Left out or empty, the page shows its empty state. */
     invocations?: InvocationsInvocation[]
-    /** The invocations are loading: the page holds skeletons and the sample never shows. */
+    /** The invocations are loading: the page holds skeletons. */
     loading?: boolean
     /** Why the invocations could not load, shown in a danger alert with Try again. */
     error?: string
@@ -100,7 +99,7 @@
 
   const props = withDefaults(defineProps<InvocationsProps>(), {
     functionDetail: undefined,
-    invocations: undefined,
+    invocations: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -120,12 +119,6 @@
 
   const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
-  const blocked = computed(() => props.loading || props.error !== '')
-  const fn = computed<InvocationsFunction>(() => props.functionDetail ?? sampleFunction)
-  const runs = computed<InvocationsInvocation[]>(
-    () => props.invocations ?? (blocked.value ? [] : sampleInvocations)
-  )
-
   const severities: Record<InvocationsStatus, StatusIndicatorSeverity> = {
     Completed: 'success',
     Failed: 'danger',
@@ -137,7 +130,7 @@
   const formatDuration = (ms: number) => formatInvocationDuration(formatNumber, ms)
 
   const run = computed<InvocationsInvocation | undefined>(
-    () => runs.value.find((entry) => entry.id === invocationId.value) ?? runs.value[0]
+    () => props.invocations.find((entry) => entry.id === invocationId.value) ?? props.invocations[0]
   )
   const severity = computed(() => severities[run.value?.status ?? 'Running'])
   const running = computed(() => run.value?.status === 'Running')
@@ -156,7 +149,9 @@
   )
 
   const path = computed(() =>
-    run.value ? invocationPath(copy.value, fn.value, run.value, formatDuration) : []
+    run.value && props.functionDetail
+      ? invocationPath(copy.value, props.functionDetail, run.value, formatDuration)
+      : []
   )
 
   const lines = computed<LogViewerLine[]>(() => {
@@ -231,7 +226,7 @@
           />
         </div>
         <EmptyState
-          v-else-if="!run"
+          v-else-if="!run || !functionDetail"
           bordered
           icon="az az-functions"
           :title="copy.emptyTitle"
@@ -241,8 +236,8 @@
         <template v-else>
           <InvocationSummaryCard
             :run="run"
-            :fn="fn"
-            :runs="runs"
+            :fn="functionDetail"
+            :runs="invocations"
             :severity="severity"
             :running="running"
             :facts="facts"

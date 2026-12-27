@@ -2,36 +2,36 @@
  "variants": [
   {
    "name": "Invite",
-   "summary": "The Invite user drawer open over the list: Email and Teams (Developers preselected), Cancel and Send invitation; Send with an empty, malformed or existing email or no team shows the error on that field and focuses it.",
+   "summary": "Use to open on the invitation: the Invite user drawer with Email, Role and Teams, and each error on its field after Send.",
    "file": "blocks/account/account-users/variants/invite.vue"
   },
   {
    "name": "EditRole",
-   "summary": "The Edit role drawer open for Jordan Reyes: a role Select (Admin, Developer, Viewer) whose description says what the role allows, Cancel and Save role; saving changes the Role tag and raises a toast with Undo.",
+   "summary": "Use to open on one person: the Edit role drawer with a role picker that says what each role allows.",
    "file": "blocks/account/account-users/variants/edit-role.vue"
   },
   {
    "name": "OnlyOwner",
-   "summary": "An account with only its owner: the owner's row, then a small EmptyState that invites the first teammate.",
+   "summary": "Use for an account with only its owner: the row of the owner, then a small empty state that invites the first teammate.",
    "file": "blocks/account/account-users/variants/only-owner.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no user: the filter keeps the token, Invite users stays, and the table's ListState says No matching users with Clear filters.",
+   "summary": "Use when a filter hides every person: the table says so and offers Clear filters.",
    "file": "blocks/account/account-users/variants/no-match.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: the controls row and the table's loading rows.",
+   "summary": "Use on the first load: the controls row and loading rows in the table.",
    "file": "blocks/account/account-users/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The users did not load: a danger Alert with Try again replaces the table; Try again loads them.",
+   "summary": "Use when the users did not load: a danger alert with the reason and Try again replaces the table; a 403 or a 404 shows its own state instead.",
    "file": "blocks/account/account-users/variants/error.vue"
   }
  ],
  "sfcFile": "blocks/account/account-users/account-users.vue",
  "guidelinesFile": "blocks/account/account-users/guidelines.md",
- "fileSources": ["sample.ts","account-users-format.ts","users-copy.ts","parts/invite-user-drawer.vue","parts/user-profile-dialog.vue","parts/user-role-drawer.vue","parts/user-role-field.vue","parts/users-table.vue","parts/users-load-error.vue","parts/users-leave-dialog.vue"]
+ "fileSources": ["sample.ts","sample-requests.ts","account-users-format.ts","users-copy.ts","parts/invite-user-drawer.vue","parts/user-profile-dialog.vue","parts/user-role-drawer.vue","parts/user-role-field.vue","parts/users-table.vue","parts/users-load-error.vue","parts/users-leave-dialog.vue"]
 }

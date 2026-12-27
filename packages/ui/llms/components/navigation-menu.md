@@ -99,8 +99,8 @@ json_url: https://design.azion.run/components/navigation-menu.json
 - Set `aria-label` on the root (default `'Main'`) when the page has more than one navigation landmark.
 - Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu-trigger__icon` (a consumer id carries to it as `<id>__icon`), `navigation-menu-link`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
 - Attributes on the root (`id`, `aria-labelledby`, `data-*`, listeners) land on the `nav` landmark.
-- The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. 6.0 folded the Base UI overlay chain (`Portal`, `Positioner`, `Popup`, `Arrow`, `Backdrop`) into `Viewport` props, and the `Icon` part into the trigger, which renders its own chevron.
-- `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`); 6.0 removed its `native-button` prop.
+- The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. The overlay has no parts of its own (portal, positioner, arrow, backdrop): `Viewport` props set it. The trigger renders its own chevron.
+- `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`).
 
 ## Common mistakes
 
@@ -168,7 +168,7 @@ Props, events and slots of each part: [navigation-menu/api.md](navigation-menu/a
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), current page (the `active` prop)
 - `data-state` values: `open` | `closed`, on the root, the list, each trigger chevron, the content, the popup and the backdrop (no `data-open` / `data-closed`)
 - `data-side` on the viewport's positioner and arrow: `top` | `bottom` | `start` | `end`, the side after flipping
 - `data-align` on the viewport's positioner and arrow: `start` | `center` | `end`
@@ -178,7 +178,7 @@ Props, events and slots of each part: [navigation-menu/api.md](navigation-menu/a
 - Keyboard map: `Tab` moves between triggers and links of the bar. On a trigger, `Enter`/`Space` toggle its panel; `ArrowRight`/`ArrowLeft` move to the next/previous trigger and wrap (swapped under RTL), and `Home`/`End` move to the first/last item of the bar; on a closed bar they only move focus, and while a panel is open it moves with them to the trigger they land on (a plain link closes it); `ArrowDown` opens the panel and focuses its first entry; `Escape` closes an open panel, also one opened by hover while focus is elsewhere on the page, where focus stays (WCAG 1.4.13). Inside a panel, `ArrowDown`/`ArrowUp` move between entries and wrap and `Home`/`End` jump to the first/last entry, except in a field (a text input, textarea, select, combobox or spinbutton), which keeps its own keys; `Tab` on the trigger of an open panel moves into it, `Shift+Tab` on the first entry returns to the trigger, `Tab` on the last entry closes the panel and moves on to the next trigger, and `Escape` closes the panel and returns focus to its trigger. Focus moving to anything outside the menu and its panel closes the open panel. An arrow, `Home` or `End` pressed with `Alt`, `Ctrl` or `Meta` is left to the browser (`Alt+ArrowLeft` is Back).
 - ARIA: the root is a `nav` landmark. The popup is a plain element with no role, so an open panel adds no second navigation landmark; a consumer who names it with `aria-label` on the Viewport passes a `role` too. `Content` forwards its attributes to the panel, except `id` and `aria-labelledby`, which the component owns. A panel trigger is a disclosure button: `aria-expanded` reflects its panel and, while open, `aria-controls` names the panel (`role="region"`, labelled by its trigger through `aria-labelledby`); it carries no `aria-haspopup`, since the panel is navigation, not a menu. A link trigger carries `aria-current="page"` when `active`.
 - Pointer input: a mouse hovers to open (hover-intent `delay`, `close-delay`) and a click on a trigger opened by hover keeps its panel open, as with Radix. A touch or pen press ignores every hover handler of the triggers and the panel (`pointerenter` and `pointerleave` fire on touch too), so a tap on a panel trigger toggles its panel open and closed, a tap on another trigger switches, and a tap outside or on a panel link closes it. A press on the open trigger is not an outside press.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Right-to-left
 

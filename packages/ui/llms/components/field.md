@@ -1,6 +1,6 @@
 ---
 title: Field
-description: "One composable form field that wraps **any** control (`Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `PhoneInput`, `InputGroup`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`,…"
+description: "One composable form field that wraps **any** control with its label, description and error."
 import: "@aziontech/ui/field"
 structure: composition
 stability: ga

@@ -1,12 +1,8 @@
 # ShellConsole API (`shell/shell-console`)
 
-> The sections of [ShellConsole](../shell-console.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+> The sections of [ShellConsole](../shell-console.md) this page holds in full: Building blocks, Data, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
-
-## Asked as
-
-platform shell; console shell; app shell; sidebar layout; navigation rail; dashboard layout; admin layout; app layout with sidebar; estrutura do console; layout com menu lateral; menu lateral; console; console layout; layout do console; notifications panel; notifications drawer; notification center; central de notificações; painel de notificações; switch account; account switcher; organization switcher; organization in the account menu; org navigation in profile menu; trocar organização no menu de perfil; change organization; trocar conta; trocar organização; selecionar conta; console layout component; ConsoleLayout; app layout with router view; layout do console com RouterView; account list failed to load; switch account error; erro ao carregar contas; page help; help panel; info link; contextual help; ajuda da página; painel de ajuda; agent chat history; agent conversation list; chat history sidebar; histórico de conversas; histórico do agente; plan usage; usage limits; plan limits in sidebar; sidebar usage card; upgrade plan card; set up coding agent button; copy agent setup prompt; copiar prompt de setup do agente; icon rail; collapsed sidebar; uso do plano; limites do plano; sidebar recolhida; sidebar collapsed settings; limits popover; popover de limites; activity bar; barra de atividades; AI panel; painel de IA; menu por grupo; group icons in sidebar; ícone por grupo; account at the foot of the navigation; no avatar in the header; profile in the sidebar; perfil no rodapé da navegação
+On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
 
 ## Building blocks
 
@@ -38,7 +34,7 @@ In the layout's `search` slot: the block's own `search` slot first (`{ query }`,
 
 In the `account-menu` slot, the `parts/console-account-menu.vue` part (`account`, `items`, `hierarchy`, `workspace-key`, `v-model:theme`), as `DropdownMenu.Group`s: identity, the `account-items` group (Your profile first, `value="profile"`, `az-user`, then Account settings and Personal tokens when left out; an entry takes `value`, `label`, `icon`, `href`, and `type="checkbox"` with `selected` for a preference toggle), the Organization row, the theme, Docs (linking to `docs-href` when set), Log out, and the Upgrade to Pro item over the system status foot. Every action in it is a `DropdownMenu.Item`, so the arrow keys reach all of them; the Theme row is the one control row (H). The layout opens it from the account avatar at the foot of the icon bar (from the account row in a rail without the activity bar), never from the header (P below). The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)`, forwards every other value (`profile`, `settings`, `personal-tokens`, `docs`, `upgrade`, the app's own) as its own `account-select` `(event, value)`, and clears nothing itself.
 
-### G2. Organization row — `DropdownMenu.Sub`
+#### Organization row — `DropdownMenu.Sub`
 
 Right after the account group, the `parts/organization-row.vue` part (`hierarchy`, `workspace-key`): its own `DropdownMenu.Group` labelled `Organization`, added without touching the groups around it; an app with its own account menu drops the same part in after its account group: one `DropdownMenu.SubTrigger` naming the organization of the account the console works in (the organization's mark: a square `Avatar` with `pattern="marble"` seeded by its name in the `colors` picked at onboarding, never initials; the organization's name and, muted after a `·`, the group or workspace when it is not the organization itself). It opens a sub-menu on hover, click or the arrow toward it (inline under the row on a phone): the organizations as items under `Organizations`, each with its mark (`organization:<id>`, the current one `selected`), then Switch account (`az-sort`), Manage resources (`az-sitemap`, the account-hierarchy page) and Create organization (`az-plus`). The tree is the `hierarchy` prop (the same Organization, Group and Workspace tree AccountSwitch lists) and the current account `v-model:workspace-key`; an empty `hierarchy`, or a key outside it, hides the row. Every value goes out as `account-select`; AccountSwitch answers `switch-account` by opening its dialog and an `organization:<id>` by switching to it.
 
@@ -80,11 +76,10 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 
 ## Data
 
-`navigation`, `account`, `recents`, `activeKey` and `breadcrumbs` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`). Every data prop starts empty: left out, the rail has no rows, the rail's foot shows no account and no account menu, the palette lists no recents, and the AI panel, Plan usage, the agent setup button and the Organization row stay empty or hidden, so a copy shows only what the app passes and never sample content. The sample data lives in `sample.ts` as `sampleShellConsole` (the tree, Applications as the active row, the account, the recents, the chats with their `now`, the limits, the agent prompt, the account tree and the workspace), which the states bind with `v-bind`; the app passes its navigation file, its signed-in user and its own data instead. The states render the shell and fill its slots instead of copying it:
+`shell-console.vue` exports `ShellConsoleProps`, `ShellConsoleRecent`, `ShellConsoleCreateItem`, `ShellConsoleAccountItem`, `ShellConsoleSystemStatus` and `ShellConsoleLimit`. Every data prop starts empty: left out, the rail has no rows, the rail's foot shows no account and no account menu, the palette lists no recents, and the AI panel, Plan usage, the agent setup button and the Organization row stay empty or hidden, so a copy shows only what the app passes and never sample content. The sample data lives in `sample.ts` as `sampleShellConsole` (the tree, Applications as the active row, the account, the recents, the chats with their `now`, the limits, the agent prompt, the account tree and the workspace), which the states bind with `v-bind`; the app passes its navigation file, its signed-in user and its own data instead. The states render the shell and fill its slots instead of copying it:
 
 | Slot | Scope | What goes in it |
 | --- | --- | --- |
-| default |  | The page body (`<RouterView />` in the app); a stand-in list page when empty. |
 | `actions` | `{ compact }` | Header actions after Create and Agent (the Notifications bell). |
 | `sidebar-header` | `{ compact }` | Content at the top of the sidebar (the AccountSwitch switcher). |
 | `activity-panel` | `{ id, compact, closeNavigation }` | The body of a navigation group with no rows (the AI chats; the AgentHistory part); `closeNavigation` closes the compact drawer. |
@@ -93,15 +88,35 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 | `search` | `{ query }` | The app's palette groups, before Recents. |
 | `notifications` |  | Flash messages above the page body. |
 | `tools` |  | The tools region beside the content (the notification list, a `HelpPanel`). |
-
-`v-model:activity-key` is the group open in the panel (`'ai'` for the chats) and `v-model:active-chat-key` the chat open in the AI panel; `chats` lists the AI panel's conversations and `now` (ISO 8601) is the time their ages count from (empty uses the nearest `ConfigProvider` now, then the clock). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. `v-model:navigation-open` is whether the rail is expanded; `false` collapses it to its icon rail (persist it in the app, it is the person's choice). `v-model:agent-setup` is whether Set up your coding agent shows; Dismiss sets it to `false`, so persist it to remove the button for good. `hierarchy` is the account tree behind the account menu's Organization row (empty, the default, hides the row) and `v-model:workspace-key` the id of the account in it the console works in.
+| `default` |  | The page body (`<RouterView />` in the app); a stand-in list page when empty. |
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `activeKey` | `string` | The rail row to mark current. Left out, the layout follows the route. |
 | `breadcrumbs` | `BreadcrumbItemData[]` | The trail of the current page from the route meta; `[]` on a first-level page. |
-
-`create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none); `limits` (`ShellConsoleLimit[]`) and `usage-href` feed Plan usage, and `agent-prompt` the agent setup button.
+| `toolsLabel` | `string` | Accessible name of the tools region the `tools` slot fills. |
+| `navigation` | `ConsoleLayoutNavGroup[]` | The rail's navigation tree; empty leaves the rail without rows. |
+| `createHref` | `string` | Where Create links when it has no menu; empty keeps it a button that only emits `create`. |
+| `agentHref` | `string` | Where Agent links; empty leaves Agent out, for a console with no assistant. |
+| `createItems` | `ShellConsoleCreateItem[]` | Entries of the Create menu; empty keeps Create a single link to `createHref`. |
+| `accountItems` | `ShellConsoleAccountItem[]` | The account menu's first group. Left out, Account settings and Personal tokens render. |
+| `docsHref` | `string` | Where the account menu's Docs item links; empty keeps it a plain item. |
+| `account` | `ConsoleLayoutAccount` | The signed-in account at the rail's foot, with the account menu; left out, the rail shows no account. |
+| `recents` | `ShellConsoleRecent[]` | The pages the search palette lists under Recents; empty leaves Recents out. |
+| `systemStatus` | `ShellConsoleSystemStatus \| null` | The system status at the account menu's foot. Left out, All systems operational renders; `null` leaves the foot out. |
+| `chats` | `ConversationHistoryItem[]` | The AI chats the AI panel of the activity bar lists. |
+| `now` | `string` | Reference time for the ages of the AI chats, as ISO 8601. Empty uses the nearest `ConfigProvider` `now`, then the current time. |
+| `limits` | `ShellConsoleLimit[]` | The plan's metered resources, in the Plan usage popover at the foot of the sidebar; empty hides the item. |
+| `usageHref` | `string` | Where the Plan usage item leads: the app's usage page. |
+| `agentPrompt` | `string` | The prompt Set up your coding agent copies, above Plan usage at the foot of the sidebar; empty hides the button. |
+| `hierarchy` | `ShellConsoleSwitchAccount[]` | The account tree (organizations, groups and workspaces) behind the account menu's Organization row; empty hides the row. |
+| `labels` | `ShellConsoleLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:tools-open` | `boolean` | Whether the tools region beside the content is open. |
+| `v-model:navigation-open` | `boolean` | Whether the rail is expanded; `false` leaves its icon rail. Persist it, it is the person's choice. |
+| `v-model:activity-key` | `string` | The navigation group open beside the activity bar (`ai` for the chats); empty follows the current page. |
+| `v-model:active-chat-key` | `string \| null` | The chat open in the AI panel; `null` starts a new one. |
+| `v-model:workspace-key` | `string` | Id of the account in `hierarchy` the console works in; the account menu's Organization row names its organization and it. |
+| `v-model:agent-setup` | `boolean` | Whether Set up your coding agent shows at the foot of the sidebar; Dismiss sets it to `false`, so persist it to remove the button for good. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -120,8 +135,8 @@ The signed-in account (avatar, name and the account menu) has one home in this s
   :account="user"
   :breadcrumbs="route.meta.breadcrumbs ?? []"
   @create="router.push('/create')"
-  @search-select="(event, value) => openRecent(value)"
-  @account-select="(event, value) => router.push(accountRoutes[value])"
+  @search-select="(_event, value) => openRecent(value)"
+  @account-select="(_event, value) => router.push(accountRoutes[value])"
   @sign-out="signOut"
 >
   <RouterView />
@@ -145,13 +160,13 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 ## Variants
 
 - `ListPage` — primary (the files of the block page)
-- `DetailPage` — A resource detail page rendered through `ConsoleLayout`: the page body sets its own trail with `ConsoleLayout.Breadcrumb` (Applications, the application) ending on its environment as a control crumb, a `Select` with `variant="ghost"` and `size="small"` that searches the environments, tags each with its deployment policy and offers Add environment at its foot; while compact the header hides the crumbs but keeps the environment `Select` in place of the brand, and below `md` the body repeats the rest of the trail in its own row (back to Applications, the application name); the default slot opens flush on a full-bleed `PageTabs` with the Overview, Deployments and Settings tabs and the outlined Deploy action, which stays in view while the tab content scrolls under it.
-- `Notifications` — The ListPage rendered through `ConsoleLayout` with a bell in its `actions` slot: the bell carries an unread `Badge` and toggles the layout's tools region (`v-model:tools-open`, titled Notifications, a drawer on a narrow screen), whose `tools` slot lists deploys, invitations and alerts with Mark all as read and Clear all and offers Edit and Redeploy on each deploy; a failed deploy also shows as a flash `Alert` in the `notifications` slot above the page, and an empty list reads You are all caught up through `EmptyState`.
-- `PageHelp` — The ListPage rendered through `ConsoleLayout` with page help: `ConsoleLayout.ToolsTrigger` first in the `PageHeader`'s `meta` slot puts the `Info` link right after the title, and it opens and closes the layout's tools region (`v-model:tools-open`, titled Help, a drawer on a narrow screen), whose `tools` slot holds the page's `HelpPanel` topic (what an application is, when to create one, a Learn more link). The link carries `aria-expanded` and `aria-controls`; the region's close button closes it too.
-- `AccountSwitch` — The ListPage rendered through `ConsoleLayout` with the account switcher in its `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar`, the account name, a sort glyph; tooltip on the right; Ctrl+O or ⌘O), and in its `header-start` slot while compact (avatar and chevron only): a large `Dialog` with search over the organization, group and workspace `Table` tree (expand and collapse, type, ID and client ID), the current account (`v-model:activeKey`) marked, `choose` `(event, account)` for the app to switch and toast, the tree from `accounts` with `loading` and `error`, and Account settings in the footer.
-- `AccountSwitchError` — The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Try again replaces the account `Table` under the search; Try again loads the tree.
-- `AgentHistory` — The ListPage rendered through `ConsoleLayout` for the agent: the navigation is emptied (`:navigation="[]"`) and the `sidebar-header` slot holds the `AgentHistory` part, a `ConversationHistory` grouped by status with projects, a toolbar, times, New chat, New project and remove; pin, lock, archive, rename, move and remove update its `v-model:items` and `v-model:projects`, its search opens the layout's palette, New chat (and a project's new chat) emit `create` so the app routes to an empty chat, and New project, Share and a project's Settings emit `project-create`, `item-share` and `project-settings-open` for the app's own dialogs.
-- `NoAgent` — The ListPage of a console with no assistant and no status source: `agent-href` is empty, so the header holds Create alone (no Agent, compact or not), and `system-status` is null, so the account menu ends on Upgrade to Pro with no status foot. Nothing else moves.
-- `PlanUsageRail` — The ListPage with the sidebar collapsed, so only the icon bar shows: Plan usage stays the one icon item at the foot of the icon bar, above the account avatar, with a warning dot while any limit is near; hovering or focusing it opens a `HoverCard` beside the bar with every limit, the near-limit `Tag` and Upgrade plan, and pressing it goes to the usage page; above it the agent setup is one `CopyButton` that copies the setup prompt.
+- `DetailPage` — Use for the page of one resource: the trail ends on its environment, and the tabs and Deploy stay in view.
+- `Notifications` — Use to add a notification list: a bell in the header opens it beside the page, and a failed deploy also shows above it.
+- `PageHelp` — Use to explain a page without leaving it: the Info link after the title opens its help beside the content.
+- `AccountSwitch` — Use when people work in many accounts: a switcher over the navigation searches the account tree.
+- `AccountSwitchError` — Use when the account list could not load: the dialog says so and Try again loads it.
+- `AgentHistory` — Use on the pages of an agent: its chats, by status and project, take the place of the navigation.
+- `NoAgent` — Use for a console with no assistant and no status page: pass an empty `agentHref` and a null `systemStatus`.
+- `PlanUsageRail` — Use with the sidebar closed: the icon bar alone, with Plan usage and the agent setup at its foot.
 
 Each variant is the same screen in another state: `get_block("shell/shell-console", { variant })`, or the file under `blocks/shell/shell-console/variants/`.

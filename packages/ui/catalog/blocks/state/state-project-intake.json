@@ -2,13 +2,18 @@
  "variants": [
   {
    "name": "Initializing",
-   "summary": "The Initializing overlay mid-upload, held inside a layout-contained frame here so it does not cover the docs page: two files uploaded, the third uploading, two queued, in an `UploadProgress` card with each file's status in words, Cancel and the summary.",
+   "summary": "Each file with its status and Cancel. Use it while the dropped files upload.",
    "file": "blocks/state/state-project-intake/variants/initializing.vue"
   },
   {
    "name": "UploadError",
-   "summary": "A file fails mid-upload: its `UploadProgress` row shows the reason and Try again, a danger `Alert` above the card says one file could not be uploaded with Try again, and the rest keep going.",
+   "summary": "The reason and Try again on the file, and an alert above the list. Use it when a file fails to upload.",
    "file": "blocks/state/state-project-intake/variants/upload-error.vue"
+  },
+  {
+   "name": "LargeDrop",
+   "summary": "Lists only the files still moving, at most 50, and keeps the full count. Use it for a drop of more than 50 files.",
+   "file": "blocks/state/state-project-intake/variants/large-drop.vue"
   }
  ],
  "sfcFile": "blocks/state/state-project-intake/state-project-intake.vue",

@@ -1,12 +1,8 @@
 # AiChat API (`ai/ai-chat`)
 
-> The sections of [AiChat](../ai-chat.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+> The sections of [AiChat](../ai-chat.md) this page holds in full: Building blocks, Data, Copy.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
-
-## Asked as
-
-ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
+On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy)
 
 ## Building blocks
 
@@ -14,9 +10,9 @@ ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assis
 
 No bar and no border: the thread scrolls under it. On a phone it is round-cornered floating controls over the thread, blurred over a translucent raised surface: Open conversation history at the inline start, and at the inline end one grouped control holding New chat and More conversation actions; the page heading stays for assistive tech only. From the md breakpoint it is a quiet row over a fade of the canvas: a Show or Hide conversation history toggle (`aria-expanded`), the title of the open conversation (`AI assistant` before there is one; the model is chosen in the composer only, so the page never shows two pickers), New chat while the history panel is folded away, and at the inline end Share and More conversation actions. The More menu holds Share (on a phone), Rename, Archive and Delete for the open conversation; each emits `share-chat`, `rename-chat`, `archive-chat` or `remove-chat` with `activeKey`, and the app does the work. Delete first opens a danger `ConfirmDialog` that names the conversation; `remove-chat` fires only on its Delete. New chat, Share and More are disabled while the thread is empty; New chat clears it without confirmation, and the previous thread stays in the history.
 
-### A2. History — `Input`, `Popover`, `HoverCard`, `Drawer`
+#### History — `Input`, `Popover`, `HoverCard`, `Drawer`
 
-The reader's threads, grouped by date (Today, Yesterday, Previous 7 days, Previous 30 days, Older), under a search field, a project filter, Add project and New thread. Each thread is one menu row (hover fill `--bg-hover`, the open thread `--bg-selected`, the inset fill of the menu rows): its project, its age, the title cut with an ellipsis on one line, and a meta line with the icon of the Azion product the thread started on, then how many products it touches or, when it edits one version, that version's id, then the model's provider. Resting on the meta line opens a `HoverCard` with every product, the environment, the model and the changes. Discard draft, Snooze and Settle sit outside the row button, fade in over the age on hover or focus and never move the row; snoozed and settled threads move to their own lists, Snoozed and Settled (a toggle with `aria-expanded`), in the side panel and in the phone drawer alike. A search or a project filter that no thread matches says `No matching conversations` with Clear filters. Discard draft removes the thread at once and shows a `Draft discarded` toast with Undo, which puts it back where it was. A single-line view keeps only the title, the product icon and the age. From the md breakpoint a side panel at the inline start, open by default and folded away by the header toggle; on a phone a start-side `Drawer` the round menu button opens, with the same search field and project filter and New chat at its top, closed by picking a thread or New chat. The open thread is `v-model:activeKey`, and the header shows its title. The rows are the `threads` prop and the project filter the `projects` prop; left out, `sample.ts`. The block changes nothing on its own server-side: Snooze, Settle and Add project emit `snooze-chat`, `settle-chat` and `create-project`, and a discarded draft emits `discard-chat` only once its Undo toast closes, so Undo never reaches the app.
+The reader's threads, grouped by date (Today, Yesterday, Previous 7 days, Previous 30 days, Older), under a search field, a project filter, Add project and New thread. Each thread is one menu row (hover fill `--bg-hover`, the open thread `--bg-selected`, the inset fill of the menu rows): its project, its age, the title cut with an ellipsis on one line, and a meta line with the icon of the Azion product the thread started on, then how many products it touches or, when it edits one version, that version's id, then the model's provider. Resting on the meta line opens a `HoverCard` with every product, the environment, the model and the changes. Discard draft, Snooze and Settle sit outside the row button, fade in over the age on hover or focus and never move the row; snoozed and settled threads move to their own lists, Snoozed and Settled (a toggle with `aria-expanded`), in the side panel and in the phone drawer alike. A search or a project filter that no thread matches says `No matching conversations` with Clear filters. Discard draft removes the thread at once and shows a `Draft discarded` toast with Undo, which puts it back where it was. A single-line view keeps only the title, the product icon and the age. From the md breakpoint a side panel at the inline start, open by default and folded away by the header toggle; on a phone a start-side `Drawer` the round menu button opens, with the same search field and project filter and New chat at its top, closed by picking a thread or New chat. The open thread is `v-model:activeKey`, and the header shows its title. The rows are the `threads` prop and the project filter the `projects` prop; left out, the list says there are no chats yet. The block changes nothing on its own server-side: Snooze, Settle and Add project emit `snooze-chat`, `settle-chat` and `create-project`, and a discarded draft emits `discard-chat` only once its Undo toast closes, so Undo never reaches the app.
 
 ### B. Empty state — `SuggestionGroup`, `PromptInput`
 
@@ -80,7 +76,7 @@ A `ui-resource` part (an MCP app a tool returned) draws as a `McpAppFrame` under
 
 A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlock`: the progressive `partial` (else `raw`) while it streams, `data` once complete. Its `reasoning` joins the response's `Reasoning`. On `error` a danger `Alert` says The structured answer failed with its `errorMessage`. Give the `structured` slot to draw it as your own component instead (see Your own view of a tool).
 
-### P2. Your own view of a tool — `tool` and `structured` slots
+#### Your own view of a tool — `tool` and `structured` slots
 
 An app shows its own Azion UI component for a tool's result or a structured answer, the way TanStack AI's `toolsComponents` does, without losing the record of the call. The `tool` slot draws once per tool call, under its `ToolCall` row, with `{ call, result, status, tool }` (`status` is the row's status, `tool` the app's `tools[call.name]` entry); it draws only while the row shows, never while the reader answers the tool or an approval is pending or denied, and only for the calls you return something for, so every other tool keeps only its row. The row keeps its own input and output. The `structured` slot gets `{ part, data }` and replaces the JSON `CodeBlock` when it returns something; `data` is the partial object while the answer streams (each field may still be missing) and `data` of the part once complete. A failed structured answer keeps the block's `Alert`.
 
@@ -98,7 +94,7 @@ An app shows its own Azion UI component for a tool's result or a structured answ
   <template #structured="{ part, data }">
     <AiChatStructuredFields
       :data="data"
-      :fields="sampleDiagnosisFields"
+      :fields="diagnosisFields"
       :streaming="part.status === 'streaming'"
       aria-label="Workload diagnosis"
     />
@@ -108,7 +104,7 @@ An app shows its own Azion UI component for a tool's result or a structured answ
 
 The block ships both views as parts. `AiChatMetricsView` reads the tool's output with `toolOutputOf(call, result)` (`call.output`, else the JSON of `result.content`) and draws four `StatTile`s (requests, cache hit ratio, error rate and latency p95, with their trends) that load while the call runs and disappear when it fails, is denied or is canceled; the slot picks it by `call.name`. `AiChatStructuredFields` draws a structured answer as a `KeyValueList` from a list of fields (`{ key, label, type }`, `type: 'status'` for a `StatusIndicator`); with `streaming` each field that has not arrived holds a `Skeleton` and the list is busy, so the answer fills in as the model writes it.
 
-### P3. A view the model draws — `GenerativeView` in the slots
+#### A view the model draws — `GenerativeView` in the slots
 
 With generative UI the model writes the view itself: a tree of catalog components (`@aziontech/ui/catalog/generative.json`) that `GenerativeView` (`@aziontech/ui/generative-view`) draws, loading each component only when the tree names it. By convention the app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws the same way in `#structured`. Pass `streaming` while the call or the answer is still arriving, so a half-written node holds a `Skeleton` and keeps its place; an unknown component or a prop outside its schema shows a warning `Alert` in its place, and the rest of the view still draws. A node with an `action` (a `Button`) emits `action (event, action, node)`: the view runs nothing, and the app looks the name up in its own allow-list, checks `args` like any input and sends a sensitive one through `ToolApproval`.
 
@@ -167,20 +163,29 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `maxFiles` | `number` | Most files on one message; default 4. |
 | `maxFileSize` | `number` | Largest file in bytes; default 10 MB. |
 | `resolveAppUrl` | `(resource) => string \| Promise<string>` | Gives a widget that has no inline HTML a trusted `https` address; left out, only inline widgets show. |
-| `models` | `PromptInputMenuOption[]` | The models the composer's model picker offers; left out, the sample models. The choice is `v-model:modelKey`. |
-| `toolOptions` | `PromptInputMenuOption[]` | The tools the composer's "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`. |
+| `models` | `PromptInputMenuOption[]` | The models the composer's model picker offers; left out, the composer has no model picker. The choice is `v-model:modelKey`. |
+| `providers` | `PromptInputMenuOption[]` | The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. |
+| `toolOptions` | `PromptInputMenuOption[]` | The tools the composer's "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`. |
 | `history` | `boolean` | Shows the history panel and its header toggles (the phone menu and Show conversation history). `false` leaves them out, for an app that keeps the history elsewhere (a shell side menu). Default `true`. |
-| `threads` | `AiChatThread[]` | The reader's conversations in the history panel (`id`, `title`, `projectId`, `updatedAt`, `age`, `products`, `draft`…); left out, the sample threads. |
-| `projects` | `AiChatProject[]` | The projects of the history's project filter; left out, the sample projects. |
-| `now` | `string \| number \| Date` | The clock the history groups by date against; left out, the reader's clock (or the sample clock with the sample threads). |
-| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`. |
-| `contexts` | `PromptInputMenuOption[]` | The projects of the composer's context picker; left out, the sample projects; `[]` leaves the picker out. The choice is `v-model:contextKey`. |
-| `toggles` | `PromptInputMenuOption[]` | The switches in the model picker's Effort sub-menu; left out, Ultracode and Fast mode; `[]` leaves them out. The ones turned on are `v-model:toggleKeys`. |
-| `accessModes` | `PromptInputMenuOption[]` | The modes of the access picker in the composer footer; left out, the sample modes; `[]` leaves the picker out. The choice is `v-model:accessKey`. |
+| `threads` | `AiChatThread[]` | The reader's conversations in the history panel (`id`, `title`, `projectId`, `updatedAt`, `age`, `products`, `draft`…); left out, the history is empty. |
+| `projects` | `AiChatProject[]` | The projects of the history's project filter; left out, there are none. |
+| `now` | `string \| number \| Date` | The clock the history groups by date against; left out, the reader's clock. |
+| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
+| `contexts` | `PromptInputMenuOption[]` | The projects of the composer's context picker; left out, the composer has no context picker. The choice is `v-model:contextKey`. |
+| `toggles` | `PromptInputMenuOption[]` | The switches in the model picker's Effort sub-menu; such as Ultracode and Fast mode; left out, none show. The ones turned on are `v-model:toggleKeys`. |
+| `accessModes` | `PromptInputMenuOption[]` | The modes of the access picker in the composer footer; left out, the composer has no access picker. The choice is `v-model:accessKey`. |
+| `labels` | `AiChatLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:active-key` | `string \| null` | The open conversation of the history; `null` is a new chat. Load its messages when it changes. |
+| `v-model:model-key` | `string` | The model chosen in the composer, one of `models`; pass it to `sendMessage` as `{ body: { model } }`. |
+| `v-model:tool-keys` | `string[]` | The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. |
+| `v-model:mode-key` | `string` | The effort mode chosen in the model picker, one of `modes`. |
+| `v-model:context-key` | `string` | The project or workload chosen in the composer footer, one of `contexts`. |
+| `v-model:access-key` | `string` | The access mode chosen in the model picker's footer, one of `accessModes`. |
+| `v-model:toggle-keys` | `string[]` | The values of `toggles` turned on in the model picker's footer. |
+| `v-model:favorite-keys` | `string[]` | The models starred as favorites in the model picker. |
+| `v-model:voice-active` | `boolean` | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. |
 
-The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. Opening another conversation forgets the prompt and answer versions of the last one; naming the chat just created (`null` to its id) keeps them. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server. The rest of the composer's settings are models too, so the app owns them: `v-model:modeKey` (effort), `v-model:contextKey` (the project the question is about), `v-model:toggleKeys` (the Ultracode and Fast mode switches turned on), `v-model:accessKey`, `v-model:favoriteKeys` (the starred models) and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
-
-Two slots let a state add to the shell without a second copy of it: `turn-end` (`{ turn }`) puts content after an assistant response, such as the `ArtifactPreview` of a file it wrote, and `canvas` puts a `Resizable.Handle` and `Resizable.Pane` beside the conversation (variant Artifact).
+Picking a row of the history sets `activeKey` and New chat clears it. Opening another conversation forgets the prompt and answer versions of the last one; naming the chat just created (`null` to its id) keeps them. Pass the model and the tools with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -212,6 +217,13 @@ Two slots let a state add to the shell without a second copy of it: `turn-end` (
 | `create-project` | `(event, project)` | Add project in the history: create `project` (`AiChatProject`). |
 | `pin-project` | `(event, key)` | The reader pinned or unpinned the project `key` in the project filter. |
 
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `turn-end` | `{ turn: AiChatMessage }` | Content after an assistant response, such as the `ArtifactPreview` of a file it wrote. |
+| `canvas` |  | A `Resizable.Handle` and `Resizable.Pane` beside the conversation (variant Artifact). |
+| `tool` | `AiChatToolView` | Your own view of a tool's result, shown under the call's row, such as a `StatTile` or a `Chart`; render nothing for tools you leave to the row. |
+| `structured` | `AiChatStructuredView` | Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. |
+
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
 ```ts chat.ts
@@ -226,6 +238,7 @@ export async function POST(request: Request) {
 
 ```vue
 <script setup lang="ts">
+  import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { fetchServerSentEvents, useChat } from '@tanstack/ai-vue'
 
   import AiChat from './ai-chat.vue'
@@ -256,7 +269,7 @@ export async function POST(request: Request) {
     threadId: 'assistant'
   })
 
-  function edit(message, text) {
+  function edit(message: AiChatMessage, text: string) {
     setMessages(messages.value.slice(0, messages.value.findIndex((entry) => entry.id === message.id)))
     sendMessage(text)
   }
@@ -290,7 +303,7 @@ export async function POST(request: Request) {
 </template>
 ```
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model, no server and no key.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
 
 ## Copy
 
@@ -307,17 +320,3 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Follow `skills/azion-ui-microcopy`: sentence case, "select" not "click", "response" not "answer", no "please".
 - **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
 - **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Try again; `The structured answer failed`.
-
-## Variants
-
-- `Empty` — primary (the files of the block page)
-- `Streaming` — A response arriving: the reader asked why storefront returns 502 errors and the answer streams in with its caret, a table on the way, the region busy and Stop in the composer; when it ends the sources, actions and follow-up questions appear.
-- `Error` — A response that failed mid-stream: the partial text stays, the error line says the connection was interrupted and Try again regenerates the response in place.
-- `LongThread` — Six earlier turns about one workload that overflow the log: it opens on the newest response and its Sources list, stops following when the reader scrolls up, and the round Scroll to the latest message button above the composer brings them back; follow-up questions close the thread.
-- `Artifact` — An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the lg breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.
-- `Media` — A prompt with an attached image, then an answer with a chart tool result, two charts in an `ImageGallery`, a structured answer, a CSV in a `FilePreview` and an audio summary; the composer attaches files.
-- `Agent` — `AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.
-- `ToolViews` — The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result under it with the `AiChatMetricsView` part (four `StatTile`s with trends: requests, cache hit ratio, error rate and latency p95), a `purge_cache` call keeps only its row, and a structured diagnosis draws with the `AiChatStructuredFields` part as a `KeyValueList` with a `StatusIndicator` in place of its JSON.
-- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the trees are read with `generativeTreeOf`, so a tree still streaming draws, and the button's action goes through the allow-list in `sampleGenerativeActions`, which sends Purge the cache of acme-store.
-
-Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.

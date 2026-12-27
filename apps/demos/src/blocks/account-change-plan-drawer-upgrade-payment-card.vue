@@ -17,7 +17,7 @@
     ids: CardFormIds
     /** A new card is being typed. */
     editing: boolean
-    /** Last four digits of the card on file. */
+    /** Last four digits of the card on file; empty when there is none. */
     cardOnFile: string
     /** Brand of the card on file. */
     cardBrand: PaymentBrandId
@@ -72,13 +72,16 @@
           v-if="!editing"
           class="flex bar-lg flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm)"
         >
-          <PaymentBrand :brand="cardBrand" />
+          <PaymentBrand
+            v-if="cardOnFile"
+            :brand="cardBrand"
+          />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            {{ copy.endingIn(cardOnFile) }}
+            {{ cardOnFile ? copy.endingIn(cardOnFile) : copy.noCard }}
           </p>
           <Button
             :id="ids.change"
-            :label="copy.change"
+            :label="cardOnFile ? copy.change : copy.addCard"
             variant="outline"
             size="small"
             :disabled="submitting"

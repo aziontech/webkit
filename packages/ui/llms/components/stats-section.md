@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/stats-section.json
 
 - Import: `import StatsSection from '@aziontech/ui/stats-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [stats-section.json](stats-section.json)
 
 ## Usage
@@ -86,7 +87,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - Visual state `with-header`: with a `title` the band opens on the shared section header (eyebrow, headline, description, and the primary and outlined secondary buttons), laid out by `titleAlign` and stepped by `size`; without one it is the bare figure row
 - Frame: the figure row's registration frame draws a mark on all four corners
 - Empty: when `items` is empty the band renders nothing, a proof band with nothing to prove is absent from the page
@@ -98,7 +98,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Right-to-left
 
-- Icons: none.
 - Keyboard: the header buttons follow the reading order.
 
 ## Responsive
@@ -106,7 +105,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none of its own; `stats` makes each cell a size container and shrinks its figures to fit, so a figure never wraps.
 - Narrow (below `md`): the figures stack as `stats` stacks them; the frame rules stay full width.
 - Touch: the header buttons are large buttons.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

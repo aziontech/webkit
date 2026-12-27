@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/pricing-plans-section.json
 
 - Import: `import PricingPlansSection from '@aziontech/ui/pricing-plans-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [pricing-plans-section.json](pricing-plans-section.json)
 
 ## Usage
@@ -90,7 +91,6 @@ json_url: https://design.azion.run/components/pricing-plans-section.json
 
 ## States
 
-- Visual states: `default`
 - The picked period selects each plan's price; a plan with no price for it falls back to its period-less price
 - Price change: every card is `animated`, so a period switch fades the old price out and the new one in (the card's reduced-motion fallback swaps it in place)
 - Terms: the line under the price is the price's `details`, else the plan's `description`, else empty
@@ -104,8 +104,7 @@ json_url: https://design.azion.run/components/pricing-plans-section.json
 ## Right-to-left
 
 - Layout: logical utilities and the composed components' own mirroring, so the plan cards fill from the inline start.
-- Icons: action chevrons mirror (owned by `button`).
-- Keyboard: unchanged.
+- Icons: none that mirror; the plan buttons carry no icon and the feature glyphs come from `features[].icon`.
 
 ## Responsive
 

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/quote.json
 
 - Import: `import Quote from '@aziontech/ui/quote'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [quote.json](quote.json)
 
 `inline` is the quiet unit that sits inside a cell of a larger band: the mark on a fixed band above the words, the quotation at the smallest heading size, and no quotation glyph, so a row of them reads as a row of claims. `signed` is the card-sized register a client sentence or an analyst report takes: the mark above, the quotation glyph, the quotation in body type, and the attribution stacked as the speaker (or the report) in the accent over their role (or its date). `highlight` is the featured register: the quotation set largest beside the company mark, which is given its own column at the quotation's first line; the speaker's likeness is drawn beside the attribution only when a `photo` is given. Every register attributes the same way: the name in the accent and the role in the muted ink, both in overline type, one over the other. The register changes the weight and the arrangement, never the anatomy: every register is one `figure` holding one `blockquote` and one `figcaption`, so the quotation and its attribution stay paired at the depth HTML requires.
@@ -36,7 +37,7 @@ json_url: https://design.azion.run/components/quote.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<Quote>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places quotes through `recognition-marquee-section`; the `mark` and `actions` slots stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Quote>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places quotes through `recognition-marquee-section`; the `mark` and `actions` slots stay Vue.
 
 ## When to use
 
@@ -101,7 +102,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - Register: `data-variant="inline" | "signed" | "highlight"` on the root
 - No mark is rendered when neither `logo` nor the `mark` slot is given, and the quotation moves up to lead the block
 - No `figcaption` is rendered when neither `name` nor `jobTitle` is given

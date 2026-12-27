@@ -15,7 +15,8 @@ json_url: https://design.azion.run/components/contribution-graph.json
 
 - Import: `import ContributionGraph from '@aziontech/ui/contribution-graph'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [contribution-graph.json](contribution-graph.json)
 
 ## Usage
@@ -113,7 +114,7 @@ Two-way values (`v-model:selectedDate`) are in [v-model](#v-model).
 
 - Keyboard map: `Tab` focuses the active/selected cell in the grid; `ArrowUp` / `ArrowDown` moves by 1 day; `ArrowRight` / `ArrowLeft` moves by 1 week (mirrored under `dir="rtl"` via `logicalArrowKey`); `Home` / `End` jumps to the first/last day; `Enter` / `Space` toggles selection of the focused day; `Escape` clears `selectedDate`; with no day selected the key is left to the Dialog or Drawer around the graph.
 - ARIA: `role="grid"` with `aria-label` on the calendar grid, one `role="row"` per weekday, and each day a focusable `button` with `role="gridcell"`, a full localized `aria-label` (`"14 contributions on Oct 12, 2026"`) and `aria-selected` for selection; the padding days before the first and after the last day of the period are inert `aria-hidden` spacers, never cells; the selected day is announced through the page's one polite live region (`useAnnouncer`) (a focused cell already reads its own name, so focus and hover are not announced again); the grid is named by `ariaLabel`, else the locale's `Contributions`; `role="alert"` on error; `aria-busy="true"` while loading, and `Loading contributions` spoken through the page announcer (`useAnnouncer`); the empty state is read once, by its own text.
-- WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `grid`.
 
 ## Right-to-left
 

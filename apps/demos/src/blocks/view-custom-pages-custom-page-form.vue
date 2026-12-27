@@ -26,7 +26,6 @@
     customPageStatusLabel
   } from './view-custom-pages.custom-page-resource'
   import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from './view-custom-pages.custom-pages-copy'
-  import { sampleConnectorOptions, sampleCustomPage } from './view-custom-pages.sample'
   import CustomPageEntriesGroup from './view-custom-pages-custom-page-entries-group.vue'
 
   /** One page of the set: the file a status code shows. */
@@ -64,11 +63,11 @@
   export interface ViewCustomPagesFormProps {
     /** Create a custom page, or edit the one in `customPage`. */
     mode?: 'create' | 'edit'
-    /** The saved custom page in edit mode, the starting values in create mode. Left out, the sample (edit) or a blank form (create) renders. */
+    /** The saved custom page in edit mode, the starting values in create mode. Left out, a blank form shows, with no name in the title in edit mode. */
     customPage?: ViewCustomPagesFormValues
-    /** The ID of the custom page being edited, shown beside its title. */
+    /** The ID of the custom page being edited, shown beside its title; left out, no ID shows. */
     customPageId?: string
-    /** The connectors a page can be served from. Left out, the sample renders. */
+    /** The connectors a page can be served from. */
     connectors?: ViewCustomPagesConnectorOption[]
     /** The custom page is loading: the page shows its skeleton. */
     loading?: boolean
@@ -85,8 +84,8 @@
   const props = withDefaults(defineProps<ViewCustomPagesFormProps>(), {
     mode: 'edit',
     customPage: undefined,
-    customPageId: '30418',
-    connectors: undefined,
+    customPageId: '',
+    connectors: () => [],
     loading: false,
     error: '',
     saving: false,
@@ -102,13 +101,8 @@
 
   const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
   const creating = computed(() => props.mode === 'create')
-  const unread = computed(
-    () => !creating.value && !props.customPage && (props.loading || props.error !== '')
-  )
-  const seed = () =>
-    copyCustomPage(
-      props.customPage ?? (creating.value || unread.value ? blankCustomPage() : sampleCustomPage)
-    )
+  const unread = computed(() => !creating.value && !props.customPage)
+  const seed = () => copyCustomPage(props.customPage ?? blankCustomPage())
 
   const form = ref<ViewCustomPagesFormValues>(seed())
   const submitted = ref(false)
@@ -117,8 +111,7 @@
   const errors = computed(() => (submitted.value ? customPageErrors(form.value, copy.value) : {}))
   const title = computed(() => {
     if (creating.value) return copy.value.createCustomPage
-    if (unread.value) return copy.value.nounSingular
-    return props.customPage?.name || sampleCustomPage.name
+    return props.customPage?.name || copy.value.nounSingular
   })
   const description = computed(() => {
     if (creating.value) return copy.value.createDescription
@@ -127,11 +120,14 @@
 
   const guard = useLeaveGuard(() => form.value, { enabled: () => !props.saving })
 
-  watch([() => props.customPage, unread], () => {
-    form.value = seed()
-    submitted.value = false
-    guard.commit(copyCustomPage(form.value))
-  })
+  watch(
+    () => props.customPage,
+    () => {
+      form.value = seed()
+      submitted.value = false
+      guard.commit(copyCustomPage(form.value))
+    }
+  )
 
   const leave = async (event: Event) => {
     if (await guard.confirmLeave()) emit('cancel', event)
@@ -174,14 +170,18 @@
         size="small"
       >
         <template
-          v-if="!creating && !loading && !error"
+          v-if="!creating && !unread && !loading && !error"
           #meta
         >
           <StatusIndicator
             :label="customPageStatusLabel(copy, form.active ? 'active' : 'inactive')"
             :severity="form.active ? 'success' : 'neutral'"
           />
-          <span class="text-body-sm text-(--text-muted)">{{ copy.idLabel(customPageId) }}</span>
+          <span
+            v-if="customPageId"
+            class="text-body-sm text-(--text-muted)"
+            >{{ copy.idLabel(customPageId) }}</span
+          >
         </template>
       </PageHeader>
       <div
@@ -274,7 +274,7 @@
             v-model:values="form"
             :error="errors.pages"
             :show-row-errors="submitted"
-            :connectors="connectors ?? sampleConnectorOptions"
+            :connectors="connectors"
             :labels="labels"
           />
         </fieldset>

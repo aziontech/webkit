@@ -188,7 +188,7 @@
   {
    "name": "top",
    "scope": "—",
-   "notes": "A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. A `ConsoleMockup` or console scene fills its host, so give it a host with a height."
+   "notes": "A scene in the window above the copy (`ConsoleMockup`, a diagram). A `ConsoleMockup` or console scene fills its host, so give it a host with a height."
   },
   {
    "name": "bottom",

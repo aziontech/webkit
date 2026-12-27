@@ -2,22 +2,22 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The first load: the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards with `aria-busy`.",
+   "summary": "Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.",
    "file": "blocks/view/view-card/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The applications could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the cards' place.",
+   "summary": "Use when the applications could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/view/view-card/variants/error.vue"
   },
   {
    "name": "Empty",
-   "summary": "An account with no applications: the heading and the controls stay, and the cards give way to a medium EmptyState whose primary Create application is the page's only Create (the heading hides its own while the list is empty).",
+   "summary": "Use when the account has no applications: pass `[]`. The empty state holds the one Create.",
    "file": "blocks/view/view-card/variants/empty.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no application: the filter keeps the token, the controls stay, and the cards give way to No matching applications with Clear filters.",
+   "summary": "Use to check a filter that hides every item, in rows and in cards: Clear filters brings them back.",
    "file": "blocks/view/view-card/variants/no-match.vue"
   }
  ],

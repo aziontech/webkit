@@ -20,7 +20,6 @@
   import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
-  import { sampleTeams } from './account-team-permissions.sample'
   import { allPermissions, permissionLabel } from './account-team-permissions.team-form'
   import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from './account-team-permissions.team-permissions-copy'
   import TeamsLoadError from './account-team-permissions-teams-load-error.vue'
@@ -48,7 +47,7 @@
   export type TeamPermissionsLabels = Partial<TeamPermissionsCopy>
 
   export interface TeamPermissionsProps {
-    /** The teams to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The teams to list; filtered, sorted and paged in the browser. Left out, the page says there is no team yet. */
     teams?: TeamPermissionsTeam[]
     /** A request is in flight: with no teams it is the first load, with teams a refresh. */
     loading?: boolean
@@ -59,7 +58,7 @@
   }
 
   const props = withDefaults(defineProps<TeamPermissionsProps>(), {
-    teams: undefined,
+    teams: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -82,12 +81,9 @@
   const statusLabel = (value: TeamPermissionsStatus) =>
     value === 'Active' ? copy.value.statusActive : copy.value.statusInactive
 
-  const source = computed<TeamPermissionsTeam[]>(
-    () => props.teams ?? (props.loading || props.error ? [] : sampleTeams)
-  )
   const items = ref<TeamPermissionsTeam[]>([])
   watch(
-    source,
+    () => props.teams,
     (next) => {
       items.value = [...next]
     },

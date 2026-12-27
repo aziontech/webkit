@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (187 files)
+- Install: `npx @aziontech/ui add flow/store` (190 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -53,16 +53,16 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`view/view-file-browser`](../../blocks/view/view-file-browser.md): The file browser a storage resource opens on.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`view/view-query-editor`](../../blocks/view/view-query-editor.md): The query editor page (the app passes the Databases breadcrumb to the layout): the Tables and Editor tabs, each pairing a resizable, collapsible `Sidebar` (288px at rest) with a working pane.
-- [`edit/edit-schema`](../../blocks/edit/edit-schema.md): The schema editing surface of a SQL database table, taken from the design sample's SQL database pages and the Console Kit's alter column and truncate dialogs: a flush `Card` holding the table's definition as a `DataTable` (column, type `Tag`, constraints, a Change type row menu) under a toolbar with the table name, its row count, Add column, the primary Insert row and a Table actions menu (Create table, Truncate table).
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-file-browser`](../../blocks/view/view-file-browser.md): The files and folders of a storage resource: a folder path, one filter, a table, and Add to files for uploads and new folders.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`view/view-query-editor`](../../blocks/view/view-query-editor.md): A SQL database in the browser: the Tables tab browses and edits rows, the Editor tab runs statements and shows the results.
+- [`edit/edit-schema`](../../blocks/edit/edit-schema.md): The schema page of a SQL database: a table's columns, with drawers to create a table, add a column, insert a row or change a type, and a confirmed truncate.
 
 ## Files
 
-The command writes 187 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 190 files: the pages and shared files below, the copies of 12 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

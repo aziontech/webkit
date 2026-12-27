@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 > A documentation site: a home page, a tutorial, a product reference, setup guides for coding agents and release notes. The sidebar and the search stay in place while people read, and long pages carry an outline.
 
-- Install: `npx @aziontech/ui add flow/docs` (35 files)
+- Install: `npx @aziontech/ui add flow/docs` (36 files)
 - Open: https://design.azion.run/demos/docs
 - MCP: `search_demos("docs")`
 
@@ -51,11 +51,11 @@ demo_url: "https://design.azion.run/demos/docs"
 
 ## Blocks
 
-- [`shell/shell-docs`](../../blocks/shell/shell-docs.md): The documentation shell is `DocLayout`, composed once around the app's router view: this block's primary is the app's `App.vue` and every variant is a page body (an `<article>` only, with no header, rail, outline or footer of its own) that renders inside it.
+- [`shell/shell-docs`](../../blocks/shell/shell-docs.md): The frame of a documentation site: the bar with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes.
 
 ## Files
 
-The command writes 35 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
+The command writes 36 files: the pages and shared files below, the copies of 1 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

@@ -1,6 +1,6 @@
 ---
 title: "Browser Frame"
-description: "A browser window that renders live Azion UI components inside a viewport of its own, so a page or story can show a real screen at a real device size (desktop, tablet or mobile) and resize it by hand."
+description: "A browser window that renders live Azion UI components inside a viewport of its own, so a page or example can show a real screen at a real device size (desktop, tablet or mobile) and resize it by hand."
 import: "@aziontech/ui/browser-frame"
 structure: monolithic
 stability: ga
@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/browser-frame.json
 
 # Browser Frame
 
-> A browser window that renders live Azion UI components inside a viewport of its own, so a page or story can show a real screen at a real device size (desktop, tablet or mobile) and resize it by hand. The default slot is teleported into an internal `iframe`, which gives the content a true width × height viewport: CSS breakpoints fire against the frame's simulated width, viewport units resolve against its simulated height, and content taller than the viewport scrolls inside it like a page. When the simulated width is wider than the space available, the frame scales the whole viewport down to fit instead of clamping it. The chrome's window dots, address and size readout are decoration; its one control is a copy button inside the address bar, and the frame's other controls are the resize handles on its right edge, bottom edge and bottom-right corner.
+> A browser window that renders live Azion UI components inside a viewport of its own, so a page or example can show a real screen at a real device size (desktop, tablet or mobile) and resize it by hand. The default slot is teleported into an internal `iframe`, which gives the content a true width × height viewport: CSS breakpoints fire against the frame's simulated width, viewport units resolve against its simulated height, and content taller than the viewport scrolls inside it like a page. When the simulated width is wider than the space available, the frame scales the whole viewport down to fit instead of clamping it. The chrome's window dots, address and size readout are decoration; its one control is a copy button inside the address bar, and the frame's other controls are the resize handles on its right edge, bottom edge and bottom-right corner.
 
 - Import: `import BrowserFrame from '@aziontech/ui/browser-frame'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app
 - API as JSON: [browser-frame.json](browser-frame.json)
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Examples](#examples)
@@ -47,10 +48,10 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 
 ## When to use
 
-- Use BrowserFrame to run real components inside a resizable device viewport (docs, stories); for a screenshot or clip in documentation use DocFrame, for third-party iframe content use Embed.
+- Use BrowserFrame to run real components inside a resizable device viewport (docs, examples); for a screenshot or clip in documentation use DocFrame, for third-party iframe content use Embed.
 - Showing a real screen: a site band, a console page, a template, built from Azion UI components, at a device size you choose.
 - Letting a reader drag a layout from desktop to tablet to mobile to see how it responds, on a documentation page.
-- Pinning a composed example to a device size (`v-model:width` + `v-model:height`) so a story or page always shows the tablet or mobile layout.
+- Pinning a composed example to a device size (`v-model:width` + `v-model:height`) so an example or page always shows the tablet or mobile layout.
 - Showing that a result lives at a URL (a deployed site, a preview link) by setting `address`.
 
 ## When not to use
@@ -60,7 +61,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 - For a mock of the Azion console's own shell on a marketing band: use the console shell mockup the page composes; it draws the console chrome and staggers its parts.
 - For content whose layout depends on an overlay (`dialog`, `drawer`, a dropdown panel) or a JS breakpoint composable: those still read the outer page (see States), so the frame cannot show them at the simulated size.
 - For a framed page section or grid cell: use `registration-frame`.
-- In a docs Markdown page or the site's page JSON. BrowserFrame is app-only: it wraps a live Vue page in a resizable viewport, which neither Markdown nor page JSON can carry. A docs page writes `<Frame>` around a screenshot (`DocFrame`); a site band frames a scene or a `ConsoleMockup` itself.
+- In a docs Markdown page or the site's page JSON. BrowserFrame is app-only (rule `azion-ui-content-channels`): it wraps a live Vue page in a resizable viewport, which neither Markdown nor page JSON can carry. A docs page writes `<Frame>` around a screenshot (`DocFrame`); a site band frames a scene or a `ConsoleMockup` itself.
 
 ## Do
 
@@ -138,7 +139,7 @@ The frame is static apart from its resize handles.
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;
   - the corner handle, the window dots, the address text and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the copy button stays reachable, named by `copyAriaLabel`;
-  - the `iframe` carries `title` from `ariaLabel` > `address` > `Preview`.
+  - the `iframe` carries `title` from `ariaLabel` → `address` → `Preview`.
 
 ## Right-to-left
 

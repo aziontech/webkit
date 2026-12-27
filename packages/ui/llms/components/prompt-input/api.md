@@ -28,7 +28,7 @@ Enter submits on a fine pointer; Shift+Enter adds a line; on a coarse pointer (a
 | `voiceActive` | `boolean` | `false` | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon. |
 | `queueable` | `boolean` | `false` | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response. |
 
-Two-way values (`v-model`, `v-model:references`, `v-model:files`) are in [v-model](#v-model).
+Two-way values (`v-model`, `v-model:references`, `v-model:files`) are in [v-model](../prompt-input.md#v-model).
 
 ## Events
 

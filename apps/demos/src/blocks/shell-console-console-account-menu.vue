@@ -6,7 +6,7 @@
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
-  import type { ShellConsoleSwitchAccount } from './shell-console.sample'
+  import type { ShellConsoleSwitchAccount } from './shell-console.console-types'
   import type { ShellConsoleAccountItem, ShellConsoleSystemStatus } from './shell-console.vue'
   import OrganizationRow from './shell-console-organization-row.vue'
   import ThemeRow from './shell-console-theme-row.vue'

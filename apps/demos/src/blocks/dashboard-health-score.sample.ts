@@ -1,5 +1,6 @@
 import type { BarListItem } from '@aziontech/ui/bar-list'
 
+import type { RealUserTrends, RealUserVitalId } from './dashboard-health-score.real-user-vitals'
 import type {
   HealthScoreHourlyRow,
   HealthScoreIncident,
@@ -939,78 +940,12 @@ export const sampleIncidents: HealthScoreIncident[] = [
   }
 ]
 
-export interface RealUserVital {
-  id: string
-  label: string
-  value: number
-  unit: string
-  decimals: number
-  description: string
-  thresholds?: [number, number]
+const vitalRanges: Record<RealUserVitalId, [label: string, min: number, max: number]> = {
+  'page-load-time': ['Page load time', 0.9, 2.4],
+  'largest-contentful-paint': ['Largest contentful paint', 1.2, 3.1],
+  'interaction-to-next-paint': ['Interaction to next paint', 70, 240],
+  sessions: ['Sessions', 8, 32]
 }
-
-export interface RealUserTrend {
-  id: string
-  label: string
-  unit: string
-  range: [number, number]
-}
-
-export const sampleVitals: RealUserVital[] = [
-  {
-    id: 'page-load-time',
-    label: 'Page load time',
-    value: 1.24,
-    unit: 's',
-    decimals: 2,
-    description: 'Median time to load the page, as measured in the browser.'
-  },
-  {
-    id: 'largest-contentful-paint',
-    label: 'Largest contentful paint',
-    value: 1.86,
-    unit: 's',
-    decimals: 2,
-    description:
-      'Median time until the largest element on the page is painted, across sessions. Good is 2.5 s or less, poor over 4 s.',
-    thresholds: [2.5, 4]
-  },
-  {
-    id: 'interaction-to-next-paint',
-    label: 'Interaction to next paint',
-    value: 140,
-    unit: 'ms',
-    decimals: 0,
-    description:
-      'Median time from a click, tap or key press to the next frame the page paints. Good is 200 ms or less, poor over 500 ms.',
-    thresholds: [200, 500]
-  },
-  {
-    id: 'sessions',
-    label: 'Sessions',
-    value: 412,
-    unit: 'K',
-    decimals: 0,
-    description: 'Real-user sessions measured in the period.'
-  }
-]
-
-export const sampleTrends: RealUserTrend[] = [
-  { id: 'page-load-time', label: 'Page load time', unit: 's', range: [0.9, 2.4] },
-  {
-    id: 'largest-contentful-paint',
-    label: 'Largest contentful paint',
-    unit: 's',
-    range: [1.2, 3.1]
-  },
-  {
-    id: 'interaction-to-next-paint',
-    label: 'Interaction to next paint',
-    unit: 'ms',
-    range: [70, 240]
-  },
-  { id: 'sessions', label: 'Sessions', unit: 'K', range: [8, 32] }
-]
 
 const hashSeed = (seed: string): number =>
   [...seed].reduce(
@@ -1025,10 +960,24 @@ const nextState = (state: number): number => {
   return next >>> 0
 }
 
-export const sampleFractions = (seed: string, count: number): number[] => {
+const fractions = (seed: string, count: number): number[] => {
   let state = hashSeed(seed)
   return Array.from({ length: count }, () => {
     state = nextState(state)
     return (state % 1000) / 1000
   })
 }
+
+const vitalTrend = (id: RealUserVitalId, period: string): number[] => {
+  const [label, min, max] = vitalRanges[id]
+  return fractions(`${label}:${period}`, 24).map(
+    (share) => Math.round((min + share * (max - min)) * 100) / 100
+  )
+}
+
+export const sampleRealUserTrends = (period: string): RealUserTrends => ({
+  'page-load-time': vitalTrend('page-load-time', period),
+  'largest-contentful-paint': vitalTrend('largest-contentful-paint', period),
+  'interaction-to-next-paint': vitalTrend('interaction-to-next-paint', period),
+  sessions: vitalTrend('sessions', period)
+})

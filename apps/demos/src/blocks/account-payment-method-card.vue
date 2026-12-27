@@ -6,7 +6,6 @@
   import { computed, useTemplateRef, watch } from 'vue'
 
   import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from './account-payment-method-card.payment-method-card-copy'
-  import { sampleCard } from './account-payment-method-card.sample'
   import { blankPaymentCard, useAccountPaymentMethodCard } from './account-payment-method-card.use-account-payment-method-card'
   import CardOnFile from './account-payment-method-card-card-on-file.vue'
   import PaymentMethodForm from './account-payment-method-card-payment-method-form.vue'
@@ -26,7 +25,7 @@
   export type PaymentMethodCardLabels = Partial<PaymentMethodCardCopy>
 
   export interface PaymentMethodCardProps {
-    /** The card on file. Left out, the sample renders. */
+    /** The card on file. Left out, the row says there is none and offers Add card. */
     card?: PaymentMethodCardCard
     /** Disables Change and the form, for example while the hosting drawer submits. */
     disabled?: boolean
@@ -59,7 +58,11 @@
     ...props.labels
   }))
 
-  const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
+  const formLabels = computed<PaymentMethodCardLabels>(() =>
+    props.card
+      ? props.labels
+      : { ...props.labels, formLabel: copy.value.addFormLabel, update: copy.value.addCard }
+  )
 
   const formEl = useTemplateRef<InstanceType<typeof PaymentMethodForm>>('formEl')
 
@@ -100,7 +103,7 @@
         <CardOnFile
           v-if="!editingCard"
           :change-id="ids.change"
-          :card="cardOnFile"
+          :card="card"
           :disabled="disabled"
           :labels="labels"
           @change="startEditing"
@@ -112,7 +115,7 @@
           :disabled="disabled"
           :loading="loading"
           :error="shownError"
-          :labels="labels"
+          :labels="formLabels"
           @submit="updateCard"
           @cancel="cancelEditing"
         />

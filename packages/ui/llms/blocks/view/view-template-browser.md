@@ -1,6 +1,6 @@
 # ViewTemplateBrowser (`view/view-template-browser`)
 
-> The template catalog people start a project from: a medium page heading with the outlined Documentation action, one `PropertyFilter` that searches the name and the description and filters by Category and Framework, then one section per category (Frameworks, Starters, Functions) with a grid of template tiles. Each tile is an `IntegrationCard` with the framework mark, the name as a button that opens the preview, two lines of description and the framework as a badge; the whole tile is the target, and the grid follows the content width through container queries. The preview is a large right `Drawer`: the mark and the name in the header, the description, a `KeyValueList` of framework, category, repository and last update, and the template's README in a `Card` through `DocProse`; its footer holds View repository and the primary Deploy, which leads to the deploy template flow (`create/create-deploy-template`), where the deploy runs and reports by toast. The filter lives in the URL through `useCollection`. A search that matches nothing shows No matching templates with Clear filters; while the catalog loads the tiles are skeletons; a catalog that fails to load shows a danger `Alert` with Try again and an Import from Git way out. Built from `PageHeader`, `Button`, `PropertyFilter`, `Card`, `IntegrationCard`, `EmptyState`, `ListState`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `KeyValueList`, `DocProse` and `CodeBlock`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The gallery of templates people start a project from: a filter, tiles by category, and a drawer with the details, the README and Deploy. Use it to choose a starting point. For integrations added to an application that exists, use `view/view-marketplace`.
 
 - Surface: app
 - Source: `blocks/view/view-template-browser/view-template-browser.vue` in `@aziontech/ui`
@@ -60,7 +60,7 @@ Under the description, a two-column `KeyValueList` named "Template details": Fra
 
 ### G. README — `Card`, `DocProse` (optional)
 
-A `section` labelled by its "README" heading, with the template's README, given through the `readme` slot (which receives the `template`), in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. With your own `templates` and no `readme` slot the section is not shown; the sample README shows only with the sample catalog. The sample README starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
+A `section` labelled by its "README" heading, with the template's README, given through the `readme` slot (which receives the `template`), in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. With no `readme` slot the section is not shown. `parts/starter-readme.vue` is a README to start from, the one the preview passes. It starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
 
 ### H. Loading catalog — `Card`, `Skeleton` (required)
 
@@ -72,7 +72,7 @@ When `error` is set, the search stays, disabled, and the sections give way to a 
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the sample catalog the block renders when `templates` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the catalog the preview and the variants pass. With `templates` left out the page says No templates yet.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -82,11 +82,12 @@ The block takes its records through props and emits every action; it fetches not
 | `importHref` | `string` | Where Import from Git leads when the catalog could not load; `/create/import` when left out. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `defaultPreview` | `string` | Id of the template whose preview drawer starts open, once the catalog has loaded. |
+| `labels` | `TemplateBrowserLabels` | Copy that replaces the English defaults, key by key. |
 
 | Slot | Props | What it does |
 | --- | --- | --- |
 | `header` |  | Replaces the page heading. |
-| `readme` | `{ template }` | The previewed template's README; left out, the preview of your own templates shows no README. |
+| `readme` | `{ template }` | The previewed template's README; left out, the preview shows no README. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -97,10 +98,12 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { useTemplates } from '@/api'
+  import TemplateReadme from '@/components/template-readme.vue'
   import ViewTemplateBrowser from './view-template-browser.vue'
 
   const { data, pending, error, refresh } = useTemplates()
-  const loadError = "Could not load templates. Check your connection and retry."
+  const loadError = "Could not load templates. Check your connection and try again."
 </script>
 
 <template>
@@ -117,7 +120,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-`TemplateReadme` is your component that renders the repository's README as HTML; give each template its `repositoryUrl` for View repository. Then delete `sample.ts` and its import.
+`TemplateReadme` is your component that renders the repository's README as HTML; give each template its `repositoryUrl` for View repository. Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 
@@ -147,7 +150,7 @@ To go live, render the block from a page that owns the request and pass what it 
 - **Tile:** the template name as its owner writes it, e.g. "Next.js Starter"; a description of one sentence, under two lines.
 - **Drawer actions:** "View repository", "Deploy".
 - **No match:** "No matching templates", then "No template matches this search. Remove a filter to widen the results.", and "Clear filters".
-- **Failure:** "Could not load templates. Check your connection and retry." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
+- **Failure:** "Could not load templates. Check your connection and try again." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -163,9 +166,10 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ## States
 
-- Default: `templates`, or the sample; the catalog is loaded; the filter, the three category sections of tiles and the preview drawer are wired, and filtering to nothing shows No matching templates with Clear filters.
+- Default: `templates` given; the catalog is loaded; the filter, the three category sections of tiles and the preview drawer are wired, and filtering to nothing shows No matching templates with Clear filters.
 - Preview: `defaultPreview="next-starter"`; the drawer is open on Next.js Starter with its details, the README, View repository and Deploy.
 - NoMatch: `defaultText="kubernetes"`; the search "kubernetes" matches nothing; the token stays and the empty state offers Clear filters.
+- Empty: `templates` is `[]`; the page says No templates yet, with no category section.
 - Loading: `loading`; the filter is disabled and two sections of `Skeleton` tiles (mark, name, two lines, tag) hold the layout in a band that is `aria-busy` and named Loading templates.
 - Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Could not load templates with Try again, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 
@@ -180,10 +184,11 @@ To go live, render the block from a page that owns the request and pass what it 
 ## Variants
 
 - `Default` — primary (the files below)
-- `Preview` — The preview drawer open on Next.js Starter: details, the README and the Deploy entry into the deploy template flow.
-- `NoMatch` — A search that matches no template: the filter keeps the token and a medium ListState offers Clear filters.
-- `Loading` — The catalog is loading: the filter is disabled and two sections of skeleton tiles hold the layout.
-- `Error` — The catalog failed to load: a danger Alert with Try again, and an EmptyState that points to Import from Git.
+- `Preview` — Use to link straight to one template: pass its id in `defaultPreview` and the drawer opens on it.
+- `NoMatch` — Use to check a filter that hides every template: Clear filters brings them back.
+- `Loading` — Use while the catalog loads: pass `loading`.
+- `Empty` — Use when no template is published: pass `[]`.
+- `Error` — Use when the catalog could not load: pass the message in `error`, and answer `retry`. Import from Git still works.
 
 Each variant is the same screen in another state: `get_block("view/view-template-browser", { variant })`, or the file under `blocks/view/view-template-browser/variants/`.
 
@@ -198,3 +203,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/view/view-template-browser/parts/template-loading-section.vue`
 - `blocks/view/view-template-browser/parts/template-preview-drawer.vue`
 - `blocks/view/view-template-browser/parts/template-section.vue`
+- `blocks/view/view-template-browser/parts/starter-readme.vue`

@@ -1,6 +1,6 @@
 ---
 title: "Qr Code"
-description: "A QR code drawn as SVG from a string, with no image request and no dependency: Azion UI's own encoder (byte mode, UTF-8, versions 1–40, error correction L/M/Q/H) turns the value into modules, and the component draws t…"
+description: "A QR code drawn as SVG from a string, with no image request and no dependency: Azion UI's own encoder turns the value into modules, and the component draws them as one path."
 import: "@aziontech/ui/qr-code"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/qr-code.json
 
 - Import: `import QrCode from '@aziontech/ui/qr-code'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [qr-code.json](qr-code.json)
 
 ## Usage
@@ -86,16 +87,11 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Layout: the code is never mirrored (`dir="ltr"` on the SVG); the plate is symmetric.
-- Icons: none.
-- Keyboard: none.
 - User data: the value is not shown as text by the component.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: fixed size; `shrink-0`; `max-w-full` so it never overflows a 320 px column.
-- Touch: not interactive.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

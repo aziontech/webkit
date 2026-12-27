@@ -26,7 +26,6 @@
     networkListRowOf
   } from './view-network-lists.network-list-table'
   import { NETWORK_LISTS_COPY, type NetworkListsCopy } from './view-network-lists.network-lists-copy'
-  import { sampleNetworkLists } from './view-network-lists.sample'
   import DeleteNetworkListDialog from './view-network-lists-delete-network-list-dialog.vue'
   import NetworkListRowActions from './view-network-lists-network-list-row-actions.vue'
   import NetworkListsEmpty from './view-network-lists-network-lists-empty.vue'
@@ -56,7 +55,7 @@
   export type ViewNetworkListsLabels = Partial<NetworkListsCopy>
 
   export interface ViewNetworkListsProps {
-    /** The lists; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The lists; filtered, sorted and paged in the browser. Left out, the empty state shows. */
     networkLists?: NetworkList[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
@@ -95,12 +94,8 @@
 
   const copy = computed<NetworkListsCopy>(() => ({ ...NETWORK_LISTS_COPY, ...props.labels }))
 
-  const sampleRows = ref<NetworkList[]>(sampleNetworkLists)
-  const sampleMode = computed(() => props.networkLists === undefined)
   const items = computed<NetworkListRow[]>(() =>
-    (props.networkLists ?? (props.loading || props.error ? [] : sampleRows.value)).map((list) =>
-      networkListRowOf(copy.value, list)
-    )
+    (props.networkLists ?? []).map((list) => networkListRowOf(copy.value, list))
   )
 
   const columns = computed(() => networkListColumns(copy.value))
@@ -170,9 +165,6 @@
     const list = pending.value
     if (!list || props.deleting) return
     emit('delete', event, list)
-    if (!sampleMode.value) return
-    sampleRows.value = sampleRows.value.filter((item) => item.id !== list.id)
-    deleteOpen.value = false
   }
 </script>
 

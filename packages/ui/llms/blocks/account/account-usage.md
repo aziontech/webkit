@@ -1,11 +1,11 @@
 # AccountUsage (`account/account-usage`)
 
-> The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s. Each row names the metered amount with the rate past the limit under it, and shows used of included with the share over a small rounded `Progress`: `info` (blue) inside the limit, `warning` (yellow) from 80%; a band with rows near the limit shows a warning `Tag` with the count in its info slot. Without a plan, a flush `EmptyState` offers Choose a plan; with no limits, a flush `EmptyState` says usage appears when the first cycle starts. The page fetches nothing: `loading` and `error` drive the first load (Try again emits `retry`). A page body for ConsoleLayout. Built from `PageHeader`, `Tag`, `Button`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Progress`, `EmptyState`, `Alert` and `Skeleton`.
+> The Usage page of the organization settings: what the plan includes each month and how much this billing cycle used, one bar per amount, grouped by product family. People check whether a limit is close and change the plan. For the plan, invoices and payment methods use `account/account-billing`.
 
 - Surface: app
 - Source: `blocks/account/account-usage/account-usage.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-usage")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [PageHeader](../../components/page-header.md), [Progress](../../components/progress.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-microcopy`
 
@@ -50,7 +50,7 @@ While `loading`, three cards of Skeleton rows replace the bands and Change plan 
 
 ## Data
 
-The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the page renders when both `limits` and `plan` are left out (and never while `loading` or `error` is set). Pass either one and the page is in data mode: nothing else falls back to the sample, and a missing `plan` reads as no plan.
+The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the preview passes. A left-out `plan` reads as no plan and left-out `limits` as no usage yet, never a sample.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -65,7 +65,33 @@ The page takes the limits and the plan through props and emits every action; it 
 | `change-plan` | `(event)` | Change plan in the heading, or Choose a plan with none. |
 | `retry` | `(event)` | Try again after a failed first load. |
 
-To go live, render the page from a route that owns the request, send `change-plan` to the plan picker, and delete `sample.ts` and its import.
+To go live, render the page from a route that owns the request and send `change-plan` to the plan picker:
+
+```vue
+<script setup lang="ts">
+  import { useRouter } from 'vue-router'
+
+  import { useAccountUsage } from '@/api'
+  import AccountUsage from './account-usage.vue'
+
+  const router = useRouter()
+  const { data, pending, error, refresh } = useAccountUsage()
+  const loadError = 'Could not load your usage. Try again in a moment.'
+</script>
+
+<template>
+  <AccountUsage
+    :limits="data?.limits ?? []"
+    :plan="data?.plan ?? null"
+    :loading="pending"
+    :error="error ? loadError : ''"
+    @change-plan="router.push('/account/billing')"
+    @retry="refresh"
+  />
+</template>
+```
+
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -111,10 +137,10 @@ To go live, render the page from a route that owns the request, send `change-pla
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — The first load: three cards of Skeleton rows in place of the bands, the heading kept and Change plan disabled.
-- `Error` — The usage did not load: a danger Alert with Try again replaces the bands; Try again emits `retry`.
-- `NoSubscription` — An account with no plan: no plan Tag and no Change plan; a flush EmptyState offers Choose a plan, which emits `change-plan`.
-- `Empty` — A plan with no usage yet (`limits` is `[]`): a flush EmptyState says limits and usage appear when the first billing cycle starts.
+- `Loading` — Use while the first request runs: pass `loading`. The heading stays and Change plan is disabled.
+- `Error` — Use when the usage could not load: pass the message in `error`, and answer `retry`.
+- `NoSubscription` — Use when the account has no plan: pass `null` in `plan`. The page offers Choose a plan.
+- `Empty` — Use when the plan has no usage yet: pass `[]` in `limits`. The page says when usage appears.
 
 Each variant is the same screen in another state: `get_block("account/account-usage", { variant })`, or the file under `blocks/account/account-usage/variants/`.
 

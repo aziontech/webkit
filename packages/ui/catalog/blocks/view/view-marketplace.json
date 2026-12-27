@@ -2,61 +2,57 @@
  "variants": [
   {
    "name": "Detail",
-   "summary": "The drawer open on Request Signer: Available in the header with the primary Install menu, the description, Overview and Permissions beside the sticky details.",
+   "summary": "Use to link straight to one integration: pass its id in `activeKey` and the drawer opens on it.",
    "file": "blocks/view/view-marketplace/variants/detail.vue"
   },
   {
    "name": "Installing",
-   "summary": "Install is running on storefront: the header reads Installing on storefront, the Install button shows loading and the details say Installing.",
+   "summary": "Use while an install runs: pass `installing`. The header says where it installs.",
    "file": "blocks/view/view-marketplace/variants/installing.vue"
   },
   {
    "name": "Installed",
-   "summary": "The install succeeded on storefront: the success Alert at the top of the content, the Installed tag, Configure beside Install on another, storefront under Installed on, and the success toast once the drawer closes.",
+   "summary": "Use when an integration runs somewhere: Configure and Install on another take the place of Install, and a finished run says so.",
+   "aliases": ["AlreadyInstalled"],
    "file": "blocks/view/view-marketplace/variants/installed.vue"
   },
   {
-   "name": "AlreadyInstalled",
-   "summary": "An integration that already runs on storefront (Waiting Room): the Installed tag, Configure and the outlined Install on another menu, with storefront disabled in it.",
-   "file": "blocks/view/view-marketplace/variants/already-installed.vue"
-  },
-  {
    "name": "InstallError",
-   "summary": "The install failed on checkout: the danger Alert with the reason and Reinstall at the top of the content, and the permanent toast with Edit and Reinstall once the drawer closes.",
+   "summary": "Use when the install failed: pass the reason in `error`. The alert and the toast offer Reinstall.",
    "file": "blocks/view/view-marketplace/variants/install-error.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium ListState offers Clear filters.",
+   "summary": "Use to check a filter that hides every integration: the featured row leaves and Clear filters brings them back.",
    "file": "blocks/view/view-marketplace/variants/no-match.vue"
   },
   {
    "name": "Loading",
-   "summary": "The catalog is loading: the integration search is disabled and skeleton integration tiles hold the grid.",
+   "summary": "Use while the catalog loads: pass `loading`.",
    "file": "blocks/view/view-marketplace/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The catalog could not load: the heading stays and a danger Alert with Try again takes the place of the Featured row, the filter and the tiles; Try again emits `retry`.",
+   "summary": "Use when the catalog could not load: pass the message in `loadError`, and answer `retry`.",
    "file": "blocks/view/view-marketplace/variants/error.vue"
   },
   {
    "name": "Empty",
-   "summary": "No integration is published for the account: the heading stays and a medium EmptyState with the marketplace glyph and Documentation takes the place of the Featured row, the filter and the tiles.",
+   "summary": "Use when no integration is published for the account: pass `[]`.",
    "file": "blocks/view/view-marketplace/variants/empty.vue"
   },
   {
    "name": "SolutionPage",
-   "summary": "The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` marks each application Installed or Update available with a `StatusIndicator`. Install and Update are async runs that end in a toast with Configure and Open application.",
+   "summary": "Use when an integration needs its own address: the drawer's content as a page, with usage, changelog and where it runs.",
    "file": "blocks/view/view-marketplace/variants/solution-page.vue"
   },
   {
    "name": "Configure",
-   "summary": "The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) as `SettingsRow`s in a flush `Card` per `SettingsGroup`, errors after Save with a summary `Alert`, and the floating `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.",
+   "summary": "Use for the settings of one installed integration: a short form with a save bar.",
    "file": "blocks/view/view-marketplace/variants/configure.vue"
   }
  ],
  "sfcFile": "blocks/view/view-marketplace/view-marketplace.vue",
  "guidelinesFile": "blocks/view/view-marketplace/guidelines.md",
- "fileSources": ["sample.ts","marketplace-copy.ts","parts/configure-page.vue","parts/integration-drawer.vue","parts/integration-tiles-loading.vue","parts/solution-page.vue","parts/featured-integrations.vue","use-view-marketplace.ts"]
+ "fileSources": ["sample.ts","marketplace-copy.ts","parts/configure-page.vue","parts/integration-drawer.vue","parts/integration-tiles-loading.vue","parts/solution-page.vue","parts/featured-integrations.vue","use-view-marketplace.ts","parts/waiting-room-usage.vue"]
 }

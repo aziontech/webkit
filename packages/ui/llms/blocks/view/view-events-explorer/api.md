@@ -1,8 +1,6 @@
 # ViewEventsExplorer API (`view/view-events-explorer`)
 
-> The sections of [ViewEventsExplorer](../view-events-explorer.md) this page holds in full: Building blocks, Data, Copy.
-
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy)
+> The sections of [ViewEventsExplorer](../view-events-explorer.md) this page holds in full: Building blocks, Data.
 
 ## Building blocks
 
@@ -42,7 +40,7 @@ The fields panel (D) is the `view-events-explorer#Fields` piece of the inventory
 
 Variant Query only; it adds `PropertyFilter` (`mode="query"`), `DateRangePicker` and `Select` to the page, in the block's `toolbar` slot, in place of the filter and the Period `Select`.
 
-For people who type their questions. `DateRangePicker` replaces the Period field of the Filter popover: relative ranges (Last 15 minutes to Last 24 hours), an absolute range typed in the chosen time zone and bounded to the retained days, and Previous and Next, which move the window by its own length. Beside it a `Select` named Time zone shows the zone at all times (`UTC+00:00`, `UTC−03:00, Sao Paulo`) and changes it; the picker binds the same `v-model:time-zone`, so a typed range is read in that zone. The times in the log, the chart axis and the document follow that zone. `PropertyFilter` in query mode replaces both the Filter popover and the search field: one query string (`level = Error AND host = api.example.com`), suggestions for the word at the caret, the reason under the field when the query is invalid, and the match count. Enter applies it; a query that mixes AND and OR shows a message instead of guessing. A value picked in the fields panel adds or removes its `field = value` clause, so the panel and the query never disagree.
+For people who type their questions. `DateRangePicker` replaces the Period `Select` of the action cluster: relative ranges (Last 15 minutes to Last 24 hours), an absolute range typed in the chosen time zone and bounded to the retained days, and Previous and Next, which move the window by its own length. Beside it a `Select` named Time zone shows the zone at all times (`UTC+00:00`, `UTC−03:00, Sao Paulo`) and changes it; the picker binds the same `v-model:time-zone`, so a typed range is read in that zone. The times in the log, the chart axis and the document follow that zone. `PropertyFilter` in query mode replaces the `PropertyFilter` of the controls row: one query string (`level = Error AND host = api.example.com`), suggestions for the word at the caret, the reason under the field when the query is invalid, and the match count. Enter applies it; a query that mixes AND and OR shows a message instead of guessing. A value picked in the fields panel adds or removes its `field = value` clause, so the panel and the query never disagree.
 
 ### I. Saved and recent queries — `Popover`, `IconButton`, `Input`, `Item`, `Tooltip` (optional)
 
@@ -54,7 +52,7 @@ Two outlined `IconButton`s beside the bar open a `Popover` each. Saved queries l
 
 Variant Sessions only; it adds `Tabs` and `DropdownMenu` to the page.
 
-Above the controls row, one tab per open investigation; each keeps its own filters, search and period, and switching tabs closes the open document. New investigation (a transparent `IconButton`) adds a tab, up to five; past the limit a status line says to close one. The actions `DropdownMenu` renames, duplicates or closes the active tab. Rename opens an inline `Input` over the tab (also F2 or a double click on it): Enter keeps the name, Escape restores it. Each tab is `closable` while more than one is open: the × on the tab closes it with the pointer, and Delete on the focused tab closes it from the keyboard (the tab announces the shortcut through `aria-keyshortcuts`); focus moves to the tab before it. The last tab cannot be closed, and the disabled Close investigation says why (Keep at least one investigation open). `parts/investigation-tabs.vue` emits `create`, `duplicate` and `close` with the DOM event first and the tab's id second; `useInvestigationSessions({ sessions, active })` keeps the tabs from the investigations the app passes (`sampleInvestigations` in `sample.ts` for the variant). The × is not a separate focusable button: inside a `tablist` anything focusable that is not a tab fails `aria-required-children`, so the keyboard path is Delete, as in the WAI-ARIA tabs pattern, and the actions menu keeps Close investigation for discovery.
+Above the controls row, one tab per open investigation; each keeps its own filters, search and period, and switching tabs closes the open document. New investigation (a ghost `IconButton`) adds a tab, up to five; past the limit a status line says to close one. The actions `DropdownMenu` renames, duplicates or closes the active tab. Rename opens an inline `Input` over the tab (also F2 or a double click on it): Enter keeps the name, Escape restores it. Each tab is `closable` while more than one is open: the × on the tab closes it with the pointer, and Delete on the focused tab closes it from the keyboard (the tab announces the shortcut through `aria-keyshortcuts`); focus moves to the tab before it. The last tab cannot be closed, and the disabled Close investigation says why (Keep at least one investigation open). `parts/investigation-tabs.vue` emits `create`, `duplicate` and `close` with the DOM event first and the tab's id second; `useInvestigationSessions({ sessions, active })` keeps the tabs from the investigations the app passes (`sampleInvestigations` in `sample.ts` for the variant). The × is not a separate focusable button: inside a `tablist` anything focusable that is not a tab fails `aria-required-children`, so the keyboard path is Delete, as in the WAI-ARIA tabs pattern, and the actions menu keeps Close investigation for discovery.
 
 ### K. Document tools — `Input`, `IconButton`, `Tooltip` (optional)
 
@@ -64,7 +62,7 @@ The document lists every field of the event. Search in this event narrows the li
 
 ## Data
 
-The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock. The block never imports it statically: only when `events` or `fields` is left out does it load the file with `import('../sample')` (holding its loading state until the sample events arrive, and never rendering them while `loading` or `error` is set), so a page that passes both ships no sample. The variants import the sample and pass it as props. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
+The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the events, fields and clock the preview and the variants pass; the block never reads it. With `events` left out the log says No events yet; with `fields` left out it shows the four fields every event has: Time, Level, Source and Event. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
@@ -74,7 +72,7 @@ The block takes its events through props and emits every action; it fetches noth
 | `buckets` | `EventsExplorerBucket[]` | The volume chart bars, per level. Left out, the block counts them from the events in the period. |
 | `summary` | `EventsExplorerSummary` | Events, Errors and Avg request time. Left out, counted from the events that match. |
 | `total` | `number` | Server mode: every match on the server. `events` is then the page the server filtered, the block does not filter, search or slice it, and the pages follow `page` and `pageSize`. |
-| `now` | `Date` | Where relative periods end (Last hour ends now). Left out, the sample clock with the sample events, else the time the block mounted; a live page passes the time of its request. |
+| `now` | `Date` | Where relative periods end (Last hour ends now). Left out, the time the block mounted; a live page passes the time of its request. |
 | `paging` | `'pages' \| 'more'` | How the log reaches older events, one mode at a time. `pages` (default) shows the pagination footer and follows `page` and `pageSize`; `more` drops the footer and shows one growing list that emits `load-more` at its end. |
 | `moreRows`, `loadingMore` | `boolean` | With `paging="more"`: more events exist after the last one, and the next ones are loading; the table offers to load more and emits `load-more`. Ignored with `pages`. |
 | `loading` | `boolean` | A request is in flight: `Skeleton`s hold the summary and the chart, the table shows its loading rows and Refresh spins. |
@@ -107,6 +105,7 @@ To go live, render the block from a page that owns the query and pass what it re
 <script setup lang="ts">
   import { ref } from 'vue'
 
+  import { useEvents } from '@/api'
   import ViewEventsExplorer, { type EventsExplorerFilters } from './view-events-explorer.vue'
 
   const filters = ref<EventsExplorerFilters>({ period: ['24h'] })
@@ -137,7 +136,7 @@ To go live, render the block from a page that owns the query and pass what it re
 </template>
 ```
 
-Pass `events` and `fields` (its own list) and the sample never loads; then delete `sample.ts`. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
+Pass `events` and `fields` (its own list), then you may delete `sample.ts` with the variants: the page imports neither. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
 
 **The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
 
@@ -159,18 +158,3 @@ const fields: EventsExplorerField[] = [
 ```
 
 The time zones the Query variant's Time zone `Select` offers come from `lib/time-zones.ts` (`defaultTimeZones`, `zoneLabel`), not from `sample.ts`; pass the console's own list through the `timeZones` prop of `parts/query-toolbar.vue`.
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ filterAriaLabel: 'Filtrar eventos' }`) to replace it.
-- **Filter:** placeholder names what is filtered, e.g. "Filter events, hosts, paths or addresses"; `aria-label` "Filter events". No match: "No events match these filters", "Clear filters".
-- **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
-- **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
-- **Empty log:** title states the fact and the description says what to do, e.g. "No events in this window" with "Widen the period or clear a filter to see more of the log."
-- **Fields panel:** controls name the panel, e.g. "Hide the fields panel", "Show the fields panel".
-- **Document:** drawer title "Event"; close button "Close the event document".
-- **Query bar:** `aria-label` "Query events"; placeholder with one real example; the range "Events time range".
-- **Saved queries:** "Name the current query", Save, "Delete <name>"; empty "No saved queries yet. Name the current query to keep it."
-- **Tabs:** "New investigation", "Actions for <name>", Rename, Duplicate, "Close investigation"; limit "Up to 5 investigations stay open. Close one to start another."
-- **Document tools:** "Search in this event", "Filter by <field> <value>", "Exclude <field> <value>", "Copy the fields shown as JSON"; no match "No field matches “<text>”."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.

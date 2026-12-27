@@ -4,7 +4,7 @@ import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
 
 import type { SecurityCopy } from './dashboard-security.security-copy'
-import type { SecurityCardId, SecurityPeriodRange } from './dashboard-security.vue'
+import type { SecurityCardId, SecurityPeriod, SecurityPeriodRange } from './dashboard-security.vue'
 
 /** The fixed part of one card: its title, its query and its CSV columns. */
 export interface SecurityCardSpec {
@@ -87,6 +87,17 @@ export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, Securi
         id: column.id ?? ''
       }))
     }
+  }
+}
+
+const HOUR = 3_600_000
+const periodHours: Record<SecurityPeriod, number> = { '1h': 1, '24h': 24, '7d': 168, '30d': 720 }
+
+export const securityRange = (period: SecurityPeriod): SecurityPeriodRange => {
+  const end = new Date()
+  return {
+    begin: new Date(end.getTime() - periodHours[period] * HOUR).toISOString(),
+    end: end.toISOString()
   }
 }
 

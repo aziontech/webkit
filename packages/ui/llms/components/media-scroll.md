@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/media-scroll.json
 
 - Import: `import MediaScroll from '@aziontech/ui/media-scroll'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [media-scroll.json](media-scroll.json)
 
 ## Usage

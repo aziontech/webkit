@@ -29,7 +29,7 @@
  "bestPractices": [
   "Name each stage with a noun phrase and keep its sentence to one line of intent.",
   "Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.",
-  "`descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.",
+  "The header keeps its default measure; there is no prop for the description's width.",
   "Set `ariaLabel` to name the list for screen readers (\"Hiring process stages\").",
   "With `variant=\"card\"`, use three, four or six stages: the row takes three or four cards, whichever leaves fewer empty cells in the last row, and a name of one or two words reads best on a card."
  ],

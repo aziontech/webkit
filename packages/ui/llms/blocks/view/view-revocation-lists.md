@@ -1,11 +1,11 @@
 # ViewRevocationLists (`view/view-revocation-lists`)
 
-> The Certificate Revocation Lists page and its detail page. The list page is the console list shape: a medium `PageHeader` with Documentation and Create revocation list, then a controls row (a `PropertyFilter` over Name, Issuer and Status, Refresh, Download CSV and `CollectionPreferences`) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus` read from the next update (Current, Expiring soon within seven days, Expired), then Issuer, Revoked, Used by (the workloads whose mutual TLS checks it), Next update and a hidden ID; the row menu holds View details, Replace, Download and Delete. Create revocation list and Replace open one `Drawer`: paste the PEM or upload a PEM or DER file, and the browser reads the list before anything is sent, showing its issuer, last and next update, CRL number and revoked count, refusing a list that is not a CRL, already expired, from another issuer or older than the one it replaces, and keeping the values with a danger Alert when the save fails; ⌘ Enter submits and closing with changes asks first. Delete asks in a `ConfirmDialog` that names the workloads still using the list and takes the list's name as its confirmation phrase. The detail page (the revocation-list-detail part) shows the facts in a `KeyValueList` card, a warning or danger `Alert` with Replace list when the list is about to expire or has expired, the revoked certificates in their own filterable, sortable table (serial number with copy, revocation date, RFC 5280 reason), and a Danger zone with Delete. The parser is the shared `@aziontech/ui/utils/pem`. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.
+> The certificate revocation lists of an account and the page of one list: what each one revokes, when it expires and which workloads use it. Use it where mutual TLS checks client certificates. For sets of IP addresses, ASNs or countries, use `view/view-network-lists`.
 
 - Surface: app
 - Source: `blocks/view/view-revocation-lists/view-revocation-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-revocation-lists")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyText](../../components/copy-text.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Textarea](../../components/textarea.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-create-surface`, `azion-ui-states`
 
@@ -49,7 +49,7 @@ What each part takes: [view-revocation-lists/api.md](view-revocation-lists/api.m
 
 ## Data
 
-The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
+The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the preview and the variants pass; the block never reads it. With `revocationLists` and `fetch` left out the page says No revocation lists yet, and the detail part with no `list`, nothing loading and no `error` says Revocation list not found. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
 Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`, `labels`.
 
@@ -103,7 +103,7 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 
 ## States
 
-- Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with records or `fetch` passed, they only emit.
+- Default: `revocationLists` with one list of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create, Replace and Delete (after the confirmation) emit; the preview then adds, updates or removes the row.
 - Empty: `revocationLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create revocation list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
 - Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
@@ -114,8 +114,9 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 - Detail: the page of `devices-crl`, expiring in five days, with the warning notice, the facts, the revoked certificates and the Danger zone.
 - DetailExpired: the same list after its next update; Status reads Expired and the notice is danger.
 - DetailLoading: the actions are disabled and the facts and the table show skeletons.
-- DetailError: a danger `Alert` with Try again in place of the body.
-- DetailDelete: the delete confirmation open from the Danger zone.
+- The detail page that could not load: `error`; a danger `Alert` with Try again in place of the body.
+- The detail page of a list that is gone: no `list`; the heading reads Revocation list and the body says Revocation list not found.
+- Delete from the Danger zone: `v-model:delete-open` opens the same confirmation as the row menu, which names the workloads still using the list and asks for its name.
 
 ## Related
 
@@ -128,18 +129,16 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 ## Variants
 
 - `Default` — primary (the files below)
-- `Empty` — No revocation list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create revocation list.
-- `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.
-- `NoMatch` — A search that matches no list: the filter keeps its token and the table says No matching revocation lists with Clear filters.
-- `Create` — The Create revocation list drawer with a pasted PEM: a Name field, the PEM with Upload file, and what the browser read from it (issuer, last and next update, CRL number, revoked count) before the list is sent.
-- `CreateError` — The save failed: the drawer keeps the name and the PEM, and a danger Alert above the footer says why.
-- `Replace` — Replace from a row menu: the drawer keeps the list's name, shows the new list's details and refuses one from another issuer or older than the current list.
-- `Detail` — The detail page of a list that expires within seven days: the facts card with Expires in N days, a warning Alert with Replace list, the revoked certificates table and the Danger zone.
-- `DetailExpired` — The same list after its next update has passed: Status reads Expired and a danger Alert says certificates revoked since then are still accepted.
-- `DetailLoading` — The detail page while the list loads: the heading actions are disabled and the facts and table show their skeletons.
-- `DetailError` — The list could not load: a danger Alert with Try again takes the page body.
-- `DetailDelete` — Delete from the Danger zone: the ConfirmDialog names the workloads still using the list and asks for its name before Delete.
+- `Empty` — Use when the account has no list: pass `[]`. The empty state holds the one Create.
+- `Loading` — Use while the first request runs: pass `loading` with no rows.
+- `Error` — Use when the lists could not load: pass the message in `error`, and answer `retry`. The detail part takes the same `error`.
+- `NoMatch` — Use to check a filter that hides every row: Clear filters brings the rows back.
+- `Create` — Use to add a list: the browser reads the pasted or uploaded file and shows what it found before sending it.
+- `CreateError` — Use when the save failed: pass the reason in `saveError`. The name and the file stay.
+- `Replace` — Use to update a list with the issuer's newer one: it refuses another issuer or an older list.
+- `Detail` — Use for the page of one list: pass it in `list` to the detail part. This one expires within seven days.
+- `DetailExpired` — Use to check a list whose next update has passed: an alert says revoked certificates are still accepted.
+- `DetailLoading` — Use while one list loads: pass `loading` to the detail part.
 
 Each variant is the same screen in another state: `get_block("view/view-revocation-lists", { variant })`, or the file under `blocks/view/view-revocation-lists/variants/`.
 

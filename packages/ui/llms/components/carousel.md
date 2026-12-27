@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/carousel.json
 - Import (dot notation): `import Carousel from '@aziontech/ui/carousel'`
 - Root only (tree-shakeable): `import CarouselRoot from '@aziontech/ui/carousel-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [carousel.json](carousel.json)
 
 Two layouts, set on the root with `variant`: `strip` (the default) sets the cards edge to edge with no gutter, each draws its own hairline and the next one overlaps it by a pixel, so the row reads as one ruled strip; `cards` separates them with a gutter and rounds each one, so the row reads as a set of standalone cards. Each card takes its width from its own `size`, never from a class. The track fades at whichever end still has cards past it. An optional `header` slot shares the row the step controls sit in: the band's title goes at the start and the controls move to the end, so a titled carousel needs no hand-built row around it.
@@ -48,7 +49,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<Carousel>` tag `DocMarkdown` mounts (braced attribute values are JSON); each slide is a `<CarouselItem>` tag holding other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. The site places it through `card-carousel-section`; the `header` slot stays Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Carousel>` tag `DocMarkdown` mounts (braced attribute values are JSON); each slide is a `<CarouselItem>` tag holding other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. The site places it through `card-carousel-section`; the `header` slot stays Vue.
 
 ## When to use
 
@@ -156,7 +157,7 @@ context-aware control that steps the track forward; hidden at the end.
 
 - Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. When the slide that leaves holds focus, focus moves to the track before the slide turns `inert`. Pointer dragging is an addition for mice, never the only way to move the track: the keyboard, the wheel, touch and the step controls all still reach every slide.
 - ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
-- WAI-ARIA patterns: `carousel`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `carousel`.
 
 ## Right-to-left
 

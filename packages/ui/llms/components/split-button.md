@@ -117,7 +117,6 @@ Two-way values (`v-model:selectedKey`) are in [v-model](#v-model).
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`
 - `data-variant` mirrors the `variant` prop
 - `data-size` mirrors the `size` prop
 - `data-disabled` mirrors the `disabled` prop
@@ -135,7 +134,7 @@ Two-way values (`v-model:selectedKey`) are in [v-model](#v-model).
 - Keyboard map: `Tab` focuses each segment; `Enter`/`Space` activates the primary button; on the toggle `Enter`/`Space`/`Down` open the menu, arrows navigate items, `Esc` closes and returns focus to the toggle (behavior owned by `DropdownMenu`).
 - ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; an `aria-keyshortcuts` lands on the primary button only, the control the shortcut runs; every other attribute stays on the wrapper. While `loading`, the toggle is `aria-disabled` and stays focusable, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
 - Extension points: the wrapper carries `data-slot="split-button"` and the `data-testid` fallback `split-button` (the consumer's `data-testid` wins; inner ids are `split-button__primary`, `__toggle`, `__more`, `__menu` and `__item-<index>`); the segments' wrapper carries `data-slot="dropdown-menu-anchor"`. A consumer `class` and the other attributes land on the wrapper. The typed surface is the exported `SplitButtonProps`, `SplitButtonItem`, `SplitButtonVariant` and `SplitButtonSize`.
-- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `menu-button`.
 
 ## Right-to-left
 

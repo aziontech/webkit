@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Ci",
-   "summary": "The GitHub Actions path: store a personal token as a repository secret, add the deploy workflow, then push to the production branch.",
+   "summary": "Use when the resource deploys from GitHub Actions: pass `actions` as the model value.",
    "file": "blocks/detail/detail-get-started/variants/ci.vue"
   }
  ],

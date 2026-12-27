@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/chart.json
 - Import (dot notation): `import Chart from '@aziontech/ui/chart'`
 - Root only (tree-shakeable): `import ChartRoot from '@aziontech/ui/chart-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [chart.json](chart.json)
 
 ## Usage
@@ -68,7 +69,7 @@ Tree-shaking alternative: the standalone root plus only the parts a chart uses:
 </script>
 ```
 
-**Three ways in**. The same data renders from a docs page and from the site's page JSON. The marks are tags inside the `<Chart>` tag (`<ChartGrid />`, `<ChartAxis />`, `<ChartArea />`, `<ChartBar />`, `<ChartLine />`, `<ChartScatter />`, `<ChartReference />`, `<ChartCrosshair />`, `<ChartTooltip />`, `<ChartLegend />`), and the scene's `children` in page JSON; `Chart.Brush` stays Vue, because the range it selects is app state.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page and from the site's page JSON. The marks are tags inside the `<Chart>` tag (`<ChartGrid />`, `<ChartAxis />`, `<ChartArea />`, `<ChartBar />`, `<ChartLine />`, `<ChartScatter />`, `<ChartReference />`, `<ChartCrosshair />`, `<ChartTooltip />`, `<ChartLegend />`), and the scene's `children` in page JSON; `Chart.Brush` stays Vue, because the range it selects is app state.
 
 ```mdx
 <Chart aria-label="Requests" labels={["14:00", "14:05"]} series={[{ "id": "requests", "name": "Requests", "values": [1460, 1610] }]}>
@@ -85,7 +86,7 @@ Tree-shaking alternative: the standalone root plus only the parts a chart uses:
 }
 ```
 
-The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The function props (`formatValue`) and the events stay Vue.
 
 ## When to use
 
@@ -197,7 +198,6 @@ Props, events and slots, with their types and defaults: [chart/api.md](chart/api
 ## Right-to-left
 
 - Layout: the category axis runs from the right (index 0 at the inline start), the value axis and its labels sit at the right edge, horizontal bars grow from the right and round their left end. SVG coordinates are physical, so the parts mirror by computing positions, and the SVG text layers set `direction="ltr"` so `text-anchor` stays physical; the tooltip is placed with a physical `left` for the same reason. The legend wraps with logical flow.
-- Icons: none.
 - Keyboard: ArrowLeft moves to the next index under rtl and ArrowRight to the previous (`logicalArrowKey`); series focus keeps Up / Down.
 - User data: series names and labels render as given; no `bdi`.
 

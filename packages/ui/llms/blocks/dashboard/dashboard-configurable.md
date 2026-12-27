@@ -1,6 +1,6 @@
 # DashboardConfigurable (`dashboard/dashboard-configurable`)
 
-> A configurable dashboard: the reader arranges the cards. The page binds its layout, an array of id, span and height in order, to a DashboardGrid with v-model:layout; an Edit layout Button turns on the board's editing, which shows the ChartCard drag handle and resize corner on every card. A card snaps to whole columns between 3 and 12 and to a height between 280 and 720 pixels; the board is twelve columns wide from a 48rem container and one column below it. Each card keeps its title with a Hint and nothing else in its header, and shows a Tag with its span while editing. Drop a card on another or press the arrow keys on its handle to move it; the board puts focus back on the moved handle and announces every move and resize in a polite live region. Reset layout appears once the layout differs from the default. Keep the layout wherever the product stores preferences. Built from `PageHeader`, `Button`, `DashboardGrid`, `ChartCard` (with its drag handle and resize corner), `Hint`, `Tag`, `DonutChart`, `BarList` and `Chart`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. With `headingLevel` 2 it is a section of another page (Home): a `Subheader` h2 in place of the `PageHeader`, no boundary of its own and no Edit layout: the section keeps the default layout.
+> A dashboard the reader arranges: Edit layout turns on dragging, resizing and arrow keys for every chart card, and the page binds the layout to save it. Use it when each person needs their own order, or as a section of Home. For a fixed layout use `dashboard/dashboard-analytics`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` in `@aziontech/ui`
@@ -37,7 +37,7 @@ Title `Traffic overview` and one sentence on what the page shows, over the rest 
 
 ### B. Edit layout, Done and Reset layout — `Button` (required)
 
-`Edit layout` (outlined) turns editing on and becomes `Done` (primary) with `aria-pressed` reflecting the mode. `Reset layout` (transparent) appears only once the layout differs from the default. While editing, one line of help sits beside the buttons: how to drag, resize and use the keyboard.
+`Edit layout` (outlined) turns editing on and becomes `Done` (primary) with `aria-pressed` reflecting the mode. `Reset layout` (ghost) appears only once the layout differs from the default. While editing, one line of help sits beside the buttons: how to drag, resize and use the keyboard.
 
 ### C. Grid — `DashboardGrid` (required)
 
@@ -81,7 +81,7 @@ When no series has data yet, one bordered page-level `EmptyState` replaces the g
 
 ## Data
 
-The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
+The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The layout is a model, so the page can save it per user.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -105,6 +105,7 @@ To go live, render the block from a page that owns the request and the saved lay
 
 ```vue
 <script setup lang="ts">
+  import { useSavedLayout, useTrafficOverview } from '@/api'
   import DashboardConfigurable from './dashboard-configurable.vue'
 
   const { data, pending, error, refresh } = useTrafficOverview()
@@ -124,7 +125,7 @@ To go live, render the block from a page that owns the request and the saved lay
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -170,19 +171,18 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-analytics`: the static version of the same cards.
+- `dashboard/dashboard-analytics`: the same cards in a fixed order, when the order tells the story.
 - `dashboard/dashboard-home`: Home, which takes this dashboard as a section in its default slot (`headingLevel` 2).
-- `dashboard/dashboard-analytics`: a fixed dashboard when the order tells the story.
 - `DashboardGrid`: the grid component: layout model, bounds, reorder, resize and announcements.
 - `ChartCard`: the card inside each item, with the drag handle and resize corner.
 
 ## Variants
 
 - `Default` — primary (the files below)
-- `Editing` — Edit mode. Drag a card by its handle onto another to swap their order, or drag its corner to change the span and the height. Focus the handle and use the arrow keys to move a card, or focus the corner and use Left and Right for the span, Up and Down for the height.
-- `Loading` — While the data loads, every chart renders its own Skeleton inside its card, so the layout holds its shape.
-- `Empty` — Nothing recorded yet. One bordered page-level EmptyState, No requests yet with Create application as the next step, replaces the grid and its layout controls instead of repeating the same empty card six times.
-- `Error` — The request for the cards failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Editing` — Use to open the board ready to arrange: bind `v-model:editing` to true. Cards move and resize by pointer or keyboard.
+- `Loading` — Use while the data loads: pass `loading`. Each card keeps its place and holds a Skeleton.
+- `Empty` — Use when nothing was recorded yet: one empty state offers Create application instead of six empty cards.
+- `Error` — Use when the cards could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-configurable", { variant })`, or the file under `blocks/dashboard/dashboard-configurable/variants/`.
 

@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/selection-bar.json
 
 - Import: `import SelectionBar from '@aziontech/ui/selection-bar'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [selection-bar.json](selection-bar.json)
 
 ## Usage
@@ -104,7 +104,6 @@ json_url: https://design.azion.run/components/selection-bar.json
 
 ## States
 
-- Visual states: `default`.
 - `loading`: not owned; a running bulk action shows `loading` on its own action button.
 - `disabled`: not owned; an action that does not apply to the selection is disabled with `disabledReason` on its button.
 - `empty`: a count of zero is not a state of the bar: the page unmounts it with `v-if`. If it is rendered with `count` at zero anyway, it shows `0 selected` and Clear selection, and speaks nothing new.
@@ -122,7 +121,6 @@ json_url: https://design.azion.run/components/selection-bar.json
 ## Right-to-left
 
 - Icons: none of its own; the action icons follow their own mirroring.
-- Keyboard: none of its own.
 
 ## Responsive
 

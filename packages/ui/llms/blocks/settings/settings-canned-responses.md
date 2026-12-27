@@ -1,11 +1,11 @@
 # SettingsCannedResponses (`settings/settings-canned-responses`)
 
-> The admin page for the saved replies support agents insert into a ticket (macros, canned responses, saved replies): a `PageHeader` with New response, a `PropertyFilter` that searches title and body and filters by folder and visibility, and a `DataTable` of responses (title with the first line of the reply, folder `Tag`, visibility Personal / Team / Everyone, last used with `TableCellTime`, usage count) with Edit, Duplicate and Delete in `TableCellActions`. A row opens a `Drawer` to edit: title, folder `Combobox` that takes a new folder, visibility `RadioGroup`, the reply in a `MarkdownEditor` with an Insert placeholder `DropdownMenu` that writes `{{ticket.requester.first_name}}` at the caret, and an optional ticket status `Select` applied when the reply is sent. Delete asks in a `ConfirmDialog`. The page owns loading, first-use empty, no match, a load error with Try again, saving and a save error that keeps the values. A page body for ConsoleLayout.
+> The admin page for the saved replies agents insert into a ticket (macros, canned responses): a searchable table filtered by folder and visibility, and a drawer that edits a reply with placeholders and the status it sets. For replies a rule sends on its own use `edit/edit-rule-builder`.
 
 - Surface: app
 - Source: `blocks/settings/settings-canned-responses/settings-canned-responses.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-canned-responses")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [MarkdownEditor](../../components/markdown-editor.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
@@ -29,29 +29,62 @@ The admin page for the saved replies support agents insert into a ticket. Zendes
 
 ## Building blocks
 
-- A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
-- B. Search row — `PropertyFilter`, `Tooltip`, `IconButton` (required)
-- C. Load failure — `Alert` (conditional)
-- D. First use — `Card`, `EmptyState` (conditional)
-- E. Response table — `DataTable`, `DataTablePagination`, `Tag`, `TableCellTime`, `useCollection`, `useLocale` (required)
-- F. Row actions — `TableCellActions`, `DropdownMenu` (required)
-- G. No match — `ListState`, `Button` (required)
-- H. Editor drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `PanelFooter` (required)
-- I. Fields — `Field`, `Input`, `Combobox`, `RadioGroup`, `Select` (required)
-- J. Reply and placeholders — `MarkdownEditor`, `DropdownMenu`, `Button` (required)
-- K. Delete confirmation — `ConfirmDialog` (required)
+### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-What each part takes: [settings-canned-responses/api.md](settings-canned-responses/api.md#building-blocks).
+Title `Canned responses` and one sentence that says what they are. One action, the primary `New response` at `size="medium"`, shown once the account has a response (the empty state owns it before that). A `ConfigProvider` around the page takes `now`, so the preview's Last used reads the same in every render; with real data leave it out and the real clock applies.
+
+### B. Search row — `PropertyFilter`, `Tooltip`, `IconButton` (required)
+
+A `PropertyFilter` bound with `v-bind="propertyFilterProps"`: free text searches the title, the reply and the folder; the Folder and Visibility properties filter by value. Refresh is an outlined `IconButton` with a `Tooltip`; it spins while `loading` is set on a list that already has rows. The row is hidden on first use and when the load failed.
+
+### C. Load failure — `Alert` (conditional)
+
+When the list does not load, the failure shows by status in place of the search row and the table; the heading and New response stay. A 401 or 403 shows a flush `Card` with a lock `EmptyState` (`You don't have access to canned responses`), a 404 or 410 a search `EmptyState` (`Canned responses not found`), and anything else a danger `Alert` with the message and a Try again action (`action-label`). Pass a message or a `ResourceError` (`{ status, message }`).
+
+### D. First use — `Card`, `EmptyState` (conditional)
+
+An account with no response yet sees a flush `Card` with an `EmptyState`: what canned responses are, why they save time, and the primary `New response`. The heading drops its own `New response` while the list is empty, so the page offers the action once. No search row: there is nothing to search.
+
+### E. Response table — `DataTable`, `DataTablePagination`, `Tag`, `TableCellTime`, `useCollection`, `useLocale` (required)
+
+One `useCollection` over the responses, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`, sorted by Uses (most used first) and paged by `DataTablePagination`. Columns: Title (the title, then the line of the reply after the greeting as plain text, muted; from `sm` up the cell stops at `--container-sm` and both lines truncate, so the other columns stay whole at 1280), Folder (a neutral small `Tag`; `No folder` when empty), Visibility (an icon and Personal, Team or Everyone), Last used (`TableCellTime`, relative with the exact time on its tooltip; `Never used`), Uses (end-aligned, formatted with `formatNumber` from `useLocale`), and the row menu. Below the `sm` width the Folder tag, the visibility and the count move under the title, and their columns hide (`narrow: false`), so each shows once. A row click or Enter on a focused row opens Edit.
+
+### F. Row actions — `TableCellActions`, `DropdownMenu` (required)
+
+`TableCellActions` named after the response: Edit and Duplicate, then Delete in its own group. Duplicate emits `duplicate` right away; the server makes the copy (named `Copy of <title>`, so the unique-title rule holds) and the page refreshes the list. Delete, from the menu or the Delete key on a focused row, opens the confirmation.
+
+### G. No match — `ListState`, `Button` (required)
+
+The table's `#empty` slot: a medium `ListState` (`filtered` from `filtersActive`), `No matching responses` with Clear filters, which empties the search and the filter tokens.
+
+### H. Editor drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `PanelFooter` (required)
+
+A large `Drawer` on the end side with one `form`, titled `New response` or `Edit response`. A failed save shows a danger `Alert` at the top of the body and keeps every value; the next time the drawer opens, the message is gone. While `saving` the fields lock (one `fieldset`, and each control also takes `:disabled`, so the reply editor, the visibility radios, the folder and status pickers and Insert placeholder draw the disabled tokens like the inputs), Save response spins, and Cancel, the close button and Escape are disabled (`:closable` and `:dismissible` follow `saving`), so the request cannot be left half-way; when `saving` returns to false with no `saveError`, the drawer closes. Once a value differs from what the drawer opened with, Escape and an overlay tap do nothing (`:dismissible` is also false while dirty) and Cancel or the close button open the unsaved-changes `ConfirmDialog` (`useLeaveGuard`, which also holds an app route change while the drawer is open): Keep editing or Discard changes, so one stray tap never loses a drafted reply. Footer: Cancel and `Save response`.
+
+### I. Fields — `Field`, `Input`, `Combobox`, `RadioGroup`, `Select` (required)
+
+- Title, required and unique in the list (case-insensitive); the error sits under the field and takes focus.
+- Folder, a `Combobox` of the existing folders that accepts a typed name as a new folder (`allowCustom`, on by default); empty means no folder.
+- Visibility, a `RadioGroup` in a `Field.Set` with a label-weight legend (`Field.Legend type="label"`, the size of the other field labels): Personal (only you), Team (your team), Everyone (every agent of the account), each with a one-line description.
+- Also set the ticket status to, a `Select` of `Don't change the status` and the ticket statuses New, Open, Pending, On hold and Solved; applied when the agent sends the reply.
+
+### J. Reply and placeholders — `MarkdownEditor`, `DropdownMenu`, `Button` (required)
+
+The reply is a `MarkdownEditor` (the text over its formatting toolbar, Markdown value), required. Its `footer` slot holds an outlined `Insert placeholder` button, on the toolbar row inside the editor box and as tall as the formatting buttons, that opens a `DropdownMenu` grouped by Ticket, Requester, Agent and Account; each item shows the label and the token in code type. Picking one calls the editor's `insert()`: it writes `{{path}}` at the caret of the reply, or in place of the selection, as one undo step, and focus returns to the field after the token. The `@` mention menu is not used here: it inserts `@handle`, not a placeholder.
+
+### K. Delete confirmation — `ConfirmDialog` (required)
+
+A danger `ConfirmDialog` that names the response and says what changes: agents can no longer insert it, replies already sent keep their text, it cannot be undone. Confirm removes the row and emits `remove`; the page that runs the request ends with a toast.
 
 ## Data
 
-The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the block renders when `responses`, `placeholders` and `now` are left out (the responses never while `loading` or `error` is set).
+The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the preview passes; the page never imports it.
 
-Prop: `responses`, `placeholders`, `loading`, `error`, `saving`, `saveError`, `now`, `defaultQuery`, `editorOpen`, `editingKey`.
+Prop: `responses`, `placeholders`, `loading`, `error`, `saving`, `saveError`, `now`, `defaultQuery`, `editorOpen`, `editingKey`, `labels`.
 
 Event: `create`, `update`, `duplicate`, `remove`, `refresh`, `retry`.
 
-Delete removes the row at once; when the request fails, the page says so in a toast and refreshes, and the fresh `responses` array brings the row back. Then delete `sample.ts` and its import.
+Delete removes the row at once; when the request fails, the page says so in a toast and refreshes, and the fresh `responses` array brings the row back. Then delete `sample.ts`; the page never imports it.
 
 Every prop, event and type, with the go-live code: [settings-canned-responses/api.md](settings-canned-responses/api.md#data).
 
@@ -68,7 +101,7 @@ Every prop, event and type, with the go-live code: [settings-canned-responses/ap
 - Don't let two responses share a title; agents pick by title.
 - Don't make Everyone the default visibility; a new response starts Personal.
 - Don't close the drawer before the save succeeds.
-- Don't drop a typed draft on Escape, an overlay tap or Cancel; ask with the unsaved-changes dialog first.
+- Don't drop a typed draft on Escape, an overlay tap or Cancel: while the draft is dirty Escape and the overlay do nothing, and Cancel or the close button asks with the unsaved-changes dialog.
 
 ## Copy
 
@@ -102,7 +135,7 @@ Every prop, event and type, with the go-live code: [settings-canned-responses/ap
 ## States
 
 - Default: six responses in four folders and three visibilities, sorted by use, with search, filters, row menus, the editor drawer, placeholders and delete wired.
-- Empty: first use (`responses` is `[]`); the explanation and New response replace the search and the table.
+- Empty: first use (`responses` left out or `[]`); the explanation and New response replace the search and the table.
 - Loading: the first load (`loading` with no `responses`); the search row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with Try again replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
 - NoMatch: filters that match nothing (`defaultQuery` with folder Billing and visibility Personal); No matching responses with Clear filters.
@@ -120,13 +153,13 @@ Every prop, event and type, with the go-live code: [settings-canned-responses/ap
 ## Variants
 
 - `Default` — primary (the files below)
-- `Empty` — First use: no response yet. A flush card explains what canned responses are and offers New response in place of the search and the table.
-- `Loading` — The first load: the search row and the table's loading rows, before the empty state can be decided.
-- `Error` — The list could not load: a danger Alert with Try again replaces the search and the table.
-- `NoMatch` — Filters that match nothing (folder Billing and visibility Personal): the table shows No matching responses with Clear filters.
-- `Editing` — The edit drawer open on Ask for the request ID: title, folder, visibility, the reply with Insert placeholder, and the status it sets.
-- `Saving` — Save response in flight: the drawer's fields lock and the submit button spins; the drawer closes when the save ends without an error.
-- `SaveError` — The save failed: a danger Alert at the top of the drawer says the previous version still applies, and every value stays as typed.
+- `Empty` — Use before the first response exists: a card says what canned responses are and offers New response.
+- `Loading` — Use on the first load: the search row and the table's loading rows.
+- `Error` — Use when the list could not load: an alert with Try again replaces the search and the table.
+- `NoMatch` — Use when the filters match nothing: the table says No matching responses and offers Clear filters.
+- `Editing` — Use while one response is open in the drawer: title, folder, visibility, the reply with Insert placeholder and the status it sets.
+- `Saving` — Use while the drawer saves: its fields lock and its submit button spins.
+- `SaveError` — Use when the save failed: an alert at the top of the drawer gives the reason and every value stays as typed.
 
 Each variant is the same screen in another state: `get_block("settings/settings-canned-responses", { variant })`, or the file under `blocks/settings/settings-canned-responses/variants/`.
 

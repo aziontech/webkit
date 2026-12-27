@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/article-highlight-section.json
 
 - Import: `import ArticleHighlightSection from '@aziontech/ui/article-highlight-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [article-highlight-section.json](article-highlight-section.json)
 
 With four or more articles the wall runs four across. It is a page section: the site places it from a `{ _id: 'article-highlight-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `card-grid` and `button`; the selection is local state. With `autoplay` the band advances on its own every `autoplayInterval`, drawing a primary progress line at the panel's foot, and pauses while the pointer is over it or keyboard focus is inside it; it never autoplays under reduced motion or with one article. With `fill`, from `lg` the band fills the first viewport under the sticky site header.

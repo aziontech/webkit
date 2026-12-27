@@ -14,7 +14,7 @@ A console screen answers the keyboard the same way everywhere: the same key open
 | `Esc` | Closes the top layer only: menu, then dialog, then drawer. On a full-page task it means Cancel, through the unsaved-changes guard. On a browse page it does nothing. |
 | `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple) | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea, the code editor, a form dialog or drawer and a create page, and its primary shows the key. |
 | `⌘ S` (`Ctrl S`) | Saves a page that has a `SaveBar`, and stops the browser's own save. |
-| `⌘ K` (`Ctrl K`) | Opens the command palette (rule [`azion-ui-header-search`](https://github.com/aziontech/webkit/blob/main/rules/azion-ui-header-search.md)). |
+| `⌘ K` (`Ctrl K`) | Opens the command palette (rule [`azion-ui-header-search`](../../rules/azion-ui-header-search.md)). |
 | `/` | Focuses the page's search field, when the page has one. |
 | `?` (`Shift /`) | Opens the list of every shortcut the current screen offers. |
 | Lists and tables | Arrow keys move between rows, `Enter` opens, `Space` selects, `Delete` asks before it deletes; `→` or `F2` moves into a row's links and buttons, `Esc` back to the row. |
@@ -143,7 +143,7 @@ While it is off, nothing below the provider reacts to a shortcut: `/`, `?`, `⌘
 - Do not let `Esc` close two layers at once, leave a full-page task without the unsaved-changes guard, or do anything on a browse page.
 - Do not submit a textarea or the code editor on a bare `Enter`: there `Enter` is a new line and `⌘ Enter` submits.
 - Do not bind `⌘ S` on a page without a `SaveBar`, and do not let it fall through to the browser's "Save page as".
-- Do not bind `⌘ K` yourself: `SearchTrigger` and `Command` own it (rule [`azion-ui-header-search`](https://github.com/aziontech/webkit/blob/main/rules/azion-ui-header-search.md)).
+- Do not bind `⌘ K` yourself: `SearchTrigger` and `Command` own it (rule [`azion-ui-header-search`](../../rules/azion-ui-header-search.md)).
 - Do not fire a single-key shortcut (`/`, `?`, a letter) while focus is in an `input`, a `textarea`, a `contenteditable` element or a combobox, or while `⌘`, `Ctrl` or `Alt` is held.
 - Do not take a key the browser or the screen reader needs: `Tab`, `F6`, `⌘ L`, `⌘ W`, `⌘ T`, `⌘ R`, and arrow keys outside a list, grid or menu.
 - Do not delete on `Delete` without asking first, and do not leave focus on `body` after a delete.
@@ -155,7 +155,8 @@ While it is off, nothing below the provider reacts to a shortcut: `/`, `?`, `⌘
 
 - **Inside Azion UI components**: focus trap and restore, `Esc` closing one layer, arrow-key movement and `Enter` / `Space` on rows are asserted by each component's browser test (`Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Command`, `DataTable`, `Tree`).
 - **On Azion UI blocks and demos**: the `keyboard` check of the styled visual suite drives every block and demo screen in a real browser: focus on open, `Esc`, the shortcuts in this table, the `?` list, and no single-key shortcut firing inside a field.
+- **On touch screens**: every block, variant and overlay is opened with a coarse pointer and fails when it puts the cursor in a text field; a chat fails when its messages paint over its message box.
 - **In your app**: `/azion-ui-verify` runs the same keyboard pass over the routes you built, and review (`/azion-ui-ux-heuristics`) holds the rest.
 - **The on/off switch**: `ConfigProvider`'s browser test turns `keyboard-shortcuts` off and proves `⌘ K`, `⌘ S`, `/` and the menu commands do nothing, the `?` list is empty and no `Kbd` or `aria-keyshortcuts` is left.
-- **Form dialogs and drawers**: `form-dialog-shortcut.test.mjs` (the toolkit tests) fails a `Dialog` or `Drawer` in a block or an example whose `<form>` has a submit button without `meta+enter` bound in its file and a `Kbd` on that button.
+- **Form dialogs and drawers**: a test fails a `Dialog` or `Drawer` in an Azion UI block or example whose `<form>` has a submit button without `meta+enter` bound in its file and a `Kbd` on that button.
 - **`⌘ K`**: `azion-ui/require-header-search` (ESLint) flags a `Meta+K` / `Control+K` shortcut outside `SearchTrigger`.

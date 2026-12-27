@@ -13,3 +13,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-template-browser/parts/template-loading-section.vue`
 - `blocks/view/view-template-browser/parts/template-preview-drawer.vue`
 - `blocks/view/view-template-browser/parts/template-section.vue`
+- `blocks/view/view-template-browser/parts/starter-readme.vue`

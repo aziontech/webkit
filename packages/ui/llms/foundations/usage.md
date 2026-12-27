@@ -4,7 +4,7 @@
 
 ## Overview
 
-`@aziontech/ui` is the Azion design system: a set of themed, accessible Vue 3 components. This project depends on it. When you build or review UI here, start from what already exists (a demo flow, then a block, then a component), import it with the flat path, and style with `@aziontech/theme` tokens. This skill is the paste-safe reference for doing that right.
+`@aziontech/ui` is the Azion design system: a set of themed, accessible Vue 3 components. This project depends on it. Start from what already exists (a demo flow, then a block, then a component), import it with the flat path, and style with `@aziontech/theme` tokens. This page holds what every task needs; open a reference or another skill only for the task in front of you.
 
 ## The build order
 
@@ -15,7 +15,7 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
    - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
 2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a console, `azion-ui-navigation` first) and the rules in `.agents/rules/`.
-3. **Import correctly** (§ Imports below), keep what `create` or `init` already wired; otherwise add `./azion-ui.css` and `@aziontech/icons` once, one `ConfigProvider` at the app root and `.use(ToastPlugin)` unless a `<Toaster>` is already mounted. One component per import from its own flat path, never guessed.
+3. **Import correctly** (Must, below), keep what `create` or `init` already wired, and add only what is missing.
 4. **For every screen, in this order:**
    - the demo flow that does it: `search_demos` (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>`;
    - otherwise the block: `search_blocks`, then `npx @aziontech/ui add <block-id>`;
@@ -26,108 +26,115 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue with your data, and pass it to the blocks through their props. Never change the sample in a block copy.
 
 5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made control, no guessed component, prop or import path.
-6. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks (§ Done below).
+6. **Done** only when every check in Done, below, passes.
 
-## Start here: one app layout, then each screen is a page body
+## Read next
 
-On its own page: [usage/start-here-one-app-layout-then-each-screen-is-a-page-body.md](usage/start-here-one-app-layout-then-each-screen-is-a-page-body.md).
+Open the one that matches what you are about to do:
 
-## A screen begins from a demo flow or a block
+| You are about to | Read |
+| --- | --- |
+| Start any screen, or connect a copied block to data | [Screens from flows and blocks](../../skills/azion-ui-usage/references/screens-from-flows-and-blocks.md) |
+| Choose between components, or show a value | [Pick the component for the job](../../skills/azion-ui-usage/references/pick-a-component.md) |
+| Look up a component, a token, an icon or an artwork name | [Find a component](../../skills/azion-ui-usage/references/find-a-component.md) |
+| Wire `App.vue`, a header, a second surface or a bottom bar | [The app layout](../../skills/azion-ui-usage/references/app-layout.md) |
+| Set up the entry: styles, toasts, theme, languages, router | [App setup](../../skills/azion-ui-usage/references/app-setup.md) |
+| Write imports or tokens, or make a bundle or a list lighter | [Imports, tokens and bundles](../../skills/azion-ui-usage/references/imports-and-bundles.md) |
+| Build a documentation site | [Docs pages](../../skills/azion-ui-usage/references/docs-pages.md) |
+| Place a logo, a badge, a photo or a clip | [Logos, badges and media](../../skills/azion-ui-usage/references/logos-and-media.md) |
 
-On its own page: [usage/a-screen-begins-from-a-demo-flow-or-a-block.md](usage/a-screen-begins-from-a-demo-flow-or-a-block.md).
+## One app layout, then each screen is a page body
 
-## Headers and the docs home — never hand-build these
-
-- **Every app header has search.** A console, demo, docs or site header puts `SearchTrigger` (`@aziontech/ui/search-trigger`) first in `AppHeader.End`, opening a `Command` palette; it draws `Search … ⌘K` (`Ctrl K` off macOS) on a wide bar and the magnifier on a narrow one, and binds the shortcut. `ConsoleLayout`, `SiteLayout` and `DocLayout` already carry it, wired to their palette (rule `azion-ui-header-search`, lint `azion-ui/require-header-search`).
-- **A docs home is `shell/shell-docs --variant Landing`.** It opens on `DocHero` (display title with air above it, deck, `Get started` then `CopyPromptButton`: the dark "Copy prompt" chip carrying the Claude, ChatGPT, Gemini and Cursor marks, and a note), then the first section opens on `DocAgentCard` ("Your AI agent, fluent in Azion" with the inline Copy prompt; "Prefer the guided route?" with the orange Agent setup over a halftone) above the Console, CLI and API `DocCard`s (`az az-azion`, `az az-azion-cli`, `az az-azion-api`). Framework templates use the brand-colour icons (`az-color az-react`). Do not substitute `DocPageHeader`, a `DocPrompt` or a `DocCard` with an overline for these.
+- The chrome is composed **once**, in `App.vue` around `RouterView`: `ConsoleLayout`, `SiteLayout` or `DocLayout`, or the shell block that wraps it (`shell/shell-console`, `shell/shell-site`, `shell/shell-docs`).
+- A page never renders its own `<main>`, `AppLayout`, `Sidebar`, `AppHeader`, `SiteHeaderSection`, `SiteFooterSection` or `Command`. The one exception is a screen with no rail (a create flow, a signed-out screen), routed outside the layout.
+- Every app header has search. The three layouts already carry it.
+- A routed page renders one root element.
 
 ## Read the pattern first
 
-On its own page: [usage/read-the-pattern-first.md](usage/read-the-pattern-first.md).
+A **pattern** is the written guidance for one kind of screen or problem: how a form, a table, a state or an error is built here. A **block** is the copyable screen that already follows it. Before composing a screen, read the pattern for the job, then start from its block. Each pattern is the `SKILL.md` of the skill named below (in `node_modules/@aziontech/ui/skills/`):
+
+- **A whole product screen, end to end** (the routing table): `azion-ui-product-screens`. Which block and variant draws each Azion console screen, and many resources on one engine: its `references/console-screens.md`.
+- **An Azion web page:** `azion-ui-site-pages` (rule `azion-ui-site-pages`, SD-01 to SD-25).
+- **A form, and the control each value takes** (dates in `DatePicker`, periods in `DateRangePicker`, references in a searchable picker, never an ID or ISO date typed as text): `azion-ui-form`.
+- **Where a create lives** (page, drawer or dialog): `azion-ui-create-surface`.
+- **A data table** (columns, toolbar, scroll, cell recipes): `azion-ui-tables`.
+- **The list page around a table** (filters, collection, selection): `azion-ui-lists`.
+- **A chart, a stat or a figure:** `azion-ui-data-viz`.
+- **A whole architecture, an attack path or a topology:** `azion-ui-architecture-maps`.
+- **API data** (references by name, remote pickers, fresh lookups, typed records): `azion-ui-api-data`.
+- **Loading, empty, error and success; async behaviour:** `azion-ui-states`.
+- **Where a failure goes** (field, section, toast, signed-out screen): `azion-ui-errors`.
+- **Explaining a field, section or page in place:** `azion-ui-in-product-help`.
+- **Shells, levels, breadcrumb and drawers** (never the way into a resource; `large`, then at most one `medium`): `azion-ui-navigation`.
+- **Page width, inset and rhythm:** `azion-ui-layout`.
+- **Every interface string:** `azion-ui-microcopy`.
+- **AI chat, streamed answers and actions the reader approves:** `azion-ui-ai-surfaces`.
+- **A model that answers with Azion UI components** (generative UI): `azion-ui-generative-ui`.
+- **Calling the Azion API** (CORS, the dev and edge proxy, the token): `azion-ui-azion-api`.
+- **A Metrics or Events GraphQL explorer:** `azion-ui-query-explorer`.
+
+The same files are pages on the docs site, at `/patterns/<skill name without azion-ui->`; three differ: `azion-ui-states` is `/patterns/ui-states`, `azion-ui-site-pages` is `/marketing/website` and `azion-ui-microcopy` is `/brand/interface-text`.
+
+The working steps are skills you run, not pages to read. Structure and states first, polish last:
+
+- **Right component per moment:** `/azion-ui-ux-heuristics`
+- **Foundation:** `/azion-ui-quick-cleanup` (tokens, typography, spacing rhythm) · `/azion-ui-theming-dark-mode`
+- **Polish:** `/azion-ui-motion-polish`, then `/azion-ui-final-polish`
+- **Verify:** `/azion-ui-verify` (real browser, both themes, several widths, axe), and use the page you built the way a person does: `npx @aziontech/ui page <url> 'type textbox "Name" "x"' 'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the form by role and accessible name and prints the accessibility tree
+- **Adopting Azion UI in an existing app:** `/azion-ui-adoption`
 
 ## Pick the component for the job
 
-One page per group:
+Name the job first, then take the component made for it. A plain `Input`, a string in a `<span>` or a `Button` with extra markup is the answer only when nothing made for the job fits. The tables are in [Pick the component for the job](../../skills/azion-ui-usage/references/pick-a-component.md): what shows each kind of value (a date, a state, an ID, a log, a secret), and which of two look-alikes to use. The ones most often mixed up:
 
-- [Showing a value](usage/pick-the-component-for-the-job-showing-a-value.md)
-- [Look-alikes: which one](usage/pick-the-component-for-the-job-look-alikes-which-one.md)
+- Rows that come from data are a `DataTable` (`data` + `columns`); `Table` is composed by hand, for a small static table.
+- A state is a `StatusIndicator`, a category or a result is a `Tag`, a count is a `Badge`, a removable or selectable value is a `Chip`.
+- A form or a detail opens in a `Drawer`; a short question is a `Dialog`; confirming one action is a `ConfirmDialog`.
+- A list that is loading, failed, empty or matches nothing is a `ListState`; a region that is not a list is an `EmptyState`.
 
-## Imports
+## Must
 
-- Once, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted (§ App-level setup).
-- One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
-- A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
-- Never guess a path: get it from `get_import` or `get_component`.
-- Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme` tokens only: no hex values, no Tailwind colour names.
+- Import each component from its own flat path, bound to the PascalCase of its last segment: `import Button from '@aziontech/ui/button'`, `@aziontech/ui/icon-button` is `IconButton`. Get the path from `get_import`, `get_component` or `catalog.json`.
+- A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root`, or one part, when that is all you render.
+- `import './azion-ui.css'` (the theme, the fonts and `./azion-ui.sources.css`, as `azion-ui init` writes it) and `import '@aziontech/icons'` once, in the app entry.
+- Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
+- One `ConfigProvider` at the app root with the user's locale and the catalogs of every non-English language the app offers, and `.use(ToastPlugin)` once unless a `<Toaster>` is already mounted. When a catalog entry has a `setup` field, apply it before using the component.
+- With no `data-theme` the app follows the device; an app that is always dark sets `<html lang="en" data-theme="dark">`. Never add per-theme classes.
+- Colour, spacing, radius and typography come from `@aziontech/theme` tokens (`bg-(--primary)`, `gap-(--spacing-md)`, `text-button-lg`), on your own markup.
+- Icons are `<i class="az az-<name>" />`, a colour logo `az-color az-<name>` with the whole class written in the code. Icon and artwork names come from the published lists.
+- A control matches the value's type: `DatePicker` (`show-time` for an instant) or `DateRangePicker` for dates and periods, a searchable picker for a reference to another resource, a `Select` or `RadioGroup` for an enum (`/azion-ui-form`, Pick the control from the kind of value; the lint rule `prefer-value-control` fails a typed date, and `prefer-date-picker` and `no-raw-id-input` warn on the text fields it cannot see).
+- Lazy-load a heavy overlay with `defineAsyncComponent`.
+- Pass every data prop of a block, `[]` for none: a data prop left out may render the block's sample.
 
-## How to find a component
+## Must not
 
-Do not guess a component name or import path. Look it up.
-
-1. Ask the Azion UI MCP. The server exposes tools grounded in the exact Azion UI version this project installed. Arguments are JSON fields of the call; required ones are in bold, and `surface` is `app`, `site` or `docs` (console screens: `app`):
-   - `search_demos`: **`query`** (the page or flow in plain words), `area` (`app`, `site` or `docs`): the demo pages with the blocks they use. Start every screen here, then `add flow/<name>`.
-   - `search_blocks`: **`query`** (the screen in plain words), `surface`, `fragments` (boolean). The next stop when no flow does the screen.
-   - `get_block`: **`id`**, `variant`, `sections` (`["guidelines"]` or `["sfc"]`).
-   - `suggest_component`: **`need`** (what you are building, e.g. `"a ranked top list"`), `surface`; the block, section or component that fits, with alternatives.
-   - `search_components`: **`query`**, `surface`.
-   - `get_component`, `get_import`, `get_usage_example`, `get_best_practices`: **`name`** (kebab-case, e.g. `"bar-list"`).
-   - `list_components`: `category`, `surface`, `cursor`, `limit`; `list_categories`: none; `list_tokens`: `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets`: `kind`, `query`.
-   - `validate_usage`: `import`, `classes`, `component`: confirm a subpath is real and a class string is allowed.
-2. No MCP? Read `node_modules/@aziontech/ui/llms/llms.txt`. It links one Markdown page per block (`llms/blocks/<id>.md`: guidelines, variants and the path of each file the block ships under `blocks/`), per component (`llms/components/<name>.md`: props, events, slots, examples, accessibility, do and don't, with the same data as JSON in `<name>.json`) and per foundation (`llms/foundations/`: tokens, color, typography, spacing, motion, i18n, RTL, devices). `llms-full.txt` is every page in one compact file (purpose, API tables, do and don't, first example; long notes cut to their first sentence), and each page holds the rest.
-3. Read the catalog directly. `node_modules/@aziontech/ui/catalog.json` has an `imports` object; every key is a real published subpath (`button`, `empty-state`, `table`, ...). If a subpath is not a key there, it does not exist.
-
-## App-level setup (`setup` in the catalog)
-
-A few components need **one-time wiring in the app entry before first use**: the catalog entry (and `get_component` on the MCP) carries it in a `setup` field. When `setup` is non-null, apply it BEFORE emitting code that uses the component, and check whether the project already has it (do not duplicate).
-
-On its own page: [usage/app-level-setup-setup-in-the-catalog.md](usage/app-level-setup-setup-in-the-catalog.md).
-
-## Must Have
-
-On its own page: [usage/must-have.md](usage/must-have.md).
-
-## Must Not Have
-
-- ❌ Category-prefixed import: `@aziontech/ui/feedback/skeleton`.
-- ❌ Barrel import: `import { Button } from '@aziontech/ui'` (no barrel exists).
-- ❌ Binding that disagrees with the path: `import Chip from '@aziontech/ui/chips'`.
-- ❌ Hardcoded color: `#fff`, `rgb(...)`, `hsl(...)`, `text-[#1e40af]`, or raw Tailwind palette (`bg-blue-600`).
-- ❌ Restyling an Azion UI component: `<Button class="bg-(--primary)">`, `:class`, `style` on its tag. Use its props; put your classes on your own wrapper or in its slots. Only layout utilities (size, flex and grid placement, order, logical margins) may sit on the tag, each optionally behind a breakpoint prefix (`sm:` to `2xl:`): `w-full`, `h-full`, `max-w-*`, `min-w-*`, `max-h-*`, `min-h-*`, `flex-1`, `flex-auto`, `flex-initial`, `flex-none`, `grow`, `grow-*`, `basis-*`, `shrink-0`, `self-*`, `justify-self-*`, `place-self-*`, `order-*`, `col-span-*`, `col-start-*`, `col-end-*`, `row-span-*`, `row-start-*`, `row-end-*`, `m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`.
-- ❌ `ai ai-<name>`, `ai-cor ai-<name>` or `ai-color ai-<name>`: the old base classes are gone in Azion UI 6. Use `az az-<name>` and, for a colour logo, `az-color az-<name>` (never `az-<name>-color`).
-- ❌ A default/namespace binding of `@aziontech/icons` (`import Icons from '@aziontech/icons'`): it is a font; import it for side effects only.
-- ❌ A custom Button, Modal, Table, Tooltip, etc. when Azion UI ships one.
-- ❌ Passing a translated label to every instance (`aria-label="Fechar"` on each close button) instead of setting the locale on `ConfigProvider`.
-
-## Common Patterns
-
-On its own page: [usage/common-patterns.md](usage/common-patterns.md). It covers: Import + tokens; Compound vs tree-shakeable root; Lazy-load a heavy overlay; Docs pages: code samples and diagrams; Logos, badges and photos; Large data and server rendering; App entry (styles + icons).
+- No hardcoded colour: `#fff`, `rgb(...)`, `hsl(...)`, `text-[#1e40af]` or the raw Tailwind palette (`bg-blue-600`).
+- No custom Button, Modal, Table or Tooltip, and no third-party one, when Azion UI ships it.
+- No edit to a copied block, and no hand-built header, search, docs home or control.
+- No old icon class (`ai ai-<name>`, `ai-cor`, `ai-color`, `pi pi-<name>`), and no default or namespace binding of `@aziontech/icons`.
+- No translated label passed to every instance: set the locale on `ConfigProvider`.
+- No restyling of an Azion UI component: `<Button class="bg-(--primary)">`, `:class` or `style` on its tag. Use its props; put your classes on your own wrapper or in its slots. Only layout utilities (size, flex and grid placement, order, logical margins) may sit on the tag, each optionally behind a breakpoint prefix (`sm:` to `2xl:`): `w-full`, `h-full`, `max-w-*`, `min-w-*`, `max-h-*`, `min-h-*`, `flex-1`, `flex-auto`, `flex-initial`, `flex-none`, `grow`, `grow-*`, `basis-*`, `shrink-0`, `self-*`, `justify-self-*`, `place-self-*`, `order-*`, `col-span-*`, `col-start-*`, `col-end-*`, `row-span-*`, `row-start-*`, `row-end-*`, `m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`.
 
 ## Done
 
 UI work is done only when all of these hold:
 
 1. `npx @aziontech/ui check --strict` passes: lint, the built-in scans, and every copied block identical to its canonical block.
-2. `npx vue-tsc --noEmit` passes.
+2. The type check passes: `npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`.
 3. The app's build passes.
 4. `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
-
-What those checks hold you to:
-
-- No hardcoded colours: colour, spacing and typography come from `@aziontech/theme` tokens.
-- Root-only usage takes the `-root` path; heavy overlays are lazy-loaded.
-- No custom control reinvents something Azion UI already provides (checked via the MCP or `catalog.json`).
-- `./azion-ui.css` and `@aziontech/icons` are imported once at the app entry, and `npx @aziontech/ui css --check` passes (the Vite plugin keeps it so).
-- The page's primary flow passes `npx @aziontech/ui page <url> <steps>` by role and name: fill, submit, see the success state.
-- `ConfigProvider` wraps the app once with the user's locale, and `catalogs` registers every non-English language the app offers.
+5. `npx @aziontech/ui css --check` passes (the Vite plugin keeps it so).
+6. The page's primary flow passes `npx @aziontech/ui page <url> <steps>` by role and name: fill, submit, see the success state.
 
 ## Part B — using an Azion UI component in your project
 
-Install the ESLint plugin and enable the `recommended` preset: **every rule is `error`**, so off-pattern usage fails your lint.
+`npx @aziontech/ui init` wires the ESLint plugin with the `strict` preset; `recommended` leaves out only `no-unowned-element` (hand-written native controls). In both, every rule is an error except the heuristics, which warn, so off-pattern usage fails your lint.
 
 ```js
 // eslint.config.js
 import azionUi from '@aziontech/ui/eslint-plugin'
-export default [...ui.configs.recommended]
+export default [...azionUi.configs.strict]
 ```
 
 | Do this | ❌ Avoid | ✅ Do |

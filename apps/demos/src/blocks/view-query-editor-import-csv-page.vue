@@ -18,7 +18,6 @@
 
   import { checkRows, type ImportFile, type ImportRow, parseCsv, SKIP } from './view-query-editor.csv-import'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
-  import { sampleCsvOnStart, sampleTablesWithSubscribers } from './view-query-editor.sample'
   import { useImportDrawer } from './view-query-editor.use-import-drawer'
   import ViewQueryEditor, {
     type QueryEditorColumn,
@@ -29,9 +28,13 @@
   import QueryLeaveDialog from './view-query-editor-query-leave-dialog.vue'
 
   export interface ImportCsvPageProps {
-    /** Opens the Import drawer on mount, with the sample CSV read. */
+    /** The database name, the page's visually hidden h1. */
+    name?: string
+    /** Opens the Import drawer on mount. */
     defaultOpen?: boolean
-    /** The tables of the database. Left out, the sample renders. */
+    /** A CSV file read on mount, with its text. Left out, the drawer waits for a file. */
+    defaultCsv?: { file: ImportFile; text: string }
+    /** The tables of the database. Left out or empty, the page says there are no tables yet. */
     tables?: QueryEditorTable[]
     /** The insert is in flight: the drawer locks and Insert rows spins; it closes when the insert ends with no `error`. */
     importing?: boolean
@@ -42,8 +45,10 @@
   }
 
   const props = withDefaults(defineProps<ImportCsvPageProps>(), {
+    name: '',
     defaultOpen: false,
-    tables: undefined,
+    defaultCsv: undefined,
+    tables: () => [],
     importing: false,
     error: '',
     labels: () => ({})
@@ -59,11 +64,10 @@
   }>()
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
-  const tables = computed(() => props.tables ?? sampleTablesWithSubscribers)
-  const selectedTableId = ref<string | null>('tbl-subscribers')
+  const selectedTableId = defineModel<string | null>('table', { default: null })
   const selectedTable = computed(
     () =>
-      tables.value.find((table) => table.id === selectedTableId.value) ?? tables.value[0] ?? null
+      props.tables.find((table) => table.id === selectedTableId.value) ?? props.tables[0] ?? null
   )
 
   const onDeleteRows = (
@@ -195,7 +199,7 @@
     importSubmitted.value = true
     if (importing.value) return
     if (!importRows.value.length || mappingError.value || !validRows.value.length) return
-    const table = tables.value.find((item) => item.id === selectedTable.value?.id)
+    const table = props.tables.find((item) => item.id === selectedTable.value?.id)
     if (!table) return
     const inserted: QueryEditorRow[] = validRows.value.map((row, index) => ({
       ...Object.fromEntries(table.columns.map((column) => [column.name, null])),
@@ -218,7 +222,7 @@
     settle()
     importOpen.value = false
   })
-  readCsv(sampleCsvOnStart.file, sampleCsvOnStart.text)
+  if (props.defaultCsv) readCsv(props.defaultCsv.file, props.defaultCsv.text)
   settle()
 </script>
 
@@ -226,6 +230,7 @@
   <ViewQueryEditor
     data-block="view/view-query-editor"
     v-model:table="selectedTableId"
+    :name="name"
     :tables="tables"
     :labels="labels"
     @import-csv="onImportCsv"

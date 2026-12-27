@@ -1,15 +1,13 @@
 <script setup lang="ts">
   import SitePage, { type SitePageProps, type SitePageSubmit } from '@aziontech/ui/site-page'
 
-  import { sampleBlogPage } from './page-blog.sample'
-
   export interface PageBlogProps {
-    /** The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the sample blog list renders. */
+    /** The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. */
     page?: SitePageProps
   }
 
   withDefaults(defineProps<PageBlogProps>(), {
-    page: () => sampleBlogPage
+    page: () => ({})
   })
 
   const emit = defineEmits<{

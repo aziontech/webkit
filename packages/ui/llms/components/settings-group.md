@@ -88,7 +88,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - [settings-row](settings-row.md): the rows inside the band's card.
 - [card](card.md): the flush (`:padded="false"`) surface the rows sit on.
 - [hint](hint.md): the guidance glyph beside the title.
-- [subheader](subheader.md): the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor; folding SettingsGroup's heading onto Subheader is a planned refactor, not a behaviour change.
+- [subheader](subheader.md): the band heading with a description and actions. Pick by content: a settings band of `SettingsRow`s (a Hint, a gutter copy-link, an optional disclosure) is `SettingsGroup`; a console band heading with a description and its own actions is `Subheader`; a marketing section heading is `module-header`. The three share the h2 and the copy-link anchor.
 
 ## API
 
@@ -134,7 +134,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Keyboard map: `Tab` reaches the copy-link, the disclosure, the `hint` glyph, the `info` slot's controls and then the body; `Enter`/`Space` toggles the disclosure.
 - ARIA: the `info` slot sits outside the h2, so its button's name never joins the heading's name or the disclosure's; name it after the topic (`Help: Advanced`).
-- ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy section link" and described by its heading (`aria-describedby` on the h2 id), so its name never repeats the band label: on a collapsible band named "Advanced" the disclosure is the one control whose name holds "Advanced", and a voice command or a test that asks for that name finds one control; after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
+- ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy section link" and described by its heading (`aria-describedby` on the h2 id), so its name never repeats the band label: on a collapsible band named "Advanced" the disclosure is the one control whose name holds "Advanced", and a voice command or a test that asks for that name finds one control (console review V2.1); after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
 
 ## Right-to-left
 
@@ -145,7 +145,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Container queries: the body is `@container/settings-group`, so the rows inside lay out for the band, not the window.
 - Narrow (≤ 640 px or a narrow container): the title wraps (`text-balance`); the `hint` glyph and the `info` slot stay on the title's line.
 - Touch: the copy-link is hidden where the pointer cannot hover (`@media (hover: none)`). The disclosure trigger is drawn at its text height and carries a hidden hit area of 24 px on a fine pointer and 44 px on a coarse one.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

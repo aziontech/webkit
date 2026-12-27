@@ -33,8 +33,8 @@
     ruleFormFactory,
     type RuleSeed
   } from './view-rule-list.rule-builder'
+  import { RULE_CATALOG } from './view-rule-list.rule-catalog'
   import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
-  import { sampleRuleCatalog } from './view-rule-list.sample'
   import { useBehaviorDrag } from './view-rule-list.use-behavior-drag'
   import { useRuleBehaviors } from './view-rule-list.use-rule-behaviors'
   import { useRuleBuilderForm } from './view-rule-list.use-rule-builder-form'
@@ -52,7 +52,7 @@
     saving?: boolean
     /** Why the save was refused, shown in a danger alert above the form; the drawer stays open. */
     saveError?: string
-    /** The behaviors, variables, policies, cache settings and services the form offers. Left out, the sample renders. */
+    /** The behaviors, variables, policies, cache settings and services the form offers. Left out, the platform's behaviors and variables, with no policy, cache setting or service to pick. */
     catalog?: RuleBuilderCatalog
     /** Whether the rule carries a status the user can switch; off drops the Status group, for an API with no active field. */
     showStatus?: boolean
@@ -89,7 +89,7 @@
   const phaseLabel = computed(
     () => phases.value.find((phase) => phase.value === form.phase)?.label ?? form.phase
   )
-  const lookup = computed(() => catalogLookup(props.catalog ?? sampleRuleCatalog))
+  const lookup = computed(() => catalogLookup(props.catalog ?? RULE_CATALOG))
 
   const { submitting, nameError, criteriaErrors, argumentMissing, submit } = useRuleBuilderForm(
     form,

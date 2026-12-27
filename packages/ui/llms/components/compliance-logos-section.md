@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/compliance-logos-section.json
 
 - Import: `import ComplianceLogosSection from '@aziontech/ui/compliance-logos-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [compliance-logos-section.json](compliance-logos-section.json)
 
 ## Usage
@@ -92,7 +93,6 @@ json_url: https://design.azion.run/components/compliance-logos-section.json
 - Container queries: none of its own; `media-split` stacks the copy over the grid below its breakpoint.
 - Narrow (below `md`): the badge grid drops from three columns to two.
 - Touch: the see-more cell is a full grid cell; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

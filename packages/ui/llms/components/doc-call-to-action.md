@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-call-to-action.json
 
 - Import: `import DocCallToAction from '@aziontech/ui/doc-call-to-action'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-call-to-action.json](doc-call-to-action.json)
 
 ## Usage
@@ -34,7 +35,7 @@ json_url: https://design.azion.run/components/doc-call-to-action.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<CallToAction>` tag `DocMarkdown` mounts (braced attribute values are JSON); the text between the tags is the offer copy. It is a docs piece, so the site has no entry.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<CallToAction>` tag `DocMarkdown` mounts (braced attribute values are JSON); the text between the tags is the offer copy. It is a docs piece, so the site has no entry.
 
 ## When to use
 
@@ -74,20 +75,11 @@ json_url: https://design.azion.run/components/doc-call-to-action.json
 | --- | --- | --- |
 | `default` | — | The offer's copy, set as the headline's subtitle. |
 
-## States
-
-- Visual states: `default`.
-
 ## Accessibility
 
 - `role="complementary"` named by the visible headline (`aria-labelledby`).
 - The wordmark is the `Brand` image with its own accessible name.
 - Buttons come from `Button` with visible focus.
-
-## Right-to-left
-
-- Icons: none.
-- Keyboard: unchanged.
 
 ## Responsive
 

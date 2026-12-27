@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical: info scale is a SeverityTag. A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant=\"primary\"`, Blocked in `severity=\"danger\"`). It takes an optional leading icon and two sizes, and has one shape; it never counts, and it is static unless `href` makes it the link to the one record its word names: a version of a resource (`az az-tag` beside the resource name) that opens the resource at that version (LNK-2).",
+ "purpose": "Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical to info scale is a SeverityTag. A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant=\"primary\"`, Blocked in `severity=\"danger\"`). It takes an optional leading icon and two sizes, and has one shape; it never counts, and it is static unless `href` makes it the link to the one record its word names: a version of a resource (`az az-tag` beside the resource name) that opens the resource at that version.",
  "setup": null,
  "useWhen": [
   "Label or categorize an item with a short descriptive text, optionally with a leading icon.",
@@ -16,12 +16,12 @@
   "The logo orange (`variant=\"primary\"`) marks **one** value per list or card. When several values need emphasis, use `severity` or `accent`."
  ],
  "avoidWhen": [
-  "It is purely a count or one-glance status label: use `badge`.",
+  "It is purely a count: use `badge`. A live or resource status with its dot: use `status-indicator`.",
   "The user can select or remove it (filters, multi-select values): use `chip`.",
   "It opens a resource by its name (a service, a bucket, a domain): use `table-cell-link`. A Tag with `href` is only for a word that is itself a record of that resource, such as its version."
  ],
  "related": [
-  "`badge`: denser count/short-label indicator with no icon affordance.",
+  "`badge`: denser count indicator with no icon affordance.",
   "`chip`: interactive/removable token."
  ],
  "bestPractices": [
@@ -165,7 +165,7 @@
    "name": "Link",
    "title": "Link",
    "group": "Compositions",
-   "summary": "A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version (LNK-2). Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).",
+   "summary": "A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version. Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).",
    "file": "examples/tag/link.vue"
   }
  ],

@@ -1,11 +1,11 @@
 # DashboardSwitcher (`dashboard/dashboard-switcher`)
 
-> The dashboards hub: one page that switches between every dashboard of the account. A `PageHeader` named Dashboards sits over the controls row: a grouped `Select` of the dashboards (Platform, Security, Business and Yours) with a chart icon, a bordered Period `Select` that sets the shared period, and a Refresh `IconButton` in a `Tooltip` at the end. Under the controls, a placeholder body for the chosen dashboard (in an app, render the real dashboard block there, and `dashboard-configurable` for Custom): four `StatTile`s with a `Hint` each and the comparison period, a `ChartCard` with the dashboard's `Chart` and its tooltip total, and a `ChartCard` with a ranked `BarList`. Switching the dashboard loads its body (Skeletons in place); changing the period or pressing Refresh refetches it, holding the previous render. A dashboard that owns its period (Executive summary, Spend, Project status) hides the shared Period `Select` and shows its own quarter `ToggleGroup` instead. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> One page that switches between the dashboards of an account, grouped in a Select, over a shared period or the quarter of the ones that own it. Use it as the hub when there are several dashboards. For a single one, use its own block, such as `dashboard/dashboard-analytics`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-switcher")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`, `utils/format-bytes`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`, `azion-ui-navigation`
 
 ## Asked as
@@ -71,20 +71,24 @@ An outlined medium `IconButton` at the end of the row, named Refresh by its `Too
 
 ### F. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
 
-The chosen dashboard, keyed by its id so switching remounts it: four `StatTile`s with a `Hint` each, the delta read against the comparison period (`vs previous 24 hours`, or `vs previous quarter`), then a `ChartCard` spanning 8 of 12 columns with the dashboard's `Chart` (stacked bars, areas or lines, a `Chart.Tooltip total` when it has more than one series, and a legend with totals) and a `ChartCard` spanning 4 with a ranked `BarList`. When the body fails to load, one danger `Alert` under the page heading offers Try again, and each card keeps its header over a quiet gray band with no words. Each body here is a placeholder with sample figures: in an app, render the matching dashboard block in its place (the bodies of `dashboard-analytics`, `dashboard-security`, `dashboard-scan-results`, `dashboard-breakdown` and the rest), and render `dashboard-configurable` for the Custom entry under Yours. Don't ship the placeholder bodies as the real dashboards.
+The chosen dashboard, keyed by its id so switching remounts it: four `StatTile`s with a `Hint` each, the delta read against the comparison period (`vs previous 24 hours`, or `vs previous quarter`), then a `ChartCard` spanning 8 of 12 columns with the dashboard's `Chart` (stacked bars, areas or lines, a `Chart.Tooltip total` when it has more than one series, and a legend with totals) and a `ChartCard` spanning 4 with a ranked `BarList`. When the body fails to load, one danger `Alert` under the page heading offers Try again, and each card keeps its header over a quiet gray band with no words. Each body here is a placeholder: in an app, render the matching dashboard block in its place (the bodies of `dashboard-analytics`, `dashboard-security`, `dashboard-scan-results`, `dashboard-breakdown` and the rest), and render `dashboard-configurable` for the Custom entry under Yours. Don't ship the placeholder bodies as the real dashboards.
+
+### G. No dashboards — `EmptyState`, `Skeleton` (required)
+
+With no `views`, one `EmptyState` (`No dashboards yet`) takes the place of the controls and the body. While the views load, one `Skeleton` holds that place.
 
 ## Data
 
-The block takes its views and the selected view's data through props and emits every action; it fetches nothing. `DashboardSwitcherView`, `DashboardSwitcherFigure`, `DashboardSwitcherData`, `DashboardSwitcherFigureValue`, `DashboardSwitcherPeriod`, `DashboardSwitcherQuarter`, `DashboardSwitcherFormat`, `DashboardSwitcherMarkForm` and `DashboardSwitcherProps` are exported from `dashboard-switcher.vue`, and `sample.ts` holds the sample views and a generator of their figures that the block renders when `views` or `data` is left out (and never while `loading` or `error` is set).
+The block takes its views and the selected view's data through props and emits every action; it fetches nothing. `DashboardSwitcherView`, `DashboardSwitcherFigure`, `DashboardSwitcherData`, `DashboardSwitcherFigureValue`, `DashboardSwitcherPeriod`, `DashboardSwitcherQuarter`, `DashboardSwitcherFormat`, `DashboardSwitcherMarkForm` and `DashboardSwitcherProps` are exported from `dashboard-switcher.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
-| `views` | `DashboardSwitcherView[]` | The dashboards in the picker, grouped by `group`, each with its figures, chart and breakdown titles and formats. |
+| `views` | `DashboardSwitcherView[]` | The dashboards in the picker, grouped by `group`, each with its figures, chart and breakdown titles and formats. Left out or `[]`, the page says there are no dashboards yet. |
 | `data` | `DashboardSwitcherData` | The selected view's figure values by id, chart labels and series, and breakdown bars for the period. |
 | `loading` | `boolean` | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `labels` | `DashboardSwitcherLabels` | Copy that replaces the English defaults, key by key (`switcher-copy.ts`). |
-| `v-model:view` | `string` | The selected view's `value`. Defaults to `traffic`. |
+| `v-model:view` | `string` | The selected view's `value`. Defaults to `traffic`; a value `views` does not hold shows the first view. |
 | `v-model:period` | `DashboardSwitcherPeriod` | The shared period, bound to the Period `Select`. Defaults to `24h`. |
 | `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`. |
 
@@ -98,6 +102,7 @@ To go live, render the block from a page that owns the request and refetch when 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { dashboards, useDashboard } from '@/api'
   import DashboardSwitcher, {
     type DashboardSwitcherPeriod,
     type DashboardSwitcherQuarter
@@ -126,7 +131,7 @@ To go live, render the block from a page that owns the request and refetch when 
 
 `useDashboard` returns the `view` its `data` belongs to. The block draws whatever `data` it holds under the selected view's titles and formats, so a switch must drop the last view's data (the body shows Skeletons), while a new period or Refresh keeps it on screen until the answer lands.
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -158,6 +163,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
+- No dashboards: `views` left out or `[]`; one `EmptyState` says there are no dashboards yet and the controls hide. While `loading` without `views`, one `Skeleton` holds the place.
 - Default: Traffic over the last 24 hours.
 - OwnPeriod: `v-model:view` set to Executive summary; the shared Period `Select` is hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
@@ -174,10 +180,10 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the files below)
-- `OwnPeriod` — Executive summary chosen: a dashboard that owns its period, so the shared Period `Select` is hidden and a quarter `ToggleGroup` takes their place in the controls row; the tiles compare against the previous quarter and the chart runs week by week.
-- `Loading` — The body of the chosen dashboard while it loads: the controls stay usable, the tiles, the chart and the ranked list render their own Skeleton in their final boxes, so nothing reflows when the data arrives.
-- `Error` — The chosen dashboard could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `Empty` — The period has no data: the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`), and the controls stay usable to widen the period.
+- `OwnPeriod` — Use for a dashboard that reads quarters: mark its view `ownPeriod`, and a quarter toggle replaces the period.
+- `Loading` — Use while the selected dashboard loads: pass `views` and `loading`. The controls stay usable.
+- `Error` — Use when the selected dashboard could not load: pass the message in `error`, and answer `retry`.
+- `Empty` — Use when the period has no data: the tiles read as dashes and the controls stay to widen the period.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-switcher", { variant })`, or the file under `blocks/dashboard/dashboard-switcher/variants/`.
 

@@ -25,7 +25,7 @@
 | `emptyDescription` | `string` | `''` | Supporting line under the empty title. |
 | `noMatch` | `string` | `''` | Text shown when a search narrows the items to none; set it only while a search is active. |
 
-Two-way values (`v-model:open`) are in [v-model](#v-model).
+Two-way values (`v-model:open`) are in [v-model](../dropdown-menu.md#v-model).
 
 ## Events
 

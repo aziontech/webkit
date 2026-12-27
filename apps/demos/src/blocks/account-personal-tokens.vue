@@ -20,7 +20,6 @@
   import { computed, onMounted, ref, watch } from 'vue'
 
   import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './account-personal-tokens.personal-tokens-copy'
-  import { sampleNow, sampleTokens } from './account-personal-tokens.sample'
   import CreateTokenDrawer from './account-personal-tokens-create-token-drawer.vue'
   import TokenSecretDialog from './account-personal-tokens-token-secret-dialog.vue'
   import TokensTable, { type PersonalTokensRow } from './account-personal-tokens-tokens-table.vue'
@@ -95,7 +94,7 @@
   export type PersonalTokensLabels = Partial<PersonalTokensCopy>
 
   export interface PersonalTokensProps {
-    /** The tokens to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The tokens to list; filtered, sorted and paged in the browser. Left out, the page says there is no token yet. */
     tokens?: PersonalTokensToken[]
     /** A request is in flight: with no tokens it is the first load, with tokens a refresh. */
     loading?: boolean
@@ -109,7 +108,7 @@
     scopeFields?: PersonalTokensScopeField[]
     /** Offers Revoke on a live row; false for a credential that can only be deleted. */
     revocable?: boolean
-    /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, and the real time (read on mount) with your tokens. */
+    /** The moment statuses, the expiry hint and the relative times count from. Left out, the real time, read on mount. */
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -118,7 +117,7 @@
   }
 
   const props = withDefaults(defineProps<PersonalTokensProps>(), {
-    tokens: undefined,
+    tokens: () => [],
     loading: false,
     error: '',
     creating: false,
@@ -148,15 +147,11 @@
   const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
   const DAY = 86_400_000
-  const usesSample = computed(() => !props.tokens && !props.loading && !props.error)
   const mountedAt = ref(0)
   onMounted(() => {
     mountedAt.value = Date.now()
   })
-  const referenceTime = computed(
-    () => props.now?.getTime() ?? (usesSample.value ? sampleNow.getTime() : mountedAt.value)
-  )
-  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
+  const referenceTime = computed(() => props.now?.getTime() ?? mountedAt.value)
   const daysFrom = (days: number) => new Date(referenceTime.value + days * DAY)
 
   const { formatDate: formatLocaleDate } = useLocale()
@@ -169,12 +164,9 @@
       timeZone: 'UTC'
     })
 
-  const source = computed<PersonalTokensToken[]>(
-    () => props.tokens ?? (props.loading || props.error ? [] : sampleTokens)
-  )
   const items = ref<PersonalTokensToken[]>([])
   watch(
-    source,
+    () => props.tokens,
     (next) => {
       items.value = [...next]
     },
@@ -325,7 +317,7 @@
 <template>
   <ConfigProvider
     data-block="account/account-personal-tokens"
-    :now="clock"
+    :now="now"
     class="flex flex-1 flex-col"
   >
     <div class="layout-boundary flex flex-1 flex-col">

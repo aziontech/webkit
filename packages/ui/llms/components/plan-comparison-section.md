@@ -1,6 +1,6 @@
 ---
 title: "Plan Comparison Section"
-description: "The feature-by-feature matrix under the plan cards on Pricing: one column per plan with its name and action button pinned in the header while the page scrolls, one band per product with an overline, a title and a lead…"
+description: "The feature-by-feature matrix under the plan cards on Pricing."
 import: "@aziontech/ui/plan-comparison-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/plan-comparison-section.json
 
 - Import: `import PlanComparisonSection from '@aziontech/ui/plan-comparison-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [plan-comparison-section.json](plan-comparison-section.json)
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
@@ -103,7 +104,6 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 
 ## States
 
-- Visual states: `default`
 - The highlighted plan carries the accent bar and the secondary button; the others carry an outlined button
 - Every plan's action sits at the foot of its header cell (the cell fills the header row, the button takes `mt-auto`), so the actions line up across columns whatever the length of each description
 - Below the large breakpoint only the picked plan's column shows (`data-folded` on the others); the picker opens on the highlighted plan, or the first

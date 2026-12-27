@@ -10,7 +10,6 @@
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, ref, watch } from 'vue'
 
-  import { sampleNow, sampleVariables } from './edit-variables.sample'
   import { provideVariablesForm, useVariablesForm } from './edit-variables.use-variables-form'
   import { useVariablesRequest } from './edit-variables.use-variables-request'
   import { VARIABLES_COPY, type VariablesCopy } from './edit-variables.variables-copy'
@@ -57,7 +56,7 @@
   }
 
   export interface VariablesProps {
-    /** The variables to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The variables to list; filtered, sorted and paged in the browser. Empty or left out, the first-use empty state. */
     variables?: VariablesVariable[]
     /** The list is loading or refreshing: Refresh spins and the table shows its loading state. */
     loading?: boolean
@@ -73,7 +72,7 @@
     deleteError?: string
     /** The create drawer starts open. */
     defaultOpen?: boolean
-    /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock; the sample uses its own. */
+    /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock. */
     now?: Date
     /** The page title; empty reads the labels catalog (Variables). */
     title?: string
@@ -114,13 +113,9 @@
 
   const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
-  const sampled = computed(() => !props.variables && !props.loading && !props.error)
   const rows = computed<VariablesRow[]>(() =>
-    (props.variables ?? (sampled.value ? sampleVariables : [])).map((variable) =>
-      withType(copy.value, variable)
-    )
+    (props.variables ?? []).map((variable) => withType(copy.value, variable))
   )
-  const clock = computed(() => props.now ?? (sampled.value ? sampleNow : undefined))
   const editing = ref<VariablesRow | null>(null)
   const existingKeys = computed(() =>
     rows.value.filter((row) => row.id !== editing.value?.id).map((row) => row.key)
@@ -240,7 +235,7 @@
 <template>
   <ConfigProvider
     data-block="edit/edit-variables"
-    :now="clock"
+    :now="now"
     class="flex flex-1 flex-col"
   >
     <div class="layout-column layout-boundary flex flex-1 flex-col">

@@ -48,7 +48,7 @@ When `error` is set, a danger `Alert` with that message and Try again (which emi
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -57,6 +57,7 @@ The block takes its records through props and emits every action; it fetches not
 | `error` | `string` | Why the load failed, shown in the danger `Alert` with Try again that replaces the cards. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it. |
+| `labels` | `CardViewLabels` | Copy that replaces the English defaults, key by key. |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
@@ -70,6 +71,7 @@ To go live, render the block from a page that owns the request and pass what it 
 
 ```vue
 <script setup lang="ts">
+  import { useApplications } from '@/api'
   import ViewCard from './view-card.vue'
 
   const { data, pending, error, refresh } = useApplications()
@@ -86,4 +88,4 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts` with the variants: the page imports neither.

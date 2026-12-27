@@ -1,11 +1,11 @@
 # DetailProductionChecklist (`detail/detail-production-checklist`)
 
-> A production checklist on a resource overview: a card that names the gates between the generated hostname and production, counts how many are done and lists each as a row, with an expand button (named by a `Tooltip`) and clickable rows that open the same list as a drawer where every step carries its description and its action. Once every gate is done the card collapses to its title with a Ready for Production Tag. Rendered on a resource’s Overview tab. Built from `Card`, `Item`, `Tag`, `IconButton`, `Tooltip`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter` and `Button`.
+> The few setup gates between a live service and production traffic: how many are done, which is next, and a drawer that explains and starts each one. Use it on a resource Overview tab after the first deploy; for the commands of that first deploy use `detail/detail-get-started`.
 
 - Surface: app
 - Source: `blocks/detail/detail-production-checklist/detail-production-checklist.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-production-checklist")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [IconButton](../../components/icon-button.md), [Item](../../components/item.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md)
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md)
 - Skills: `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -49,21 +49,22 @@ One small `Item` per gate, rendered as a full-width button: the gate's icon, its
 
 A large right-side `Drawer` that the expand button and every row open. `PanelHeader` repeats the title with the progress `Tag` and one sentence on where the service stands, beside the drawer's own close button; `PanelBody` lists every gate as a medium inline `Item` (no padding of its own, so the steps line up with the drawer title) with its description and, under the text, either its outlined action `Button` or, once done, a Done `Tag` with what it now serves; `PanelFooter` ends with a primary Done `Button` that closes it.
 
-### F. Load states — `Skeleton`, `Alert` (required)
+### F. Load and empty states — `Skeleton`, `Alert`, `EmptyState` (required)
 
-While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Try again `Button` (it emits `retry`) takes the place of the rows. The sample gates never show in either state.
+While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Try again `Button` (it emits `retry`) takes the place of the rows. With no gates and no request in flight, the card holds a small `EmptyState` ("No steps yet"), with no tag and no expand button.
 
 ## Data
 
-The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the sample gates the block renders when `steps` is left out (and never while `loading` or `error` is set).
+The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the gates `variants/preview.vue` passes. The block never reads it: with `steps` left out it shows its empty state.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `steps` | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags. |
+| `steps` | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags. Left out or `[]`, the empty state. |
 | `defaultOpen` | `boolean` | Opens the drawer on mount, as the expand button or a row does. |
 | `v-model:open` | `boolean` | Whether the drawer is open; bind it to open or close the drawer from the page (a route flag, after `step-action`). |
 | `loading` | `boolean` | The gates are loading: the card holds skeleton rows, without the tag or the expand button. |
 | `error` | `string` | Why the gates could not load: a danger `Alert` with Try again in place of the rows. |
+| `labels` | `ProductionChecklistLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -76,6 +77,8 @@ To go live, render the block from the Overview tab that knows which gates are do
 
 ```vue
 <script setup lang="ts">
+  import { useRouter } from 'vue-router'
+  import { useServiceReadiness } from '@/api'
   import DetailProductionChecklist, {
     type ProductionChecklistStep
   } from './detail-production-checklist.vue'
@@ -95,7 +98,7 @@ To go live, render the block from the Overview tab that knows which gates are do
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 ## Do
 
@@ -135,7 +138,8 @@ Then delete `sample.ts` and its import.
 
 - Card: `steps` with some gates done; the card lists every gate with the count in its tag, and the expand button and every row open the drawer.
 - Success: `steps` with every gate done; the tag reads Ready for Production and the rows are gone.
-- Loading: `loading`; skeleton rows in the card, no sample, no tag.
+- Loading: `loading`; skeleton rows in the card, no tag.
+- Empty: `steps` is `[]` or left out; the card keeps its title over "No steps yet", with no tag and no expand button.
 - Error: `error`; a danger `Alert` with Try again in the card, which emits `retry`.
 - DrawerDetail: `defaultOpen`, as when the expand button opened the right-side drawer with every step, its description and its action or its Done tag and note, over a Done footer; a card row opens the same drawer.
 
@@ -149,10 +153,11 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Card` — primary (the files below)
-- `Loading` — The gates are loading: the card keeps its title and holds skeleton rows; the progress tag, the expand button and the sample never show.
-- `Error` — The gates could not load: a danger Alert with Try again takes the place of the rows and emits retry.
-- `Success` — Every gate done: the Tag turns into a success Ready for Production, the rows are gone and the header loses its bottom border, so the card closes down to its title and the expand button.
-- `DrawerDetail` — The drawer open, as the expand button or a row opens it: a right-side drawer with the same progress Tag, the checklist description, every step with its description, and either its action or, once done, a Tag with what it now serves, over a Done footer.
+- `Loading` — Use while the gates load: pass `loading`. The card keeps its title over skeleton rows.
+- `Empty` — Use to check a service with no gates to show: pass `[]`. The card keeps its title and says there are no steps.
+- `Error` — Use when the gates could not load: pass the message in `error`, and answer `retry`.
+- `Success` — Use when every gate is done: the card closes down to its title and Ready for Production.
+- `DrawerDetail` — Use to open the page on the drawer, where each gate explains itself and offers its action.
 
 Each variant is the same screen in another state: `get_block("detail/detail-production-checklist", { variant })`, or the file under `blocks/detail/detail-production-checklist/variants/`.
 

@@ -16,16 +16,6 @@
   import { computed, ref } from 'vue'
 
   import { ALERTS_COPY, type AlertsCopy } from './dashboard-alerts.alerts-copy'
-  import {
-    sampleAlerts,
-    sampleEntities,
-    sampleKpis,
-    sampleNow,
-    sampleOpenByLevel,
-    samplePeriods,
-    sampleSeries,
-    sampleTypes
-  } from './dashboard-alerts.sample'
   import AlertsCard from './dashboard-alerts-alerts-card.vue'
   import EntityTable from './dashboard-alerts-entity-table.vue'
   import OpenAlertTable from './dashboard-alerts-open-alert-table.vue'
@@ -94,21 +84,21 @@
   export type AlertsDashboardLabels = Partial<AlertsCopy>
 
   export interface AlertsDashboardProps {
-    /** The summary tile figures. Left out, the sample renders. */
+    /** The summary tile figures. Left out, every tile reads as a dash. */
     kpis?: AlertsDashboardKpis
-    /** The days of Alerts per day, one per point of each series. Left out, the sample renders. */
+    /** The days of Alerts per day, one per point of each series. */
     periods?: string[]
-    /** Alerts per day, one series per severity level. Left out, the sample renders. */
+    /** Alerts per day, one series per severity level. Left out, the card shows its empty state. */
     series?: ChartSeries[]
-    /** Open alerts by severity level. Left out, the sample renders. */
+    /** Open alerts by severity level. Left out, the card shows its empty state. */
     openByLevel?: AlertsDashboardLevelCount[]
-    /** Alerts raised in the period, by type. Left out, the sample renders. */
+    /** Alerts raised in the period, by type. Left out, the card shows its empty state. */
     types?: BarListItem[]
-    /** The entities with the highest risk score. Left out, the sample renders. */
+    /** The entities with the highest risk score. Left out, the card shows its empty state. */
     entities?: AlertsDashboardEntity[]
-    /** Every open alert, most severe first. Left out, the sample renders. */
+    /** Every open alert, most severe first. Left out, the card shows its empty state. */
     alerts?: AlertsDashboardAlert[]
-    /** The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts. */
+    /** The moment the Opened times count from. Left out, the real clock. */
     now?: Date
     /** Shows a filter by severity, alert, entity and status above Open alerts, bound to v-model:query. */
     filterable?: boolean
@@ -121,13 +111,13 @@
   }
 
   const props = withDefaults(defineProps<AlertsDashboardProps>(), {
-    kpis: undefined,
-    periods: undefined,
-    series: undefined,
-    openByLevel: undefined,
-    types: undefined,
-    entities: undefined,
-    alerts: undefined,
+    kpis: () => ({}),
+    periods: () => [],
+    series: () => [],
+    openByLevel: () => [],
+    types: () => [],
+    entities: () => [],
+    alerts: () => [],
     now: undefined,
     filterable: false,
     loading: false,
@@ -195,24 +185,16 @@
   ])
 
   const blocked = computed(() => props.loading || props.error !== '')
-  const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const chartPeriods = computed(() => props.periods ?? (blocked.value ? [] : samplePeriods))
-  const series = computed(() => props.series ?? (blocked.value ? [] : sampleSeries))
-  const openByLevel = computed(() => props.openByLevel ?? (blocked.value ? [] : sampleOpenByLevel))
-  const types = computed(() => props.types ?? (blocked.value ? [] : sampleTypes))
-  const entities = computed(() => props.entities ?? (blocked.value ? [] : sampleEntities))
-  const alerts = computed(() => props.alerts ?? (blocked.value ? [] : sampleAlerts))
-  const clock = computed(() => props.now ?? (props.alerts || blocked.value ? undefined : sampleNow))
 
   const nothing = computed(
     () =>
       !blocked.value &&
-      series.value.length === 0 &&
-      openByLevel.value.every((level) => level.count === 0) &&
-      types.value.length === 0 &&
-      entities.value.length === 0 &&
-      alerts.value.length === 0 &&
-      Object.values(kpis.value).every((kpi) => !kpi?.value)
+      props.series.length === 0 &&
+      props.openByLevel.every((level) => level.count === 0) &&
+      props.types.length === 0 &&
+      props.entities.length === 0 &&
+      props.alerts.length === 0 &&
+      Object.values(props.kpis).every((kpi) => !kpi?.value)
   )
 
   const { formatNumber } = useLocale()
@@ -236,7 +218,7 @@
     class="@container/dashboard layout-boundary flex flex-1 flex-col"
   >
     <ConfigProvider
-      :now="clock"
+      :now="now"
       class="flex flex-1 flex-col"
     >
       <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
@@ -332,7 +314,7 @@
             <Chart
               v-model:active-index="activeIndex"
               :series="series"
-              :labels="chartPeriods"
+              :labels="periods"
               :format-value="formatters.count"
               :height="240"
               :empty-title="copy.noAlertsInPeriod"

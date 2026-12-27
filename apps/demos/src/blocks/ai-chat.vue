@@ -29,11 +29,10 @@
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, useSlots, watch } from 'vue'
 
-  import { composerPropsOf, FAVORITE_KEYS, historyPropsOf } from './ai-chat.ai-chat-bindings'
+  import { composerPropsOf, historyPropsOf } from './ai-chat.ai-chat-bindings'
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
   import { turnTime } from './ai-chat.ai-chat-failure'
   import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
-  import { sampleSuggestions } from './ai-chat.sample'
   import { useChatSend } from './ai-chat.use-chat-send'
   import { useComposerFocus } from './ai-chat.use-composer-focus'
   import AiChatComposer from './ai-chat-composer.vue'
@@ -52,7 +51,7 @@
   export interface AiChatProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
     messages?: ReadonlyArray<AiChatMessage>
-    /** Starter prompts under the empty state. Left out, the sample prompts render. */
+    /** Starter prompts under the empty state. Left out, none show. */
     suggestions?: SuggestionGroupItem[]
     /** Follow-up questions shown under the last finished response. */
     followUps?: SuggestionGroupItem[]
@@ -92,23 +91,25 @@
     maxFileSize?: number
     /** Turns a widget's resource into a trusted https address when it has no inline HTML; left out, only inline widgets show. */
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
-    /** The models the composer picks from; left out, the sample models show. Read the chosen one from `v-model:modelKey`. */
+    /** The models the composer picks from; left out, the composer has no model picker. Read the chosen one from `v-model:modelKey`. */
     models?: PromptInputMenuOption[]
-    /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
+    /** The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. */
+    providers?: PromptInputMenuOption[]
+    /** The tools the composer turns on (web search, deep research); left out, it offers none. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
-    /** The reasoning effort modes of the chosen model; left out, the sample modes show. Read the chosen one from `v-model:modeKey`. */
+    /** The reasoning effort modes of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
     modes?: PromptInputMenuOption[]
-    /** The projects or workloads the composer can scope a conversation to; left out, the sample contexts show. Read the chosen one from `v-model:contextKey`. */
+    /** The projects or workloads the composer can scope a conversation to; left out, the composer has no context picker. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
-    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, the sample switches show, and an empty list hides them. Read the ones turned on from `v-model:toggleKeys`. */
+    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, none show. Read the ones turned on from `v-model:toggleKeys`. */
     toggles?: PromptInputMenuOption[]
-    /** The access modes in the model picker's footer; left out, the sample modes show, and an empty list hides the control. Read the chosen one from `v-model:accessKey`. */
+    /** The access modes in the composer footer; left out, the composer has no access picker. Read the chosen one from `v-model:accessKey`. */
     accessModes?: PromptInputMenuOption[]
-    /** The conversations the history lists; left out, the sample conversations show. */
+    /** The conversations the history lists; left out, the history is empty. */
     threads?: AiChatThread[]
-    /** The projects the history groups conversations under; left out, the sample projects show. */
+    /** The projects the history groups conversations under; left out, there are none. */
     projects?: AiChatProject[]
-    /** Reference time the history groups by (Today, Yesterday); left out, the current time, or the sample clock while the sample conversations show. */
+    /** Reference time the history groups by (Today, Yesterday); left out, the current time. */
     now?: string | number | Date
     /** Shows the conversation history panel and its header toggles; false leaves them out, for an app that keeps the history elsewhere. */
     history?: boolean
@@ -118,7 +119,7 @@
 
   const props = withDefaults(defineProps<AiChatProps>(), {
     messages: () => [],
-    suggestions: undefined,
+    suggestions: () => [],
     followUps: undefined,
     loading: false,
     error: '',
@@ -138,14 +139,15 @@
     maxFiles: 4,
     maxFileSize: 10485760,
     resolveAppUrl: undefined,
-    models: undefined,
-    toolOptions: undefined,
-    modes: undefined,
-    contexts: undefined,
-    toggles: undefined,
-    accessModes: undefined,
-    threads: undefined,
-    projects: undefined,
+    models: () => [],
+    providers: () => [],
+    toolOptions: () => [],
+    modes: () => [],
+    contexts: () => [],
+    toggles: () => [],
+    accessModes: () => [],
+    threads: () => [],
+    projects: () => [],
     now: undefined,
     history: true,
     labels: () => ({})
@@ -191,7 +193,7 @@
 
   const activeKey = defineModel<string | null>('activeKey', { default: null })
   /** The model chosen in the composer, one of `models`; pass it to `sendMessage` as `{ body: { model } }`. */
-  const modelKey = defineModel<string>('modelKey', { default: 'gemini-4-neon' })
+  const modelKey = defineModel<string>('modelKey', { default: '' })
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
   /** The effort mode chosen in the model picker, one of `modes`. */
@@ -203,7 +205,7 @@
   /** The values of `toggles` turned on in the model picker's footer. */
   const toggleKeys = defineModel<string[]>('toggleKeys', { default: () => [] })
   /** The models starred as favorites in the model picker. */
-  const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [...FAVORITE_KEYS] })
+  const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [] })
   /** A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. */
   const voiceActive = defineModel<boolean>('voiceActive', { default: false })
 
@@ -256,7 +258,6 @@
   const queueable = computed(() => props.queue !== undefined)
   const queued = computed(() => (props.queue ?? []).map(queueItemOf))
   const retryable = computed(() => props.interruptErrors.some((error) => error.retryable !== false))
-  const starters = computed(() => props.suggestions ?? sampleSuggestions)
   const composerBindings = computed(() => ({
     ...composerPropsOf(props),
     state: state.value,
@@ -355,7 +356,7 @@
       />
       <AiChatStart
         v-if="welcome"
-        :starters="starters"
+        :starters="suggestions"
         :labels="labels"
         @select="(event, item) => sendSuggestion(event, item.label)"
       >

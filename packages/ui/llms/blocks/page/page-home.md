@@ -1,6 +1,6 @@
 # PageHome (`page/page-home`)
 
-> The site home page as data: `SitePage` renders the page JSON `{ hero, sections }` in `sample.ts`, each entry `{ _id, props }` seeded from its section's site JSON. The opening is the centred screen hero with the client marquee; the column runs the platform grid, the solutions stack, the console showcase, the reach figures, the client quotes and the primary closing band. Compose it inside the `shell/shell-site` layout; the block takes the page JSON through `page`.
+> The home page of a site: what the company does, its solutions, the proof and a closing call to action. The page is data, passed in `page`, and `SitePage` renders it section by section. Use it for the front page inside `shell/shell-site`; for one product use `page/page-product`.
 
 - Surface: site
 - Source: `blocks/page/page-home/page-home.vue` in `@aziontech/ui`
@@ -21,7 +21,7 @@ The site's home page: what Azion is, the solutions, proof and the closing call t
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block.
+- A page of another type: start from its own `page/*` block (the `azion-ui-site-pages` rule lists the pages and their sections).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -40,6 +40,14 @@ Takes the page JSON through the block's `page` prop and renders it: the opening 
 7. `closing-call-to-action-section` `variant: 'primary'`: the closing band
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
+
+## Data
+
+The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
 
 ## Do
 

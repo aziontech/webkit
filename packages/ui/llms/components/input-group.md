@@ -11,14 +11,12 @@ json_url: https://design.azion.run/components/input-group.json
 
 # Input Group
 
-> Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings.
+> Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings. Everything else is a **child**: the middle input is an `InputGroup.Input` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. Never wrap `Button`/`Select` in an inner `<div>`: the root's child selectors do that job.
 
 - Import (dot notation): `import InputGroup from '@aziontech/ui/input-group'`
 - Root only (tree-shakeable): `import InputGroupRoot from '@aziontech/ui/input-group-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [input-group.json](input-group.json)
-
-Everything else is a **child**: the middle input is a raw `<input>` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, `<Input>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. This is a breaking change from v3: the `#left` and `#right` named slots are gone, their static-text role moves to `<InputGroup.Addon>`, and their interactive role is served by placing the real component (`Button`, `Select`) as a direct child. Consumers therefore never wrap `Button`/`Select` in an inner `<div>`: the root's child selectors do that job.
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Responsive](#responsive) · [Examples](#examples)
 
@@ -35,6 +33,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 
   const domain = ref('')
   const url = ref('')
+  const search = ref('')
   const amount = ref('')
   const currency = ref('USD')
 </script>
@@ -57,10 +56,10 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
   
   <InputGroup>
     <InputGroup.Addon>https://</InputGroup.Addon>
-    <input
+    <InputGroup.Input
       v-model="url"
-      placeholder="domain"
-      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+      placeholder="example"
+      aria-label="URL"
     />
     <InputGroup.Addon>.com</InputGroup.Addon>
   </InputGroup>
@@ -70,20 +69,27 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
     <Select
       v-model="currency"
       placeholder="USD"
-    />
-    <input
+      class="max-w-28 shrink-0"
+    >
+      <Select.Trigger aria-label="Currency" />
+      <Select.Content>
+        <Select.Item value="USD">USD</Select.Item>
+        <Select.Item value="EUR">EUR</Select.Item>
+      </Select.Content>
+    </Select>
+    <InputGroup.Input
       v-model="amount"
       placeholder="0.00"
-      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+      aria-label="Amount"
     />
   </InputGroup>
 
   
   <InputGroup :invalid="false">
-    <input
-      v-model="url"
-      placeholder="search"
-      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+    <InputGroup.Input
+      v-model="search"
+      placeholder="Search domains"
+      aria-label="Search domains"
     />
     <Button
       label="Search"
@@ -111,7 +117,7 @@ Standalone (tree-shakeable) imports: for consumers who want only the root or a s
 ## When not to use
 
 - A phone number with a dial code: use `phone-input`.
-- A single input with only a decorative icon: use `input` and its `iconLeft` / `iconRight` slots.
+- A single input with only a decorative icon: use `input` and its `leading` / `trailing` slots.
 
 ## Do
 

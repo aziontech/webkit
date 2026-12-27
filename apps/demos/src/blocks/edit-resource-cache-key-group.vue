@@ -10,10 +10,7 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import {
-    sampleCacheMethods as methods,
-    sampleCacheVaryBehaviors as varyBehaviors
-  } from './edit-resource.sample'
+  import { CACHE_METHODS, cacheVaryBehaviors } from './edit-resource.resource-options'
   import { useCacheSettingsContext } from './edit-resource.use-cache-settings'
 
   export interface CacheKeyGroupProps {
@@ -32,6 +29,7 @@
   const { form, saving, errors, clear } = useCacheSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const varyBehaviors = computed(() => cacheVaryBehaviors(copy.value))
 </script>
 
 <template>
@@ -51,7 +49,7 @@
               :description="copy.varyByMethodDescription"
             >
               <MultiSelect
-                :options="methods"
+                :options="CACHE_METHODS"
                 v-model="form.varyByMethod"
                 size="large"
                 class="w-full"

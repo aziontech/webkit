@@ -109,7 +109,6 @@ json_url: https://design.azion.run/components/subheader.json
 - Container queries: the root is `@container/subheader`; the actions take the full width under the copy below `@md` and sit beside it from `@md`.
 - Narrow (≤ 640 px or a narrow container): the title wraps (`text-balance`); the `info` slot stays on the title's line.
 - Touch: the copy-link stays visible where the pointer cannot hover (`@media (hover: none)`).
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

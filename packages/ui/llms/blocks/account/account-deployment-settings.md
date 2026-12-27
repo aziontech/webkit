@@ -1,6 +1,6 @@
 # AccountDeploymentSettings (`account/account-deployment-settings`)
 
-> The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then `Tabs` with three tabs: Deployment Settings (first), Services and Service defaults, whose trigger is marked dirty while the defaults have unsaved changes; `v-model:tab` picks the open one. Service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` (Single, Versioned or Always latest, which deploys every build and serves one environment) and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). Services: a `PropertyFilter` over Service, Deployment Setting and Environment, as on the lists, beside the service count and a warning `Tag` with how many share a setting (a `ListState` no-match state with Clear filters when nothing matches) and, in a flush `Card`, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table `CollectionControls` row (its filter, Refresh, Download CSV and the preferences) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; the first load of the services and no services draw one `ListState`; a 403 shows the permission state and a 404 not found. With your data, create, edit, clone and delete emit and their toasts wait for the app's `pending` and `actionError`; with the sample they apply at once. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.
+> How every deploy in the account routes, on three tabs: the Deployment Settings, the environments of each service with the setting they publish with, and the defaults of the next service. Use it for account-wide deployment policies; for the settings of one service use `edit/edit-resource#DeployableSettings`.
 
 - Surface: app
 - Source: `blocks/account/account-deployment-settings/account-deployment-settings.vue` in `@aziontech/ui`
@@ -10,7 +10,7 @@
 
 ## Asked as
 
-build and deployment; deployment settings; deployment defaults; binding policy; deployment policy; environment bindings; rebind environment; shared deployment setting; build e deploy; configurações de deploy; padrões de deploy; política de deploy; vincular ambiente
+build and deployment; deployment settings; deployment defaults; binding policy; deployment policy; environment bindings; rebind environment; shared deployment setting; build e deploy; configurações de deploy; padrões de deploy; política de deploy; vincular ambiente; build deployment settings; deploy configuration; workload deployment defaults; build settings; create deployment settings; deployment settings drawer; configurações de build; implantação; criar configuração de deploy
 
 How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, a URL per version, or Always latest: every build of a resource it uses is deployed automatically, with no manual deploy or rollback and one environment only); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. The page is split into three tabs: Deployment Settings, where an admin manages the settings themselves; Services, where they see which environment publishes with which setting and point two environments at the same setting so one deploy reaches both; and Service defaults, the defaults the next service starts with. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -23,30 +23,59 @@ How every deploy in the account routes. A Deployment Setting holds a binding pol
 ## When not to use
 
 - The deployment settings of one service: use `edit/edit-resource#DeployableSettings`.
-- Only the create form: use `create/create-drawer#DeploymentSettings`.
 - Running a deploy: use `create/create-deploy-drawer`.
 
 ## Building blocks
 
-- A. Page heading — `PageHeader`, `Button` (required)
-- B. What a Deployment Setting is — `Alert` (required)
-- C. Tabs — `Tabs` (required)
-- D. Service defaults tab — `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
-- E. Services tab — `PropertyFilter`, `Tag`, `Select`, `Pagination`, `TableCellLink`, `Card` (required)
-- F. Deployment Settings controls — `CollectionControls` (required)
-- G. Deployment Settings table — `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Card`, `Tag`, `DropdownMenu`, `ConfirmDialog`, `ListState`, `useCollection` (required)
-- H. Create and edit drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Textarea`, `RadioGroup` (required)
-- I. Loading and no services — `Skeleton` (conditional)
-- Outcomes — through `toast`
-- J. Shortcut keycap — `Kbd` (optional)
+### A. Page heading — `PageHeader`, `Button` (required)
 
-What each part takes: [account-deployment-settings/api.md](account-deployment-settings/api.md#building-blocks).
+Title `Build and deployment` and one sentence that says every environment is linked automatically. Actions: Documentation and the primary `Create deployment setting` at `size="medium"`, which opens the drawer (H).
+
+### B. What a Deployment Setting is — `Alert` (required)
+
+A small info `Alert`, closable, that says what a setting holds (a binding policy, a deployment policy and rollout defaults) and which settings an environment can choose: a Versioned environment a Versioned setting, a Single one a Single or an Always latest setting. The page description already says the automatic link and what sharing a setting does; the alert never repeats it. It closes for the session. It sits in the page's parent section, one section gap (`--layout-section-gap`) above the tabs, never flush against them.
+
+### C. Tabs — `Tabs` (required)
+
+`Tabs` under the alert with three triggers, in this order: `Deployment Settings` (open first: it holds the page's primary action), `Services` and `Service defaults`. `v-model:tab` (`'settings' | 'services' | 'defaults'`) picks the open tab, so a link or a variant can open one. The Service defaults trigger is marked `dirty` while the defaults have unsaved changes, so the `SaveBar` is never orphaned from the fields it saves. Each tab is one job; the tab label is its heading, so the panels carry no `SettingsGroup` heading of their own. A panel unmounts when it closes, so its filter and page reset; the defaults draft, the rebinds and the table rows live on the page and survive a switch.
+
+### D. Service defaults tab — `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
+
+A flush `Card` and an `Item.List` of `SettingsRow`s: Binding policy and Deployment policy as large `Select`s whose value reads the policy label, then `Apply to existing Deployment Settings` as a compact `Switch`. Changing any of them raises a floating `SaveBar` pinned to the bottom of the screen: the page fills the height of the layout, so on a short tab the bar sits under empty space, never over the last row (entering and leaving with a short translate and fade, none under reduced motion) that says `You have unsaved changes.` with Discard and Save. With Apply on, the SaveBar names the rewrite instead (`Saving moves 3 settings to the Strict binding policy.`) and Save (or `⌘ S`) first opens a `ConfirmDialog` that lists the settings it changes; only its Save emits `save`. Save emits `save` with the values and spins while `saving` is set; when the save ends without `error` the values are kept, Apply turns off again and a toast says what changed: with Apply on, how many settings now use the binding policy (Default is never changed).
+
+### E. Services tab — `PropertyFilter`, `Tag`, `Select`, `Pagination`, `TableCellLink`, `Card` (required)
+
+A header row with a `PropertyFilter` named Filter services, the same filter as every list, with the properties Service, Deployment Setting and Environment and free text over service and setting names (`v-bind="propertyFilterProps"` from a `useCollection` over the services), beside the service count and a warning `Tag` with how many services use a shared setting; under it, in a flush `Card`, a list named Services, ten services per page with a `Pagination` under it when more match, so an account with hundreds of services never mounts hundreds of `Select`s, with one entry per service (its name is a `TableCellLink` to the service, with the tooltip `Open <name> in Services`) and one row per environment: the environment and its deployment policy as small `Tag`s, a `Select` named `Deployment Setting for <service> <environment>` that offers only the settings with the same deployment policy (inactive ones disabled), `Linked automatically` while the link was never changed, and `Shared by N services` when the setting reaches more than one. A rebind applies at once and your page toasts it; when the new setting is shared, the toast is a warning that says how many services a deploy now reaches. A filter with no match shows the no-match state of a medium `ListState` (`No matching services`) with a secondary Clear filters, which announces the result count.
+
+### F. Deployment Settings controls — `CollectionControls` (required)
+
+The view-table controls row (`view/view-table`): one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over name, reach (Shared, Dedicated, Unused), binding policy and status, then Refresh, Download CSV (every match through the table's `exportCsv`, disabled with its reason when nothing matches) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters.
+
+### G. Deployment Settings table — `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Card`, `Tag`, `DropdownMenu`, `ConfirmDialog`, `ListState`, `useCollection` (required)
+
+`DataTable` with `v-bind="tableProps"` in a flush `Card`, newest change first. Name, with a `System` `Tag` on Default; Services, the count with a `Shared` `Tag` when more than one service uses it and the service names on a `Tooltip`; Type (System or Custom as a `TableCellCategory`, hidden by default); Binding policy; Deployment policy; Status as `TableCellStatus`; Last modified as `TableCellTime` with the author. `TableCellActions` named after the setting, absent on Default: Edit, Clone (a copy named `<name>-copy` with no environment), then Delete in its own group, which asks in a `ConfirmDialog` that says how many services fall back to Default. A `ListState` (`size="medium"`), `No matching Deployment Settings` with Clear filters, or `No Deployment Settings yet` when the account has none, sits in the table's `#empty` slot.
+
+### H. Create and edit drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Textarea`, `RadioGroup` (required)
+
+This page owns the Deployment Setting form, in a large right `Drawer`: General (Name, required and unique; Description; Active `Switch`) and Routing and policy (binding policy and deployment policy as `RadioGroup`s with a description each, starting from the saved defaults). Edit opens the same form filled, titled `Edit deployment setting`, with the deployment policy locked because it cannot change after creation. Cancel and the primary `Create deployment setting` or `Save changes`, which closes the drawer and emits `create` or `update`. A missing or taken name shows on the field after submit and focus moves to it.
+
+### I. Loading and no services — `Skeleton` (conditional)
+
+On the first load (`loading` with no `settings`), `Skeleton`s take the place of the two default `Select`s and the services card holds one `ListState` whose loading slot draws them, and the table shows its loading rows. An account with no service shows the empty state of that `ListState` (`az-server`) in the Services tab that says each new environment is linked automatically.
+
+### Outcomes — through `toast`
+
+Saving defaults ends in a toast once `saving` turns off without `error`. A rebind shows at once and emits `bind`, and your page toasts once its request resolves (a rebind onto a shared setting is a warning); create, edit, clone and delete emit and wait: the app persists the change, passes the new `settings` back and sets `pending` while it works; when `pending` turns off the block toasts the success, or, with `actionError`, a danger toast with the reason and Try again that sends the same action again. A created or cloned setting is emitted with an empty `id`; the app assigns it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+
+### J. Shortcut keycap — `Kbd` (optional)
+
+A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the sample settings, services and defaults the block renders when those props are left out (and never while `loading` is set).
+The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the settings, services and defaults the preview passes. The page never imports it: with no `settings` and no `services`, each tab shows its empty state. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `settings`, `services`, `defaults`, `defaultDraft`, `currentUser`, `loading`, `saving`, `error`, `loadError`, `pending`, `actionError`, `labels`.
+Prop: `settings`, `services`, `defaults`, `defaultDraft`, `currentUser`, `loading`, `saving`, `error`, `loadError`, `pending`, `actionError`, `labels`, `serviceHref`, `v-model:tab`.
 
 Event: `save`, `discard`, `refresh`, `bind`, `create`, `update`, `clone`, `delete`, `retry`.
 
@@ -73,7 +102,7 @@ Every prop, event and type, with the go-live code: [account-deployment-settings/
 - **No match:** `No matching services`, `No service matches these filters.`, `Clear filters`.
 - **Tabs:** `Deployment Settings`, `Services`, `Service defaults`.
 - **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`, `Always latest`.
-- **Tags:** `System`, `Shared`, `Linked Automatically`, `Shared by 2 Services`, `1 on a Shared Setting`.
+- **Tags:** `System`, `Shared`, `Linked automatically`, `Shared by 2 Services`, `1 on a Shared Setting`.
 - **Toasts:** `Deployment defaults saved.`, `checkout-api in Production now publishes with storefront-production.`, `preview-versioned created.`, `legacy-rollout deleted.`
 - **Errors:** `This field is required.`, `A Deployment Setting with this name already exists.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -91,7 +120,7 @@ Every prop, event and type, with the go-live code: [account-deployment-settings/
 
 ## States
 
-- Default: the `settings`, `services` and `defaults` props (the sample when left out): four services and five settings (Default, one shared by two services, one versioned, one dedicated, one inactive) with defaults, rebinding, the property filter, Refresh, Download CSV, preferences, create, edit, clone and delete wired.
+- Default: the `settings`, `services` and `defaults` props: four services and five settings (Default, one shared by two services, one versioned, one dedicated, one inactive) with defaults, rebinding, the property filter, Refresh, Download CSV, preferences, create, edit, clone and delete wired.
 - UnsavedChanges: opens on Service defaults (`tab`) with the binding policy changed (`defaultDraft`); the tab's unsaved dot and the SaveBar with Discard and Save.
 - Empty: no service yet (`services` is `[]` and `settings` holds only Default); the Services tab shows the `ListState` empty state and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
@@ -99,7 +128,7 @@ Every prop, event and type, with the go-live code: [account-deployment-settings/
 
 ## Related
 
-- `create/create-drawer#DeploymentSettings`: the create form this page opens.
+- `create/create-drawer`: the drawer for other items that live inside a resource.
 - `edit/edit-resource#DeployableSettings`: the deployment settings of one service.
 - `view/view-table`: the list pattern of the Deployment Settings table.
 - `edit/edit-resource#UnsavedChanges`: the SaveBar pattern of the defaults.
@@ -107,10 +136,10 @@ Every prop, event and type, with the go-live code: [account-deployment-settings/
 ## Variants
 
 - `Default` — primary (the files below)
-- `UnsavedChanges` — Opens on Service defaults with the binding policy changed from Strict to Flexible: the tab shows its unsaved dot and the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.
-- `Empty` — An account with no service yet: the Services tab shows its `ListState` empty state and the Deployment Settings table holds only Default.
-- `Loading` — The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.
-- `Error` — The page data did not load (`loadError`): a danger `Alert`, The deployment settings didn't load., with the reason and Try again (`retry`) replaces the tabs; a 403 shows the permission state and a 404 not found instead. No sample shows.
+- `UnsavedChanges` — Use while the defaults differ from the saved ones: Service defaults shows its unsaved dot and a SaveBar with Discard and Save.
+- `Empty` — Use for an account with no service yet: the Services tab shows its empty state and the table holds only Default.
+- `Loading` — Use on the first load: Skeletons in place of the default Selects and the services, and loading rows in the table.
+- `Error` — Use when the page data did not load: a danger alert with the reason and Try again replaces the tabs; a 403 or a 404 shows its own state instead.
 
 Each variant is the same screen in another state: `get_block("account/account-deployment-settings", { variant })`, or the file under `blocks/account/account-deployment-settings/variants/`.
 
@@ -120,6 +149,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 
 - `blocks/account/account-deployment-settings/account-deployment-settings.vue` (`Default`)
 - `blocks/account/account-deployment-settings/sample.ts`
+- `blocks/account/account-deployment-settings/sample-requests.ts`
 - `blocks/account/account-deployment-settings/deployment-policies.ts`
 - `blocks/account/account-deployment-settings/use-setting-actions.ts`
 - `blocks/account/account-deployment-settings/deployment-settings-copy.ts`

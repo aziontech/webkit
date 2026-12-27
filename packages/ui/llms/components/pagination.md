@@ -102,7 +102,7 @@ Data-driven mode: pass `total` and bind state; the Pagination renders the contro
 
 ## When not to use
 
-- The rows live in a data-driven `table`: set `paginated` on the table; it renders this pagination in its footer and wires it for you.
+- The rows live in a `data-table`: set `paginated` on it; it renders this pagination under the rows and wires it for you.
 - It is the previous / next pair at the end of a documentation page: use `doc-previous-next`.
 - The content loads more as the reader scrolls or clicks "Load more": use a `button` at the end of the list.
 
@@ -124,7 +124,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Related
 
-- [table](table.md): renders a wired pagination in its footer when `paginated` is set.
+- [data-table](data-table.md): renders a wired pagination under its rows when `paginated` is set.
 - [doc-previous-next](doc-previous-next.md): previous / next links between documentation pages, not numbered pages of a list.
 
 ## API
@@ -144,9 +144,9 @@ Two-way values (`v-model:page`, `v-model:pageSize`) are in [v-model](#v-model).
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `info` | — | Left region: page-info text (typically PaginatorInfo). In data-driven mode, overrides the default "Showing X to Y of Z entries" text. |
+| `info` | — | Left region: page-info text (typically `Pagination.Description`). In data-driven mode, overrides the default "Showing X to Y of Z entries" text. |
 | `default` | — | Center region: pagination navigation buttons (composition mode only — ignored in data-driven mode, where the buttons are rendered internally). |
-| `controls` | — | Right region: rows-per-page selector (PaginatorPageSize). In data-driven mode, overrides the internally-rendered selector. |
+| `controls` | — | Right region: rows-per-page selector (`Pagination.PageSize`). In data-driven mode, overrides the internally-rendered selector. |
 
 `./pagination` also exports `usePaginationContext` and the `PaginationContext` type; the composable throws outside a `Pagination`. Every part carries `data-slot` with its own name.
 
@@ -154,7 +154,7 @@ Two-way values (`v-model:page`, `v-model:pageSize`) are in [v-model](#v-model).
 
 Import: `import PaginationButton from '@aziontech/ui/pagination-button'`
 
-one segment of the numbers strip, 28px tall with a 28px minimum width and no horizontal padding; it carries no radius of its own except the outer corners at the two ends of the strip (`var(--shape-control)`). Props `type?: 'previous' | 'next' | 'number' | 'more'`, `active?: boolean` (current-page treatment), `disabled?: boolean`. Emits `click: [event: MouseEvent]`. `previous` renders `az az-chevron-left`; `next` renders `az az-chevron-right`; `more` renders `az az-ellipsis`; only `number` renders the default slot: `previous` / `next` are icon-only and take their accessible name from `aria-label`; `more` renders as an inert `span` with `aria-hidden="true"` (not focusable, no state layers, never emits `click`). `number` and `more` carry `var(--bg-surface)`; `previous` and `next` have no surface of their own and read against the strip. Hover/active use the TOKENS.md ghost-layer surfaces and are mutually exclusive (pressing replaces the hover layer rather than stacking on it); `active` uses `var(--bg-selected)` + border; `disabled` keeps the type's own surface and mutes the foreground to `var(--text-disabled)`.
+`Pagination.Button`, one segment of the numbers strip: a page number, a Previous or Next chevron, or the inert overflow ellipsis, chosen by `type`. Props `type`, `active` and `disabled`; emits `click: [event: MouseEvent]`. Its full contract is [`pagination-button`](pagination-button.md).
 
 Full page: [pagination-button.md](pagination-button.md)
 
@@ -196,7 +196,7 @@ rows-per-page selector (native `<select>`), a 28px content box inside its 1px bo
 - Keyboard map: `Tab` moves across buttons and the rows-per-page selector; `Enter`/`Space` activates a button; disabled number buttons and the overflow ellipsis are skipped; a disabled Previous or Next keeps its tab stop. In data-driven mode, `ArrowRight`/`ArrowLeft` inside the button group go to the next/previous page, swapped under `dir="rtl"` (`useDirection`); focus on a number moves with the current page, focus on Previous or Next stays there; an arrow with `Alt`, `Ctrl` or `Meta` is left to the browser.
 - ARIA: root `<nav>` with `aria-label` (the `ariaLabel` prop); current-page button sets `aria-current="page"`; in data-driven mode each number button is named from the locale catalog (`pagination.page`, "Page 3") instead of the bare digit; disabled buttons set `aria-disabled` (and `disabled` on number buttons); icon glyphs and the overflow ellipsis are `aria-hidden`.
 - Announcements: in data-driven mode a page change (Previous, Next, a number, an arrow key) or a rows-per-page change speaks the new range (`pagination.info`, "Showing 11 to 20 of 30 entries", "of 1 entry" for one) through `useAnnouncer`, the page's one polite live region; the visible range text is not a live region of its own. A DataTable's pagination bar renders this Pagination, so it announces the same way.
-- WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`). Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`).
 
 ## Right-to-left
 

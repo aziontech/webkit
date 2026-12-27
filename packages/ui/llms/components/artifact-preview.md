@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/artifact-preview.json
 
 - Import: `import ArtifactPreview from '@aziontech/ui/artifact-preview'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [artifact-preview.json](artifact-preview.json)
 
 ## Usage
@@ -111,7 +111,7 @@ json_url: https://design.azion.run/components/artifact-preview.json
 
 ## Sub-components
 
-_None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open), `copy-button`, `icon-button` (Download)._
+Exports: `"./artifact-preview"`. Composed DS components: `button` (Open), `copy-button`, `icon-button` (Download).
 
 Extension points: the root `article` carries `data-slot="artifact-preview"` and the `data-testid` fallback `artifact-preview` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`. The typed surface is the exported `ArtifactPreviewProps`.
 
@@ -129,13 +129,11 @@ Extension points: the root `article` carries `data-slot="artifact-preview"` and 
 
 - Layout: logical utilities; actions at the inline end.
 - Icons: maximize (Open, which opens the in-page canvas, not a new tab) and download are not mirrored.
-- Keyboard: none.
 - User data: the title text (a file name) is isolated in `bdi`; the heading follows the page direction, so it stays beside the icon in right-to-left.
 - The description and meta line (`description, meta`) is one `bdi` (`dir="auto"`): a size reads `1 KB, JSON`, never `KB, JSON 1`, on a right-to-left page, and the description truncates at the end of its own text while the meta keeps its width.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: title and description truncate; actions stay.
 - Touch: actions are `IconButton` / small `Button` (44 px on coarse pointers). They sit `--spacing-md` apart on a coarse pointer.
 - Reflow: the body scrolls inside the card.

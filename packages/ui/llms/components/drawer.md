@@ -185,8 +185,8 @@ Import: `import DrawerFooter from '@aziontech/ui/drawer-footer'` (companion part
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- `data-state` values: `open` | `closed` (where applicable)
+- Visual states: `open`, `closed`. The surface has no hover, pressed or disabled look; the controls inside keep their own.
+- `data-state` values: `open` | `closed`, on the root, the overlay and the panel
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a drawer opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 
@@ -197,7 +197,7 @@ Import: `import DrawerFooter from '@aziontech/ui/drawer-footer'` (companion part
 - Nested overlays: every open `DrawerContent` joins the shared overlay layer stack, so only the top layer handles `Escape` and `Tab` trapping: `Escape` in a `ConfirmDialog` opened from the drawer closes the confirm and leaves the drawer open.
 - Overlay: a modal drawer (the default) always renders its overlay, so the page behind is never clickable while it is open. The overlay sits on the panel's layer (`z-1001`), so a nested drawer's overlay covers the drawer underneath as well as the page, and the reader sees which plane is active.
 - Teleported content: the portal wraps its content (overlay and panel) in a `display: contents` element that binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`.
 
 ## Examples
 

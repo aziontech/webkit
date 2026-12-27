@@ -8,7 +8,6 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, ref, useId } from 'vue'
 
-  import { mfaAccount } from './auth-sign-in.sample'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import { codeNotice } from './auth-sign-in.sign-in-rules'
   import { type AuthCodeFailure, useCodeCheck } from './auth-sign-in.use-code-check'
@@ -24,7 +23,7 @@
   }
 
   export interface MfaCodeCardProps {
-    /** The account signing in, named in the code help; empty, the sample account. */
+    /** The account signing in, named in the code help; empty, the help names no account. */
     account?: string
     /** Where Sign in with another account leads. */
     otherAccountHref?: string
@@ -51,8 +50,6 @@
     verify: [event: Event, value: MfaCodeValue]
   }>()
 
-  const account = computed(() => props.account || mfaAccount)
-
   const { locale } = useLocale()
   const copy = computed<SignInCopy>(() => ({
     ...resolveSignInCopy(locale.value),
@@ -77,7 +74,9 @@
       : {
           name: copy.value.authenticationCode,
           length: 6,
-          hint: fillCopy(copy.value.appCodeDescription, { account: account.value }),
+          hint: props.account
+            ? fillCopy(copy.value.appCodeDescription, { account: props.account })
+            : copy.value.appCodeDescriptionNoAccount,
           empty: copy.value.appCodeEmpty,
           short: copy.value.appCodeShort,
           rejected: copy.value.appCodeRejected

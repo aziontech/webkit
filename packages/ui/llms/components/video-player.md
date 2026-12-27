@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/video-player.json
 
 - Import: `import VideoPlayer from '@aziontech/ui/video-player'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [video-player.json](video-player.json)
 
 ## Usage
@@ -92,12 +93,12 @@ json_url: https://design.azion.run/components/video-player.json
 
 - `role="group"` named by `ariaLabel` (or Video). Native buttons and range inputs, each labelled; the seek bar reads like 1:05 of 3:20.
 - Keyboard: `Tab`, `Enter` / `Space`, arrows (seek 1 s, volume 5), `Home` / `End`; `Esc` leaves full screen.
-- No autoplay; every step into `pending` or `running` is announced, and so is a generated video that is ready (`videoPlayer.ready`). A status change never moves focus, except when it removes the control that holds it (Try again, Play): focus then goes to the player. Buttons 40 px (44 px coarse), bars 40 px.
+- No autoplay; every step into `pending` or `running` is announced, and so is a generated video that is ready (`videoPlayer.ready`). A status change never moves focus, except when it removes the control that holds it (Try again, Play): focus then goes to the player. Buttons 40 px and bars 24 px across (both 44 px on a coarse pointer).
 
 ## Right-to-left
 
 - Icons: none mirrored (play, pause, volume and full screen glyphs are not directional).
-- Seek bar: media time does not mirror. The seek slider sits in a `dir="ltr"` box, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do (spec_version 2).
+- Seek bar: media time does not mirror. The seek slider sits in a `dir="ltr"` box, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do.
 - Keyboard: the volume bar fills from the start edge; `Slider` maps `ArrowLeft` to louder under right-to-left.
 - User data: the time is wrapped in `dir="ltr"` so `1:05 / 3:20` keeps its order (the `/` is punctuation, the same in every shipped locale; screen readers get `videoPlayer.seekValue` instead, and the visible time is `aria-hidden`); caption text follows the track's own language.
 
@@ -105,7 +106,7 @@ json_url: https://design.azion.run/components/video-player.json
 
 - Container queries: the root is a container; below `@md` the volume bar is hidden (Mute stays) and the seek bar takes its own full-width row above the buttons, so the buttons never wrap; from `@md` the seek bar sits between the time and Mute and takes the remaining width.
 - Narrow (≤ 640 px or a narrow chat bubble): the frame keeps a 16:9 ratio and scales down; the seek bar sits on its own row and every button stays on one row below it (play and time at the start, mute, captions and full screen at the end).
-- Touch: 40 px targets; the buttons take a 44 px hit area under `pointer: coarse`, the two bars stay 40 px tall (see Accessibility); no hover-only affordance (the controls are always visible under the video).
+- Touch: the buttons take a 44 px hit area and the two bars (`Slider`) are 44 px tall under `pointer: coarse`; no hover-only affordance (the controls are always visible under the video).
 - Reflow: no horizontal scroll at 320 px or at 200 % zoom; the controls bar wraps (`flex-wrap`), putting the seek bar on its own full-width row when the row runs out of room, and the time text does not wrap inside itself (`whitespace-nowrap`). Mute carries `ms-auto`, so when Mute, Captions and full screen wrap to a second row (a 320 px column) they sit together at the inline end instead of scattering from the start.
 
 ## Internationalization

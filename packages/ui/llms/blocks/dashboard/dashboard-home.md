@@ -1,6 +1,6 @@
 # DashboardHome (`dashboard/dashboard-home`)
 
-> The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, under it a usage band with four chartless StatTiles (five when `tiles` passes five) joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag), and under the band a five-column resources grid with the Workloads, Applications, Domains and Recents panels, every row a whole-row `Item` link to the resource led by its product icon (the history icon in Recents), each panel heading a `Link` to its list, and an empty panel the empty state of a `ListState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, the two doors (ship something new, add a domain with its availability check). The coding agent setup card is not on Home: it lives in the console sidebar (`shell/shell-console`). While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `ListState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration` and `Button`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill. Its default slot holds one page section under the panels (the traffic dashboard of dashboard/dashboard-configurable with `headingLevel` 2); filled, Home scrolls as one page instead of fitting the screen.
+> The Home page body: usage tiles and the latest workloads, applications, domains and recents, or a first-access screen while the account owns nothing. Use it as the first page after sign-in. For traffic charts use `dashboard/dashboard-configurable`, alone or in its slot.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
@@ -64,11 +64,11 @@ When the account owns nothing (every panel list is `[]`), the page becomes the f
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
-Prop: `userName`, `greeting`, `tiles`, `metrics`, `workloads`, `applications`, `domains`, `recents`, `domainAvailability`, `checkingDomain`, `labels`, `loading`, `error`.
+Prop: `userName`, `greeting`, `tiles`, `metrics`, `workloads`, `applications`, `domains`, `recents`, `domainAvailability`, `checkingDomain`, `labels`, `loading`, `error`, `comparison`.
 
-Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
+With all four lists left out or `[]` (an account that owns nothing), the page becomes the first-access screen. Pass `loading` until the lists arrive, so it never flashes.
 
 Slot: `default`.
 
@@ -76,7 +76,7 @@ Event: `retry`, `create-project`, `check-domain`, `register-domain`.
 
 Keep the `latest` guard: a slow answer for an earlier domain must not replace the one on screen. Answer a failed check too, with `error`, or the popover stays on `Checking`.
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 Every prop, event and type, with the go-live code: [dashboard-home/api.md](dashboard-home/api.md#data).
 
@@ -137,15 +137,15 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 - `state/state-first-use`: the state-first-use state of one resource list.
 - `dashboard/dashboard-analytics`: where usage detail lives.
 - `dashboard/dashboard-configurable`: the traffic dashboard Home can hold in its default slot.
-- `account/account-onboarding-form`: a new account lands here straight from it. The coding agent setup card it used to show lives in the console sidebar of `shell/shell-console`.
+- `account/account-onboarding-form`: a new account lands here straight from it. The coding agent setup card lives in the console sidebar of `shell/shell-console`.
 
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — Home's first load: the usage tiles and the other panels hold a skeleton of their content at their loaded size while Recents, which is local, keeps its rows, so nothing moves when the data lands.
-- `Empty` — Home for a brand-new account: the first-access screen. Inside ConsoleLayout, clicking the prompt (or pressing Enter on it) opens the layout's command palette; type a domain such as example.com (taken) or acme.example.com (available) into the second door to run the availability check.
-- `Error` — Populated Home whose data could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every other card keeps its header over a quiet gray band with no words, while Recents keeps its rows.
-- `Summary` — The classic overview: four metric StatTiles with a Hint on each label and the window they cover in a caption, a resources DataTable card and a Recent activity DataTable card, each with a View all footer Link, beside an aside of a Monthly usage list card and a Marketplace trends card that pages through featured templates with Previous and Next.
+- `Loading` — Use on the first load: pass `loading`. The tiles and panels hold a Skeleton while the local Recents stay.
+- `Empty` — Use for a brand-new account: pass every list as `[]`, and the page becomes the first-access screen.
+- `Error` — Use when Home could not load: pass the message in `error`, and answer `retry`. Recents keep their rows.
+- `Summary` — Use for the classic overview: metric tiles, a resources table, recent activity, monthly usage and templates.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-home", { variant })`, or the file under `blocks/dashboard/dashboard-home/variants/`.
 
@@ -161,3 +161,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/dashboard/dashboard-home/parts/home-first-access.vue`
 - `blocks/dashboard/dashboard-home/parts/home-panels.vue`
 - `blocks/dashboard/dashboard-home/parts/home-usage-band.vue`
+- `blocks/dashboard/dashboard-home/summary-types.ts`

@@ -1,5 +1,7 @@
 # useColorMode
 
+> Reads and sets the light, dark or system theme, and stores the choice.
+
 Composable `@aziontech/ui/use-color-mode`. The signatures and option tables below are read from its typed source.
 
 ```ts

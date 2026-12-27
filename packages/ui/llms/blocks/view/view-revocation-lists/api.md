@@ -54,7 +54,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## Data
 
-The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
+The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the preview and the variants pass; the block never reads it. With `revocationLists` and `fetch` left out the page says No revocation lists yet, and the detail part with no `list`, nothing loading and no `error` says Revocation list not found. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `loading` | `boolean` | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh. |
 | `error` | `string` | Why the load failed, in the danger `Alert` with Try again. |
 | `defaultText` | `string` | Search text the filter starts with. |
-| `now` | `Date` | The time statuses are computed against. Left out, the page reads the clock once it mounts (the sample uses its fixed clock); pass it when the page renders on the server. |
+| `now` | `Date` | The time statuses are computed against. Left out, the page reads the clock when it opens; pass it when the page renders on the server. |
 | `saving` | `boolean` | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`. |
 | `saveError` | `string` | Why the save failed, shown in the drawer with the values kept. |
 | `deleting` | `boolean` | The delete request is in flight; the dialog closes when it ends with no `deleteError`. |
@@ -101,4 +101,4 @@ Not pinned yet: the console review names no CRL path in the v6 contract, so no r
 | `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | not pinned yet | Read them from the stored PEM with `parsePemRevocationList`; never drop the columns. |
 | `usedBy` | not pinned yet | Compute it from the workloads whose mutual TLS names the list; keep the column and the consequence sentence. |
 
-The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. the screen does not lose a column or a check because of them.
+The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. The API has no CRL path, no entries list and no reverse reference to workloads yet; the screen keeps every column and check.

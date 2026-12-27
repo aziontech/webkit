@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/sidebar-menu.json
 
 # Sidebar Menu
 
-> A vertical, hierarchical navigation menu with no shell or layout of its own, **injected into** a host (`Sidebar`, or the `ConsoleLayout` / `DocLayout` rail). One compound renders **groups** of rows under a title, **condensed rows** whose children expand in place behind an indent rail, and **drill rows** that replace the menu with a second-level menu.
+> A vertical, hierarchical navigation menu with no shell or layout of its own, **injected into** a host (`Sidebar`, or the `ConsoleLayout` / `DocLayout` rail).
 
 - Import (dot notation): `import SidebarMenu from '@aziontech/ui/sidebar-menu'`
 - Root only (tree-shakeable): `import SidebarMenuRoot from '@aziontech/ui/sidebar-menu-root'`
@@ -88,12 +88,12 @@ Tree-shaking: `@aziontech/ui/sidebar-menu-root` and each part's own entry (`@azi
 - **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 32 px on level 2.
 - **The rail descends from that column** (`--sidebar-menu-rail-x` = `var(--spacing-sm)`): the elbow is borders, never a glyph or SVG, on the row's `::before` (`w-(--spacing-sm) h-4 -left-(--spacing-sm) border-l border-b border-(--border-default) rounded-bl-(--shape-control)`), the continuation on `::after`, hidden on `:last-child`. It spans `--sidebar-menu-indent - --sidebar-menu-rail-x` to the child **row's left edge**: **the rail lives in the gutter, never under a row.** Its tokens never vary by breakpoint (no `--spacing-lg` / `--spacing-xl`).
 - **No icon, no icon box** (else the label leaves the column).
-- Hover and active are `::before` / `::after` **ghost layers** (`component-states.md`): no `transition-colors` on the row root, no `background-color` swap dropping the selected fill.
+- Hover and active are `::before` / `::after` **ghost layers**: no `transition-colors` on the row root, no `background-color` swap dropping the selected fill.
 - `chevron-down` expands in place, `chevron-right` replaces the menu; a **group title has no affordance** and never folds.
 - **Type is the `label` family:** rows `.text-label-md` (14 px) `var(--text-default)`; `Back` crumbs `.text-label-sm` `var(--text-muted)`, the current level `.text-label-sm` `var(--text-default)`, by colour, never a weight utility (no 12 px title role). Apart from the trail, the first-level group title is the **only** smaller, muted text (`.text-label-sm` `var(--text-muted)`, no overline); depth below shows through indent and rail, never a smaller level, one label class in both render branches.
 - **A row's destination is `href` only**; `path`, `to`, `url`, `route` are ignored (the row renders a button). Root `path` is the drill stack (`v-model:path`).
 - **Vue Router:** path in `href` (`router.resolve(to).href` if named), `@navigate` as `(event, node) => { event.preventDefault(); router.push(node.href) }`, `active-key` from the route, so the row stays a real link. Skip `preventDefault` when `event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0`.
-- **Two levels at most:** level 1 is the root's rows, level 2 what one row owns (`type: 'drill'` or `'inline'`), never a third level or a **sibling group** after the row's group. A group title separates one level's siblings, never the children of a row in another group. The host header (site areas, console products switcher) is the level above. Deeper trees (the indent eats the rail) become level 1 drill rows (rule [`azion-ui-navigation-levels`](https://github.com/aziontech/webkit/blob/main/rules/azion-ui-navigation-levels.md)).
+- **Two levels at most:** level 1 is the root's rows, level 2 what one row owns (`type: 'drill'` or `'inline'`), never a third level or a **sibling group** after the row's group. A group title separates one level's siblings, never the children of a row in another group. The host header (site areas, console products switcher) is the level above. Deeper trees (the indent eats the rail) become level 1 drill rows (rule [`azion-ui-navigation-levels`](../../rules/azion-ui-navigation-levels.md)).
 - **Do:** a page with children is a level 1 drill row; its level opens with `Overview`, the row's own page, then one group per kind of child.
 - **Don't:** list its children as more level 1 groups (the docs site until 6.0: `Product UI` holding `Components`, then `Actions`, `Inputs`, … groups): no one can tell the owner.
 - Data-driven mode warns in development on a level 1 group whose rows all route under another level 1 group's row (`/components/button` under `/components`), and on a level 2 row that owns children (a third level); level 2 groups are unchecked (a move would make a third level, so a site header's mega-menu column may list pages under another column's row). Hosts can test with `sidebarMenuShapeProblems` (`lib/menu-shape.ts`).
@@ -169,7 +169,7 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
   - An active `SidebarMenu.Item` anchor carries `aria-current="page"`; a disabled row carries `aria-disabled` and leaves the tab order.
   - A label in another language sets `lang` on `SidebarMenu.Item` / `SidebarMenu.SubTrigger` (or its `SidebarMenuNode`), carried by the label element (3.1.2 Language of Parts).
   - The connector rail and chevrons are `aria-hidden="true"`.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Right-to-left
 
@@ -188,7 +188,7 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
 
 ## Internationalization
 
-Built-in strings live in the `sidebarMenu` namespace; each is a fallback, never a literal in the markup. "Unlabeled" means a row with no label text.
+Built-in strings live in the `sidebarMenu` namespace (en, pt-BR and es); each is a fallback, never a literal in the markup. "Unlabeled" means a row with no label text.
 
 | Key | English | Used for | Override |
 | --- | --- | --- | --- |

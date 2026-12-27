@@ -22,7 +22,7 @@
 | `error` | `string` | `''` | Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations. |
 | `ariaLabel` | `string` | `''` | Accessible name of the list. Empty uses the locale catalog (`Conversation history`). |
 
-Two-way values (`v-model`, `v-model:openKeys`, `v-model:projectsOpen`, `v-model:projectSort`, `v-model:openSectionKeys`) are in [v-model](#v-model).
+Two-way values (`v-model`, `v-model:openKeys`, `v-model:projectsOpen`, `v-model:projectSort`, `v-model:openSectionKeys`) are in [v-model](../conversation-history.md#v-model).
 
 ## Events
 

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/media-split-section.json
 
 - Import: `import MediaSplitSection from '@aziontech/ui/media-split-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [media-split-section.json](media-split-section.json)
 
 ## Usage
@@ -105,7 +106,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `size` is forwarded to the media split and drives its type scale and copy alignment
 - Empty: when `title` is empty the band renders nothing but its root; with no media set (or only a `Diagram` scene) the media cell is omitted and one development warning names the band
 - With exactly one action the band is a link to that action's `href` (unless `linked` is `false`, or the action opens a new tab with `target: '_blank'`, so the band never opens the button's destination in a different tab from the button), and that lone action renders as an outlined button closed by the trailing chevron; with two the first is secondary, the second outlined, and the band is not a link
@@ -124,7 +124,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Icons: a trailing chevron on an action mirrors (owned by `button`).
-- Keyboard: unchanged.
 
 ## Responsive
 
@@ -132,7 +131,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Vertical: a console picture under the copy is at most `var(--container-3xl)` wide, centred, so a wide band never grows its cards past the frame's height and the whole scene stays inside the frame. Below `md`, where the `workload-topology` screen stacks its chain, that picture is a 2:3 portrait at most `var(--container-md)` wide, tall enough for the whole stack; every other console picture keeps its `var(--size-80)` minimum height.
 - Narrow (≤ 640 px): one column; a widget and an illustration scale down with the cell.
 - Touch: a widget shows its finished state instead of the hover beat.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Examples
 

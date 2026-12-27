@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/logo-wall-section.json
 
 - Import: `import LogoWallSection from '@aziontech/ui/logo-wall-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [logo-wall-section.json](logo-wall-section.json)
 
 ## Usage
@@ -91,7 +92,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'wall' \| 'quote'` | `'wall'` | Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band (the design sample's QuoteBand) and needs no logos. |
+| `variant` | `'wall' \| 'quote'` | `'wall'` | Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band and needs no logos. |
 | `quoteVariant` | `'highlight' \| 'signed'` | `'signed'` | Register of the quote in the `quote` layout: the featured `highlight` or the band-sized `signed` sentence. |
 | `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
 | `eyebrow` | `string` | `''` | Eyebrow above the section title. |
@@ -104,7 +105,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - Empty: when `logos` is empty the band renders nothing
 - Each mark is a `ThirdPartyLogo` carrying `data-treatment` (the `logoTreatment`, default `color`), `data-variant`, `data-artwork` and `data-route` (`pair`, `single` or `wordmark`), so the theme-following inks are driven by data attributes
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
@@ -126,7 +126,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none of its own; `logo-wall` reflows the marks and moves the aside under them on narrow widths.
 - Narrow: the marks cap at the wall cell's width (`max-w-full`), widening to a 96 px cap from `sm`.
 - Touch: each mark link spans its wall cell (well over 44 px); actions are `large` buttons.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Examples
 
@@ -142,7 +141,7 @@ File: `examples/logo-wall-section/default.vue`
 
 #### Quote band
 
-Use `variant="quote"` to set one quote alone as a full-width band, with no logos: the design sample's QuoteBand. The quote takes the band-sized `signed` register (`quote-variant`, the default).
+Use `variant="quote"` to set one quote alone as a full-width band, with no logos. The quote takes the band-sized `signed` register (`quote-variant`, the default).
 
 File: `examples/logo-wall-section/quote-band.vue`
 

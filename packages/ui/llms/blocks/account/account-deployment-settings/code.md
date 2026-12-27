@@ -8,6 +8,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-deployment-settings/account-deployment-settings.vue` (`Default`)
 - `blocks/account/account-deployment-settings/sample.ts`
+- `blocks/account/account-deployment-settings/sample-requests.ts`
 - `blocks/account/account-deployment-settings/deployment-policies.ts`
 - `blocks/account/account-deployment-settings/use-setting-actions.ts`
 - `blocks/account/account-deployment-settings/deployment-settings-copy.ts`

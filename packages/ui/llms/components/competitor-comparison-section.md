@@ -1,6 +1,6 @@
 ---
 title: "Competitor Comparison Section"
-description: "The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor lo…"
+description: "The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row stays pinned while the page scrolls."
 import: "@aziontech/ui/competitor-comparison-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/competitor-comparison-section.json
 
 - Import: `import CompetitorComparisonSection from '@aziontech/ui/competitor-comparison-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [competitor-comparison-section.json](competitor-comparison-section.json)
 
 ## Usage
@@ -94,7 +95,6 @@ json_url: https://design.azion.run/components/competitor-comparison-section.json
 
 ## States
 
-- Visual states: `default`
 - A support cell is one of `full`, `partial` or `none`, mirrored on the glyph's `data-support`. Only `full` is coloured; `partial` and `none` stay neutral, told apart by their glyph and their label:
 
   | Level     | Glyph                | Colour                |
@@ -135,7 +135,6 @@ json_url: https://design.azion.run/components/competitor-comparison-section.json
 | `competitorComparisonSection.about` | `About {capability}` | — |
 
 - The column and level labels (`columnLabel`, `fullLabel`, `partialLabel`, `noneLabel`), the caption and every capability are content the page passes.
-- Formatting: none.
 
 ## Examples
 

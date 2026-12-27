@@ -1,6 +1,6 @@
 ---
 title: "Copy Prompt Button"
-description: "The \"Copy prompt\" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Curso…"
+description: "The \"Copy prompt\" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with."
 import: "@aziontech/ui/copy-prompt-button"
 structure: monolithic
 stability: ga

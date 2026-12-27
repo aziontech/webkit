@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (249 files)
+- Install: `npx @aziontech/ui add flow/settings` (254 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -68,26 +68,26 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`settings/settings-general`](../../blocks/settings/settings-general.md): The general settings page of an organization, saved as one unit: a small page heading, then three `SettingsGroup`s of flush `Card`s of rows.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`account/account-deployment-settings`](../../blocks/account/account-deployment-settings.md): The account's Build and deployment settings.
-- [`detail/detail-environment`](../../blocks/detail/detail-environment.md): The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form holds edits, and the edits survive switching tabs).
-- [`account/account-users`](../../blocks/account/account-users.md): The people who can sign in to an account.
-- [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md): Teams and their permissions.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`account/account-personal-tokens`](../../blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table `CollectionControls` row (its filter over name, description and status, Refresh, Download CSV and the preferences) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`.
-- [`settings/settings-api-key`](../../blocks/settings/settings-api-key.md): Integration API key management: every supported provider (AI model providers, source control, observability) is a row, grouped in sections by what it does.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`settings/settings-general`](../../blocks/settings/settings-general.md): The first page of an organization's settings, saved as one unit: name, ID, website, accent color, language, time zone and dates, plus the theme and shortcuts of this browser, which apply at once.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`account/account-deployment-settings`](../../blocks/account/account-deployment-settings.md): How every deploy in the account routes, on three tabs: the Deployment Settings, the environments of each service with the setting they publish with, and the defaults of the next service.
+- [`detail/detail-environment`](../../blocks/detail/detail-environment.md): One environment of a service, such as production or staging: what serves there now, who can reach it, how it gets new versions and which domains point at it, with a Settings tab to change or delete it.
+- [`account/account-users`](../../blocks/account/account-users.md): The people who can sign in to an account, in one table with their role, teams, status and last activity, and the drawers that invite a person or change a role.
+- [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md): The teams of an account and what each one can reach.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`account/account-personal-tokens`](../../blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings.
+- [`settings/settings-api-key`](../../blocks/settings/settings-api-key.md): The page where a workspace connects external services with its own API keys: one row per provider with the status of its key and only the masked tail, and a drawer that adds or replaces it.
 - [`account/account-mfa-settings`](../../blocks/account/account-mfa-settings.md): Multi-factor authentication across an account.
-- [`account/account-activity-history`](../../blocks/account/account-activity-history.md): The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`.
-- [`account/account-billing`](../../blocks/account/account-billing.md): The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods).
-- [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md): The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free.
-- [`account/account-usage`](../../blocks/account/account-usage.md): The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s.
-- [`dashboard/dashboard-breakdown`](../../blocks/dashboard/dashboard-breakdown.md): A composition dashboard: how a total breaks down into its parts and how that mix moved over time, here the organization’s monthly spend by category.
+- [`account/account-activity-history`](../../blocks/account/account-activity-history.md): The account's audit log: who did what, from which address, and when, newest first.
+- [`account/account-billing`](../../blocks/account/account-billing.md): The Billing page of the account, on three tabs: the current plan with its next charge and usage, the invoice history, and the payment information with the cards on file.
+- [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md): The drawer that changes a signed-in account's plan without leaving Billing: it compares the plans, monthly or yearly, then opens the upgrade on top with the charge, the card and the billing address.
+- [`account/account-usage`](../../blocks/account/account-usage.md): The Usage page of the organization settings: what the plan includes each month and how much this billing cycle used, one bar per amount, grouped by product family.
+- [`dashboard/dashboard-breakdown`](../../blocks/dashboard/dashboard-breakdown.md): How a total splits into parts and how the mix moved: the total and its largest categories, a stacked chart, this month's donut and the top contributors.
 
 ## Files
 
-The command writes 249 files: the pages and shared files below, the copies of 22 blocks and their parts, and one file of routes.
+The command writes 254 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

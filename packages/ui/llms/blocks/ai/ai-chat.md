@@ -1,17 +1,17 @@
 # AiChat (`ai/ai-chat`)
 
-> The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with "What can I help with?", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill under the answer, above the row; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the "+" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with an Effort sub-menu holding the Ultracode and Fast mode switches, `v-model:toggleKeys`), the access picker beside it and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Its `tool` slot shows your own Azion UI component under a tool call's row (a `StatTileGroup` for a metrics tool) and its `structured` slot draws a structured answer as your own component (a `KeyValueList`) in place of its JSON. A model's own view, a `render_ui` tree, draws in the same slots with `GenerativeView`. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).
+> The full-page chat with an AI assistant: the past conversations at the side, a welcome with prompts to start from, then the thread with its composer. Use it when the conversation is the page. To ask about a page without leaving it use `ai/ai-chat-drawer`; a chat product wraps it in `shell/shell-ai-chat`.
 
 - Surface: app
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-37 request phrases: [ai-chat/api.md](ai-chat/api.md#asked-as).
+ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 A full page where a person talks with the generative AI assistant about their account: they ask in their own words, watch the response arrive, check where it came from, and keep going with a follow-up or a new question. The page is the conversation: one reading column the thread scrolls in, with the header controls and the composer floating over it. Beside it, the conversation history. Use it as the assistant's home; on a resource page, open the same conversation in a drawer with `ai/ai-chat-drawer`. It is a page body for `ConsoleLayout`: its root carries `data-layout-fill`, so it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), only the log scrolls, and the layout owns the rail, the header and the `main`.
 
@@ -32,7 +32,6 @@ A full page where a person talks with the generative AI assistant about their ac
 ## Building blocks
 
 - A. Header — `IconButton`, `Button`, `DropdownMenu`
-- A2. History — `Input`, `Popover`, `HoverCard`, `Drawer`
 - B. Empty state — `SuggestionGroup`, `PromptInput`
 - C. Message log — `Conversation`
 - D. Prompt — `ChatMessage`, `ImageGallery`, `FilePreview`
@@ -48,15 +47,31 @@ A full page where a person talks with the generative AI assistant about their ac
 - N. Queue and connection — `PromptQueue`, `StatusIndicator`, `Alert`
 - O. Tool widgets — `McpAppFrame`
 - P. Structured answers — `CodeBlock`, `Alert`
-- P2. Your own view of a tool — `tool` and `structured` slots
-- P3. A view the model draws — `GenerativeView` in the slots
 - Q. Restoring — `Skeleton`
 
 What each part takes: [ai-chat/api.md](ai-chat/api.md#building-blocks).
 
 ## Data
 
-In full on the API page: [ai-chat/api.md](ai-chat/api.md#data).
+The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `image`, `audio`, `video`, `document`, `activity`, `subagent`, `structured-output`, `ui-resource`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`, `AiChatSendContent`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. A part of another type is skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local.
+
+An activity step reads, by convention, `content.title` (else its `activityType`), `content.status` (`pending`, `running`, `success` or `complete`, `error`, `canceled` or `cancelled`, `skipped`; left out, running) and `content.detail` as the line under it.
+
+What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
+
+Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
+
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `providers`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `toggles`, `accessModes`, `labels`, `v-model:active-key`, `v-model:model-key`, `v-model:tool-keys`, `v-model:mode-key`, `v-model:context-key`, `v-model:access-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
+
+Picking a row of the history sets `activeKey` and New chat clears it. Opening another conversation forgets the prompt and answer versions of the last one; naming the chat just created (`null` to its id) keeps them. Pass the model and the tools with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
+
+Event: `send`, `stop`, `voice-start`, `retry`, `new-chat`, `feedback`, `share`, `edit`, `version-change`, `branch`, `share-chat`, `rename-chat`, `archive-chat`, `remove-chat`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `snooze-chat`, `settle-chat`, `discard-chat`, `create-project`, `pin-project`.
+
+Slot: `turn-end`, `canvas`, `tool`, `structured`.
+
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
+
+Every prop, event and type, with the go-live code: [ai-chat/api.md](ai-chat/api.md#data).
 
 ## Do
 
@@ -104,7 +119,7 @@ In full on the API page: [ai-chat/api.md](ai-chat/api.md#copy).
 
 ## States
 
-- Empty: `messages` left out or `[]`, with the welcome heading, the composer and four support prompts; selecting one emits `send`.
+- Empty: `messages` left out or `[]`, with the welcome heading, the composer and the prompts in `suggestions`; selecting one emits `send`.
 - Streaming: `loading` with the last assistant message part-way written: its caret, the busy region and Stop in the composer.
 - Error: `error` set: the last response keeps its partial text, with the error line and Try again; with no response yet, a pending response shows the error.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`, its input and output in code; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
@@ -129,7 +144,17 @@ In full on the API page: [ai-chat/api.md](ai-chat/api.md#copy).
 
 ## Variants
 
-`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `Artifact` · `Media` · `Agent` · `ToolViews` · `Generative`. What each one shows: [ai-chat/api.md](ai-chat/api.md#variants).
+- `Empty` — primary (the files below)
+- `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop and the actions wait for the end.
+- `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
+- `LongThread` — Use to check a thread longer than the screen: it opens on the newest answer and a button leads back to it.
+- `Artifact` — Use when an answer produces a file: it opens beside the thread with its versions, and as a drawer on a phone.
+- `Media` — Use for answers with charts, images, files or audio, and for prompts with attachments.
+- `Agent` — Use when the assistant works in steps: what it did, the work it handed over and the question it waits on.
+- `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
+- `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
+
+Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.
 
 ## Files
 

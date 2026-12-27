@@ -1,5 +1,7 @@
 # useAiChatTools
 
+> Turns the pending requests and tool calls of a chat into questions, approvals and editable arguments, and routes each answer.
+
 Composable `@aziontech/ui/use-ai-chat-tools`. The signatures and option tables below are read from its typed source.
 
 ```ts

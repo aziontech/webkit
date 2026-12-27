@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/card-list.json
 
 # Card List
 
-> Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard. A collection shown as cards, after Cloudscape's cards: one card per item, named by its `header` slot, with the item's fields in the default slot. It follows Cloudscape's collection model, `items`, `itemKey`, `selectedKeys` (a key array), which is not yet the same as Table's (`data`, `rowKey`, `rowSelection` record); `useCollection` binds it through `cardListProps`, and selection (single or multiple, with a visible select-all) survives paging. Four cards a row in a wide container, then three, two and one as the container narrows.
+> Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard. A collection shown as cards, after Cloudscape's cards: one card per item, named by its `header` slot, with the item's fields in the default slot. It follows Cloudscape's collection model, `items`, `itemKey`, `selectedKeys` (a key array, as on `DataTable`, whose rows are `data` and `rowKey`); `useCollection` binds it through `cardListProps`, and selection (single or multiple, with a visible select-all) survives paging. Four cards a row in a wide container, then three, two and one as the container narrows.
 
 - Import: `import CardList from '@aziontech/ui/card-list'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -119,7 +119,6 @@ Two-way values (`v-model:selectedKeys`) are in [v-model](#v-model).
 
 ## Right-to-left
 
-- Icons: none of its own.
 - User data: the slots isolate user data (`<bdi>` around domains in the examples).
 
 ## Responsive
@@ -127,7 +126,6 @@ Two-way values (`v-model:selectedKeys`) are in [v-model](#v-model).
 - Container queries: `@container/card-list`; one column below `@xl` (644 px), two from `@xl`, three from `@4xl` (1024 px), four from `@6xl` (1388 px), so a card is never narrower than about 310 px.
 - Narrow (≤ 640 px or a narrow container): one card a row at full width.
 - Touch: the checkbox and radio grow their hit area on `pointer: coarse` (from the inputs); nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

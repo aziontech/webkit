@@ -25,7 +25,26 @@ Animation in UI built on `@aziontech/ui` is constrained to the design system's m
 
 Pick by what is happening on screen. Where a component owns the motion, render the component, never the class.
 
-On its own page: [motion/which-one-to-use.md](motion/which-one-to-use.md).
+| What is happening | Use | Owned by |
+| --- | --- | --- |
+| A wait of unknown length | `Spinner`, or the `loading` prop of Button, IconButton, StatusIndicator | Spinner (`animate-spin`) |
+| Content still loading | `Skeleton` | Skeleton, Reasoning, ResponseLoading, AgentActivity, LogViewer (`animate-shimmer`) |
+| A bar whose end is unknown | `Progress` with `indeterminate` | Progress |
+| A status that lasts: live, streaming, listening, a reply on its way | `StatusIndicator` with `live`, or `animate-status-pulse` on the small mark | StatusIndicator, ResponseLoading, TableLiveButton, ArtifactCanvas |
+| Text being typed or streamed | `animate-blink` on the caret | StreamingResponse |
+| A route change | `animate-page-enter` on the page's `<main>` | ConsoleLayout and the docs shell already do it |
+| Content settling in a page already on screen (loading done, step switch, row added) | `animate-content-enter` / `animate-content-exit`, through a Transition without `appear` | — |
+| A tab switch | `animate-content-enter-from-end` / `-from-start` by the tab order (`useEnterFrom`), `animate-content-enter` when there is no order | Tabs (`Tabs.Content`) |
+| A backdrop, banner, in-page Alert or disclosure body appearing in place | `animate-fade-in` / `animate-fade-out` | — |
+| An anchored popup or a dialog panel | `animate-popup-scale-in` / `-out` with `--popup-origin` | Popover, Tooltip, DropdownMenu, Select, Combobox, DatePicker, Dialog |
+| A side panel | `animate-slide-in-end` / `-out-end` (or `-start`) | Drawer |
+| A rotating band waiting to advance | `animate-autoplay-progress` | QuoteTabs, MediaTabs, ArticleHighlightSection |
+| A logo or photo strip | `Marquee` | Marquee (`animate-brand-marquee`) |
+| Decoration: a glow, a caret, a pulse, attention rings, a connector | the `-settle` variant (`spin-settle`, `blink-settle`, `ping-settle`, `flow-dash-settle`) | HighlightButton, Eyebrow, TutorialPanel, FlowDiagram |
+| A connector that shows a live status | `animate-flow-dash` | — |
+| A texture | `Texture` | Texture (`animate-texture-wave-a/b`) |
+
+Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading mark and a strip with a pause control may loop. The one decorative glow that keeps turning is `CopyPromptButton`'s (`animate-spin-slow`); never use that utility anywhere else.
 
 ## The panel recipe (sidebar / drawer / any v-if region)
 
@@ -62,7 +81,7 @@ Content that replaces other content inside a page animates only when it swaps, n
 
 Key the content on the step (`:key="step"`) for a step switch.
 
-A tab switch slides sideways by the tab order: a later tab enters from the end, an earlier one from the start, mirrored in right-to-left pages. `Tabs.Content` already does it. Content a page swaps itself (a tab that is a route, a `?tab=` body) reads the edge from `useEnterFrom` and sets it on the entering element, which picks its own utility:
+A tab switch slides sideways by the tab order: a later tab enters from the end, an earlier one from the start, mirrored in right-to-left pages. `Tabs.Content` already does it. Content a page swaps itself (a tab that is a route) reads the edge from `useEnterFrom` and sets it on the entering element, which picks its own utility:
 
 <!-- snippet: partial -->
 
@@ -94,11 +113,12 @@ These keep a token-timed `transition-*` (`duration-*` and `ease-*` tokens, a `mo
 
 ## Enforcement
 
-- The mandatory `motion-reduce:*` escape overlaps the shipped `azion-ui-accessibility` rule (motion is an a11y concern) and is verified at runtime by the `azion-ui-verifier` agent (it exercises `prefers-reduced-motion`).
-- The no-external-lib constraint holds because the forbidden packages are never installed: an import fails the build.
-- The token discipline (no hardcoded ms / inline `cubic-bezier` / layout-prop animation) is the `/azion-ui-motion-polish` review pass; where a stylelint rule can catch a raw `cubic-bezier(` or a bare `transition: all`, wire it as the mechanical floor. Suggestion is not the ceiling: what a lint can block, block.
-
-- What CI checks on the library itself: `no-hardcoded-motion` in `lint:quality` (numeric `duration-150`, arbitrary timing, unknown `animate-*` names, a missing `motion-reduce:`); `no-unowned-element` (an owned animation such as `animate-spin` or `animate-shimmer` used outside its component); `test/standards/motion-usage.test.mjs` (every name is catalogued and used, every entrance has its exit, a loop is only used by a live or pausable part, `page-enter` only on a `<main>`, `content-enter` never on first paint, a tab switch in a block, an example or an app slides by the tab order); the theme's `motion-catalog.test.mjs` (every animation runs a keyframe that moves, nothing animates to `auto` or a layout property); and the docs smoke test, which plays every sample on the Motion page and fails one that does not move.
+- `azion-ui/no-hardcoded-motion` (ESLint, error) blocks numeric and arbitrary timing (`duration-150`, `duration-[…]`, `ease-[…]`), `animate-*` names the catalog does not ship, and a motion class with no `motion-reduce:` escape.
+- `azion-ui/no-unowned-element` (preset `strict`, error) blocks an owned animation such as `animate-spin` or `animate-pulse` drawn by hand.
+- `@aziontech/ui/stylelint-config` blocks literal durations, `cubic-bezier()` and `transition: all` in stylesheets and `<style>` blocks.
+- `azion-ui-verifier` exercises `prefers-reduced-motion` at run time: motion is an accessibility concern too (rule `azion-ui-accessibility`).
+- The forbidden animation packages are never installed, so an import fails the build.
+- Review (`/azion-ui-motion-polish`) holds what lint cannot see: an animated layout property, an entrance with no exit, a loop on a part that is neither live nor pausable, `page-enter` outside a `<main>`, `content-enter` on first paint, and a tab switch that ignores the tab order.
 
 ### Known `no-hardcoded-motion` gaps (review still owns these)
 

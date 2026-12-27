@@ -1,5 +1,6 @@
 import type { ChartSeries } from '@aziontech/ui/chart'
 
+import type { UsageComparison, UsageFigures, UsageProject, UsageSeries } from './dashboard-analytics.usage-figures'
 import type {
   AnalyticsDashboardChanges,
   AnalyticsDashboardCountry,
@@ -129,50 +130,8 @@ export const sampleChanges: AnalyticsDashboardChanges = {
   statusCodes: 10.03
 }
 
-/** One usage tile of the Usage variant. */
-export interface UsageFigure {
-  /** Stable key. */
-  id: string
-  /** The tile label. */
-  label: string
-  /** One sentence that defines the figure. */
-  description: string
-  /** The unit the figure is written in. */
-  unit: 'count' | 'bytes'
-  /** The figure for the period. */
-  value: number
-  /** Change against the previous period, in percent. */
-  delta: number
-  /** The sparkline, one value per interval. */
-  trend: number[]
-}
-
-/** One row of the Usage by project table. */
-export interface UsageProject {
-  /** Stable row key. */
-  id: string
-  /** The project name. */
-  project: string
-  /** Requests served in the period. */
-  requests: number
-  /** Data transferred in the period, in bytes. */
-  dataTransferred: number
-}
-
-/** Labels and series of one usage chart. */
-export interface UsageSeries {
-  /** One label per interval or bar. */
-  labels: string[]
-  /** The series. */
-  series: ChartSeries[]
-}
-
-export const sampleUsageFigures: UsageFigure[] = [
-  {
-    id: 'requests',
-    label: 'Requests',
-    description: 'Requests served by every project in the period.',
-    unit: 'count',
+export const sampleUsageFigures: UsageFigures = {
+  requests: {
     value: 49330393,
     delta: -1.83,
     trend: [
@@ -181,11 +140,7 @@ export const sampleUsageFigures: UsageFigure[] = [
       1952960, 1940554, 1585246, 1716640
     ]
   },
-  {
-    id: 'data-transferred',
-    label: 'Data transferred',
-    description: 'Data delivered to clients, in and out, by every project in the period.',
-    unit: 'bytes',
+  'data-transferred': {
     value: 821729544000,
     delta: 8.98,
     trend: [
@@ -195,11 +150,7 @@ export const sampleUsageFigures: UsageFigure[] = [
       35248016247, 39016905389, 39746676441
     ]
   },
-  {
-    id: 'jobs-run',
-    label: 'Jobs run',
-    description: 'Background jobs that ran to completion in the period.',
-    unit: 'count',
+  'jobs-run': {
     value: 14546636,
     delta: 18.58,
     trend: [
@@ -208,11 +159,7 @@ export const sampleUsageFigures: UsageFigure[] = [
       596124, 633243
     ]
   },
-  {
-    id: 'images-processed',
-    label: 'Images processed',
-    description: 'Images resized, cropped or converted in the period.',
-    unit: 'count',
+  'images-processed': {
     value: 2002933,
     delta: 16.72,
     trend: [
@@ -220,11 +167,7 @@ export const sampleUsageFigures: UsageFigure[] = [
       63808, 62459, 74165, 76690, 67994, 79899, 83824, 78724, 85140, 92196, 88781
     ]
   },
-  {
-    id: 'requests-inspected',
-    label: 'Requests inspected',
-    description: 'Requests checked against security rules in the period.',
-    unit: 'count',
+  'requests-inspected': {
     value: 30771941,
     delta: 2.78,
     trend: [
@@ -233,11 +176,7 @@ export const sampleUsageFigures: UsageFigure[] = [
       1385091, 1402142, 1447647, 1482578
     ]
   },
-  {
-    id: 'logs-exported',
-    label: 'Logs exported',
-    description: 'Log data sent to external destinations in the period.',
-    unit: 'bytes',
+  'logs-exported': {
     value: 61800164400,
     delta: -7.73,
     trend: [
@@ -247,9 +186,9 @@ export const sampleUsageFigures: UsageFigure[] = [
       2856059556, 2936199828, 2778483462
     ]
   }
-]
+}
 
-export const sampleUsageComparison: UsageSeries & { delta: number | null } = {
+export const sampleUsageComparison: UsageComparison = {
   delta: 8.98,
   labels: [
     '00:00',
@@ -369,3 +308,8 @@ export const sampleUsageProjects: UsageProject[] = [
     dataTransferred: 3200000000
   }
 ]
+
+export const sampleUsageRange: AnalyticsDashboardRange = {
+  begin: '2026-11-13T00:00:00Z',
+  end: '2026-11-13T23:59:59Z'
+}

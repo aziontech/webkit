@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/card-carousel-section.json
 
 - Import: `import CardCarouselSection from '@aziontech/ui/card-carousel-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [card-carousel-section.json](card-carousel-section.json)
 
 ## Usage

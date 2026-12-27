@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern (decision SUP-02): plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.",
+ "purpose": "The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern: plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.",
  "setup": null,
  "useWhen": [
   "Write a reply to a support ticket, a customer or a teammate.",
@@ -27,8 +27,6 @@
   "`prompt-input`: the AI prompt box; this component reuses its pure `findQuery` and `filterOptions` for the `@` token, and its `@` menu list (the private part `prompt-input/parts/prompt-input-menu-list.vue`, imported across components), filling the list's `leading` slot with an `Avatar` per person (the person's icon when the option has one and no avatar).",
   "`streaming-response`: the Markdown renderer a `readonly` editor uses; render the sent message with it so the note and the posted message match.",
   "`avatar`: each mention option shows the person's avatar (`size=\"small\"`, `variant=\"circle\"`), the image from `avatar` or the initials of `label`.",
-  "`prompt-input/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating.",
-  "`streaming-response/streaming-response.vue` merges the consumer `class` with `cn`.",
   "`field`: wraps the editor with its label, description and error."
  ],
  "bestPractices": [

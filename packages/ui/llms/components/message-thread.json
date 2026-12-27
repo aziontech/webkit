@@ -11,7 +11,7 @@
   "@aziontech/ui/message-thread-item",
   "@aziontech/ui/message-thread-group"
  ],
- "purpose": "The conversation of a support ticket, oldest first, as Help Scout, Front, Plain and the Zendesk Agent Workspace show it: each message names its author (avatar, name, customer or agent), the channel it came by, when it was sent and, for email, who received it; then the body, the attachments and the quoted previous messages behind a toggle. Three types of item share the list: a public reply, an internal note (a warning band labelled \"Internal note\", so it never reads as a reply sent to the customer), and a system event line (\"Jane Doe changed status to Pending\"). A long middle collapses behind \"Show 6 earlier messages\". It is not `ChatMessage`, which is the generative AI chat (decision SUP-03).",
+ "purpose": "The conversation of a support ticket, oldest first, as Help Scout, Front, Plain and the Zendesk Agent Workspace show it: each message names its author (avatar, name, customer or agent), the channel it came by, when it was sent and, for email, who received it; then the body, the attachments and the quoted previous messages behind a toggle. Three types of item share the list: a public reply, an internal note (a warning band labelled \"Internal note\", so it never reads as a reply sent to the customer), and a system event line (\"Jane Doe changed status to Pending\"). A long middle collapses behind \"Show 6 earlier messages\". It is not `ChatMessage`, which is the generative AI chat.",
  "setup": null,
  "useWhen": [
   "The conversation on a support ticket or a customer case: the customer's emails and chats, the agents' replies, the internal notes agents leave each other, and the status changes in between.",
@@ -20,13 +20,13 @@
  ],
  "avoidWhen": [
   "A chat with the generative AI assistant: `chat-message` inside `conversation`.",
-  "A log of what happened to a resource, with no messages (deploys, status changes, audit entries): the Timeline component planned in SUP-01.",
+  "A log of what happened to a resource, with no messages (deploys, status changes, audit entries): `timeline`.",
   "A single notice on a page: `alert`.",
   "Comments on a code line or a review: not this component; it carries support semantics (channels, recipients, internal notes)."
  ],
  "related": [
-  "`chat-message`: the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead (SUP-03).",
-  "Timeline (planned in SUP-01): an activity log of events; a thread interleaves a few event lines between messages.",
+  "`chat-message`: the AI conversation turn (`from: user | assistant | system`, feedback thumbs, regenerate). A ticket has customers and agents, notes, channels and recipients instead.",
+  "`timeline`: an activity log of events; a thread interleaves a few event lines between messages.",
   "`timestamp`: the sent time of each item; it opens the full date in every zone.",
   "`avatar`: the author's picture or initials.",
   "`file-token-group`, `file-preview`: the attachments composed into an item's `attachments` slot.",

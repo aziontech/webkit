@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/listing-table-section.json
 
 # Listing Table Section
 
-> A titled preview of a longer listing: a few linked rows in columns, and one outlined button into the full list. It is a page section: the site places it from a `{ _id: 'listing-table-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `table` and, below `sm`, `item`. Each row is one link named by its first column; a pointer click anywhere on the row follows that link (with the same modifier keys), and the link stays the keyboard and screen-reader path. The other columns are metadata in the small overline, each cut to one line with its full text as a tooltip. Below `sm` the same rows become a list of items, the first column as the title and the second as the description in the small overline, with the button going full width.
+> A titled preview of a longer listing: a few linked rows in columns, and one outlined button into the full list. It is a page section: the site places it from a `{ _id: 'listing-table-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `table` and, below `sm`, `item`. Each row is one link named by its first column; a pointer click anywhere on the row follows that link (with the same modifier keys), and the link stays the keyboard and screen-reader path. The other columns are metadata in the small overline, each clamped to two lines with its full text as a tooltip. Below `sm` the same rows become a list of items, the first column as the title and the second as the description in the small overline, with the button going full width.
 
 - Import: `import ListingTableSection from '@aziontech/ui/listing-table-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [listing-table-section.json](listing-table-section.json)
 
 ## Usage
@@ -100,11 +101,9 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Icons: the button's trailing chevron mirrors (owned by `button`).
-- Keyboard: unchanged.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow (< `sm`): the table is hidden and the rows render as an item list, the description in the small overline, the button full width.
 - Touch: each phone row is a whole-item link; each table row is a whole-row target.
 - Reflow: no horizontal scroll at 320 px; from `sm` to `lg` the role wraps and metadata clamps to two lines instead of widening the table, its full text in the tooltip.

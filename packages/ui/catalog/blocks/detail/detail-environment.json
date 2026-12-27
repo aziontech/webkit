@@ -2,37 +2,37 @@
  "variants": [
   {
    "name": "Settings",
-   "summary": "The Settings tab: General, Settings, Protection and Branch tracking bands, then the Danger zone; editing a field raises the SaveBar and puts the dot on the tab.",
+   "summary": "Use to open the page on its settings: pass `settings` as the tab. Editing a field raises the save bar.",
    "file": "blocks/detail/detail-environment/variants/settings.vue"
   },
   {
    "name": "SaveError",
-   "summary": "A save that failed: the edits (a new policy, with its warning, and a new allowlist range) stay, the SaveBar stays up and a danger Alert says why at the top of the form.",
+   "summary": "Use when a save failed: pass the message in `saveError`. The edits stay, with the save bar up.",
    "file": "blocks/detail/detail-environment/variants/save-error.vue"
   },
   {
    "name": "NoDeployments",
-   "summary": "A new environment: No deployment in the summary, Public access, branch tracking Off, and the Deployments and Domains cards each hold an empty state with Deploy and Add domain.",
+   "summary": "Use for a new environment: pass no deployments and no domains, and each card offers its first action.",
    "file": "blocks/detail/detail-environment/variants/no-deployments.vue"
   },
   {
    "name": "Loading",
-   "summary": "The tab bar stays; the summary list, the deployments and the domains show skeletons.",
+   "summary": "Use while the environment loads: pass `loading`. The tabs stay over skeletons.",
    "file": "blocks/detail/detail-environment/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The environment could not load: a danger Alert with Try again under the tab bar.",
+   "summary": "Use when the environment could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/detail/detail-environment/variants/error.vue"
   },
   {
    "name": "NotFound",
-   "summary": "No environment has the ID: an Environment not found page with the ID and Back to services.",
+   "summary": "Use when no environment has the ID: pass `notFound` with the ID, and the page offers the way back.",
    "file": "blocks/detail/detail-environment/variants/not-found.vue"
   },
   {
    "name": "Delete",
-   "summary": "The delete confirmation open from the Danger zone, naming the domains that stop resolving and asking for the environment's name.",
+   "summary": "Use to open the delete confirmation: it names the domains that stop resolving and asks for the name.",
    "file": "blocks/detail/detail-environment/variants/delete.vue"
   }
  ],

@@ -8,7 +8,6 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
-  import { application as sampleApplication, applicationFacts } from './detail-resource.sample'
   import SummaryCreated from './detail-resource-summary-created.vue'
   import SummaryFact from './detail-resource-summary-fact.vue'
   import SummaryFacts from './detail-resource-summary-facts.vue'
@@ -26,17 +25,26 @@
     version: string
     /** The link of that deployment; left out, the deployment's console path. */
     deploymentHref?: string
+    /** The framework name; left out, the fact is hidden. */
+    framework?: string
+    /** The repository and branch it is built from; left out, the fact is hidden. */
+    source?: string
+    /** When it was created, as an ISO 8601 string; left out, the fact is hidden. */
+    createdAt?: string
+    /** Who created it. */
+    createdBy?: string
+    /** The creator's photo URL; empty shows the initials. */
+    createdByAvatar?: string
   }
 
   export interface ApplicationOverviewProps {
-    /** The application to show. Left out, the sample renders. */
-    application?: ApplicationOverviewApplication
+    /** The application to show. */
+    application: ApplicationOverviewApplication
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ApplicationOverviewProps>(), {
-    application: undefined,
     labels: () => ({})
   })
 
@@ -47,9 +55,12 @@
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
-  const current = computed(() => props.application ?? sampleApplication)
   const facts = computed(() =>
-    applicationFacts.map((fact) => (fact.code ? { ...fact, value: current.value.version } : fact))
+    [
+      { label: copy.value.activeVersion, value: props.application.version, code: true },
+      { label: copy.value.framework, value: props.application.framework, code: false },
+      { label: copy.value.source, value: props.application.source, code: false }
+    ].filter((fact) => fact.value)
   )
 
   const menu = computed(() => [
@@ -66,9 +77,9 @@
       <template #default>
         <SummarySubjectBand
           icon="az az-box"
-          :label="current.host"
-          :href="`https://${current.host}`"
-          :visit="`https://${current.host}`"
+          :label="application.host"
+          :href="`https://${application.host}`"
+          :visit="`https://${application.host}`"
           :actions-label="copy.applicationActions"
           :menu="menu"
           :labels="labels"
@@ -82,8 +93,8 @@
             class="lg:col-span-2"
           >
             <TableCellLink
-              :label="current.deployment"
-              :href="current.deploymentHref || `/deployments/${current.deployment}`"
+              :label="application.deployment"
+              :href="application.deploymentHref || `/deployments/${application.deployment}`"
               :destination="copy.deployments"
             />
             <Tag
@@ -109,18 +120,22 @@
             :label="fact.label"
             class="lg:col-span-2"
           >
-            <SummaryCreated
-              v-if="fact.createdAt"
-              :by="fact.author ?? ''"
-              :by-avatar="fact.authorAvatar"
-              :at="fact.createdAt"
-            />
             <span
-              v-else
               class="min-w-0 text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
               :data-code="fact.code || null"
               >{{ fact.value }}</span
             >
+          </SummaryFact>
+          <SummaryFact
+            v-if="application.createdAt"
+            :label="copy.created"
+            class="lg:col-span-2"
+          >
+            <SummaryCreated
+              :by="application.createdBy ?? ''"
+              :by-avatar="application.createdByAvatar"
+              :at="application.createdAt"
+            />
           </SummaryFact>
         </SummaryFacts>
 

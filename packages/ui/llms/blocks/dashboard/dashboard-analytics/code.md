@@ -17,3 +17,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-analytics/parts/period-header.vue`
 - `blocks/dashboard/dashboard-analytics/parts/search-table.vue`
 - `blocks/dashboard/dashboard-analytics/parts/series-chart.vue`
+- `blocks/dashboard/dashboard-analytics/usage-figures.ts`

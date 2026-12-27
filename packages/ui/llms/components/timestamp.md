@@ -1,6 +1,6 @@
 ---
 title: Timestamp
-description: "Timestamp shows one moment (when a request ran, a deployment finished, a key was created) in the form the reader needs: the local date and time, the same in UTC, or a relative phrase (`5 minutes ago`) that updates eve…"
+description: "Timestamp shows one moment in the form the reader needs: the local date and time, the same in UTC, or a relative phrase that updates every minute."
 import: "@aziontech/ui/timestamp"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/timestamp.json
 
 - Import: `import Timestamp from '@aziontech/ui/timestamp'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [timestamp.json](timestamp.json)
 
 It accepts a `Date`, an epoch in milliseconds or microseconds, or an ISO string, and reads the app-wide time zone from the nearest `ConfigProvider` (`time-zone`), so an app-level time zone picker changes every timestamp at once. Use it anywhere outside a table: log details, cards, side panels, activity lines. `TableCellTime` keeps its own author-plus-relative-time layout and shares the parsing and the relative phrasing with Timestamp.
@@ -100,10 +101,8 @@ It accepts a `Date`, an epoch in milliseconds or microseconds, or an ISO string,
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: the trigger wraps with the surrounding text; the panel is at most `--container-xs` wide and long values wrap (`break-all`) instead of overflowing at 320 px.
 - Touch: the trigger opens on tap, through a 44 px tall hit area on `pointer: coarse`; the panel closes on outside tap.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

@@ -85,7 +85,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `data-active` mirrors the `active` prop
 - `data-inert` marks a segment with no usable `href`: a `span` in the muted color, with no hover, press or touch target
 - `data-disabled` mirrors the `disabled` prop; a disabled segment has no `href`, so neither a click, a middle click nor the browser's link menu can open it

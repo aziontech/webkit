@@ -1,6 +1,6 @@
 ---
 title: "Recognition Marquee Section"
-description: "The analyst-recognition band: a section title over a framed strip of signed quotes (one per report, marked by the firm's logo) that scrolls continuously and pauses on hover, on focus or from its pause control; the loo…"
+description: "The analyst-recognition band: a section title over a framed strip of signed quotes that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on."
 import: "@aziontech/ui/recognition-marquee-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/recognition-marquee-section.json
 
 - Import: `import RecognitionMarqueeSection from '@aziontech/ui/recognition-marquee-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [recognition-marquee-section.json](recognition-marquee-section.json)
 
 ## Usage

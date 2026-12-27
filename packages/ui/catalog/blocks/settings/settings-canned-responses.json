@@ -2,37 +2,37 @@
  "variants": [
   {
    "name": "Empty",
-   "summary": "First use: no response yet. A flush card explains what canned responses are and offers New response in place of the search and the table.",
+   "summary": "Use before the first response exists: a card says what canned responses are and offers New response.",
    "file": "blocks/settings/settings-canned-responses/variants/empty.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: the search row and the table's loading rows, before the empty state can be decided.",
+   "summary": "Use on the first load: the search row and the table's loading rows.",
    "file": "blocks/settings/settings-canned-responses/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The list could not load: a danger Alert with Try again replaces the search and the table.",
+   "summary": "Use when the list could not load: an alert with Try again replaces the search and the table.",
    "file": "blocks/settings/settings-canned-responses/variants/error.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "Filters that match nothing (folder Billing and visibility Personal): the table shows No matching responses with Clear filters.",
+   "summary": "Use when the filters match nothing: the table says No matching responses and offers Clear filters.",
    "file": "blocks/settings/settings-canned-responses/variants/no-match.vue"
   },
   {
    "name": "Editing",
-   "summary": "The edit drawer open on Ask for the request ID: title, folder, visibility, the reply with Insert placeholder, and the status it sets.",
+   "summary": "Use while one response is open in the drawer: title, folder, visibility, the reply with Insert placeholder and the status it sets.",
    "file": "blocks/settings/settings-canned-responses/variants/editing.vue"
   },
   {
    "name": "Saving",
-   "summary": "Save response in flight: the drawer's fields lock and the submit button spins; the drawer closes when the save ends without an error.",
+   "summary": "Use while the drawer saves: its fields lock and its submit button spins.",
    "file": "blocks/settings/settings-canned-responses/variants/saving.vue"
   },
   {
    "name": "SaveError",
-   "summary": "The save failed: a danger Alert at the top of the drawer says the previous version still applies, and every value stays as typed.",
+   "summary": "Use when the save failed: an alert at the top of the drawer gives the reason and every value stays as typed.",
    "file": "blocks/settings/settings-canned-responses/variants/save-error.vue"
   }
  ],

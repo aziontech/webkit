@@ -9,32 +9,34 @@
     type SiteLayoutNavigation
   } from '@aziontech/ui/site-layout'
   import Spacer from '@aziontech/ui/spacer'
-  import Stats from '@aziontech/ui/stats'
+  import Stats, { type StatsItem } from '@aziontech/ui/stats'
   import Texture from '@aziontech/ui/texture'
   import { computed } from 'vue'
 
-  import { sampleFigures, sampleFooter, sampleNavigation } from './shell-site.sample'
   import { SITE_COPY, type SiteCopy } from './shell-site.site-copy'
 
   export type ShellSiteLabels = Partial<SiteCopy>
 
   export interface ShellSiteProps {
-    /** The header's menus and actions. Left out, the sample azion.com navigation renders. */
+    /** The header's menus and actions. Left out, the bar shows no menus. */
     navigation?: SiteLayoutNavigation
-    /** The footer's columns, socials and status line. Left out, the sample footer renders. */
+    /** The footer's columns, socials and status line. Left out, the page has no footer. */
     footer?: SiteLayoutFooter
+    /** The headline figures of the stand-in page. Left out, the stand-in has no figures band. */
+    figures?: StatsItem[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: ShellSiteLabels
   }
 
   const props = withDefaults(defineProps<ShellSiteProps>(), {
-    navigation: () => sampleNavigation,
-    footer: () => sampleFooter,
+    navigation: () => ({ menus: [] }),
+    footer: undefined,
+    figures: () => [],
     labels: () => ({})
   })
 
   defineSlots<{
-    /** The page's sections: the route's view; a sample landing page stands in for RouterView. */
+    /** The page's sections: the route's view; a stand-in opening band renders while it is empty. */
     default(): unknown
   }>()
 
@@ -82,6 +84,7 @@
         <Spacer hatch />
 
         <Module
+          v-if="figures.length"
           :divided="false"
           :padded="false"
         >
@@ -90,7 +93,7 @@
             borders="y"
             marks="bottom"
           >
-            <Stats :items="sampleFigures" />
+            <Stats :items="figures" />
           </RegistrationFrame>
         </Module>
 

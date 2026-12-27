@@ -24,21 +24,12 @@
     comparedPeriods,
     fixedFormatter,
     hiddenForStatusForm,
+    periodRange,
     periodSlug,
     runCardOption,
     seriesRows,
     statusForms
   } from './dashboard-analytics.analytics-report'
-  import {
-    sampleChanges,
-    sampleCountries,
-    sampleHosts,
-    sampleIntervals,
-    sampleKpis,
-    sampleRange,
-    sampleRequestSeries,
-    sampleStatusSeries
-  } from './dashboard-analytics.sample'
   import ExpandedDialog from './dashboard-analytics-expanded-dialog.vue'
   import ExpandedTable from './dashboard-analytics-expanded-table.vue'
   import MetricCard from './dashboard-analytics-metric-card.vue'
@@ -111,7 +102,7 @@
   export type AnalyticsDashboardLabels = Partial<AnalyticsCopy>
 
   export interface AnalyticsDashboardProps {
-    /** The KPI figures for the period. Left out, the sample renders. */
+    /** The KPI figures for the period. Left out, every tile reads as a dash. */
     kpis?: AnalyticsDashboardKpis
     /** One label per interval of the two time series: a string, a number or a Date. */
     intervals?: ChartLabel[]
@@ -125,7 +116,7 @@
     hosts?: AnalyticsDashboardHost[]
     /** Change tags in the headers of the two time-series cards. */
     changes?: AnalyticsDashboardChanges
-    /** The window of the period, written into the queries the card menus copy. */
+    /** The window of the period, written into the queries the card menus copy. Left out, the period counted back from now. */
     range?: AnalyticsDashboardRange
     /** The card whose expanded dialog is open on first render; empty opens none. */
     defaultExpanded?: AnalyticsDashboardCardId | ''
@@ -142,13 +133,13 @@
   }
 
   const props = withDefaults(defineProps<AnalyticsDashboardProps>(), {
-    kpis: undefined,
-    intervals: undefined,
-    requestSeries: undefined,
-    statusSeries: undefined,
-    countries: undefined,
-    hosts: undefined,
-    changes: undefined,
+    kpis: () => ({}),
+    intervals: () => [],
+    requestSeries: () => [],
+    statusSeries: () => [],
+    countries: () => [],
+    hosts: () => [],
+    changes: () => ({ requests: null, statusCodes: null }),
     range: undefined,
     defaultExpanded: '',
     loading: false,
@@ -175,35 +166,22 @@
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
-  const fallback = <T>(value: T | undefined, sample: T, empty: T): T =>
-    value ?? (blank.value ? empty : sample)
-
-  const kpiValues = computed(() => fallback(props.kpis, sampleKpis, {}))
   const figures = computed(() =>
     trafficFigures(copy.value).map((definition) => ({
       ...definition,
-      ...(kpiValues.value[definition.id] ?? { value: null, delta: null, trend: [] })
+      ...(props.kpis[definition.id] ?? { value: null, delta: null, trend: [] })
     }))
   )
 
-  const intervalLabels = computed(() => fallback(props.intervals, sampleIntervals, []))
-  const requests = computed(() => fallback(props.requestSeries, sampleRequestSeries, []))
-  const statusCodes = computed(() => fallback(props.statusSeries, sampleStatusSeries, []))
-  const countryRows = computed(() => fallback(props.countries, sampleCountries, []))
-  const countryLabels = computed(() => countryRows.value.map((row) => row.country))
+  const countryLabels = computed(() => props.countries.map((row) => row.country))
   const countryRequests = computed<ChartSeries[]>(() => {
-    const values = countryRows.value.map((row) => row.requests)
+    const values = props.countries.map((row) => row.requests)
     return values.length ? [{ id: 'requests', name: copy.value.requestsByCountry, values }] : []
   })
-  const hosts = computed(() => fallback(props.hosts, sampleHosts, []))
-  const range = computed(() => props.range ?? sampleRange)
+  const range = computed(() => props.range ?? periodRange(period.value))
 
   const { formatNumber, locale } = useLocale()
   const fixed = fixedFormatter(formatNumber)
-
-  const changes = computed(() =>
-    fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
-  )
 
   const formatters = figureFormatters(formatNumber, () => locale.value)
 
@@ -211,20 +189,18 @@
   const statusForm = ref('bar')
   const statusHidden = ref<string[]>([])
   watchEffect(() => {
-    statusHidden.value = hiddenForStatusForm(statusForm.value, statusCodes.value)
+    statusHidden.value = hiddenForStatusForm(statusForm.value, props.statusSeries)
   })
   const activeIndex = ref<number | null>(null)
   const query = ref<PropertyFilterQuery>(textQuery(props.defaultSearch))
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
-    requests: () => seriesRows(requests.value, intervalLabels.value),
-    'status-codes': () => seriesRows(statusCodes.value, intervalLabels.value),
-    countries: () => countryRows.value,
-    hosts: () => hosts.value
+    requests: () => seriesRows(props.requestSeries, props.intervals),
+    'status-codes': () => seriesRows(props.statusSeries, props.intervals),
+    countries: () => props.countries,
+    hosts: () => props.hosts
   }
-  const cardEmpty = (id: AnalyticsDashboardCardId) =>
-    ({ requests, 'status-codes': statusCodes, countries: countryRows, hosts })[id].value.length ===
-    0
+  const cardEmpty = (id: AnalyticsDashboardCardId) => cardRows[id]().length === 0
 
   const card = (id: AnalyticsDashboardCardId) => ({
     title: cards.value[id].label,
@@ -343,8 +319,8 @@
         >
           <SeriesChart
             v-model:active-index="activeIndex"
-            :series="requests"
-            :categories="intervalLabels"
+            :series="requestSeries"
+            :categories="intervals"
             :format-value="formatters.count"
             :bar="requestsForm === 'bar'"
             shape="area"
@@ -364,8 +340,8 @@
           <SeriesChart
             v-model:active-index="activeIndex"
             v-model:hidden-series="statusHidden"
-            :series="statusCodes"
-            :categories="intervalLabels"
+            :series="statusSeries"
+            :categories="intervals"
             :format-value="formatters.count"
             :bar="statusForm !== 'line'"
             stacked
@@ -422,8 +398,8 @@
       <SeriesChart
         key="chart-1"
         v-if="expandedId === 'requests'"
-        :series="requests"
-        :categories="intervalLabels"
+        :series="requestSeries"
+        :categories="intervals"
         :format-value="formatters.count"
         :bar="requestsForm === 'bar'"
         shape="area"
@@ -435,8 +411,8 @@
         key="chart-2"
         v-else-if="expandedId === 'status-codes'"
         v-model:hidden-series="statusHidden"
-        :series="statusCodes"
-        :categories="intervalLabels"
+        :series="statusSeries"
+        :categories="intervals"
         :format-value="formatters.count"
         :bar="statusForm !== 'line'"
         stacked

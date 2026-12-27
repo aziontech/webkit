@@ -11,12 +11,15 @@ json_url: https://design.azion.run/components/flow-diagram.json
 
 # Flow Diagram
 
-> The one diagram of the library: a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot.
+> The one diagram of the library: a request path, a deployment topology and a whole customer architecture are the same component.
 
 - Import (dot notation): `import FlowDiagram from '@aziontech/ui/flow-diagram'`
 - Root only (tree-shakeable): `import FlowDiagramRoot from '@aziontech/ui/flow-diagram-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [flow-diagram.json](flow-diagram.json)
+
+How it works, in full: [flow-diagram/api.md](flow-diagram/api.md#overview).
 
 ## Usage
 
@@ -45,7 +48,7 @@ json_url: https://design.azion.run/components/flow-diagram.json
 
 The full request path, with a failed hop, is `request-path.vue`; a composed card with `FlowDiagram.Header`, `Title`, `Description`, `Footer` and `Item` is `composed.vue`.
 
-**Three ways in**: the same data renders in Vue, in Markdown (data mode only, `<FlowDiagram aria-label="…" nodes={[…]} edges={[…]} />`; the composed parts stay Vue; `DocMarkdown` loads it as an async chunk; `markdown.vue`) and in page JSON as the `FlowDiagram` scene of a band (`scenes.scene` with `component: "FlowDiagram"` and its `nodes` and `edges` props, such as on `console-showcase-section` with `variant: "diagram"`), never an `_id` of its own (`page-entry.vue`, `page-entry.json`).
+**Docs tag and page JSON** (rule `azion-ui-content-channels`): the same data renders in Vue, in Markdown (data mode only, `<FlowDiagram aria-label="…" nodes={[…]} edges={[…]} />`; the composed parts stay Vue; `DocMarkdown` loads it as an async chunk; `markdown.vue`) and in page JSON as the `FlowDiagram` scene of a band (`scenes.scene` with `component: "FlowDiagram"` and its `nodes` and `edges` props, such as on `console-showcase-section` with `variant: "diagram"`), never an `_id` of its own (`page-entry.vue`, `page-entry.json`).
 
 The data-mode card is a lazy chunk, so a composed diagram never downloads it.
 

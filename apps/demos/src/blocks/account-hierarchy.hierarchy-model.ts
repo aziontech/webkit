@@ -129,3 +129,9 @@ export const ancestorsIn = (
   }
   return out
 }
+
+export const firstBranchOf = (items: AccountHierarchyResource[]): string[] => {
+  const root = items.find((item) => item.parentId === null)
+  const group = items.find((item) => item.type === 'group' && item.parentId === root?.id)
+  return [root?.id, group?.id].filter((id) => id !== undefined)
+}

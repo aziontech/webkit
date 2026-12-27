@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/tree.json
 
 - Import: `import Tree from '@aziontech/ui/tree'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [tree.json](tree.json)
 
 ## Usage
@@ -121,7 +122,7 @@ Props, events and slots, with their types and defaults: [tree/api.md](tree/api.m
 
 - Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `error` (failed, Try again); `empty` (`EmptyState`); `no-match`; load more.
 - List state contract: the list states render through `ListState` (`size="medium"`, `data-testid="<testId>__state"`), placed after the `role="tree"` element, never inside it. It gets `count` = the visible nodes and `filtered` = `noMatch` is non-empty, and announces each state through the page's one live region (the tree has no `aria-live` of its own).
-- Precedence: `loading` > Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` > the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty: the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
+- Precedence: `loading` → Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` → the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty: the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
 - No match: the tree has no search of its own, so the app that filters `items` says so by setting `noMatch`; an empty `items` with `noMatch` empty is no data.
 - Load states: `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it. Not enough data: one node is still data, so there is no separate not-enough-data state.
 - `data-slot="tree"` on the root.
@@ -167,7 +168,7 @@ Props, events and slots, with their types and defaults: [tree/api.md](tree/api.m
 - Glyphs (`item.icon`), the chevron and the indent guide are decorative (`aria-hidden="true"`).
 - The rename field is named `Rename <label>` (`tree.renameLabel`); the loading row announces `Loading` once through the page's one live region.
 - Double-click is never the only way: `item-double-click` duplicates an action the app also offers through `item-click`, `Enter` or the row actions.
-- WAI-ARIA patterns: `tree`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tree`.
 
 ## Right-to-left
 

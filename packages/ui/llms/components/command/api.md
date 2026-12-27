@@ -2,6 +2,8 @@
 
 > The sections of [Command](../command.md) this page holds in full: the API of each part.
 
+The root ships a compound API via `index.ts` (`Object.assign` attaches every sub-component; vue-tsc emits `index.d.ts`). Root binding is PascalCase `Command`.
+
 ## Command.Input
 
 Import: `import CommandInput from '@aziontech/ui/command-input'`

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/closing-call-to-action-section.jso
 
 - Import: `import ClosingCallToActionSection from '@aziontech/ui/closing-call-to-action-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [closing-call-to-action-section.json](closing-call-to-action-section.json)
 
 `variant` picks the layout only: `panel` (the default) sets the copy and its actions on one surface, over a short closing frame; `primary` is the loud close, one centred ask on the canvas under a pixelated texture whose waves keep travelling, over a tall closing frame. Both take the same copy, the same two actions and an optional copyable shell `command` set before the actions. `frame` draws the closing frame alone, with no ask: the close of a page whose last band already carries its own action. `hatch` turns the closing frame off when another closing band stacks directly below and draws the shared one (`site-page` sets it for stacked closings). In `primary`, `audiences` turns the ask into a switch between ways in (a person or an agent): each audience swaps in its own copyable line and actions, and a typed line (`typedLead` + `typedWords`) loops under them; the switch block loads on demand, only when `audiences` is set.
@@ -104,7 +105,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the call-to-action layout and the closing frame height
 - `primary`: the call to action takes its `primary` register with a pixelated `texture` in its `background` slot; its waves stop under reduced motion (owned by `texture`)
 - `frame`: only the tall closing frame renders, whatever the copy; `hatch` does not apply

@@ -10,10 +10,7 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import {
-    sampleDataStreamScopes as scopeOptions,
-    sampleDataStreamSources as sourceOptions
-  } from './edit-resource.sample'
+  import { dataStreamScopes, dataStreamSources } from './edit-resource.resource-options'
   import { useDataStreamContext } from './edit-resource.use-data-stream'
 
   export interface DataStreamSourceGroupProps {
@@ -28,10 +25,11 @@
   const { form, errors, saving, clear } = useDataStreamContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const sourceOptions = computed(() => dataStreamSources(copy.value))
+  const scopeOptions = computed(() => dataStreamScopes(copy.value))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
-  const sourceLabel = labelOf(sourceOptions)
 </script>
 
 <template>
@@ -54,7 +52,7 @@
                 v-model="form.source"
                 size="large"
                 class="w-full"
-                :display-value="sourceLabel"
+                :display-value="labelOf(sourceOptions)"
                 :readonly="saving"
                 @update:model-value="clear('source')"
               >

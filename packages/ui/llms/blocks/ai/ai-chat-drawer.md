@@ -1,11 +1,11 @@
 # AiChatDrawer (`ai/ai-chat-drawer`)
 
-> The generative AI assistant in a right-side drawer over a resource page, so the reader asks about what they are looking at without leaving it: a workload page (`PageHeader` with an Agent `Button`, the name the console header gives the assistant, a `Card` of `KeyValueList` with a `StatusIndicator`) beside a medium `Drawer` that is not modal from `lg` (no overlay), so the page stays readable, and modal below `lg`, where it covers the page, whose `PanelHeader` holds `DrawerTitle`, a Preview `Tag`, New chat and the drawer's own close button. Inside, an `EmptyState` with support prompts about this workload (`SuggestionGroup`), then a `Conversation` with the reader's prompts in bubbles at the inline end and plain-text responses that think (`Reasoning`), stream (`StreamingResponse` with site-name citation chips) and carry Copy, Read aloud, Share and More (with Good response, Bad response, Try again and Branch in new chat) with a `Sources` pill under the answer, prompts with Copy and Edit, and `ResponseBranches` over their versions, and a `PromptInput` pill floating at the foot with the disclaimer until the first message, the thread on the canvas. Built from `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `ChatMessage`, `Conversation`, `PromptInput`, `IconButton`, `ResponseBranches` and `FeedbackReasonDialog`. Takes TanStack AI's `useChat` messages as they are. Two scoped slots let the app show its own components: `#tool` draws your view of a tool's result under its `ToolCall` row (a `StatTileGroup`), and `#structured` draws a structured answer in place of its JSON (a `KeyValueList`); a model's own view, a `render_ui` tree, draws in the same slots with `GenerativeView`. A page body for ConsoleLayout, rendered in its default slot; inside ConsoleLayout on a wide screen the same conversation can go in the layout's tools region (`v-model:tools-open`) instead.
+> The AI assistant in a drawer beside a resource page, so people ask about what they are looking at and keep it in view. On a phone the drawer covers the page. Use it for help with one resource. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.
 
 - Surface: app
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
@@ -67,7 +67,7 @@ The block draws every tool call as a `ToolCall` row with its input and output as
   <template #structured="{ part, data }">
     <AiChatStructuredFields
       :data="data"
-      :fields="sampleDiagnosisFields"
+      :fields="diagnosisFields"
       :streaming="part.status === 'streaming'"
       aria-label="Diagnosis"
     />
@@ -109,13 +109,13 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `modes`, `contexts`, `toggles`, `accessModes`, `workload`, `v-model:open`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `toggles`, `accessModes`, `workload`, `v-model:open`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
 Slot: `tool`, `structured`.
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model, no server and no key.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
 
 Every prop, event and type, with the go-live code: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#data).
 
@@ -136,7 +136,15 @@ Every prop, event and type, with the go-live code: [ai-chat-drawer/api.md](ai-ch
 
 ## Copy
 
-In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
+- **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
+- **Drawer title:** `AI assistant`, with the Preview tag while in preview.
+- **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
+- **Placeholder:** "Ask about <resource>".
+- **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
+- Errors, loading and feedback strings follow `ai/ai-chat` and `skills/azion-ui-microcopy`.
+- **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
+- **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Try again; `The structured answer failed`.
 
 ## Accessibility
 
@@ -149,7 +157,7 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 
 ## States
 
-- Empty: the drawer open with `messages` left out, on the empty state with three support prompts about storefront.
+- Empty: the drawer open with `messages` left out, on the empty state with the prompts in `suggestions`.
 - Streaming: `loading` with a response part-way written about the errors of the workload behind the drawer.
 - Error: `error` set: a failed response with its partial text and Try again.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
@@ -168,14 +176,29 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 ## Variants
 
 - `Empty` — primary (the files below)
-- `Streaming` — The drawer open on a response streaming in about the 502 errors of the workload behind it, with the caret, Stop in the composer and the busy region.
-- `Error` — A response that failed mid-stream inside the drawer: the partial text, the error line and Try again.
-- `LongThread` — Six earlier turns about the workload in the narrow drawer: the log opens on the newest response and Scroll to the latest message returns after scrolling up.
-- `ToolViews` — A response about the workload's 502 errors where the app draws its own views: the metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with the `AiChatStructuredFields` part, a `KeyValueList`, in place of its JSON.
-- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button) under its row and a structured diagnosis whose data is a tree; the button's action goes through the app's allow-list.
+- `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.
+- `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
+- `LongThread` — Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.
+- `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
+- `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
 
 Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer", { variant })`, or the file under `blocks/ai/ai-chat-drawer/variants/`.
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add ai/ai-chat-drawer`, or read every file on [ai-chat-drawer/code.md](ai-chat-drawer/code.md).
+
+- `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` (`Empty`)
+- `blocks/ai/ai-chat-drawer/sample.ts`
+- `blocks/ai/ai-chat-drawer/parts/ai-chat-connection-status.vue`
+- `blocks/ai/ai-chat-drawer/parts/ai-chat-media-segment.vue`
+- `blocks/ai/ai-chat-drawer/parts/ai-chat-structured-fields.vue`
+- `blocks/ai/ai-chat-drawer/parts/ai-chat-tool-segment.vue`
+- `blocks/ai/ai-chat-drawer/parts/ai-chat-turn.vue`
+- `blocks/ai/ai-chat-drawer/parts/drawer-chat-composer.vue`
+- `blocks/ai/ai-chat-drawer/parts/drawer-chat-header.vue`
+- `blocks/ai/ai-chat-drawer/parts/drawer-chat-start.vue`
+- `blocks/ai/ai-chat-drawer/parts/workload-overview.vue`
+- `blocks/ai/ai-chat-drawer/chat-drawer-copy.ts`
+- `blocks/ai/ai-chat-drawer/chat-drawer-workload.ts`
+- `blocks/ai/ai-chat-drawer/composables/use-drawer-composer-focus.ts`

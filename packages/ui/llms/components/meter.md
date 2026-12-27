@@ -15,7 +15,8 @@ json_url: https://design.azion.run/components/meter.json
 
 - Import: `import Meter from '@aziontech/ui/meter'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [meter.json](meter.json)
 
 ## Usage

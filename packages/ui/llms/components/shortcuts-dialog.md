@@ -89,7 +89,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 ## States
 
-- Visual states: `closed`, `open`
 - `data-state` on the root: `open` | `closed` (from `dialog`)
 - The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows the `ListState` empty state (test id `<testId>__state`) with the catalog text.
 - The dialog's `shortcut` entry follows the prop: when it changes, the old keys stop working and the new ones start.
@@ -102,11 +101,10 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - ARIA: `role="dialog"`, `aria-modal`, named by its title (`DialogTitle`, an `h2`). Each group is a `div role="group"` with `aria-labelledby` pointing at its `h3` heading (no region landmark per group); each row is a `dt` (the action) and a `dd` (the keys) in a `dl`, so a screen reader reads the action, then the keys as `Kbd` text. List rows carry no `aria-keyshortcuts`; the keys are read as `Kbd` text.
 - The control in the `trigger` slot carries `aria-keyshortcuts` for the `shortcut` keys. `DialogTrigger` forwards only `aria-haspopup` and `aria-expanded`, so the consumer sets it with `toAriaKeyshortcuts(shortcut)`; the Default example shows it.
 - Touch: the trigger slot carries the touch target; the list itself has no controls besides the close button (44 px from `dialog`).
-- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`.
 
 ## Right-to-left
 
-- Icons: none.
 - User data: keys render `dir="ltr"` inside `Kbd`; labels follow the page direction.
 
 ## Responsive
@@ -114,7 +112,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Container queries: none: the dialog owns its width (`medium`).
 - Narrow: rows keep the label and the keys on one line and wrap the label; the body scrolls inside the dialog.
 - Touch: the list opens from the `trigger` slot on touch screens, where there is no `?` key.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

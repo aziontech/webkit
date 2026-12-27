@@ -1,6 +1,6 @@
 ---
 title: "Conversation History"
-description: "The chat list of an assistant, in a side panel or a `Drawer` on phones: rows grouped by last activity (Today, Yesterday, Previous 7 days, Previous 30 days, Older) or by status (Working, Settled), the open one current,…"
+description: "The chat list of an assistant, in a side panel or a `Drawer` on phones."
 import: "@aziontech/ui/conversation-history"
 structure: monolithic
 stability: ga
@@ -139,8 +139,7 @@ Props, events and slots, with their types and defaults: [conversation-history/ap
 
 - Container queries: none; it fills the width it is given (`w-full`) and the height of its panel (`min-h-full`), never narrower than 12rem (192 px): in a `Resizable.Pane` it follows the pane as it is dragged or moved with the arrow keys.
 - Narrow: titles, branches and descriptions truncate on one line, with the full title in a `Tooltip` while it is cut off.
-- Touch: rows are 44 px tall on coarse pointers (rich rows stay 56 px); row and project actions are always shown and keep their 40 px touch targets; the pull requests button is drawn 28 px and has a 44 × 44 px hit area. A tooltip opens on a long press.
-- Reflow: no horizontal scroll at 320 px.
+- Touch: rows are 44 px tall on coarse pointers (rich rows stay 56 px); row and project actions are always shown and answer across 44 px; the pull requests button is drawn 28 px and has a 44 × 44 px hit area. A tooltip opens on a long press.
 
 ## Internationalization
 

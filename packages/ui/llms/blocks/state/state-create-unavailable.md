@@ -1,11 +1,11 @@
 # StateCreateUnavailable (`state/state-create-unavailable`)
 
-> What a create route renders when the resource cannot be created there (no form in the app, or no create endpoint in the API): the route's PageHeader, then a flush Card with an EmptyState saying what cannot be done and why, Back to Resources and Documentation, and, when another way in exists, a Via CLI row with the command and a CopyButton. Never a form that cannot submit or an error page. A page body for ConsoleLayout.
+> What a create route shows when the resource cannot be created there: what is missing, why, a way back, the docs and, when it exists, the CLI command. Use it when the app has no form or the API has no create endpoint. For an empty list that can create, use `state/state-first-use`.
 
 - Surface: app
 - Source: `blocks/state/state-create-unavailable/state-create-unavailable.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-create-unavailable")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Button](../../components/button.md), [Card](../../components/card.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), `InputGroupRoot`, [Item](../../components/item.md), [PageHeader](../../components/page-header.md)
 - Skills: `azion-ui-states`, `azion-ui-create-surface`, `azion-ui-microcopy`
 
@@ -62,6 +62,7 @@ A `Via CLI` row with the command in a read-only monospace `Input` and a `CopyBut
 | `backHref` | `string` | The list (`/resources`). |
 | `backLabel` | `string` | The way back (`Back to Resources`). |
 | `docsHref` | `string` | Documentation, in a new tab. |
+| `labels` | `CreateUnavailableLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -98,7 +99,7 @@ A `Via CLI` row with the command in a read-only monospace `Input` and a `CopyBut
 ## Variants
 
 - `Default` — primary (the files below)
-- `NoEndpoint` — No create endpoint: Resources can't be created yet, no surface can add one, existing ones stay editable; no CLI row.
+- `NoEndpoint` — No CLI row, because no surface can create one yet; existing ones stay editable. Use it when the API has no create endpoint.
 
 Each variant is the same screen in another state: `get_block("state/state-create-unavailable", { variant })`, or the file under `blocks/state/state-create-unavailable/variants/`.
 

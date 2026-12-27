@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/illustration.json
 
 - Import: `import Illustration from '@aziontech/ui/illustration'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [illustration.json](illustration.json)
 
 ## Usage
@@ -54,22 +55,20 @@ Every drawing in the illustration folder is a registered scene, so any name in t
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<Illustration>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Illustration` scene.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Illustration>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Illustration` scene.
 
 ## When to use
 
-- Use Illustration for a static official scene.
-- An empty state, error page, onboarding step, or marketing tile needs a diagrammatic illustration of a product concept (a deploy, a request path, a connected service).
-- The same concept appears on more than one screen and must be the same drawing every time.
-- The artwork must scale to its container without rasterizing or re-exporting.
+- Only to keep a scene on an existing page that already names one, so the page does not break and the drawing stays the same everywhere it appears.
 
 ## When not to use
 
+- Any new page, empty state, onboarding step or marketing tile: show the product with a product visual (`ConsoleMockup`), or the idea with a `Diagram`.
 - A single glyph is enough: use an icon from `@aziontech/icons` (`<i class="az az-…">`).
 - The artwork is a brand mark (a client logo, a framework mark): those are brand assets, not illustrations.
-- The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout and may embed an `Illustration`.
+- The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout.
 - The graphic is a live data visualization: that is a chart, not an illustration.
-- The scene you need is not in the registry: no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
+- The scene you need is not in the registry: no new scene is added; use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
 
 ## Do
 
@@ -78,7 +77,7 @@ Every drawing in the illustration folder is a registered scene, so any name in t
 - Pick the scene that draws the claim next to it, not the one whose filename matches the page title.
 - Find the names in `llms/foundations/illustrations.md` (installed under `node_modules/@aziontech/ui/llms/`), the MCP tool `list_assets` (`kind: "illustration"`) or the Assets example. Never guess a name from a file name or a page title: an unknown name renders the placeholder.
 - No scene is added any more. The registry is closed: the test still fails if a drawing is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
-- Leave `<Illustration />` unnamed where a scene is still being drawn: the placeholder frame reserves the space and reads as unfinished on the screen, which is louder than a gap nobody notices.
+- The placeholder frame is what a missing or unknown `name` draws. It means the page still needs a picture: replace it with a product visual, never ship it.
 
 ## Common mistakes
 
@@ -88,7 +87,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Related
 
-- [empty-state](empty-state.md): the surrounding layout (illustration + title + description + actions); reach for it first and put an `Illustration` inside it.
+- [empty-state](empty-state.md): the layout of an empty region (adornment, title, description, actions); give it an icon, not an illustration.
 - [flow-diagram](flow-diagram.md): a real interactive node/edge diagram driven by data; `Illustration` is decorative and static by comparison.
 - [skeleton](skeleton.md): the loading placeholder; an illustration is never a loading state.
 - [brand](brand.md): the Azion mark; an illustration never draws it.

@@ -1,4 +1,4 @@
-import type { DataStreamRecord } from './edit-resource.use-data-stream'
+import { blankDataStream, type DataStreamRecord } from './edit-resource.use-data-stream'
 
 /** One input of an API v6 data stream: where its records come from. The names inside an entry are not pinned yet; the form's own names stand in. */
 export type AzionDataStreamInput = Pick<
@@ -36,32 +36,6 @@ export interface AzionDataStream {
   outputs: AzionDataStreamOutput[]
 }
 
-const blankRecord = (): DataStreamRecord => ({
-  name: '',
-  active: false,
-  source: '',
-  scope: 'all',
-  workloads: '',
-  sampling: false,
-  samplingRate: 0,
-  template: '',
-  templateName: '',
-  dataSet: '',
-  connector: '',
-  url: '',
-  payloadFormat: '',
-  lineSeparator: '',
-  headers: [],
-  bootstrapServers: '',
-  topic: '',
-  bucket: '',
-  region: '',
-  accessKey: '',
-  secretKey: '',
-  analyticsUrl: '',
-  apiKey: ''
-})
-
 const outputOf = (record: DataStreamRecord): AzionDataStreamOutput | null => {
   switch (record.connector) {
     case 'standard':
@@ -95,7 +69,7 @@ export const toDataStreamRecord = (stream: AzionDataStream): DataStreamRecord =>
   const [output] = stream.outputs
   const { type, ...destination } = output ?? { type: '' }
   return {
-    ...blankRecord(),
+    ...blankDataStream(),
     name: stream.name,
     active: stream.active,
     ...input,

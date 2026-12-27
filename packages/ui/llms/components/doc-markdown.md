@@ -112,7 +112,7 @@ You need an Acme account. Run \`acme login\` first.
 
 ## Accessibility
 
-- Semantics: headings are real `h1`–`h4` (`DocHeading`) in source order with unique ids; lists are `ul` / `ol`; a pipe table renders as the Azion UI `Table`, so a docs table looks like an app table; a rule is `hr`; a quote is `blockquote`.
+- Semantics: headings are real `h1`–`h4` (`DocHeading`) in source order with unique ids; lists are `ul` / `ol`; a pipe table renders as the Azion UI `Table` (`role="table"`, `columnheader` and `cell` roles, bordered, lines wrapping, its own focusable horizontal scroll region), so a docs table looks like an app table; a rule is `hr`; a quote is `blockquote`.
 - Keyboard map: no keyboard handling of its own; links, heading anchors, tabs, accordions and code copy buttons are the mounted components' and follow their maps.
 - Links: an external link announces `(opens in a new tab)` through a visually hidden suffix; link text is the author's.
 - Pattern: native document semantics; no WAI-ARIA APG widget of its own.
@@ -122,7 +122,6 @@ You need an Acme account. Run \`acme login\` first.
 ## Right-to-left
 
 - Icons: none of its own; the mounted components mirror their glyphs.
-- Keyboard: none of its own.
 - User data: the source text renders as is; code renders inside `DocCodeGroup`, which isolates its direction; a formula is `dir="ltr"`.
 
 ## Responsive

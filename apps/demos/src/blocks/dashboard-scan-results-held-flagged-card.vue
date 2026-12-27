@@ -8,8 +8,8 @@
   import type { ScanResultsSummary } from './dashboard-scan-results.vue'
 
   export interface HeldFlaggedCardProps {
-    /** The summary figures; null holds the skeleton. */
-    summary: ScanResultsSummary | null
+    /** The summary figures; left out, each count reads as a dash. */
+    summary?: ScanResultsSummary
     /** The period is loading. */
     loading: boolean
     /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
@@ -20,7 +20,10 @@
     labels?: Partial<ScanResultsCopy>
   }
 
-  const props = withDefaults(defineProps<HeldFlaggedCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<HeldFlaggedCardProps>(), {
+    summary: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'view-held': [event: MouseEvent]
@@ -28,6 +31,9 @@
   }>()
 
   const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
+
+  const count = (key: keyof ScanResultsSummary) =>
+    props.summary ? props.formatCount(props.summary[key]) : '–'
 </script>
 
 <template>
@@ -44,7 +50,7 @@
           class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
         />
         <div
-          v-else-if="loading || !summary"
+          v-else-if="loading"
           aria-busy="true"
           class="flex flex-col gap-(--spacing-sm)"
         >
@@ -61,7 +67,7 @@
         >
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
             <p class="text-pretty text-body-sm text-(--text-default)">
-              {{ copy.heldSentence(formatCount(summary.held), formatCount(summary.heldLast24h)) }}
+              {{ copy.heldSentence(count('held'), count('heldLast24h')) }}
             </p>
             <Button
               variant="link"
@@ -71,12 +77,7 @@
           </div>
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
             <p class="text-pretty text-body-sm text-(--text-default)">
-              {{
-                copy.alertsSentence(
-                  formatCount(summary.alertsOpen),
-                  formatCount(summary.alertsTotal)
-                )
-              }}
+              {{ copy.alertsSentence(count('alertsOpen'), count('alertsTotal')) }}
             </p>
             <Button
               variant="link"

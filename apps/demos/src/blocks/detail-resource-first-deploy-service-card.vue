@@ -6,7 +6,7 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
-  import type { FirstDeployService } from './detail-resource.sample'
+  import type { FirstDeployService } from './detail-resource.resource-types'
   import SummaryCreated from './detail-resource-summary-created.vue'
   import SummaryFact from './detail-resource-summary-fact.vue'
   import SummaryFacts from './detail-resource-summary-facts.vue'

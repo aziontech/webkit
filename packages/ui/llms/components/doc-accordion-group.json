@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The FAQ and \"expand for detail\" block of a documentation page. Each `DocAccordion` child renders its own trigger from its `title` and its body in the panel, inside the group's `Accordion`, so an author writes only titles and prose; the group never reads its slot (`CODE_QUALITY.md` § 3.6). It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size=\"large\"`.",
+ "purpose": "The FAQ and \"expand for detail\" block of a documentation page. Each `DocAccordion` child renders its own trigger from its `title` and its body in the panel, inside the group's `Accordion`, so an author writes only titles and prose; the group never reads its slot. It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size=\"large\"`.",
  "setup": null,
  "useWhen": [
   "Use DocAccordionGroup only inside documentation pages (Markdown AccordionGroup); product UI uses Accordion.",

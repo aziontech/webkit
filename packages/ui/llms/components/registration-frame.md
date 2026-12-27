@@ -86,7 +86,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-borders` carries the RESOLVED, space-separated logical side list (`top`, `end`, `bottom`, `start`; `flush` already subtracted), or `none`; a deprecated physical value is written as its logical name
 - `data-marks` carries the RESOLVED, space-separated logical corner list (`top-start`, `top-end`, `bottom-start`, `bottom-end`), or `none`
 - `data-hatch` present when the hatch texture is drawn, or when a consumer sets it: a component that paints its own texture inside the frame keeps the attribute on this root

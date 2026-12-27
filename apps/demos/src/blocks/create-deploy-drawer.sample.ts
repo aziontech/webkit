@@ -6,6 +6,7 @@ import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
 import rileyCarterAvatar from '@aziontech/ui/assets/placeholder-avatar-7.jpg'
 import chrisTaylorAvatar from '@aziontech/ui/assets/placeholder-avatar-8.jpg'
 
+import type { DeployDrawerBoundProject } from './create-deploy-drawer.types'
 import type {
   DeployDrawerDependency,
   DeployDrawerDomainGroup,
@@ -465,6 +466,14 @@ export const sampleDefaultValues: Partial<DeployDrawerValues> = {
   projectId: '1020655'
 }
 
+export const sampleDeployTargets = {
+  resources: sampleResources,
+  projectGroups: sampleProjectGroups,
+  newProject: sampleNewProject,
+  environments: sampleEnvironments,
+  impacted: sampleImpacted
+}
+
 export interface DeployDrawerEnvironmentEntry {
   name: string
   description: string
@@ -869,14 +878,6 @@ export const sampleProjectEnvironments: DeployDrawerProjectEnvironment[] = [
     setting: { name: 'project-01-preview', shared: false, projects: [] }
   }
 ]
-
-/** A project the service is already bound to. */
-export interface DeployDrawerBoundProject extends DeployDrawerProject {
-  /** Stable key. */
-  id: string
-  /** The environment it last deployed to; empty for none. */
-  environment: string
-}
 
 export const sampleBoundProjects: DeployDrawerBoundProject[] = [
   {

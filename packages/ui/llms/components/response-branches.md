@@ -1,6 +1,6 @@
 ---
 title: "Response Branches"
-description: "Pages through alternative versions of one assistant response or one edited prompt: after Try again, after the reader edits a prompt, or when the model returned several candidates, the message shows one version at a ti…"
+description: "Pages through alternative versions of one assistant response or one edited prompt."
 import: "@aziontech/ui/response-branches"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/response-branches.json
 
 - Import: `import ResponseBranches from '@aziontech/ui/response-branches'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [response-branches.json](response-branches.json)
 
 ## Usage
@@ -119,10 +119,8 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: the pager stays one row (two 28 px buttons and a short `2/3` counter, written left to right in every direction).
 - Touch: buttons are `IconButton` small, with the invisible hit area of `IconButton` that makes the target 44 px on coarse pointers.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

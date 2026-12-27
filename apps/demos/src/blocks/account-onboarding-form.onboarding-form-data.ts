@@ -1,7 +1,9 @@
 import type { PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
+import type { SelectOptionItem } from '@aziontech/ui/select'
 
 import type { OnboardingFormCopy } from './account-onboarding-form.onboarding-form-copy'
 import type {
+  OnboardingFormAccount,
   OnboardingFormAddress,
   OnboardingFormBillingPeriod
 } from './account-onboarding-form.vue'
@@ -106,6 +108,12 @@ export const blankAddress: OnboardingFormAddress = {
   line2: ''
 }
 
+export const blankAccount: OnboardingFormAccount = {
+  email: '',
+  address: blankAddress,
+  cardLast4: ''
+}
+
 export const blankCard = (): PaymentCardFormValue => ({
   number: '',
   expiry: '',
@@ -150,4 +158,26 @@ export const onboardingStepsOf = (
   },
   { id: 'plan', title: copy.planStepTitle, description: copy.planStepDescription },
   { id: 'profile', title: copy.profileStepTitle, description: copy.profileStepDescription }
+]
+
+export const countryOptions: SelectOptionItem[] = [
+  { value: 'Brazil', label: 'Brazil' },
+  { value: 'Canada', label: 'Canada' },
+  { value: 'Germany', label: 'Germany' },
+  { value: 'Japan', label: 'Japan' },
+  { value: 'United Kingdom', label: 'United Kingdom' },
+  { value: 'United States', label: 'United States' }
+]
+
+export const stateOptions: SelectOptionItem[] = [
+  { value: 'California', label: 'California' },
+  { value: 'New York', label: 'New York' },
+  { value: 'Texas', label: 'Texas' },
+  { value: 'Washington', label: 'Washington' }
+]
+
+export const cityOptions: SelectOptionItem[] = [
+  { value: 'Los Angeles', label: 'Los Angeles' },
+  { value: 'San Diego', label: 'San Diego' },
+  { value: 'San Francisco', label: 'San Francisco' }
 ]

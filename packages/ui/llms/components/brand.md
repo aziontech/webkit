@@ -83,7 +83,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop
 - `data-size` mirrors the `size` prop
 - `data-treatment` mirrors the `treatment` prop

@@ -14,13 +14,6 @@
   import { computed, ref, useId } from 'vue'
 
   import { BREAKDOWN_COPY, type BreakdownCopy } from './dashboard-breakdown.breakdown-copy'
-  import {
-    sampleContributors,
-    sampleKpis,
-    samplePeriods,
-    sampleSeries,
-    sampleSplit
-  } from './dashboard-breakdown.sample'
   import ContributorsTable from './dashboard-breakdown-contributors-table.vue'
   import SpendCard from './dashboard-breakdown-spend-card.vue'
 
@@ -69,15 +62,15 @@
   export type BreakdownDashboardLabels = Partial<BreakdownCopy>
 
   export interface BreakdownDashboardProps {
-    /** The summary tile figures. Left out, the sample renders. */
+    /** The summary tile figures. Left out, every tile reads as a dash. */
     kpis?: BreakdownDashboardKpis
-    /** The months of Spend by category, one per point of each series. Left out, the sample renders. */
+    /** The months of Spend by category, one per point of each series. */
     periods?: string[]
-    /** Monthly spend, one series per category. Left out, the sample renders. */
+    /** Monthly spend, one series per category. Left out, the card shows its empty state. */
     series?: ChartSeries[]
-    /** This month's spend by category, one value per series. Left out, the sample renders. */
+    /** This month's spend by category, one value per series. Left out, the card shows its empty state. */
     split?: ChartSeries[]
-    /** The resources that cost the most this month. Left out, the sample renders. */
+    /** The resources that cost the most this month. Left out, the card shows its empty state. */
     contributors?: BreakdownDashboardContributor[]
     /** The period is loading: every tile, chart and the table show their skeleton. */
     loading?: boolean
@@ -88,11 +81,11 @@
   }
 
   const props = withDefaults(defineProps<BreakdownDashboardProps>(), {
-    kpis: undefined,
-    periods: undefined,
-    series: undefined,
-    split: undefined,
-    contributors: undefined,
+    kpis: () => ({}),
+    periods: () => [],
+    series: () => [],
+    split: () => [],
+    contributors: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -124,25 +117,18 @@
   ])
 
   const blocked = computed(() => props.loading || props.error !== '')
-  const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const chartPeriods = computed(() => props.periods ?? (blocked.value ? [] : samplePeriods))
-  const series = computed(() => props.series ?? (blocked.value ? [] : sampleSeries))
-  const split = computed(() => props.split ?? (blocked.value ? [] : sampleSplit))
-  const contributors = computed(
-    () => props.contributors ?? (blocked.value ? [] : sampleContributors)
-  )
   const nothing = computed(
     () =>
       !blocked.value &&
-      series.value.length === 0 &&
-      split.value.length === 0 &&
-      contributors.value.length === 0 &&
-      Object.values(kpis.value).every((kpi) => !kpi?.value)
+      props.series.length === 0 &&
+      props.split.length === 0 &&
+      props.contributors.length === 0 &&
+      Object.values(props.kpis).every((kpi) => !kpi?.value)
   )
   const exportable = computed(
     () =>
       !blocked.value &&
-      (series.value.length > 0 || split.value.length > 0 || contributors.value.length > 0)
+      (props.series.length > 0 || props.split.length > 0 || props.contributors.length > 0)
   )
 
   const periodOptions = computed(() => [
@@ -184,18 +170,18 @@
     'spend-by-category': {
       columns: () => [
         ...csvColumns({ month: copy.value.csvMonth }),
-        ...series.value.map((entry) => ({ id: entry.id, header: entry.name }))
+        ...props.series.map((entry) => ({ id: entry.id, header: entry.name }))
       ],
       rows: () =>
-        chartPeriods.value.map((month, index) => ({
+        props.periods.map((month, index) => ({
           month,
-          ...Object.fromEntries(series.value.map((entry) => [entry.id, entry.values[index] ?? '']))
+          ...Object.fromEntries(props.series.map((entry) => [entry.id, entry.values[index] ?? '']))
         }))
     },
     'current-split': {
       columns: () => csvColumns({ category: copy.value.csvCategory, amount: copy.value.csvSpend }),
       rows: () =>
-        split.value.map((entry) => ({ category: entry.name, amount: entry.values[0] ?? '' }))
+        props.split.map((entry) => ({ category: entry.name, amount: entry.values[0] ?? '' }))
     },
     'top-contributors': {
       columns: () =>
@@ -207,7 +193,7 @@
           share: copy.value.csvShare,
           change: copy.value.csvChange
         }),
-      rows: () => contributors.value
+      rows: () => props.contributors
     }
   }
 
@@ -361,7 +347,7 @@
         >
           <Chart
             :series="series"
-            :labels="chartPeriods"
+            :labels="periods"
             :format-value="formatters.spend"
             :empty-title="copy.noSpendInRange"
             :empty-description="copy.noSpendInRangeDescription"

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/logo-wall.json
 
 - Import: `import LogoWall from '@aziontech/ui/logo-wall'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [logo-wall.json](logo-wall.json)
 
 The cells are `card-grid` frame cells, so the wall draws the same hairlines and registration marks as every other framed band on the page. A linked cell is the whole square: on hover and focus a wash rises behind it, the mark lifts, and a `Read story` label slides in under it, so the wall doubles as the way into the case studies. Fill the `aside` slot and the band splits from `lg` up: the wall on the start edge, one of those customers speaking on the end edge on a padded canvas panel framed like the cells, a registration mark in each of its corners and one shared hairline at its seam with the wall, and the wall narrows from six columns to three to sit in half the width at the same cell size. Every cell is a perfect square in every layout, and the wall alone sets the band's height: the `aside` panel is size-contained from `lg` up, so its content never stretches a row, and the statement sits centred in it. Between `lg` and `xl` the wall is two columns wide, so its three rows are tall enough for a client sentence; from `xl` it is three columns, two rows. Set `variant` to `rectangle` and every cell becomes a 3:2 rectangle instead: beside `aside` the wall holds three columns from `lg`, so nine rectangles take exactly the height six squares do, and, like the square wall, it runs three columns below `sm`.
@@ -44,11 +45,11 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
     <template #aside>
       <Quote
         variant="signed"
-        logo="/logos/herospark.svg"
-        logo-alt="HeroSpark"
+        logo="/logos/acme.svg"
+        logo-alt="Acme"
         text="Azion transformed our operations, reducing costs and improving performance."
-        name="Mateus Leonardi"
-        job-title="CTO at HeroSpark"
+        name="Jane Doe"
+        job-title="CTO at Acme"
       />
     </template>
   </LogoWall>

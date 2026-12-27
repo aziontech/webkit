@@ -14,7 +14,7 @@
 | `maxHeight` | `string` | `''` | Max height (CSS length) of the scrolling viewport; the header stays on top. |
 | `ariaLabel` | `string` | `''` | Accessible name of the grid when no visible heading names it. |
 
-Two-way values (`v-model`, `v-model:selectedKeys`) are in [v-model](#v-model).
+Two-way values (`v-model`, `v-model:selectedKeys`) are in [v-model](../data-grid.md#v-model).
 
 ## Events
 

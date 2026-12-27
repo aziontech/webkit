@@ -2,17 +2,17 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The domains are loading: the card keeps its footer and the table shows its loading rows with aria-busy.",
+   "summary": "Use while the domains load: the table shows its loading rows and the footer keeps Add domain.",
    "file": "blocks/detail/detail-domains-card/variants/loading.vue"
   },
   {
    "name": "Empty",
-   "summary": "A resource with no domains: the table shows its empty state and the footer counts 0 domains beside Add domain.",
+   "summary": "Use when the resource has no domains: pass `[]`. The footer's Add domain stays the one way to add.",
    "file": "blocks/detail/detail-domains-card/variants/empty.vue"
   },
   {
    "name": "Error",
-   "summary": "The domains could not load: the table's failed state shows the message with Try again inside the card, and the footer keeps Add domain at its end.",
+   "summary": "Use when the domains could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/detail/detail-domains-card/variants/error.vue"
   }
  ],

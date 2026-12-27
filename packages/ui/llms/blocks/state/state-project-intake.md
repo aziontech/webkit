@@ -1,6 +1,6 @@
 # StateProjectIntake (`state/state-project-intake`)
 
-> The surfaces a project passes through when it is dropped on the page: the drop target (`FileDropzone` with `directories`, its title saying what dropping does and Choose a folder and Choose files `Button`s as the keyboard way in, only Choose files on a phone), then the full-screen Initializing overlay: an `UploadProgress` card in the flow listing the received files with their status in words (Done, the percentage while uploading, Waiting), Cancel and Try again, over the upload summary. A large drop lists only the files still moving (at most 50 rows) while the heading keeps the counts. UploadError shows a file that failed: its row carries the reason and Try again, and a danger `Alert` above sums it up with Try again. A home page, its empty state, a creation hub and a project detail page render the drop target (the project page swaps the copy for “We build a new version of web-app, then you choose where it goes live.”); the home page, its empty state and the creation hub render Initializing over themselves. DropZone is a page body inside the default slot of ConsoleLayout; Initializing covers the whole screen.
+> Deploy a project by dropping its folder on the page: the drop area with Choose a folder and Choose files, then a full-screen upload with the status of each file. Use it on Home, a create hub or a project page. For the run that follows, use `state/state-async-submit`.
 
 - Surface: app
 - Source: `blocks/state/state-project-intake/state-project-intake.vue` in `@aziontech/ui`
@@ -50,13 +50,14 @@ A danger `Alert` above the list says how many files failed and what to do, with 
 
 ## Data
 
-The block fetches and uploads nothing: it hands the chosen files to the page and renders the upload the page reports back. `ProjectIntakeUpload` and `ProjectIntakeProps` are exported from `state-project-intake.vue`, and `sample.ts` holds the two sample uploads the Initializing and UploadError variants pass.
+The block fetches and uploads nothing: it hands the chosen files to the page and renders the upload the page reports back. `ProjectIntakeUpload` and `ProjectIntakeProps` are exported from `state-project-intake.vue`, and `sample.ts` holds the uploads the variants pass.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `uploads` | `ProjectIntakeUpload[]` | The files of the upload, in order, with their status and progress. Set, the overlay replaces the drop target. |
 | `title` | `string` | The drop target's heading (`Drop or choose your project to deploy it`). |
 | `description` | `string` | What the drop target accepts. |
+| `labels` | `ProjectIntakeLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -68,6 +69,7 @@ To go live, start the upload on `select` and pass its progress back:
 
 ```vue
 <script setup lang="ts">
+  import { useProjectUpload } from '@/api'
   import StateProjectIntake from './state-project-intake.vue'
 
   const { uploads, start, retry, cancel } = useProjectUpload()
@@ -76,9 +78,9 @@ To go live, start the upload on `select` and pass its progress back:
 <template>
   <StateProjectIntake
     :uploads="uploads"
-    @select="(event, files) => start(files)"
-    @retry="(event, id) => retry(id)"
-    @cancel="(event, id) => cancel(id)"
+    @select="(_event, files) => start(files)"
+    @retry="(_event, id) => retry(id)"
+    @cancel="(_event, id) => cancel(id)"
   />
 </template>
 ```
@@ -103,7 +105,7 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `project-intake-copy.ts`; pass `labels` with any key (`{ chooseFiles: 'Escolher arquivos' }`) to replace it.
-- **Drop heading:** what the drop does, one line: `Drop your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
+- **Drop heading:** what the drop does, one line: `Drop or choose your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
 - **Drop lead:** what is accepted, full sentences: `A project folder, or the files inside one. We detect what it is built with.`
 - **Overlay heading:** one word for the phase: `Initializing`; `Upload paused` while a file has failed, with the danger `Alert` as the only summary of the failure. The `UploadProgress` header is the one place that counts the files; while paused it follows the heading: `Paused: 2 of 5 uploaded, 1 failed`.
 - **Overlay progress:** what is happening and how far, with a period: `Setting up your deployment. 2 of 5 files.`
@@ -123,6 +125,7 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 
 - DropZone: `uploads` left out; the drop target fills the page body with the drop message, Choose a folder and Choose files.
 - Initializing: `uploads` set; the overlay mid-upload, two files uploaded, the third uploading, two queued, each row with its status in words, path and size.
+- LargeDrop: `uploads` holds more than 50 files; only the ones still moving are listed, at most 50, and the summary keeps the full count.
 - UploadError: `uploads` holds a file with `status: 'error'`; one file failed, its row shows the reason and Try again, and a danger `Alert` above the list sums it up with Try again.
 
 ## Related
@@ -135,8 +138,9 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 ## Variants
 
 - `DropZone` — primary (the files below)
-- `Initializing` — The Initializing overlay mid-upload, held inside a layout-contained frame here so it does not cover the docs page: two files uploaded, the third uploading, two queued, in an `UploadProgress` card with each file's status in words, Cancel and the summary.
-- `UploadError` — A file fails mid-upload: its `UploadProgress` row shows the reason and Try again, a danger `Alert` above the card says one file could not be uploaded with Try again, and the rest keep going.
+- `Initializing` — Each file with its status and Cancel. Use it while the dropped files upload.
+- `UploadError` — The reason and Try again on the file, and an alert above the list. Use it when a file fails to upload.
+- `LargeDrop` — Lists only the files still moving, at most 50, and keeps the full count. Use it for a drop of more than 50 files.
 
 Each variant is the same screen in another state: `get_block("state/state-project-intake", { variant })`, or the file under `blocks/state/state-project-intake/variants/`.
 

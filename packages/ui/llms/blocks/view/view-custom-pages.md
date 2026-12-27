@@ -1,11 +1,11 @@
 # ViewCustomPages (`view/view-custom-pages`)
 
-> The Custom Pages screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`). The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the `CollectionControls` row (its filter over Name, Status and Connector, Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Try again, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `StatusIndicator` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.
+> The Custom Pages list of the console and its create and settings form, for the pages visitors see in place of an error code. Use it for that product, or copy its form for a resource made of repeated rows. For a plain list, use `view/view-table`.
 
 - Surface: app
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
@@ -62,7 +62,7 @@ Name and Active.
 
 ### I. Error pages band — `AttributeEditor`, `Select`, `Input`, `NumberInput` (required)
 
-`parts/custom-page-entries-group.vue`: one row per status code, with the code (`Select`, each code once), the connector (`Select` of the account's connectors), the path (starts with `/`), the cache TTL in seconds and the response code sent back. Add page takes the next unused code. At least one row.
+`parts/custom-page-entries-group.vue`: one row per status code, with the code (`Select`, each code once), the connector (`Select` of the account's connectors), the path (starts with `/`), the cache TTL in seconds and an optional response code that replaces the one the visitor receives. After a save press, a repeated code, a path that does not start with `/` or a missing connector turns the row invalid. Add page takes the next unused code. At least one row.
 
 ### J. Validation and save failure — `FieldError`, `Alert` (required)
 
@@ -70,21 +70,68 @@ Fields turn invalid only after a save press: a `FieldError` under each field, th
 
 ## Data
 
-The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
+The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; the page and the form never read it. With `customPages` left out the list is empty; the form in edit mode with no `customPage` and nothing loading opens blank, so check that the set exists before you render it. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
-List prop: `customPages`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `customPages` | `ViewCustomPagesRecord[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
+| `loading` | `boolean` | A request is in flight. |
+| `error` | `string` | Why the load failed; the danger `Alert` with Try again replaces the table. |
+| `defaultText` | `string` | Search text the filter starts with. |
+| `deleting` | `boolean` | The delete is in flight. |
+| `deleteError` | `string` | Why the delete was refused. |
+| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`. |
+| `labels` | `ViewCustomPagesLabels` | Copy that replaces the English defaults, key by key. |
 
-List event: `create`, `refresh`, `retry`, `row-action`, `delete`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create custom page, in the heading or the empty card. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `row-action` | `(event, { value, customPage })` | Edit or Clone in the row menu, or Enter on a focused row. |
+| `delete` | `(event, customPage)` | The delete dialog was confirmed. |
 
-Form prop: `mode`, `customPage`, `customPageId`, `connectors`, `loading`, `error`, `saving`, `saveError`.
+The form, `parts/custom-page-form.vue`, takes:
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `mode` | `'create' \| 'edit'` | The create page or the settings page. |
+| `customPage` | `ViewCustomPagesFormValues` | The saved page (edit) or the starting values (create). |
+| `customPageId` | `string` | The ID shown beside the title. |
+| `connectors` | `ViewCustomPagesConnectorOption[]` | The account's connectors, for the connector column. |
+| `loading` | `boolean` | The page is loading: skeleton bands. |
+| `error` | `string` | Why it could not load: a danger `Alert` with Try again. |
+| `saving` | `boolean` | The save is in flight: the fields lock and the primary action spins. |
+| `saveError` | `string` | Why the save failed, under the title with Try again. |
 
 The form emits `submit(event, values)` only once the values pass `customPageErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
-Every prop, event and type, with the go-live code: [view-custom-pages/api.md](view-custom-pages/api.md#data).
-
 ## Live on API v6
 
-In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#live-on-api-v6).
+The review of the console against API v6 names no path for Custom Pages, so every path below is not pinned yet. Take each one from the API reference before the screen goes live.
+
+| Block surface | Request | Path |
+| --- | --- | --- |
+| List (`customPages`, `fetch`) | List custom pages, paged on the server | not pinned yet |
+| Delete (`delete`) | Delete one custom page | not pinned yet |
+| Settings (`customPage`) | Read one custom page | not pinned yet |
+| Create (`submit`, `create`) | Create a custom page | not pinned yet |
+| Settings (`submit`, `edit`) | Update a custom page | not pinned yet |
+| Connectors (`connectors`) | List the account's connectors | not pinned yet |
+
+An adapter beside the page maps the API onto the block's shape. The field names in the second column are the workspace API's names before v6 and must be checked against the pinned contract.
+
+| Block field | API field (to confirm on v6) | When the API has no such field |
+| --- | --- | --- |
+| `id`, `name`, `active` → `status` | `id`, `name`, `active` | Required. |
+| `pages[].code` | `pages[].code` (`400` … `504`, `default`) | An unknown code prints the code; add it to `ERROR_CODES`. |
+| `pages[].connector` | `pages[].page.attributes.connector` | Required. |
+| `pages[].path` | `pages[].page.attributes.uri` | Required. |
+| `pages[].ttl`, `pages[].responseCode` | `pages[].page.attributes.ttl`, `custom_status_code` | Keep the column; record the gap. The block does not drop a column to match the API. |
+| `codes`, `connector`, `connectorId` (list) | derived from `pages[]` and the connector names | Derived in the adapter. |
+| `lastEditor`, `modifiedAt` | `last_editor`, `last_modified` | Show the muted dash of `TableCellTime`; do not hide the column. |
+
+The screen keeps its full standard when the API lacks a field; it does not degrade to mirror the gap.
 
 ## Do
 
@@ -123,7 +170,7 @@ In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#liv
 
 ## States
 
-- List: the sample custom pages, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
+- List: the sets passed in `customPages`, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no custom pages (`[]`); a flush card with one `EmptyState` and the only Create custom page.
@@ -142,14 +189,14 @@ In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#liv
 ## Variants
 
 - `List` — primary (the files below)
-- `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place.
-- `Empty` — An account with no custom pages left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create custom page.
-- `NoMatch` — A search that matches no custom page: the token stays in the filter and the table's empty slot says No matching custom pages with Clear filters.
-- `Create` — The create page body: Create custom page with a blank name and one 404 row, the persistent centred SaveBar with Cancel and Create custom page; a save press flags the empty Name and the row with no connector, and emits submit only once the form is valid.
-- `Settings` — A custom page set's settings, titled with its name, its Active tag and ID: five rows (404, 500, 502, 503 and 504) served from the site-assets connector, the 404 cached for 300 seconds and two codes answered as 503; Discard and Save appear only once a field changes.
-- `SettingsLoading` — The custom page set is still arriving: the settings heading stays and skeleton bands stand in for the form.
-- `SaveError` — A create that failed: a danger Alert under the title says the custom page was not created, with Try again, and every row stays as typed.
+- `Loading` — Use while the first request runs: pass `loading` with no rows.
+- `Error` — Use when the custom pages could not load: pass the message in `error`, and answer `retry`.
+- `Empty` — Use when the account has no custom pages: pass `[]`. The empty state holds the one Create.
+- `NoMatch` — Use to check a filter that hides every row: the token stays and Clear filters brings the rows back.
+- `Create` — Use to create a set: `mode="create"` on the form part, with a blank name and one row for code 404.
+- `Settings` — Use to edit a set: pass it in `customPage`. One row per status code, and the save bar shows after a change.
+- `SettingsLoading` — Use while the set to edit loads: pass `loading` to the form.
+- `SaveError` — Use when the save failed: pass the reason in `saveError`. Every row stays as typed.
 
 Each variant is the same screen in another state: `get_block("view/view-custom-pages", { variant })`, or the file under `blocks/view/view-custom-pages/variants/`.
 

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (163 files)
+- Install: `npx @aziontech/ui add flow/support` (167 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -53,18 +53,18 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`view/view-ticket-inbox`](../../blocks/view/view-ticket-inbox.md): The support agent's ticket inbox: a `PageHeader` with Create ticket over one `CollectionControls` band (a `Select` of saved views with their counts, such as My open tickets (4), Unassigned (3) and Overdue (2, needs action), in its `leading` slot; its filter over status, priority, assignee, group, channel and tag, with free text over subject, requester and number; Refresh and the preferences, with no Download) and a `DataTable` of the view's tickets on `useCollection`, most urgent SLA first: a selection checkbox, Subject as a `TableCellLink` with an unread mark, the requester `Avatar`, name and number under it, Status as `TableCellStatus`, `PriorityTag`, the assignee `Avatar` with presence, the next SLA as a `Countdown` (paused while Pending or On hold) and Updated as `TableCellTime`; Group and Channel are hidden columns.
-- [`create/create-ticket`](../../blocks/create/create-ticket.md): The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s.
-- [`detail/detail-ticket`](../../blocks/detail/detail-ticket.md): The support agent's view of one ticket, as in Zendesk Agent Workspace, a Freshdesk ticket or a Help Scout conversation.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`detail/detail-customer`](../../blocks/detail/detail-customer.md): The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout.
-- [`settings/settings-canned-responses`](../../blocks/settings/settings-canned-responses.md): The admin page for the saved replies support agents insert into a ticket (macros, canned responses, saved replies): a `PageHeader` with New response, a `PropertyFilter` that searches title and body and filters by folder and visibility, and a `DataTable` of responses (title with the first line of the reply, folder `Tag`, visibility Personal / Team / Everyone, last used with `TableCellTime`, usage count) with Edit, Duplicate and Delete in `TableCellActions`.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-ticket-inbox`](../../blocks/view/view-ticket-inbox.md): The inbox a support team works from: saved views with their counts, one filter, and tickets sorted by the next deadline, with bulk assign, status, merge and close.
+- [`create/create-ticket`](../../blocks/create/create-ticket.md): The page a support agent creates a ticket on for a customer who called, chatted or wrote in: who asked, what they need and who owns it.
+- [`detail/detail-ticket`](../../blocks/detail/detail-ticket.md): The page where a support agent works one ticket: read the conversation, answer or leave a note, set its status, priority and assignee, and see who asked.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`detail/detail-customer`](../../blocks/detail/detail-customer.md): The profile of one customer, for the support agent about to answer them: how to reach them, how happy they are, and their tickets, activity and internal notes in tabs.
+- [`settings/settings-canned-responses`](../../blocks/settings/settings-canned-responses.md): The admin page for the saved replies agents insert into a ticket (macros, canned responses): a searchable table filtered by folder and visibility, and a drawer that edits a reply with placeholders and the status it sets.
 
 ## Files
 
-The command writes 163 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
+The command writes 167 files: the pages and shared files below, the copies of 13 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

@@ -16,14 +16,6 @@
 
   import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from './dashboard-executive-summary.executive-summary-copy'
   import { scorecardTiles, trendCard, trendCharts } from './dashboard-executive-summary.executive-summary-metrics'
-  import {
-    sampleGoals,
-    sampleKpis,
-    sampleLabels,
-    sampleNotes,
-    sampleQuarters,
-    sampleTrends
-  } from './dashboard-executive-summary.sample'
   import CommentaryCard from './dashboard-executive-summary-commentary-card.vue'
   import GoalsCard from './dashboard-executive-summary-goals-card.vue'
 
@@ -133,17 +125,17 @@
   export type ExecutiveSummaryDashboardLabels = Partial<ExecutiveSummaryCopy>
 
   export interface ExecutiveSummaryDashboardProps {
-    /** The scorecard figures. Left out, the sample renders. */
+    /** The scorecard figures. Left out, every tile reads as a dash. */
     kpis?: ExecutiveSummaryDashboardKpis
-    /** The quarter goals. Left out, the sample renders. */
+    /** The quarter goals. Left out, the card shows its empty state. */
     goals?: ExecutiveSummaryDashboardGoal[]
-    /** The month periods on the x axis of the trend charts. Left out, the sample renders. */
+    /** The month periods on the x axis of the trend charts. */
     periods?: string[]
-    /** The trend cards' values and change tags. Left out, the sample renders. */
+    /** The trend cards' values and change tags. A metric left out shows an empty chart. */
     trends?: ExecutiveSummaryDashboardTrends
-    /** The notes from the leads, newest first. Left out, the sample renders. */
+    /** The notes from the leads, newest first. Left out, the card shows its empty state. */
     notes?: ExecutiveSummaryDashboardNote[]
-    /** The quarters the picker offers, newest first. Left out, the sample quarters show. */
+    /** The quarters the picker offers, newest first. Left out, the page has no picker. */
     quarters?: ExecutiveSummaryDashboardQuarter[]
     /** The quarter is loading: every region shows its skeleton. */
     loading?: boolean
@@ -154,12 +146,12 @@
   }
 
   const props = withDefaults(defineProps<ExecutiveSummaryDashboardProps>(), {
-    kpis: undefined,
-    goals: undefined,
-    periods: undefined,
-    trends: undefined,
-    notes: undefined,
-    quarters: undefined,
+    kpis: () => ({}),
+    goals: () => [],
+    periods: () => [],
+    trends: () => ({}),
+    notes: () => [],
+    quarters: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -170,7 +162,7 @@
     export: [event: MouseEvent]
   }>()
 
-  const quarter = defineModel<string>('quarter', { default: '2026-q3' })
+  const quarter = defineModel<string>('quarter', { default: '' })
 
   const copy = computed<ExecutiveSummaryCopy>(() => ({
     ...EXECUTIVE_SUMMARY_COPY,
@@ -180,41 +172,41 @@
   const tiles = computed(() => scorecardTiles(copy.value))
   const activeIndex = ref<number | null>(null)
 
-  const quarters = computed(() => props.quarters ?? sampleQuarters)
   const quarterLabel = (value: string) =>
-    quarters.value.find((option) => option.value === value)?.label ?? value
-  const quarterName = computed(() => quarterLabel(quarter.value))
+    props.quarters.find((option) => option.value === value)?.label ?? value
+  const selectedQuarter = computed({
+    get: () => quarter.value || (props.quarters[0]?.value ?? ''),
+    set: (value) => {
+      quarter.value = value
+    }
+  })
+  const quarterName = computed(() => quarterLabel(selectedQuarter.value) || copy.value.thisQuarter)
 
   const blocked = computed(() => props.loading || props.error !== '')
-  const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const goals = computed(() => props.goals ?? (blocked.value ? [] : sampleGoals))
-  const months = computed(() => props.periods ?? (blocked.value ? [] : sampleLabels))
-  const trendData = computed(() => props.trends ?? (blocked.value ? {} : sampleTrends))
-  const notes = computed(() => props.notes ?? (blocked.value ? [] : sampleNotes))
   const nothing = computed(
     () =>
       !blocked.value &&
-      goals.value.length === 0 &&
-      notes.value.length === 0 &&
-      Object.values(trendData.value).every((trend) => !trend?.values.length) &&
-      Object.values(kpis.value).every((kpi) => kpi?.value == null)
+      props.goals.length === 0 &&
+      props.notes.length === 0 &&
+      Object.values(props.trends).every((trend) => !trend?.values.length) &&
+      Object.values(props.kpis).every((kpi) => kpi?.value == null)
   )
   const laterQuarter = computed(() => {
-    const index = quarters.value.findIndex((option) => option.value === quarter.value)
-    return index > 0 ? quarters.value[index - 1] : undefined
+    const index = props.quarters.findIndex((option) => option.value === selectedQuarter.value)
+    return index > 0 ? props.quarters[index - 1] : undefined
   })
   const showLaterQuarter = () => {
     if (laterQuarter.value) quarter.value = laterQuarter.value.value
   }
 
   const trendCards = computed(() =>
-    trendCharts(copy.value).map((chart) => trendCard(chart, trendData.value[chart.metric]))
+    trendCharts(copy.value).map((chart) => trendCard(chart, props.trends[chart.metric]))
   )
 
   const exportable = computed(
     () =>
       !blocked.value &&
-      (goals.value.length > 0 || Object.values(kpis.value).some((kpi) => kpi?.value != null))
+      (props.goals.length > 0 || Object.values(props.kpis).some((kpi) => kpi?.value != null))
   )
 
   const { formatNumber } = useLocale()
@@ -257,7 +249,7 @@
 
   const reportRows = () => [
     ...tiles.value.map((tile) => {
-      const kpi = kpis.value[tile.metric]
+      const kpi = props.kpis[tile.metric]
       return {
         section: copy.value.csvScorecard,
         metric: tile.label,
@@ -265,7 +257,7 @@
         detail: kpi?.delta == null ? '' : copy.value.csvDelta(kpi.delta, comparison.value)
       }
     }),
-    ...goals.value.map((goal) => ({
+    ...props.goals.map((goal) => ({
       section: copy.value.csvGoals,
       metric: goal.label,
       value: formatters[goal.format](goal.current),
@@ -275,7 +267,7 @@
 
   const exportCsv = (event: MouseEvent) => {
     emit('export', event)
-    const filename = `executive-summary-${quarter.value}.csv`
+    const filename = `${['executive-summary', selectedQuarter.value].filter(Boolean).join('-')}.csv`
     try {
       downloadCsv(filename, toCsv({ columns: reportColumns(), rows: reportRows() }))
       toast.success(copy.value.exported, { description: filename })
@@ -300,11 +292,14 @@
         :description="copy.description"
       >
         <template #actions>
-          <div class="shrink-0">
+          <div
+            v-if="quarters.length"
+            class="shrink-0"
+          >
             <Select
               :options="quarters"
               variant="ghost"
-              v-model="quarter"
+              v-model="selectedQuarter"
               size="medium"
               :display-value="(value) => quarterLabel(String(value))"
             >
@@ -402,7 +397,7 @@
                 <span
                   v-if="trend.change && !loading"
                   class="text-label-sm text-(--text-muted)"
-                  >{{ copy.overMonths(months.length) }}</span
+                  >{{ copy.overMonths(periods.length) }}</span
                 >
                 <Tag
                   v-if="trend.change && !loading"
@@ -424,7 +419,7 @@
                 v-else
                 v-model:active-index="activeIndex"
                 :series="trend.series"
-                :labels="months"
+                :labels="periods"
                 :min="trend.min"
                 :format-value="formatters[trend.format]"
                 :height="160"

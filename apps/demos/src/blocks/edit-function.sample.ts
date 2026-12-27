@@ -2,6 +2,7 @@ import type { LogViewerLine } from '@aziontech/ui/log-viewer-root'
 import type { TraceSpan } from '@aziontech/ui/trace'
 
 import type { FunctionEditorService } from './edit-function.vue'
+import type { FunctionTestRun } from './edit-function-function-test-run-pane.vue'
 
 const sampleCode = `const ALLOWED = ['webp', 'avif']
 
@@ -45,8 +46,8 @@ export const sampleServiceWithoutArguments: FunctionEditorService = {
   defaultArgs: {}
 }
 
-export const sampleRunRequest = 'GET /img/hero.jpg?format=avif'
-export const sampleRunSpans: TraceSpan[] = [
+const sampleRunRequest = 'GET /img/hero.jpg?format=avif'
+const sampleRunSpans: TraceSpan[] = [
   { id: 'root', name: 'image-optimizer', service: 'Function', start: 0, duration: 412 },
   {
     id: 'parse',
@@ -120,7 +121,7 @@ export const sampleRunSpans: TraceSpan[] = [
     duration: 38
   }
 ]
-export const sampleRunLines: LogViewerLine[] = [
+const sampleRunLines: LogViewerLine[] = [
   { id: 'l1', time: '0 ms', type: 'text', message: 'Run started: ' + sampleRunRequest },
   {
     id: 'l2',
@@ -133,11 +134,18 @@ export const sampleRunLines: LogViewerLine[] = [
   { id: 'l5', time: '348 ms', type: 'text', message: 'Encoded 412 KB, 83% smaller' },
   { id: 'l6', time: '412 ms', type: 'success', message: 'Run finished with 200' }
 ]
-export const sampleRunDetails = [
+const sampleRunDetails = [
   { label: 'Started', value: 'Nov 10, 2026, 14:28' },
   { label: 'Duration', value: '412 ms' },
   { label: 'Data center', value: 'Ashburn, US (IAD)' },
   { label: 'Memory', value: '38 MB of 128 MB' }
 ]
 
-export const sampleRunId = 'run_7f21c9'
+export const sampleRun: FunctionTestRun = {
+  id: 'run_7f21c9',
+  request: sampleRunRequest,
+  result: '200, served from the transform and written to cache.',
+  details: sampleRunDetails,
+  spans: sampleRunSpans,
+  lines: sampleRunLines
+}

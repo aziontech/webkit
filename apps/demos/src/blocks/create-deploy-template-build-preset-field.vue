@@ -4,7 +4,6 @@
   import { computed } from 'vue'
 
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from './create-deploy-template.deploy-template-copy'
-  import { samplePresets } from './create-deploy-template.sample'
   import type { DeployTemplateLabels } from './create-deploy-template.vue'
 
   export interface BuildPresetFieldProps {
@@ -34,7 +33,7 @@
   <Field>
     <Field.Label>{{ copy.presetLabel }}</Field.Label>
     <Select
-      :options="samplePresets"
+      :options="copy.presets"
       v-model="preset"
       size="large"
       :placeholder="copy.presetPlaceholder"

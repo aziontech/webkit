@@ -4,7 +4,7 @@
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the hierarchy the preview passes. The page never imports it: with no `resources` it shows its empty state. `sample-requests.ts` answers the events in the preview the way your app does.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -23,12 +23,20 @@ The block takes its records through props and emits every action; it fetches not
 | `move` | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. A resource selected with its parent is not listed: it moves inside it. |
 | `labels` | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels. |
 | `delete` | `(event, resources)` | Delete was confirmed; `resources` holds everything removed, what was inside included. |
-| `undo` | `(event, { action, resources })` | Undo in the toast after a move or a delete; the rows are already back. |
+| `undo` | `(event, { action, resources })` | Deprecated, never fires: your page raises the toast of a move or a delete and handles its Undo. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import {
+    currentWorkspaceId,
+    deleteResources,
+    moveResources,
+    useResources,
+    useRoleBindings
+  } from '@/api'
   import AccountHierarchy from './account-hierarchy.vue'
 
   const { data, pending, error, refresh } = useResources()
@@ -47,10 +55,10 @@ To go live, render the block from a page that owns the request and pass what it 
     :error="error ? loadError : ''"
     @refresh="refresh"
     @retry="refresh"
-    @move="(event, { resources, destination }) => moveResources(resources, destination)"
-    @delete="(event, resources) => deleteResources(resources)"
+    @move="(_event, { resources, destination }) => moveResources(resources, destination)"
+    @delete="(_event, resources) => deleteResources(resources)"
   />
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.

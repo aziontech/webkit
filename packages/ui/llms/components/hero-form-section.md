@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/hero-form-section.json
 
 - Import: `import HeroFormSection from '@aziontech/ui/hero-form-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [hero-form-section.json](hero-form-section.json)
 
 The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
@@ -180,7 +181,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none; the copy and the form sit side by side from `lg` and stack below it.
 - Narrow (below `lg`): the copy, the form and then the highlights stack, so the form starts right under the headline on a phone and the highlights read as proof under the submit button; below `sm` every field takes the full row (`half` fields stop pairing).
 - Touch: the fields and the buttons are large; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

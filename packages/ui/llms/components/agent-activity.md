@@ -1,6 +1,6 @@
 ---
 title: "Agent Activity"
-description: "Shows what an agent is doing while it works (Cloudscape progressive steps, AI Elements Chain of Thought): the current step with a running indicator (`Searching the docs`, `Reading 3 files`) and, behind a disclosure, t…"
+description: "Shows what an agent is doing while it works: the current step with a running indicator and, behind a disclosure, the list of every step with its status from the shared status set."
 import: "@aziontech/ui/agent-activity"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/agent-activity.json
 
 - Import: `import AgentActivity from '@aziontech/ui/agent-activity'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [agent-activity.json](agent-activity.json)
 
 ## Usage
@@ -115,7 +115,6 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Hover: only the toggle's colour changes on hover; nothing is hover-only.
 - Narrow: titles and descriptions wrap; nothing truncates.
 - Touch: the toggle is text-sized with a 32 px minimum height (44 px on coarse pointers), the same as `Reasoning`.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

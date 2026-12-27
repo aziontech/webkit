@@ -5,21 +5,21 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "value."
+   "doc": "Amount, already formatted, without the symbol."
   },
   {
    "name": "prefix",
    "type": "string",
    "default": "'$'",
    "required": "false",
-   "doc": "prefix."
+   "doc": "Text before the amount, usually the currency symbol. Empty hides it."
   },
   {
    "name": "suffix",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "suffix."
+   "doc": "Text after the amount, such as `/ month`. Empty hides it."
   },
   {
    "name": "size",

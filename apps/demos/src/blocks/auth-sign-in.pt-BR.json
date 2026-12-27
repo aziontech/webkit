@@ -146,7 +146,16 @@
     "workEmail": "E-mail de trabalho",
     "createPasswordPlaceholder": "Crie uma senha",
     "haveAccount": "Já tem uma conta?",
-    "verifySent": "Enviamos um link de verificação para {address}. Confira sua caixa de entrada ou a pasta de spam e siga as instruções."
+    "verifySent": "Enviamos um link de verificação para {address}. Confira sua caixa de entrada ou a pasta de spam e siga as instruções.",
+    "verifySentNoAddress": "Enviamos um link de verificação para você. Confira sua caixa de entrada ou a pasta de spam e siga as instruções.",
+    "resentNoAddress": "Enviamos outro link.",
+    "appCodeDescriptionNoAccount": "O código de 6 dígitos que o app autenticador mostra.",
+    "mfaKeyMissing": "Não conseguimos carregar a chave de configuração. Recarregue a página para tentar de novo.",
+    "qrCodeLabelNoAccount": "QR code para adicionar esta conta a um app autenticador",
+    "mfaEnabledNoCodes": "A autenticação multifator está ativada.",
+    "deviceTitleNoClient": "Conectar um dispositivo",
+    "authorizeMissingTitle": "Pedido de autorização não encontrado",
+    "authorizeMissing": "O pedido está incompleto ou expirou. Volte ao app e conecte de novo."
   },
   "invite": {
     "title": "Junte-se à conta {organization} na Azion",
@@ -166,6 +175,8 @@
     "retry": "Tentar novamente",
     "returnToSignIn": "Voltar para o login",
     "haveAccount": "Já tem uma conta?",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "missingTitle": "Convite não encontrado",
+    "missing": "Confira se você abriu o link completo do e-mail ou peça um novo convite para quem convidou você."
   }
 }

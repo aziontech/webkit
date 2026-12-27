@@ -11,7 +11,6 @@ import {
 import { type RuleDetails, type RuleForm, type RuleSeed, takesArgument } from './view-rule-list.rule-builder'
 import { phaseLabel } from './view-rule-list.rule-list'
 import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
-import { sampleApplicationRules, sampleRuleDetails } from './view-rule-list.sample'
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
 /** The rules as the app saved them and the rule open in the builder; it sends no request. */
@@ -55,11 +54,11 @@ const detailsOf = (form: RuleForm): RuleDetails => ({
   behaviors: form.behaviors.map(({ id: _id, ...behavior }) => behavior)
 })
 
-const seedFor = (row: RuleListRule, saved?: RuleDetails): RuleSeed => ({
+const seedFor = (row: RuleListRule, details?: RuleDetails): RuleSeed => ({
   name: row.name,
   description: row.description,
   phase: row.phase,
-  ...(saved ?? sampleRuleDetails[row.id] ?? fallbackDetails(row)),
+  ...(details ?? fallbackDetails(row)),
   status: row.active ? 'Active' : 'Inactive'
 })
 
@@ -85,7 +84,8 @@ const createdRule = (id: string, form: RuleForm, author: string): RuleListRule =
 
 export function useRuleEditing(
   copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY,
-  initialRules: readonly RuleListRule[] = sampleApplicationRules
+  initialRules: readonly RuleListRule[] = [],
+  initialDetails: Partial<Record<string, RuleDetails>> = {}
 ): UseRuleEditingReturn {
   const rules = ref<RuleListRule[]>(initialRules.map((item) => ({ ...item })))
   const builderOpen = ref(false)
@@ -97,7 +97,9 @@ export function useRuleEditing(
 
   const openRule = (row: RuleListRule | null) => {
     editingRow.value = row
-    editingRule.value = row ? seedFor(row, savedDetails.get(row.id)) : null
+    editingRule.value = row
+      ? seedFor(row, savedDetails.get(row.id) ?? initialDetails[row.id])
+      : null
     builderOpen.value = true
   }
 

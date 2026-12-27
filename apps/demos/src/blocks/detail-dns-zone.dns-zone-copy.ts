@@ -1,6 +1,9 @@
 export const DNS_ZONE_COPY = {
   tabMainSettings: 'Main settings',
   tabRecords: 'Records',
+  zoneFallback: 'DNS zone',
+  notFoundTitle: 'Zone not found',
+  notFoundDescription: 'It may have been deleted, or its link is wrong.',
   required: 'This field is required.',
 
   formLabel: 'Zone settings',
@@ -70,7 +73,7 @@ export const DNS_ZONE_COPY = {
 
   importTitle: 'Import zone file',
   importDescription:
-    'Records in BIND format are added to example.com. Nothing changes until you import, and lines that cannot be read are left out.',
+    'Records in BIND format are added to this zone. Nothing changes until you import, and lines that cannot be read are left out.',
   zoneFileHeading: 'Zone file',
   dropTitle: 'Drop a zone file',
   dropDescription: 'One .zone or .txt file in BIND format.',
@@ -87,6 +90,8 @@ export const DNS_ZONE_COPY = {
   linesBlocked: (count: number, firstLine: number | undefined) =>
     count === 1 ? `Line ${firstLine} cannot be imported.` : `${count} lines cannot be imported.`,
   linesBlockedHint: 'The ready records still import; fix the rest in the file and import it again.',
+  previewEmptyTitle: 'No records to preview',
+  previewEmptyDescription: 'Drop a zone file or paste it to see its records here.',
   previewLabel: 'Zone file preview',
   columnLine: 'Line',
   columnStatus: 'Status',

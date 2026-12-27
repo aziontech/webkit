@@ -6,7 +6,7 @@
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
   import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
-  import { sampleProducts } from './ai-chat.sample'
+  import { AI_CHAT_PRODUCTS } from './ai-chat.ai-chat-products-copy'
 
   const props = withDefaults(
     defineProps<{
@@ -22,7 +22,7 @@
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const products = computed(() =>
-    props.thread.products.map((key) => sampleProducts[key]).filter((item) => item !== undefined)
+    props.thread.products.map((key) => AI_CHAT_PRODUCTS[key]).filter((item) => item !== undefined)
   )
   const lead = computed(() => products.value[0])
   const badge = computed(

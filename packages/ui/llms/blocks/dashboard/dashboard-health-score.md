@@ -1,6 +1,6 @@
 # DashboardHealthScore (`dashboard/dashboard-health-score`)
 
-> A health score dashboard: how well something performs for the people who use it, read as one score out of 100 and its bands. A page heading with the period Select sits over the overall score, a ChartCard with the figure, its band Tag (Good at 80 or more, Fair from 50 to 79, Poor under 50), the top cause of poor samples and a Line Chart of the score per hour. Two ChartCards rank the score per application and per location in a BarList, lowest first, each row naming its top cause. An hourly score card gives every application a Tracker strip, one block per hour colored by band, with its current band Tag at the end of the row. Under the grid, a Card lists the open incidents as Item rows: what is affected, the cause, how many devices and what share of samples, when it opened, and its band. Built from `BarList`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Select`, `Skeleton`, `StatTile`, `Tag`, `Tracker` and `Alert`. The RealUser variant shows the real-user web vitals behind such a score: median page load time, largest contentful paint, interaction to next paint and sessions, the two Core Web Vitals rated Good, Needs improvement or Poor, with a trend tile per vital. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> How well applications perform for people, as one score out of 100: the score over time, rankings per application and location, hourly bands and open incidents. Use it when a banded score answers the question. For latency per service use `dashboard/dashboard-service-monitoring`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-health-score/dashboard-health-score.vue` in `@aziontech/ui`
@@ -95,7 +95,7 @@ When `error` is set, one danger `Alert` under the page heading says `Could not l
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`, and `sample.ts` holds the sample score, rankings, hourly rows and incidents the block renders when a data prop is left out (and never while `loading` or `error` is set). The RealUser variant is a separate page and keeps its own sample figures.
+The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
@@ -113,11 +113,20 @@ The block takes its records through props and emits every action; it fetches not
 | --- | --- | --- |
 | `retry` | `(event)` | Try again in the page's error alert. |
 
+**Real-user monitoring (`parts/real-user-page.vue`).** The RealUser variant is a separate page with its own props; `RealUserTrends` is exported from `real-user-vitals.ts`.
+
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `trends` | `RealUserTrends` | The hourly values of each vital in the period, by vital id. The tiles read their median (their sum for `sessions`). A vital left out reads as a dash. |
+| `labels` | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `string` | The selected period (`1h`, `24h`, `7d`, `30d`); refetch when it changes. Defaults to `24h`. |
+
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useExperienceScore } from '@/api'
   import DashboardHealthScore, { type HealthScorePeriod } from './dashboard-health-score.vue'
 
   const period = ref<HealthScorePeriod>('24h')
@@ -139,7 +148,7 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -189,10 +198,10 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — While the period loads, the chart, the rankings and the trackers render their own Skeleton and the incidents hold Skeleton rows, so the page does not reflow when data arrives.
-- `Empty` — A period with no samples. The score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `RealUser` — Real-user monitoring: a Period Select in the header drives four vitals StatTiles (page load time, largest contentful paint, interaction to next paint, sessions) that read a median value beside its unit with no delta and a Hint on the label, over a two-column grid of trend StatTiles with the latest value, a sparkline of the period and the period name in the aside.
+- `Loading` — Use while the period loads: pass `loading`. The chart, rankings, trackers and incidents hold a Skeleton.
+- `Empty` — Use when the period has no samples: the score reads as a dash and each region says what fills it.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
+- `RealUser` — Use for the web vitals behind the score: median load, paint and interaction times, sessions and their trends.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-health-score", { variant })`, or the file under `blocks/dashboard/dashboard-health-score/variants/`.
 
@@ -205,3 +214,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/dashboard/dashboard-health-score/health-score-copy.ts`
 - `blocks/dashboard/dashboard-health-score/parts/hourly-score-card.vue`
 - `blocks/dashboard/dashboard-health-score/parts/open-incidents-card.vue`
+- `blocks/dashboard/dashboard-health-score/real-user-vitals.ts`

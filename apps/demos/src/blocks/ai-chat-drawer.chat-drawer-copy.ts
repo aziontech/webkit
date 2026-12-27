@@ -38,6 +38,8 @@ export const CHAT_DRAWER_COPY = {
   mediaLoadsFrom: (media: string) => `This ${media} loads from`,
   loadMedia: (media: string) => `Load ${media}`,
 
+  workloadMissing: 'Workload not found',
+  workloadMissingDescription: 'It may have been deleted, or you may not have access to it.',
   agent: 'Agent',
   workloadDetails: 'Workload details',
   status: 'Status',

@@ -8,6 +8,7 @@ The block takes the run through props and emits every action; it fetches nothing
 
 | Prop | Type | What it does |
 | --- | --- | --- |
+| `service` | `AsyncSubmitService` | The service the run deploys (`name`, `scope`), named in the heading, the alerts and the toasts; left out, the text says your service. |
 | `loading` | `boolean` | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows. |
 | `error` | `string` | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows. |
 | `errorSummary` | `string` | One line for the failure toast; left empty, the toast names the failed step. |
@@ -32,6 +33,7 @@ To go live, start the run in the package run store, which outlives the page, und
   import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed } from 'vue'
 
+  import { api, openSettings } from '@/api'
   import StateAsyncSubmit from './state-async-submit.vue'
 
   const { startRun, runs } = useAsyncRun()
@@ -46,6 +48,7 @@ To go live, start the run in the package run store, which outlives the page, und
 
 <template>
   <StateAsyncSubmit
+    :service="{ name: 'web-app', scope: 'acme' }"
     :loading="run?.status === 'running'"
     :error="run?.status === 'failed' ? (run.error ?? '') : ''"
     :deployment="run?.status === 'succeeded' ? { domain: 'web-app.example.com', attempts: run.attempt } : undefined"
@@ -62,11 +65,16 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
 ### The run outside the page — `createAsyncSubmitRun`
 
-`async-submit-run.ts` is that store, ready to copy: an app-scope run that owns the request state and the toasts, so it keeps reporting after the page unmounts. Create it once at module scope (never inside `setup`), pass `show-toasts="false"` to the page so the page hands its toasts over, and bind the page to the run:
+For an app that does not use the package run store, `async-submit-run.ts` is a small one to copy: an app-scope run that owns the request state and the toasts, so it keeps reporting after the page unmounts. Create it once at module scope (never inside `setup`), pass `show-toasts="false"` to the page so the page hands its toasts over, and bind the page to the run:
 
 ```vue
 <script lang="ts">
-  import { createAsyncSubmitRun } from './async-submit-run'
+  import { computed } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { deployService, markLive, service } from '@/api'
+  import { createAsyncSubmitRun } from './state-async-submit.async-submit-run'
+
+  const router = useRouter()
 
   const deployRun = createAsyncSubmitRun({
     outcome: (service) => deployService(service.id),
@@ -76,7 +84,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 </script>
 
 <script setup lang="ts">
-  import { asyncSubmitServiceLabels } from './async-submit-run'
+  import { asyncSubmitServiceLabels } from './state-async-submit.async-submit-run'
   import StateAsyncSubmit from './state-async-submit.vue'
 
   const status = computed(() => deployRun.statusOf(service.id))

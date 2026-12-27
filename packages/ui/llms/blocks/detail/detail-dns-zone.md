@@ -1,11 +1,11 @@
 # DetailDnsZone (`detail/detail-dns-zone`)
 
-> A DNS zone detail page, opened from its index: a full-bleed tab bar with Main settings and Records over a scrolling tab panel. Main settings is a settings form in the form column: four stacked sections (General, Configure your nameserver, DNSSEC, Status), each an anchored heading with a hint glyph over a flush `Card` of `ItemList` rows. Name and Domain Name are required `Input`s that show a required `FieldError` only after a failed save; the three nameservers and, while DNSSEC is on, the key tag, algorithm, digest type and digest are read-only code `Input`s in an `InputGroupRoot` with a transparent `CopyButton`; DNSSEC and Active are `Switch`es; editing anything raises the save bar at the bottom. Records is a small-heading list inside the tab (Documentation and Add record actions) with the `CollectionControls` row (its filter over Name, Type, Policy and Value, Refresh, Download CSV and the preferences, all driven by `useCollection`) and a records table paginated at 10: the value cell pins a copy button, Weight and Description stay blank when they do not apply, the row menu carries Edit and Delete, and the empty slot separates no records (Add record, Import zone file) from no match (a `ListState` with Clear filters). Built from `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `Card`, `ItemList`, `Input`, `InputGroupRoot`, `CopyButton`, `Switch`, `FieldError`, `Button`, `CollectionControls`, `DataTable`, `EmptyState` and `ListState`. A page body for ConsoleLayout.
+> One DNS zone with its own settings and a long list of records, on two tabs: a settings form with nameservers and DNSSEC values to copy, and a records table with filters, paging and zone file import. For a short child list use `detail/detail-domains-card`; for an overview page use `detail/detail-resource`.
 
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [FileDropzone](../../components/file-dropzone.md), [Input](../../components/input.md), `InputGroupRoot`, `ItemList`, [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [FileDropzone](../../components/file-dropzone.md), [Input](../../components/input.md), `InputGroupRoot`, `ItemList`, [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -39,7 +39,7 @@ Main settings is a form in the form column with four `SettingsGroup` bands: Gene
 
 ### C. Copyable values — `InputGroupRoot`, `Input`, `CopyButton` (required)
 
-Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside a large `InputGroupRoot` that ends with a transparent large `CopyButton`, a square as tall as the field. Their rows sit beside their title and set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
+Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside a large `InputGroupRoot` that ends with a ghost large `CopyButton`, a square as tall as the field. Their rows sit beside their title and set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
 
 ### D. Toggles — `Switch` (required)
 
@@ -71,7 +71,9 @@ The table's `#empty` slot tells the two cases apart through `useCollection`'s `s
 
 `TableCellActions`, named after the record ("Actions for www"), opens a menu placed `bottom-end` with Edit in the first group and Delete alone in the last.
 
-### K. Load failure — `Alert` (optional)
+### K. Load states — `Skeleton`, `Alert` (optional)
+
+While `loading` is set with no `zone`, Main settings shows a `Skeleton` per section; the tabs stay.
 
 When `error` is set, a danger `Alert` with Try again takes the records table's place; the heading and the controls row stay, the controls disabled.
 
@@ -81,11 +83,15 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone and record the page renders when `zone` or `records` is left out (the records never while `loading` or `error` is set). The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
+The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone, record and zone file the variants pass; the page never reads it. With no `zone`, the page says Zone not found; while `loading` or `error` is set, Main settings shows a `Skeleton` or the danger `Alert` in its place. The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
 
-Prop: `zone`, `records`, `loading`, `error`, `saving`, `importable`, `createDisabledReason`, `editDisabledReason`, `v-model:tab`.
+Prop: `zone`, `records`, `loading`, `error`, `saving`, `importable`, `createDisabledReason`, `editDisabledReason`, `v-model:tab`, `labels`.
 
 Event: `submit`, `discard`, `create`, `import`, `refresh`, `retry`, `row-action`.
+
+`ImportZoneFileDrawer` opens on an empty text; pass `default-text` to open it on a zone file you already have. The preview table then says No records to preview until a file or a paste has lines.
+
+Then delete `sample.ts` and `variants/`.
 
 Every prop, event and type, with the go-live code: [detail-dns-zone/api.md](detail-dns-zone/api.md#data).
 
@@ -117,7 +123,7 @@ Every prop, event and type, with the go-live code: [detail-dns-zone/api.md](deta
 - **Required error:** "This field is required."
 - **Save bar:** the label states the fact, e.g. "You have unsaved changes."; buttons "Discard" and "Save".
 - **Records heading:** title "Records", description one sentence, e.g. "The authoritative records this zone answers with."; actions "Documentation" and "Add record".
-- **Copy buttons:** name the value, e.g. "Copy nameserver 1", "Copy record value".
+- **Copy buttons:** name the value, e.g. "Copy nameserver 1", "Copy record ID"; a record value names itself ("Copy 192.0.2.10").
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -139,6 +145,7 @@ Every prop, event and type, with the go-live code: [detail-dns-zone/api.md](deta
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
 - Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
 - Error: `tab="records"` and `error` set; a danger `Alert` with Try again takes the table's place.
+- NotFound: `zone` left out with no `loading` or `error`; an `EmptyState` says Zone not found in place of the tabs.
 
 ## Importing a zone file
 
@@ -159,11 +166,12 @@ Every prop, event and type, with the go-live code: [detail-dns-zone/api.md](deta
 ## Variants
 
 - `MainSettings` — primary (the files below)
-- `Records` — The Records tab with the zone’s one A record, the ID column hidden by default.
-- `Loading` — The Records tab on its first load: the heading and its actions stay, the controls disable, Refresh spins, and the table shows its loading rows with aria-busy.
-- `Empty` — A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.
-- `Error` — The records could not load: the heading stays, the controls disable, and a danger Alert with Try again takes the table's place.
-- `ImportZoneFile` — The Records tab with Import zone file open: a large `Drawer` that takes one BIND zone file from a `FileDropzone` (or Browse files) or pasted into a `Textarea`, parses it once typing pauses ($ORIGIN, $TTL with units, inherited names, quoted TXT) and previews every line in a `DataTable` paginated at 10 with its line number, name, type, value and a Ready, Skipped or Error `StatusIndicator`, the reason under the value. A polite status line counts ready, skipped and errors; errors raise a danger `Alert` saying the ready records still import. The SOA, the apex NS and unsupported types are skipped with their reason; a bad address or a missing value is an error. Import N records adds the ready ones to the table and reports through a toast that counts what was left out.
+- `Records` — The Records tab. Use it when the user finds, adds, edits or deletes a record.
+- `Loading` — The records on their first load. Use it while the records request runs.
+- `Empty` — A zone with no records. Use it when the request answers with an empty list.
+- `Error` — The records failed to load. Use it when the request fails and the user can try again.
+- `ImportZoneFile` — The Import zone file drawer over the Records tab. Use it when the user brings records from another DNS provider.
+- `NotFound` — No zone to show. Use it when the zone was deleted or its link is wrong.
 
 Each variant is the same screen in another state: `get_block("detail/detail-dns-zone", { variant })`, or the file under `blocks/detail/detail-dns-zone/variants/`.
 

@@ -12,7 +12,6 @@
   import { computed } from 'vue'
 
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from './create-deploy-template.deploy-template-copy'
-  import { sampleAccount, sampleTemplate } from './create-deploy-template.sample'
 
   export type DeployTemplateLabels = Partial<DeployTemplateCopy>
 
@@ -37,9 +36,9 @@
   }
 
   export interface DeployTemplateProps {
-    /** The template to deploy. Left out, the sample renders. */
+    /** The template to deploy. Left out, the page says there is nothing to deploy, with Browse templates. */
     template?: DeployTemplateTemplate
-    /** The signed-in account, the avatar label. Left out, the sample renders. */
+    /** The signed-in account, the avatar label; empty, a neutral avatar. */
     account?: string
     /** Photo URL of the signed-in account; replaces the initials. */
     accountSrc?: string
@@ -59,7 +58,7 @@
 
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
-    account: undefined,
+    account: '',
     accountSrc: '',
     providersHref: 'https://example.com/settings/integrations',
     crumb: '',
@@ -92,16 +91,14 @@
   useEscapeToCancel((event) => emit('back', event))
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
-  const currentTemplate = computed(() => props.template ?? sampleTemplate)
-  const currentAccount = computed(() => props.account ?? sampleAccount)
 
   const breadcrumb = computed(() => [
     { label: props.crumb || copy.value.crumb, href: props.crumbHref || undefined },
-    { label: currentTemplate.value.name, active: true }
+    ...(props.template ? [{ label: props.template.name, active: true }] : [])
   ])
 
   const connectDescription = computed(() =>
-    copy.value.connectDescription(currentTemplate.value.name, props.service)
+    copy.value.connectDescription(props.template?.name ?? '', props.service)
   )
 </script>
 
@@ -143,7 +140,7 @@
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          :name="currentAccount"
+          :name="account"
           :src="accountSrc"
           :aria-label="copy.account"
           @click="(event: MouseEvent) => emit('account', event)"
@@ -157,14 +154,17 @@
       <div
         class="layout-column-content layout-boundary-inline relative flex min-h-full flex-col items-center gap-(--spacing-xl) py-(--spacing-2xl)"
       >
-        <Card class="w-full">
+        <Card
+          v-if="template"
+          class="w-full"
+        >
           <template #default>
             <div class="flex w-full items-start gap-(--spacing-md)">
               <span
                 class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
               >
                 <i
-                  :class="currentTemplate.icon"
+                  :class="template.icon"
                   class="text-body-lg leading-none text-(--text-default)"
                   aria-hidden="true"
                 />
@@ -174,32 +174,32 @@
                 <div class="flex w-full min-w-0 flex-col overflow-hidden">
                   <span class="flex items-center gap-(--spacing-xs)">
                     <span class="truncate text-heading-2xs text-(--text-default)">{{
-                      currentTemplate.name
+                      template.name
                     }}</span>
                   </span>
                   <span class="text-body-xs text-(--text-muted)">
-                    {{ currentTemplate.description }}
+                    {{ template.description }}
                   </span>
                 </div>
 
                 <div
-                  v-if="$slots.details || currentTemplate.provider"
+                  v-if="$slots.details || template.provider"
                   class="flex w-full flex-col gap-(--spacing-2xs)"
                 >
                   <slot name="details">
                     <span class="truncate text-body-2xs text-(--text-muted)">{{
-                      currentTemplate.source ?? copy.cloningFrom(currentTemplate.provider ?? '')
+                      template.source ?? copy.cloningFrom(template.provider ?? '')
                     }}</span>
                     <div class="flex items-center gap-(--spacing-md)">
                       <span
                         class="flex h-5 items-center gap-(--spacing-2xs) text-label-sm text-(--text-default)"
                       >
                         <i
-                          :class="currentTemplate.providerIcon"
+                          :class="template.providerIcon"
                           class="text-[length:inherit] leading-none"
                           aria-hidden="true"
                         />
-                        {{ currentTemplate.scope }}
+                        {{ template.scope }}
                       </span>
                       <span
                         class="flex h-5 items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted)"
@@ -208,7 +208,7 @@
                           class="az az-folder text-[length:inherit] leading-none"
                           aria-hidden="true"
                         />
-                        {{ currentTemplate.path }}
+                        {{ template.path }}
                       </span>
                     </div>
                   </slot>
@@ -218,7 +218,26 @@
           </template>
         </Card>
 
-        <slot>
+        <EmptyState
+          v-if="!template"
+          bordered
+          size="medium"
+          icon="az az-box"
+          :title="copy.emptyTitle"
+          :description="copy.emptyDescription"
+          class="w-full"
+        >
+          <template #actions>
+            <Button
+              :label="copy.browseTemplates"
+              variant="outline"
+              size="medium"
+              @click="(event: MouseEvent) => emit('browse', event)"
+            />
+          </template>
+        </EmptyState>
+
+        <slot v-else>
           <div
             data-phase="connect"
             tabindex="-1"

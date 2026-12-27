@@ -364,3 +364,59 @@ export function filterHistory(
     }))
     .filter((month) => month.entries.length > 0)
 }
+
+export const blankProfile: UserProfileData = {
+  id: '',
+  firstName: '',
+  lastName: '',
+  handle: '',
+  role: '',
+  email: '',
+  alternateEmails: [],
+  phoneCountry: 'US',
+  phoneDigits: '',
+  timezone: 'UTC',
+  displayLocalTime: false,
+  language: 'en',
+  location: '',
+  memberSince: '',
+  lastSignInAt: '',
+  updatedAt: '',
+  bio: '',
+  websiteUrl: '',
+  privateProfile: false,
+  includePrivateContributions: false
+}
+
+export const initialSecurityPolicy: UserProfileSecurityPolicy = {
+  ssoManaged: false,
+  ssoProvider: '',
+  mfaEnabled: false,
+  mfaEnforced: false,
+  activeTokensCount: 0,
+  lastTokenUsedAt: '',
+  lastTokenClient: ''
+}
+
+export const initialNotifications: UserProfileNotificationSettings = {
+  defaultEmail: '',
+  securityDigestCadence: 'off',
+  securityDigestChannel: 'email',
+  deliveryDigestCadence: 'off',
+  deliveryDigestChannel: 'email',
+  activityAiDigestCadence: 'off',
+  activityAiDigestChannel: 'email',
+  watchedResourcesCount: 0,
+  watchedResourcesChannel: 'off',
+  mentionsChannel: 'off',
+  deployAlertsChannel: 'off',
+  copilotSessionsChannel: 'off',
+  tokenAlerts: false,
+  releaseNotes: false,
+  productUpdates: false
+}
+
+export const initialPreferences: UserProfilePreferences = {
+  keyboardShortcuts: true,
+  reduceMotion: false
+}

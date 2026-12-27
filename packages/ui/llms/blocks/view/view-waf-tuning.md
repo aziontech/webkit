@@ -1,6 +1,6 @@
 # ViewWafTuning (`view/view-waf-tuning`)
 
-> The Tuning tab of a WAF rule set: the requests it matched, grouped by rule, so the user can allow the legitimate ones. A `PageHeader` with Download CSV and an allow action that reads Allow selected, then Allow n selected once rows are checked; threshold settings above the table (a bordered Time range `Select` and a Minimum hits `NumberInput`), then a filter row: a `PropertyFilter` over free text, rule, threat, hits, IP address, country and path, with a Refresh `IconButton`; and a flush `Card` with a data-driven `DataTable` with row selection and sorting (Rule ID, Threat, Hits sorted high to low, and the top IP addresses, countries and paths, as `TableCellTags` whose `+N` popover lists the rest). Rows below the minimum hits drop out, and a table with none left shows a `ListState` saying how to widen it; a filter that matches nothing shows No matching rules with Clear filters, and a load failure shows a danger `Alert` with Try again. Allowing opens a `Dialog` form listing the selected rules and how many allowed rules will be created (one per rule and path), with a required Reason `Textarea` whose error shows only after Allow rules is pressed; success closes it, clears the selection and raises a success toast, failure keeps it open with a danger `Alert` and Try again. Built from `PageHeader`, `Button`, `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip`, `Card`, `DataTable`, `TableCellTags`, `ListState`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Textarea`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The requests a WAF rule set matched, grouped by rule, so people can allow the legitimate ones. Use it to tune a firewall that blocks real traffic. To write or order the rules themselves, use `view/view-rule-list`; to read single requests, use `view/view-events-explorer`.
 
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
@@ -26,7 +26,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - A plain list of records to browse and act on one at a time: use `view/view-table`.
 - Charts of attack volume over time: use `dashboard/dashboard-security`.
-- Editing the allowed rules once created: an `edit-resource` form on the Allowed rules tab.
+- Editing the allowed rules once created: an `edit/edit-resource` form on the Allowed rules tab.
 
 ## Building blocks
 
@@ -52,7 +52,7 @@ Allow rules emits `allow`; the page sets `allowing` while the request runs. Succ
 
 ## Data
 
-The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the sample matches the block renders when `matches` is left out (and never while `loading` or `error` is set). The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
+The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the matches the preview and the variants pass. With `matches` left out the page says the rule set matched nothing. The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -66,6 +66,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `allowing` | `boolean` | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError` | `string` | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again. |
 | `defaultSearch` | `string` | The free-text filter the table opens with. |
+| `labels` | `WafTuningLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -78,6 +79,8 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+  import { useCreateAllowedRules, useWafMatches } from '@/api'
   import ViewWafTuning, { type WafTuningAllowPayload } from './view-waf-tuning.vue'
 
   const range = ref<'1h' | '24h' | '7d'>('24h')
@@ -105,7 +108,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 
@@ -145,7 +148,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Default: the matches passed in `matches` (the sample when it is left out), minimum 100 hits.
+- Default: the matches passed in `matches`, minimum 100 hits.
 - Allow: `defaultSelectedKeys` checks two rules and `defaultOpen` opens the dialog.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
@@ -163,12 +166,12 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the files below)
-- `Allow` — Two rules checked and the Allow 2 rules dialog open: rule 1005 (SQL injection on 3 paths) and 1201 (Cross-site scripting on 3 paths), 6 allowed rules in all, and an empty Reason.
-- `AllowError` — The same dialog after the allowed rules could not be created: a danger Alert says nothing changed in the rule set, and the submit button reads Try again.
-- `Empty` — A rule set that has not matched any request: no threshold settings, and a ListState saying matches appear as traffic arrives.
-- `NoMatch` — A free-text filter that matches no rule, IP address, country or path: the settings and the filter stay, and the table's empty slot says No matching rules with Clear filters.
-- `LoadError` — The matched requests could not load: the heading and the settings stay, Download CSV is disabled, and a danger Alert with Try again takes the table's place.
-- `Loading` — While the matches load: the settings and actions are disabled and the table shows skeleton rows.
+- `Allow` — Use to check the allow step: the dialog lists the chosen rules and asks for a reason.
+- `AllowError` — Use when the allow request failed: the dialog stays open and says nothing changed.
+- `Empty` — Use when the rule set matched no request: pass `[]`.
+- `NoMatch` — Use to check a filter that hides every rule: Clear filters brings them back.
+- `LoadError` — Use when the matches could not load: pass the message in `error`, and answer `retry`.
+- `Loading` — Use while the matches load: pass `loading`.
 
 Each variant is the same screen in another state: `get_block("view/view-waf-tuning", { variant })`, or the file under `blocks/view/view-waf-tuning/variants/`.
 

@@ -14,7 +14,7 @@
   "A settings page whose changes are staged and saved together: show the floating bar while the form is dirty or saving.",
   "A create page or account form with one Save for the whole page (`plain`).",
   "A full-page wizard step: Back in `leading`, the step's primary action in `actions` (`fade`).",
-  "A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). This is the design sample's create-page footer; use it instead of a full-width `floating` bar there."
+  "A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). Use it instead of a full-width `floating` bar there."
  ],
  "avoidWhen": [
   "A card that saves on its own: put the actions in the card footer.",

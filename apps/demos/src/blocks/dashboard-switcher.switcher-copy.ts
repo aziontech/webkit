@@ -24,6 +24,8 @@ export const SWITCHER_COPY = {
   comparisonQuarter: 'vs previous quarter',
 
   keyFigures: 'Key figures',
+  noDashboardsTitle: 'No dashboards yet',
+  noDashboardsDescription: 'Dashboards appear here once your account has one.',
   chartEmptyTitle: 'No data in this period',
   chartEmptyDescription: 'Widen the period to see more.'
 }

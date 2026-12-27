@@ -1,6 +1,6 @@
 ---
 title: "Subagent Card"
-description: "One helper agent the main agent handed part of the work to, shown inside the conversation (TanStack AI `subagent` parts, AG-UI sub-agent runs; benchmarks: Vercel AI Elements Task, Cloudscape generative AI progressive…"
+description: "One helper agent the main agent handed part of the work to, shown inside the conversation."
 import: "@aziontech/ui/subagent-card"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/subagent-card.json
 
 - Import: `import SubagentCard from '@aziontech/ui/subagent-card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [subagent-card.json](subagent-card.json)
 
 The component renders no messages itself: the owner puts the child run's messages (a `StreamingResponse`, a `ToolCall`, a nested `SubagentCard`) in the default slot. It is its own component, not new props on `tool-call`: a helper run carries its own message stream (the default slot), a stop action, an elapsed clock, a summary line and a `canceled` status, which would add three props, an event, a slot and a status value that a single tool call never uses.
@@ -126,7 +126,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` opens or closes the messages; `Tab` to `Stop`, `Enter` / `Space` stops. The toggle and `Stop` are siblings, never nested.
 - ARIA: the toggle is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the card owns, so a change from Running to Completed is announced; the live elapsed time sits outside that region so its ticking is not announced; the `Stop` button's name includes the helper (`Stop researcher`); Task and Activity are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
-- WAI-ARIA patterns: `disclosure`. The toggle and the messages panel follow it, checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`. The toggle and the messages panel follow it.
 - Extension points: the root carries `data-slot="subagent-card"` and the `data-testid` fallback `subagent-card` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `SubagentCardProps` and `SubagentCardStatus` are exported.
 - Focus: when `Stop` leaves the DOM while it holds focus (the status becomes `canceled`), focus moves to the toggle, or to the card root (`tabindex="-1"`) when the row is static; the `role="status"` region announces `Stopped`.
 - Accessible name of the toggle: its text, the title and the helper name; the status is announced by the status region.
@@ -135,12 +135,10 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Layout: logical utilities (`ms-auto` on the meta group, `text-start`).
 - Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; git-fork and stop-fill are not mirrored.
-- Keyboard: none.
 - User data: the helper name is `dir="ltr"` code.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header, row and description, with `Stop` above it, so a click on the chevron or the description still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
 - Touch: 40 px row; the toggle reaches 44 px on coarse pointers (`--height-touch`) and `Stop` uses `Button`'s own 44 px coarse-pointer hit area. Hover-only affordances: none.
 - Reflow: slot content reflows inside the panel; code in it scrolls inside its block.

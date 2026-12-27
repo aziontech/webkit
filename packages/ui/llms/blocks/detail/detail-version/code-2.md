@@ -23,4 +23,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-version/composables/use-version-tabs.ts`
 - `blocks/detail/detail-version/composables/use-viewed-version.ts`
 - `blocks/detail/detail-version/parts/list-controls.vue`
-- `blocks/detail/detail-version/parts/list-tab-header.vue`

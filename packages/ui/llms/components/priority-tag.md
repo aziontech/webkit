@@ -1,6 +1,6 @@
 ---
 title: "Priority Tag"
-description: "Use PriorityTag only for the priority of a ticket, task or request on the urgent: low scale, or for \"no priority\"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or…"
+description: "Use PriorityTag only for the priority of a ticket, task or request on the urgent to low scale, or for \"no priority\"."
 import: "@aziontech/ui/priority-tag"
 structure: monolithic
 stability: preview
@@ -11,11 +11,12 @@ json_url: https://design.azion.run/components/priority-tag.json
 
 # Priority Tag
 
-> Use PriorityTag only for the priority of a ticket, task or request on the urgent: low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag. PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag.
+> Use PriorityTag only for the priority of a ticket, task or request on the urgent to low scale, or for "no priority"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag. PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis ("Priority: High"), which is why it is its own component and not a SeverityTag.
 
 - Import: `import PriorityTag from '@aziontech/ui/priority-tag'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app, Generative UI
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [priority-tag.json](priority-tag.json)
 
 ## Usage
@@ -54,7 +55,7 @@ json_url: https://design.azion.run/components/priority-tag.json
 
 ## Related
 
-- [severity-tag](severity-tag.md): the same frame and bar glyph for the critical: info findings scale; its accessible name is the level alone.
+- [severity-tag](severity-tag.md): the same frame and bar glyph for the critical to info scale of findings; its accessible name is the level alone.
 - [tag](tag.md): a toned status or category label with no order between values.
 - [status-indicator](status-indicator.md): the live state of a resource or ticket.
 - [chip](chip.md): an interactive or removable token, for priority filters.
@@ -94,7 +95,6 @@ json_url: https://design.azion.run/components/priority-tag.json
 ## Right-to-left
 
 - Icons: the bars are a flex row in the inline direction, so they rise from the inline start and mirror under `dir="rtl"` (rising right to left), the same as SeverityTag; nothing extra is set. `az-circle-alert` is not directional and is not in `DIRECTIONAL_ICONS`.
-- Keyboard: none.
 
 ## Responsive
 
@@ -114,7 +114,6 @@ json_url: https://design.azion.run/components/priority-tag.json
 | `priorityTag.low` | `Low` | `label` / default slot |
 | `priorityTag.none` | `No priority` | `label` / default slot |
 
-- Formatting: none
 - The accessible name is the prefix followed by the label (`Priority: High`). Translators get the prefix alone, with its colon (`Prioridade:`, `Prioridad:`); a language whose order is "level then axis" is a follow-up that would move to one placeholder key.
 
 ## Examples

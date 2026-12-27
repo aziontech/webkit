@@ -1,11 +1,11 @@
 # DetailSource (`detail/detail-source`)
 
-> The source files of a version or deployment, laid out like a code host: full width, a collapsible `ResizablePane` on the left holds the file `Tree` (medium rows, scrolling with faded edges) with a Go to file search, and the right pane holds the open file under a bar with the files toggle, the path as a `Breadcrumb` whose crumbs open their folder as a bucket-style list, the line count and size and the file's actions. The root carries `data-layout-fill`, so it takes the height under a console layout header and its panes scroll. The primary reads the file in a `CodeBlock` with line numbers, with Copy and an Edit button; Edit opens the file in a `CodeEditor` with Cancel and Save changes, drafts kept per file and marked Edited in the tree; Diff lists only the changed files with their added and removed line counts and reads the open one as a unified or split diff in the `CodeBlock`. When files carry an earlier version, View changes and View files switch between Read and Diff; `readonly` drops Edit for a version that cannot change. Built from `ResizableRoot`, `ResizablePane`, `ResizableHandle`, `Tree`, `Input`, `ScrollArea`, `Breadcrumb`, `IconButton`, `CopyButton`, `Button`, `ToggleGroup`, `Table`, `TableCellLink`, `CodeBlock`, `CodeEditor`, `Skeleton` and `EmptyState`.
+> The source files of a version, a deployment or a function, laid out like a code host: the file tree beside the open file, to read, edit or compare with the version before. Use it for code the console keeps; for stored files with uploads and metadata use `view/view-file-browser`.
 
 - Surface: app
 - Source: `blocks/detail/detail-source/detail-source.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-source")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [ScrollArea](../../components/scroll-area.md), [Skeleton](../../components/skeleton.md), [Table](../../components/table.md), `TableCellLink`, [ToggleGroup](../../components/toggle-group.md), [Tree](../../components/tree.md), `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
@@ -47,7 +47,7 @@ A folder opens as a list, like a storage bucket: a `Table` with Name, Lines (Cha
 
 ## Data
 
-The block takes its files through props and emits Save changes; it fetches nothing. `DetailSourceFile`, `DetailSourceChange`, `DetailSourceProps`, `DetailSourceLabels` and the view types are exported from `detail-source.vue`, and `sample.ts` holds the sample files and changes the block renders when `files` is left out. A file's `original` decides its place in Diff: left out (or equal to `code`) it is unchanged and hidden, empty it is added, any other text it is modified.
+The block takes its files through props and emits Save changes; it fetches nothing. `DetailSourceFile`, `DetailSourceChange`, `DetailSourceProps`, `DetailSourceLabels` and the view types are exported from `detail-source.vue`, and `sample.ts` holds the files `variants/preview.vue` passes. The block never reads it: with `files` left out the tree and the file pane show their empty states. A file's `original` decides its place in Diff: left out (or equal to `code`) it is unchanged and hidden, empty it is added, any other text it is modified.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
@@ -110,6 +110,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 - Readonly: `readonly` with files that carry `original`, Read with Copy and View changes and no Edit.
 - Folder: a crumb or a folder clicked, the folder's entries in the list and its counts in the bar.
 - Loading: `loading`, the tree and the body draw their loading wires.
+- Empty: `files` is `[]` or left out, the tree reads No files and the body No file open.
 - Error: `error` set, the tree shows the message with Try again and the body has no file.
 
 ## Related
@@ -121,9 +122,12 @@ The block takes its files through props and emits Save changes; it fetches nothi
 ## Variants
 
 - `Read` — primary (the files below)
-- `Edit` — The open file in a `CodeEditor` that fills the pane, with Cancel and Save changes in its bar; Save changes stays disabled until a file differs, and every edited file reads Edited in the tree.
-- `Diff` — Only the changed files in the tree, each with its added and removed line counts, and the open file as a diff against the earlier version in the `CodeBlock`, with a Unified and Split `ToggleGroup` in the bar.
-- `Readonly` — A version that cannot change: `readonly` drops Edit from the bar, so the files only read, and View changes opens the diff against the earlier version.
+- `Edit` — Use to open the page in the editor: pass `edit` as the view. Save changes waits until a file differs.
+- `Diff` — Use to review what a version changes: pass each file's `original` and `diff` as the view.
+- `Readonly` — Use for a deployed or archived version: pass `readonly`, and the files only read and compare.
+- `Loading` — Use while the files load: pass `loading`. The tree and the file pane show skeletons.
+- `Empty` — Use when the version has no source files: pass `[]`.
+- `Error` — Use when the files could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("detail/detail-source", { variant })`, or the file under `blocks/detail/detail-source/variants/`.
 

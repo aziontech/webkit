@@ -7,7 +7,6 @@ import { formatBytes } from '@aziontech/ui/utils/format-bytes'
 import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 
 import type { ConfigurableCopy } from './dashboard-configurable.configurable-copy'
-import { sampleLabels, sampleSeries, sampleSources } from './dashboard-configurable.sample'
 import type {
   ConfigurableDashboardCardId,
   ConfigurableDashboardChartId,
@@ -107,9 +106,9 @@ export function useDashboardConfigurable(
   })
 
   const blocked = computed(() => !!source().loading || !!source().error)
-  const periods = computed(() => source().periods ?? (blocked.value ? [] : sampleLabels))
-  const chartSeries = computed(() => source().series ?? (blocked.value ? {} : sampleSeries))
-  const sources = computed(() => source().sources ?? (blocked.value ? [] : sampleSources))
+  const periods = computed(() => source().periods ?? [])
+  const chartSeries = computed(() => source().series ?? {})
+  const sources = computed(() => source().sources ?? [])
   const nothing = computed(
     () =>
       !blocked.value &&

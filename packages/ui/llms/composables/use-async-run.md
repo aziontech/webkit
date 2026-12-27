@@ -1,5 +1,7 @@
 # useAsyncRun
 
+> Starts and follows a deploy, build or other long job that outlives its page, with one toast per run.
+
 Composable `@aziontech/ui/use-async-run`. The signatures and option tables below are read from its typed source.
 
 ```ts

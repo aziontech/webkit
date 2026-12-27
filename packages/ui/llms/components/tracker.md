@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/tracker.json
 
 - Import: `import Tracker from '@aziontech/ui/tracker'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [tracker.json](tracker.json)
 
 ## Usage
@@ -40,7 +41,7 @@ json_url: https://design.azion.run/components/tracker.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `Tracker` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `Tracker` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <Tracker aria-label="Uptime" items={[{ "severity": "success", "label": "Nov 1 · Operational" }]} />
@@ -50,7 +51,7 @@ json_url: https://design.azion.run/components/tracker.json
 { "component": "Tracker", "props": { "items": [{ "severity": "success", "label": "Nov 1 · Operational" }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The `retry` event stays Vue.
 
 ## When to use
 
@@ -134,7 +135,6 @@ Two-way values (`v-model:activeIndex`) are in [v-model](#v-model).
 
 ## Right-to-left
 
-- Icons: none.
 - Keyboard: `ArrowRight`/`ArrowLeft` move the active bar later/earlier, swapped under `dir="rtl"` (`logicalArrowKey`); the oldest bar sits at the start edge.
 - Pointer: the hovered bar is measured from the start edge (`rect.right - clientX` under `rtl`), and the readout is anchored with a physical `left: 0` plus the mirrored bar center.
 - User data: dates in the readout are printed by `Intl` in the active locale.

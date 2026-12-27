@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/gauge-chart.json
 
 - Import: `import GaugeChart from '@aziontech/ui/gauge-chart'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [gauge-chart.json](gauge-chart.json)
 
 ## Usage
@@ -57,7 +58,7 @@ With bands, when the reading means a state (the arc takes the color of the band 
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `GaugeChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `GaugeChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <GaugeChart aria-label="Cache hit ratio" value={74} label="Cache hit ratio, %" />
@@ -67,7 +68,7 @@ With bands, when the reading means a state (the arc takes the color of the band 
 { "component": "GaugeChart", "props": { "value": 74, "label": "Cache hit ratio, %" } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## When to use
 
@@ -153,7 +154,6 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## Right-to-left
 
 - Layout: the dial is mirrored (`scale(-1 1)` on the arc group), so it fills from the inline start; the scale ends swap sides through flex order. Logical utilities only.
-- Icons: none.
 - Keyboard: none (not interactive).
 - User data: the scale ends are `bdi`s, so a formatted value (`0 ms`) keeps its order.
 
@@ -162,7 +162,6 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Container queries: none: the dial takes the container width up to its size (160, 224 or 288 px) and keeps a 15:8 ratio.
 - Narrow (≤ 640 px or a narrow container): the dial shrinks with its container; the caption clamps to two lines (one line in `.text-label-sm` at `size="small"`, so it never pushes the value into the arc).
 - Touch: no targets.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

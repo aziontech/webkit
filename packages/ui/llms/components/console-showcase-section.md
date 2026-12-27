@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/console-showcase-section.json
 
 # Console Showcase Section
 
-> A full-width framed panel that presents a product scene (a console mock or a diagram) under a section title, on a texture, with optional tabs that each play one beat of the scene. The scene is a slot: the page passes a `ConsoleMockup` or a diagram and reads the selected tab from the slot scope. In `console` variant the scene keeps a 1.9:1 aspect and can be cropped and faded at the bottom. From the design sample's site `ConsoleShowcaseSection`.
+> A full-width framed panel that presents a product scene (a console mock or a diagram) under a section title, on a texture, with optional tabs that each play one beat of the scene. The scene is a slot: the page passes a `ConsoleMockup` or a diagram and reads the selected tab from the slot scope. In `console` variant the scene keeps a 1.9:1 aspect and can be cropped and faded at the bottom.
 
 - Import: `import ConsoleShowcaseSection from '@aziontech/ui/console-showcase-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [console-showcase-section.json](console-showcase-section.json)
 
 ## Usage
@@ -120,7 +121,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Icons: none mirrored.
-- Keyboard: unchanged.
 
 ## Responsive
 

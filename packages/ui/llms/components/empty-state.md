@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/empty-state.json
 
 - Import: `import EmptyState from '@aziontech/ui/empty-state'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [empty-state.json](empty-state.json)
 
 ## Usage
@@ -28,26 +29,26 @@ json_url: https://design.azion.run/components/empty-state.json
 
 <template>
   <EmptyState
-    title="No resource yet"
-    description="Get started by creating your first resource."
+    title="No domains yet"
+    description="Create a domain to serve your application on it."
     bordered
   >
     <template #actions>
       <div class="flex gap-(--spacing-sm)">
         <Button
-          variant="secondary"
-          label="Secondary Item"
+          variant="outline"
+          label="Import domains"
         />
         <Button
-          variant="outline"
-          label="Create Item"
+          variant="primary"
+          label="Create domain"
         />
       </div>
       <Link
-        label="View Documentation"
+        label="View documentation"
         icon="az az-arrow-right"
         size="medium"
-        href="#"
+        href="https://www.azion.com/en/documentation/"
       />
     </template>
   </EmptyState>
@@ -72,7 +73,7 @@ json_url: https://design.azion.run/components/empty-state.json
 
 - `title` is required. Say what is missing ("No domains yet"), not that something went wrong.
 - Keep the `actions` slot to one primary action, plus an optional documentation link.
-- Leave the actions at their own width, centred, on every screen size (the design sample's look). Do not add `w-full` to a button in the slot to make it span a phone screen.
+- Leave the actions at their own width, centred, on every screen size. Do not add `w-full` to a button in the slot to make it span a phone screen.
 - Use the `icon` prop for the standard featured-icon tile. Use the `icon` slot only for custom art, and omit both when the context already explains the state.
 - Use `bordered` when the block sits directly on the page. Leave it off inside a card or panel that already has a border, and use `size="small"` there.
 
@@ -114,7 +115,7 @@ json_url: https://design.azion.run/components/empty-state.json
 - Visual states: `default`, `danger` (a failed load)
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
-- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone. The actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
+- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone. The actions keep their own width and stay centred at every box width, a phone included; the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Accessibility
 

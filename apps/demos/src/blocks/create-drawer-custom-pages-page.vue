@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -12,18 +13,41 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { DRAWER_COPY, type DrawerCopy } from './create-drawer.drawer-copy'
-  import { sampleConnectors, sampleCustomPages } from './create-drawer.sample'
   import { useDrawerGuard } from './create-drawer.use-drawer-guard'
   import FormDrawer from './create-drawer-form-drawer.vue'
   import NestedFormDrawer from './create-drawer-nested-form-drawer.vue'
   import UnsavedChangesDialog from './create-drawer-unsaved-changes-dialog.vue'
 
+  /** A connector a page can be fetched from. */
+  export interface DrawerConnector {
+    /** Connector id. */
+    value: string
+    /** Connector name. */
+    label: string
+  }
+
+  /** The page a resource serves for one status code. */
+  export interface DrawerCustomPage {
+    /** Page id. */
+    id: string
+    /** The status code it replaces. */
+    code: string
+    /** The connector it is fetched from. */
+    connectorId: string
+    /** Its path on the connector. */
+    path: string
+  }
+
   const props = withDefaults(
     defineProps<{
+      /** The custom pages of the resource, before any is added here. Empty, the page says so. */
+      defaultPages?: DrawerCustomPage[]
+      /** The connectors of the resource a page can be fetched from. */
+      defaultConnectors?: DrawerConnector[]
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
-    { labels: () => ({}) }
+    { defaultPages: () => [], defaultConnectors: () => [], labels: () => ({}) }
   )
 
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
@@ -31,11 +55,11 @@
   let nextId = 0
   const STATUS_CODES = ['400', '403', '404', '500', '502', '503', '504']
 
-  const connectors = ref([...sampleConnectors])
+  const connectors = ref([...props.defaultConnectors])
   const connectorLabel = (value: string) =>
     connectors.value.find((connector) => connector.value === value)?.label ?? ''
 
-  const pages = ref([...sampleCustomPages])
+  const pages = ref([...props.defaultPages])
 
   const itemOpen = ref(false)
   const form = reactive({ code: '', connectorId: '', path: '' })
@@ -78,7 +102,10 @@
     errors.connectorId = form.connectorId ? '' : copy.value.connectorRequired
     errors.path = form.path.trim().startsWith('/') ? '' : copy.value.pathInvalid
     if (errors.code || errors.connectorId || errors.path) return
-    pages.value = [...pages.value, { id: `page-${(nextId += 1)}`, ...form, path: form.path.trim() }]
+    pages.value = [
+      ...pages.value,
+      { id: `new-page-${(nextId += 1)}`, ...form, path: form.path.trim() }
+    ]
     itemOpen.value = false
     toast.success(copy.value.pageAdded(form.code))
   }
@@ -115,7 +142,20 @@
       </template>
     </PageHeader>
 
-    <ul class="layout-section-start flex flex-col gap-(--spacing-xs)">
+    <div
+      v-if="!pages.length"
+      class="layout-section-start"
+    >
+      <EmptyState
+        bordered
+        :title="copy.noPages"
+        :description="copy.noPagesDescription"
+      />
+    </div>
+    <ul
+      v-else
+      class="layout-section-start flex flex-col gap-(--spacing-xs)"
+    >
       <li
         v-for="page in pages"
         :key="page.id"

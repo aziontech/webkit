@@ -1,5 +1,7 @@
 # useEntryFocus
 
+> Moves focus when a page or panel opens, unless that would open the on-screen keyboard.
+
 Composable `@aziontech/ui/use-entry-focus`. The signatures and option tables below are read from its typed source.
 
 ```ts

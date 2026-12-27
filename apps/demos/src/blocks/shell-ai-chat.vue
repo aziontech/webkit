@@ -8,28 +8,57 @@
   import ConversationHistory from '@aziontech/ui/conversation-history'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import SidebarFooter from '@aziontech/ui/sidebar-footer'
   import SidebarHeader from '@aziontech/ui/sidebar-header'
   import Sidebar from '@aziontech/ui/sidebar-root'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
-  import type { ShellAiChatAccount } from './shell-ai-chat.sample'
-  import { sampleAccount, sampleChats, sampleNow, sampleProjects } from './shell-ai-chat.sample'
   import { SHELL_AI_CHAT_COPY, type ShellAiChatCopy } from './shell-ai-chat.shell-ai-chat-copy'
   import ShellAiChatWelcome from './shell-ai-chat-welcome.vue'
 
   /** The shell's copy (rail, account menu, welcome); any key replaces the English default. */
   export type ShellAiChatLabels = Partial<ShellAiChatCopy>
 
+  /** The signed-in account at the foot of the rail. */
+  export interface ShellAiChatAccount {
+    /** Full name; the greeting uses the first one. */
+    name: string
+    /** Email that names the account menu. */
+    email: string
+    /** The plan, shown under the name. */
+    plan: string
+    /** The person's photo URL; empty shows the initials. */
+    avatar?: string
+  }
+
+  /** What the model picker of the stand-in welcome offers. */
+  export interface ShellAiChatPickers {
+    /** The model providers, with their marks. */
+    providers?: PromptInputMenuOption[]
+    /** The models, each naming its provider. */
+    models: PromptInputMenuOption[]
+    /** The effort modes. */
+    modes?: PromptInputMenuOption[]
+    /** The model chosen first; left out, the first of `models`. */
+    model?: string
+    /** The effort mode chosen first; left out, the first of `modes`. */
+    mode?: string
+    /** The models marked as favorites at first. */
+    favorites?: string[]
+  }
+
   export interface ShellAiChatProps {
-    /** The reader's conversations, any order. Left out, the sample chats. */
+    /** The reader's conversations, any order. Left out, the history shows its empty state. */
     chats?: ConversationHistoryItem[]
-    /** Projects listed above the conversations. Left out, the sample projects. */
+    /** Projects listed above the conversations. Left out, none show. */
     projects?: ConversationHistoryProject[]
-    /** The signed-in account shown at the foot of the rail. Left out, the sample account. */
+    /** The signed-in account shown at the foot of the rail. Left out, as while the session loads, the rail shows no account. */
     account?: ShellAiChatAccount
-    /** Reference time for the history groups and ages. Left out, the current time, or the sample clock while the sample chats show. */
+    /** What the model picker of the stand-in welcome offers. Left out, the welcome has no picker. */
+    pickers?: ShellAiChatPickers
+    /** Reference time for the history groups and ages. Left out, the current time. */
     now?: string
     /** The history is loading; the rail holds placeholder rows. */
     loading?: boolean
@@ -40,9 +69,10 @@
   }
 
   const props = withDefaults(defineProps<ShellAiChatProps>(), {
-    chats: undefined,
-    projects: undefined,
+    chats: () => [],
+    projects: () => [],
     account: undefined,
+    pickers: undefined,
     now: undefined,
     loading: false,
     error: '',
@@ -63,12 +93,7 @@
   }>()
 
   const copy = computed<ShellAiChatCopy>(() => ({ ...SHELL_AI_CHAT_COPY, ...props.labels }))
-  const blank = computed(() => props.loading || props.error !== '')
-  const chatList = computed(() => props.chats ?? (blank.value ? [] : sampleChats))
-  const projectList = computed(() => props.projects ?? (blank.value ? [] : sampleProjects))
-  const clock = computed(() => props.now ?? (props.chats ? undefined : sampleNow))
-  const person = computed(() => props.account ?? sampleAccount)
-  const firstName = computed(() => person.value.name.split(' ')[0] ?? '')
+  const firstName = computed(() => props.account?.name.split(' ')[0] ?? '')
 
   const navigationOpen = ref(true)
 
@@ -133,9 +158,9 @@
           <ConversationHistory
             v-model="activeKey"
             :aria-label="copy.chats"
-            :items="chatList"
-            :projects="projectList"
-            :now="clock"
+            :items="chats"
+            :projects="projects"
+            :now="now"
             :loading="loading"
             :error="error"
             show-toolbar
@@ -145,23 +170,26 @@
             @update:model-value="drawer && closeNavigation()"
           />
 
-          <template #footer>
+          <template
+            v-if="account"
+            #footer
+          >
             <SidebarFooter>
               <div
                 data-testid="shell-ai-chat__account"
                 class="flex min-w-0 items-center gap-(--spacing-xs)"
               >
                 <Avatar
-                  :src="person.avatar"
-                  :alt="person.name"
-                  :label="person.name"
+                  :src="account.avatar"
+                  :alt="account.name"
+                  :label="account.name"
                   size="small"
                 />
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="truncate text-label-sm text-(--text-default)">{{
-                    person.name
+                    account.name
                   }}</span>
-                  <span class="truncate text-body-xs text-(--text-muted)">{{ person.plan }}</span>
+                  <span class="truncate text-body-xs text-(--text-muted)">{{ account.plan }}</span>
                 </span>
                 <DropdownMenu
                   side="top"
@@ -176,7 +204,7 @@
                       size="small"
                     />
                   </DropdownMenu.Trigger>
-                  <DropdownMenu.Group :label="person.email">
+                  <DropdownMenu.Group :label="account.email">
                     <DropdownMenu.Item
                       value="settings"
                       :label="copy.settings"
@@ -250,6 +278,7 @@
         <slot>
           <ShellAiChatWelcome
             :name="firstName"
+            :pickers="pickers"
             :labels="labels"
           />
         </slot>

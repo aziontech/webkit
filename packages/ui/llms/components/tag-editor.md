@@ -125,7 +125,6 @@ Two-way values (`v-model:tags`) are in [v-model](#v-model).
 - Container queries: inherited from `attribute-editor` (cells side by side from `@md`, stacked below).
 - Narrow (≤ 640 px or a narrow container): stacked key and value with their own labels.
 - Touch: nothing depends on hover; Remove and Undo reach 44 px on a coarse pointer through `IconButton`'s touch target.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

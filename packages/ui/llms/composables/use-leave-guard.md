@@ -1,5 +1,7 @@
 # useLeaveGuard
 
+> Asks before a route change drops the unsaved draft of a page or of one tab.
+
 Composable `@aziontech/ui/use-leave-guard`. The signatures and option tables below are read from its typed source.
 
 ```ts

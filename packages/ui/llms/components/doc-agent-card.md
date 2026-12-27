@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-agent-card.json
 
 - Import: `import DocAgentCard from '@aziontech/ui/doc-agent-card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-agent-card.json](doc-agent-card.json)
 
 ## Usage
@@ -32,7 +33,7 @@ json_url: https://design.azion.run/components/doc-agent-card.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<AgentCard>` tag `DocMarkdown` mounts (braced attribute values are JSON). It is a docs piece, so the site has no entry; the `actions` slot and the events stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<AgentCard>` tag `DocMarkdown` mounts (braced attribute values are JSON). It is a docs piece, so the site has no entry; the `actions` slot and the events stay Vue.
 
 ## When to use
 

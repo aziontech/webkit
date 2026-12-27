@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (214 files)
+- Install: `npx @aziontech/ui add flow/states` (218 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -50,19 +50,19 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`state/state-page-skeleton`](../../blocks/state/state-page-skeleton.md): The skeleton wires an app paints while a page is still arriving: the Home overview (Overview), the first-access Home (Onboarding), the whole shell while an expired session signs out (Session, with one body per family of page it covers: Session for a list, SessionDetail, SessionForm and SessionHome), the version page (VersionDetail), sectioned cards whose rows end in a switch band, and any resource or version page (ResourcePage), tab bands over a heading and a card of rows.
-- [`state/state-first-use`](../../blocks/state/state-first-use.md): The block a first-level list renders before the account owns any resource of that kind: a flush Card holding an EmptyState (the resource glyph, headline, lead and a Documentation link) over an Item.List of the ways to create the first one, from the `methods` prop, each led by `Item.Media type="icon"` (the CLI method copies `azion deploy`), with the promo cards of the `promos` prop below it (an empty list hides its section), each a link covering its card: Catalog templates (only for resource kinds that have a template catalog) and agent onboarding, whose frames carry the Claude, Codex, Gemini and Cursor marks from the Azion UI assets.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`state/state-edge-error-page`](../../blocks/state/state-edge-error-page.md): The page Azion serves to a visitor of a customer's site when a request fails: a standalone page, no Azion product chrome, no account actions.
-- [`top-bar/top-bar-auth`](../../blocks/top-bar/top-bar-auth.md): The console bar for the signed-out and onboarding screens: sign in, sign up, password recovery and the first-run steps.
-- [`state/state-form-validation`](../../blocks/state/state-form-validation.md): A standalone form that walks through every state a submit can land in, one story per state, on a single Create variable page with no card around it: a heading, then `Field`s wrapping `Input`, `Select` and `Textarea` straight on the canvas in the form column, with Cancel and Create at the end of the column.
-- [`state/state-project-intake`](../../blocks/state/state-project-intake.md): The surfaces a project passes through when it is dropped on the page: the drop target (`FileDropzone` with `directories`, its title saying what dropping does and Choose a folder and Choose files `Button`s as the keyboard way in, only Choose files on a phone), then the full-screen Initializing overlay: an `UploadProgress` card in the flow listing the received files with their status in words (Done, the percentage while uploading, Waiting), Cancel and Try again, over the upload summary.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`state/state-page-skeleton`](../../blocks/state/state-page-skeleton.md): The placeholder an app paints while a page loads, in the same grid as the real page so nothing moves when the content arrives.
+- [`state/state-first-use`](../../blocks/state/state-first-use.md): What a list page shows before the account has any resource of that kind: what the resource is, the ways to create the first one and optional promo cards.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`state/state-edge-error-page`](../../blocks/state/state-edge-error-page.md): The page Azion serves to a visitor of a customer's site when a request fails: the code, the path You, Azion, Application, what happened, what to do and the request details.
+- [`top-bar/top-bar-auth`](../../blocks/top-bar/top-bar-auth.md): The bar of the screens people see before they are signed in: sign in, sign up, password recovery and the first setup steps.
+- [`state/state-form-validation`](../../blocks/state/state-form-validation.md): A create form in every state a submit can land in: idle, validation errors, sending, failed, key in use, saved and loading, plus a long sectioned form whose linked record was deleted.
+- [`state/state-project-intake`](../../blocks/state/state-project-intake.md): Deploy a project by dropping its folder on the page: the drop area with Choose a folder and Choose files, then a full-screen upload with the status of each file.
 
 ## Files
 
-The command writes 214 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
+The command writes 218 files: the pages and shared files below, the copies of 24 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

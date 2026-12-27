@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/marquee.json
 
 - Import: `import Marquee from '@aziontech/ui/marquee'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [marquee.json](marquee.json)
 
 ## Usage

@@ -20,3 +20,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-onboarding-form/parts/upgrade-drawer.vue`
 - `blocks/account/account-onboarding-form/parts/upgrade-payment-card.vue`
 - `blocks/account/account-onboarding-form/composables/use-create-outcome.ts`
+- `blocks/account/account-onboarding-form/composables/use-upgrade-draft.ts`

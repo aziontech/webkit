@@ -1,6 +1,6 @@
 # PageBlog (`page/page-blog`)
 
-> The blog list as data: `SitePage` renders the page JSON in `sample.ts`: a medium title-band hero, the featured articles after a small gap, the article index with its category filter, search and Load more, and the newsletter sign-up that closes the page. The block takes the page JSON through `page` and re-emits the newsletter `submit`.
+> The blog list of a site: the featured articles, the full index with filters and search, and the newsletter form. The page is data, passed in `page`, and the app sends the form. Use it inside `shell/shell-site`; it lists articles, it does not render one.
 
 - Surface: site
 - Source: `blocks/page/page-blog/page-blog.vue` in `@aziontech/ui`
@@ -21,7 +21,7 @@ The blog list: the featured articles, the full index with filters, and the newsl
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block.
+- A page of another type: start from its own `page/*` block (the `azion-ui-site-pages` rule lists the pages and their sections).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -37,6 +37,18 @@ Takes the page JSON through the block's `page` prop and renders it: the opening 
 4. `newsletter-section`: the sign-up that closes the page on its own frame
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
+
+## Data
+
+The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, payload)` | The newsletter form passed its own validation; the payload carries the entry and the values. |
 
 ## Do
 

@@ -41,7 +41,7 @@
   export type CardViewLabels = Partial<CardCopy>
 
   export interface CardViewProps {
-    /** The applications to list; filtered and paged in the browser. Left out, the sample renders. */
+    /** The applications to list; filtered and paged in the browser. Left out, the empty state shows. */
     applications?: CardViewApplication[]
     /** A request is in flight: with no cards it is the first load, with cards a refresh. */
     loading?: boolean

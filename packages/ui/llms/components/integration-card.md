@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/integration-card.json
 
 - Import: `import IntegrationCard from '@aziontech/ui/integration-card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [integration-card.json](integration-card.json)
 
 ## Usage
@@ -45,7 +46,7 @@ json_url: https://design.azion.run/components/integration-card.json
 </template>
 ```
 
-**Three ways in**. From a docs page it is the `<IntegrationCard />` tag `DocMarkdown` mounts (braced attribute values are JSON). From the site's page JSON it is the `IntegrationCard` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the `logo`, `actions` and default slots and the `select` event stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). From a docs page it is the `<IntegrationCard />` tag `DocMarkdown` mounts (braced attribute values are JSON). From the site's page JSON it is the `IntegrationCard` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the `logo`, `actions` and default slots and the `select` event stay Vue.
 
 ## When to use
 
@@ -108,7 +109,6 @@ json_url: https://design.azion.run/components/integration-card.json
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`
 - `hover` shades the surface, `focus-visible` rings the whole tile with a 2px `--ring-color` outline 2px outside its edge, like `Button`, so focus never reads as the hover border (the tile draws it while its stretched title target holds focus), `installed` adds the success Installed tag.
 - Featured (`featured`): the surface is raised; `hover` strengthens the border and brightens the top glow instead of shading the surface; the layout is centred and the badges sit in the top end corner. `data-featured` on the root drives the styles.
 - Test ids: `integration-card` on the root, with `__logo` (and `__vendor-logo` inside it when `logoName` is set), `__title`, `__vendor`, `__installed`, `__actions`, and `__glow` and `__badges` when featured.
@@ -128,7 +128,6 @@ json_url: https://design.azion.run/components/integration-card.json
 - The layout does not change with width; the description wraps and clamps to three lines.
 - Narrow (≤ 640 px or a narrow grid track): the badges wrap under the title row; the action stays at the end of its own row. Featured: the corner badges keep their place and the centred block reserves the top inset for them.
 - Touch: the whole tile is the target; the action is a regular `Button`.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 
@@ -136,8 +135,6 @@ json_url: https://design.azion.run/components/integration-card.json
 | --- | --- | --- |
 | `integrationCard.byVendor` | by {vendor} | — |
 | `integrationCard.installed` | Installed | — |
-
-- Formatting: none.
 
 ## Examples
 

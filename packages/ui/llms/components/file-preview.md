@@ -1,6 +1,6 @@
 ---
 title: "File Preview"
-description: "The preview of one stored file in a storage or object browser, or of a document in an AI conversation (a PDF the reader attaches or a model returns): a header with the file's glyph, name, type and size, a Download act…"
+description: "The preview of one stored file in a storage or object browser, or of a document in an AI conversation."
 import: "@aziontech/ui/file-preview"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/file-preview.json
 
 - Import: `import FilePreview from '@aziontech/ui/file-preview'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [file-preview.json](file-preview.json)
 
 Audio and video files are recognized (their glyph and type) and show the file card with Download; this component plays nothing. Long text is cut at `maxLength` characters with a note that says so. The file comes as a URL (`src`), as text (`content`) or as base64 bytes (`base64`, the shape a chat message carries); it renders what the app hands it and fetches nothing from the network (a `blob:` or `data:` PDF is read locally to check its type).
@@ -131,7 +132,6 @@ Audio and video files are recognized (their glyph and type) and show the file ca
 
 - Icons: none mirrored (file glyphs, download).
 - The PDF viewer is the browser's; it follows the document's own direction.
-- Keyboard: unchanged.
 - User data: the file name is in `<bdi>`; the text body is `dir="auto"` so code keeps its order on a right-to-left page.
 
 ## Responsive

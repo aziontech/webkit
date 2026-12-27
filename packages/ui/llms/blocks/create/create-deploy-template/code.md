@@ -9,3 +9,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-deploy-template/create-deploy-template.vue` (`ConnectGit`)
 - `blocks/create/create-deploy-template/sample.ts`
 - `blocks/create/create-deploy-template/deploy-template-copy.ts`
+- `blocks/create/create-deploy-template/types.ts`

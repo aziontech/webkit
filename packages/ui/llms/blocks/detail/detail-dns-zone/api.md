@@ -4,12 +4,12 @@
 
 ## Data
 
-The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone and record the page renders when `zone` or `records` is left out (the records never while `loading` or `error` is set). The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
+The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone, record and zone file the variants pass; the page never reads it. With no `zone`, the page says Zone not found; while `loading` or `error` is set, Main settings shows a `Skeleton` or the danger `Alert` in its place. The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `zone` | `DnsZoneDetailZone` | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy. |
-| `records` | `DnsZoneDetailRecord[]` | The records table; the filter, the sort and the pages run on them in the browser. Pass `[]` for a zone with none. |
+| `zone` | `DnsZoneDetailZone` | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy. Left out, the page says Zone not found. |
+| `records` | `DnsZoneDetailRecord[]` | The records table; the filter, the sort and the pages run on them in the browser. Left out or `[]`, the table says No records yet. |
 | `loading` | `boolean` | The records request is in flight: Refresh spins and the table shows its loading state. |
 | `error` | `string` | Why the records failed to load, shown in a danger `Alert` with Try again in place of the table. |
 | `saving` | `boolean` | The save is in flight: the form locks and Save spins. |
@@ -17,6 +17,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `createDisabledReason` | `string` | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
 | `editDisabledReason` | `string` | Why editing a record is unavailable; set, Edit in the row menu is disabled with this text as its reason. |
 | `v-model:tab` | `'main-settings' \| 'records'` | The open tab. |
+| `labels` | `DnsZoneDetailLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -33,6 +34,7 @@ To go live, render the page from a route that owns the requests and pass what th
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useZone, useZoneRecords } from '@/api'
   import DetailDnsZone, { type DnsZoneDetailSettings } from './detail-dns-zone.vue'
 
   const { zone, update } = useZone()
@@ -65,4 +67,6 @@ To go live, render the page from a route that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+`ImportZoneFileDrawer` opens on an empty text; pass `default-text` to open it on a zone file you already have. The preview table then says No records to preview until a file or a paste has lines.
+
+Then delete `sample.ts` and `variants/`.

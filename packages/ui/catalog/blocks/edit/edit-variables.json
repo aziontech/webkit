@@ -2,17 +2,32 @@
  "variants": [
   {
    "name": "Create",
-   "summary": "The list page with the create drawer open on load (`defaultOpen`): one empty Key and Value pair in an `AttributeEditor`, the Form view selected, all reset each time the drawer opens. Add variable waits for the last pair to be filled; Save flags the empty or malformed fields only after it is pressed, then emits `save` with the pairs.",
+   "summary": "Use to open on the create drawer: pass `default-open`.",
    "file": "blocks/edit/edit-variables/variants/create.vue"
   },
   {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
+   "file": "blocks/edit/edit-variables/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use for an account with no variables: the empty state offers Create variable.",
+   "file": "blocks/edit/edit-variables/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the list did not load: pass `error`, and Try again emits `retry`.",
+   "file": "blocks/edit/edit-variables/variants/error.vue"
+  },
+  {
    "name": "PasteEnv",
-   "summary": "The Variables page header with its drawer already open, so the state shows what it names: Create variable opens the drawer with the Paste .env panel open on a pasted file: the report counts the pairs found, names the line that will be skipped, the key repeated in the text and the key already in the list whose value will be replaced, and Add 3 variables merges them into the rows, announces the count and returns focus to Paste .env.",
+   "summary": "Use to add many variables at once from a pasted .env file, with a report of what it found.",
    "file": "blocks/edit/edit-variables/variants/paste-env.vue"
   },
   {
    "name": "NetworkList",
-   "summary": "A Network lists page header with its drawer already open, so the state shows what it names: Create network list opens a drawer with a Name, a type `ToggleGroup` (IP/CIDR, ASN, Countries) and the entries as an `AttributeEditor` of address and comment rows; Paste list holds a pasted list of nine lines whose report counts 7 entries, names the 2 lines that are not valid addresses and the line already in the list, and Add 7 entries appends them as rows where each invalid line shows its own error. Countries is a `MultiSelect`; Save checks every row and raises a success toast.",
+   "summary": "Use for a list of addresses, ASNs or countries instead of name and value pairs.",
    "products": ["Network Lists"],
    "file": "blocks/edit/edit-variables/variants/network-list.vue"
   }

@@ -8,7 +8,6 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import { sampleLimits, samplePlan } from './account-usage.sample'
   import { USAGE_COPY, type UsageCopy } from './account-usage.usage-copy'
   import UsageBands from './account-usage-usage-bands.vue'
 
@@ -34,9 +33,9 @@
   }
 
   export interface AccountUsageProps {
-    /** What the plan includes and this cycle's usage; `[]` shows the empty state. Left out, the sample renders. */
+    /** What the plan includes and this cycle's usage. Left out or `[]`, the page says there is no usage yet. */
     limits?: UsageLimit[]
-    /** The plan the limits belong to; `null` when the account has no subscription. Left out, the sample plan renders. */
+    /** The plan the limits belong to; `null` or left out when the account has no subscription. */
     plan?: string | null
     /** The first load is in flight. */
     loading?: boolean
@@ -47,8 +46,8 @@
   }
 
   const props = withDefaults(defineProps<AccountUsageProps>(), {
-    limits: undefined,
-    plan: undefined,
+    limits: () => [],
+    plan: null,
     loading: false,
     error: '',
     labels: () => ({})
@@ -60,15 +59,7 @@
   }>()
 
   const copy = computed<UsageCopy>(() => ({ ...USAGE_COPY, ...props.labels }))
-  const dataMode = computed(() => props.limits !== undefined || props.plan !== undefined)
-  const sampled = computed(() => !dataMode.value && !props.loading && !props.error)
-  const limitSource = computed<UsageLimit[]>(
-    () => props.limits ?? (sampled.value ? sampleLimits : [])
-  )
-  const planName = computed(() =>
-    props.plan === undefined ? (sampled.value ? samplePlan : null) : props.plan
-  )
-  const noSubscription = computed(() => !props.loading && !props.error && planName.value === null)
+  const noSubscription = computed(() => !props.loading && !props.error && props.plan === null)
 </script>
 
 <template>
@@ -82,11 +73,11 @@
       size="small"
     >
       <template
-        v-if="planName"
+        v-if="plan"
         #meta
       >
         <Tag
-          :label="copy.planTag(planName)"
+          :label="copy.planTag(plan)"
           severity="neutral"
           size="small"
           data-testid="account-usage__plan"
@@ -175,7 +166,7 @@
         </Card>
       </div>
       <div
-        v-else-if="!limitSource.length"
+        v-else-if="!limits.length"
         class="layout-section-start flex flex-1 flex-col"
       >
         <Card
@@ -199,8 +190,8 @@
         data-testid="account-usage__bands"
       >
         <UsageBands
-          :limits="limitSource"
-          :plan="planName ?? ''"
+          :limits="limits"
+          :plan="plan ?? ''"
           :labels="labels"
         />
       </section>

@@ -9,6 +9,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/settings/settings-general/settings-general.vue` (`Saved`)
 - `blocks/settings/settings-general/sample.ts`
 - `blocks/settings/settings-general/general-copy.ts`
+- `blocks/settings/settings-general/general-defaults.ts`
 - `blocks/settings/settings-general/parts/organization-group.vue`
 - `blocks/settings/settings-general/parts/appearance-group.vue`
 - `blocks/settings/settings-general/parts/region-group.vue`

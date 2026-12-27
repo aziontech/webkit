@@ -1,11 +1,11 @@
 # AccountUserProfile (`account/account-user-profile`)
 
-> An Azion user's profile and personal settings, the body of ConsoleLayout's default slot. A compact header (`Avatar`, name, accent role `Tag`) opens it, then flush, sticky `PageTabs`: Overview, Profile and bio, Security and access, Notifications and Preferences. From 876px the tab content sits beside a sticky rail: an Account details `KeyValueList` (User ID and email with `CopyButton`, time zone, website, join year, last sign-in, profile updated) and below it a Sign-in and security card. Overview opens with a year `ToggleGroup` (a `Select` past five years) above the `StatTile`s, a `ContributionGraph` card with a category filter, and a `Timeline` history. Settings tabs are `SettingsGroup`s of `SettingsRow`s with a `SaveBar` fixed at the bottom of the page; loading draws `Skeleton`s, a failure a danger `Alert`.
+> The signed-in person's profile and personal settings, on five tabs: overview of their activity, profile and bio, security, notifications and preferences. Use it for what one person sees and edits about their own account; for the people of an account use `account/account-users`.
 
 - Surface: app
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [ListState](../../components/list-state.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemePicker](../../components/theme-picker.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
@@ -37,7 +37,7 @@ A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag` in 
 
 Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences. The `PageTabs` sits under the header: flush, full width, sticky while the page scrolls, with `column="data"` so the first tab lines up with the content column below. It never sits inside the column: the strip already brings the page inset, and a second inset pushes the tabs off the content edge.
 
-### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
+#### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
 
 From `@3xl` (876px) the tab content and a `--container-2xs` (300px) rail sit side by side, the content first; the rail sticks under the tabs while the page scrolls. Narrower, the rail follows the content. On every tab the rail holds two cards:
 
@@ -73,11 +73,11 @@ Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` wi
 
 ## Data
 
-The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` fills any record left out (and no activity while `loading`). The types live in `user-profile-model.ts`.
+The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` holds the person the preview passes, and the page never imports it: with no `profile` it shows its not-found state. `sample-requests.ts` answers Save and the multi-factor switch in the preview the way your app does. The types live in `user-profile-model.ts`.
 
 Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `labels`, `v-model:active-tab`, `v-model:selected-year`, `v-model:theme`.
 
-Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, store the picture on `@upload-avatar` and `@remove-avatar` and pass the new `profile.avatar` (unsaved edits in the other fields stay), persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), pass a fresh `securityPolicy` on `@mfa-change` (with the new `mfaEnabled` when the change worked, or a copy with the old one when it failed, which puts the switch back), and delete `sample.ts`.
+Event: `save`, `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `change-password`, `mfa-change`, `view-watched`.
 
 Every prop, event and type, with the go-live code: [account-user-profile/api.md](account-user-profile/api.md#data).
 
@@ -133,14 +133,14 @@ Every prop, event and type, with the go-live code: [account-user-profile/api.md]
 ## Variants
 
 - `Default` — primary (the files below)
-- `Profile` — The Profile and bio tab: personal information, contact and links, and contribution visibility.
-- `Security` — The Security and access tab for an account that signs in with a password: password fields with live requirements, multi-factor and personal tokens.
-- `SecuritySso` — The Security and access tab when the organization's SSO and SCIM provider manages the password and requires multi-factor: the controls are locked and say why.
-- `Notifications` — The Notifications tab: the notification email, the three scheduled digests and the real-time alerts.
-- `Preferences` — The Preferences tab: theme and the Keyboard shortcuts switch that hides every shortcut hint when off.
-- `Empty` — A new user with no contributions yet: zero metrics, an empty graph and the Timeline's empty state in place of the history.
-- `Loading` — The first load: Skeletons in the header, the metrics, the graph and the history.
-- `Error` — The profile failed to load: a danger Alert with Try again replaces the page.
+- `Profile` — Use to open on Profile and bio: personal information, contact and links, and who sees the contributions.
+- `Security` — Use to open on Security and access for a person who signs in with a password: password fields, multi-factor and personal tokens.
+- `SecuritySso` — Use when the SSO provider of the organization manages the password and requires multi-factor: the controls are locked and say why.
+- `Notifications` — Use to open on Notifications: the notification email, the scheduled digests, the real-time alerts and product news.
+- `Preferences` — Use to open on Preferences: the theme, reduced motion and the keyboard shortcuts switch.
+- `Empty` — Use for a new person with no contribution yet: zero totals, an empty graph and an empty history.
+- `Loading` — Use on the first load: Skeletons in the header, the totals, the graph and the history.
+- `Error` — Use when the profile did not load: a danger alert with the reason and Try again replaces the page; a 403 or a 404 shows its own state instead.
 
 Each variant is the same screen in another state: `get_block("account/account-user-profile", { variant })`, or the file under `blocks/account/account-user-profile/variants/`.
 
@@ -150,6 +150,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 
 - `blocks/account/account-user-profile/account-user-profile.vue` (`Default`)
 - `blocks/account/account-user-profile/sample.ts`
+- `blocks/account/account-user-profile/sample-requests.ts`
 - `blocks/account/account-user-profile/user-profile-model.ts`
 - `blocks/account/account-user-profile/user-profile-copy.ts`
 - `blocks/account/account-user-profile/parts/profile-header.vue`
@@ -161,3 +162,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-user-profile/parts/profile-preferences-tab.vue`
 - `blocks/account/account-user-profile/parts/profile-select.vue`
 - `blocks/account/account-user-profile/composables/use-profile-focus.ts`
+- `blocks/account/account-user-profile/composables/use-profile-form.ts`

@@ -7,7 +7,6 @@
   import { computed } from 'vue'
 
   import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from './create-deploy-success.deploy-success-copy'
-  import { sampleDeployment, sampleNextSteps, sampleResources } from './create-deploy-success.sample'
   import type {
     DeploySuccessDeployment,
     DeploySuccessNextStep,
@@ -32,11 +31,11 @@
     title?: string
     /** The lead sentence under the heading. */
     description?: string
-    /** The live service; null leaves the card out when nothing serves the resource. Left out, the sample renders. */
+    /** The live service; left out or null, the card is not shown, because nothing serves the resource yet. */
     deployment?: DeploySuccessDeployment | null
-    /** What the flow created or bound. Left out, the sample renders. */
+    /** What the flow created or bound. Empty, the Resources section is not shown. */
     resources?: DeploySuccessResource[]
-    /** The next-step tiles. Left out, the sample renders. */
+    /** The next-step tiles. Empty, the Next steps section is not shown. */
     nextSteps?: DeploySuccessNextStep[]
     /** Resource name the Get started commands link; empty leaves the Get started section out. */
     getStarted?: string
@@ -47,9 +46,9 @@
   const props = withDefaults(defineProps<DeploySuccessProps>(), {
     title: '',
     description: '',
-    deployment: undefined,
-    resources: undefined,
-    nextSteps: undefined,
+    deployment: null,
+    resources: () => [],
+    nextSteps: () => [],
     getStarted: '',
     labels: () => ({})
   })
@@ -67,14 +66,9 @@
     { label: copy.value.recommended, variant: 'primary' }
   ])
 
-  const currentDeployment = computed(() =>
-    props.deployment === undefined ? sampleDeployment : props.deployment
-  )
   const lead = computed(() => props.description || copy.value.description)
-  const currentResources = computed(() => props.resources ?? sampleResources)
-  const currentNextSteps = computed(() => props.nextSteps ?? sampleNextSteps)
   const manageLabel = computed(() =>
-    currentDeployment.value ? copy.value.manageService : copy.value.manageResource
+    props.deployment ? copy.value.manageService : copy.value.manageResource
   )
 </script>
 
@@ -101,18 +95,21 @@
             class="animate-content-enter motion-reduce:animate-none flex w-full flex-col gap-(--spacing-lg) [--content-enter-delay:var(--transition-duration-fast-01)]"
           >
             <DeploymentCard
-              v-if="currentDeployment"
-              :deployment="currentDeployment"
+              v-if="deployment"
+              :deployment="deployment"
               :labels="labels"
             />
 
-            <section class="flex flex-col gap-(--spacing-sm)">
+            <section
+              v-if="resources.length"
+              class="flex flex-col gap-(--spacing-sm)"
+            >
               <h2 class="text-label-md text-(--text-default)">{{ copy.resources }}</h2>
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <Item
-                      v-for="resource in currentResources"
+                      v-for="resource in resources"
                       :key="resource.key"
                       size="small"
                     >
@@ -146,14 +143,17 @@
               </Card>
             </section>
 
-            <section class="flex flex-col gap-(--spacing-sm)">
+            <section
+              v-if="nextSteps.length"
+              class="flex flex-col gap-(--spacing-sm)"
+            >
               <h2 class="text-label-md text-(--text-default)">{{ copy.nextSteps }}</h2>
               <div
                 class="grid grid-cols-1 gap-(--spacing-sm)"
                 data-testid="create-deploy-success__next-steps"
               >
                 <IntegrationCard
-                  v-for="step in currentNextSteps"
+                  v-for="step in nextSteps"
                   :key="step.title"
                   :title="step.title"
                   :logo="step.icon"

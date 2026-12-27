@@ -1,5 +1,11 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
+import type {
+  DeployFormSetting,
+  DeployFormVariable,
+  DeployTemplateService,
+  DeployUploadFile
+} from './create-deploy-template.types'
 import type { DeployTemplateTemplate } from './create-deploy-template.vue'
 
 export const sampleTemplate: DeployTemplateTemplate = {
@@ -31,16 +37,6 @@ export const sampleUploadedProject: DeployTemplateTemplate = {
   icon: 'az az-folder'
 }
 
-/** One file of an uploaded project. */
-export interface DeployUploadFile {
-  /** The path inside the folder. */
-  path: string
-  /** Its size in bytes. */
-  bytes: number
-  /** Glyph class of its row; left out, a file. */
-  glyph?: string
-}
-
 export const sampleUploadedFiles: DeployUploadFile[] = [
   { path: 'about.html', bytes: 4301, glyph: 'az az-code' },
   { path: 'pricing.html', bytes: 6963, glyph: 'az az-code' },
@@ -60,48 +56,10 @@ export const sampleIntegration: DeployTemplateTemplate = {
   icon: 'az az-arrow-right-left'
 }
 
-/** One text setting of the deploy form. */
-export interface DeployFormSetting {
-  /** The key its value is kept under. */
-  name: string
-  /** The field label, also named in its required message. */
-  label: string
-  /** The field placeholder. */
-  placeholder: string
-  /** The guidance under the field. */
-  description: string
-  /** Deploy flags the field while it is empty. */
-  required: boolean
-  /** The value the field starts with. */
-  defaultValue: string
-}
-
-/** One environment variable the template asks for. */
-export interface DeployFormVariable {
-  /** The key its value is kept under. */
-  name: string
-  /** The variable name, shown in the locked Key field. */
-  variable: string
-  /** The placeholder of the Value field. */
-  placeholder: string
-  /** Deploy flags the variable while its value is empty. */
-  required: boolean
-  /** The value is hidden until Show value is pressed. */
-  secret: boolean
-}
-
 export const sampleScopes: SelectOptionItem[] = [
   { label: 'jane-doe', value: 'jane-doe', icon: 'az az-github' },
   { label: 'acme', value: 'acme', icon: 'az az-github' },
   { label: 'acme-templates', value: 'acme-templates', icon: 'az az-github' }
-]
-
-export const samplePresets: SelectOptionItem[] = [
-  { label: 'Nuxt', value: 'nuxt' },
-  { label: 'Next.js', value: 'next' },
-  { label: 'Vite', value: 'vite' },
-  { label: 'Astro', value: 'astro' },
-  { label: 'Static files', value: 'static' }
 ]
 
 export const sampleSettings: DeployFormSetting[] = [
@@ -112,25 +70,6 @@ export const sampleSettings: DeployFormSetting[] = [
     description: 'The domain your store answers on.',
     required: false,
     defaultValue: ''
-  }
-]
-
-export const sampleBuildSettings: DeployFormSetting[] = [
-  {
-    name: 'rootDirectory',
-    label: 'Root directory',
-    placeholder: '/',
-    description: "The folder that holds the project's package.json.",
-    required: true,
-    defaultValue: '/'
-  },
-  {
-    name: 'installCommand',
-    label: 'Install command',
-    placeholder: 'npm install',
-    description: "Installs the project's dependencies before the build runs.",
-    required: true,
-    defaultValue: 'npm install'
   }
 ]
 
@@ -150,16 +89,6 @@ export const sampleVariables: DeployFormVariable[] = [
     secret: true
   }
 ]
-
-/** One service the project can deploy to. */
-export interface DeployTemplateService {
-  /** The key the pick is kept under. */
-  value: string
-  /** The service name. */
-  label: string
-  /** The domain it serves. */
-  description: string
-}
 
 export const sampleServices: DeployTemplateService[] = [
   { value: 'service-01', label: 'service-01', description: 'service-01.example.com' },

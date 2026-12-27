@@ -2,22 +2,22 @@
  "variants": [
   {
    "name": "Loading",
-   "summary": "The first load: three cards of Skeleton rows in place of the bands, the heading kept and Change plan disabled.",
+   "summary": "Use while the first request runs: pass `loading`. The heading stays and Change plan is disabled.",
    "file": "blocks/account/account-usage/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The usage did not load: a danger Alert with Try again replaces the bands; Try again emits `retry`.",
+   "summary": "Use when the usage could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/account/account-usage/variants/error.vue"
   },
   {
    "name": "NoSubscription",
-   "summary": "An account with no plan: no plan Tag and no Change plan; a flush EmptyState offers Choose a plan, which emits `change-plan`.",
+   "summary": "Use when the account has no plan: pass `null` in `plan`. The page offers Choose a plan.",
    "file": "blocks/account/account-usage/variants/no-subscription.vue"
   },
   {
    "name": "Empty",
-   "summary": "A plan with no usage yet (`limits` is `[]`): a flush EmptyState says limits and usage appear when the first billing cycle starts.",
+   "summary": "Use when the plan has no usage yet: pass `[]` in `limits`. The page says when usage appears.",
    "file": "blocks/account/account-usage/variants/empty.vue"
   }
  ],

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/client-quotes-section.json
 
 - Import: `import ClientQuotesSection from '@aziontech/ui/client-quotes-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [client-quotes-section.json](client-quotes-section.json)
 
 ## Usage
@@ -102,7 +103,6 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## States
 
-- Visual states: `default`
 - Header: with a `title` the band opens on the shared section header (eyebrow and headline) above the client cards; without one the cards open the band
 - Empty: when no item carries `text` the band renders nothing; an item without `text` is skipped, and the `v-model` index counts the quotes that remain
 - The active quote, its progress and the tab keyboard model belong to `quote-tabs`; `autoplay`, `autoplayInterval` and `v-model` are passed straight through to it

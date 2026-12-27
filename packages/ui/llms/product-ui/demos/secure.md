@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (212 files)
+- Install: `npx @aziontech/ui add flow/secure` (217 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -61,22 +61,22 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`view/view-rule-list`](../../blocks/view/view-rule-list.md): An ordered list of rules grouped by phase, the Rules tab of an application or a firewall.
-- [`create/create-drawer`](../../blocks/create/create-drawer.md): The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer that reads Add, or Save when the drawer edits, so it never repeats the name of the trigger that opened it; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Try again above the footer.
-- [`detail/detail-dns-zone`](../../blocks/detail/detail-dns-zone.md): A DNS zone detail page, opened from its index: a full-bleed tab bar with Main settings and Records over a scrolling tab panel.
-- [`view/view-waf-tuning`](../../blocks/view/view-waf-tuning.md): The Tuning tab of a WAF rule set: the requests it matched, grouped by rule, so the user can allow the legitimate ones.
-- [`view/view-revocation-lists`](../../blocks/view/view-revocation-lists.md): The Certificate Revocation Lists page and its detail page.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
-- [`dashboard/dashboard-security`](../../blocks/dashboard/dashboard-security.md): The security dashboard pattern: blocked and allowed requests over time, breakdowns by attack category and origin, the top sources and an attention list, under a PageHeader whose Period Select sets the comparison of every delta and the period in each exported CSV name.
-- [`dashboard/dashboard-scan-results`](../../blocks/dashboard/dashboard-scan-results.md): A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting.
-- [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md): The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource (`consequence`) and, when `docsHref` is set, a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables.
-- [`edit/edit-rule-builder`](../../blocks/edit/edit-rule-builder.md): A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-rule-list`](../../blocks/view/view-rule-list.md): Rules that run in order, grouped by phase: people reorder them, turn them on or off, review the changes and save them at once.
+- [`create/create-drawer`](../../blocks/create/create-drawer.md): The side drawer that adds or edits an item inside another resource, such as a domain, a record or an environment.
+- [`detail/detail-dns-zone`](../../blocks/detail/detail-dns-zone.md): One DNS zone with its own settings and a long list of records, on two tabs: a settings form with nameservers and DNSSEC values to copy, and a records table with filters, paging and zone file import.
+- [`view/view-waf-tuning`](../../blocks/view/view-waf-tuning.md): The requests a WAF rule set matched, grouped by rule, so people can allow the legitimate ones.
+- [`view/view-revocation-lists`](../../blocks/view/view-revocation-lists.md): The certificate revocation lists of an account and the page of one list: what each one revokes, when it expires and which workloads use it.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
+- [`dashboard/dashboard-security`](../../blocks/dashboard/dashboard-security.md): What the security rules blocked: requests blocked and inspected, attacks by category and country, top source IPs and a list that needs attention.
+- [`dashboard/dashboard-scan-results`](../../blocks/dashboard/dashboard-scan-results.md): The items sent for analysis: how many, their verdicts, where they came from, deliveries held for a verdict and a table of every submission.
+- [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md): The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete.
+- [`edit/edit-rule-builder`](../../blocks/edit/edit-rule-builder.md): The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order.
 
 ## Files
 
-The command writes 212 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
+The command writes 217 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

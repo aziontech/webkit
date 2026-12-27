@@ -1,9 +1,4 @@
-import type {
-  ServiceWizardCachePolicy,
-  ServiceWizardOption,
-  ServiceWizardOriginField,
-  ServiceWizardOriginType
-} from './create-wizard.service-wizard'
+import type { ServiceWizardOption } from './create-wizard.service-wizard'
 import type { CreateWizardPolicy, CreateWizardStage } from './create-wizard.vue'
 
 export const sampleStages: CreateWizardStage[] = [
@@ -54,11 +49,7 @@ export const samplePolicies: CreateWizardPolicy[] = [
   { value: 'qa-sandbox', label: 'qa-sandbox', description: 'internal', ready: false }
 ]
 
-export const projectModes = [
-  { label: 'Existing project', value: 'existing' },
-  { label: 'New project', value: 'new' }
-]
-export const projects: ServiceWizardOption[] = [
+export const sampleProjects: ServiceWizardOption[] = [
   { value: 'web-app', label: 'web-app', description: 'Astro, acme/web-app' },
   {
     value: 'black-friday-2025',
@@ -99,146 +90,14 @@ export const projects: ServiceWizardOption[] = [
   { value: 'status-page', label: 'status-page', description: 'Svelte, acme/status-page' },
   { value: 'mobile-app', label: 'mobile-app', description: 'Svelte, acme/mobile-app' }
 ]
-export const cachePolicies: ServiceWizardCachePolicy[] = [
-  {
-    value: 'images',
-    label: 'Image caching',
-    description:
-      'Caches images for a long TTL and ignores the query string, so one object serves every variation of the same file.',
-    fields: [
-      {
-        name: 'extensions',
-        label: 'Extension matches',
-        placeholder: 'jpg, jpeg, png, gif, webp, avif, svg, ico, bmp, tiff',
-        required: true,
-        description:
-          'Comma-separated. The policy applies to requests whose path ends in one of them.'
-      }
-    ]
-  },
-  {
-    value: 'files-optimization',
-    label: 'File optimization',
-    description:
-      'Caches static assets and compresses them on the way out. The template carries the TTLs and the cache key.',
-    fields: []
-  }
-]
-export const originTypes = [
-  { value: 'http', label: 'HTTP', description: 'An origin server, reached by host name.' },
-  {
-    value: 'storage',
-    label: 'Storage',
-    description: 'A storage location in this workspace, read by name and prefix.'
-  },
-  {
-    value: 'live-ingest',
-    label: 'Live Ingest',
-    description: 'A region a live stream is ingested from.'
-  }
-]
-export const originFieldsByType: Record<ServiceWizardOriginType, ServiceWizardOriginField[]> = {
-  http: [
-    {
-      kind: 'text',
-      name: 'address',
-      label: 'Origin address',
-      placeholder: 'origin.example.com',
-      required: true,
-      description: 'The host the project fetches from. No scheme.'
-    },
-    {
-      kind: 'text',
-      name: 'path',
-      label: 'Path',
-      placeholder: '/',
-      description: 'Prefixed to the request path before it reaches the origin.'
-    },
-    {
-      kind: 'text',
-      name: 'uriPrefix',
-      label: 'Apply when $uri starts with',
-      placeholder: '/api',
-      description: 'Leave it empty to send every request to this origin.'
-    }
-  ],
-  storage: [
-    {
-      kind: 'select',
-      name: 'location',
-      label: 'Location',
-      placeholder: 'Select a location',
-      options: [
-        { value: 'static-assets', label: 'static-assets' },
-        { value: 'media-prod', label: 'media-prod' },
-        { value: 'user-uploads', label: 'user-uploads' }
-      ],
-      required: true,
-      description: 'A storage location in this workspace.'
-    },
-    {
-      kind: 'text',
-      name: 'prefix',
-      label: 'Prefix',
-      placeholder: 'assets/',
-      description: 'The folder inside the location the origin reads from.'
-    }
-  ],
-  'live-ingest': [
-    {
-      kind: 'select',
-      name: 'region',
-      label: 'Region',
-      placeholder: 'Select a region',
-      options: [
-        { value: 'br-east-1', label: 'br-east-1, South America' },
-        { value: 'us-east-1', label: 'us-east-1, North America' }
-      ],
-      required: true,
-      description: 'Where the stream is ingested. Select the one closest to the broadcaster.'
-    }
-  ]
-}
-export const domainTypes = [
-  { label: 'Free platform domain', value: 'platform' },
-  { label: 'Your own domain', value: 'own' }
-]
-export const deploymentModes = [
-  { label: 'Create one', value: 'auto' },
-  { label: 'Use existing', value: 'existing' }
-]
-export const environments = [
-  {
-    value: 'Production',
-    label: 'Production',
-    description: 'Live traffic. One version serves the domain, and deploying replaces it.'
-  },
-  {
-    value: 'Preview',
-    label: 'Preview',
-    description:
-      'Every other branch. Each version keeps its own URL, so a build can be read before it is live.'
-  }
-]
-export const certificates: ServiceWizardOption[] = [
-  { value: 'lets_encrypt', label: 'Let’s Encrypt' },
-  { value: 'shared_san', label: 'Shared SAN' },
-  { value: 'own', label: 'A certificate you upload' }
-]
-export const tlsVersions: ServiceWizardOption[] = [
-  { value: 'tls_1_0', label: 'TLS 1.0' },
-  { value: 'tls_1_1', label: 'TLS 1.1' },
-  { value: 'tls_1_2', label: 'TLS 1.2' },
-  { value: 'tls_1_3', label: 'TLS 1.3' }
-]
-export const errorPages: ServiceWizardOption[] = [
+export const sampleErrorPages: ServiceWizardOption[] = [
   { value: 'Rate limited', label: 'Rate limited' },
   { value: 'Blocked by firewall', label: 'Blocked by firewall' },
   { value: 'Branded 404', label: 'Branded 404' },
   { value: 'Server error', label: 'Server error' },
   { value: 'Maintenance window', label: 'Maintenance window' }
 ]
-export const deployments: ServiceWizardOption[] = [
+export const sampleDeployments: ServiceWizardOption[] = [
   {
     value: 'default',
     label: 'Default',
@@ -483,4 +342,22 @@ export const deployments: ServiceWizardOption[] = [
     description: 'Created with the service-20 service for Preview.'
   }
 ]
-export const platformDomainSuffix = '.example.com'
+
+export const sampleStorageLocations: ServiceWizardOption[] = [
+  { value: 'static-assets', label: 'static-assets' },
+  { value: 'media-prod', label: 'media-prod' },
+  { value: 'user-uploads', label: 'user-uploads' }
+]
+
+export const sampleAccountName = 'Jane Doe'
+
+export const sampleWizard = { policies: samplePolicies, accountName: sampleAccountName }
+
+export const sampleServiceWizard = {
+  projects: sampleProjects,
+  deployments: sampleDeployments,
+  errorPages: sampleErrorPages,
+  storageLocations: sampleStorageLocations,
+  platformDomainSuffix: '.example.com',
+  accountName: sampleAccountName
+}

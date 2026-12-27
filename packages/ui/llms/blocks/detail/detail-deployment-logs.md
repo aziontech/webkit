@@ -1,6 +1,6 @@
 # DetailDeploymentLogs (`detail/detail-deployment-logs`)
 
-> The deploy logs of a build or deploy run with known steps, wherever it is shown: `LogViewer.Steps` lists the pipeline as an Accordion of steps, each with its status glyph and the status in words for assistive technology, its title and its time, with its sentence and its own LogViewer inside the open step, or every line as one continuous LogViewer in the Complete view, with a flush Progress on the bottom edge while it runs. On its own its toolbar row reports the step count and the step in flight, or the run status, the time and the Phased or Complete switch once it has settled. In a create flow (InCreateFlow) it sits in a Card titled Deployment that opens on a cloning splash (a source tile, a marching dashed connector and a large destination tile) with a Cloning StatusIndicator, and once a run fails the card header carries the view switch and its footer Edit and Redeploy. On a deployment page (DeploymentDetail, DeploymentError, DeploymentQueued) it is the Deployment logs card under a status banner and the Deployment details card. Built from `LogViewer` (`LogViewer.Steps`), `Card`, `StatusIndicator`, `ToggleGroup` and `Button`; the deployment pages add `Tag`, `Alert`, `Accordion`, `Avatar`, `KeyValueList`, `TableCellLink`, `Timestamp`, `DropdownMenu`, `IconButton` and `Tooltip`. The deployment pages are page bodies for ConsoleLayout.
+> The logs of a build or deploy run with known steps, as it streams and once it settles: each step with its status, time and own log, or every line as one log. Used on its own, in a create flow card and on a deployment page. For a long run the user leaves and comes back to, use `state/state-async-submit`.
 
 - Surface: app
 - Source: `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` in `@aziontech/ui`
@@ -67,13 +67,15 @@ A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger 
 
 The page composes `parts/deployment-page.vue`. Its `target` prop (`DeploymentTarget`, exported from `parts/deployment-details-card.vue`) holds where the run went and what it was built from: the domain Visit opens, the service, resource and bucket links (`to`, an in-app route), the preset and the deployment settings with their fields (a value, or `enabled` for an on or off capability) and the other workloads that share them. The Deployment Settings band is `parts/deployment-settings-band.vue`: the setting name after the deploy glyph (`az az-deploy-pillar`), a Shared Tag and a warning Alert naming the other workloads when it is shared, and every field in a `KeyValueList`, a capability as a small `OutcomeIcon` (success for Enabled, neutral for Disabled) beside the word; reuse it wherever a deployment setting is summarised, so the band reads the same on every screen. It emits `redeploy` `(event)` from the banner's Redeploy and `select` `(event, value)` from the Deployment actions menu (`logs`, `requests`, `redeploy`); the app routes or toasts from there.
 
-The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, and left out they read `sampleDeploymentTarget` and `sampleStorageVersion` from `sample.ts`, console routes (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`) so a copied page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
+The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, each `to` an in-app route (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`). With no `target`, the card leaves out those facts and the settings band and Visit stays disabled; with no `storageVersion`, the bucket shows without its version, so the page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
 
 ## Data
 
-The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
+The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the variants pass; neither the block nor its parts read it. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
 
-Prop / model: `steps`, `duration`, `v-model:view`, `v-model:open-step`, `loading`, `error`.
+Prop / model: `steps`, `duration`, `v-model:view`, `v-model:open-step`, `loading`, `error`, `labels`.
+
+Event: `retry`.
 
 Every prop, event and type, with the go-live code: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#data).
 
@@ -110,13 +112,13 @@ In full on the API page: [detail-deployment-logs/api.md](detail-deployment-logs/
 
 ## States
 
-- Loading: `loading`; the heading over skeleton lines, no sample.
+- Loading: `loading`; the heading over skeleton lines.
 - LoadError: `error`; the heading over a danger `Alert` with Try again, which emits `retry`.
 - Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
 - Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
 - Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.
-- ContinuousLog: a finished run in the Complete view (`view` is `complete`), every line as one `LogViewer` with its copy button.
-- ContinuousLogError: the failed run in the Complete view (`view` is `complete`), the lines up to the error and nothing from the skipped steps.
+- ContinuousLog: a finished run in the Complete view (`view` is `complete`), every line as one `LogViewer` with its copy button. A failed run in the same view shows the lines up to the error and nothing from the skipped steps.
+- Empty: `steps` left out or empty with no `loading` or `error`; the heading over an empty `LogViewer` that says No log lines yet.
 - InCreateFlow: Deploy was just pressed in a create flow; the Deployment card with a Cloning indicator on the cloning splash.
 - InCreateFlowError: the create-flow card after a failure, the switch in the header, the failed step open and Edit and Redeploy in the footer.
 - DeploymentDetail: a deployment that went live, the success banner, the Deployment details card and the Deployment logs card.
@@ -133,8 +135,30 @@ In full on the API page: [detail-deployment-logs/api.md](detail-deployment-logs/
 
 ## Variants
 
-`Running` (primary) · `Success` · `Error` · `ContinuousLog` · `ContinuousLogError` · `InCreateFlow` · `InCreateFlowError` · `DeploymentDetail` · `DeploymentError` · `DeploymentQueued` · `Loading` · `LoadError`. What each one shows: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#variants).
+- `Running` — primary (the files below)
+- `Success` — A run that went live. Use it when every step has finished.
+- `Error` — A run that failed, open on the failed step. Use it when a step has an error, so the user reads why.
+- `ContinuousLog` — The Complete view: every line as one log. Use it when the user reads or copies the whole output, of a finished or a failed run.
+- `InCreateFlow` — The create flow card on its cloning splash. Use it from the moment Deploy is pressed.
+- `InCreateFlowError` — The create flow card after a failure, with Edit and Redeploy. Use it when the run of a create flow fails.
+- `DeploymentDetail` — The page of a deployment that serves traffic. Use it when the user opens a finished deployment.
+- `DeploymentError` — The page of a deployment that failed, with Redeploy. Use it when nothing was deployed.
+- `DeploymentQueued` — The page of a deployment that waits for a runner. Use it before the first step starts.
+- `Loading` — The steps on their first load. Use it while the request for the run is in flight.
+- `LoadError` — The steps could not load. Use it when the request fails and the user can try again.
+
+Each variant is the same screen in another state: `get_block("detail/detail-deployment-logs", { variant })`, or the file under `blocks/detail/detail-deployment-logs/variants/`.
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-deployment-logs`, or read every file on [detail-deployment-logs/code.md](detail-deployment-logs/code.md).
+
+- `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` (`Running`)
+- `blocks/detail/detail-deployment-logs/sample.ts`
+- `blocks/detail/detail-deployment-logs/deployment-logs-copy.ts`
+- `blocks/detail/detail-deployment-logs/parts/cloning-wire.vue`
+- `blocks/detail/detail-deployment-logs/parts/create-flow-card.vue`
+- `blocks/detail/detail-deployment-logs/parts/deployment-details-card.vue`
+- `blocks/detail/detail-deployment-logs/parts/deployment-logs-card.vue`
+- `blocks/detail/detail-deployment-logs/parts/deployment-page.vue`
+- `blocks/detail/detail-deployment-logs/parts/deployment-settings-band.vue`

@@ -4,7 +4,7 @@
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Download CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
+The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. Download CSV and Copy query run in the browser on the data the block holds.
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
@@ -15,11 +15,12 @@ The block takes its records through props and emits every action; it fetches not
 | `sourceIps` | `SecuritySourceIp[]` | The Top source IPs rows; the search runs on them in the browser. |
 | `attention` | `SecurityAttentionEntry[]` | The Needs attention list, each with the link that resolves it. |
 | `changes` | `SecurityCardChanges` | Each card's change against the previous period, in percent; a rise is danger, a fall success. |
-| `range` | `SecurityPeriodRange` | The start and end of the period, written into the copied query. |
+| `range` | `SecurityPeriodRange` | The start and end of the period, written into the copied query. Left out, the selected period counted back from now. |
 | `loading` | `boolean` | The period is loading: tiles, charts and the table show Skeletons, the card actions disable. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `v-model:period` | `SecurityPeriod` | The period the tiles compare against; refetch when it changes. Defaults to `24h`. |
 | `defaultSearch` | `string` | The Source IP search the dashboard opens with. |
+| `labels` | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key. |
 
 Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
 
@@ -27,11 +28,28 @@ Every region empty (`[]` lists and no series) is the no-rule-set state: one `Emp
 | --- | --- | --- |
 | `retry` | `(event)` | Try again in the page's error alert. |
 
+**By actor (`parts/actor-page.vue`).** The ByActor variant is a separate page with its own props; the record types are exported from `security-actors.ts`. A list left out shows its empty state and a figure left out reads as a dash.
+
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `figures` | `ActorFigures` | The value and change of each outcome tile, by tile id. |
+| `intervals` | `ChartLabel[]` | One label per interval of the outcomes chart. |
+| `outcomes` | `ChartSeries[]` | The outcomes over time, one series per outcome. |
+| `actors` | `BarListItem[]` | Requests per actor; the names are also the values of the Actor filter. |
+| `categories` | `BarListItem[]` | Requests per category; the names are also the values of the Category filter. |
+| `destinations` | `BarListItem[]` | Requests per destination. |
+| `rows` | `ActorActivityRow[]` | The request log, each row with the rule that decided it. The filters run on it in the browser. |
+| `labels` | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `SecurityPeriod` | The selected period; refetch when it changes. Defaults to `24h`. |
+
+It emits `refresh (event)` from the page heading.
+
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useSecurityMetrics } from '@/api'
   import DashboardSecurity, { type SecurityPeriod } from './dashboard-security.vue'
 
   const period = ref<SecurityPeriod>('24h')
@@ -56,4 +74,4 @@ To go live, render the block from a page that owns the request and pass what it 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.

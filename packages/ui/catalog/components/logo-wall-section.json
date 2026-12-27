@@ -5,7 +5,7 @@
    "type": "LogoWallSectionVariant",
    "default": "'wall'",
    "required": "false",
-   "doc": "Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band (the design sample's QuoteBand) and needs no logos."
+   "doc": "Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band and needs no logos."
   },
   {
    "name": "quoteVariant",

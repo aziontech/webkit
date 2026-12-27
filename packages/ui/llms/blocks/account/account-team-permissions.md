@@ -1,6 +1,6 @@
 # AccountTeamPermissions (`account/account-team-permissions`)
 
-> Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table `CollectionControls` row (its filter, Refresh, Download CSV and the preferences) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list, its states and EditTeam are page bodies for ConsoleLayout, rendered in its default slot (EditTeam sets the trail Teams and permissions › the team with `ConsoleLayout.Breadcrumb`); CreateTeam is a full page in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail). Both forms register with the app-wide leave guard (`useLeaveGuard`).
+> The teams of an account and what each one can reach. An admin lists teams, creates or edits one by ticking View and Edit per resource, and sets who belongs to it. Use it for role-based access; to invite people or change one person's role use `account/account-users`.
 
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
@@ -37,7 +37,7 @@ The view-table controls row (`view/view-table`): one `CollectionControls` bound 
 
 ### C. Team table — `Card`, `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `Avatar`, `useCollection` (required)
 
-`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All Permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
+`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
 
 ### D. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
 
@@ -77,10 +77,10 @@ The list emits Duplicate and Delete, and CreateTeam and EditTeam emit `submit` a
 
 ## Data
 
-The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the sample teams the block renders when `teams` is left out (and never while `loading` or `error` is set). CreateTeam and EditTeam are separate pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) with their own form state, props in and events out:
+The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the teams the preview passes. With `teams` left out the page says there is no team yet, never a sample. CreateTeam and EditTeam are separate pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) with their own form state, props in and events out:
 
 - CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
-- EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, `sampleEditedTeam`), `users` (`EditTeamUser[]`, the account users Add member lists; left out, `sampleAccountUsers`), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
+- EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, the page says `Team not found` and links back to the list), `users` (`EditTeamUser[]`, the account users Add member lists; left out, there is nobody to add), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
 Prop: `teams`, `loading`, `error`, `labels`.
 
@@ -106,7 +106,7 @@ Every prop, event and type, with the go-live code: [account-team-permissions/api
 
 - **Translate or reword through `labels`:** every string lives in `lib/team-permissions-copy.ts`; pass `labels` with any key (`{ createTeam: 'Criar time' }`) to replace it. The create and edit pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) take the same `labels`.
 - **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
-- **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All Permissions`.
+- **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
 - **Errors:** `This field is required.` under Name; `Select at least one permission.` above the matrix.
 - **Edit:** the page title is `Edit team`, the save button `Save`; `Team "Developers" updated.` after saving.
@@ -116,7 +116,7 @@ Every prop, event and type, with the go-live code: [account-team-permissions/api
 
 ## Accessibility
 
-- The matrix is the `DataTable` (role `table`) named by its `aria-label`, with column headers Resource, View and Edit and one row group per area whose first row holds the area's checkbox.
+- The matrix is a `Table` (role `table`) named by its `aria-label`, with column headers Resource, View and Edit and one row group per area whose first row holds the area's checkbox.
 - Each matrix checkbox is named `View <Resource>` or `Edit <Resource>`; the area checkbox is named by its label and reports mixed when partly checked.
 - After a failed save, focus moves to the name field or to the permissions filter.
 - Members are a list named `Members`; after Remove, focus moves to the next member's Remove button, or to Add member when the list is empty.
@@ -149,11 +149,11 @@ Every prop, event and type, with the go-live code: [account-team-permissions/api
 ## Variants
 
 - `Default` — primary (the files below)
-- `CreateTeam` — The Create team page in the creation frame (a `AppHeader` with Back to Teams and permissions, the brand and a breadcrumb; no rail): name and description, the View and Edit permission matrix as a `Table` grouped by area with group checkboxes (a `ListState` no-match state with Clear filter when the filter matches nothing), filter, Select all and Clear, a status Switch, and Cancel and Create in a centered SaveBar floating over the bottom of the form; errors on the name field and above the matrix.
-- `EditTeam` — The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, its bands as flush `Card`s of `SettingsRow` and member `Item` rows, and a floating `SaveBar` with Discard and Save that appears only once something changed.
-- `Empty` — No team yet: the heading and a flush EmptyState with Create team replace the controls row and the table.
-- `Loading` — The first load: the controls row and the table's loading rows.
-- `Error` — The teams did not load: a danger Alert with Try again replaces the table; Try again loads them.
+- `CreateTeam` — Use for the page behind Create team: a name and the permission matrix in the creation frame. Copy `parts/create-team-page.vue`.
+- `EditTeam` — Use for the page of one saved team: the same form plus its members and Delete team. Copy `parts/edit-team-page.vue`.
+- `Empty` — Use when the account has no team: pass `[]`. The page keeps its heading and offers Create team.
+- `Loading` — Use while the first request runs: pass `loading` with no teams. A refresh keeps the rows on screen.
+- `Error` — Use when the teams could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("account/account-team-permissions", { variant })`, or the file under `blocks/account/account-team-permissions/variants/`.
 

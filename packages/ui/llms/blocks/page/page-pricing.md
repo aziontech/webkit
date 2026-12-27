@@ -1,6 +1,6 @@
 # PagePricing (`page/page-pricing`)
 
-> The pricing page as data: `SitePage` renders the page JSON in `sample.ts`. A title-band hero with Start for free and Talk to sales, the plan cards on the hero's rule, the plan matrix under them, the billing FAQ and the primary closing band. The block takes the page JSON through `page`.
+> The pricing page of a site: the plan cards, the matrix that compares them, the billing questions and a closing call to action. The page is data, passed in `page`. Use it inside `shell/shell-site`; to change plan in the console use `account/account-change-plan-drawer`.
 
 - Surface: site
 - Source: `blocks/page/page-pricing/page-pricing.vue` in `@aziontech/ui`
@@ -21,7 +21,7 @@ The pricing page: the plans, how they compare, and the billing questions. The wh
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block.
+- A page of another type: start from its own `page/*` block (the `azion-ui-site-pages` rule lists the pages and their sections).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -38,6 +38,14 @@ Takes the page JSON through the block's `page` prop and renders it: the opening 
 5. `closing-call-to-action-section` `variant: 'primary'`: the closing band
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
+
+## Data
+
+The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
 
 ## Do
 

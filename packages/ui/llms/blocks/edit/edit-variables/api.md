@@ -6,7 +6,7 @@
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-`PageHeader` titled Variables (or `title`) with a one-sentence description (or `description`) and two actions: an outlined medium Documentation that opens `docsHref` in a new tab (hidden when `docsHref` is empty) and the primary medium `Create variable`, the same height as Documentation, which opens the drawer. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the relative update times read the same everywhere; with live data and no `now` they read the real clock.
+`PageHeader` titled Variables (or `title`) with a one-sentence description (or `description`) and two actions: an outlined medium Documentation that opens `docsHref` in a new tab (hidden when `docsHref` is empty) and the primary medium `Create variable`, the same height as Documentation, which opens the drawer. `ConfigProvider` only fixes the clock (`now`) for a test or a server render, so the relative update times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Controls row — `CollectionControls` (required)
 
@@ -34,7 +34,7 @@ The rows are one `AttributeEditor` (`v-model:items`, `min-items` 1, `add-disable
 
 ### H. Paste .env panel — `Button`, `Textarea`, `FieldDescription` (optional)
 
-In the PasteEnv state an outlined Paste .env `Button` (with `aria-expanded`) beside Upload opens an inline panel above the rows: a labelled monospace `Textarea`, a report of what the text holds ("3 variables found.", the lines that are not `KEY=value` and will be skipped, keys repeated in the text, keys already in the list whose value will be replaced), and a primary Add N variables `Button` beside Cancel. Applying merges the pairs into the rows (replace by key, append the rest), closes the panel, announces the count and returns focus to Paste .env. Parsing follows the design sample: blank lines and `#` comments are ignored, `export` is accepted, quotes are removed, the last value of a repeated key wins.
+In the PasteEnv state an outlined Paste .env `Button` (with `aria-expanded`) beside Upload opens an inline panel above the rows: a labelled monospace `Textarea`, a report of what the text holds ("3 variables found.", the lines that are not `KEY=value` and will be skipped, keys repeated in the text, keys already in the list whose value will be replaced), and a primary Add N variables `Button` beside Cancel. Applying merges the pairs into the rows (replace by key, append the rest), closes the panel, announces the count and returns focus to Paste .env. When it parses, blank lines and `#` comments are ignored, `export` is accepted, quotes are removed, the last value of a repeated key wins.
 
 ### I. JSON view — `Textarea`, `FieldDescription` (optional)
 
@@ -64,13 +64,13 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes its variables through props and emits every action; it fetches nothing and saves nothing. `VariablesVariable`, `VariablesDraft`, `VariablesSavePayload` and `VariablesProps` are exported from `edit-variables.vue`, and `sample.ts` holds the sample variables the block renders when `variables` is left out (and never while `loading` or `error` is set).
+The block takes its variables through props and emits every action; it fetches nothing and saves nothing. `VariablesVariable`, `VariablesDraft`, `VariablesSavePayload` and `VariablesProps` are exported from `edit-variables.vue`, and `sample.ts` holds the variables and the clock the variants pass. With `variables` left out the list is empty, never a sample.
 
 The block is a folder. `edit-variables.vue` is the wiring: the props, the list rows, the row actions and the save. `parts/` holds its regions: `variables-list.vue` (the controls row and the table, on `useCollection`), `variables-drawer-form.vue` (the drawer form with its header, alert, fieldset and Save), `variables-entries.vue` (the Variables section: rows, JSON view and import tools), `variables-leave-dialog.vue` (the Keep editing or Discard changes dialog), `paste-panel.vue` with `env-paste-panel.vue` (the inline paste panel), and `network-list-fields.vue` (the network list sections). `composables/use-variables-form.ts` owns the drawer form state and validation and provides it to the parts, `composables/use-variables-request.ts` waits for a save or delete to land, `composables/use-network-list-form.ts` does the same for the network list, and `lib/` holds the pure helpers (the copy catalog, the `.env` and JSON parsing, the row type, the network list rules). The PasteEnv and NetworkList variants render the same parts with their own sample text from `sample.ts`. `azion-ui add` copies every file listed in `block.json` `files`.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `variables` | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
+| `variables` | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Empty or left out, the first-use empty state. |
 | `loading` | `boolean` | The list is loading or refreshing: Refresh spins; the table shows its loading state only while it has no rows, and keeps them on screen during a refresh. |
 | `error` | `string` | Why the list could not load; a danger `Alert` with Try again takes the table's place. |
 | `saving` | `boolean` | The save is in flight: the drawer locks and Save spins. When it turns off with no `saveError`, the drawer closes. |
@@ -82,7 +82,7 @@ The block is a folder. `edit-variables.vue` is the wiring: the props, the list r
 | `docsHref` | `string` | Where Documentation opens, in the heading and the first-use state; empty hides the button. |
 | `labels` | `VariablesLabels` | Copy that replaces the English defaults of `lib/variables-copy.ts`, key by key. |
 | `defaultOpen` | `boolean` | The create drawer starts open. |
-| `now` | `Date` | A fixed clock the Last modified times read, for a test or a server render. Leave it out in the app; the sample uses its own. |
+| `now` | `Date` | A fixed clock the Last modified times read, for a test or a server render. Leave it out in the app to read the real clock. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -96,6 +96,7 @@ To go live, render the block from a page that owns the requests and pass what th
 
 ```vue
 <script setup lang="ts">
+  import { useDeleteVariable, useSaveVariables, useVariables } from '@/api'
   import EditVariables, {
     type VariablesSavePayload,
     type VariablesVariable
@@ -125,4 +126,4 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete the sample variables from `sample.ts` and their import. With no `saving` (or `deleting`) set during the `save` (or `delete`) handler the block treats the request as done at once, which is how it runs on its sample.
+Then delete the sample variables from `sample.ts` and their import. With no `saving` (or `deleting`) set during the `save` (or `delete`) handler the block treats the request as done at once, which is how the variants run.

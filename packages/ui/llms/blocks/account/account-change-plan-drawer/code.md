@@ -8,6 +8,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` (`Default`)
 - `blocks/account/account-change-plan-drawer/sample.ts`
+- `blocks/account/account-change-plan-drawer/sample-requests.ts`
 - `blocks/account/account-change-plan-drawer/change-plan-card.ts`
 - `blocks/account/account-change-plan-drawer/change-plan-drawer-copy.ts`
 - `blocks/account/account-change-plan-drawer/parts/change-plan-compare.vue`

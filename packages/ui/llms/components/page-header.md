@@ -1,6 +1,6 @@
 ---
 title: "Page Header"
-description: "The heading that opens a console page: an h1 (an h2 with `headingLevel` 2, on a tab under the page's own h1) in the console type set: 16px medium on a top-level page, 14px semibold on a deeper page (one with `breadcru…"
+description: "The heading that opens a console page, with its description and its actions."
 import: "@aziontech/ui/page-header"
 structure: monolithic
 stability: ga
@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/page-header.json
 
 # Page Header
 
-> The heading that opens a console page: an h1 (an h2 with `headingLevel` 2, on a tab under the page's own h1) in the console type set: 16px medium on a top-level page, 14px semibold on a deeper page (one with `breadcrumbs`, or `size="small"`), a one-line description, and the actions the page owns on the right. When the row runs out of room the actions move below the copy together; on a phone they stack, each at full width. Four optional regions complete a detail page's header without local markup: a `breadcrumbs` trail above the title, an `icon` before it, `meta` (a status tag, a version) beside it, and `tabs` across the bottom. It replaces the header markup every list, detail, settings and create page used to copy by hand.
+> The heading that opens a console page, with its description and its actions. It is an h1 (an h2 with `headingLevel` 2, on a tab under the page's own h1) in the console type set: 16px medium on a top-level page, 14px semibold on a deeper page (one with `breadcrumbs`, or `size="small"`), a one-line description, and the actions the page owns on the right. When the row runs out of room the actions move below the copy together; on a phone they stack, each at full width. Four optional regions complete a detail page's header without local markup: a `breadcrumbs` trail above the title, an `icon` before it, `meta` (a status tag, a version) beside it, and `tabs` across the bottom.
 
 - Import: `import PageHeader from '@aziontech/ui/page-header'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -156,7 +156,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-size` mirrors the `size` prop on the root and the h1
 - The title is an `h1`, or an `h2` when `headingLevel` is 2; the level changes no style
 - `data-heading-level` mirrors `headingLevel` on the title; the look (size, nested) does not change with the level
@@ -181,7 +180,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: the root is `@container/page-header`; below `@md` the actions drop under the copy at full width.
 - Narrow (≤ 640 px or a narrow container): the meta wraps under the title; the breadcrumb collapses on its own (`Breadcrumb` `items` mode); the tabs row scrolls inside `Tabs`.
 - Touch: the actions keep the Button sizes; no hover-only affordance.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

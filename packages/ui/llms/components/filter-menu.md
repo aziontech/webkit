@@ -115,7 +115,7 @@ Tree-shaking alternative: the standalone root and the chips from their own entri
 
 Two-way values (`v-model`, `v-model:open`) are in [v-model](#v-model).
 
-The root ships a compound API: `index.ts` attaches `Chips` to the root and re-exports the types. The menu and its chips are siblings in the page (the controls row and the row below it), so they share no provider: chips and a menu that receive the **same `fields` array** are linked through a per-array channel (`composables/use-filter-menu-channel.ts`, module scope, keyed by the raw array), so activating a chip opens that menu at the chip's field with no wiring. The link is the array's identity: an inline `:fields="[...]"` literal or a computed that rebuilds the array gives the menu and the chips two arrays, so a chip that finds no listening menu warns once per activation in the console (`FilterMenu.ChipGroup: no FilterMenu has these fields.`). When the arrays differ on purpose, the consumer calls the root's exposed `open(fieldId)`. **Inside a DataTable**, chips with no `fields` read the table context instead: their fields come from the table's `filterFields`, their value from its `filters` model, removing a chip removes that field's filter through the table (`filter-remove`), and activating one reopens `TableFilter type="menu"` at the field. That is the one applied-filters row of a table.
+The root ships a compound API: `index.ts` attaches `ChipGroup` to the root and re-exports the types. The menu and its chips are siblings in the page (the controls row and the row below it), so they share no provider: chips and a menu that receive the **same `fields` array** are linked through a per-array channel (`composables/use-filter-menu-channel.ts`, module scope, keyed by the raw array), so activating a chip opens that menu at the chip's field with no wiring. The link is the array's identity: an inline `:fields="[...]"` literal or a computed that rebuilds the array gives the menu and the chips two arrays, so a chip that finds no listening menu warns once per activation in the console (`FilterMenu.ChipGroup: no FilterMenu has these fields.`). When the arrays differ on purpose, the consumer calls the root's exposed `open(fieldId)`. **Inside a DataTable**, chips with no `fields` read the table context instead: their fields come from the table's `filterFields`, their value from its `filters` model, removing a chip removes that field's filter through the table (`filter-remove`), and activating one reopens `TableFilter type="menu"` at the field. That is the one applied-filters row of a table.
 
 Exported types (from `index.ts`):
 
@@ -183,7 +183,6 @@ One filled, clickable, removable `Chip` per applied field, in `fields` order, in
 - Container queries: none; the trigger is a fixed-size button and the panel is sized by `Popover` (between `--container-3xs` and `--container-xs`).
 - Narrow (≤ 640 px or a narrow container): the panel keeps its width and `Popover` keeps it inside the viewport; long labels truncate with the full text in the accessible name; the value list scrolls inside a height cap. Chips wrap to new lines.
 - Touch: rows ≥ 32 px (44 px on `pointer: coarse`); the chips and the trigger use their components' targets; nothing is hover-only.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 

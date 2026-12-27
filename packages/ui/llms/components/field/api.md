@@ -24,7 +24,7 @@ Import: `import FieldLabel from '@aziontech/ui/field-label'`
 
 Import: `import FieldDescription from '@aziontech/ui/field-description'`
 
-guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`, in the same one-line box as the error icon, so it sits on the first line) > `disabled` (`--text-muted`, no glyph) > `invalid` (`--text-danger`, only when no `Field.Error` is mounted) > `helper` (`--text-muted`). The lock marks a value that can never be edited here: a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
+guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`, in the same one-line box as the error icon, so it sits on the first line) → `disabled` (`--text-muted`, no glyph) → `invalid` (`--text-danger`, only when no `Field.Error` is mounted) → `helper` (`--text-muted`). The lock marks a value that can never be edited here: a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
 - Props: _none_. Events: _none_. Slots: `default`.
 
 ## Field.Error

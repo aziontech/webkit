@@ -16,7 +16,7 @@
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
-  import type { ShellConsoleSwitchAccount } from './shell-console.sample'
+  import type { ShellConsoleSwitchAccount } from './shell-console.console-types'
   import ConsoleAccountMenu from './shell-console-console-account-menu.vue'
   import ConsoleHeaderActions from './shell-console-console-header-actions.vue'
   import ConsoleSidebarFoot from './shell-console-console-sidebar-foot.vue'

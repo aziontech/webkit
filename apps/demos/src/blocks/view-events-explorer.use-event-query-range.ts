@@ -2,7 +2,7 @@ import type { DateRangeUnit, DateRangeValue, RelativeOption } from '@aziontech/u
 import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue'
 
 import { fullWindowMinutes } from './view-events-explorer.event-log'
-import { type QueryFilterValue, referenceNow } from './view-events-explorer.event-query'
+import type { QueryFilterValue } from './view-events-explorer.event-query'
 
 /** The time range of the Query variant and its bridge to the Period filter. */
 export interface UseEventQueryRangeReturn {
@@ -10,7 +10,6 @@ export interface UseEventQueryRangeReturn {
   range: WritableComputedRef<DateRangeValue | null>
   /** The relative ranges the picker offers. */
   relativeOptions: RelativeOption[]
-  /** The moment the ranges end at. */
   rangeNow: Date
   /** The oldest moment the picker reaches. */
   rangeMin: Date
@@ -41,15 +40,11 @@ const unitMs: Record<DateRangeUnit, number> = {
 
 const presetMinutes: Record<string, number> = { '15m': 15, '1h': 60, '6h': 360, '24h': 1440 }
 
-const rangeNow = new Date(referenceNow)
-const rangeMin = new Date(referenceNow - 7 * 24 * 3600000)
-
-const windowOf = (value: DateRangeValue | null) => {
-  if (!value) {
-    return { start: new Date(referenceNow - fullWindowMinutes * 60000), end: rangeNow }
-  }
+const windowOf = (value: DateRangeValue | null, rangeNow: Date) => {
+  const now = rangeNow.getTime()
+  if (!value) return { start: new Date(now - fullWindowMinutes * 60000), end: rangeNow }
   if (value.type === 'relative') {
-    return { start: new Date(referenceNow - value.amount * unitMs[value.unit]), end: rangeNow }
+    return { start: new Date(now - value.amount * unitMs[value.unit]), end: rangeNow }
   }
   if (value.type === 'since') return { start: new Date(value.start), end: rangeNow }
   return { start: new Date(value.start), end: new Date(value.end) }
@@ -65,7 +60,9 @@ const rangeOfPreset = (value: QueryFilterValue | undefined): DateRangeValue | nu
     : null
 }
 
-export function useEventQueryRange(): UseEventQueryRangeReturn {
+export function useEventQueryRange(now?: Date): UseEventQueryRangeReturn {
+  const rangeNow = now ?? new Date()
+  const rangeMin = new Date(rangeNow.getTime() - 7 * 24 * 3600000)
   const range = ref<DateRangeValue | null>({
     type: 'relative',
     amount: 24,
@@ -73,7 +70,7 @@ export function useEventQueryRange(): UseEventQueryRangeReturn {
     key: 'last-24-hours'
   })
 
-  const activeWindow = computed(() => windowOf(range.value))
+  const activeWindow = computed(() => windowOf(range.value, rangeNow))
 
   const periodValue = computed<QueryFilterValue>(() => {
     const value = range.value

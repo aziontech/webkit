@@ -1,6 +1,6 @@
 ---
 title: "Suggestion Group"
-description: "A group of prompts the reader can send without typing (Cloudscape support prompt group, AI Elements Suggestion): support prompts on an empty conversation, follow-up questions after a response, or the choices of a clar…"
+description: "A group of prompts the reader can send without typing: support prompts on an empty conversation, follow-up questions after a response, or the choices of a clarifying question."
 import: "@aziontech/ui/suggestion-group"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/suggestion-group.json
 
 - Import: `import SuggestionGroup from '@aziontech/ui/suggestion-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [suggestion-group.json](suggestion-group.json)
 
 ## Usage
@@ -100,7 +100,6 @@ json_url: https://design.azion.run/components/suggestion-group.json
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: horizontal chips wrap; vertical prompts fill the width.
 - Touch: 44 px on coarse pointers.
 - Reflow: wraps, no horizontal scroll.
@@ -110,8 +109,6 @@ json_url: https://design.azion.run/components/suggestion-group.json
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `suggestionGroup.label` | `Suggested prompts` | `ariaLabel` |
-
-- Formatting: none.
 
 ## Examples
 

@@ -138,7 +138,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 - Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors. In the overflow menu they are `menuitemcheckbox` items with `aria-checked`.
 - A disabled item with no `disabledReason` leaves the roving order. With one it stays in the order as `aria-disabled`, carries the reason as its `title`, and its tooltip, which describes the button while open, reads the label and the reason; an overflow row carries the reason as its description. Loading actions keep focus and announce through the button's busy state.
 - Extension points: the root carries `data-slot="button-group"` and the `data-testid` fallback `button-group` (the consumer's `data-testid` wins; inner ids are `button-group__item`, `__menu`, `__overflow` and `__overflow-trigger`); each button carries `data-slot="button-group-item"` and `data-id`. A consumer `class` is merged onto the root. The typed surface is the exported `ButtonGroupProps`, `ButtonGroupVariant`, `ButtonGroupSize`, `ButtonGroupItem` and the item shapes (`ButtonGroupActionItem`, `ButtonGroupToggleItem`, `ButtonGroupMenuItem`, `ButtonGroupMenuOption`).
-- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `toolbar`.
 
 ## Right-to-left
 

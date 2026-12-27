@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/map-chart.json
 
 - Import: `import MapChart from '@aziontech/ui/map-chart'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [map-chart.json](map-chart.json)
 
 ## Usage
@@ -40,7 +41,7 @@ json_url: https://design.azion.run/components/map-chart.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `MapChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `MapChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <MapChart aria-label="Requests by country" regions={[{ "id": "US", "value": 48200 }]} />
@@ -50,7 +51,7 @@ json_url: https://design.azion.run/components/map-chart.json
 { "component": "MapChart", "props": { "regions": [{ "id": "US", "value": 48200 }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue; `valueFormat` names the format in a word, so a generated view (the `chat` channel, where a model cannot pass a function) reads values as numbers, percentages or bytes. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue; `valueFormat` names the format in a word, so a generated view (the `chat` channel, where a model cannot pass a function) reads values as numbers, percentages or bytes.
 
 ## When to use
 
@@ -153,7 +154,6 @@ Two-way values (`v-model:activeKey`) are in [v-model](#v-model).
 ## Right-to-left
 
 - Layout: geography is never mirrored; the legend and table follow the inline direction with logical utilities. The tooltip is placed in physical map coordinates (inline `left` plus translate), because SVG coordinates are physical.
-- Icons: none.
 - Keyboard: Left and Right swap under rtl (`logicalArrowKey`), so the key toward the inline end always moves to the next place.
 - User data: names render as given.
 
@@ -162,7 +162,6 @@ Two-way values (`v-model:activeKey`) are in [v-model](#v-model).
 - Container queries: none: the map takes the container width at the framed region's aspect ratio, up to `60dvh` tall; a tall region is fitted inside (`xMidYMid meet`), so the colour scale stays under the map.
 - Narrow (≤ 640 px or a narrow container): the map scales down; the tooltip caps at `--container-3xs`.
 - Touch: tapping a country or bubble activates it; every value is in the table twin and reachable from the keyboard.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

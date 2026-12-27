@@ -1,6 +1,6 @@
 ---
 title: Popover
-description: "Anchored, **non-modal** overlay that opens from a consumer-supplied trigger and renders rich, interactive content, a header (title + optional description + close), a free-form body, and a footer for actions, in a floa…"
+description: "Anchored, **non-modal** overlay that opens from a consumer-supplied trigger and renders rich, interactive content, a header, a free-form body, and a footer for actions, in a floating panel anchored to the trigger."
 import: "@aziontech/ui/popover"
 structure: composition
 stability: ga
@@ -143,7 +143,7 @@ Props, events and slots of each part: [popover/api.md](popover/api.md).
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `open`, `closed`; `disabled` on the trigger. The control in the trigger slot keeps its own hover, focus and pressed looks.
 - `data-state` values (root, trigger, floating panel): `open` | `closed`
 - `data-disabled` mirrors the `disabled` prop on root and trigger
 - Cursor: the trigger wrapper shows `pointer`, and `not-allowed` with `data-disabled`
@@ -164,7 +164,7 @@ Props, events and slots of each part: [popover/api.md](popover/api.md).
 - Touch target: the trigger is the consumer's control and keeps its own target; the close `IconButton` follows `IconButton`'s own target sizing.
 - Teleported content: the teleported `role="dialog"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - `PopoverHeader` and `PopoverFooter` keep their `header` and `footer` tags with `role="none"`, so an open popover does not expose a `banner` or `contentinfo` landmark.
-- WAI-ARIA patterns: `popover` (a non-modal dialog). Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `popover` (a non-modal dialog).
 
 ## Examples
 

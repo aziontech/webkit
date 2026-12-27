@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import EmptyState from '@aziontech/ui/empty-state'
   import FieldError from '@aziontech/ui/field-error'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Tag from '@aziontech/ui/tag'
@@ -36,7 +37,15 @@
   <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
     <legend class="sr-only">{{ copy.planStepTitle }}</legend>
 
+    <EmptyState
+      v-if="!plans.length"
+      size="medium"
+      icon="az az-credit-card"
+      :title="copy.noPlans"
+      :description="copy.noPlansDescription"
+    />
     <RadioGroup
+      v-else
       :model-value="selected"
       variant="card"
       orientation="vertical"

@@ -1,14 +1,12 @@
 # AiChatDrawer API (`ai/ai-chat-drawer`)
 
-> The sections of [AiChatDrawer](../ai-chat-drawer.md) this page holds in full: Building blocks, Data, Copy.
-
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy)
+> The sections of [AiChatDrawer](../ai-chat-drawer.md) this page holds in full: Building blocks, Data.
 
 ## Building blocks
 
 ### A. Page behind — `PageHeader`, `Card`, `KeyValueList`, `StatusIndicator`
 
-The resource page the reader is on, drawn from the `workload` prop (name, description, status and its `severity`, domains, origin, cache hit ratio, last deployment, region; left out, the sample workload). The assistant's support prompts and answers refer to it, so keep it visible and undimmed: the drawer has no overlay.
+The resource page the reader is on, drawn from the `workload` prop (name, description, status and its `severity`, domains, origin, cache hit ratio, last deployment, region; left out, the page says the workload was not found). The assistant's support prompts and answers refer to it, so keep it visible and undimmed: the drawer has no overlay.
 
 ### B. Entry point — `Button`
 
@@ -102,15 +100,25 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `maxFiles` | `number` | Most files on one message; default 4. |
 | `maxFileSize` | `number` | Largest file in bytes; default 10 MB. |
 | `resolveAppUrl` | `(resource) => string \| Promise<string>` | Gives a widget that has no inline HTML a trusted `https` address; left out, only inline widgets show. |
-| `toolOptions` | `PromptInputMenuOption[]` | The tools the composer's "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`. |
+| `toolOptions` | `PromptInputMenuOption[]` | The tools the composer's "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`. |
 | `voice` | `boolean` | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`. |
-| `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the sample models. The choice is `v-model:modelKey`. |
-| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`. |
+| `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`. |
+| `providers` | `PromptInputMenuOption[]` | The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. |
+| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
 | `contexts` | `PromptInputMenuOption[]` | The resources the drawer can be about; the picked one (`v-model:contextKey`) names the empty state and the placeholder. |
-| `toggles` | `PromptInputMenuOption[]` | The switches in the model picker's Effort sub-menu; left out, Ultracode and Fast mode; `[]` leaves them out. The ones turned on are `v-model:toggleKeys`. |
-| `accessModes` | `PromptInputMenuOption[]` | The access modes in the model picker footer; left out, the sample modes; `[]` leaves the picker out. The choice is `v-model:accessKey`. |
-| `workload` | `AiChatDrawerWorkload` | The resource the page behind the drawer shows; left out, the sample workload. |
+| `toggles` | `PromptInputMenuOption[]` | The switches in the model picker's Effort sub-menu; such as Ultracode and Fast mode; left out, none show. The ones turned on are `v-model:toggleKeys`. |
+| `accessModes` | `PromptInputMenuOption[]` | The access modes in the model picker footer; left out, the composer has no access picker. The choice is `v-model:accessKey`. |
+| `workload` | `AiChatDrawerWorkload` | The resource the page behind the drawer shows; left out, the page says the workload was not found. |
 | `v-model:open` | `boolean` | Whether the drawer is open (open by default); Agent opens it and its close button closes it. |
+| `labels` | `AiChatDrawerLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:model-key` | `string` | The model chosen in the composer, one of `models`. |
+| `v-model:mode-key` | `string` | The effort mode chosen in the composer, one of `modes`. |
+| `v-model:context-key` | `string` | The project or workload chosen in the composer footer, one of `contexts`. |
+| `v-model:tool-keys` | `string[]` | The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. |
+| `v-model:access-key` | `string` | The access mode chosen in the model picker's footer, one of `accessModes`. |
+| `v-model:toggle-keys` | `string[]` | The values of `toggles` turned on in the model picker's footer. |
+| `v-model:favorite-keys` | `string[]` | The models starred as favorites in the model picker. |
+| `v-model:voice-active` | `boolean` | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -152,6 +160,7 @@ export async function POST(request: Request) {
 
 ```vue
 <script setup lang="ts">
+  import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { fetchServerSentEvents, useChat } from '@tanstack/ai-vue'
 
   import AiChatDrawer from './ai-chat-drawer.vue'
@@ -182,7 +191,7 @@ export async function POST(request: Request) {
     threadId: 'assistant'
   })
 
-  function edit(message, text) {
+  function edit(message: AiChatMessage, text: string) {
     setMessages(messages.value.slice(0, messages.value.findIndex((entry) => entry.id === message.id)))
     sendMessage(text)
   }
@@ -216,16 +225,4 @@ export async function POST(request: Request) {
 </template>
 ```
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model, no server and no key.
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
-- **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
-- **Drawer title:** `AI assistant`, with the Preview tag while in preview.
-- **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
-- **Placeholder:** "Ask about <resource>".
-- **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
-- Errors, loading and feedback strings follow `ai/ai-chat` and `skills/azion-ui-microcopy`.
-- **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
-- **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Try again; `The structured answer failed`.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.

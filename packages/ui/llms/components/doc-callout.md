@@ -1,6 +1,6 @@
 ---
 title: "Doc Callout"
-description: "The admonition a documentation page interrupts itself with (Note, Info, Tip, Check, Warning, Danger) rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather…"
+description: "The admonition a documentation page interrupts itself with rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer."
 import: "@aziontech/ui/doc-callout"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-callout.json
 
 - Import: `import DocCallout from '@aziontech/ui/doc-callout'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-callout.json](doc-callout.json)
 
 ## Usage
@@ -88,7 +89,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it. A plain chip is not a stop.
 - Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
 - ARIA: a static note, not a live region: `role="note"` on `Alert` (a consumer `role` wins). The glyph is `aria-hidden`; a hidden type word (`<testid>__type`) from the `docCallout` catalog is read before the copy (`Warning: …`).
-- `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
+- `tip` deliberately does **not** speak in `--text-muted`: a tip reads at full strength, like the other types.
 
 ## Examples
 

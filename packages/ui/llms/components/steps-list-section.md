@@ -15,7 +15,8 @@ json_url: https://design.azion.run/components/steps-list-section.json
 
 - Import: `import StepsListSection from '@aziontech/ui/steps-list-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app, site pages (page JSON)
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [steps-list-section.json](steps-list-section.json)
 
 It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks="bottom"`. Unlike `process-scroll-section`, the stages stay static, with no horizontal track and no pinning. The `list` variant stacks them in one column that reads top to bottom; the `card` variant (the "how it works" band, formerly the step grid on the 5.x branch) sets them side by side as numbered cards, three or four to a row, joined by a rule that fills in when the band scrolls into view, with an optional button beside the header.
@@ -58,7 +59,7 @@ It composes the shared `SectionBand` part (`module`, `module-header` and `regist
 
 - Name each stage with a noun phrase and keep its sentence to one line of intent.
 - Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.
-- `descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.
+- The header keeps its default measure; there is no prop for the description's width.
 - Set `ariaLabel` to name the list for screen readers ("Hiring process stages").
 - With `variant="card"`, use three, four or six stages: the row takes three or four cards, whichever leaves fewer empty cells in the last row, and a name of one or two words reads best on a card.
 
@@ -105,7 +106,6 @@ It composes the shared `SectionBand` part (`module`, `module-header` and `regist
 
 ## Right-to-left
 
-- Icons: none.
 - Keyboard: the header button only, in reading order.
 
 ## Responsive

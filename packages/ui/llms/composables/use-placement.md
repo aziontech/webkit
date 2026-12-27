@@ -1,5 +1,7 @@
 # usePlacement
 
+> Places a panel next to its trigger on a side and alignment, and flips it when there is no room.
+
 Composable `@aziontech/ui/use-placement`. The signatures and option tables below are read from its typed source.
 
 ```ts

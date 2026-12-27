@@ -119,8 +119,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 The root ships a **compound API**: an `index.ts` (beside `help-panel.vue`) attaches every sub-component to the root so `<HelpPanel.Header>`, `<HelpPanel.Group>` and `<HelpPanel.Footer>` resolve from one import; the standalone imports remain the tree-shaking path. The panel has no open/closed state, so there is no `Trigger` / `Content`: every member is named after a part of a help page. 6.0 removed the tutorial mode (`HelpPanel.Tutorial`, `HelpPanel.Task`): `TutorialPanel` owns tutorials.
 
-Composed DS components: `skeleton` (root, `loading`), `separator` (`Footer`). `link` is composed by the consumer through slots, never imported by the panel.
-
 ### HelpPanel.Header
 
 Import: `import HelpPanelHeader from '@aziontech/ui/help-panel-header'`
@@ -155,7 +153,7 @@ Import: `import HelpPanelFooter from '@aziontech/ui/help-panel-footer'`
 The "Learn more" footer: a heading over a column of `Link` items the consumer composes. Renders a `<section aria-labelledby>` holding an `<h3>` and a vertical flex column of the slot, separated from the content above by a `Separator`.
 - Props: `title?: string` (default `undefined`: the heading over the links; absent uses the locale catalog, `Learn more` in English, and an empty string renders no heading).
 - Slot: `default`: `Link` items, one per destination.
-- `data-testid` fallback: `help-panel-footer`. Resulting layout (no per-component `package.json`):
+- `data-testid` fallback: `help-panel-footer`. Composed DS components (imported by relative path inside the package): `skeleton` (root, `loading`), `separator` (`Footer`). `link` is composed by the consumer through slots, never imported by the panel.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -163,7 +161,6 @@ The "Learn more" footer: a heading over a column of `Link` items the consumer co
 
 ## States
 
-- Visual states: `default`, `loading`
 - `data-loading` on the root mirrors the `loading` prop
 - `data-slot="help-panel"` on the root (each part carries its own name), so an app can style any part from outside
 - No `data-state`: the panel has no open/closed state (the host owns it)

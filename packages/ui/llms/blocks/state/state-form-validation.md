@@ -1,6 +1,6 @@
 # StateFormValidation (`state/state-form-validation`)
 
-> A standalone form that walks through every state a submit can land in, one story per state, on a single Create variable page with no card around it: a heading, then `Field`s wrapping `Input`, `Select` and `Textarea` straight on the canvas in the form column, with Cancel and Create at the end of the column. Validation runs only on submit. A required field carries the Required marker from the start; on submit an empty or filled but wrong one takes `invalid`, and a `Field.Error` (danger text with a leading alert icon) adds the message under the description, which keeps its guidance; there is no summary. Submit moves focus to the first field in error. A rejected request that no field owns raises an error toast with Try again and keeps the entries. A rejection a field owns, a key already in use, lands on that field and in a danger `Alert` above the fields, and never toasts. A successful save raises a success toast and clears the form. Its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. While the form loads, `Skeleton` rows stand in for the fields and Create is disabled. The block fetches nothing: Create emits `submit` with the values, and the page passes back `submitting`, `error`, `takenKey` or `saved`. Below md the actions stack at full width. Its page-level parts are `PageHeader`; the Section variants add `Subheader`, `SettingsRow`, `SaveBar`, `AppHeader`, `Breadcrumb`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `Alert`. The Section variants move the same rules to a long sectioned Create service page (the creation header, section headings over flush `Card` groups of `Item` rows, a centered `SaveBar`): another user deleted the linked origin, Save comes back with an error the Origin section owns, the page scrolls there, one danger `Alert` under the heading says what happened with the recovery action on it (Reload origins), and the Origin select turns invalid with its own reason and takes the focus; reloading swaps the select for a `Skeleton` and disables Save, and once reloaded the Alert closes and the select asks for another origin. Never a toast, never a summary. A page body for a create page: render it under the focused creation header (top-bar/top-bar-creation), not in ConsoleLayout.
+> A create form in every state a submit can land in: idle, validation errors, sending, failed, key in use, saved and loading, plus a long sectioned form whose linked record was deleted. Use it for how a form reports its result. For a full create page, use `create/create-page`; for settings, `settings/settings-form`.
 
 - Surface: app
 - Source: `blocks/state/state-form-validation/state-form-validation.vue` in `@aziontech/ui`
@@ -19,7 +19,6 @@ This block is a page body for a create page: render it under the focused creatio
 ## When to use
 
 - Use state-form-validation as the reference for every submit outcome of a create or edit form: required, invalid, in flight, conflict, section rejected, unscoped failure, saved.
-- As the reference for the submit states of any create or edit form: what happens on Create with gaps, while the request is in flight, and on each kind of answer.
 - A short create form with a handful of fields and no sections (a variable, a key, a token).
 - A long, sectioned create or edit form whose save can be rejected because of one section (a linked resource deleted or changed by someone else): SectionRejected, SectionReloading, SectionReloaded.
 
@@ -52,20 +51,19 @@ This block is a page body for a create page: render it under the focused creatio
 - G. Actions — `Button` (required)
 - H. Section notice — `Alert` (conflict and rejection only)
 - I. Shortcut keycap — `Kbd` (optional)
-- Section rejection (Section variants only)
-- Result notices — through `toast`
+- Outcomes — through `toast`
 
 What each part takes: [state-form-validation/api.md](state-form-validation/api.md#building-blocks).
 
 ## Data
 
-The block fetches nothing and fakes no request: Create validates the draft, then emits `submit` with the values, and the page that owns the request passes back what happened. `FormValidationValues`, `FormValidationSaved` and `FormValidationProps` are exported from `state-form-validation.vue`; the Section variants export `FormValidationOrigin`, `FormValidationService` and `FormValidationSectionProps` from `variants/section-rejected.vue`. `sample.ts` holds the filled entries, the origins and the rejection message the variants pass.
+The block fetches nothing and fakes no request: Create validates the draft, then emits `submit` with the values, and the page that owns the request passes back what happened. `FormValidationValues`, `FormValidationSaved` and `FormValidationProps` are exported from `state-form-validation.vue`; the Section variants export `FormValidationOrigin`, `FormValidationService` and `FormValidationSectionProps` from `parts/service-form.vue`. `sample.ts` holds the filled entries, the origins and the rejection message the variants pass.
 
-Prop: `loading`, `submitting`, `error`, `takenKey`, `saved`, `defaultValues`, `defaultSubmitted`.
+Prop: `loading`, `submitting`, `error`, `takenKey`, `saved`, `defaultValues`, `defaultSubmitted`, `labels`.
 
 Event: `submit`, `cancel`.
 
-The Section form takes `origins`, `originError`, `reloading` and `submitting`, and emits `submit` `(event, values)`, `cancel` `(event)` and `reload-origins` `(event)`. A chosen origin missing from a new `origins` list is cleared and flagged with Select an origin to continue.
+The Section form, `parts/service-form.vue`, takes `origins` (none by default), `originError` (empty by default), `defaultValues` (the entries it opens with), `reloading` and `submitting`, and emits `submit` `(event, values)`, `cancel` `(event)` and `reload-origins` `(event)`. A chosen origin missing from a new `origins` list is cleared and flagged with Select an origin to continue.
 
 Every prop, event and type, with the go-live code: [state-form-validation/api.md](state-form-validation/api.md#data).
 
@@ -91,7 +89,17 @@ Every prop, event and type, with the go-live code: [state-form-validation/api.md
 
 ## Copy
 
-In full on the API page: [state-form-validation/api.md](state-form-validation/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `form-validation-copy.ts`; pass `labels` with any key (`{ title: 'Criar variável' }`) to replace it.
+- **Page heading:** `Create` plus the entity, matching the page it lists: `Create variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
+- **Field labels:** one to three words, no colon, no parentheses: `Key`, `Value`, `Environment`, `Description`.
+- **Field descriptions:** a constraint or purpose, one sentence with a period: `Uppercase letters, digits and underscores, for example API_TOKEN.`, `Optional. Up to 200 characters.`
+- **Required message:** the one sentence every block uses: `This field is required.`; for a select, the action: `Select an environment.`
+- **Invalid message:** what is wrong and the rule: `Use uppercase letters, digits and underscores, starting with a letter.`
+- **Conflict message:** the fact, on the field: `A variable named API_TOKEN already exists.` The section `Alert` adds what happened and what to do: `A variable named API_TOKEN already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`
+- **Error toast:** what did not happen, then what was kept: title `The variable wasn't created.`, description `The request didn't reach the server. Your entries are kept.`, action `Try again`.
+- **Success toast:** past tense, names the object and where it applies: `API_TOKEN was created.` / `It is available in Production.`
+- **Section Alert:** the fact, the cause, what was not lost, what to do: `Origin "web-origin-prod" no longer exists. Another user deleted it while you were filling in this form, so the service wasn't created. Nothing else was lost: reload the origin list and select another one.` Field reasons: `This origin no longer exists.`, then `Select an origin to continue.`
+- **Actions:** `Cancel`, `Create`, `Try again`; on the long form `Cancel`, `Save`, `Reload origins`.
 
 ## Accessibility
 
@@ -131,15 +139,15 @@ In full on the API page: [state-form-validation/api.md](state-form-validation/ap
 ## Variants
 
 - `Default` — primary (the files below)
-- `ValidationErrors` — Create pressed with gaps. The empty Value and Environment and the malformed key take the invalid state, each shows its own Field.Error under the kept description, and focus moves to Key.
-- `Submitting` — The request is in flight. Create shows its loading state, and the fields and Cancel are disabled so the entries cannot change mid-save.
-- `ServerError` — The request failed and no field owns the failure. An error Toast says what failed and carries Try again, the lock is released, and every entry stays as typed.
-- `Conflict` — The server rejected a value one field owns: the key is already in use. A danger Alert above the fields says so and that the entries are kept, Key takes the invalid state with its reason and the focus, and nothing toasts.
-- `Saved` — The save went through. A success Toast names the new variable and where it is available, and the form is cleared for the next entry.
-- `Loading` — The form while its data loads, such as the environments it offers or the record an edit form opens with. Skeleton rows hold the layout, and Create stays disabled until the fields arrive.
-- `SectionRejected` — A long Create service form whose linked origin another user deleted, after Save: the page scrolls to the Origin section, the danger Alert opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.
-- `SectionReloading` — Reload origins in flight: its button shows the loading state, the Origin select gives way to a Skeleton, and Save is disabled until the list is back.
-- `SectionReloaded` — The list is reloaded without the deleted origin: the Alert closes, the select is cleared and stays invalid with Select an origin to continue.
+- `ValidationErrors` — Each field in error says what to enter and focus moves to the first one. Use it after Create is pressed with missing or wrong values.
+- `Submitting` — Create spins and the fields are locked. Use it while the request is in flight.
+- `ServerError` — An error toast with Try again; every entry is kept. Use it when the request fails and no field owns the failure.
+- `Conflict` — The reason on the field and in an alert above the form, no toast. Use it when the server refuses one value, such as a key already in use.
+- `Saved` — A success toast names the new record and the form clears. Use it when the save goes through.
+- `Loading` — Skeleton rows hold the layout and Create is disabled. Use it while the data the form needs loads.
+- `SectionRejected` — A long form that scrolls to the refused section, with an alert and Reload origins there. Use it when a linked record was deleted before Save.
+- `SectionReloading` — The select gives way to a skeleton and Save is disabled. Use it while the linked list reloads.
+- `SectionReloaded` — The alert closes and the select asks for another choice. Use it once the list is back without the deleted record.
 
 Each variant is the same screen in another state: `get_block("state/state-form-validation", { variant })`, or the file under `blocks/state/state-form-validation/variants/`.
 

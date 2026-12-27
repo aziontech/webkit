@@ -1,6 +1,6 @@
 ---
 title: "Skip Link"
-description: "The first focusable element of a page: a link that is visually hidden until it receives keyboard focus, then appears at the top-start corner and jumps to the page's main content, so a keyboard or screen-reader user by…"
+description: "The first focusable element of a page."
 import: "@aziontech/ui/skip-link"
 structure: monolithic
 stability: ga
@@ -81,10 +81,6 @@ json_url: https://design.azion.run/components/skip-link.json
 - Keyboard map: `Tab` (first in the page) focuses and reveals it; `Enter` activates: the page jumps to the target and focus moves into it; `Tab` from there continues inside the main content; `Shift+Tab` / moving focus away hides it again.
 - ARIA: none needed; the hidden state is visual only (clipped, not `display: none`, not `aria-hidden`), so screen readers list it.
 
-## Right-to-left
-
-- Icons: none.
-
 ## Responsive
 
 - Container queries: none: a fixed-position chip sized by its label.
@@ -97,8 +93,6 @@ json_url: https://design.azion.run/components/skip-link.json
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `skipLink.label` | `Skip to content` | `label` (or the default slot) |
-
-- Formatting: none.
 
 ## Examples
 

@@ -11,8 +11,8 @@
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import { sampleWafRuleSet } from './edit-resource.sample'
   import { useSettingsDraft } from './edit-resource.use-settings-draft'
+  import SettingsNoRecord from './edit-resource-settings-no-record.vue'
   import SettingsTabPage from './edit-resource-settings-tab-page.vue'
 
   /** Whether the WAF blocks matched requests or only logs them. */
@@ -54,7 +54,7 @@
   }
 
   export interface WafSettingsPageProps {
-    /** The saved rule set the form opens on. Left out, the sample renders. */
+    /** The saved rule set the form opens on. Left out, an empty state takes the form's place. */
     record?: WafRuleSet
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
@@ -89,7 +89,8 @@
 
   const activeTab = ref('main-settings')
 
-  const record = computed(() => props.record ?? sampleWafRuleSet)
+  const NO_RULE_SET: WafRuleSet = { name: '', active: false, mode: 'blocking', threats: [] }
+  const record = computed<WafRuleSet>(() => props.record ?? NO_RULE_SET)
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const tabs = computed(() => [
@@ -156,7 +157,8 @@
     data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="tabs"
-    :name="record.name"
+    :name="record.name || copy.wafTabMainSettings"
+    :empty="!props.record"
     :title="copy.wafTabMainSettings"
     :description="copy.wafDescription"
     docs-href="https://example.com/docs/waf-rule-sets"
@@ -167,124 +169,131 @@
     @save="save"
     @discard="discard"
   >
-    <SettingsGroup
-      :label="copy.generalLabel"
-      :hint="copy.wafGeneralHint"
-    >
-      <Card :padded="false">
-        <template #default>
-          <Item.List>
-            <SettingsRow
-              :title="copy.nameTitle"
-              required
-              :description="copy.wafNameDescription"
-            >
-              <div class="flex w-full flex-col gap-(--spacing-xs)">
-                <Input
-                  :id="nameId"
-                  ref="nameEl"
-                  v-model="form.name"
+    <SettingsNoRecord
+      v-if="!props.record"
+      :heading-level="2"
+      :labels="labels"
+    />
+    <template v-else>
+      <SettingsGroup
+        :label="copy.generalLabel"
+        :hint="copy.wafGeneralHint"
+      >
+        <Card :padded="false">
+          <template #default>
+            <Item.List>
+              <SettingsRow
+                :title="copy.nameTitle"
+                required
+                :description="copy.wafNameDescription"
+              >
+                <div class="flex w-full flex-col gap-(--spacing-xs)">
+                  <Input
+                    :id="nameId"
+                    ref="nameEl"
+                    v-model="form.name"
+                    size="large"
+                    class="w-full"
+                    :aria-label="copy.nameTitle"
+                    autocomplete="off"
+                    :readonly="saving"
+                    required
+                    :invalid="nameError"
+                    :aria-describedby="nameError ? `${nameId}-message` : undefined"
+                  />
+                  <FieldError
+                    v-if="nameError"
+                    :id="`${nameId}-message`"
+                    >{{ copy.requiredError }}</FieldError
+                  >
+                </div>
+              </SettingsRow>
+            </Item.List>
+          </template>
+        </Card>
+      </SettingsGroup>
+
+      <SettingsGroup
+        :label="copy.statusLabel"
+        :hint="copy.wafStatusHint"
+      >
+        <Card :padded="false">
+          <template #default>
+            <Item.List>
+              <SettingsRow
+                :title="copy.activeTitle"
+                :description="copy.wafActiveDescription"
+                variant="compact"
+              >
+                <Switch
+                  v-model="form.active"
+                  :aria-label="copy.activeTitle"
+                  :readonly="saving"
+                />
+              </SettingsRow>
+              <SettingsRow
+                :title="copy.wafModeTitle"
+                :description="copy.wafModeDescription"
+              >
+                <Select
+                  :options="modes"
+                  v-model="form.mode"
                   size="large"
                   class="w-full"
-                  :aria-label="copy.nameTitle"
-                  autocomplete="off"
+                  :placeholder="copy.wafModePlaceholder"
                   :readonly="saving"
-                  required
-                  :invalid="nameError"
-                  :aria-describedby="nameError ? `${nameId}-message` : undefined"
-                />
-                <FieldError
-                  v-if="nameError"
-                  :id="`${nameId}-message`"
-                  >{{ copy.requiredError }}</FieldError
+                  :display-value="modeLabel"
                 >
-              </div>
-            </SettingsRow>
-          </Item.List>
-        </template>
-      </Card>
-    </SettingsGroup>
-
-    <SettingsGroup
-      :label="copy.statusLabel"
-      :hint="copy.wafStatusHint"
-    >
-      <Card :padded="false">
-        <template #default>
-          <Item.List>
-            <SettingsRow
-              :title="copy.activeTitle"
-              :description="copy.wafActiveDescription"
-              variant="compact"
-            >
-              <Switch
-                v-model="form.active"
-                :aria-label="copy.activeTitle"
-                :readonly="saving"
-              />
-            </SettingsRow>
-            <SettingsRow
-              :title="copy.wafModeTitle"
-              :description="copy.wafModeDescription"
-            >
-              <Select
-                :options="modes"
-                v-model="form.mode"
-                size="large"
-                class="w-full"
-                :placeholder="copy.wafModePlaceholder"
-                :readonly="saving"
-                :display-value="modeLabel"
-              >
-                <Select.Trigger :aria-label="copy.wafModeTitle" />
-                <Select.Content />
-              </Select>
-            </SettingsRow>
-          </Item.List>
-        </template>
-      </Card>
-    </SettingsGroup>
-
-    <SettingsGroup
-      :label="copy.wafThreatsLabel"
-      :hint="copy.wafThreatsHint"
-    >
-      <Card :padded="false">
-        <template #default>
-          <Item.List :aria-label="copy.wafThreatsListLabel(enabledCount, form.threats.length)">
-            <SettingsRow
-              v-for="item in form.threats"
-              :key="item.id"
-              :title="threatCopy(item.id).label"
-              :description="threatCopy(item.id).hint"
-              :data-threat="item.id"
-            >
-              <div class="flex w-full min-w-0 items-center justify-end gap-(--spacing-sm)">
-                <Select
-                  :options="sensitivities"
-                  v-model="item.sensitivity"
-                  size="medium"
-                  class="w-full max-w-(--container-3xs)"
-                  :readonly="saving"
-                  :disabled="!item.enabled"
-                  :display-value="sensitivityLabel"
-                >
-                  <Select.Trigger
-                    :aria-label="copy.wafThreatSensitivity(threatCopy(item.id).label)"
-                  />
+                  <Select.Trigger :aria-label="copy.wafModeTitle" />
                   <Select.Content />
                 </Select>
-                <Switch
-                  v-model="item.enabled"
-                  :aria-label="threatCopy(item.id).label"
-                  :readonly="saving"
-                />
-              </div>
-            </SettingsRow>
-          </Item.List>
-        </template>
-      </Card>
-    </SettingsGroup>
+              </SettingsRow>
+            </Item.List>
+          </template>
+        </Card>
+      </SettingsGroup>
+
+      <SettingsGroup
+        :label="copy.wafThreatsLabel"
+        :hint="copy.wafThreatsHint"
+      >
+        <Card :padded="false">
+          <template #default>
+            <Item.List :aria-label="copy.wafThreatsListLabel(enabledCount, form.threats.length)">
+              <SettingsRow
+                v-for="item in form.threats"
+                :key="item.id"
+                :title="threatCopy(item.id).label"
+                :description="threatCopy(item.id).hint"
+                :data-threat="item.id"
+              >
+                <div class="flex w-full min-w-0 items-center justify-end gap-(--spacing-sm)">
+                  <Select
+                    :options="sensitivities"
+                    v-model="item.sensitivity"
+                    size="medium"
+                    class="w-full max-w-(--container-3xs)"
+                    :readonly="saving"
+                    :disabled="!item.enabled"
+                    :display-value="sensitivityLabel"
+                  >
+                    <Select.Trigger
+                      :aria-label="copy.wafThreatSensitivity(threatCopy(item.id).label)"
+                    />
+                    <Select.Content />
+                  </Select>
+                  <Switch
+                    v-model="item.enabled"
+                    :aria-label="threatCopy(item.id).label"
+                    :readonly="saving"
+                  />
+                </div>
+              </SettingsRow>
+            </Item.List>
+          </template>
+        </Card>
+      </SettingsGroup>
+    </template>
     <template #message> {{ copy.wafChanged }} </template>
   </SettingsTabPage>
 </template>

@@ -117,7 +117,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Icon-only segments (`showLabels` false): the icon is `aria-hidden="true"` and the option label stays in the segment as visually hidden text, so the radio keeps its accessible name; the same label is the segment's `title`.
 - Disabled options use the native `disabled` attribute, so they are skipped by arrow navigation, never take the tab stop and cannot be clicked.
 - Windows high contrast (`forced-colors`): the theme draws a 2px `SelectedItem` outline on the checked segment, so the selection shows without its fill.
-- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `radio-group`.
 
 ## Right-to-left
 

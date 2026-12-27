@@ -4,23 +4,13 @@
   import PageTabs from '@aziontech/ui/page-tabs'
   import { type PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
   import Tabs from '@aziontech/ui/tabs'
-  import { toast } from '@aziontech/ui/toast'
   import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
-  import { methodFromCard } from './account-billing.billing-card'
   import { BILLING_COPY, type BillingCopy } from './account-billing.billing-copy'
   import { methodLabel } from './account-billing.billing-format'
-  import {
-    sampleInvoices,
-    samplePaymentInformation,
-    samplePaymentMethods,
-    sampleSubscription,
-    sampleUpdatedAt,
-    sampleUsage
-  } from './account-billing.sample'
   import { useBillingMethodActions } from './account-billing.use-billing-method-actions'
   import { useCloseWhenSaved } from './account-billing.use-close-when-saved'
   import BillingCardDrawer from './account-billing-billing-card-drawer.vue'
@@ -131,17 +121,17 @@
   }
 
   export interface BillingProps {
-    /** The invoices; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The invoices; filtered, sorted and paged in the browser. Left out, the Invoices tab shows its empty card. */
     invoices?: BillingInvoice[]
-    /** The cards on file. Left out, the sample renders. */
+    /** The cards on file. Left out, the table shows its empty state. */
     paymentMethods?: BillingPaymentMethod[]
-    /** The current plan; `null` when the account has no subscription, which shows Choose a plan. Left out with no other data, the sample renders. */
+    /** The current plan; `null` when the account has no subscription, or left out, which shows Choose a plan. */
     subscription?: BillingSubscription | null
-    /** The counters the plan bills this cycle; empty hides the usage strip. Left out, the sample renders. */
+    /** The counters the plan bills this cycle; empty or left out hides the usage strip. */
     usage?: BillingUsageMetric[]
-    /** Where invoices go. Left out, the sample renders. */
+    /** Where invoices go. Left out, every fact shows the empty-value marker. */
     paymentInformation?: BillingPaymentInformation
-    /** When the data was fetched. Left out, the sample time renders with the sample and nothing with your data. */
+    /** When the data was fetched. Left out, no Updated time shows. */
     updatedAt?: Date
     /** The filter the invoices open with. */
     defaultQuery?: PropertyFilterQuery
@@ -162,10 +152,10 @@
   }
 
   const props = withDefaults(defineProps<BillingProps>(), {
-    invoices: undefined,
-    paymentMethods: undefined,
-    subscription: undefined,
-    usage: undefined,
+    invoices: () => [],
+    paymentMethods: () => [],
+    subscription: null,
+    usage: () => [],
     paymentInformation: undefined,
     updatedAt: undefined,
     defaultQuery: () => ({ tokens: [], operation: 'and' }),
@@ -194,35 +184,7 @@
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const blocked = computed(() => props.loading || Boolean(props.error))
-  const dataMode = computed(
-    () =>
-      props.invoices !== undefined ||
-      props.paymentMethods !== undefined ||
-      props.subscription !== undefined ||
-      props.paymentInformation !== undefined
-  )
-  const sampled = computed(() => !dataMode.value && !blocked.value)
-  const updatedAt = computed(() => props.updatedAt ?? (sampled.value ? sampleUpdatedAt : undefined))
-  const subscription = computed(
-    () => props.subscription ?? (sampled.value ? sampleSubscription : undefined)
-  )
-  const usage = computed(() => props.usage ?? (sampled.value ? sampleUsage : []))
-  const noSubscription = computed(() => !blocked.value && dataMode.value && !subscription.value)
-  const savedInformation = ref<BillingPaymentInformation | null>(null)
-  const paymentInformation = computed(
-    () =>
-      props.paymentInformation ??
-      (sampled.value ? (savedInformation.value ?? samplePaymentInformation) : undefined)
-  )
-  const invoiceSource = computed<BillingInvoice[]>(
-    () => props.invoices ?? (sampled.value ? sampleInvoices : [])
-  )
-  const methodSource = computed<BillingPaymentMethod[]>(
-    () => props.paymentMethods ?? (sampled.value ? samplePaymentMethods : [])
-  )
-  const notify = (...args: Parameters<typeof toast.success>) => {
-    if (!dataMode.value) toast.success(...args)
-  }
+  const noSubscription = computed(() => !blocked.value && !props.subscription)
 
   const tabs = computed<{ value: BillingTab; label: string }[]>(() => [
     { value: 'plan', label: copy.value.tabPlan },
@@ -231,23 +193,12 @@
   ])
   const { enterFrom } = useEnterFrom(['plan', 'invoices', 'payment-methods'], activeTab)
 
-  const methodRows = ref<BillingPaymentMethod[]>([])
-  watch(
-    methodSource,
-    (next) => {
-      methodRows.value = [...next]
-    },
-    { immediate: true }
-  )
-
-  const defaultMethod = computed(() => methodRows.value.find((method) => method.default))
+  const defaultMethod = computed(() => props.paymentMethods.find((method) => method.default))
 
   const pendingRemoval = ref<BillingPaymentMethod | null>(null)
   const removeOpen = ref(false)
 
   const methodActions = useBillingMethodActions({
-    rows: methodRows,
-    dataMode: () => dataMode.value,
     pending: () => props.pending,
     actionError: () => props.actionError,
     copy: () => copy.value,
@@ -285,7 +236,6 @@
     if (open.includes(true) && !props.saving) savingDrawer.value = null
   })
   const closeWhenSaved = useCloseWhenSaved({
-    dataMode: () => dataMode.value,
     saving: () => props.saving,
     saveError: () => props.saveError
   })
@@ -295,9 +245,6 @@
     emit('update-payment-information', event, values)
     closeWhenSaved(() => {
       informationOpen.value = false
-      if (dataMode.value) return
-      savedInformation.value = values
-      notify(copy.value.informationUpdated)
     })
   }
 
@@ -306,15 +253,6 @@
     emit('add-payment-method', event, values)
     closeWhenSaved(() => {
       cardOpen.value = false
-      if (dataMode.value) return
-      const method = methodFromCard(values, `pm-${Date.now()}`)
-      const kept = values.default
-        ? methodRows.value.map((item) => ({ ...item, default: false }))
-        : methodRows.value
-      methodRows.value = [...kept, method]
-      notify(copy.value.methodAdded(methodLabel(method)), {
-        description: method.default ? copy.value.defaultSetDescription : undefined
-      })
     })
   }
 </script>
@@ -374,7 +312,7 @@
           class="layout-column-form flex min-w-0 flex-col gap-(--layout-section-gap)"
         >
           <BillingPlanCards
-            :subscription="subscription"
+            :subscription="subscription ?? undefined"
             :default-method="defaultMethod"
             :usage="usage"
             :loading="loading"
@@ -396,7 +334,7 @@
           class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
         >
           <BillingInvoices
-            :invoices="invoiceSource"
+            :invoices="invoices"
             :default-query="defaultQuery"
             :loading="loading"
             :labels="labels"
@@ -416,7 +354,7 @@
             @update-payment-information="informationOpen = true"
           />
           <BillingPaymentMethods
-            :methods="methodRows"
+            :methods="paymentMethods"
             :loading="loading"
             :labels="labels"
             @action="onMethodAction"

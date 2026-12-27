@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/accordion.json
 - Import (dot notation): `import Accordion from '@aziontech/ui/accordion'`
 - Root only (tree-shakeable): `import AccordionRoot from '@aziontech/ui/accordion-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, site pages (page JSON)
 - API as JSON: [accordion.json](accordion.json)
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
@@ -58,14 +59,14 @@ Tree-shaking alternative: the same sub-components as standalone imports:
 
 ```vue
 <script setup>
-  import Accordion from '@aziontech/ui/accordion'
+  import Accordion from '@aziontech/ui/accordion-root'
   import AccordionItem from '@aziontech/ui/accordion-item'
   import AccordionTrigger from '@aziontech/ui/accordion-trigger'
   import AccordionContent from '@aziontech/ui/accordion-content'
 </script>
 ```
 
-**Three ways in**. Markdown writes `<AccordionGroup>` and `<Accordion>`, which render `DocAccordionGroup` (a docs piece). From the site's page JSON it is the `Accordion` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); its items are the scene's `children`, each `AccordionItem` holding an `AccordionTrigger` and an `AccordionContent` whose text is a text child.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). Markdown writes `<AccordionGroup>` and `<Accordion>`, which render `DocAccordionGroup` (a docs piece). From the site's page JSON it is the `Accordion` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); its items are the scene's `children`, each `AccordionItem` holding an `AccordionTrigger` and an `AccordionContent` whose text is a text child.
 
 ## When to use
 
@@ -172,7 +173,7 @@ The collapsible panel. Always rendered, with `hidden="until-found"` while its it
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; `hover`, `focus-visible` and `disabled` on the trigger
 - `data-state` values: `open` | `closed`, on the item, the trigger, and the content
 - Closed content stays in the page: `Accordion.Content` always renders its region and, once it has collapsed, carries `hidden="until-found"`, so the browser's find in page searches it. A match fires `beforematch` on the region, which opens its item (the same toggle as a click, emitting `update:modelValue`), with the reveal transition skipped (`data-revealed`) so the browser scrolls to the match at its final position. A disabled item's closed region is plain `hidden`, out of find in page. A browser without `until-found` reads it as plain `hidden` too, so closed content stays hidden there
 - `data-disabled` mirrors the per-item `disabled` prop
@@ -184,7 +185,7 @@ The collapsible panel. Always rendered, with `hidden="until-found"` while its it
 
 - Keyboard map: `Tab` / `Shift+Tab` move between triggers and into open content; `Enter` / `Space` toggle the focused item through the button's native click, so holding a key never flips it repeatedly and a `click` listener on the trigger hears the keyboard too; `Arrow Down` / `Arrow Up` move focus to the next / previous trigger; `Home` / `End` move focus to the first / last trigger. The order is the document order of the items, and an item disabled after mount drops out of it at once. When a panel that holds focus closes (a controlled close, a button inside it), focus returns to its trigger.
 - ARIA: each trigger is a `<button>` with `aria-expanded` reflecting open state and `aria-controls` referencing its content; the trigger button is wrapped in a heading element (`<h{headingLevel}>`, default `h3`); the content panel has `role="region"` and `aria-labelledby` referencing its trigger. A closed panel is `hidden="until-found"`, which keeps it out of the accessibility tree and the tab order like an unmounted one, while find in page still reaches its text. A `disabled` item sets `disabled` + `aria-disabled` on its trigger.
-- WAI-ARIA patterns: `accordion`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `accordion`.
 
 ## Examples
 

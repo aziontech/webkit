@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/bar-list.json
 
 - Import: `import BarList from '@aziontech/ui/bar-list'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [bar-list.json](bar-list.json)
 
 ## Usage
@@ -38,7 +39,7 @@ json_url: https://design.azion.run/components/bar-list.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `BarList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `BarList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <BarList aria-label="Top paths" items={[{ "name": "/home", "value": 843 }]} />
@@ -48,7 +49,7 @@ json_url: https://design.azion.run/components/bar-list.json
 { "component": "BarList", "props": { "items": [{ "name": "/home", "value": 843 }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## When to use
 
@@ -126,7 +127,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - `aria-busy` on the root while `loading` or `refetching`.
 - Name and value text clear 4.5:1 on the tinted fill and on the bare surface in both themes.
 - The bar is underlined by a 2px rule in the full hue along its bottom edge (a solid mark, APCA Lc 30 or more on the surface in both themes), so the length reads in dark, where the tint alone stays under the mark target, and the rule never crosses the row label the way an inline-end cap did on short bars. The name and the value are `dir="auto"`, so a path or a number keeps its own order in right-to-left.
-- Interactive rows are 32px tall and full width; a transparent hit area (`before:` pseudo-element, 4px above and below) makes the pointer target 40px without changing the look.
+- Interactive rows are 32px tall and full width; a transparent hit area (`before:` pseudo-element, 4px above and below, 6px on a coarse pointer) makes the pointer target 40px, 44px on a coarse pointer, without changing the look.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # CreateWizard (`create/create-wizard`)
 
-> The page a first-level resource is created on one step at a time, built on the `Wizard` component: the creation header, then the Wizard filling the page: its step rail in a full-height column on the start side (completed steps reachable, later ones locked) and a content column that scrolls on its own with the page heading, the current step's heading and fields, and its footer bar fixed at the bottom of the view with Previous and Next, the content fading into it as it scrolls, Next turning into the create action on the last step. The header Back and Escape leave the flow. Next validates the step it leaves and stays put with the message under the field when it fails; a Review step shows the create's loading state and confirms it in a toast. Every create asks first where the resource runs: a centered chooser with its own heading and no Next lists the hosts it can bind to, six at a time with a search, tags the ones missing a module the resource needs, and ends on a Create row and Continue without; choosing one with that module off inserts a step that offers to turn it on. Each resource brings its own field steps, plus an Advanced step when the endpoint has optional settings. CreateAndDeploy is the same frame for a resource that is bound to another and deployed in one act (a service that serves a project on a domain): Project, then Domain and deployment, ending on Create and deploy. Built from `Wizard`, `PageHeader`, `SettingsRow`, `AppHeader`, `Input`, `Tag`, `Card`, `Alert`, `Field` with `Switch`, `RadioGroup` (`variant="card"`), `Item`, `ListState`, `Spinner`, `Textarea`, `FieldError` and `Button`.
+> The page a first-level resource is created on one step at a time, with a step rail and one create action at the end. It asks first where the resource runs. Use it when a later step depends on an earlier answer. When every field fits on one screen, use `create/create-page`.
 
 - Surface: app
 - Source: `blocks/create/create-wizard/create-wizard.vue` in `@aziontech/ui`
@@ -49,7 +49,7 @@ What each part takes: [create-wizard/api.md](create-wizard/api.md#building-block
 
 ## Data
 
-The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
+The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies, projects and deployments. The block never reads the sample: the variants import it and pass it as props. With no `policies` the chooser says there is none yet and keeps Create policy and Continue without a policy. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
 
 Prop: `policies`, `defaultStep`, `defaultPolicy`, `defaultValues`, `loading`, `error`, `stages`, `accountName`, `homeHref`, `leaveDescription`, `listHref`, `labels`.
 
@@ -84,7 +84,7 @@ Every prop, event and type, with the go-live code: [create-wizard/api.md](create
 - **Title, breadcrumb and last submit:** the create label in sentence case, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
-- **Chooser:** the line under the heading says what to do, e.g. "Choose a policy to continue"; the search placeholder and `aria-label` name what is found, e.g. "Find policy".
+- **Chooser:** the line under the heading says what to do, e.g. "Select a policy to continue"; the search placeholder and `aria-label` name what is found, e.g. "Find policy".
 - **Module tag:** the missing module and its state, e.g. "IP Filtering Off".
 - **Module alert:** the consequence in one sentence, e.g. "acme-staging has IP filtering off, so no rule reads this list until the module is on."
 - **Escape routes:** verb first, e.g. "Create policy", "Continue without a policy".
@@ -141,11 +141,11 @@ Every prop, event and type, with the go-live code: [create-wizard/api.md](create
 ## Variants
 
 - `WhereItRuns` — primary (the files below)
-- `ModuleOff` — acme-staging was chosen with IP filtering off, so an IP filtering step follows Where it runs: a warning Alert, the Switch choice card that turns the module on with the list, and a note on what leaving it off means.
-- `ListSettings` — The settings step of a list bound to acme-production, before Review: the Type as wide RadioGroup choice cards and the List Textarea whose label, placeholder and guidance follow the type, with Previous and Next in the Wizard footer. Next with the list empty stays on the step and shows the required message under it.
-- `Review` — The Review step that closes the create, after List settings: four bands under small `Subheader`s. Where it runs is one `Alert` (success when the policy is ready, warning when it is unbound or its module stays off) with Edit back to the chooser; General holds the Name with Edit back to General; List settings lists the type and the entries as `Tag`s with a count and N more, with Edit back to List settings; What can reference it lists the consumers and the field that carries the reference. Create access list shows its loading state and the result arrives as a toast; a value that fails on create sends the user back to its step with the message under the field.
-- `CreateAndDeploy` — A resource that is useless until it is bound and deployed (Create service): step one binds the project it serves, an existing one from the paged list or a new one configured in place (cache settings, origin); step two reads the project back with Change, then asks for the domain (a free platform-domain prefix or your own hostname, previewed as the address traffic arrives on), environment and certificate, the deployment the first release is cut against and a collapsed Advanced section. Next is gated on the project; the last action reads Create and deploy and shows its loading state, then the build logs (`detail/detail-deployment-logs#InCreateFlow`) and `create/create-deploy-success` follow.
-- `Pipeline` — Preview. The Review step once Create access list is pressed with `stages` given: the summary gives way to an ordered list of the provisioning stages, each an `Item` with a status at its end (Waiting, Running with a `Spinner`, Done with a success mark, Failed with a danger mark and the reason under the label), while the wizard stays locked. The page announcer reads the running or failed stage.
+- `ModuleOff` — Use when the chosen policy lacks a module the resource needs: a step offers to turn it on.
+- `ListSettings` — Use for a step whose fields follow a choice: the list label and guidance change with the type.
+- `Review` — Use as the last step of a create with three or more steps: every answer, with Edit back to its step.
+- `CreateAndDeploy` — Use when the resource is useless until it is bound and deployed: two steps, then Create and deploy.
+- `Pipeline` — Use while the create runs in stages: pass `stages` and Review shows the progress.
 
 Each variant is the same screen in another state: `get_block("create/create-wizard", { variant })`, or the file under `blocks/create/create-wizard/variants/`.
 

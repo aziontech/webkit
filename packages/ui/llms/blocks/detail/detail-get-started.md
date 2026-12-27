@@ -1,6 +1,6 @@
 # DetailGetStarted (`detail/detail-get-started`)
 
-> The onboarding block for a resource made from the CLI: a section heading with a toggle between the CLI and GitHub Actions paths, then three numbered step cards, each with a code block for its commands. It sits under the summary on a resource Overview tab and at the end of a create wizard, on the deploy success screen. Built from `Subheader`, `ToggleGroup`, `Card` and `CodeBlock`.
+> The first commands for a resource made from the CLI and not deployed yet: three numbered steps to copy, for the CLI or for GitHub Actions. Use it on a resource Overview tab or a deploy success screen; for the gates left before production use `detail/detail-production-checklist`.
 
 - Surface: app
 - Source: `blocks/detail/detail-get-started/detail-get-started.vue` in `@aziontech/ui`
@@ -48,12 +48,13 @@ One `CodeBlock` per step with `:line-numbers="false"` and a `copy-aria-label` th
 
 ## Data
 
-The block fetches nothing; the steps are its copy. `GetStartedProps` and `GetStartedPath` are exported from `detail-get-started.vue`, and `sample.ts` holds the sample resource name the link command fills in when `resourceName` is left out.
+The block fetches nothing; the steps are its copy. `GetStartedProps` and `GetStartedPath` are exported from `detail-get-started.vue`, and `sample.ts` holds the resource name `variants/preview.vue` passes. The block never reads it: with `resourceName` left out, the link command holds the `<resource-name>` placeholder (`namePlaceholder` in the copy).
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `resourceName` | `string` | The resource slug in the Link your project command. |
+| `resourceName` | `string` | The resource slug in the Link your project command; left out, a placeholder. |
 | `v-model` | `'cli' \| 'actions'` | The open path; left unbound, the toggle keeps it locally. |
+| `labels` | `GetStartedLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -63,6 +64,7 @@ To go live, pass the resource the page shows:
 
 ```vue
 <script setup lang="ts">
+  import { useResource } from '@/api'
   import DetailGetStarted from './detail-get-started.vue'
 
   const { data: resource } = useResource()
@@ -76,7 +78,7 @@ To go live, pass the resource the page shows:
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 ## Do
 
@@ -126,7 +128,7 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Cli` — primary (the files below)
-- `Ci` — The GitHub Actions path: store a personal token as a repository secret, add the deploy workflow, then push to the production branch.
+- `Ci` — Use when the resource deploys from GitHub Actions: pass `actions` as the model value.
 
 Each variant is the same screen in another state: `get_block("detail/detail-get-started", { variant })`, or the file under `blocks/detail/detail-get-started/variants/`.
 

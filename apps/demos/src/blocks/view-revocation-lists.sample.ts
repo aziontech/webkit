@@ -1,6 +1,7 @@
 import type {
   RevocationList,
   RevocationListDetail,
+  RevocationListValues,
   RevokedCertificate
 } from './view-revocation-lists.vue'
 
@@ -84,6 +85,23 @@ export const sampleRevocationListDetail: RevocationListDetail = {
   number: '2F',
   revoked: Array.from({ length: 24 }, (_, index) => revoked(index)).reverse()
 }
+
+export const sampleRowFrom = (
+  values: RevocationListValues,
+  modifiedAt: number,
+  id: string,
+  base?: RevocationList
+): RevocationList => ({
+  id: base?.id ?? id,
+  name: values.name,
+  issuer: values.issuer,
+  lastUpdate: values.lastUpdate,
+  nextUpdate: values.nextUpdate,
+  revokedCount: values.revokedCount,
+  usedBy: base?.usedBy ?? [],
+  modifiedAt: new Date(modifiedAt),
+  modifiedBy: 'Jane Doe'
+})
 
 export const sampleRevocationListPem = `-----BEGIN X509 CRL-----
 MIIBHzCBxgIBATAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBBY21lIFBhcnRuZXJz

@@ -17,7 +17,7 @@
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import { sampleProjectModules } from './edit-resource.sample'
+  import { projectModules } from './edit-resource.resource-options'
   import ProjectStaleNotice from './edit-resource-project-stale-notice.vue'
   import ProjectSubscriptionGroup from './edit-resource-project-subscription-group.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
@@ -351,7 +351,7 @@
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          v-for="mod in sampleProjectModules"
+                          v-for="mod in projectModules(copy)"
                           :key="mod.key"
                           :title="mod.title"
                           :description="mod.description"

@@ -8,6 +8,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-user-profile/account-user-profile.vue` (`Default`)
 - `blocks/account/account-user-profile/sample.ts`
+- `blocks/account/account-user-profile/sample-requests.ts`
 - `blocks/account/account-user-profile/user-profile-model.ts`
 - `blocks/account/account-user-profile/user-profile-copy.ts`
 - `blocks/account/account-user-profile/parts/profile-header.vue`
@@ -19,3 +20,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-user-profile/parts/profile-preferences-tab.vue`
 - `blocks/account/account-user-profile/parts/profile-select.vue`
 - `blocks/account/account-user-profile/composables/use-profile-focus.ts`
+- `blocks/account/account-user-profile/composables/use-profile-form.ts`

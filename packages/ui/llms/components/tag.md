@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/tag.json
 
 # Tag
 
-> Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical: info scale is a SeverityTag. A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant="primary"`, Blocked in `severity="danger"`). It takes an optional leading icon and two sizes, and has one shape; it never counts, and it is static unless `href` makes it the link to the one record its word names: a version of a resource (`az az-tag` beside the resource name) that opens the resource at that version.
+> Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical to info scale is a SeverityTag. A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant="primary"`, Blocked in `severity="danger"`). It takes an optional leading icon and two sizes, and has one shape; it never counts, and it is static unless `href` makes it the link to the one record its word names: a version of a resource (`az az-tag` beside the resource name) that opens the resource at that version.
 
 - Import: `import Tag from '@aziontech/ui/tag'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [tag.json](tag.json)
 
 ## Usage
@@ -41,7 +42,7 @@ json_url: https://design.azion.run/components/tag.json
 
 ## When not to use
 
-- It is purely a count or one-glance status label: use `badge`.
+- It is purely a count: use `badge`. A live or resource status with its dot: use `status-indicator`.
 - The user can select or remove it (filters, multi-select values): use `chip`.
 - It opens a resource by its name (a service, a bucket, a domain): use `table-cell-link`. A Tag with `href` is only for a word that is itself a record of that resource, such as its version.
 
@@ -63,7 +64,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Related
 
-- [badge](badge.md): denser count/short-label indicator with no icon affordance.
+- [badge](badge.md): denser count indicator with no icon affordance.
 - [chip](chip.md): interactive/removable token.
 
 ## API
@@ -97,8 +98,8 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Accessibility
 
 - Visible focus: none on a static tag, which is not focusable. With `href` the anchor takes `Tab` and draws the `var(--ring-color)` ring with a 2px offset; give it an `aria-label` that names the resource and the version (`Version 20261209172725 of web-app-assets`) when the word alone does not.
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
-- ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
+- Keyboard map: none on a static tag. With `href`, `Tab` focuses the link and `Enter` follows it.
+- ARIA: no role on a static tag, a `span` read as text; with `href` the root is a native anchor.
 
 ## Right-to-left
 

@@ -1,6 +1,6 @@
 ---
 title: "Capability Grid Section"
-description: "A framed grid of claims or links under an optional section title: each cell is a `FeatureItem` (optional glyph, heading, sentence) with optional bullet points, three or four to a row, and an item with an `href` turns…"
+description: "A framed grid of claims or links under an optional section title."
 import: "@aziontech/ui/capability-grid-section"
 structure: monolithic
 stability: ga
@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/capability-grid-section.json
 
 # Capability Grid Section
 
-> A framed grid of claims or links under an optional section title: each cell is a `FeatureItem` (optional glyph, heading, sentence) with optional bullet points, three or four to a row, and an item with an `href` turns its heading block (glyph, heading and sentence) into a link to that page. It is the one marketing grid of claims or links: it replaces `'use-case-links'`, `'resource-grid'` and `'content-columns'`. From the design sample's site `CapabilityGridSection`. Use CapabilityGridSection for any grid of claims or links on a marketing page. It has three layouts, set by the items rather than a prop: benefits (every item has an `icon`), resources (every item has an `href` and no icon) and text columns (no icon, no link). Per-item links are optional; icons are all or none.
+> A framed grid of claims or links under an optional section title: each cell is a `FeatureItem` (optional glyph, heading, sentence) with optional bullet points, three or four to a row, and an item with an `href` turns its heading block (glyph, heading and sentence) into a link to that page. It is the one marketing grid of claims or links: it replaces `'use-case-links'`, `'resource-grid'` and `'content-columns'`. Use CapabilityGridSection for any grid of claims or links on a marketing page. It has three layouts, set by the items rather than a prop: benefits (every item has an `icon`), resources (every item has an `href` and no icon) and text columns (no icon, no link). Per-item links are optional; icons are all or none.
 
 - Import: `import CapabilityGridSection from '@aziontech/ui/capability-grid-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [capability-grid-section.json](capability-grid-section.json)
 
 ## Usage
@@ -114,7 +115,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Icons: none mirrored.
-- Keyboard: unchanged.
 
 ## Responsive
 

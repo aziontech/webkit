@@ -1,6 +1,6 @@
 # DashboardAnalytics (`dashboard/dashboard-analytics`)
 
-> The analytics dashboard pattern: KPI tiles, charts and a table that all read the same period, so one change of range moves every region together: the Period Select in the PageHeader actions sets the comparison of every delta and the period in each exported CSV name. A StatTileGroup of four StatTiles (requests, data transferred, success rate and status 5xx, each with a sparkline and its change against the previous period) sits over a 12-column grid of ChartCards. Requests over time spans the grid as an area Chart, status codes as a multi-series line and requests by country as labeled horizontal bars share a row, and a paginated DataTable of top hosts with its own PropertyFilter closes it. Every card carries the same header: title with a Hint, the aggregation as muted text and the variation Tag, a Line or Bar ToggleGroup for time series, an Expand IconButton that opens the card in a large Dialog, and a DropdownMenu whose Copy query copies the card's GraphQL query and Download CSV downloads its rows, each confirmed by a toast. Built from `PageHeader`, `StatTileGroup`, `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Tag`, `Hint`, `ToggleGroup`, `IconButton`, `Tooltip`, `DropdownMenu`, `Dialog`, `toast`, `PropertyFilter`, `EmptyState` and `ListState`. The Usage variant applies the same grammar to consumption: six usage tiles, this period against the previous one, a ranking of projects and a table of usage per project. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> Traffic over one period: KPI tiles, time charts, requests by country and a top hosts table, all moved by one Period Select. Use it for volume and quality of traffic, or for usage per project. For latency and live service health use `dashboard/dashboard-service-monitoring`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
@@ -56,17 +56,25 @@ What each part takes: [dashboard-analytics/api.md](dashboard-analytics/api.md#bu
 
 ## Data
 
-The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
+The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
-Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`.
+Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`, `labels`.
 
 Event: `update:period`, `retry`.
 
-**Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products`, `periods` and `filterProperties` fall back to the sample and `data` to seeded sample figures (never while `loading` or `error` is set).
+**Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products` and `periods` are the built-in catalog, `filterProperties` hides the filter bar, and `data` leaves the tiles as dashes and the charts empty. `sample-metrics.ts` holds the sample data the variants pass; you may delete it.
 
 Prop / model: `products`, `periods`, `data`, `filterProperties`, `customRange`, `loading`, `error`, `v-model:product`, `v-model:view`, `v-model:period`, `v-model:range`, `v-model:filters`.
 
 Event: `view-events`, `retry`.
+
+**Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)`.
+
+Prop / model: `data`, `periods`, `refetching`, `labels`, `v-model:period`.
+
+**Usage (`parts/usage-page.vue`).** The record types are exported from `usage-figures.ts`. Anything left out reads as a dash or shows its empty state.
+
+Prop / model: `figures`, `comparison`, `ranking`, `projects`, `range`, `labels`, `v-model:period`.
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
 
@@ -77,6 +85,8 @@ Card: Requests over time, Status codes, Requests by country, Top hosts.
 - `resample: { function: sum, points: 96 }` returns a fixed number of points for a time series, so a long period does not come back as thousands of rows.
 - One query returns at most 10,000 rows (`limit: 10000`).
 - Data transferred is `aggregate: { sum: bytesSent }`; the Functions product reads `functionsMetrics` (`sum: invocations`) and Edge DNS reads `idnsQueriesMetrics`.
+
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 Every prop, event and type, with the go-live code: [dashboard-analytics/api.md](dashboard-analytics/api.md#data).
 
@@ -151,15 +161,15 @@ Every prop, event and type, with the go-live code: [dashboard-analytics/api.md](
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — While the first response loads, every tile, chart and the table hold their place with a Skeleton, so the grid does not reflow when data arrives.
-- `Refetching` — The period reloads over figures already shown (a new period, a Refresh): the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity, so nothing jumps to a Skeleton.
-- `Empty` — No traffic in the period. The tiles show a dash with no delta or trend, and each card keeps its box with an EmptyState that says nothing was recorded.
-- `HostsNoMatch` — A Top hosts free-text filter token that matches no host or service: every other card keeps its figures, and the table keeps its header and PropertyFilter over a ListState, No matching rows.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
-- `Metrics` — Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days, Custom range with a DateRangePicker) drives every region. A filter bar (a PropertyFilter of the fields the page passes) and a View in Events button that emits the slice on screen sit under the tabs; the products, periods and figures come in as props, the sample only when left out. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table whose PropertyFilter takes free text and a 2xx, 3xx, 4xx, 5xx Status class property) and Request breakdown (an IP address table with a PropertyFilter); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.
-- `Expanded` — The Requests over time card opened from its Expand button: a large Dialog with the card title and its description, the Line or Bar ToggleGroup shared with the card, and the chart at a 420px plot (the table card opens with ten rows per page). Closing it returns focus to Expand. Every card's menu works: Copy query copies the card's GraphQL query and Download CSV downloads its rows, each confirmed by a toast.
-- `MetricsOverview` — The real-time metrics landing page across products: a Period Select and a Refresh button in the page header, six StatTiles (requests, data transferred, cache offload, status 5xx, requests denied, function invocations) with sparkline and change, and six highlight ChartCards from Applications, Firewall and Functions. Each card keeps the full header (Sum Tag, Line or Bar ToggleGroup, Expand into a large Dialog, Copy query and Download CSV) and ends in a footer Link to its product dashboard (Open Applications dashboard).
-- `Usage` — Consumption instead of traffic quality: the Data usage page, whose Period Select drives six StatTiles (requests, data transferred, jobs run, images processed, requests inspected, logs exported) with a sparkline and the change against the previous period, then data transferred this period over the previous one as two series, a labeled horizontal bar Chart ranking projects by data transferred, and a filterable, paginated DataTable of requests and data transferred per project.
+- `Loading` — Use while the first response loads: pass `loading`. Every tile, chart and the table hold a Skeleton.
+- `Refetching` — Use when the period reloads over figures already shown: pass `refetching`. The data stays and the charts dim.
+- `Empty` — Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.
+- `HostsNoMatch` — Use to check a Top hosts filter that matches nothing: the other cards keep their figures.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
+- `Metrics` — Use for real-time metrics per product: product tabs, a custom range, a filter bar and View in Events.
+- `Expanded` — Use to open a card at full size from a link: pass its id in `default-expanded`.
+- `MetricsOverview` — Use as the landing page before the product metrics: tiles across products and a card linking to each one.
+- `Usage` — Use for what the projects consumed: this period over the previous one, a ranking and a table per project.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-analytics", { variant })`, or the file under `blocks/dashboard/dashboard-analytics/variants/`.
 
@@ -178,3 +188,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/dashboard/dashboard-analytics/parts/period-header.vue`
 - `blocks/dashboard/dashboard-analytics/parts/search-table.vue`
 - `blocks/dashboard/dashboard-analytics/parts/series-chart.vue`
+- `blocks/dashboard/dashboard-analytics/usage-figures.ts`

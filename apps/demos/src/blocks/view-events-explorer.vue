@@ -130,9 +130,9 @@
   export type EventsExplorerLabels = Partial<EventsExplorerCopy>
 
   export interface EventsExplorerProps {
-    /** The events. Left out, the sample loads and renders. Filtered, searched and paged in the browser unless total is set. */
+    /** The events. Filtered, searched and paged in the browser unless total is set. Left out or empty, the log says there are no events yet. */
     events?: EventsExplorerEvent[]
-    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the sample fields load. */
+    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the fields every event has: time, level, source and event. */
     fields?: EventsExplorerField[]
     /** The categories of the fields panel, in order. Left out, derived from the fields. */
     categories?: EventsExplorerFieldCategory[]
@@ -142,7 +142,7 @@
     summary?: EventsExplorerSummary
     /** Every event that matches on the server: events is then one page the server already filtered, and the pages follow page and pageSize. */
     total?: number
-    /** The moment relative periods end at. Left out, the real time, or the sample clock with the sample events. */
+    /** The moment relative periods end at. Left out, the time the page opened. */
     now?: Date
     /** How the log reaches older events: `pages` shows the pagination footer (page and pageSize), `more` one growing list that emits load-more at its end (moreRows and loadingMore). Never both. */
     paging?: EventsExplorerPaging
@@ -231,7 +231,7 @@
     return period && typeof period === 'object' ? format.formatPeriod(period) : ''
   })
   const volume = useEventsExplorerVolume(props, filters, log, format, readCopy)
-  const busy = computed(() => props.loading || log.samplePending.value)
+  const busy = computed(() => props.loading)
 
   const fieldsOpen = ref(true)
   const fieldsWidth = ref(defaultFieldsWidth)

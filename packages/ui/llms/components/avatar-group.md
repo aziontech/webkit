@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/avatar-group.json
 
 # Avatar Group
 
-> Shows the people behind one thing as a row of overlapping avatars: the members of a team, the owners of a resource, who is viewing a page now. It shows up to `max` avatars, each named by its person, and counts the rest in a `+N` button that opens a list of their names. It draws its avatars with the same tokens as `avatar` but without importing it, and opens the list with the native popover, so the whole group stays under 5 KB gzip.
+> Shows the people behind one thing as a row of overlapping avatars: the members of a team, the owners of a resource, who is viewing a page now. It shows up to `max` avatars, each named by its person, and counts the rest in a `+N` button that opens a list of their names. It draws its avatars with the same tokens as `avatar` but without importing it, and opens the list with the native popover.
 
 - Import: `import AvatarGroup from '@aziontech/ui/avatar-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [avatar-group.json](avatar-group.json)
 
 ## Usage
@@ -94,7 +95,6 @@ json_url: https://design.azion.run/components/avatar-group.json
 
 ## Right-to-left
 
-- Icons: none.
 - User data: names are text in the accessible name, the hint and the list; no wrapper needed.
 - Overflow count: the `+N` sits in a `dir="ltr"` span, so it never reads `N+`.
 

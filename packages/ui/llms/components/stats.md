@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/stats.json
 
 - Import: `import Stats from '@aziontech/ui/stats'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [stats.json](stats.json)
 
 ## Usage
@@ -36,7 +37,7 @@ json_url: https://design.azion.run/components/stats.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<Stats>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `stats-section`.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<Stats>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `stats-section`.
 
 ## When to use
 
@@ -82,7 +83,6 @@ json_url: https://design.azion.run/components/stats.json
 
 ## States
 
-- Visual states: `default`
 - `data-size` mirrors the `size` prop and drives the figure's type scale
 - Empty: when `items` is empty the band renders no cells and draws no frame: a marketing proof band with nothing to prove is absent from the page, not an `empty-state`
 

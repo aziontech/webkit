@@ -1,5 +1,7 @@
 # useRouterLinks
 
+> Opens the plain links of components and page content through the app's router.
+
 Composable `@aziontech/ui/use-router-links`. The signatures and option tables below are read from its typed source.
 
 ```ts

@@ -21,7 +21,6 @@
     DEPLOY_PROGRESS_DIALOG_COPY,
     type DeployProgressDialogCopy
   } from './create-deploy-progress-dialog.deploy-progress-dialog-copy'
-  import { sampleRunningItems } from './create-deploy-progress-dialog.sample'
   import { MARK, statusMeta } from './create-deploy-progress-dialog.status-meta'
 
   /** Where one Deployment Setting is in the run. */
@@ -51,9 +50,9 @@
   export type DeployProgressDialogLabels = Partial<DeployProgressDialogCopy>
 
   export interface DeployProgressDialogProps {
-    /** The resource being deployed, shown as the page heading. */
+    /** The resource being deployed, shown as the page heading; empty, the heading reads Deployment. */
     resourceName?: string
-    /** Every Deployment Setting of the run, with its status or as the drawer handed it off. Left out, the sample renders. */
+    /** Every Deployment Setting of the run, with its status or as the drawer handed it off. Empty, the dialog says there is nothing to deploy. */
     items?: DeployProgressDialogTarget[]
     /** The status per item id, for a page that tracks the run apart from the target list. */
     statuses?: Record<string, DeployProgressDialogStatus>
@@ -64,8 +63,8 @@
   }
 
   const props = withDefaults(defineProps<DeployProgressDialogProps>(), {
-    resourceName: 'web-app',
-    items: undefined,
+    resourceName: '',
+    items: () => [],
     statuses: () => ({}),
     messages: () => ({}),
     labels: () => ({})
@@ -93,7 +92,7 @@
   const STATUS_TAG = computed(() => statusMeta(copy.value))
 
   const items = computed<DeployProgressDialogItem[]>(() =>
-    (props.items ?? sampleRunningItems).map((item) => ({
+    props.items.map((item) => ({
       ...item,
       status: props.statuses[item.id] ?? item.status ?? 'queued',
       message: props.messages[item.id] ?? item.message
@@ -108,6 +107,8 @@
     const failed = items.value.filter((item) => item.status === 'failed').length
     return { total, done, failed, settled: done + failed }
   })
+
+  const empty = computed(() => !items.value.length)
 
   const running = computed(() => counts.value.settled < counts.value.total)
 
@@ -151,16 +152,18 @@
 
   const title = computed(() => {
     const { total, done, failed, settled } = counts.value
+    if (empty.value) return copy.value.titleEmpty
     if (running.value) return copy.value.titleRunning(settled, total)
     if (failed) return copy.value.titlePartial(done, total, noun(total))
     return copy.value.titleDeployed(total, noun(total))
   })
 
-  const tally = computed(() =>
-    counts.value.failed || running.value
+  const tally = computed(() => {
+    if (empty.value) return copy.value.tallyEmpty
+    return counts.value.failed || running.value
       ? copy.value.tallyPartial(counts.value.done, counts.value.failed)
       : copy.value.tallyDeployed(counts.value.done)
-  )
+  })
 
   const outcomeSeverity = computed(() => (counts.value.failed ? 'warning' : 'success'))
 
@@ -259,8 +262,13 @@
     class="layout-column-form layout-boundary flex min-w-0 flex-col gap-(--layout-group-gap)"
   >
     <header class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-      <h1 class="text-balance text-title-md text-(--text-default)">{{ resourceName }}</h1>
-      <p class="text-body-md text-(--text-muted)">
+      <h1 class="text-balance text-title-md text-(--text-default)">
+        {{ resourceName || copy.pageTitle }}
+      </h1>
+      <p
+        v-if="!empty"
+        class="text-body-md text-(--text-muted)"
+      >
         {{ copy.pageDescription(items.length, noun(items.length)) }}
       </p>
     </header>
@@ -287,7 +295,7 @@
         <PanelHeader class="w-full">
           <div class="flex min-w-0 items-start gap-(--spacing-sm)">
             <OutcomeIcon
-              v-if="!running"
+              v-if="!running && !empty"
               :severity="outcomeSeverity"
               size="large"
               animated
@@ -380,7 +388,7 @@
               size="medium"
               :count="visibleItems.length"
               :filtered="filter !== 'all'"
-              :empty-title="copy.emptyState"
+              :empty-title="copy.emptyRun"
               :no-match="emptyLabel"
             />
           </div>

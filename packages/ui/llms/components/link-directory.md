@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/link-directory.json
 - Import (dot notation): `import LinkDirectory from '@aziontech/ui/link-directory'`
 - Root only (tree-shakeable): `import LinkDirectoryRoot from '@aziontech/ui/link-directory-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [link-directory.json](link-directory.json)
 
 ## Usage
@@ -137,7 +138,6 @@ one destination row: a glyph, the destination's name, and one line of what it is
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`
 - `data-columns` and `data-mobile-columns` on the block mirror the track counts it lays out at each breakpoint
 - `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answers the pointer
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them

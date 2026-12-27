@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/separator.json
 
 - Import: `import Separator from '@aziontech/ui/separator'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [separator.json](separator.json)
 
 ## Usage
@@ -71,7 +72,6 @@ json_url: https://design.azion.run/components/separator.json
 
 ## States
 
-- Visual states: `default`
 - `data-orientation` mirrors the `orientation` prop: `horizontal` | `vertical`
 
 ## Accessibility

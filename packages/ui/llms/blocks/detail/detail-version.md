@@ -1,6 +1,6 @@
 # DetailVersion (`detail/detail-version`)
 
-> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits the cancelable `open-version`, then `version-change`, so the app routes to the version's URL), each with its state StatusIndicator, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state StatusIndicator and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or New version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `StatusIndicator`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Timeline`, `Link`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `PropertyFilter`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert`, `EmptyState` and `ListState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The version bar's actions come from one state machine, `versionActions(state)` over draft, building, failed, ready, deploying, deployed, archived and unknown (an unmapped state: read-only, no action); a SplitButton menu item runs its action at once, and Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`. While the version loads (`loading`) the resource page wire stands in for the page; a failed request (`error`) shows You don't have access for 401 or 403, not found for 404, and the failure with Try again otherwise. Every string comes from `version-copy.ts`; `labels` replaces it key by key, `readonlyReason` sets the read-only notice, and `liveUnknownReason` says why the page cannot tell which version serves, so a built version offers Deploy, behind a confirm, in place of Revert. The list tabs also emit `refresh` and `columns` with the list.
+> One version of a resource, opened from its Versions tab: a draft to edit, build and deploy, or a built version to read, redeploy or revert to. Settings and lists sit in tabs, the state and its action stay at the bottom, and the history opens beside them. For the resource overview use `detail/detail-resource`.
 
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
@@ -47,8 +47,8 @@ Source, Device Groups, Cache Settings and Functions Instances are lists inside t
 - The name cell is a button opening the edit `Drawer` (the add action's drawer), built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings: the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect` with the names of the version's own `lists.deviceGroups`).
 - Functions Instances draws the arguments as a `SchemaForm` when the function has a schema, else a JSON `CodeEditor`; its function `Select` ends on Create function. The Function column resolves the id through `useReferenceLabels` with the loaded function options; a deleted function reads `Unknown function (ID n)` as a warning `StatusIndicator`, never a link to nothing.
 - Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Upload files emits `upload` and raises a note; call `event.preventDefault()` to open your own upload instead. On a read-only version Upload files is gone.
-- Controlled: each tab reads `lists` (`deviceGroups`, `cacheSettings`, `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing. A submit with an invalid field emits nothing and moves focus to the first one. A valid submit emits `item-submit` with `(event, { list, record })` (`id` empty when new), Remove in an edit drawer `item-remove`, Refresh and Columns `refresh` and `columns` with `(event, list)`; the page saves, raises its toast and passes the records back.
-- While `saving` the drawer buttons load; when it clears with no `error` the drawer closes; while `error` is set it stays open with the error in an `Alert` above the fields. `records` left out renders the sample (never while `loading`).
+- Controlled: each tab reads `lists` (`source` as `{ bucket, files }`; `deviceGroups`, `cacheSettings` and `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing. A submit with an invalid field emits nothing and moves focus to the first one. A valid submit emits `item-submit` with `(event, { list, record })` (`id` empty when new), Remove in an edit drawer `item-remove`, Refresh and Columns `refresh` and `columns` with `(event, list)`; the page saves, raises its toast and passes the records back.
+- While `saving` the drawer buttons load; when it clears with no `error` the drawer closes; while `error` is set it stays open with the error in an `Alert` above the fields. `records` left out or empty shows the tab's empty state.
 - Saving a drawer changes the draft only; the version bar deploys it. On a built or building version the add actions are gone and a row opens its drawer read-only.
 
 ## Creating and not found
@@ -59,7 +59,19 @@ A failed request (`error`, a `ResourceErrorInput`) renders in the state-error-pa
 
 ## Data
 
-In full on the API page: [detail-version/api.md](detail-version/api.md#data).
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, the list records (`DeviceGroup`, `FunctionInstance`, `FunctionOption`) and `VersionDetailLists` from `detail-version-lists.ts`, `CacheSetting` from `detail-version-cache.ts`, and `sample.ts` holds the sample resource, versions, settings, lists and revert diff the variants pass (`sampleVersionPage`); neither the page nor its parts read it. With no `versions` and no `loading` or `error`, the page says Version not found. The viewed version's `state` (`VersionState`: `draft`, `building`, `failed`, `ready`, `deploying`, `deployed`, `archived`, `unknown`) decides the page through the state machine in the Version bar section: `draft` and `failed` are editable, every other state is read-only, and `unknown` (a state the app's mapping does not know) reads Unknown state with no action. Leave `environments` out and the page has no environment pieces; set `revertable` to false and a ready version offers Deploy in place of Revert and its diff dialog.
+
+Prop / model: `resource`, `versions`, `savedSettings`, `revertDiff`, `environments`, `revertable`, `creating`, `reverting`, `building`, `deploysOnBuild`, `actions`, `tabs`, `breadcrumbs`, `lists`, `now`, `loading`, `error`, `labels`, `readonlyReason`, `liveUnknownReason`, `v-model:settings`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
+
+Event: `save`, `cancel-build`, `item-submit`, `item-remove`, `open-version`, `action`, `refresh`, `columns`, `version-change`, `save-description`, `upload`, `retry`, `add-version`, `add-environment`, `redeploy`, `revert`.
+
+Slot: `source`, `device-groups`, `cache-settings`, `functions-instances`, `rules-engine`.
+
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
+
+Then delete `sample.ts` and `variants/`.
+
+Every prop, event and type, with the go-live code: [detail-version/api.md](detail-version/api.md#data).
 
 ## Leaving a dirty draft
 
@@ -114,22 +126,22 @@ In full on the API page: [detail-version/api.md](detail-version/api.md#copy).
 ## States
 
 - Draft: the default, `state: 'draft'` on the Settings tab, the Editable tag and the Save and build split button in the bar.
-- Deployed: `version-id` on a `state: 'deployed'` version, the Settings tab read-only, the bar offering Redeploy with New version in its menu.
+- Deployed: `version-id` on a `state: 'deployed'` version, the Settings tab read-only, the bar offering Redeploy with New version in its menu. It also shows the environment crumb:
+  - Environment crumb: `environments` set, for a resource deployed to several environments. The `ConsoleLayout.Breadcrumb` ends on two crumbs, environment always before version (a version is chosen within an environment), each a small ghost `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag`, with Add environment in the action row under the list (`actionLabel`); picking one moves the version crumb to the version live there, and each version option says where it is live (Live in Production).
 - UnknownState: an unmapped `state: 'unknown'` with a `readonly-reason`: read-only Settings with that reason, a neutral Unknown state StatusIndicator, no action.
-- Revert: `version-id` on an earlier `state: 'ready'` version and `history-open`: read-only, Revert to <id> in the bar, a confirmation with the `revertDiff`; `reverting` shows the run.
-- VersionHistory: `history-open` on the draft: the current version, the empty changes entry and the five newest earlier versions.
-- EnvironmentCrumb: `environments` set, for a resource deployed to several environments. The `ConsoleLayout.Breadcrumb` ends on two crumbs, environment always before version (a version is chosen within an environment), each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag`, with Add environment in the action row under the list (`actionLabel`); picking one moves the version crumb to the version live there, and each version option says where it is live (Live in Production).
+- Revert: with the Version history open, `version-id` on an earlier `state: 'ready'` version and `history-open`: read-only, Revert to <id> in the bar, a confirmation with the `revertDiff`; `reverting` shows the run.
+- Version history on a draft: `history-open`: the current version, the empty changes entry and the five newest earlier versions.
 - Building: `building` on the draft: settings read-only, a `Spinner`, Building ADA8FMMR… and Cancel build in the bar.
 - Creating: `creating` on the deployed AEO25I38: `Skeleton` wires, the bar busy.
 - LiveUnknown: `live-unknown-reason` and no deployed version: Deploy <id> behind a confirmation in place of Revert.
-- NotFound: a missing version, a bordered `EmptyState` with View versions.
-- Loading: `loading` with no `versions` yet: the trail keeps Resources and the resource, the resource page wire fills the workspace in one busy status region, the announcer reads "Loading version."; never the sample.
+- NotFound: a missing version (`parts/version-not-found.vue`, or no `versions` with no `loading` or `error`), a bordered `EmptyState` with View versions.
+- Loading: `loading` with no `versions` yet: the trail keeps Resources and the resource, the resource page wire fills the workspace in one busy status region, the announcer reads "Loading version.".
 - Error: `error`, same trail: You don't have access to the version with the request ID to quote (401, 403), the version can't be found (404), else the message with Try again (emits `retry`); the parent sets `loading` and clears `error` while it refetches.
 - List tabs, the built-in panel or yours in the slot of the same name (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`):
   - Source: `tab="source"`, the version bucket's files with the folder path and Open in Object Storage.
-  - DeviceGroups: `tab="device-groups"`, the table and the add or edit drawer with the User-Agent expression.
+  - Device Groups: `tab="device-groups"`, the table and the add or edit drawer with the User-Agent expression.
   - CacheSettings: `tab="cache-settings"`, the table and the drawer with Adaptive delivery and Device groups.
-  - FunctionsInstances: `tab="functions-instances"`, the table and the drawer with the function `Select` and its arguments.
+  - Functions Instances: `tab="functions-instances"`, the table and the drawer with the function `Select` and its arguments.
 
 ## Related
 
@@ -145,7 +157,7 @@ In full on the API page: [detail-version/api.md](detail-version/api.md#copy).
 
 ## Variants
 
-`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `Building` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances` · `LiveUnknown`. What each one shows: [detail-version/api.md](detail-version/api.md#variants).
+`Draft` (primary) · `Deployed` · `UnknownState` · `Revert` · `Creating` · `Building` · `NotFound` · `Loading` · `Error` · `CacheSettings` · `LiveUnknown`. What each one shows: [detail-version/api.md](detail-version/api.md#variants).
 
 ## Files
 

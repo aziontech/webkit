@@ -4,7 +4,7 @@
 
 ## Data
 
-The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
+The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the tokens and the clock the preview passes. With `tokens` left out the page says there is no token yet, never a sample.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ The block takes its tokens through props and emits every action; it fetches noth
 | `createError` | `string` | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept. |
 | `scopeFields` | `PersonalTokensScopeField[]` | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`. |
 | `revocable` | `boolean` | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted. |
-| `now` | `Date` | The moment Status and the expiry hint count from. |
+| `now` | `Date` | The moment Status and the expiry hint count from; left out, the real time. |
 | `secret` | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `labels` | `PersonalTokensLabels` | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key. |
@@ -33,6 +33,7 @@ To go live, render the block from a page that owns the requests and pass what th
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { createPersonalToken, usePersonalTokens } from '@/api'
   import AccountPersonalTokens, {
     type PersonalTokensCreateValues,
     type PersonalTokensSecret
@@ -66,4 +67,4 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+Then delete `sample.ts`; the page never imports it.

@@ -1,6 +1,6 @@
 # AccountPersonalTokens (`account/account-personal-tokens`)
 
-> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table `CollectionControls` row (its filter over name, description and status, Refresh, Download CSV and the preferences) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`, and optional scope fields as `MultiSelect`s); a failed create shows a danger `Alert` in the drawer. The new secret appears once in the SecretOnce part: a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.
+> The Personal tokens page of the account settings. A person creates a credential for a script or the CLI, copies its secret the one time it shows, and revokes the ones that leaked or are no longer needed. Use it for secrets shown once; for values shown again use `edit/edit-variables`.
 
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
@@ -29,7 +29,7 @@ The Personal tokens page of the account settings. A person creates a token for a
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
+Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for a fixed set of tokens, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Controls row — `CollectionControls` (required)
 
@@ -63,7 +63,7 @@ Name is required and unique; the error sits under the field (`This field is requ
 
 When the page sets `v-model:secret` to what the create request returned, the drawer closes and a `Dialog` opens: the token's name, a warning `Alert` that this is the only time the secret is shown, the secret in a read-only `PasswordInput` (masked, with show) and a `CopyButton` beside it. The `CopyButton` announces `Token copied` (its `copied-label`), the only announcement; a muted line repeats `Copied to the clipboard.` for sighted users, hidden from assistive technology, and the footer button changes from `I copied the token` to `Done`. The dialog is `:dismissible="false"` and `:closable="false"`: Escape, an overlay tap and a header close button would lose the secret for good, so only the footer button closes it, and focus opens on the token field, not on a close control. Closing sets `secret` back to `null`, which clears it from memory.
 
-### Secret once
+#### Secret once
 
 The reveal is its own part, `parts/secret-once.vue` (`SecretOnce`), so any flow that hands back a secret a single time (a personal token, a storage credential's secret access key, a webhook signing secret) copies the part and passes its words. It is the one moment the secret is shown in full: the `CopyText` guidance to mask a value and show only its last characters is for secrets that stay readable later, and does not apply here. Masking stays the default of the `PasswordInput`, with show, but nothing is truncated, the value is never written into the description or a toast, and only the acknowledgement closes the dialog.
 
@@ -89,7 +89,7 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 ## Data
 
-The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
+The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the tokens and the clock the preview passes. With `tokens` left out the page says there is no token yet, never a sample.
 
 Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `labels`.
 
@@ -154,12 +154,12 @@ Every prop, event and type, with the go-live code: [account-personal-tokens/api.
 ## Variants
 
 - `Default` — primary (the files below)
-- `Empty` — No token yet: the heading stays and a flush card with an EmptyState and Create personal token replaces the controls row and the table.
-- `NoMatch` — A search that matches no token: the filter keeps the token, Create token stays, and the table's ListState says No matching tokens with Clear filters.
-- `Loading` — The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.
-- `Error` — The list could not load: a danger Alert with Try again in place of the table; Try again loads the tokens.
-- `Created` — Right after Create: the one-time reveal Dialog with the warning, the masked secret with show and copy, and a confirmation that the token was copied.
-- `ScopedCredentials` — Storage-style credentials: the create drawer adds a Scope group with a MultiSelect for buckets and one for permissions, the values travel in `scopes`, and rows offer Delete only, no Revoke.
+- `Empty` — Use when the person has no token: pass `[]`. The page explains tokens and offers the one Create.
+- `NoMatch` — Use to check a search that hides every token: the filter stays and Clear filters brings them back.
+- `Loading` — Use while the first request runs: pass `loading` with no tokens. A refresh keeps the rows on screen.
+- `Error` — Use when the list could not load: pass the message in `error`, and answer `retry`.
+- `Created` — Use right after a create request returns: pass the new token in `v-model:secret` to show it once.
+- `ScopedCredentials` — Use for credentials limited to some resources, such as storage buckets: pass `scope-fields`, and `:revocable="false"` when they can only be deleted.
 
 Each variant is the same screen in another state: `get_block("account/account-personal-tokens", { variant })`, or the file under `blocks/account/account-personal-tokens/variants/`.
 

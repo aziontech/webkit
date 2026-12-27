@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/progress.json
 
 - Import: `import Progress from '@aziontech/ui/progress'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [progress.json](progress.json)
 
 ## Usage
@@ -93,8 +94,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: the fill grows from the inline start. The full-width fill slides with `translate-x`, and under `dir="rtl"` the `rtl:` variant negates the offset, so it fills from the right.
 - Indeterminate: the two sweeping segments animate `inset-inline-start` / `inset-inline-end`, so they sweep from the inline start on either direction.
-- Icons: none.
-- Keyboard: none.
 
 ## Responsive
 

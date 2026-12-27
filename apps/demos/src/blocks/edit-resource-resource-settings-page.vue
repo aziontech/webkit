@@ -11,8 +11,8 @@
   import { computed, reactive } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import { sampleAccessList } from './edit-resource.sample'
   import { useSettingsDraft } from './edit-resource.use-settings-draft'
+  import SettingsNoRecord from './edit-resource-settings-no-record.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
 
   type FieldProblem = { type: 'helper' | 'invalid' | 'required'; message: string }
@@ -28,7 +28,7 @@
   }
 
   export interface ResourceSettingsPageProps {
-    /** The saved access list the form opens on. Left out, the sample renders. */
+    /** The saved access list the form opens on. Left out, an empty state takes the form's place. */
     record?: ResourceSettingsRecord
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
@@ -102,8 +102,9 @@
     return Object.keys(errors).length === 0
   }
 
+  const NO_LIST: ResourceSettingsRecord = { name: '', type: 'ip_cidr', items: '' }
   const { form, saving, dirty, save, discard, leave } = useSettingsDraft(
-    () => props.record ?? sampleAccessList,
+    () => props.record ?? NO_LIST,
     {
       loading: () => props.loading,
       error: () => props.error,
@@ -116,7 +117,13 @@
 </script>
 
 <template>
+  <SettingsNoRecord
+    v-if="!record"
+    data-block="edit/edit-resource"
+    :labels="labels"
+  />
   <form
+    v-else
     data-block="edit/edit-resource"
     class="flex min-h-0 min-w-0 flex-1 flex-col"
     :aria-label="copy.accessListFormLabel"

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (197 files)
+- Install: `npx @aziontech/ui add flow/deployments` (208 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -49,15 +49,15 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 - [`view/view-table`](../../blocks/view/view-table.md): The list page of one resource type, in rows.
-- [`detail/detail-deployment-logs`](../../blocks/detail/detail-deployment-logs.md): The deploy logs of a build or deploy run with known steps, wherever it is shown: `LogViewer.Steps` lists the pipeline as an Accordion of steps, each with its status glyph and the status in words for assistive technology, its title and its time, with its sentence and its own LogViewer inside the open step, or every line as one continuous LogViewer in the Complete view, with a flush Progress on the bottom edge while it runs.
-- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
+- [`detail/detail-deployment-logs`](../../blocks/detail/detail-deployment-logs.md): The logs of a build or deploy run with known steps, as it streams and once it settles: each step with its status, time and own log, or every line as one log.
+- [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
 
 ## Files
 
-The command writes 197 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 208 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

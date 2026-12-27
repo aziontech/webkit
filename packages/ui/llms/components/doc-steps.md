@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/doc-steps.json
 - Import (dot notation): `import DocSteps from '@aziontech/ui/doc-steps'`
 - Root only (tree-shakeable): `import DocStepsRoot from '@aziontech/ui/doc-steps-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-steps.json](doc-steps.json)
 
 ## Usage
@@ -81,7 +82,7 @@ json_url: https://design.azion.run/components/doc-steps.json
 
 Import: `import DocStepsStep from '@aziontech/ui/doc-steps-step'`
 
-`DocSteps.Step`, one numbered step: the circled index, the rail that continues to the next step, the step heading (`title` prop, `''` default) and an optional body in its default slot. It registers with the root's context during setup and reads its index back, so an author writes a title and never a number; rendered outside `DocSteps` it throws (`useDocStepsContext must be used within DocSteps.`). The circle and the rail are `aria-hidden`; the heading carries `data-doc-chrome`, the rail `data-step-connector`, the body `data-step-body`; the final step drops its rail through a last-child CSS variant. Test id `doc-steps-step`. It has no standalone export: it only renders inside `DocSteps`, so it ships attached to the compound.
+`DocSteps.Step`, one numbered step: the circled index, the rail that continues to the next step, the step heading (`title` prop, `''` default) and an optional body in its default slot. It registers with the root's context during setup and reads its index back, so an author writes a title and never a number; rendered outside `DocSteps` it throws (`useDocStepsContext must be used within DocSteps.`). The circle and the rail are `aria-hidden`; the heading carries `data-doc-chrome`, the rail `data-step-connector`, the body `data-step-body`; the final step drops its rail through a last-child CSS variant. Test id `doc-steps-step`. It is attached to the compound and also exported as `@aziontech/ui/doc-steps-step`; it only renders inside `DocSteps`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/outcome-icon.json
 
 - Import: `import OutcomeIcon from '@aziontech/ui/outcome-icon'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [outcome-icon.json](outcome-icon.json)
 
 ## Usage
@@ -90,14 +91,11 @@ json_url: https://design.azion.run/components/outcome-icon.json
 
 - Layout: no layout of its own.
 - Icons: the check, cross, exclamation and dash are not mirrored.
-- Keyboard: none.
 
 ## Responsive
 
 - Container queries: none: fixed size per `size`.
 - Narrow: unchanged.
-- Touch: not interactive.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 
@@ -107,8 +105,6 @@ json_url: https://design.azion.run/components/outcome-icon.json
 | `outcomeIcon.danger` | Failed | `ariaLabel` |
 | `outcomeIcon.warning` | Needs attention | `ariaLabel` |
 | `outcomeIcon.neutral` | Not set | `ariaLabel` |
-
-- Formatting: none.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 ---
 title: "Prompt Input"
-description: "The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows up to `maxRows` over a toolbar, files attached by a button, a dr…"
+description: "The composer of a generative AI chat."
 import: "@aziontech/ui/prompt-input"
 structure: composition
 stability: ga
@@ -169,7 +169,6 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 - Height: a resize observer (released on unmount) remeasures the text area when its width changes, so a pane that starts near zero width settles to one row.
 - Touch: `enterkeyhint="send"` on a fine pointer, `enterkeyhint="enter"` on a coarse one (Enter adds a line); 44 px coarse-pointer targets include menu rows and the queue Stop and Submit.
 - Model list rows: the name keeps its width; the muted description takes the rest (`flex-[100_100_0%]`, at most `max-w-36`) and truncates first.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

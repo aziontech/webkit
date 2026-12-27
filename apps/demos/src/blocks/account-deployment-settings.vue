@@ -8,17 +8,14 @@
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import {
-    applySettingAction,
     bindingLabel,
+    initialDefaults,
     rewrittenNames,
     savedDefaultsDescription,
-    servicesBoundTo,
-    settingNameIn,
     withBindingPolicy,
     withEnvironmentBound
   } from './account-deployment-settings.deployment-policies'
   import { DEPLOYMENT_SETTINGS_COPY, type DeploymentSettingsCopy } from './account-deployment-settings.deployment-settings-copy'
-  import { sampleCurrentUser, sampleDefaults, sampleServices, sampleSettings } from './account-deployment-settings.sample'
   import { type DeploymentSettingAction, useSettingActions } from './account-deployment-settings.use-setting-actions'
   import DeploymentDefaultsGroup from './account-deployment-settings-deployment-defaults-group.vue'
   import DeploymentNotices from './account-deployment-settings-deployment-notices.vue'
@@ -113,15 +110,15 @@
   export type DeploymentSettingsLabels = Partial<DeploymentSettingsCopy>
 
   export interface DeploymentSettingsProps {
-    /** Every Deployment Setting of the account. Left out, the sample renders. */
+    /** Every Deployment Setting of the account. Left out, the table shows its empty state. */
     settings?: DeploymentSettingsSetting[]
-    /** Every service and its environments. Left out, the sample renders. */
+    /** Every service and its environments. Left out, the Services tab shows its empty state. */
     services?: DeploymentSettingsService[]
-    /** The saved new service defaults; Discard returns to them. Left out, the sample renders. */
+    /** The saved new service defaults; Discard returns to them. Left out, they start on Strict and Single. */
     defaults?: DeploymentSettingsDefaults
     /** Unsaved edits the defaults open with, so the SaveBar shows at once. */
     defaultDraft?: Partial<DeploymentSettingsDefaultsValues>
-    /** Who local edits are stamped with in Last modified. Left out, the sample renders. */
+    /** Who a change is stamped with in Last modified. */
     currentUser?: string
     /** The page data is loading: with no settings it is the first load, with settings a refresh. */
     loading?: boolean
@@ -142,11 +139,11 @@
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
-    settings: undefined,
-    services: undefined,
-    defaults: undefined,
+    settings: () => [],
+    services: () => [],
+    defaults: () => initialDefaults,
     defaultDraft: () => ({}),
-    currentUser: undefined,
+    currentUser: '',
     loading: false,
     loadError: '',
     saving: false,
@@ -181,42 +178,34 @@
     ...props.labels
   }))
 
-  const settingsSource = computed<DeploymentSettingsSetting[]>(
-    () => props.settings ?? (props.loading || props.loadError ? [] : sampleSettings)
-  )
-  const servicesSource = computed<DeploymentSettingsService[]>(
-    () => props.services ?? (props.loading || props.loadError ? [] : sampleServices)
-  )
   const settingList = ref<DeploymentSettingsSetting[]>([])
   const serviceList = ref<DeploymentSettingsService[]>([])
   watch(
-    settingsSource,
+    () => props.settings,
     (next) => {
       settingList.value = [...next]
     },
     { immediate: true }
   )
   watch(
-    servicesSource,
+    () => props.services,
     (next) => {
       serviceList.value = [...next]
     },
     { immediate: true }
   )
-  const author = computed(() => props.currentUser ?? sampleCurrentUser)
   const firstLoad = computed(() => props.loading && settingList.value.length === 0)
   const infoOpen = ref(true)
 
-  const savedSource = computed<DeploymentSettingsDefaults>(() => props.defaults ?? sampleDefaults)
   const saved = reactive<DeploymentSettingsDefaultsValues>({
-    ...savedSource.value,
+    ...props.defaults,
     applyToExisting: false
   })
   const form = reactive<DeploymentSettingsDefaultsValues>({ ...saved, ...props.defaultDraft })
   watch(
-    () => JSON.stringify(savedSource.value),
+    () => JSON.stringify(props.defaults),
     () => {
-      Object.assign(saved, savedSource.value, { applyToExisting: false })
+      Object.assign(saved, props.defaults, { applyToExisting: false })
       Object.assign(form, saved)
     }
   )
@@ -265,7 +254,11 @@
       }
       const apply = form.applyToExisting
       if (apply)
-        settingList.value = withBindingPolicy(settingList.value, form.bindingPolicy, author.value)
+        settingList.value = withBindingPolicy(
+          settingList.value,
+          form.bindingPolicy,
+          props.currentUser
+        )
       Object.assign(saved, { ...form, applyToExisting: false })
       form.applyToExisting = false
       toast.success(copy.value.defaultsSaved, {
@@ -280,12 +273,6 @@
     }
   )
 
-  const notify = (level: 'success' | 'warning', ...args: Parameters<typeof toast.success>) => {
-    if (!props.settings) toast[level](...args)
-  }
-  const settingName = (id: unknown): string => settingNameIn(settingList.value, id)
-  const boundTo = (id: string) => servicesBoundTo(serviceList.value, id)
-
   const rebind = (
     service: DeploymentSettingsService,
     environment: DeploymentSettingsEnvironment,
@@ -295,15 +282,6 @@
     if (!id || id === environment.settingId) return
     serviceList.value = withEnvironmentBound(serviceList.value, service.id, environment.name, id)
     emit('bind', { serviceId: service.id, environment: environment.name, settingId: id })
-    const reach = boundTo(id).length
-    const title = copy.value.rebound(service.name, environment.name, settingName(id))
-    if (reach > 1) {
-      notify('warning', title, {
-        description: copy.value.reboundSharedDescription(settingName(id), reach)
-      })
-      return
-    }
-    notify('success', title, { description: copy.value.reboundDescription })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -317,26 +295,12 @@
     else emit('delete', event, action.setting)
   }
 
-  const applySample = (action: DeploymentSettingAction): DeploymentSettingAction => {
-    const done = applySettingAction(
-      settingList.value,
-      serviceList.value,
-      action.type,
-      action.setting
-    )
-    settingList.value = done.settings
-    serviceList.value = done.services
-    return { ...action, setting: done.setting }
-  }
-
   const { deleteOpen, deleteDescription, commitDraft, remove, onAction } = useSettingActions({
     settings: settingList,
-    author,
+    author: () => props.currentUser,
     copy,
     pending: () => props.pending,
     error: () => props.actionError,
-    sample: () => !props.settings,
-    apply: applySample,
     send: sendAction,
     edit: (setting) => drawerEl.value?.openEdit(setting)
   })

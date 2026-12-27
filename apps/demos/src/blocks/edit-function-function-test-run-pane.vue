@@ -2,29 +2,51 @@
   import CopyButton from '@aziontech/ui/copy-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import LogViewerContent from '@aziontech/ui/log-viewer-content'
-  import LogViewer from '@aziontech/ui/log-viewer-root'
+  import LogViewer, { type LogViewerLine } from '@aziontech/ui/log-viewer-root'
   import ResizablePane from '@aziontech/ui/resizable-pane'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import Trace from '@aziontech/ui/trace'
+  import Trace, { type TraceSpan } from '@aziontech/ui/trace'
   import { computed } from 'vue'
 
   import { FUNCTION_COPY, type FunctionCopy } from './edit-function.function-copy'
-  import {
-    sampleRunDetails,
-    sampleRunId,
-    sampleRunLines,
-    sampleRunRequest,
-    sampleRunSpans
-  } from './edit-function.sample'
+
+  /** One finished test run. */
+  export interface FunctionTestRun {
+    /** The run ID, copied from the pane. */
+    id: string
+    /** The request that triggered the run, e.g. GET /img/hero.jpg. */
+    request: string
+    /** The status code and what happened, in one line. */
+    result: string
+    /** When and where the run ran and what it used. */
+    details: FunctionTestRunDetail[]
+    /** The spans of the trace, on the run's own clock. */
+    spans: TraceSpan[]
+    /** What the function printed, on the same clock. */
+    lines: LogViewerLine[]
+  }
+
+  /** One fact of a test run. */
+  export interface FunctionTestRunDetail {
+    /** What the fact is, e.g. Duration. */
+    label: string
+    /** The value as it reads, e.g. 412 ms. */
+    value: string
+  }
 
   export interface FunctionTestRunPaneProps {
     /** The test run is in flight. */
     running: boolean
+    /** The last test run; left out, the pane says no test has run yet. */
+    run?: FunctionTestRun
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FunctionCopy>
   }
 
-  const props = withDefaults(defineProps<FunctionTestRunPaneProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<FunctionTestRunPaneProps>(), {
+    run: undefined,
+    labels: () => ({})
+  })
 
   const basis = defineModel<number>('basis', { required: true })
   const open = defineModel<boolean>('open', { required: true })
@@ -54,77 +76,94 @@
           {{ copy.testRun }}
         </h2>
         <StatusIndicator
+          v-if="run || running"
           :severity="running ? 'info' : 'success'"
           :label="running ? copy.running : copy.completed"
           :loading="running"
         />
-        <span class="truncate text-body-code-sm text-(--text-muted)">{{ sampleRunId }}</span>
-        <CopyButton
-          :value="sampleRunId"
-          :aria-label="copy.copyRunId"
-          variant="outline"
-          size="small"
-        />
+        <template v-if="run">
+          <span class="truncate text-body-code-sm text-(--text-muted)">{{ run.id }}</span>
+          <CopyButton
+            :value="run.id"
+            :aria-label="copy.copyRunId"
+            variant="outline"
+            size="small"
+          />
+        </template>
       </div>
 
-      <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-        <i
-          class="az az-arrow-right shrink-0 text-(--text-muted) rtl:-scale-x-100"
-          aria-hidden="true"
-        />
-        <span class="truncate text-body-code-sm text-(--text-default)">{{ sampleRunRequest }}</span>
-        <span class="text-body-sm text-(--text-muted)">
-          {{ running ? copy.waiting : copy.runResult }}
-        </span>
-      </div>
-
-      <KeyValueList
-        :columns="4"
-        :loading="running"
-        :aria-label="copy.runDetails"
+      <p
+        v-if="!run && !running"
+        class="text-body-sm text-(--text-muted)"
+        data-testid="edit-function__no-run"
       >
-        <KeyValueList.Item
-          v-for="detail in sampleRunDetails"
-          :key="detail.label"
-          :label="detail.label"
-        >
-          {{ detail.value }}
-        </KeyValueList.Item>
-      </KeyValueList>
+        {{ copy.noRun }}
+      </p>
 
-      <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <h3 class="text-label-sm text-(--text-default)">{{ copy.trace }}</h3>
-        <p class="text-body-sm text-(--text-muted)">
-          {{ copy.traceHint }}
-        </p>
-        <Trace
-          v-if="!running"
-          v-model:selected-key="selectedSpan"
-          :spans="sampleRunSpans"
-          :aria-label="copy.traceLabel"
-        />
-        <p
-          v-else
-          role="status"
-          class="rounded-(--shape-card) border border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
-        >
-          {{ copy.tracePending }}
-        </p>
-      </div>
+      <template v-else>
+        <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+          <i
+            class="az az-arrow-right shrink-0 text-(--text-muted) rtl:-scale-x-100"
+            aria-hidden="true"
+          />
+          <span
+            v-if="run"
+            class="truncate text-body-code-sm text-(--text-default)"
+            >{{ run.request }}</span
+          >
+          <span class="text-body-sm text-(--text-muted)">
+            {{ running ? copy.waiting : run?.result }}
+          </span>
+        </div>
 
-      <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <h3 class="text-label-sm text-(--text-default)">{{ copy.logs }}</h3>
-        <LogViewer
-          :lines="sampleRunLines"
+        <KeyValueList
+          :columns="4"
           :loading="running"
-          :loading-label="copy.runningTest"
-          copyable
+          :aria-label="copy.runDetails"
         >
-          <LogViewerContent>
-            <template #empty>{{ copy.noLogs }}</template>
-          </LogViewerContent>
-        </LogViewer>
-      </div>
+          <KeyValueList.Item
+            v-for="detail in run?.details ?? []"
+            :key="detail.label"
+            :label="detail.label"
+          >
+            {{ detail.value }}
+          </KeyValueList.Item>
+        </KeyValueList>
+
+        <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
+          <h3 class="text-label-sm text-(--text-default)">{{ copy.trace }}</h3>
+          <p class="text-body-sm text-(--text-muted)">
+            {{ copy.traceHint }}
+          </p>
+          <Trace
+            v-if="!running"
+            v-model:selected-key="selectedSpan"
+            :spans="run?.spans ?? []"
+            :aria-label="copy.traceLabel"
+          />
+          <p
+            v-else
+            role="status"
+            class="rounded-(--shape-card) border border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
+          >
+            {{ copy.tracePending }}
+          </p>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
+          <h3 class="text-label-sm text-(--text-default)">{{ copy.logs }}</h3>
+          <LogViewer
+            :lines="run?.lines ?? []"
+            :loading="running"
+            :loading-label="copy.runningTest"
+            copyable
+          >
+            <LogViewerContent>
+              <template #empty>{{ copy.noLogs }}</template>
+            </LogViewerContent>
+          </LogViewer>
+        </div>
+      </template>
     </section>
   </ResizablePane>
 </template>

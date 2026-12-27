@@ -167,7 +167,7 @@ one region of the group. Sized along the axis by `basis`, or flexible when `basi
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; `hover`, `focus-visible`, dragging (`data-resizing`) and `disabled` on the handle
 - `data-orientation`: `horizontal` | `vertical`: on the root, and mirrored onto every pane and handle so each part styles itself off one fact.
 - `data-state` is `closed` while the pane is collapsed (`open` false) and `open` otherwise
 - `data-resizing` on the handle while a drag is in flight
@@ -189,7 +189,7 @@ one region of the group. Sized along the axis by `basis`, or flexible when `basi
 
 - Narrow group: the flexible pane keeps `min(min, 50%)` of the group's axis, and a sized pane shrinks below its `basis` when the group is too small to hold both, so a fixed-pixel pane never crushes its neighbour to a sliver. The `basis` value itself is unchanged; the pane returns to it when the group grows again.
 - Phones: below the `md` width a horizontal group shows two panes at under half a phone each; set `orientation="vertical"` there so the panes stack (the console-layout `FillPage` example switches on a `(max-width: 767px)` media query).
-- Touch: the handle's hit area is 20px across the axis, 40px under a coarse pointer; dragging works with any pointer.
+- Touch: the handle's hit area is 20px across the axis, 44px under a coarse pointer; dragging works with any pointer.
 - Container queries: none; the orientation is a prop, decided by the consumer.
 
 ## Examples

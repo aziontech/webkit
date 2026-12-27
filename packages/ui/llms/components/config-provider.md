@@ -110,7 +110,6 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 ## Right-to-left
 
 - Layout: renders one block `div` with no styling of its own; it sets `dir` on it only when `dir` or `locale` asks for one, otherwise the subtree keeps the direction around it.
-- Icons: none.
 - Keyboard: none of its own; `keyboardShortcuts` turns the shortcuts of everything below on or off. Components below read `useLocale().dir` (the resolved direction, the page's after mount when no provider sets one) to swap ArrowLeft and ArrowRight.
 
 ## Responsive

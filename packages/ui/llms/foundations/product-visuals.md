@@ -4,7 +4,7 @@
 
 Pass the name to `ConsoleMockup` (`name`) or to a section that shows one (`widget` on a `FeatureWidgetsSection` item). A `screen` is a full console page; a `fragment` is the one part of a screen a sentence talks about.
 
-75 names. These are the only values the components accept. An unknown name renders nothing and warns in the console. The MCP tool `list_assets({ kind: "productVisuals" })` returns the same list (with a `query` to filter), and `catalog.json#assets.productVisuals` points at it as data.
+80 names. These are the only values the components accept. An unknown name renders nothing and warns in the console. The MCP tool `list_assets({ kind: "productVisuals" })` returns the same list (with a `query` to filter), and `catalog.json#assets.productVisuals` points at it as data.
 
 Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMockup](../components/console-mockup.md), [DocMarkdown](../components/doc-markdown.md), [FeatureScrollSection](../components/feature-scroll-section.md), [FeatureTabsSection](../components/feature-tabs-section.md), [FeatureTilesSection](../components/feature-tiles-section.md), [FeatureWidgetsSection](../components/feature-widgets-section.md), [GenerativeView](../components/generative-view.md), [MediaSplitSection](../components/media-split-section.md), [MediaSplitStackSection](../components/media-split-stack-section.md), [SitePage](../components/site-page.md).
 
@@ -53,6 +53,7 @@ Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMo
 | `edge-dns-dnssec` | dns | edge-dns | fragment |
 | `edge-dns-nameserver` | dns | edge-dns | fragment |
 | `edge-dns-record` | dns | edge-dns | fragment |
+| `environment-summary` | platform | platform | fragment |
 | `firewall-function` | firewall | firewall | fragment |
 | `firewall-modules` | firewall | firewall | fragment |
 | `firewall-rules-order` | firewall | firewall | fragment |
@@ -73,6 +74,7 @@ Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMo
 | `object-storage-access` | storage | object-storage | fragment |
 | `object-storage-browser` | storage | object-storage | fragment |
 | `object-storage-buckets` | storage | object-storage | fragment |
+| `personal-tokens-list` | platform | platform | fragment |
 | `real-time-events-filter` | events | real-time-events | fragment |
 | `real-time-events-log` | events | real-time-events | fragment |
 | `real-time-events-volume` | events | real-time-events | fragment |
@@ -85,6 +87,9 @@ Used by: [CliTerminalSection](../components/cli-terminal-section.md), [ConsoleMo
 | `sql-database-query` | storage | sql-database | fragment |
 | `sql-database-row` | storage | sql-database | fragment |
 | `sql-database-table` | storage | sql-database | fragment |
+| `sso-sign-in` | platform | platform | fragment |
+| `team-permissions` | platform | platform | fragment |
+| `variables-list` | platform | platform | fragment |
 | `waf-allowed-rule` | firewall | web-application-firewall | fragment |
 | `waf-firewall-rule` | firewall | web-application-firewall | fragment |
 | `waf-threat` | firewall | web-application-firewall | fragment |

@@ -108,13 +108,10 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 ## Right-to-left
 
 - Layout: the row is `dir="ltr"`: a code reads left to right in every locale, like a phone number, so the first character stays on the left under `dir="rtl"`.
-- Icons: none.
-- Keyboard: unchanged.
 - User data: the value is ASCII letters and digits.
 
 ## Responsive
 
-- Container queries: none.
 - Fluid: the field fills its container's width, like `Input`; the boxes are 40 px tall with an 8 px gap and share the width equally, never narrower than 24 px, so eight boxes plus a separator fit in 320 px (checked in `apps/visual`, `geometry otp input grouped`).
 - Touch: the whole row is the input's hit area.
 - Reflow: no horizontal scroll at 320 px for `length` up to 8 with a separator.

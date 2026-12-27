@@ -1,6 +1,6 @@
 # EditRuleBuilder (`edit/edit-rule-builder`)
 
-> A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode with `join-key`, as the Azion Rules Engine: groups of variable, operator and argument rows joined by OR, where every condition after the first joins the one before by its own and or or (switched on its connector, set by the group's And and Or buttons), the variable a `Combobox` of the phase's variables, with Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. `v-model:open` lets a list drive the drawer, and closing it with unsaved changes asks Keep editing or Discard changes through the app-wide leave guard (`useLeaveGuard`). `phases` sets the phases a rule can run in (one is shown locked), `sources` plugs in the select options, variables and network lists (an is-in-list operator picks a network list), `readonly` locks the form with Close as the only button, `trigger` drops the trigger, and Delete rule emits `delete`. Every string reads from `lib/rule-builder-copy.ts`, replaced key by key through `labels`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant="card"`), `Card`, `Item`, `Switch`, `Alert`, `ConfirmDialog` and `Button`.
+> The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order. Use it from the rules list of an application or a firewall. For a plain name and value list use edit/edit-variables; for logic better written as code use edit/edit-function.
 
 - Surface: app
 - Source: `blocks/edit/edit-rule-builder/edit-rule-builder.vue` in `@aziontech/ui`
@@ -67,7 +67,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the sample rule the Composed state edits and the option lists (policies, cache policies, services, network lists) the selects use when `sources` leaves them out.
+The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept.
 
 Prop: `rule`, `loading`, `error`, `defaultOpen`, `v-model:open`, `phases`, `sources`, `readonly`, `trigger`, `labels`.
 
@@ -121,8 +121,9 @@ Every prop, event and type, with the go-live code: [edit-rule-builder/api.md](ed
 
 - Default: `rule` left out; Add rule with an empty Name, the Request phase, one empty condition and one empty behavior, Active on.
 - Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, one URI condition and two behaviors.
+- SaveError: `error` set; the danger `Alert` with the reason sits at the top of the drawer over the kept form, and Save retries. An `error` already set when the drawer mounts open shows at once; one left from an earlier save does not show when the drawer opens again.
 - Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
-- Single phase: `phases` with one entry; the Phase card states it.
+- SinglePhase: `phases` with one entry (a firewall); the Phase card states it as text, and a condition on a network list picks one of the account's lists.
 - In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
 
 ## Related
@@ -137,7 +138,10 @@ Every prop, event and type, with the go-live code: [edit-rule-builder/api.md](ed
 ## Variants
 
 - `Default` — primary (the files below)
-- `Composed` — Editing the seeded Docs rewrite rule: the drawer titled Edit rule, the phase locked with its note, one condition on the URI, and two behaviors that rewrite the path and set the Static Assets cache policy.
+- `Composed` — Use to edit a rule: pass `rule`, and the phase is locked.
+- `SinglePhase` — Use for a product with one phase, such as a firewall: pass one entry in `phases`.
+- `SaveError` — Use when the save failed: pass `error`, and the form is kept.
+- `Readonly` — Use for a rule the reader may not edit: pass `readonly`, and Close is the only button.
 
 Each variant is the same screen in another state: `get_block("edit/edit-rule-builder", { variant })`, or the file under `blocks/edit/edit-rule-builder/variants/`.
 

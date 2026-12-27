@@ -1,6 +1,6 @@
 ---
 title: "Doc Hero"
-description: "The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row (the primary `Get started`, then `CopyPromptButton`) and one muted note under it that says what the prompt…"
+description: "The masthead of a documentation home: a display-size `h1`, a deck capped at a readable measure, an action row and one muted note under it that says what the prompt does."
 import: "@aziontech/ui/doc-hero"
 structure: monolithic
 stability: ga
@@ -35,7 +35,7 @@ json_url: https://design.azion.run/components/doc-hero.json
       <Button
         label="Get started"
         size="large"
-        href="#"
+        href="https://www.azion.com/en/documentation/"
       />
       <CopyPromptButton value="Set up the Azion CLI and link this project." />
     </template>
@@ -100,9 +100,8 @@ json_url: https://design.azion.run/components/doc-hero.json
 
 ## Responsive
 
-- The title steps 30 > 36 > 48 px with `.text-heading-2xl`; the top space is `--spacing-xl` on a phone and `--spacing-2xl` from `sm`.
+- The title steps 30 → 36 → 48 px with `.text-heading-2xl`; the top space is `--spacing-xl` on a phone and `--spacing-2xl` from `sm`.
 - The action row wraps; at 390 px `CopyPromptButton` drops under `Get started`.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

@@ -25,7 +25,7 @@ The window still owns the shell:
 
 - `ConsoleLayout` measures its own width (through `AppLayout`): below 768 px the rail moves into the layout's navigation drawer, opened from the header's menu button; on a header under its `@xs` (a 320 px phone) the brand mark drops out of the header and stays in the drawer. `DocLayout` moves its rail into a drawer below `lg` and shows the outline rail from `xl`.
 - Below `md` a `Dialog` or `Drawer` is a bottom sheet; below `sm` it is a full-height, full-width sheet, and its `PanelFooter` actions stay pinned and stretch.
-- Ultra-wide (1920, 2560 px): the column classes of section 2 cap the content, so wide screens add margin. Never widen a band to "use the space".
+- Ultra-wide (1920, 2560 px): the column classes of [the measure](../../skills/azion-ui-layout/SKILL.md) cap the content, so wide screens add margin. Never widen a band to "use the space".
 
 Containment has one cost: a box with `@container` has no intrinsic width. Put it only on a box whose width comes from its parent (block, grid track, `flex-1`), never on `inline-flex`, `w-fit` or a popover.
 

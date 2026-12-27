@@ -1,6 +1,6 @@
 ---
 title: "Payment Brand"
-description: "The card-brand plate shown beside a payment card: a small bordered plate with the network's mark (Visa, Mastercard, American Express, Diners Club, JCB, Discover, Elo, Hipercard, UnionPay) drawn in one colour in theme…"
+description: "The card-brand plate shown beside a payment card: a small bordered plate with the network's mark drawn in one colour in theme tokens, so it reads in light, dark and forced colors without a raster image or a brand hex."
 import: "@aziontech/ui/payment-brand"
 structure: monolithic
 stability: ga
@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/payment-brand.json
 
 # Payment Brand
 
-> The card-brand plate shown beside a payment card: a small bordered plate with the network's mark (Visa, Mastercard, American Express, Diners Club, JCB, Discover, Elo, Hipercard, UnionPay) drawn in one colour in theme tokens, so it reads in light, dark and forced colors without a raster image or a brand hex. It replaces the design sample's `CardBrandMark` (a Visa plate on a hard-coded blue fill), the Console Kit's card flag block (six colored SVG logos) and the inline Visa SVG the account blocks repeated. A brand it does not draw (Maestro, Hiper, or any unknown value) shows a generic card glyph and keeps the brand's name for assistive technology.
+> The card-brand plate shown beside a payment card: a small bordered plate with the network's mark (Visa, Mastercard, American Express, Diners Club, JCB, Discover, Elo, Hipercard, UnionPay) drawn in one colour in theme tokens, so it reads in light, dark and forced colors without a raster image or a brand hex. A brand it does not draw (Maestro, Hiper, or any unknown value) shows a generic card glyph and keeps the brand's name for assistive technology.
 
 - Import: `import PaymentBrand from '@aziontech/ui/payment-brand'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [payment-brand.json](payment-brand.json)
 
 ## Usage
@@ -88,14 +89,10 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: the plate is symmetric; no logical spacing inside it.
 - Icons: brand marks are not mirrored (they are logos).
-- Keyboard: none.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: fixed size; `shrink-0` so a row never squeezes it.
-- Touch: not interactive.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

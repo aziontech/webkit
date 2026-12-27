@@ -232,7 +232,7 @@ Props, events and slots, with their types and defaults: [dropdown-menu/api.md](d
 - A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
 - Disabled items: `aria-disabled="true"` (never native `disabled`); per the WAI-ARIA menu pattern a disabled item stays focusable, and one with a `disabledReason` is described by the reason (`aria-describedby` to a visually hidden span, plus `title`).
 - List state: the `ListState` row and its Try again / Load more buttons sit outside the `role="menu"` element, inside the panel; `aria-busy` marks the menu while it loads.
-- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `menu-button`.
 
 ## Right-to-left
 
@@ -244,7 +244,6 @@ Props, events and slots, with their types and defaults: [dropdown-menu/api.md](d
 - Container queries: none; panels are sized between `--container-3xs` and `--container-2xs`, and a sub-panel never wider than the viewport less `--spacing-xs` on each side (its minimum fits a 320px screen).
 - Narrow (≤ 640 px or a narrow container): the placement keeps every panel inside the viewport. A sub-panel tries the trailing side, then the leading side; when neither has room (a phone) it opens below its row (above when below has no room), starting at the row's leading edge and shifted back inside the screen, so it never leaves the viewport and the rows above its trigger stay visible; labels truncate.
 - Touch: rows are 44 px on a coarse pointer (32 px on a fine one); a sub-menu opens on tap (click) as well as hover, so nothing is hover-only.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

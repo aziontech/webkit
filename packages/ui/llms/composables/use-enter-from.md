@@ -1,5 +1,7 @@
 # useEnterFrom
 
+> Says which edge new content enters from when the active item of an ordered list changes.
+
 Composable `@aziontech/ui/use-enter-from`. The signatures and option tables below are read from its typed source.
 
 ```ts

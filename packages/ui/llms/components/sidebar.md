@@ -47,7 +47,7 @@ Navigation is a `SidebarMenu` in the default slot: it owns no shell, fills the w
           label="Applications"
           icon="az az-applications"
           href="/applications"
-          selected
+          active
         />
         <SidebarMenu.Sub default-open>
           <SidebarMenu.SubTrigger
@@ -129,7 +129,7 @@ Resting the pointer in the leading-edge zone (or focusing it) **animates the rai
 
 - **The zone grows with the sliver** (`--size-6` at rest, `--size-10` previewing), so the preview never flickers at the seam. Use the fixed `--size-*` scale, never the breakpoint-responsive `--spacing-lg`/`xl`/`2xl` (`--spacing-xl` is 48 px on desktop).
 - **The sliver shows the rail's surface, not its content**: the panel stays parked off the edge, since a 40 px window would clip every row (icons sit at 28 to 44 px).
-- **The button sits after the line**, at the zone's `left-full`, so it tracks the sliver's edge with no transition of its own. Its leading `--spacing-2xs` is **padding inside the container, never a margin**: a gap fires `pointerleave` and retracts the sliver. Parked `--size-10` past the edge, it shares the rail's inline `transition` (`duration['moderate-02']` / `curve['expressive-entrance']`, JS values in `presets/transitions.ts`; `duration-*` / `ease-*` utilities resolve only registered steps, and `duration-fast-02` emits nothing).
+- **The button sits after the line**, at the zone's `left-full`, so it tracks the sliver's edge with no transition of its own. Its leading `--spacing-2xs` is **padding inside the container, never a margin**: a gap fires `pointerleave` and retracts the sliver. Parked `--size-10` past the edge, it moves on the same `duration-moderate-02` and `ease-expressive-entrance` as the sliver, which `use-sidebar-rail.ts` sets inline.
 - **The accent line lives inside the rail**, marking its trailing edge in every state (sized, dragged, previewing), never left standing at the page edge.
 - **Clicking the splitter brings the rail back**: press and pull sizes, press and release restores, with **`cursor: col-resize`** in both, the same cursor as the expanded rail's handle (not `grab` / `grabbing`). The click is on the `role="separator"`, not the zone wrapper, which would fail `vuejs-accessibility/click-events-have-key-events`. A collapsible-only rail has no splitter and keeps the expand button. `TAP_SLOP` (3 px) tells a drag from the `click` that follows every `pointerup`, so an aborted pull does not expand.
 - **A preview is not a restore**: the rail stays `inert`; the button and the drag remain.
@@ -204,7 +204,7 @@ Both models are inert unless `resizable` or `collapsible` is set; with neither, 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`; `hover` and `focus-visible` on the drag handle and the collapsed edge. The rows and the triggers keep the states of `SidebarMenu` and `IconButton`.
 - `data-state="closed"` on the root while the rail is collapsed in any mode, `open` otherwise. It is the committed state, gated on `!resizing` like `inert`.
 - `data-state` on the panel (`__panel`) is the motion driver: `closed` whenever `!open`, **including during a drag**, `open` otherwise, absent when the rail can neither collapse nor resize.
 - `data-resizing` on the root and the handle while a pointer drag is in flight; `data-preview` on the collapsed edge zone while it shows the preview sliver. With the root's `data-state` these are **reported state for styling hooks and tests, not the motion driver**.
@@ -217,7 +217,7 @@ Both models are inert unless `resizable` or `collapsible` is set; with neither, 
 ## Accessibility
 
 - Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`); header, scrolling navigation, footer and resize handle all sit inside it, so axe's `region` rule finds nothing outside. The scroll region (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the `inert` rail leaves the tree).
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): it holds focusable rows, so `Tab` reaches the first row directly. It keeps `var(--spacing-2xs)` of padding (and `scroll-padding`) inside the clip, because the first row's ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row. The **drag handle is a focusable `role="separator"`** (ring inset because the rail clips past its edge): `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` at the minimum width collapses, `ArrowRight` from the collapsed splitter restores. That splitter also restores on a click, so the edge is never drag-only; on an icon rail a click on the handle expands, and a press that moves under 3px is a click, not a drag.
+- Keyboard map: `Tab` moves through the header, the rows, the footer and the drag handle; `Enter` / `Space` activates the focused control. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): it holds focusable rows, so `Tab` reaches the first row directly. It keeps `var(--spacing-2xs)` of padding (and `scroll-padding`) inside the clip, because the first row's ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row. The **drag handle is a focusable `role="separator"`** (ring inset because the rail clips past its edge): `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` at the minimum width collapses, `ArrowRight` from the collapsed splitter restores. That splitter also restores on a click, so the edge is never drag-only; on an icon rail a click on the handle expands, and a press that moves under 3px is a click, not a drag.
 - **Focus follows the rail**: when a collapse makes the focused control `inert`, or an expand removes it, focus moves to its counterpart (`useSidebarFocus`): from the collapse trigger or a row to the expand button, from the drag handle to the collapsed splitter, and back. In column mode it moves to the collapsed separator. A pointer press on a trigger or a handle, and focus outside the sidebar, move nothing.
 - **Shortcut** (`shortcut`): Ctrl+B / Cmd+B toggles `open` page-wide, except while focus is in an input, a textarea, a select or a contenteditable host, or when another handler already called `preventDefault`. The collapse and expand triggers carry `aria-keyshortcuts="Control+B Meta+B"`.
 - **Icon rail** (`collapsible="icon"`): every row keeps its label as its accessible name (visually hidden), shown in a `Tooltip` on hover and focus toward the inline end. Activating a drill row in the rail expands the sidebar first.

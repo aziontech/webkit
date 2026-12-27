@@ -95,7 +95,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `checked`, `indeterminate`, `disabled`, `readonly`
 - `data-state` on the root: `unchecked` | `checked` | `indeterminate`
-- `data-checked` mirrors `isChecked` (legacy; kept for backwards compatibility with existing `data-[checked]:` styling)
+- `data-checked` mirrors `isChecked`, and styles the checked look
 - `data-indeterminate` mirrors the `indeterminate` prop
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
@@ -106,8 +106,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 - Keyboard map: `Tab` focuses; `Space` toggles. (The native `<input type="checkbox">` carries the semantics.) When `readonly`, `disabled`, or the parent refuses the change, the native `checked` is put back to the model's state, so assistive tech never announces a state the model does not hold; `readonly` also sets `aria-readonly` and cancels the click.
 - ARIA: native `<input type="checkbox">` is the source of truth. No `aria-checked` is set on it: the checked state comes from `checked`, and the mixed state from the `indeterminate` DOM property, which browsers expose as mixed (an `aria-checked` on a native checkbox conflicts with its real state, axe `aria-conditional-attr`). The wrapping `<span>` is decorative.
-- Touch target: the `1.125rem` size is below 40×40 px; consumers should wrap it in a horizontal `Field` (the label extends the target) or expand the parent click area when the control sits on its own.
-- WAI-ARIA patterns: `checkbox`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `checkbox`.
 
 ## Examples
 

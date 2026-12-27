@@ -1,11 +1,11 @@
 # CreateTicket (`create/create-ticket`)
 
-> The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s. Requester: a `Combobox` that searches contacts by name or email, each row an `Avatar` with the name and email, with Add new contact swapping it for Contact name and Contact email inputs, and CC as `MultiSelect` chips of email addresses. Request: Subject (`Input`), Description (`MarkdownEditor` with @mentions of agents and an attachments footer: Attach files and a `FileTokenGroup`), Channel, Type and Priority (`Select`, each priority a `PriorityTag`). Assignment: Group and Assignee (`Combobox`, the agents with `Avatar` presence and only those in the chosen group) and Tags (`MultiSelect` chips). Every field starts empty; Requester, Subject and Description carry the required mark. A raised `SaveBar` holds Cancel, Save and add another and Save (⌘ Enter). Fields turn invalid only after a create press, with a `FieldError` under each and focus on the first; there is no summary. A failed request opens a danger `Alert` with Try again under the page title, scrolled into view, and keeps every value; a created ticket raises a success `toast` with Open ticket and clears the form for the next one. Escape cancels, and a changed form asks before it is discarded (`ConfirmDialog`). The block fetches nothing: it emits `create` with the typed ticket and whether to add another, and the page passes back `submitting`, `error` or `created`.
+> The page a support agent creates a ticket on for a customer who called, chatted or wrote in: who asked, what they need and who owns it. Use it for a work item with a requester, a description and an owner. For the queue the agent comes from, use `view/view-ticket-inbox`.
 
 - Surface: app
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-ticket")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), `FieldError`, [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MarkdownEditor](../../components/markdown-editor.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Toast](../../components/toast.md), `use-entry-focus`, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
@@ -66,21 +66,21 @@ A danger `Alert` under the page title, above the bands, scrolled into view when 
 
 `variant="centered"`, the buttons in `parts/ticket-save-actions.vue`: Cancel (outline), Save and add another (secondary) and Save (primary, `type="submit"`, with the `Kbd` for ⌘ Enter and `aria-keyshortcuts`). The pressed button shows `loading` and the other two are disabled while the request runs. Below `sm` the bar keeps one row, Cancel and Save side by side at equal width, so it stays as low as the other create pages; Save and add another and the `Kbd` hide there.
 
-### Leaving — `ConfirmDialog`
+#### Leaving — `ConfirmDialog`
 
 `parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed. After a plain Save the page navigates inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard`, so the guard does not ask about a ticket that already exists, and with `router.replace`, so the browser Back never returns to the filled form.
 
-### Result — through `toast`
+### Outcomes — through `toast`
 
 When the page passes `created`, the block raises `toast.success` `Ticket #4840 was created.` with the subject and an Open ticket action (it emits `open`), clears the form, marks it clean and puts focus back on Requester. The app mounts the one toast region; the block never renders a `Toaster`.
 
 ## Data
 
-The block keeps the form as a local draft, validates it on submit and emits `create`; it sends no request and fakes none. `CreateTicketValues`, `CreateTicketPayload`, `CreateTicketContact`, `CreateTicketGroup`, `CreateTicketAgent`, `CreateTicketCreated`, `CreateTicketChannel`, `CreateTicketType`, `CreateTicketPriority` and `CreateTicketProps` are exported from `create-ticket.vue`. `sample.ts` holds the contacts, groups, agents and tags the pickers offer when their props are left out (none of them while `loading`), plus the filled ticket and the created ticket the variants pass. `lib/ticket-form.ts` holds the option lists, the empty draft and the validation messages.
+The block keeps the form as a local draft, validates it on submit and emits `create`; it sends no request and fakes none. `CreateTicketValues`, `CreateTicketPayload`, `CreateTicketContact`, `CreateTicketGroup`, `CreateTicketAgent`, `CreateTicketCreated`, `CreateTicketChannel`, `CreateTicketType`, `CreateTicketPriority` and `CreateTicketProps` are exported from `create-ticket.vue`. `sample.ts` holds the sample contacts, groups, agents and tags, the filled ticket and the created ticket. The block never reads the sample: the variants import it and pass it as props. `lib/ticket-form.ts` holds the option lists, the empty draft and the validation messages.
 
-Prop: `contacts`, `groups`, `agents`, `tagOptions`, `defaultValues`, `defaultSubmitted`, `loading`, `submitting`, `error`, `created`.
+Prop: `contacts`, `groups`, `agents`, `tagOptions`, `defaultValues`, `defaultSubmitted`, `loading`, `submitting`, `error`, `created`, `labels`, `accountName`, `homeHref`, `ticketsHref`.
 
-Event: `create`, `cancel`, `open`.
+Event: `create`, `cancel`, `open`, `account`.
 
 Every prop, event and type, with the go-live code: [create-ticket/api.md](create-ticket/api.md#data).
 
@@ -123,11 +123,11 @@ Every prop, event and type, with the go-live code: [create-ticket/api.md](create
 
 ## States
 
-- Default: every field empty, the sample contacts, groups, agents and tags in the pickers, focus on Requester.
+- Default: every field empty, the contacts, groups, agents and tags you pass in the pickers, focus on Requester. With none of them the form still works: Add new contact names the requester, and Group and Assignee stay empty.
 - ValidationErrors: `defaultSubmitted` with only a Subject and a CC entry that is not an address; Requester, Description and CC show their messages.
 - ContactError: `defaultSubmitted` on a new contact whose email has no domain ending; Contact email, Subject and Description show their messages.
-- Submitting: `submitting` on the filled sample ticket; Save spins and the form locks.
-- SubmitError: `error` on the filled sample ticket; the danger Alert with Try again, every value kept.
+- Submitting: `submitting` on a filled ticket; Save spins and the form locks.
+- SubmitError: `error` on a filled ticket; the danger Alert with Try again, every value kept.
 - Success: `created` after Save and add another; the success toast with Open ticket and an empty form.
 - Loading: `loading`; skeleton bands and disabled create buttons.
 
@@ -141,12 +141,12 @@ Every prop, event and type, with the go-live code: [create-ticket/api.md](create
 ## Variants
 
 - `Default` — primary (the files below)
-- `ValidationErrors` — Save pressed with gaps: Requester and Description are empty and a CC entry is not an email address, so each turns invalid with its message under it and focus moves to Requester; the typed Subject stays.
-- `ContactError` — Add new contact chosen and Save pressed: Contact email holds an address with no domain ending and turns invalid, Subject and Description are empty and invalid too, and Search contacts goes back to the contact search.
-- `Submitting` — A filled ticket in flight: Save spins, every field, Cancel and Save and add another are disabled until the answer comes back.
-- `SubmitError` — The request failed: a danger Alert under the page title says the ticket wasn't created, with Try again, and every value stays as entered.
-- `Success` — After Save and add another: a success toast names Ticket #4840 with Open ticket, and the form is empty again with focus on Requester.
-- `Loading` — The contacts, groups and agents are still arriving: skeleton rows hold the three bands and both create buttons are disabled.
+- `ValidationErrors` — Use after Save is pressed with gaps: each field says what it needs and the first one takes focus.
+- `ContactError` — Use when the customer is new and the typed email address is not valid.
+- `Submitting` — Use while the create request is in flight: pass `submitting`.
+- `SubmitError` — Use when the request failed: pass `error`; every value stays and Try again sends it again.
+- `Success` — Use after Save and add another: pass `created` and the form clears for the next ticket.
+- `Loading` — Use while the contacts, groups and agents load: pass `loading`.
 
 Each variant is the same screen in another state: `get_block("create/create-ticket", { variant })`, or the file under `blocks/create/create-ticket/variants/`.
 

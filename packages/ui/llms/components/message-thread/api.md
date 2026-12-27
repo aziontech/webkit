@@ -8,7 +8,7 @@ The root is an `ol` (`role="list"`): every Item is an `li`, and a Group is an `l
 
 Exported types: `MessageThreadProps`, `MessageThreadItemProps`, `MessageThreadGroupProps`, `MessageThreadItemType` (`'reply' | 'note' | 'event'`), `MessageThreadFrom` (`'customer' | 'agent'`), `MessageThreadChannel` (`'email' | 'chat' | 'phone' | 'web' | 'api'`), `MessageThreadContext`; `timestampFormat` reuses `TimestampFormat` exported by `timestamp`. Composed DS components: `timestamp`, `avatar`, `icon-button`, `button`, `skeleton`.
 
-Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thread.vue`, `./message-thread-item`, `./message-thread-group` > their `.vue` files.
+Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message-thread.vue`, `./message-thread-item`, `./message-thread-group` → their `.vue` files.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

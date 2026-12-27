@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/copy-button.json
 
 - Import: `import CopyButton from '@aziontech/ui/copy-button'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [copy-button.json](copy-button.json)
 
 ## Usage

@@ -2,12 +2,24 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './detail-resource.resource-copy'
-  import { sampleResource } from './detail-resource.sample'
-  import ResourceBuildTab, { type ResourceBuildEmits } from './detail-resource-resource-build-tab.vue'
+  import ResourceBuildTab, {
+    type ResourceBuildEmits,
+    type ResourceBuildSettings
+  } from './detail-resource-resource-build-tab.vue'
   import ResourceTabBar from './detail-resource-resource-tab-bar.vue'
   import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
 
   export interface ResourceBuildPageProps {
+    /** The resource name, the page heading and the tab addresses. */
+    name: string
+    /** The stored build settings the form starts from; left out, the defaults of a new resource. */
+    settings?: ResourceBuildSettings
+    /** The connected repository, owner and name. */
+    repository?: string
+    /** The framework preset the build runs with; empty hides its row. */
+    framework?: string
+    /** The API token the build deploys with; empty hides its band. */
+    token?: string
     /** A repository is connected: the Git repository band lists it with its branches instead of the connect card. */
     connected?: boolean
     /** A save is in flight; the parent sets it while it stores the settings, and the settings count as saved when it turns false. */
@@ -19,6 +31,10 @@
   }
 
   const props = withDefaults(defineProps<ResourceBuildPageProps>(), {
+    settings: undefined,
+    repository: '',
+    framework: '',
+    token: '',
     connected: false,
     saving: false,
     providersHref: '',
@@ -52,7 +68,7 @@
   >
     <ResourceTabBar
       v-model="activeTab"
-      :heading="sampleResource.name"
+      :heading="name"
       :tabs="tabs"
     />
 
@@ -61,6 +77,10 @@
         v-if="activeTab === 'build'"
         ref="buildTabEl"
         :connected="connected"
+        :settings="settings"
+        :repository="repository"
+        :framework="framework"
+        :token="token"
         :saving="saving"
         :providers-href="providersHref"
         :labels="labels"
@@ -72,7 +92,7 @@
       <TabRouteEmpty
         v-else
         :label="tabLabel"
-        :href="`/resources/analytics-app/${activeTab}`"
+        :href="`/resources/${name}/${activeTab}`"
         :labels="labels"
       />
     </div>

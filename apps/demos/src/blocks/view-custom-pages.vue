@@ -36,7 +36,6 @@
     customPageStatusLabel
   } from './view-custom-pages.custom-page-resource'
   import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from './view-custom-pages.custom-pages-copy'
-  import { sampleCustomPages } from './view-custom-pages.sample'
   import CustomPageRowActions from './view-custom-pages-custom-page-row-actions.vue'
 
   /** Whether workloads can use the custom page. */
@@ -66,7 +65,7 @@
   export type ViewCustomPagesLabels = Partial<CustomPagesCopy>
 
   export interface ViewCustomPagesProps {
-    /** The custom pages to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The custom pages to list; filtered, sorted and paged in the browser. Left out, the empty state shows. */
     customPages?: ViewCustomPagesRecord[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
@@ -109,10 +108,7 @@
   const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
   const definition = computed(() => customPageResourceOf(copy.value))
 
-  const source = computed<ViewCustomPagesRecord[]>(
-    () =>
-      props.customPages ?? (props.fetch || props.loading || props.error ? [] : sampleCustomPages)
-  )
+  const source = computed<ViewCustomPagesRecord[]>(() => props.customPages ?? [])
   const items = ref<ViewCustomPagesRecord[]>([])
   watch(source, (next) => (items.value = [...next]), { immediate: true })
 
@@ -228,9 +224,6 @@
     const customPage = pending.value
     if (!customPage || props.deleting) return
     emit('delete', event, customPage)
-    if (props.customPages !== undefined || props.fetch) return
-    items.value = items.value.filter((item) => item.id !== customPage.id)
-    deleteOpen.value = false
   }
 
   watch(

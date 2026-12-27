@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/feature-scroll-section.json
 
 - Import: `import FeatureScrollSection from '@aziontech/ui/feature-scroll-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [feature-scroll-section.json](feature-scroll-section.json)
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
@@ -35,13 +36,13 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
       {
         title: 'Every workload on one list',
         description: 'See each workload with its domain, status and last deployment.',
-        illustration: 'traffic-and-cost-bar-chart',
+        scene: { component: 'ConsoleMockup', props: { name: 'workloads-list', width: 600 } },
         action: { label: 'Docs', href: '/docs', trailing: true }
       },
       {
         title: 'Read the deployment topology',
         description: 'The domains, the application and the firewall a workload serves.',
-        illustration: 'global-network',
+        scene: { component: 'ConsoleMockup', props: { name: 'workload-topology', width: 600 } },
         action: { label: 'Docs', href: '/docs', trailing: true }
       }
     ]"
@@ -63,8 +64,8 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 ## Do
 
 - Four to six items; the stack needs enough steps to earn the scroll.
-- Give every item a `scene`, a `code` sample or an `illustration`; it is the pinned picture on large screens and the tile media on small ones. On a product page prefer a `scene` naming a `ConsoleMockup` (`{ component: 'ConsoleMockup', props: { name } }`): it shows the console itself. Give a workload screen (`workloads-list`, `workload-topology`, `workload-domains`, `workload-rollout-rows`) `width: 600` so it fills the pinned pane near its true size; at its own 860 design width it shrinks to about two thirds and its table text cannot be read.
-- Describe illustration scenes as pictures of the product; only a `ConsoleMockup` scene is the console itself.
+- Give every item a `scene` or a `code` sample; it is the pinned picture on large screens and the tile media on small ones. On a product page prefer a `scene` naming a `ConsoleMockup` (`{ component: 'ConsoleMockup', props: { name } }`): it shows the console itself. Give a workload screen (`workloads-list`, `workload-topology`, `workload-domains`, `workload-rollout-rows`) `width: 600` so it fills the pinned pane near its true size; at its own 860 design width it shrinks to about two thirds and its table text cannot be read.
+- Illustrations are deprecated: a new item takes a `scene` or a `code` sample, and `illustration` stays only for pages that already use one. Describe such a drawing as a picture of the product; only a `ConsoleMockup` scene is the console itself.
 - Keep `action` to a short label such as "Docs": it sits under the step copy at the small size.
 
 ## Related
@@ -94,7 +95,6 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 
 ## States
 
-- Visual states: `default`
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
 - A tile runs its title into the description, so below the large breakpoint a title with no closing punctuation gets a period; the large layout sets the same title as a heading, as written
 - Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell. A walkthrough with a `code` sample keeps one column below the large breakpoint, so a code window shows about 60 columns before it scrolls, and every `code` sample drops its own side inset there, so the code window takes the tile's full width.

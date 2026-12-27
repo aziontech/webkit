@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/feature-item.json
 
 - Import: `import FeatureItem from '@aziontech/ui/feature-item'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [feature-item.json](feature-item.json)
 
 ## Usage

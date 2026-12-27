@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-prompt.json
 
 - Import: `import DocPrompt from '@aziontech/ui/doc-prompt'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-prompt.json](doc-prompt.json)
 
 ## Usage

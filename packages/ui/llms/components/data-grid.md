@@ -1,6 +1,6 @@
 ---
 title: "Data Grid"
-description: "An editable, spreadsheet-like grid: rows of records and typed columns where people move a cell cursor with the keyboard, edit cells in place, select ranges, copy them and paste a block of cells from a spreadsheet, the…"
+description: "An editable, spreadsheet-like grid."
 import: "@aziontech/ui/data-grid"
 structure: monolithic
 stability: ga
@@ -165,7 +165,7 @@ Props, events and slots, with their types and defaults: [data-grid/api.md](data-
 - Row checkboxes are named after the row: `dataGrid.selectRow` (`Select row {row}`) filled with the first column's text, else the row key.
 - Resize handles are `role="separator"` with `aria-orientation="vertical"`, `aria-valuenow` (the width in px), `aria-valuemin` (`minWidth`, 64 by default), `aria-valuemax` (960) and a name (`dataGrid.resize`: `Resize Name`); they are reached with Enter from their header cell, `Arrow Left` / `Arrow Right` change the width by 16 px, and `Escape` or `Enter` return focus to the header cell.
 - Touch: cells and headers are 40 px high, 44 px under `pointer: coarse`; tapping a cell moves the cursor there, a second tap opens the editor when the finger lifts, so a scroll that starts on the active cell edits nothing, and a tap on a row checkbox toggles it once; the resize handle has a 24 px hit area, 44 px under `pointer: coarse`.
-- WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `grid`.
 
 ## Right-to-left
 

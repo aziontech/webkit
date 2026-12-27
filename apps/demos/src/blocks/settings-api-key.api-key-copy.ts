@@ -32,6 +32,9 @@ export const API_KEY_COPY = {
     `Features and integrations that use ${provider} stop working until you add a new key.`,
 
   retry: 'Try again',
+  emptyTitle: 'No integrations to connect',
+  emptyDescription:
+    'Integrations that take an API key show here once they are available to this workspace.',
   permissionTitle: "You don't have access to integration keys",
   permissionDescription: 'Ask an account owner to give your role access to integrations.',
   notFoundTitle: 'Integration keys not found',

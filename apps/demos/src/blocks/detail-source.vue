@@ -11,7 +11,6 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
-  import { sampleSourceFiles, sampleSourceName } from './detail-source.sample'
   import { SOURCE_COPY, type SourceCopy } from './detail-source.source-copy'
   import {
     ancestorsOf,
@@ -61,7 +60,7 @@
   export type DetailSourceLabels = Partial<SourceCopy>
 
   export interface DetailSourceProps {
-    /** The files; left out, the sample files render. */
+    /** The files. Left out or empty, the tree and the file pane show their empty states. */
     files?: DetailSourceFile[]
     /** Name of the source root, first in the path and heading the files pane. */
     name?: string
@@ -78,7 +77,7 @@
   }
 
   const props = withDefaults(defineProps<DetailSourceProps>(), {
-    files: undefined,
+    files: () => [],
     name: '',
     loading: false,
     error: '',
@@ -99,22 +98,17 @@
   const { formatFileSize } = useLocale()
   const copy = computed<SourceCopy>(() => ({ ...SOURCE_COPY, ...props.labels }))
 
-  const allFiles = computed(
-    () => props.files ?? (props.loading || props.error ? [] : sampleSourceFiles)
-  )
-  const rootName = computed(
-    () => props.name || (props.files ? copy.value.rootFallback : sampleSourceName)
-  )
-  const comparable = computed(() => allFiles.value.some((file) => statusOf(file) !== 'unchanged'))
+  const rootName = computed(() => props.name || copy.value.rootFallback)
+  const comparable = computed(() => props.files.some((file) => statusOf(file) !== 'unchanged'))
   const listedFiles = computed(() =>
     view.value === 'diff'
-      ? allFiles.value.filter((file) => statusOf(file) !== 'unchanged')
-      : allFiles.value
+      ? props.files.filter((file) => statusOf(file) !== 'unchanged')
+      : props.files
   )
 
   const drafts = ref<Record<string, string>>({})
   const changes = computed<DetailSourceChange[]>(() =>
-    allFiles.value.flatMap((file) => {
+    props.files.flatMap((file) => {
       const draft = drafts.value[file.path]
       return draft !== undefined && draft !== file.code ? [{ path: file.path, code: draft }] : []
     })

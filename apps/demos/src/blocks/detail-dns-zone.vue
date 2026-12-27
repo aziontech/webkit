@@ -1,6 +1,9 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import type { DropdownMenuItemValue, TableColumn } from '@aziontech/ui/data-table'
+  import EmptyState from '@aziontech/ui/empty-state'
   import PageTabs from '@aziontech/ui/page-tabs'
+  import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
@@ -8,7 +11,6 @@
 
   import { DNS_ZONE_COPY, type DnsZoneCopy } from './detail-dns-zone.dns-zone-copy'
   import { dnsZonePolicyTypes } from './detail-dns-zone.dns-zone-policy'
-  import { sampleRecords, sampleZone } from './detail-dns-zone.sample'
   import DnsZoneRecordsTab from './detail-dns-zone-dns-zone-records-tab.vue'
   import DnsZoneSettingsTab from './detail-dns-zone-dns-zone-settings-tab.vue'
 
@@ -70,9 +72,9 @@
   export type DnsZoneDetailLabels = Partial<DnsZoneCopy>
 
   export interface DnsZoneDetailProps {
-    /** The zone; the settings form opens on it and Discard returns to it. Left out, the sample renders. */
+    /** The zone; the settings form opens on it and Discard returns to it. Left out with no `loading` or `error`, the page says Zone not found. */
     zone?: DnsZoneDetailZone
-    /** The zone records. Pass an empty array for a zone with none. Left out, the sample renders. */
+    /** The zone records. Left out or empty, the table says the zone has none. */
     records?: DnsZoneDetailRecord[]
     /** The records request is in flight: Refresh spins and the table shows its loading state. */
     loading?: boolean
@@ -92,7 +94,7 @@
 
   const props = withDefaults(defineProps<DnsZoneDetailProps>(), {
     zone: undefined,
-    records: undefined,
+    records: () => [],
     loading: false,
     error: '',
     saving: false,
@@ -119,10 +121,17 @@
 
   const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
 
-  const zone = computed<DnsZoneDetailZone>(() => props.zone ?? sampleZone)
-  const records = computed<DnsZoneDetailRecord[]>(
-    () => props.records ?? (props.loading || props.error ? [] : sampleRecords)
-  )
+  const EMPTY_ZONE: DnsZoneDetailZone = {
+    name: '',
+    domain: '',
+    dnssec: false,
+    active: false,
+    nameservers: [],
+    dnssecKey: { keyTag: '', algorithm: '', digestType: '', digest: '' }
+  }
+  const zone = computed<DnsZoneDetailZone>(() => props.zone ?? EMPTY_ZONE)
+  const missing = computed(() => !props.zone && !props.loading && !props.error)
+  const records = computed<DnsZoneDetailRecord[]>(() => props.records)
 
   const tabs = computed<{ value: DnsZoneDetailTab; label: string }[]>(() => [
     { value: 'main-settings', label: copy.value.tabMainSettings },
@@ -228,8 +237,23 @@
     data-block="detail/detail-dns-zone"
     class="flex min-h-0 flex-1 flex-col"
   >
-    <h1 class="sr-only">{{ zone.name }}</h1>
-    <div class="sticky top-0 z-10 bg-(--bg-canvas)">
+    <h1 class="sr-only">{{ zone.name || copy.zoneFallback }}</h1>
+    <div
+      v-if="missing"
+      class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col"
+    >
+      <EmptyState
+        bordered
+        fill
+        icon="az az-edge-dns"
+        :title="copy.notFoundTitle"
+        :description="copy.notFoundDescription"
+      />
+    </div>
+    <div
+      v-else
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
           v-for="tab in tabs"
@@ -241,6 +265,7 @@
     </div>
 
     <Transition
+      v-if="!missing"
       mode="out-in"
       enter-active-class="
         data-[enter-from=end]:animate-content-enter-from-end
@@ -248,8 +273,32 @@
         not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
       "
     >
+      <section
+        v-if="activeTab === 'main-settings' && !props.zone"
+        :data-enter-from="enterFrom ?? undefined"
+        class="layout-column-form layout-boundary flex min-w-0 flex-col"
+        :aria-busy="loading"
+      >
+        <div class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+          <Alert
+            v-if="error"
+            severity="danger"
+            :label="error"
+            :action-label="copy.retry"
+            @action="(event: MouseEvent) => emit('retry', event)"
+          />
+          <template v-else>
+            <Skeleton
+              v-for="band in 4"
+              :key="band"
+              height="9rem"
+            />
+          </template>
+        </div>
+      </section>
+
       <DnsZoneSettingsTab
-        v-if="activeTab === 'main-settings'"
+        v-else-if="activeTab === 'main-settings'"
         :data-enter-from="enterFrom ?? undefined"
         :settings="settings"
         :errors="errors"

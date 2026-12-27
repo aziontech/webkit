@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (132 files)
+- Install: `npx @aziontech/ui add flow/profile` (136 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -50,13 +50,13 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`account/account-user-profile`](../../blocks/account/account-user-profile.md): An Azion user's profile and personal settings, the body of ConsoleLayout's default slot.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`account/account-user-profile`](../../blocks/account/account-user-profile.md): The signed-in person's profile and personal settings, on five tabs: overview of their activity, profile and bio, security, notifications and preferences.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 
 ## Files
 
-The command writes 132 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 136 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

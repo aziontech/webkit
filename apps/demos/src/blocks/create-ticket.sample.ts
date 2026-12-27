@@ -93,3 +93,11 @@ export const sampleValues: Partial<CreateTicketValues> = {
 }
 
 export const sampleCreated = { id: '4840', subject: 'Custom domain returns a certificate error' }
+
+export const sampleDirectory = {
+  contacts: sampleContacts,
+  groups: sampleGroups,
+  agents: sampleAgents,
+  tagOptions: sampleTagOptions,
+  accountName: 'jane.doe@example.com'
+}

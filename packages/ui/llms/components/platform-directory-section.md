@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/platform-directory-section.json
 
 - Import: `import PlatformDirectorySection from '@aziontech/ui/platform-directory-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [platform-directory-section.json](platform-directory-section.json)
 
 ## Usage
@@ -99,7 +100,6 @@ json_url: https://design.azion.run/components/platform-directory-section.json
 
 ## States
 
-- Visual states: `default`
 - One column per group from the large breakpoint, up to four (`link-directory`'s `columns` is 2, 3 or 4), one column below the small one; the column layout is `link-directory`'s own
 - No empty cell: a single group spans the whole row (`data-span="full"`), and with three groups the third spans both columns between the small and the large breakpoints (`data-span="pair"`), so the rule colour never shows through a missing column
 - Header: with a `title`, the section title renders the eyebrow and the description that are set around the headline; without one, no header renders
@@ -114,12 +114,11 @@ json_url: https://design.azion.run/components/platform-directory-section.json
 ## Right-to-left
 
 - Layout: logical utilities and the composed components' own mirroring, so the directory cells fill from the inline start.
-- Icons: action chevrons mirror (owned by `button`).
-- Keyboard: unchanged.
+- Icons: the band draws none of its own; an item's `icon` renders in `link-directory`.
 
 ## Responsive
 
-- One cell per row on phones (`mobileColumns: 1`); from the grid's breakpoints the cells fill the computed track count, wide cells spanning two tracks from small and large.
+- One cell per row on phones (`mobileColumns: 1`); from the grid's breakpoints the cells fill the computed track count, a lone column spans every track, and the third of three columns spans two tracks from `sm` and one from `lg`.
 - No horizontal scroll at 320 px.
 
 ## Examples

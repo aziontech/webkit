@@ -1,5 +1,7 @@
 # useLocale
 
+> Reads the active locale, direction and messages, and formats numbers, dates and relative times with them.
+
 Composable `@aziontech/ui/use-locale`. The signatures and option tables below are read from its typed source.
 
 ```ts

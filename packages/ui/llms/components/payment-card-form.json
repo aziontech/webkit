@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The fields a person fills to add or replace a payment card: card number, expiration date, security code, name on card and country or region, laid out, labelled, formatted and checked in one place. The number groups its digits as the card does (4-4-4-4, 4-6-5 for American Express) and shows the network's `PaymentBrand` plate as soon as the first digits identify it; the expiration date formats as `MM / YY`; the security code expects 3 or 4 digits by brand. It renders a `fieldset` of fields, not a `form` and not the buttons, so it sits inside the form, drawer or checkout step that owns the submit, the saved card and the payment partner's notice. It replaces the card-entry form written three times in the account blocks (audit finding A8-B01-10, owner decision of 2026-12-12).",
+ "purpose": "The fields a person fills to add or replace a payment card: card number, expiration date, security code, name on card and country or region, laid out, labelled, formatted and checked in one place. The number groups its digits as the card does (4-4-4-4, 4-6-5 for American Express) and shows the network's `PaymentBrand` plate as soon as the first digits identify it; the expiration date formats as `MM / YY`; the security code expects 3 or 4 digits by brand. It renders a `fieldset` of fields, not a `form` and not the buttons, so it sits inside the form, drawer or checkout step that owns the submit, the saved card and the payment partner's notice. It replaces the card-entry form written three times in the account blocks.",
  "setup": null,
  "useWhen": [
   "A billing page, checkout drawer or onboarding step asks for a new payment card.",

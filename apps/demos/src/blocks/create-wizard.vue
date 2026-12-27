@@ -12,7 +12,6 @@
   import { computed, reactive, ref, watch } from 'vue'
 
   import { listFieldsFor, typeOptions } from './create-wizard.access-list'
-  import { samplePolicies } from './create-wizard.sample'
   import type {
     CreateWizardPolicy,
     CreateWizardStage,
@@ -41,7 +40,7 @@
   export type CreateWizardLabels = Partial<WizardCopy>
 
   export interface CreateWizardProps {
-    /** The policies to pick from. Left out, the sample renders. */
+    /** The policies to pick from. Empty, the step says there is none and offers Create policy and Continue without a policy. */
     policies?: CreateWizardPolicy[]
     /** The step the wizard opens on. */
     defaultStep?: CreateWizardStep
@@ -61,7 +60,7 @@
     homeHref?: string
     /** The provisioning stages; when given, the Review step shows their progress in place of the summary. */
     stages?: CreateWizardStage[]
-    /** The account shown at the end of the header. Left out, the sample account shows. */
+    /** The account shown at the end of the header. Left out, a neutral avatar shows. */
     accountName?: string
     /** Replaces the built-in message of the leave dialog. */
     leaveDescription?: string
@@ -82,7 +81,7 @@
   }
 
   const props = withDefaults(defineProps<CreateWizardProps>(), {
-    policies: undefined,
+    policies: () => [],
     defaultStep: 'where-it-runs',
     defaultPolicy: '',
     defaultValues: () => ({}),
@@ -109,7 +108,6 @@
     { label: copy.value.accessLists, href: props.listHref },
     { label: copy.value.title }
   ])
-  const policies = computed<CreateWizardPolicy[]>(() => props.policies ?? samplePolicies)
 
   const current = ref<string>(props.defaultStep)
   const choice = ref(props.defaultPolicy)
@@ -123,7 +121,7 @@
   const errors = reactive<Partial<Record<FieldName, FieldProblem>>>({})
 
   const chosenPolicy = computed(() =>
-    policies.value.find((option) => option.value === choice.value)
+    props.policies.find((option) => option.value === choice.value)
   )
   const choiceName = computed(() => chosenPolicy.value?.label || choice.value)
   const moduleMissing = computed(() => !!choice.value && !chosenPolicy.value?.ready)

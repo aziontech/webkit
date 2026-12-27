@@ -189,7 +189,7 @@ Use for a row of customer quotes that reads as one ruled strip, as the home page
 - The band draws no frame of its own: the rule and the corner marks belong to the `module` or `registration-frame` that the page assembles it into, so a band placed in a framed column never lands a second hairline on the column's own.
 - Always write a `title` that says what the embedded thing is. It is the frame's accessible name, and a screen-reader user meets it before the content.
 - Pick the `ratio` that matches the source. A `video` ratio around a square form leaves bands of empty frame.
-- Prefer `loading="lazy"` behaviour for anything below the fold: it is the default here, and an embed is usually the heaviest thing on a marketing page.
+- The frame always loads lazily (`loading="lazy"` is built in, not a prop), because an embed is usually the heaviest thing on a marketing page. Place it below the fold so it costs nothing until the reader reaches it.
 - Do not embed something essential. A blocked or failed third-party frame leaves a hole the page cannot fill.
 
 ## When not to use
@@ -296,7 +296,6 @@ Use to frame a video or an interactive demo from another site: one frame at the 
 
 ## States
 
-- Visual states: `default`
 - `data-variant`, `data-size` and `data-fade` mirror their props and drive which texture paints, at what pitch, and how it fades out
 - `variant="none"` paints nothing, so a band can switch its texture off without unmounting the layer
 - `fade="none"` leaves the layer unmasked; every other value masks it so the ink reaches zero before the layer's own edge; `top` and `bottom` are a single fade: full ink at the leading edge, zero at `--texture-fade-end`…
@@ -414,7 +413,7 @@ Use one entry per question inside a DocAccordionGroup; it has no appearance of i
 
 # Doc Accordion Group
 
-> The FAQ and "expand for detail" block of a documentation page.6).
+> The FAQ and "expand for detail" block of a documentation page. Each `DocAccordion` child renders its own trigger from its `title` and its body in the panel, inside the group's `Accordion`, so an author writes only titles and prose; the group never reads its slot.
 
 - Import: `import DocAccordionGroup from '@aziontech/ui/doc-accordion-group'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -641,8 +640,6 @@ Use the card where a docs page hands the reader a prompt for their agent. This i
 
 ## States
 
-- Visual states: `default`.
-
 ## Accessibility
 
 - `role="complementary"` named by the visible headline (`aria-labelledby`).
@@ -727,7 +724,6 @@ Use it for the closing offer at the foot of the page rail: wordmark, headline, o
 - `data-neutral` is present only for `info` and `tip`, the two variants drawn without a severity colour; they differ by glyph
 - `data-doc-block` + `data-doc-chrome` are the `DocProse` contract (block rung; prose stops here)
 - Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 1px block padding (`py-px`; 0.5px in Firefox, whose 12px text box is 1px taller), `var(--spacing-2xs)` inline pa…
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 1px block padding (`py-px`; 0.5px in Firefox, whose 12px text box is 1px taller), `var(--spacing-2xs)` inline pa…
 - Inline code copies like it does in `DocProse` (the shared `useInlineCodeCopy`): clicking a chip copies and selects its whole text with a `Copy` / `Copied` tooltip (`<testid>__copy-tip`, teleported) and a polite announ…
 
 ## Accessibility
@@ -735,7 +731,7 @@ Use it for the closing offer at the foot of the page rail: wordmark, headline, o
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it.
 - Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
 - ARIA: a static note, not a live region: `role="note"` on `Alert` (a consumer `role` wins). The glyph is `aria-hidden`; a hidden type word (`<testid>__type`) from the `docCallout` catalog is read before the copy (`Warning: …`).
-- `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
+- `tip` deliberately does **not** speak in `--text-muted`: a tip reads at full strength, like the other types.
 
 ## Examples
 
@@ -1179,7 +1175,7 @@ Use a single sample for one command: it renders a code block titled by its langu
 - `width` and `height` land as the `width` and `height` attributes of the still and the clip (not the full-screen copy, which fits the viewport); the media keeps `width: 100%` and `height: auto`, so the browser reserves…
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"`, the attribute that arms the FLIP transition only after the starting transform has c…
 - `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and rem…
-- Autoplay playback: `playing` > the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` > the clip holds its current frame and the control reads "Play animation" (`co…
+- Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`co…
 - `data-doc-block` is the `DocProse` contract (the frame takes the block rung of the prose ladder).
 
 ## Accessibility
@@ -1516,7 +1512,7 @@ Use a list of linked rows to send the reader to the next page, in the documented
 
 # Doc Layout
 
-> Center` spacer; at the inline end `SearchTrigger` and then the app's actions, the way most docs sites end their header with the search), the navigation rail (`Sidebar` + `SidebarMenu`) on the inline start, resizable b…
+> The documentation chrome, composed once in the app: header, navigation rail, article, outline and footer.Center` spacer; at the inline end `SearchTrigger` and then the app's actions, the way most docs sites end their…
 
 - Import: `import DocLayout from '@aziontech/ui/doc-layout'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -1773,7 +1769,7 @@ Use it as the docs chrome around an article: section links and search in the sti
 
 ## Accessibility
 
-- Semantics: headings are real `h1`–`h4` (`DocHeading`) in source order with unique ids; lists are `ul` / `ol`;
+- Semantics: headings are real `h1`–`h4` (`DocHeading`) in source order with unique ids; lists are `ul` / `ol`; a pipe table renders as the Azion UI `Table` (`role="table"`, `columnheader` and `cell` roles, bordered, li…
 - Keyboard map: no keyboard handling of its own; links, heading anchors, tabs, accordions and code copy buttons are the mounted components' and follow their maps.
 - Links: an external link announces `(opens in a new tab)` through a visually hidden suffix; link text is the author's.
 - Pattern: native document semantics; no WAI-ARIA APG widget of its own.
@@ -1853,7 +1849,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 
 # Doc Page Header
 
-> The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool: or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
+> The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool, or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
 
 - Import: `import DocPageHeader from '@aziontech/ui/doc-page-header'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -1991,7 +1987,7 @@ Use the full masthead at the top of a docs page: trail, title, deck and the meta
 
 - Import: `import DocPager from '@aziontech/ui/doc-pager'`
 - Category: docs · Surface: docs · Structure: monolithic
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 
 ## When to use
 
@@ -2616,7 +2612,6 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## States
 
-- Visual states: `default`
 - `data-columns` and `data-mobile-columns` on the grid mirror the track counts it lays out at each breakpoint
 - `data-flush` on the grid mirrors `flush`, and is what withholds its own outer rules
 - `data-span` and `data-rows` on each cell mirror its props and drive the tracks it claims from `md` up
@@ -2685,7 +2680,7 @@ Use for a set of equal claims on a marketing band: four cells at the default sin
 
 # Card Grid
 
-> The responsive cell grid of the page language, in three registers: spaced cards separated by real gutters, a hairline box grid whose internal rules are the gaps themselves, and a framed grid whose cells are real `registration-frame` elements. The `frame` register is the one that composes: each `CardGrid.Cell` draws its own rules and corner marks and carries its own fill, so the grid needs no background trick and nests flush inside a column that already owns the outer edges.
+> The responsive cell grid of the page language, in three registers. They are spaced cards separated by real gutters, a hairline box grid whose internal rules are the gaps themselves, and a framed grid whose cells are real `registration-frame` elements.
 
 - Import (dot notation): `import CardGrid from '@aziontech/ui/card-grid'`
 - Root only (tree-shakeable): `import CardGridRoot from '@aziontech/ui/card-grid-root'`
@@ -2700,8 +2695,8 @@ Use for a set of equal claims on a marketing band: four cells at the default sin
 
 ## Do
 
-- **Do** hand the grid however many cells the content has. The default `balanced` layout takes the fewest rows `columns` allows and the narrowest track count that keeps them, so a count that splits evenly fills every row; a short last row keeps the track width and starts at the start edge, its trailing tracks left empty, as azion.com lays out its grids (compliance badges, the use-case grid). Under `columns: 3` that is 1 > one full-width cell, 2 > halves, 3 > thirds, 4 > 2 × 2, 5 > 3 + 2, 6 > 3 + 3, 7 > 3 + 3 + 1; under `columns: 4`, 4 > four across, 5 > 3 + 2, 6 > 3 + 3, 7 > 4 + 3; under `columns: 5`, 5 > five across. Below `lg` the same rule runs against two columns (`sm`) and against `mobileColumns` (phone), so 4 cells are 2 × 2 on a tablet and four across from `lg`.
-- **Don't** pick `columns` from the item count or pad the list with placeholder cells. `columns` is the most a row may hold, not how many it must; the track count already drops to the even split (2 > halves, 4 > 2 × 2), and a short last row is never stretched across the empty tracks: a stretched last cell reads as a different, wider card.
+- **Do** hand the grid however many cells the content has. The default `balanced` layout takes the fewest rows `columns` allows and the narrowest track count that keeps them, so a count that splits evenly fills every row; a short last row keeps the track width and starts at the start edge, its trailing tracks left empty, as azion.com lays out its grids (compliance badges, the use-case grid). Under `columns: 3` that is 1 → one full-width cell, 2 → halves, 3 → thirds, 4 → 2 × 2, 5 → 3 + 2, 6 → 3 + 3, 7 → 3 + 3 + 1; under `columns: 4`, 4 → four across, 5 → 3 + 2, 6 → 3 + 3, 7 → 4 + 3; under `columns: 5`, 5 → five across. Below `lg` the same rule runs against two columns (`sm`) and against `mobileColumns` (phone), so 4 cells are 2 × 2 on a tablet and four across from `lg`.
+- **Don't** pick `columns` from the item count or pad the list with placeholder cells. `columns` is the most a row may hold, not how many it must; the track count already drops to the even split (2 → halves, 4 → 2 × 2), and a short last row is never stretched across the empty tracks: a stretched last cell reads as a different, wider card.
 - **Don't** reach for `layout="fixed"` to fix a count: keep it for tiles whose width must not change from row to row, square logo tiles, a cell that spans rows (`customer-use-cases-section`) or columns (`subject-grid-section`'s closing cell), a floor that keeps its track count whatever it holds (`network-section` benefits), a wall that overrides the track count. Anything else that wants unequal cells belongs in `bento-grid`.
 - Prefer `frame` over `divider` for new work. The hairline register depends on every child filling its own background; the framed register draws real rules, so a cell that forgets its fill still reads correctly, and the corner marks come with it.
 - Give every child of a `divider` grid its own background fill, or the gap trick has nothing to show through and the whole band goes the colour of the rule.
@@ -2732,7 +2727,7 @@ Use for a set of equal claims on a marketing band: four cells at the default sin
 | `mobileColumns` | `CardGridMobileColumns` | `1` | How many columns the grid holds below the small breakpoint. |
 | `dividerColor` | `CardGridDividerColor` | `'default'` | Weight of the hairline rules in the `divider` register. |
 | `flush` | `boolean` | `false` | In the `frame` register, the surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge. |
-| `layout` | `CardGridLayout` | `'balanced'` | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 > halves, 4 > 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 > 3 + 2, 7 > 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
+| `layout` | `CardGridLayout` | `'balanced'` | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 → halves, 4 → 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 → 3 + 2, 7 → 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
 
 ## Slots
 
@@ -2756,7 +2751,6 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## States
 
-- Visual states: `default`
 - `data-variant` carries the register
 - `data-columns` carries the large-breakpoint column count
 - `data-mobile-columns` carries the small-breakpoint column count
@@ -2867,7 +2861,6 @@ Use for a row of features on a framed marketing band: three cells in the `frame`
 
 ## States
 
-- Visual states: `default`
 - `data-width` carries the resolved width key
 - `data-bordered` present when the vertical rules are drawn
 - `data-padded` present when the column pads its own content
@@ -2964,7 +2957,6 @@ Use as the page frame for stacked bands. Here two of them sit inside the column:
 
 ## States
 
-- Visual states: `default`
 - `data-align` carries the header layout
 - `data-divided` present when the top rule is drawn
 - `data-padded` present when the body is padded
@@ -3065,7 +3057,6 @@ Use for one section of a page: a header row divided from the body by one hairlin
 
 ## States
 
-- Visual states: `default`
 - `data-align` mirrors the `align` prop: `start` | `center` | `split`
 - `data-size` mirrors the `size` prop: `small` | `medium` | `large`
 - `data-framed` present when the header draws its own frame and padding
@@ -3153,7 +3144,6 @@ Use to open a section: eyebrow, headline and description, centered (`align="cent
 
 ## States
 
-- Visual states: `default`
 - `data-borders` carries the RESOLVED, space-separated logical side list (`top`, `end`, `bottom`, `start`; `flush` already subtracted), or `none`; a deprecated physical value is written as its logical name
 - `data-marks` carries the RESOLVED, space-separated logical corner list (`top-start`, `top-end`, `bottom-start`, `bottom-end`), or `none`
 - `data-hatch` present when the hatch texture is drawn, or when a consumer sets it: a component that paints its own texture inside the frame keeps the attribute on this root
@@ -3260,7 +3250,7 @@ Use to frame one block of content on a page: all four rules plus the corner regi
 
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
-- Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus.
+- Keyboard map: `Tab` runs through the skip link, the bar, the page and the footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes a…
 - Route announcement: after an in-site route change remounts the `<main>`, the layout focuses the first `h1` of the new page one frame after render (after the palette returned focus), adding `tabindex="-1"` when missing…
 
 ## Examples
@@ -3430,7 +3420,6 @@ Use for the chrome around a marketing page of sections: SiteHeaderSection with a
 
 ## States
 
-- Visual states: `default`
 - `data-size` mirrors the `size` prop: `small` | `medium` | `large`
 - `data-hatch` present when the hatch texture is drawn; the texture layer itself is addressable at `spacer__hatch`
 
@@ -3523,7 +3512,6 @@ Use for the ordinary break between two sections of a framed page: one `size="med
 
 ## States
 
-- Visual states: `default`
 - `data-sticky` mirrors the `sticky` prop and is what pins the bands: from `lg` up each band is `position: sticky`, its `top` the site header's height plus one `var(--spacing-md)` step per band before it.
 - `data-flush` mirrors the `flush` prop; the first band's frame then draws no top rule
 - Each band is a `registration-frame` with its top and bottom rules and no marks of its own.
@@ -3643,7 +3631,7 @@ Use for a run of product bands on a marketing page: three `MediaSplit` bands at 
 
 ### Default
 
-Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. The three backdrops come from the design sample's banners; each is decorative and holds a still frame under reduced motion.
+Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. Each backdrop is decorative and holds a still frame under reduced motion.
 
 ```vue
 <script setup>
@@ -3749,7 +3737,6 @@ Use `map`, the default, in a hero's `background` slot when the copy should stand
 
 ## States
 
-- Visual states: `default`
 - Register: `data-variant="panel" | "split" | "lead" | "primary" | "announcement"` on the root
 - The band holds no state of its own; controls composed into `actions` / `aside` keep theirs
 
@@ -3930,7 +3917,6 @@ Use `name` when the library already has the diagram you need, here the AI Gatewa
 
 ## States
 
-- Visual states: `default`
 - Each answer is closed on load; open state is owned by the composed `accordion`
 - Empty: when `items` is empty the band renders no answer list and no frame
 
@@ -4189,7 +4175,6 @@ The root `Hero` owns the band: the full-bleed section, the capped column, the bo
 
 ## States
 
-- Visual states: `default`
 - `data-variant` carries the band's height mode (`band` or `screen`)
 - `data-width` carries the resolved width key
 - `data-bordered` present when the bottom rule is drawn
@@ -4325,7 +4310,6 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`
 - `data-columns` and `data-mobile-columns` on the block mirror the track counts it lays out at each breakpoint
 - `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answer…
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them
@@ -4933,7 +4917,6 @@ Use it to walk a reader through a few claims that share one media frame as they 
 
 ## States
 
-- Visual states: `default`
 - The `src` image decodes off the main thread and loads lazily (`loading="lazy"`, `decoding="async"`); `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a band whose image is the page's l…
 - `data-variant` mirrors the `variant` prop and drives which column the media occupies
 - `data-media` is present when the band has media (either `src` or the `media` slot), and is what switches the band between one and two columns
@@ -4957,6 +4940,7 @@ Use it to walk a reader through a few claims that share one media frame as they 
 
 - Keyboard map: none of its own, `Tab` reaches the controls placed in the `actions` slot, in DOM order, which is the copy column first at every width, then the media cell's link when `mediaHref` is set.
 - ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the image carries `alt`, and an image given no `alt` is marked `aria-hidden` rather than announced as an unnamed graphic.
+- Reduced motion: the two hover transitions carry `motion-reduce:transition-none` (the chevron) and `motion-reduce:before:transition-none` (the cell fill); nothing else moves.
 
 ## Examples
 
@@ -5191,7 +5175,6 @@ Use it for up to three peer claims that share one media frame. The tabs sit at t
 
 ## States
 
-- Visual states: `default`
 - The `src` image decodes off the main thread and loads lazily (`loading="lazy"`, `decoding="async"`); `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a tile whose image is the page's l…
 - `data-variant` carries the register, and is what moves the inset from the frame to the tile
 - `data-media` mirrors whether the frame holds any media
@@ -5296,7 +5279,6 @@ Use it for one framed picture with its caption under it: `variant="frame"`, the 
 
 ## States
 
-- Visual states: `default`
 - Register: `data-variant="inline" | "signed" | "highlight"` on the root
 - No mark is rendered when neither `logo` nor the `mark` slot is given, and the quotation moves up to lead the block
 - No `figcaption` is rendered when neither `name` nor `jobTitle` is given
@@ -5528,7 +5510,7 @@ Use it to let several clients speak in one band, one quotation on screen at a ti
 
 # Site Page
 
-> , submission? }`) and renders each entry with the page section published at `@aziontech/ui/<_id>`, binding `props` onto it.
+> The page renderer of the marketing site: it takes a page as data and draws each section by name., submission?
 
 - Import: `import SitePage from '@aziontech/ui/site-page'`
 - Category: marketing · Surface: site · Structure: monolithic
@@ -5752,7 +5734,6 @@ Use SitePage to render a page from data, here a short product page: an opening `
 
 ## States
 
-- Visual states: `default`
 - `data-size` mirrors the `size` prop and drives the figure's type scale
 - Empty: when `items` is empty the band renders no cells and draws no frame: a marketing proof band with nothing to prove is absent from the page, not an `empty-state`
 
@@ -7000,7 +6981,6 @@ Use the band to show customers as the home page does: two customer stories in th
 
 ## States
 
-- Visual states: `default`
 - Header: with a `title` the band opens on the shared section header (eyebrow and headline) above the client cards; without one the cards open the band
 - Empty: when no item carries `text` the band renders nothing; an item without `text` is skipped, and the `v-model` index counts the quotes that remain
 - The active quote, its progress and the tab keyboard model belong to `quote-tabs`; `autoplay`, `autoplayInterval` and `v-model` are passed straight through to it
@@ -7249,7 +7229,6 @@ Use the band for a few success stories side by side: three equal columns, each m
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the call-to-action layout and the closing frame height
 - `primary`: the call to action takes its `primary` register with a pixelated `texture` in its `background` slot; its waves stop under reduced motion (owned by `texture`)
 - `frame`: only the tall closing frame renders, whatever the copy; `hatch` does not apply
@@ -7352,7 +7331,6 @@ Use the `panel` close, the default, to end a solution page: the eyebrow, the hea
 
 ## States
 
-- Visual states: `default`
 - A support cell is one of `full`, `partial` or `none`, mirrored on the glyph's `data-support`.
 
   | Level     | Glyph                | Colour                |
@@ -7698,7 +7676,7 @@ Use the band to list certifications, as the marketing site places it: the certif
 
 - Import: `import ConnectorsSection from '@aziontech/ui/connectors-section'`
 - Category: section · Surface: site · Structure: monolithic
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 
 ## When to use
 
@@ -7942,7 +7920,6 @@ Use `variant="console"` (the default) to show a product in its console: a Consol
 
 ## States
 
-- Visual states: `default`
 - Empty: with neither `lanes` nor `channels` the band renders nothing but its root
 - Empty frame: with neither lanes nor channels the frame is left out; lanes alone or channels alone still draw one frame
 - A lane's action, secondary action and status link render only when given, in that order
@@ -8134,7 +8111,6 @@ Use it in a hero's actions row to hand over one shell command: the `$` prompt an
 
 ## States
 
-- Visual states: `default`
 - Empty: when `items` is empty the band renders nothing (not the title cell, not the frame) because a use-case band with no use cases is absent from the page, not an `empty-state`
 - The title cell spans two rows from `lg`, so four items fill a three-column grid exactly
 - An item with `href` renders its `feature-item` as a link to it, its headline closing on a trailing arrow; items without one stay plain cells
@@ -8143,7 +8119,7 @@ Use it in a hero's actions row to hand over one shell command: the `$` prompt an
 ## Accessibility
 
 - Keyboard map: `Tab` reaches the action link, then each linked use case in order; `Enter` follows it.
-- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band > use cases.
+- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band → use cases.
 
 ## Examples
 
@@ -8302,8 +8278,8 @@ Use it to answer a page's common questions, here the Retail page's. An answer ca
 ## Do
 
 - Four to six items; the stack needs enough steps to earn the scroll.
-- Give every item a `scene`, a `code` sample or an `illustration`; it is the pinned picture on large screens and the tile media on small ones. On a product page prefer a `scene` naming a `ConsoleMockup` (`{ component: 'ConsoleMockup', props: { name } }`): it shows the console itself. Give a workload screen (`workloads-list`, `workload-topology`, `workload-domains`, `workload-rollout-rows`) `width: 600` so it fills the pinned pane near its true size; at its own 860 design width it shrinks to about two thirds and its table text cannot be read.
-- Describe illustration scenes as pictures of the product; only a `ConsoleMockup` scene is the console itself.
+- Give every item a `scene` or a `code` sample; it is the pinned picture on large screens and the tile media on small ones. On a product page prefer a `scene` naming a `ConsoleMockup` (`{ component: 'ConsoleMockup', props: { name } }`): it shows the console itself. Give a workload screen (`workloads-list`, `workload-topology`, `workload-domains`, `workload-rollout-rows`) `width: 600` so it fills the pinned pane near its true size; at its own 860 design width it shrinks to about two thirds and its table text cannot be read.
+- Illustrations are deprecated: a new item takes a `scene` or a `code` sample, and `illustration` stays only for pages that already use one. Describe such a drawing as a picture of the product; only a `ConsoleMockup` scene is the console itself.
 - Keep `action` to a short label such as "Docs": it sits under the step copy at the small size.
 
 ## When not to use
@@ -8335,7 +8311,6 @@ Use it to answer a page's common questions, here the Retail page's. An answer ca
 
 ## States
 
-- Visual states: `default`
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
 - A tile runs its title into the description, so below the large breakpoint a title with no closing punctuation gets a period; the large layout sets the same title as a heading, as written
 - Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell.
@@ -8446,7 +8421,7 @@ Use it to walk through a product's features one screen at a time, as the Workloa
 ## Do
 
 - Keep to three tabs; tabs past the limit are not rendered.
-- Give every tab an `illustrationLabel` saying what its picture shows.
+- Give the band a `scene` or each tab its `code`; `illustration` is deprecated and stays only for pages that already use one. A tab that still has an illustration takes an `illustrationLabel` saying what the picture shows.
 - Use tab `code` when the feature is an API a developer reads; keep each file short enough to read in the stage. Set `copyAriaLabel` to say what the copy button copies.
 - Use the band `scene` when one console widget plays a different beat per tab (`{ component: 'ConsoleMockup', props: { name: 'functions-start' } }` with tab `value`s naming its tabs); give every tab a `value` then.
 
@@ -8601,7 +8576,6 @@ Use it to show a few features one tab at a time, as the Observability band does:
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the column count and the frame marks
 - Empty: when `tiles` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set
@@ -8669,7 +8643,7 @@ Use `variant="artwork"` (the default) for the reasons a home page gives: the ove
 ## Do
 
 - Give each item an `action` (a link), a `copy` (text to put on the clipboard), or both when the reader may want the docs and the prompt.
-- On a product page give each item a `scene` naming a `ConsoleMockup` fragment (`{ component: 'ConsoleMockup', props: { name } }`); keep `illustration` for cells with no console to show.
+- On a product page give each item a `scene` naming a `ConsoleMockup` fragment (`{ component: 'ConsoleMockup', props: { name } }`). `illustration` is deprecated: keep it only on a page that already uses one.
 - Keep `copy.text` self-contained; it is what the reader pastes into their agent.
 - Set `anchor` when a hero button scrolls to this band.
 
@@ -8707,7 +8681,6 @@ Use `variant="artwork"` (the default) for the reasons a home page gives: the ove
 
 ## States
 
-- Visual states: `default`
 - Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
 - A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the state and its timer be…
@@ -9122,7 +9095,7 @@ Use it for a page whose job is a form, such as the Contact page. Submit with a r
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. A `ConsoleMockup` or console scene fills its host, so give it a host with a height. |
+| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). A `ConsoleMockup` or console scene fills its host, so give it a host with a height. |
 | `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. A `ConsoleMockup` or console scene placed directly in it gets a window of its own: 20rem tall, 30rem from `md`, capped at `--container-3xl` and centered. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## Assets
@@ -9133,7 +9106,6 @@ Use it for a page whose job is a form, such as the Contact page. Submit with a r
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the hero's height, width, backdrop and the copy alignment
 - `data-title-measure="narrow"` on the root when the headline is set on the derived measure (`titleLength: 'short'` in the `center`, `title-band` and `center-band` layouts); the root then carries `--hero-section-title-c…
 - Copy column: `--container-2xl` in `center`, `center-band`, `compact-band` and `copy-on-top-art` (`--container-3xl` with `titleLength: 'long'`, which `copy-on-top-art` ignores), `--container-4xl` in `title-band`, `--co…
@@ -9831,7 +9803,7 @@ Use it to show the latest few records with a way into the full list, as the Care
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `LogoWallSectionVariant` | `'wall'` | Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band (the design sample's QuoteBand) and needs no logos. |
+| `variant` | `LogoWallSectionVariant` | `'wall'` | Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band and needs no logos. |
 | `quoteVariant` | `LogoWallSectionQuoteVariant` | `'signed'` | Register of the quote in the `quote` layout: the featured `highlight` or the band-sized `signed` sentence. |
 | `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
 | `eyebrow` | `string` | `''` | Eyebrow above the section title. |
@@ -9844,7 +9816,6 @@ Use it to show the latest few records with a way into the full list, as the Care
 
 ## States
 
-- Visual states: `default`
 - Empty: when `logos` is empty the band renders nothing
 - Each mark is a `ThirdPartyLogo` carrying `data-treatment` (the `logoTreatment`, default `color`), `data-variant`, `data-artwork` and `data-route` (`pair`, `single` or `wordmark`), so the theme-following inks are drive…
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
@@ -10019,7 +9990,6 @@ Use `variant="wall"` (the default) for the customers band: the overline and head
 
 ## States
 
-- Visual states: `default`
 - `size` is forwarded to the media split and drives its type scale and copy alignment
 - Empty: when `title` is empty the band renders nothing but its root; with no media set (or only a `Diagram` scene) the media cell is omitted and one development warning names the band
 - With exactly one action the band is a link to that action's `href` (unless `linked` is `false`, or the action opens a new tab with `target: '_blank'`, so the band never opens the button's destination in a different ta…
@@ -10268,7 +10238,6 @@ Use the stack when a page walks through several claims, each beside its own pict
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop and selects the layout (`outcomes`, `benefits`, `stats` or `globe`)
 - Globe layout props: it draws `eyebrow`, `title`, `description`, `benefits`, `outcomes` and `autoplayInterval`, and ignores `claimsEyebrow`, `claims` and `stats`; the outcomes close the band under the stage as the `out…
 - Globe stage: the globe enters (fades in and grows from 96 %) once a fifth of the stage is on screen, carrying `data-in-view`, and loses it when the stage leaves the screen entirely; it turns one full turn every 40 sec…
@@ -10631,7 +10600,6 @@ Use the band to show a place and its people in moving photographs, as the career
 
 ## States
 
-- Visual states: `default`
 - The highlighted plan carries the accent bar and the secondary button; the others carry an outlined button
 - Every plan's action sits at the foot of its header cell (the cell fills the header row, the button takes `mt-auto`), so the actions line up across columns whatever the length of each description
 - Below the large breakpoint only the picked plan's column shows (`data-folded` on the others); the picker opens on the highlighted plan, or the first
@@ -10765,7 +10733,6 @@ Add a plan `description` under each name to say who the plan is for, and a band 
 
 ## States
 
-- Visual states: `default`
 - One column per group from the large breakpoint, up to four (`link-directory`'s `columns` is 2, 3 or 4), one column below the small one; the column layout is `link-directory`'s own
 - No empty cell: a single group spans the whole row (`data-span="full"`), and with three groups the third spans both columns between the small and the large breakpoints (`data-span="pair"`), so the rule colour never sho…
 - Header: with a `title`, the section title renders the eyebrow and the description that are set around the headline; without one, no header renders
@@ -10892,7 +10859,6 @@ Use the directory to list every product of the platform by group, as Home places
 
 ## States
 
-- Visual states: `default`
 - The picked period selects each plan's price; a plan with no price for it falls back to its period-less price
 - Price change: every card is `animated`, so a period switch fades the old price out and the new one in (the card's reduced-motion fallback swaps it in place)
 - Terms: the line under the price is the price's `details`, else the plan's `description`, else empty
@@ -11111,7 +11077,7 @@ Use the band to set the plans side by side on a pricing page: Hobby, Pro and Ent
 ## States
 
 - Renders nothing without a title or steps.
-- Cards are `data-theme="dark"` in both themes (the sample's design).
+- Cards are `data-theme="dark"` in both themes.
 - `data-pinned` on the root mirrors `pinned`.
 
 ## Accessibility
@@ -11354,7 +11320,6 @@ Use the band to show what analysts say about the product, as the analyst-recogni
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop on the footer
 - The Azion mark opens the bottom bar at every width, in the footer's `brand` slot
 - The status indicator sits in the footer's `status` slot and the language select in its `language` slot; below `md` they share the bottom bar at its two ends, from `md` they sit side by side at its end
@@ -11923,7 +11888,6 @@ Use the header as the site's navigation: four mega-menus, the Pricing link and t
 
 ## States
 
-- Visual states: `default`
 - Visual state `with-header`: with a `title` the band opens on the shared section header (eyebrow, headline, description, and the primary and outlined secondary buttons), laid out by `titleAlign` and stepped by `size`;…
 - Frame: the figure row's registration frame draws a mark on all four corners
 - Empty: when `items` is empty the band renders nothing, a proof band with nothing to prove is absent from the page
@@ -11967,7 +11931,7 @@ Use the band to back a claim with a few headline figures, as the reach section o
 
 - Import: `import StepsListSection from '@aziontech/ui/steps-list-section'`
 - Category: section · Surface: site · Structure: monolithic
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 
 ## When to use
 
@@ -11980,7 +11944,7 @@ Use the band to back a claim with a few headline figures, as the reach section o
 
 - Name each stage with a noun phrase and keep its sentence to one line of intent.
 - Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.
-- `descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.
+- The header keeps its default measure; there is no prop for the description's width.
 - Set `ariaLabel` to name the list for screen readers ("Hiring process stages").
 - With `variant="card"`, use three, four or six stages: the row takes three or four cards, whichever leaves fewer empty cells in the last row, and a name of one or two words reads best on a card.
 
@@ -12265,7 +12229,6 @@ Use the index to let readers search and filter a library of customer stories: ty
 
 ## States
 
-- Visual states: `default`
 - Up to three columns from the large breakpoint, one below the small one.
 - Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
@@ -12392,7 +12355,6 @@ Use the band for a library of subjects with their articles, as the Learning Cent
 
 ## States
 
-- Visual states: `default`
 - Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them, and stretches to the height of the copy b…
 - A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hoverin…
 - A card without an `href` is not interactive: no hand pointer, no hover light

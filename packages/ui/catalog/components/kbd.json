@@ -40,7 +40,7 @@
    "type": "'' | 'ctrl' | 'alt' | 'shift' | 'escape' | 'enter' | 'space' | 'tab' | 'backspace' | 'delete' | 'return' | 'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight'",
    "default": "''",
    "required": "false",
-   "doc": "Named key printed from the locale catalog (`escape` > `Esc`, `enter` > `Enter`); the slot still renders after it."
+   "doc": "Named key printed from the locale catalog (`escape` → `Esc`, `enter` → `Enter`); the slot still renders after it."
   },
   {
    "name": "keys",

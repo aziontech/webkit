@@ -1,6 +1,6 @@
 # ShellDocs (`shell/shell-docs`)
 
-> The documentation shell is `DocLayout`, composed once around the app's router view: this block's primary is the app's `App.vue` and every variant is a page body (an `<article>` only, with no header, rail, outline or footer of its own) that renders inside it. The layout owns the chrome and the DOCUMENT scrolls: a sticky docs header (the Azion Docs mark, the section links from `sections`, the search field that opens the ⌘K palette of every navigation page, and the `actions` slot with the GitHub `IconButton` and the Console `Button`), a sticky navigation rail from `lg` built from the `navigation` data (groups of rows with in-app `href`s followed with the router, inline subsections as `children`, the current row following the route) with the `ThemeSwitcher` in its `navigation-footer` slot and a drawer opened from the header below `lg`, the page in the layout's single main landmark, the sticky On this page rail from `xl` filled by the page itself (every `DocHeading` with an `anchor` at level 2 or 3 registers with the layout, in document order, and is tracked as the reader scrolls), the GitHub and Community `outline-groups` and a `DocCallToAction` in its `aside` slot (both shown only on pages with an outline), and the `Footer` (`variant="content"`) in the `footer` slot under the article, between the two rails; the primary's footer carries the columns, then one bottom bar with the brand and the social links at the start and the status and language at the end, stacked below `md`, in CSS. No page wraps its article in a scroll area, a full-height frame or a layout of its own. The primary's stand-in page, in its default slot, is a short guide (`DocPageHeader`, then `DocProse` with anchored `DocHeading` sections); replace it with `<RouterView />`. Six variants are page bodies built from the documentation parts only: Article is a tutorial (First deploy) with breadcrumb, last updated and meta actions, a `DocCardGroup` chooser of paths, `DocCallout` tips, `DocSteps` with `CodeBlock` commands, a `DocPrompt`, Next steps, Related resources as `DocItem` rows in a `RegistrationFrame`, and `DocPreviousNext`; Reference is a product reference page (an info callout, two actions, the request path as a `Diagram` in a `DocFrame`, a JSON `CodeBlock`, a term list); Landing is the documentation home, whose headings carry no anchor so no outline rail shows: a `DocHero` with `Get started` and the `CopyPromptButton`, a `DocAgentCard` above the Console, CLI and API `DocCard`s, objectives, ready-made templates in their brand colours, Stop attacks, compliance, Follow along and the pager forward; Topic is any other page of the tree, rendered from one `topics` record (`sampleTopics` in `sample.ts`): the masthead with its parent chain as the breadcrumb, an In this section card grid of its child pages, Related pages and the pager; AgentSetup is the index of agent setup pages: a `Tabs` picker filtering `DocCard`s of coding agents by workflow, a comparison `DataTable` with check marks and `Tag`s, a legend `DocCallout` and a glossary of `DocCard` grids; AgentGuide is one agent's setup page: a masthead with the agent mark, fact `Tag`s and links, `DocSteps` with `DocCodeGroup` commands and `DocMarkdown` bodies, the MCP tools `DataTable`, CLI and context-file code, `DocItem` rows, `DocPrompt`s, tip callouts, FAQ and troubleshooting `DocAccordionGroup`s and the other agents grid.
+> The frame of a documentation site: the bar with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes. Each state is one kind of page inside it. Use it for every docs page; marketing pages use `shell/shell-site`.
 
 - Surface: docs
 - Source: `blocks/shell/shell-docs/shell-docs.vue` in `@aziontech/ui`
@@ -74,7 +74,32 @@ In the footer's language slot: `variant="ghost"`, the compact round flag and lan
 
 ## Data
 
-In full on the API page: [shell-docs/api.md](shell-docs/api.md#data).
+The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn`, `ShellDocsFooterLink`, `ShellDocsSocial` and `ShellDocsStatus` are exported from `shell-docs.vue`). A prop left out shows nothing, never a sample; `variants/preview.vue` passes the tree, the footer and the status of `sample.ts`, so the app may delete both. The theme follows `useColorMode`, the same store as the rest of the app.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `sections` | `DocLayoutSection[]` | The top-bar sections. Left out, the bar shows none. |
+| `navigation` | `DocLayoutNavGroup[]` | The sidebar tree. Left out, the rail has no rows. |
+| `outlineGroups` | `DocTableOfContentsGroup[]` | The link groups under the table of contents. Left out, none show. |
+| `footerColumns` | `ShellDocsFooterColumn[]` | The footer's link columns, each link a `{ label, href }`. Left out, none show. |
+| `socials` | `ShellDocsSocial[]` | The footer's social profiles. Left out, none show. |
+| `status` | `ShellDocsStatus \| null` | The system status the footer reports, from the app's status source. Left out or `null`, none shows. |
+| `languages` | `LanguageSelectOption[]` | The languages the footer's picker offers. Left out or empty, English and Portuguese (Brazil) render. |
+| `labels` | `ShellDocsLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:language` | `string` | The language picked in the footer, `en` by default. |
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `search-select` | `(event, value)` | A palette entry of the `search` slot was chosen; `value` is the value of that entry. |
+
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `default` |  | The page body: the route's article; a stand-in guide renders while it is empty. |
+| `search` | `{ query: string }` | Palette groups of the app, listed before the navigation pages. |
+
+The Article, Reference, AgentSetup and AgentGuide page bodies emit `action-click` with the DOM event and the pressed control of the masthead's meta line (`copy`, `markdown`, or the `agent-setup` link). The app serves the Markdown: on `copy` it puts the page's Markdown on the clipboard and says so, on `markdown` it opens the page's `.md` address.
+
+Every page of the tree is a `ShellDocsTopic` record (`href`, `title`, `description`, `icon`, `parent`), and `sampleTopics` lists one for every docs path the samples link to. The Topic page body takes the list in `topics` and renders one of them by `href`; a path that is not in the list renders nothing: an app routes `/docs/:page+` to it after its written pages, looks the path up in the same list, and keeps every docs link on a real page.
 
 ## Do
 
@@ -135,12 +160,12 @@ In full on the API page: [shell-docs/api.md](shell-docs/api.md#data).
 ## Variants
 
 - `Default` — primary (the files below)
-- `Article` — A tutorial page body for the docs layout: masthead with breadcrumb and meta actions, a chooser of paths, callouts, steps with commands, an agent prompt, Next steps, Related resources and the pager; its anchored DocHeadings fill the layout's outline, with the GitHub and Community groups and a DocCallToAction under it.
-- `Reference` — A product reference page body for the docs layout: an info callout, two actions, the request path as a Diagram in a DocFrame, a JSON CodeBlock, a term list and a two-column Next steps; its four anchored sections fill the layout's outline.
-- `Landing` — The documentation home as a page body for the docs layout, with no outline (its headings carry no anchor): a DocHero with Get started and the CopyPromptButton (agent marks) and its note, then a DocAgentCard above the Console, CLI and API cards, then objectives, coloured framework templates, Stop attacks, compliance, Follow along and the pager forward.
-- `AgentSetup` — The index of agent setup pages as a page body for the docs layout: a Tabs picker that filters the coding-agent DocCards by workflow, a comparison Table with check marks and Tags, a legend DocCallout, and Workflow, Key concepts and Common tradeoffs DocCard grids; its h2 and h3 sections fill the layout's outline.
-- `AgentGuide` — One agent's setup page as a page body for the docs layout: a masthead with the agent mark, fact Tags and links, Quick start DocSteps with DocCodeGroup commands and DocMarkdown bodies, the MCP tools Table, CLI and CLAUDE.md code, agent-friendly DocItem rows, DocPrompts, tip callouts, FAQ and Troubleshooting DocAccordionGroups and the Other agents grid.
-- `Topic` — Any other page of the docs tree as a page body for the docs layout, rendered from one record of `topics` (path, title, description, icon, parent): the masthead with the breadcrumb built from the parent chain, an In this section DocCardGroup of its child pages, Related pages as DocItem rows of the pages beside it in a RegistrationFrame, and DocPreviousNext to its neighbours; an app routes every docs path it has no written page for to it, so no docs link lands on a not-found page.
+- `Article` — Use for a tutorial: steps with commands, tips, a prompt for an agent and the next steps.
+- `Reference` — Use for the reference page of a product: how it works, a diagram, a rule in JSON and its limits.
+- `Landing` — Use for the documentation home: the ways to start, templates, use cases and compliance.
+- `AgentSetup` — Use for an index of peers people pick from and compare, such as coding agents, SDKs or integrations.
+- `AgentGuide` — Use for the page of one peer of that index: setup steps, its tools, prompts, questions and problems.
+- `Topic` — Use for a page of the tree nobody has written yet: its place in the tree, the pages under it and beside it.
 
 Each variant is the same screen in another state: `get_block("shell/shell-docs", { variant })`, or the file under `blocks/shell/shell-docs/variants/`.
 

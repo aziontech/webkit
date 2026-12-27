@@ -20,7 +20,6 @@
   import { computed, ref } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
-  import { sampleProviders } from './ai-chat.sample'
   import AiChatConnectionStatus from './ai-chat-connection-status.vue'
 
   const props = withDefaults(
@@ -34,6 +33,7 @@
       attachable: boolean
       voice: boolean
       models: PromptInputMenuOption[]
+      providers: PromptInputMenuOption[]
       modes: PromptInputMenuOption[]
       contexts: PromptInputMenuOption[]
       toggles: PromptInputMenuOption[]
@@ -152,7 +152,7 @@
         v-model="modelKey"
         v-model:mode="modeKey"
         v-model:favorite-keys="favoriteKeys"
-        :providers="sampleProviders"
+        :providers="providers"
         :models="models"
         :modes="modes"
         v-model:toggle-keys="toggleKeys"

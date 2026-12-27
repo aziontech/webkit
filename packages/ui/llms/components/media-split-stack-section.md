@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/media-split-stack-section.json
 
 - Import: `import MediaSplitStackSection from '@aziontech/ui/media-split-stack-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [media-split-stack-section.json](media-split-stack-section.json)
 
 It is a page section: the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
@@ -108,14 +109,12 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Icons: the button's trailing chevron mirrors (owned by `button`).
-- Keyboard: unchanged.
 
 ## Responsive
 
 - Container queries: none; `media-split` stacks the media under the copy below `lg`.
 - Narrow (≤ 640 px): one column per band; a widget and an illustration scale down with the cell.
 - Touch: a widget shows its finished state instead of the hover beat; the whole band stays one link.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Examples
 

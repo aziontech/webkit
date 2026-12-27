@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/donut-chart.json
 
 - Import: `import DonutChart from '@aziontech/ui/donut-chart'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [donut-chart.json](donut-chart.json)
 
 ## Usage
@@ -39,7 +40,7 @@ json_url: https://design.azion.run/components/donut-chart.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `DonutChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `DonutChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <DonutChart aria-label="Threats by country" series={[{ "id": "us", "name": "United States", "values": [48210] }]} />
@@ -49,7 +50,7 @@ json_url: https://design.azion.run/components/donut-chart.json
 { "component": "DonutChart", "props": { "series": [{ "id": "us", "name": "United States", "values": [48210] }] } }
 ```
 
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The function props (`formatValue`) and the events stay Vue.
 
 ## When to use
 

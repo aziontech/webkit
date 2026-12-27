@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/site"
 
 > A company website: a home page, pricing, a product page, a blog and a contact form under one header and footer. Every page is drawn from page JSON, so the content changes without touching the layout.
 
-- Install: `npx @aziontech/ui add flow/site` (24 files)
+- Install: `npx @aziontech/ui add flow/site` (25 files)
 - Open: https://design.azion.run/demos/site
 - MCP: `search_demos("website")`
 
@@ -44,16 +44,16 @@ demo_url: "https://design.azion.run/demos/site"
 
 ## Blocks
 
-- [`page/page-home`](../../blocks/page/page-home.md): The site home page as data: `SitePage` renders the page JSON `{ hero, sections }` in `sample.ts`, each entry `{ _id, props }` seeded from its section's site JSON.
-- [`shell/shell-site`](../../blocks/shell/shell-site.md): The website shell: `SiteLayout` composed once in the app around RouterView, so the chrome is never rebuilt per page.
-- [`page/page-pricing`](../../blocks/page/page-pricing.md): The pricing page as data: `SitePage` renders the page JSON in `sample.ts`.
-- [`page/page-product`](../../blocks/page/page-product.md): A product page as data, in the product pattern (SD-22): `SitePage` renders the page JSON in `sample.ts`: a large title-band hero, highlights on its rule, three features, four use cases, the integrations with code, the client quotes, the FAQ and the primary closing band.
-- [`page/page-blog`](../../blocks/page/page-blog.md): The blog list as data: `SitePage` renders the page JSON in `sample.ts`: a medium title-band hero, the featured articles after a small gap, the article index with its category filter, search and Load more, and the newsletter sign-up that closes the page.
-- [`page/page-contact`](../../blocks/page/page-contact.md): The contact page as data: `SitePage` renders the page JSON in `sample.ts`: the sales form opening, the contact channels and the FAQ.
+- [`page/page-home`](../../blocks/page/page-home.md): The home page of a site: what the company does, its solutions, the proof and a closing call to action.
+- [`shell/shell-site`](../../blocks/shell/shell-site.md): The frame of a public website: the bar with its menus, the search palette and the footer, composed once around the app's routes so a page is only its sections.
+- [`page/page-pricing`](../../blocks/page/page-pricing.md): The pricing page of a site: the plan cards, the matrix that compares them, the billing questions and a closing call to action.
+- [`page/page-product`](../../blocks/page/page-product.md): The page of one product on a site: the promise, the highlights, three features, four use cases, the code, the quotes and the questions.
+- [`page/page-blog`](../../blocks/page/page-blog.md): The blog list of a site: the featured articles, the full index with filters and search, and the newsletter form.
+- [`page/page-contact`](../../blocks/page/page-contact.md): The contact page of a site: the sales form first, then the other ways to reach the company and the questions people ask before they do.
 
 ## Files
 
-The command writes 24 files: the pages and shared files below, the copies of 6 blocks and their parts, and one file of routes.
+The command writes 25 files: the pages and shared files below, the copies of 6 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

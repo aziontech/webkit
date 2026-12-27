@@ -1,4 +1,5 @@
 export const ASYNC_SUBMIT_COPY = {
+  unnamedService: 'your service',
   title: (name: string) => `Deploy ${name}`,
   description: (path: string) => `Builds ${path} and publishes it to production.`,
   statusDeploying: 'Deploying',

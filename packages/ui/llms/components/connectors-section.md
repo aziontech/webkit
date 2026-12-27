@@ -1,6 +1,6 @@
 ---
 title: "Connectors Section"
-description: "The \"where we connect\" band of a marketing page: a centered statement with an optional button, framed in the middle of the band, with partner marks set on tiles to either side and a connector routed from each tile int…"
+description: "The \"where we connect\" band of a marketing page."
 import: "@aziontech/ui/connectors-section"
 structure: monolithic
 stability: preview
@@ -15,7 +15,8 @@ json_url: https://design.azion.run/components/connectors-section.json
 
 - Import: `import ConnectorsSection from '@aziontech/ui/connectors-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Available in: Vue app, site pages (page JSON)
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [connectors-section.json](connectors-section.json)
 
 ## Usage

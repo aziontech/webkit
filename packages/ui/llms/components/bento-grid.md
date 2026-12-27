@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/bento-grid.json
 - Import (dot notation): `import BentoGrid from '@aziontech/ui/bento-grid'`
 - Root only (tree-shakeable): `import BentoGridRoot from '@aziontech/ui/bento-grid-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [bento-grid.json](bento-grid.json)
 
 ## Usage
@@ -123,7 +124,6 @@ one cell of the mosaic; owns its own frame, and takes the tracks it claims (`spa
 
 ## States
 
-- Visual states: `default`
 - `data-columns` and `data-mobile-columns` on the grid mirror the track counts it lays out at each breakpoint
 - `data-flush` on the grid mirrors `flush`, and is what withholds its own outer rules
 - `data-span` and `data-rows` on each cell mirror its props and drive the tracks it claims from `md` up

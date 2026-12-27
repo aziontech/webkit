@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-card-group.json
 
 - Import: `import DocCardGroup from '@aziontech/ui/doc-card-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-card-group.json](doc-card-group.json)
 
 ## Usage

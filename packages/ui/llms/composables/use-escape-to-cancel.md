@@ -1,5 +1,7 @@
 # useEscapeToCancel
 
+> Runs a page's cancel action on `Esc`, unless an open overlay or field takes the key.
+
 Composable `@aziontech/ui/use-escape-to-cancel`. The signatures and option tables below are read from its typed source.
 
 ```ts

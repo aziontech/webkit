@@ -2,18 +2,21 @@
   import PromptInput from '@aziontech/ui/prompt-input'
   import { computed, ref } from 'vue'
 
-  import { sampleModels, sampleModes, sampleProviders } from './shell-ai-chat.sample'
   import { SHELL_AI_CHAT_COPY, type ShellAiChatCopy } from './shell-ai-chat.shell-ai-chat-copy'
+  import type { ShellAiChatPickers } from './shell-ai-chat.vue'
 
   export interface ShellAiChatWelcomeProps {
     /** Name the greeting addresses. */
     name?: string
+    /** What the model picker offers. Left out, or with no models, the composer has no picker. */
+    pickers?: ShellAiChatPickers
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ShellAiChatCopy>
   }
 
   const props = withDefaults(defineProps<ShellAiChatWelcomeProps>(), {
     name: '',
+    pickers: undefined,
     labels: () => ({})
   })
 
@@ -24,9 +27,9 @@
   const copy = computed<ShellAiChatCopy>(() => ({ ...SHELL_AI_CHAT_COPY, ...props.labels }))
 
   const prompt = ref('')
-  const model = ref('gemini-4')
-  const mode = ref('medium')
-  const favorites = ref<string[]>(['gemini-4', 'claude-opus'])
+  const model = ref(props.pickers?.model ?? props.pickers?.models[0]?.value ?? '')
+  const mode = ref(props.pickers?.mode ?? props.pickers?.modes?.[0]?.value ?? '')
+  const favorites = ref<string[]>(props.pickers?.favorites ?? [])
   const settings = ref<string[]>([])
   const toggles = computed(() => [
     {
@@ -63,15 +66,18 @@
       <template #end>
         <PromptInput.DictateButton />
       </template>
-      <template #footer>
+      <template
+        v-if="pickers?.models.length"
+        #footer
+      >
         <PromptInput.ModelPicker
           v-model="model"
           v-model:mode="mode"
           v-model:favorite-keys="favorites"
           v-model:toggle-keys="settings"
-          :providers="sampleProviders"
-          :models="sampleModels"
-          :modes="sampleModes"
+          :providers="pickers.providers"
+          :models="pickers.models"
+          :modes="pickers.modes"
           :toggles="toggles"
           :mode-label="copy.effort"
           :mode-description="copy.effortDescription"

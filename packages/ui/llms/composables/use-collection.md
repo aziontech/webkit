@@ -1,5 +1,7 @@
 # useCollection
 
+> Filters, sorts, pages, selects and exports a list or table, in memory or against a server.
+
 Composable `@aziontech/ui/use-collection`. The signatures and option tables below are read from its typed source.
 
 ```ts

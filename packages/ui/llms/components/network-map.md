@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/network-map.json
 
 - Import: `import NetworkMap from '@aziontech/ui/network-map'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [network-map.json](network-map.json)
 
 ## Usage
@@ -40,7 +41,7 @@ json_url: https://design.azion.run/components/network-map.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as the `<NetworkMap>` tag `DocMarkdown` mounts (braced attribute values are JSON, so `region={{"longitude": -40, "latitude": 0, "zoom": 2}}` works), set in a framed 2:1 box because the layer fills its container. The site places it through `network-section` and `backdrop`.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as the `<NetworkMap>` tag `DocMarkdown` mounts (braced attribute values are JSON, so `region={{"longitude": -40, "latitude": 0, "zoom": 2}}` works), set in a framed 2:1 box because the layer fills its container. The site places it through `network-section` and `backdrop`.
 
 ## When to use
 
@@ -108,7 +109,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - The root mirrors `data-projection`, `data-region` (the region name, or `custom` for a view object), `data-density` and `data-fade`; `data-fade` drives the mask that fades the layer out. `data-moving` is present only while the motion plays.
 - The drawing is a `<canvas>` (`data-testid="<testid>__canvas"`) painted on mount, on resize, on a theme change and when a prop changes. The server renders the empty layer; nothing is drawn before the component mounts.
 - Built-in network: 43 hubs and 56 cities across the Americas, Europe, Africa, the Middle East, Asia and Oceania, plus a field of 407 edge locations. `density` is cumulative: `low` the hubs, `medium` adds the cities, `high` adds the edge locations. `traffic` and `labels` follow what `density` lights.

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/cli-terminal-section.json
 
 - Import: `import CliTerminalSection from '@aziontech/ui/cli-terminal-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [cli-terminal-section.json](cli-terminal-section.json)
 
 ## Usage

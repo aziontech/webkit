@@ -4,7 +4,7 @@
   import Item from '@aziontech/ui/item'
   import MultiSelect from '@aziontech/ui/multi-select'
   import RadioGroup from '@aziontech/ui/radio-group'
-  import Select from '@aziontech/ui/select'
+  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
@@ -12,14 +12,14 @@
 
   import { optionLabel } from './edit-resource.option-label'
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
-  import {
-    sampleDeployableMtlsModes as mtlsModeOptions,
-    sampleDeployableRevocationLists as revocationListOptions,
-    sampleDeployableTrustedCas as trustedCaOptions
-  } from './edit-resource.sample'
+  import { deployableMtlsModes } from './edit-resource.resource-options'
   import { useDeployableSettingsContext } from './edit-resource.use-deployable-settings'
 
   export interface DeployableMtlsGroupProps {
+    /** The trusted CA certificates of the account. */
+    trustedCas: SelectOptionItem[]
+    /** The certificate revocation lists of the account. */
+    revocationLists: SelectOptionItem[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -31,9 +31,10 @@
   const { form, saving, armed, missing } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const mtlsModeOptions = computed(() => deployableMtlsModes(copy.value))
 
-  const certificateName = (value: string) => (value ? optionLabel(trustedCaOptions)(value) : '')
-  const crlLabel = (values: string[]) => values.map(optionLabel(revocationListOptions)).join(', ')
+  const certificateName = (value: string) => (value ? optionLabel(props.trustedCas)(value) : '')
+  const crlLabel = (values: string[]) => values.map(optionLabel(props.revocationLists)).join(', ')
 </script>
 
 <template>
@@ -88,7 +89,7 @@
             :description="copy.deployableTrustedCaDescription"
           >
             <Select
-              :options="trustedCaOptions"
+              :options="trustedCas"
               v-model="form.mtls.certificate"
               size="large"
               class="w-full"
@@ -120,7 +121,7 @@
             :description="copy.deployableCrlDescription"
           >
             <MultiSelect
-              :options="revocationListOptions"
+              :options="revocationLists"
               v-model="form.mtls.crl"
               size="large"
               class="w-full"

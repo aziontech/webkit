@@ -148,11 +148,10 @@ the floating card. Teleported to `body`, rendered only while open, positioned by
 - Visible focus: the focus ring belongs to the consumer's link or button.
 - The root wrapper carries `data-slot="hover-card"`.
 - Teleported card: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
-- WAI-ARIA patterns: `hover-card` (content on hover or focus, WCAG 1.4.13). Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `hover-card` (content on hover or focus, WCAG 1.4.13).
 
 ## Right-to-left
 
-- Icons: none.
 - User data: consumer content; wrap names and domains in `<bdi>` inside the card.
 - Placement: `side="start"` / `"end"` and `align="start"` / `"end"` follow the text direction, as in `Popover`: under `rtl`, `start` is the right side and the right edge.
 
@@ -161,7 +160,6 @@ the floating card. Teleported to `body`, rendered only while open, positioned by
 - Container queries: none; the card is between `--container-3xs` and `--container-xs` wide.
 - Narrow (≤ 640 px or a narrow container): the placement flips to the side with room and shifts the card inside the viewport; a long card scrolls inside a height cap.
 - Touch: hover is not available on touch, so a tap follows the trigger's link and the card does not open; the destination page carries the same information (see When NOT to use). Keyboard focus opens the card.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
 

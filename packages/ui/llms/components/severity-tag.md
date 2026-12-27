@@ -1,6 +1,6 @@
 ---
 title: "Severity Tag"
-description: "Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag."
+description: "Use SeverityTag only for a level on the critical to info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag."
 import: "@aziontech/ui/severity-tag"
 structure: monolithic
 stability: ga
@@ -11,10 +11,11 @@ json_url: https://design.azion.run/components/severity-tag.json
 
 # Severity Tag
 
-> Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag. SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
+> Use SeverityTag only for a level on the critical to info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag. SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
 
 - Import: `import SeverityTag from '@aziontech/ui/severity-tag'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [severity-tag.json](severity-tag.json)
 
 ## Usage

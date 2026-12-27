@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/stat-tile-group.json
 
 - Import: `import StatTileGroup from '@aziontech/ui/stat-tile-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [stat-tile-group.json](stat-tile-group.json)
 
 ## Usage
@@ -55,7 +56,7 @@ json_url: https://design.azion.run/components/stat-tile-group.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a `<StatTileGroup>` tag with `<StatTile />` tags inside (`DocMarkdown`, braced attribute values are JSON), and from the site's page JSON as the `StatTileGroup` scene whose `children` are `StatTile` scenes:
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a `<StatTileGroup>` tag with `<StatTile />` tags inside (`DocMarkdown`, braced attribute values are JSON), and from the site's page JSON as the `StatTileGroup` scene whose `children` are `StatTile` scenes:
 
 ```mdx
 <StatTileGroup aria-label="Usage">
@@ -67,7 +68,7 @@ json_url: https://design.azion.run/components/stat-tile-group.json
 { "component": "StatTileGroup", "props": { "ariaLabel": "Usage" }, "children": [{ "component": "StatTile", "props": { "label": "Data transferred", "value": 842, "unit": "GB" } }] }
 ```
 
-The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
+The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). A tile's `formatValue` stays Vue.
 
 ## When to use
 
@@ -110,7 +111,7 @@ The JSON is a scene a band draws by name (a `console-showcase-section` with `var
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): loading, empty, not enough data and a failed load (`error`) are each tile's own; the group keeps every cell's band in line when one cell has no data, so a mixed row never moves. No match: the group has no filter; a page filter that matches nothing reaches each tile as a null `value`.
+- Load states: loading, empty, not enough data and a failed load (`error`) are each tile's own; the group keeps every cell's band in line when one cell has no data, so a mixed row never moves. No match: the group has no filter; a page filter that matches nothing reaches each tile as a null `value`.
 - Visual states: `default` only; loading and empty are each tile's own (`loading`, a null `value`).
 - The group provides an injected context (`StatTileGroupInjectionKey`); a `StatTile` inside it sets `data-grouped`, drops its border, radius and surface, and draws `border-e` + `border-b` as dividers. The inner grid is pulled out by `-me-px -mb-px` and the root clips it (`overflow-hidden`), so the last column's end edge and the last row's bottom edge fall under the card border and every column count gets correct dividers with no `nth-child` rules.
 - The root is also `group/stat-tile-group`: when any cell shows a band (`data-band-shown`, a sparkline or a placeholder), every other cell shows its gray placeholder band too (`data-band-row` on the tile's band), so the labels and figures of a mixed row stay on one line. The group counts those cells (no `:has()`, which restyled pages on scroll) during setup, so server HTML matches.
@@ -121,10 +122,6 @@ The JSON is a scene a band draws by name (a `console-showcase-section` with `var
 - Pattern: a `role="group"` container named by `ariaLabel` when set; each cell stays a `StatTile`, a `role="group"` named by its label, so the reading order is the slot order.
 - Keyboard map: none of its own; focusable content inside the tiles (an info `Tooltip` in `aside`) keeps its own.
 - Dividers are borders, not content; they carry no meaning.
-
-## Right-to-left
-
-- Icons: none.
 
 ## Responsive
 

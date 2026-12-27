@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-card.json
 
 - Import: `import DocCard from '@aziontech/ui/doc-card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-card.json](doc-card.json)
 
 ## Usage
@@ -109,7 +110,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Right-to-left
 
-- Icons: the chevron mirrors; the external-link arrow does not, but its hover nudge moves toward the end edge (`rtl:group-hover:-translate-x-0.5`).
+- Icons: the chevron mirrors; the external-link arrow mirrors too (`rtl:-scale-x-100`), and its hover nudge moves toward the end edge (`rtl:group-hover:-translate-x-0.5`).
 
 ## Examples
 

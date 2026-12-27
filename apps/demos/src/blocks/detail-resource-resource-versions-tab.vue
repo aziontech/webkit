@@ -4,11 +4,11 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
-  import type { ResourceVersionRow } from './detail-resource.sample'
+  import type { ResourceVersionRow } from './detail-resource.resource-types'
   import ResourceVersionsTable, { type ResourceVersionState } from './detail-resource-resource-versions-table.vue'
 
   export interface ResourceVersionsTabProps {
-    /** The versions, newest first; left out, the sample versions render, except while loading. */
+    /** The versions, newest first; left out or empty, the table says there are none yet. */
     versions?: ResourceVersionRow[]
     /** The status of each state key; left out, Deployed, Ready and Archived. */
     states?: Record<string, ResourceVersionState>
@@ -25,7 +25,7 @@
   }
 
   const props = withDefaults(defineProps<ResourceVersionsTabProps>(), {
-    versions: undefined,
+    versions: () => [],
     states: undefined,
     loading: false,
     exportName: 'versions.csv',

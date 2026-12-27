@@ -25,7 +25,7 @@
  "related": [
   "`accordion`: the disclosure primitive this band renders its answers through.",
   "`module-header`: the header for a section whose body is not a question list.",
-  "`registration-frame`: the frame the band is drawn with, applied by whatever assembles the page; the band draws none of its own."
+  "`registration-frame`: the frame the band is drawn with, applied by whatever assembles the page; the band draws none of its own unless `framed` is on."
  ],
  "bestPractices": [
   "`framed` decides who draws the rule. On, the band draws its own registration frame: its bottom rule and the two corner marks on it. Its top edge is `flush`, the bottom rule of the band above it (a `spacer` or a framed section), so the junction keeps one rule and one mark per corner. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.",

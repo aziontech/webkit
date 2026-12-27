@@ -1,6 +1,6 @@
 # CreatePage (`create/create-page`)
 
-> The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. A failed request shows a danger Alert with Try again; after Create the app replaces the route with the new resource and toasts its name, and Cancel and Back register with the app-wide leave guard (`useLeaveGuard`). CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. The Create domain fields are the default content of the page's default slot: another resource passes its own sections there with `values`, `validate` and the copy props (`title`, `description`, `breadcrumb`, `backLabel`, `account`, `errorTitle`), and Save then emits `create`. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Field`, `Input`, `Switch`, `RadioGroup` (`variant="card"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `StatusIndicator`, `toast` and `Button`.
+> The page a first-level resource is created on when its fields fit on one screen: a creation header, stacked sections and a commit card that stays in view. Use it from the Create button of a list. When the fields split into ordered steps, use `create/create-wizard`; inside another resource, `create/create-drawer`.
 
 - Surface: app
 - Source: `blocks/create/create-page/create-page.vue` in `@aziontech/ui`
@@ -53,6 +53,8 @@ Prop: `defaultValues`, `loading`, `error`, `labels`, `title`, `description`, `br
 
 Event: `submit`, `create`, `cancel`, `account`.
 
+Slot: `default`.
+
 ### Your own fields
 
 The Create domain fields (`parts/create-domain-fields.vue`) are the default content of the page's default slot. Another first-level resource reuses the page by passing its own sections in that slot (`#default="{ disabled }"`, where `disabled` is true while `loading`), its reactive `values` for the leave guard, a `validate` that flags its fields, and the copy props; Save then emits `create` instead of `submit`, and the page still owns the header, the heading, the failed-request `Alert`, the leave guard, the shortcuts and the commit bar.
@@ -92,7 +94,16 @@ In full on the API page: [create-page/api.md](create-page/api.md#live-on-api-v6)
 
 ## Copy
 
-In full on the API page: [create-page/api.md](create-page/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb of every form, and `list-href` the module crumb of CreateZone (`/edge-dns`) and CreateService (`/services`); the block links nowhere else.
+- **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
+- **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
+- **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
+- **Row descriptions:** a full sentence with a period, saying what the value does, e.g. "Identifies the domain in this list. It is not the hostname."
+- **Submit:** one verb, e.g. "Save", "Purge", "Deploy". Cancel is always exactly "Cancel".
+- **Required message:** "This field is required."
+- **Invalid message:** what to enter, with an example, e.g. "Enter a valid domain name. Example: example.com."
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no parentheses in labels, no "please".
 
 ## Accessibility
 
@@ -112,7 +123,7 @@ In full on the API page: [create-page/api.md](create-page/api.md#copy).
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and the discard confirm in a toast with Undo, which puts back what was removed and keeps anything imported since. Import in the bar and a paste into Domain name both read a BIND zone file, skip the SOA and nameserver records, keep a quoted `;`, read `$TTL` and record TTLs with units (`1h30m`), lines that reuse the previous owner and values grouped in parentheses, fill an empty Name and Domain name from `$ORIGIN`, and confirm in a toast; a file with no records raises an error toast. The list previews the first 50 records with an "and N more" line, and a re-import skips records already listed.
 - CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with an Owner `Tag` and an Active `StatusIndicator`, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast that names the organization, or in the danger `Alert` of section H with Try again.
 - CreatePurge: a Target band of radio choice cards for the Purge type (the layer is always the cache, so it has no control), an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
-- CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each a `SettingsGroup`, in the same `CreationFrame` as the other forms (page offset, section gap and centred `SaveBar` with Cancel and Save).
+- CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each a `SettingsGroup`, in the same `CreationFrame` as the other forms (page offset, section gap and centred `SaveBar` with Cancel and Save). The groups are General, Delivery settings, Origins, Cache expiration policies and Debug rules; HTTP port 80 is preselected, HTTPS ports are disabled until a protocol with HTTPS is chosen, and the host header is prefilled with `${host}`.
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.
 
 ## Related
@@ -127,11 +138,11 @@ In full on the API page: [create-page/api.md](create-page/api.md#copy).
 ## Variants
 
 - `Default` — primary (the files below)
-- `CreateZone` — Create zone after importing a zone file: Import sits in the bar's leading slot (pasting a zone file into Domain name does the same), Name and Domain name take the zone origin, and a Records section lists each imported record with its type Tag, value and TTL, a Remove per row and a Discard import action in the card footer. The SOA and the nameservers are never imported; each import and failure confirms in a toast, and each Remove and Discard import in a toast with Undo. The Records section previews the first 50 records with an 'and N more' line, and a re-import skips records already listed.
-- `CreateOrganization` — Create organization: General with Name and a Mark picked from six compact RadioGroup card colors (three per row on a phone, one row of six from the small breakpoint) built from semantic tokens, each a marble Avatar seeded by the name, and an In the header preview that follows the name and the color; an Owner row with the signed-in user's Avatar, an Owner Tag and an Active StatusIndicator; First workspace with its name prefilled; and a collapsed Advanced section of Selects. A name already in use is invalid on submit; Save shows its loading state and confirms in a success toast that names the organization, and a failed request shows the danger Alert with Try again under the page title, keeping the values.
-- `CreatePurge` — Create purge: a Target section whose wide row chooses the Purge type with RadioGroup choice cards (the purge always evicts from the cache layer, the one layer API v6 offers), an Arguments section whose monospace Textarea follows the chosen type, a warning Alert, and a bar with only Cancel and Purge, which shows its loading state and confirms in a toast; a failed request shows the danger Alert with Try again under the page title, keeping the values.
-- `CreateService` — A long create, Create service, under a small PageHeader, in five groups of Item rows (General, Delivery settings, Origins, Cache expiration policies and Debug rules, each under an h2) under the centred commit card with Cancel and Save: Name and Address empty, HTTP port 80 preselected, HTTPS ports disabled until a protocol with HTTPS is chosen, and the host header prefilled with ${host}.
-- `RequiredFields` — Create service after Save on the empty form: Name and Address turn invalid with This field is required. under them, and typing into either clears its own error.
+- `CreateZone` — Use when a file can fill the form: a zone file becomes a list of records to review before Save.
+- `CreateOrganization` — Use to create an organization: its name, its mark, its owner and its first workspace.
+- `CreatePurge` — Use for an action that takes a form and runs once: the submit names what it does.
+- `CreateService` — Use for a long form: five groups of rows under the same commit card.
+- `RequiredFields` — Use after Save is pressed with required fields empty: each says so until it is edited.
 
 Each variant is the same screen in another state: `get_block("create/create-page", { variant })`, or the file under `blocks/create/create-page/variants/`.
 

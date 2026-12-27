@@ -21,7 +21,6 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
-  import { sampleMatches } from './view-waf-tuning.sample'
   import { WAF_TUNING_COPY, type WafTuningCopy } from './view-waf-tuning.waf-tuning-copy'
   import AllowDialog from './view-waf-tuning-allow-dialog.vue'
 
@@ -56,7 +55,7 @@
   export type WafTuningLabels = Partial<WafTuningCopy>
 
   export interface WafTuningProps {
-    /** The matched rules for the range. Pass an empty list for a rule set with no match yet. Left out, the sample renders. */
+    /** The matched rules for the range. Empty or left out, the page says no rule matched in the range. */
     matches?: WafTuningMatch[]
     /** The matches are loading: the settings and actions disable and the table shows skeleton rows. */
     loading?: boolean
@@ -131,9 +130,7 @@
     { accessorKey: 'paths', header: copy.value.columnPaths, minWidth: 176 }
   ])
 
-  const source = computed<WafTuningMatch[]>(
-    () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
-  )
+  const source = computed<WafTuningMatch[]>(() => props.matches ?? [])
   const loadFailed = computed(() => props.error !== '')
   const noMatches = computed(() => !props.loading && !loadFailed.value && !source.value.length)
 

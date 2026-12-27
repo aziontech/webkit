@@ -16,6 +16,7 @@ json_url: https://design.azion.run/components/table.json
 - Import (dot notation): `import Table from '@aziontech/ui/table'`
 - Root only (tree-shakeable): `import TableRoot from '@aziontech/ui/table-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [table.json](table.json)
 
 How it works, in full: [table/api.md](table/api.md#overview).
@@ -71,7 +72,7 @@ One import of the root; every structural part is reached via dot-notation (`<Tab
 </template>
 ```
 
-**Three ways in**. `DocMarkdown` renders a docs page's Markdown pipe table as this `Table` (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Body`, `Table.Cell`; bordered, lines wrapping, alignment from `:---:` / `---:`, inline Markdown in cells) in an async chunk, so it looks like an app table. The site uses `listing-table-section`. Sorting, toolbars, cell presets and `DataTable` stay Vue.
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). `DocMarkdown` renders a docs page's Markdown pipe table as this `Table` (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Body`, `Table.Cell`; bordered, lines wrapping, alignment from `:---:` / `---:`, inline Markdown in cells) in an async chunk, so it looks like an app table. The site uses `listing-table-section`. Sorting, toolbars, cell presets and `DataTable` stay Vue.
 
 ## When to use
 
@@ -185,7 +186,7 @@ Props, events and slots, with their types and defaults: [table/api.md](table/api
 
 - Container queries: the root is `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
 - Narrow (≤ 640 px or a narrow container): the grid keeps its columns and scrolls sideways inside the viewport, with the scroll cue on the edge that hides columns; the cell presets truncate their label instead of wrapping, unless the root's `wrapLines` (or `TableCellLink`'s own) lets them wrap.
-- Touch: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer; a `TableCellLink` gets a hit area of at least 44 × 44 px on a coarse pointer. The sort button shows on every sortable column on a coarse pointer, and on hover, focus and the sorted column on a fine pointer; tapping it sorts (the header cell itself is not a control).
+- Touch: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer; a `TableCellLink` gets a hit area of at least 44 × 44 px on a coarse pointer. The sort button shows on every sortable column on a coarse pointer, and on hover, focus and the sorted column on a fine pointer; tapping it, or anywhere in a sortable header cell, sorts.
 - Reflow: a data table is the WCAG 1.4.10 exception for two-dimensional content: the viewport scrolls horizontally inside the table, never the page.
 
 ## Internationalization

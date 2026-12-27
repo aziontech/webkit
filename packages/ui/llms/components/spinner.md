@@ -1,6 +1,6 @@
 ---
 title: Spinner
-description: "Use Spinner only for an inline busy mark in a row, log line or custom control that has no loading prop; buttons use their own `loading`, a loading region with a known shape uses Skeleton, and measurable work uses Prog…"
+description: "Use Spinner only for an inline busy mark in a row, log line or custom control that has no loading prop."
 import: "@aziontech/ui/spinner"
 structure: monolithic
 stability: ga
@@ -66,10 +66,6 @@ json_url: https://design.azion.run/components/spinner.json
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | `''` | Accessible name; when set the spinner renders role status with this name, otherwise it stays aria-hidden. Size and color come through `class`. |
-
-## States
-
-- Visual states: `default`
 
 ## Accessibility
 

@@ -1,6 +1,6 @@
 ---
 title: Reasoning
-description: "Shows the model's thinking before its response (Cloudscape Thinking pattern, AI Elements Reasoning): a disclosure whose label reads `Thinking` (shimmering) while the model reasons and `Thought for 14 seconds` once it…"
+description: "Shows the model's thinking before its response: a disclosure whose label reads `Thinking` while the model reasons and `Thought for 14 seconds` once it is done, with the trace inside."
 import: "@aziontech/ui/reasoning"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/reasoning.json
 
 - Import: `import Reasoning from '@aziontech/ui/reasoning'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [reasoning.json](reasoning.json)
 
 ## Usage
@@ -96,17 +96,15 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
 - Focus: when Skip thinking leaves while it holds focus (`streaming` or `skippable` turns false), focus moves to the trigger, not the page.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`.
 
 ## Right-to-left
 
 - Layout: `border-s` / `ps-` put the trace rule on the inline start.
 - Icons: the chevron-right turns 90° to open, and the opposite way in right-to-left (`rtl:data-[state=open]:-rotate-90`).
-- Keyboard: none.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: the trigger and Skip wrap.
 - Touch: the trigger is at least 32 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
 - Reflow: no horizontal scroll.

@@ -2,46 +2,46 @@
  "variants": [
   {
    "name": "Profile",
-   "summary": "The Profile and bio tab: personal information, contact and links, and contribution visibility.",
+   "summary": "Use to open on Profile and bio: personal information, contact and links, and who sees the contributions.",
    "file": "blocks/account/account-user-profile/variants/profile.vue"
   },
   {
    "name": "Security",
-   "summary": "The Security and access tab for an account that signs in with a password: password fields with live requirements, multi-factor and personal tokens.",
+   "summary": "Use to open on Security and access for a person who signs in with a password: password fields, multi-factor and personal tokens.",
    "file": "blocks/account/account-user-profile/variants/security.vue"
   },
   {
    "name": "SecuritySso",
-   "summary": "The Security and access tab when the organization's SSO and SCIM provider manages the password and requires multi-factor: the controls are locked and say why.",
+   "summary": "Use when the SSO provider of the organization manages the password and requires multi-factor: the controls are locked and say why.",
    "file": "blocks/account/account-user-profile/variants/security-sso.vue"
   },
   {
    "name": "Notifications",
-   "summary": "The Notifications tab: the notification email, the three scheduled digests and the real-time alerts.",
+   "summary": "Use to open on Notifications: the notification email, the scheduled digests, the real-time alerts and product news.",
    "file": "blocks/account/account-user-profile/variants/notifications.vue"
   },
   {
    "name": "Preferences",
-   "summary": "The Preferences tab: theme and the Keyboard shortcuts switch that hides every shortcut hint when off.",
+   "summary": "Use to open on Preferences: the theme, reduced motion and the keyboard shortcuts switch.",
    "file": "blocks/account/account-user-profile/variants/preferences.vue"
   },
   {
    "name": "Empty",
-   "summary": "A new user with no contributions yet: zero metrics, an empty graph and the Timeline's empty state in place of the history.",
+   "summary": "Use for a new person with no contribution yet: zero totals, an empty graph and an empty history.",
    "file": "blocks/account/account-user-profile/variants/empty.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: Skeletons in the header, the metrics, the graph and the history.",
+   "summary": "Use on the first load: Skeletons in the header, the totals, the graph and the history.",
    "file": "blocks/account/account-user-profile/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The profile failed to load: a danger Alert with Try again replaces the page.",
+   "summary": "Use when the profile did not load: a danger alert with the reason and Try again replaces the page; a 403 or a 404 shows its own state instead.",
    "file": "blocks/account/account-user-profile/variants/error.vue"
   }
  ],
  "sfcFile": "blocks/account/account-user-profile/account-user-profile.vue",
  "guidelinesFile": "blocks/account/account-user-profile/guidelines.md",
- "fileSources": ["sample.ts","user-profile-model.ts","user-profile-copy.ts","parts/profile-header.vue","parts/profile-about.vue","parts/profile-overview.vue","parts/profile-bio-tab.vue","parts/profile-security-tab.vue","parts/profile-notifications-tab.vue","parts/profile-preferences-tab.vue","parts/profile-select.vue","composables/use-profile-focus.ts"]
+ "fileSources": ["sample.ts","sample-requests.ts","user-profile-model.ts","user-profile-copy.ts","parts/profile-header.vue","parts/profile-about.vue","parts/profile-overview.vue","parts/profile-bio-tab.vue","parts/profile-security-tab.vue","parts/profile-notifications-tab.vue","parts/profile-preferences-tab.vue","parts/profile-select.vue","composables/use-profile-focus.ts","composables/use-profile-form.ts"]
 }

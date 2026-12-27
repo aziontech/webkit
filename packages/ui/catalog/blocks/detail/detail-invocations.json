@@ -2,22 +2,27 @@
  "variants": [
   {
    "name": "Error",
-   "summary": "A run the origin timed out: the danger status, the outcome in danger color, the function and origin nodes tagged Failed and Timed out, the failing origin-response span selected in the trace with its message, and the warning lines in the logs.",
+   "summary": "Use for a failed run: open it with `invocation`, and its failing step with `span`.",
    "file": "blocks/detail/detail-invocations/variants/error.vue"
   },
   {
    "name": "Running",
-   "summary": "A run still in progress: a loading Running status, Replay disabled, Completed reading Not yet, the function and origin nodes reading Running and Waiting, the spans running in the trace and the lines printed so far kept on screen, with a loading Streaming `StatusIndicator` in the Logs header.",
+   "summary": "Use for a run in progress: Replay waits, and the lines printed so far stay on screen as more arrive.",
    "file": "blocks/detail/detail-invocations/variants/running.vue"
   },
   {
+   "name": "Empty",
+   "summary": "Use when the function has not run yet: pass `[]`.",
+   "file": "blocks/detail/detail-invocations/variants/empty.vue"
+  },
+  {
    "name": "Loading",
-   "summary": "The invocations are loading: under the heading, skeletons hold the summary, the request path and the logs; the sample never shows.",
+   "summary": "Use while the runs load: pass `loading`. The heading stays over skeletons.",
    "file": "blocks/detail/detail-invocations/variants/loading.vue"
   },
   {
    "name": "LoadError",
-   "summary": "The invocations could not load: under the heading, a danger Alert names the failure with Try again, which emits retry.",
+   "summary": "Use when the runs could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/detail/detail-invocations/variants/load-error.vue"
   }
  ],

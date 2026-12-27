@@ -1,11 +1,11 @@
 # DetailCustomer (`detail/detail-customer`)
 
-> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization as a `TableCellLink`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `TableCellLink`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Try again. The sample renders under a `ConfigProvider` with a fixed clock.
+> The profile of one customer, for the support agent about to answer them: how to reach them, how happy they are, and their tickets, activity and internal notes in tabs. Use it for people who contact support; for members of your own team use `account/account-users`.
 
 - Surface: app
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `alexMorganAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
@@ -34,9 +34,9 @@ The page a support agent opens to learn who is asking: how to reach the customer
 
 A medium `PageHeader` titled with the customer's name, the page's only h1, and their organization as the description. The icon slot holds a square medium `Avatar` with the initials (or the photo), decorative because the title names the person. The actions, in this order: Edit (outline), More actions (an outline `IconButton` with the ellipsis glyph inside `DropdownMenu.Trigger`, its `Tooltip` inside the trigger) opening one group with Merge customer, Export data and Delete customer, and New ticket (primary) on the outer edge. The three sit in one wrapping row, so on a phone they stay side by side instead of stretching to three full-width rows.
 
-### B. Sample clock — `ConfigProvider`
+### B. Fixed clock — `ConfigProvider`
 
-The page body renders inside a `ConfigProvider` that inherits the app's own (its locale and catalogs). While the sample renders, or when the app passes `now`, it fixes the clock to `now` and reads dates in UTC, so countdowns, relative times and the day headings read the same in every preview and on the server. With real data and no `now` the clock and the time zone are the app's.
+The page body renders inside a `ConfigProvider` that inherits the app's own (its locale and catalogs). When the page passes `now`, it fixes the clock to `now` and reads dates in UTC, so countdowns, relative times and the day headings read the same in every preview and on the server. With no `now` the clock and the time zone are the app's.
 
 ### C. States — `Skeleton`, `Alert`
 
@@ -44,7 +44,7 @@ While loading the title reads Customer, `Skeleton`s stand in for the avatar and 
 
 ### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the sample opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the preview opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 
@@ -68,9 +68,9 @@ The internal notes, oldest first, as a `MessageThread` of `type="note"` items wr
 
 ## Data
 
-The block takes the customer and their history through props, owns the open tab and the note draft as models, and emits its actions; it fetches nothing. `DetailCustomerCustomer`, `DetailCustomerSatisfaction`, `DetailCustomerTicket`, `DetailCustomerEvent`, `DetailCustomerNote` and `DetailCustomerProps` are exported from `detail-customer.vue`, and `sample.ts` holds the sample customer the block renders when they are left out.
+The block takes the customer and their history through props, owns the open tab and the note draft as models, and emits its actions; it fetches nothing. `DetailCustomerCustomer`, `DetailCustomerSatisfaction`, `DetailCustomerTicket`, `DetailCustomerEvent`, `DetailCustomerNote` and `DetailCustomerProps` are exported from `detail-customer.vue`, and `sample.ts` holds the customer `variants/preview.vue` passes; the block never reads it.
 
-Prop / model: `customer`, `satisfaction`, `tickets`, `activity`, `notes`, `now`, `loading`, `error`, `saving`, `editDisabledReason`, `mergeDisabledReason`, `deleteDisabledReason`, `v-model:tab`, `v-model:draft`.
+Prop / model: `customer`, `satisfaction`, `tickets`, `activity`, `notes`, `now`, `loading`, `error`, `saving`, `editDisabledReason`, `mergeDisabledReason`, `deleteDisabledReason`, `v-model:tab`, `v-model:draft`, `labels`.
 
 Event: `open-ticket`, `new-ticket`, `edit`, `customer-action`, `add-note`, `retry`.
 
@@ -89,7 +89,7 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 - Don't color a ticket status or a priority without its word; `TableCellStatus` and `PriorityTag` carry both.
 - Don't put a ticket's conversation on this page; the subject opens the ticket.
 - Don't prefill the note field or disable Add note while it is empty; show the error instead.
-- Don't show the sample while loading or failed, and don't wrap real data in a fixed clock.
+- Don't wrap real data in a fixed clock: leave `now` out in an app.
 - Don't add a count to a tab label; the table and the timeline already say how many.
 
 ## Copy
@@ -122,6 +122,7 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 - Notes: `tab="notes"`, two internal notes and the Add a note field.
 - NoTickets: a customer created today, no phone and no tags, No ratings yet, the No tickets yet empty state with New ticket and one activity event.
 - Loading: `loading`, the Customer title, skeletons in the heading and the details, skeleton rows in the table, the actions disabled.
+- NotFound: no `customer`, no `loading` and no `error`, the Customer title with no actions over Customer not found.
 - Error: `error`, the Customer title and a danger Alert with Try again in place of the details and tabs.
 
 ## Related
@@ -135,11 +136,12 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 ## Variants
 
 - `Tickets` — primary (the files below)
-- `Activity` — The Activity tab: a `Timeline` with one group per day, newest first, each event with its marker, actor and time (ticket opened, replied, merged, rated, solved).
-- `Notes` — The Notes tab: the internal notes agents left on the customer as a `MessageThread` of notes, oldest first, then the Add a note field and the Add note button.
-- `NoTickets` — A customer created today: no phone and no tags, No ratings yet, the Tickets tab showing the No tickets yet empty state with New ticket, and one activity event.
-- `Loading` — While the customer loads: the Customer title with skeletons for the avatar and organization, the actions disabled, skeleton values in the details, and skeleton rows in the tickets table.
-- `Error` — The customer failed to load: the Customer title with no actions and a danger `Alert` with Try again in place of the details and tabs.
+- `Activity` — Use to open the page on what happened to the account: pass `activity` as the tab.
+- `Notes` — Use to open the page on the notes agents left: pass `notes` as the tab.
+- `NoTickets` — Use for a new customer: no phone, no tags, no ratings and no tickets, each with its own empty text.
+- `Loading` — Use while the customer loads: pass `loading`. The actions wait and skeletons hold the data.
+- `NotFound` — Use when no customer has the ID: leave `customer` out, and the page says it was not found.
+- `Error` — Use when the customer could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("detail/detail-customer", { variant })`, or the file under `blocks/detail/detail-customer/variants/`.
 

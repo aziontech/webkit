@@ -11,3 +11,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-resource-picker/composables/use-paged-list.ts`
 - `blocks/create/create-resource-picker/resource-picker-copy.ts`
 - `blocks/create/create-resource-picker/parts/picker-wire-rows.vue`
+- `blocks/create/create-resource-picker/parts/picker-first-page.vue`

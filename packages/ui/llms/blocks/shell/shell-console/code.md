@@ -19,3 +19,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/shell/shell-console/parts/usage-gauge.vue`
 - `blocks/shell/shell-console/parts/organization-row.vue`
 - `blocks/shell/shell-console/parts/theme-row.vue`
+- `blocks/shell/shell-console/console-types.ts`

@@ -15,7 +15,7 @@ A screen that "looks right" is only half-verified: it looks right in the theme y
 
 Never guess a token or an import path. Resolve both from the contract, not from memory:
 
-- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set): a name that is not defined there does not exist. Roles you will reach for most: `--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--bg-surface-overlay`, `--text-default`, `--text-secondary`, `--border-default`, `--primary`, `--primary-foreground`.
+- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set): a name that is not defined there does not exist. Roles you will reach for most: `--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--text-default`, `--text-muted`, `--border-default`, `--primary`, `--primary-foreground`.
 - Components: ask the **Azion UI MCP** (`suggest_component`) or read **`node_modules/@aziontech/ui/catalog.json`**: every key under `imports` is a real subpath.
 
 ## How theming works — the device decides, an attribute pins
@@ -79,7 +79,7 @@ A token carries the role; its value is the theme's job. Reference the role and b
 ```vue status-card.vue
 <!-- ✅ role-based: correct in both themes, no branches -->
 <div class="bg-(--bg-surface) text-(--text-default) border border-(--border-default)">
-  <span class="text-(--primary)">Active</span>
+  <StatusIndicator label="Active" severity="success" />
 </div>
 
 <!-- ❌ value-based: legible in one theme, broken in the other -->
@@ -92,7 +92,7 @@ This is the same token catalog the design-system components render with, so a sc
 
 ## Elevation in dark = a lighter surface, not a heavier shadow
 
-Shadows barely read on a dark ground: stacking depth comes from **surface lightness**, not from a bigger `box-shadow`. That is exactly what the surface tokens encode: `--bg-surface-raised` and `--bg-surface-overlay` are _lighter_ than `--bg-surface` in dark, and correctly _shadowed/tinted_ in light. Use the role for the layer and both themes get the right depth cue. Discover the exact surface names from the theme package; never invent a `surface-3`.
+Shadows barely read on a dark ground: stacking depth comes from **surface lightness**, not from a bigger `box-shadow`. That is exactly what the surface tokens encode: `--bg-surface-raised` is _lighter_ than `--bg-surface` in dark, and correctly _shadowed/tinted_ in light. Use the role for the layer and both themes get the right depth cue. Discover the exact surface names from the theme package; never invent a `surface-3`.
 
 ```vue overview-page.vue
 <!-- page → card → menu: each layer is a role, depth reads in both themes -->
@@ -175,7 +175,7 @@ A screen tested in one theme is **not done**. The `azion-ui-verify` runtime chec
 
 - Style through **semantic tokens** only: no hex, `rgb()`/`hsl()`, or Tailwind palette color (`bg-white`, `text-zinc-900`, `border-slate-200`) anywhere on the screen.
 - With no attribute the theme follows the device; `data-theme="light"` / `data-theme="dark"` on `<html>` (or a `.dark` ancestor) pins it. Don't ship a second stylesheet or a JS color map for dark.
-- Depth in dark comes from **lighter surface tokens** (`--bg-surface-raised` / `--bg-surface-overlay`), not a heavier shadow.
+- Depth in dark comes from **lighter surface tokens** (`--bg-surface-raised`), not a heavier shadow.
 - No `dark:` override for a role a token already covers; reserve `dark:` for the property no token expresses, and prefer proposing the token.
 - Every new accent is contrast-checked and desaturated for **both** grounds.
 - A screen is done only after it is verified in **both** themes (`azion-ui-verify` two-theme screenshots).
@@ -192,13 +192,13 @@ For `/azion-ui-theming-dark-mode <file>`, list gaps grouped by element. Each:
 
 End with: `theme-safe (both themes)` or `N gaps — fix before verifying`.
 
-## Definition of Done
+## How to check it works
 
-- [ ] Every color on the screen is a semantic token: zero hex / rgb / palette / one-theme values.
-- [ ] Dark is driven by `data-theme` / `.dark`, not a duplicate stylesheet or JS color branch.
-- [ ] Stacked layers use surface-role tokens; depth reads correctly in dark without heavier shadows.
-- [ ] No `dark:` override stands in for a role a token already carries.
-- [ ] The screen was screenshotted and checked in **both** light and dark before being called done.
+- Every color on the screen is a semantic token: zero hex / rgb / palette / one-theme values.
+- Dark is driven by `data-theme` / `.dark`, not a duplicate stylesheet or JS color branch.
+- Stacked layers use surface-role tokens; depth reads correctly in dark without heavier shadows.
+- No `dark:` override stands in for a role a token already carries.
+- The screen was screenshotted and checked in **both** light and dark before being called done.
 
 ## Color tokens
 

@@ -2,63 +2,53 @@
  "variants": [
   {
    "name": "Empty",
-   "summary": "No revocation list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create revocation list.",
+   "summary": "Use when the account has no list: pass `[]`. The empty state holds the one Create.",
    "file": "blocks/view/view-revocation-lists/variants/empty.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
    "file": "blocks/view/view-revocation-lists/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.",
+   "summary": "Use when the lists could not load: pass the message in `error`, and answer `retry`. The detail part takes the same `error`.",
    "file": "blocks/view/view-revocation-lists/variants/error.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no list: the filter keeps its token and the table says No matching revocation lists with Clear filters.",
+   "summary": "Use to check a filter that hides every row: Clear filters brings the rows back.",
    "file": "blocks/view/view-revocation-lists/variants/no-match.vue"
   },
   {
    "name": "Create",
-   "summary": "The Create revocation list drawer with a pasted PEM: a Name field, the PEM with Upload file, and what the browser read from it (issuer, last and next update, CRL number, revoked count) before the list is sent.",
+   "summary": "Use to add a list: the browser reads the pasted or uploaded file and shows what it found before sending it.",
    "file": "blocks/view/view-revocation-lists/variants/create.vue"
   },
   {
    "name": "CreateError",
-   "summary": "The save failed: the drawer keeps the name and the PEM, and a danger Alert above the footer says why.",
+   "summary": "Use when the save failed: pass the reason in `saveError`. The name and the file stay.",
    "file": "blocks/view/view-revocation-lists/variants/create-error.vue"
   },
   {
    "name": "Replace",
-   "summary": "Replace from a row menu: the drawer keeps the list's name, shows the new list's details and refuses one from another issuer or older than the current list.",
+   "summary": "Use to update a list with the issuer's newer one: it refuses another issuer or an older list.",
    "file": "blocks/view/view-revocation-lists/variants/replace.vue"
   },
   {
    "name": "Detail",
-   "summary": "The detail page of a list that expires within seven days: the facts card with Expires in N days, a warning Alert with Replace list, the revoked certificates table and the Danger zone.",
+   "summary": "Use for the page of one list: pass it in `list` to the detail part. This one expires within seven days.",
    "file": "blocks/view/view-revocation-lists/variants/detail.vue"
   },
   {
    "name": "DetailExpired",
-   "summary": "The same list after its next update has passed: Status reads Expired and a danger Alert says certificates revoked since then are still accepted.",
+   "summary": "Use to check a list whose next update has passed: an alert says revoked certificates are still accepted.",
    "file": "blocks/view/view-revocation-lists/variants/detail-expired.vue"
   },
   {
    "name": "DetailLoading",
-   "summary": "The detail page while the list loads: the heading actions are disabled and the facts and table show their skeletons.",
+   "summary": "Use while one list loads: pass `loading` to the detail part.",
    "file": "blocks/view/view-revocation-lists/variants/detail-loading.vue"
-  },
-  {
-   "name": "DetailError",
-   "summary": "The list could not load: a danger Alert with Try again takes the page body.",
-   "file": "blocks/view/view-revocation-lists/variants/detail-error.vue"
-  },
-  {
-   "name": "DetailDelete",
-   "summary": "Delete from the Danger zone: the ConfirmDialog names the workloads still using the list and asks for its name before Delete.",
-   "file": "blocks/view/view-revocation-lists/variants/detail-delete.vue"
   }
  ],
  "sfcFile": "blocks/view/view-revocation-lists/view-revocation-lists.vue",

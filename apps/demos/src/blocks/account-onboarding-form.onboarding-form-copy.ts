@@ -13,6 +13,8 @@ export const ONBOARDING_FORM_COPY = {
   planStepDescription:
     'What you are building decides the plan. You can change it later from Billing. Nothing here is locked in.',
   planLabel: 'Plan',
+  noPlans: 'No plans to choose from',
+  noPlansDescription: 'No plan is available right now. Try again in a few minutes.',
   planRequired: 'Select a plan to continue.',
   profileStepTitle: 'Tell us about your work',
   profileStepDescription:
@@ -83,6 +85,8 @@ export const ONBOARDING_FORM_COPY = {
   paymentMethod: 'Payment method',
   endingIn: (last4: string) => `Ending in ${last4}`,
   change: 'Change',
+  noCard: 'No card on file',
+  addCard: 'Add card',
   selectOption: 'Select an option',
   pciNotice: 'Sensitive data is handled by a PCI-compliant payment partner.',
   update: 'Update',

@@ -4,7 +4,7 @@ import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatInterrupt, AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 import type { GenerativeNode, GenerativeTree } from '@aziontech/ui/utils/generative'
 
-import type { AiChatProduct, AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
+import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
 import type { AiChatMetrics } from './ai-chat-metrics-view.vue'
 import type { AiChatStructuredField } from './ai-chat-structured-fields.vue'
 
@@ -324,18 +324,6 @@ export const sampleAgentInterrupts: AiChatInterrupt[] = [
 
 export const sampleHistoryNow = '2026-11-19T12:00:00Z'
 
-export const sampleProducts: Record<string, AiChatProduct> = {
-  applications: { label: 'Applications', icon: 'az az-applications' },
-  firewall: { label: 'Firewall', icon: 'az az-firewall' },
-  functions: { label: 'Functions', icon: 'az az-functions' },
-  waf: { label: 'WAF', icon: 'az az-waf' },
-  'real-time-purge': { label: 'Real-Time Purge', icon: 'az az-real-time-purge' },
-  'sql-database': { label: 'SQL Database', icon: 'az az-sql-database' },
-  'edge-dns': { label: 'Edge DNS', icon: 'az az-edge-dns' },
-  'object-storage': { label: 'Object Storage', icon: 'az az-object-storage' },
-  'image-processor': { label: 'Image Processor', icon: 'az az-image-processor' }
-}
-
 export const sampleProjects: AiChatProject[] = [
   {
     id: 'workloads',
@@ -580,6 +568,22 @@ export const sampleToggles: PromptInputMenuOption[] = [
   { value: 'ultracode', label: 'Ultracode' },
   { value: 'fast', label: 'Fast mode' }
 ]
+
+export const sampleChatProps = {
+  suggestions: sampleSuggestions,
+  providers: sampleProviders,
+  models: sampleModels,
+  modes: sampleModes,
+  contexts: sampleContexts,
+  toggles: sampleToggles,
+  accessModes: sampleAccessModes,
+  toolOptions: sampleTools,
+  threads: sampleThreads,
+  projects: sampleProjects,
+  now: sampleHistoryNow,
+  modelKey: 'gemini-4-neon',
+  favoriteKeys: ['gemini-4-neon', 'claude-opus-4-5']
+}
 
 const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']
 

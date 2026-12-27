@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/faq-section.json
 
 - Import: `import FaqSection from '@aziontech/ui/faq-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [faq-section.json](faq-section.json)
 
 ## Usage

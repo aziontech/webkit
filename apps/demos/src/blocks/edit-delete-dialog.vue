@@ -7,10 +7,9 @@
   import { computed, watch } from 'vue'
 
   import { DELETE_DIALOG_COPY, type DeleteDialogCopy } from './edit-delete-dialog.delete-dialog-copy'
-  import { sampleResourceName } from './edit-delete-dialog.sample'
 
   export interface DeleteDialogProps {
-    /** The name of the resource to delete; the user types it to confirm. Left out, the sample renders. */
+    /** The name of the resource to delete; the user types it to confirm. Left out, Delete stays disabled. */
     name?: string
     /** The delete request is in flight: the dialog locks and Delete spins; when it ends with no error the dialog closes. */
     loading?: boolean
@@ -69,7 +68,8 @@
   }>()
 
   const copy = computed<DeleteDialogCopy>(() => ({ ...DELETE_DIALOG_COPY, ...props.labels }))
-  const name = computed(() => props.name || sampleResourceName)
+  const name = computed(() => props.name)
+  const blocked = computed(() => inUse.value || !name.value)
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
   const inUse = computed(() => Boolean(props.error && props.usedBy))
@@ -92,7 +92,7 @@
   )
 
   const confirm = (event: Event) => {
-    if (deleting.value) return
+    if (deleting.value || blocked.value) return
     emit('delete', event, name.value)
   }
 </script>
@@ -105,7 +105,7 @@
     :confirm-label="action"
     :cancel-label="copy.cancelLabel"
     :loading="deleting"
-    :disabled="inUse"
+    :disabled="blocked"
     :confirmation-phrase="inUse ? '' : name"
     @confirm="confirm"
   >

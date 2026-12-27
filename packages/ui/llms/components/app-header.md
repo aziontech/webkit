@@ -173,7 +173,6 @@ Import: `import AppHeaderEnd from '@aziontech/ui/app-header-end'`
 
 ## States
 
-- Visual states: `default`
 - Placement: `data-variant="content" | "site"` on the root (from `variant`).
 - No interactive states on the shell; children own focus/hover/disabled.
 - `AppHeader.Brand` with `href`: `data-link` on its anchor; hover (opacity) and `focus-visible` (ring) are its only states.

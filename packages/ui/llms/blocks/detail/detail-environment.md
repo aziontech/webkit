@@ -1,11 +1,11 @@
 # DetailEnvironment (`detail/detail-environment`)
 
-> The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form holds edits, and the edits survive switching tabs). Overview opens on a summary `Card`: the name, its description and a `StatusIndicator` (Serving the current version, or No deployment, with a second Deploying indicator and a spinner while a run builds), then a three-column `KeyValueList` with the service as a `TableCellLink` to its page, the deployment policy and the robots policy each with its one-line meaning, Access (Public, or the IP allowlist with its entries), Branch tracking, the Deployment Setting as a `TableCellLink`, the ID with copy and Created. Under it, Deployments (a `Subheader` with View all over a `DataTable` of the latest runs: version with a Current `Tag`, status with the duration, author and time) and Domains (a `Subheader` with Add domain over a `DataTable`: domain link, certificate, `TableCellStatus`), each with its own empty card and action. Settings edits the same fields in `SettingsGroup` bands of `SettingsRow`s: Name and Description; deployment policy and robots policy `Select`s with a warning `Alert` when the policy changes; an IP allowlist `Switch` that reveals a monospace `Textarea` checked for IPv4 addresses and CIDR ranges; a Branch tracking `Switch` that reveals the branch match and its pattern. A floating `SaveBar` with Discard and Save (⌘ S) appears while the form is dirty, a failed save keeps the edits with a danger Alert, and leaving with edits asks first through the shared leave guard (`useLeaveGuard`), or the exposed `confirmLeave()`. The Danger zone deletes the environment behind a `ConfirmDialog` with its name as the typed phrase and the domains that stop resolving, raises the deleted toast when it lands (`notify`), or explains with `disabledReason` why it cannot. Loading shows skeletons under the tabs, a failed load a danger Alert with Try again, and an unknown ID an Environment not found page. A page body for the default slot of ConsoleLayout.
+> One environment of a service, such as production or staging: what serves there now, who can reach it, how it gets new versions and which domains point at it, with a Settings tab to change or delete it. For the service with all its environments use `detail/detail-resource`.
 
 - Surface: app
 - Source: `blocks/detail/detail-environment/detail-environment.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-environment")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyText](../../components/copy-text.md), [DataTable](../../components/data-table.md), `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [PageTabs](../../components/page-tabs.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-announcer`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`, `azion-ui-tables`
 
@@ -73,13 +73,13 @@ Errors show after the first Save, under their field with `FieldError` tied by `a
 
 ### I. Not found — `EmptyState` (required)
 
-`parts/environment-not-found.vue`, rendered when `notFound` is set: a centred `EmptyState` whose title is the page's `h1`, "Environment not found", the ID it looked for, and Back to services.
+`parts/environment-not-found.vue`, rendered when `notFound` is set, or when there is no `environment` and no request in flight: a centred `EmptyState` whose title is the page's `h1`, "Environment not found", the ID it looked for, and Back to services.
 
 ## Data
 
-The block takes its records through props and emits every action; it calls no API. Every type is exported from `detail-environment.vue`; `sample.ts` holds the sample environment (staging of acme-store), its runs, its domains and the service's environment names. A left-out `environment` renders the sample; a given `environment` with no `deployments` or `domains` shows their empty cards.
+The block takes its records through props and emits every action; it calls no API. Every type is exported from `detail-environment.vue`; `sample.ts` holds the environment `variants/preview.vue` passes (staging of acme-store), its runs, its domains and the service's environment names; the block never reads it. A left-out `environment`, with no `loading` and no `error`, shows the not-found page; a given `environment` with no `deployments` or `domains` shows their empty cards.
 
-Prop: `environment`, `deployments`, `domains`, `environmentNames`, `loading`, `error`, `notFound`, `draft`, `saving`, `saveError`, `deleteDisabledReason`, `deleting`, `deleteError`, `notify`.
+Prop: `environment`, `deployments`, `domains`, `environmentNames`, `loading`, `error`, `notFound`, `draft`, `saving`, `saveError`, `deleteDisabledReason`, `deleting`, `deleteError`, `notify`, `environmentId`, `labels`.
 
 Model: `v-model:tab`, `v-model:deleteOpen`.
 
@@ -152,13 +152,13 @@ In full on the API page: [detail-environment/api.md](detail-environment/api.md#l
 ## Variants
 
 - `Default` — primary (the files below)
-- `Settings` — The Settings tab: General, Settings, Protection and Branch tracking bands, then the Danger zone; editing a field raises the SaveBar and puts the dot on the tab.
-- `SaveError` — A save that failed: the edits (a new policy, with its warning, and a new allowlist range) stay, the SaveBar stays up and a danger Alert says why at the top of the form.
-- `NoDeployments` — A new environment: No deployment in the summary, Public access, branch tracking Off, and the Deployments and Domains cards each hold an empty state with Deploy and Add domain.
-- `Loading` — The tab bar stays; the summary list, the deployments and the domains show skeletons.
-- `Error` — The environment could not load: a danger Alert with Try again under the tab bar.
-- `NotFound` — No environment has the ID: an Environment not found page with the ID and Back to services.
-- `Delete` — The delete confirmation open from the Danger zone, naming the domains that stop resolving and asking for the environment's name.
+- `Settings` — Use to open the page on its settings: pass `settings` as the tab. Editing a field raises the save bar.
+- `SaveError` — Use when a save failed: pass the message in `saveError`. The edits stay, with the save bar up.
+- `NoDeployments` — Use for a new environment: pass no deployments and no domains, and each card offers its first action.
+- `Loading` — Use while the environment loads: pass `loading`. The tabs stay over skeletons.
+- `Error` — Use when the environment could not load: pass the message in `error`, and answer `retry`.
+- `NotFound` — Use when no environment has the ID: pass `notFound` with the ID, and the page offers the way back.
+- `Delete` — Use to open the delete confirmation: it names the domains that stop resolving and asks for the name.
 
 Each variant is the same screen in another state: `get_block("detail/detail-environment", { variant })`, or the file under `blocks/detail/detail-environment/variants/`.
 

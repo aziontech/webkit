@@ -8,6 +8,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-hierarchy/account-hierarchy.vue` (`Default`)
 - `blocks/account/account-hierarchy/sample.ts`
+- `blocks/account/account-hierarchy/sample-requests.ts`
 - `blocks/account/account-hierarchy/hierarchy-model.ts`
 - `blocks/account/account-hierarchy/hierarchy-copy.ts`
 - `blocks/account/account-hierarchy/parts/hierarchy-details.vue`

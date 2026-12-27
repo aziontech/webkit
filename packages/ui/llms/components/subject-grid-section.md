@@ -1,6 +1,6 @@
 ---
 title: "Subject Grid Section"
-description: "A library of learning subjects in a divider grid: each subject is one framed card with its name, what it covers and a list of its article links, and an optional closing call to action spans every cell left in the grid…"
+description: "A library of learning subjects in a divider grid."
 import: "@aziontech/ui/subject-grid-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/subject-grid-section.json
 
 - Import: `import SubjectGridSection from '@aziontech/ui/subject-grid-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [subject-grid-section.json](subject-grid-section.json)
 
 ## Usage
@@ -82,7 +83,6 @@ json_url: https://design.azion.run/components/subject-grid-section.json
 
 ## States
 
-- Visual states: `default`
 - Up to three columns from the large breakpoint, one below the small one. With `closing` the grid takes `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count % 3` from the large breakpoint, `2 - count % 2` from the small one), never leaving a divider-coloured empty cell; with a count of three times n plus one it takes two thirds of the last row on desktop, as on azion.com's learning page. Without `closing` it takes the `balanced` layout: two subjects sit in halves, four in two rows of two, and the cells an uneven last row leaves are filled with the canvas
 - Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
@@ -95,7 +95,6 @@ json_url: https://design.azion.run/components/subject-grid-section.json
 
 - Layout: the composed `card-grid` and `call-to-action` use logical utilities, so the grid fills from the inline start.
 - Icons: the closing buttons' chevrons mirror (owned by `button`).
-- Keyboard: unchanged.
 
 ## Responsive
 

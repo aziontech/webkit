@@ -1,6 +1,6 @@
 # StatePageSkeleton (`state/state-page-skeleton`)
 
-> The skeleton wires an app paints while a page is still arriving: the Home overview (Overview), the first-access Home (Onboarding), the whole shell while an expired session signs out (Session, with one body per family of page it covers: Session for a list, SessionDetail, SessionForm and SessionHome), the version page (VersionDetail), sectioned cards whose rows end in a switch band, and any resource or version page (ResourcePage), tab bands over a heading and a card of rows. Each one is the real page’s grid drawn with Skeleton bands inside the same Card frames, so nothing shifts when the content lands. In the app the session wire is a fixed full-viewport layer sized to the measured header and rail; here it fills the canvas at the header’s 56px and the rail’s `--container-2xs`. Built from Skeleton, Card and Item; layout differences between rows switch on `data-*` attributes, never on a class ternary. Overview, Onboarding, VersionDetail and ResourcePage are page bodies for the default slot of ConsoleLayout; the Session wires stand in for the whole app, layout included.
+> The placeholder an app paints while a page loads, in the same grid as the real page so nothing moves when the content arrives. Pick the variant that matches the page. For the loading state of one block, use that block's own `loading` prop.
 
 - Surface: app
 - Source: `blocks/state/state-page-skeleton/state-page-skeleton.vue` in `@aziontech/ui`
@@ -53,11 +53,14 @@ The wire shows no records and fetches nothing: the page renders it while its own
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `label` | `string` | What is loading, announced through the page announcer when the skeleton shows; `Loading the overview.` by default. |
+| `labels` | `PageSkeletonLabels` | Copy that replaces the English defaults, key by key. |
 
 The wire emits no events. To go live, render it in place of the page while the page's request is pending:
 
 ```vue
 <script setup lang="ts">
+  import { useOverview } from '@/api'
+  import HomeOverview from '@/pages/home-overview.vue'
   import StatePageSkeleton from './state-page-skeleton.vue'
 
   const { data, pending } = useOverview()
@@ -129,13 +132,13 @@ The wire emits no events. To go live, render it in place of the page while the p
 ## Variants
 
 - `Overview` — primary (the files below)
-- `Onboarding` — The first-access Home wire: the headline and prompt bands over three door cards, each holding its illustration stage, three text lines and an action.
-- `Session` — The whole app shell as a wire while a session expires over a list page: header bar, navigation rail with its grouped items, the list controls row and a table card with header, eight rows and pagination.
-- `SessionDetail` — The same wire over a detail page: a strip of tab bands under the header, then a heading and two banded cards of field rows in the data column.
-- `SessionForm` — The same wire over a create page: the heading and two banded cards of field rows in the create column, with the save bar held at the foot.
-- `SessionHome` — The same wire over Home: the Overview wire centred in the data column when it fits, starting right under the header when it is taller.
-- `VersionDetail` — The version page while it loads: heading and description bands in the form column, then two sections, each a title band over a flush Card whose rows hold a label and a description band and end in a switch-sized band; one status region, aria-busy, no tabs.
-- `ResourcePage` — A resource or version page while it loads: a strip of tab bands under a bottom border, then in the data column a heading and a description band over a flush Card of five rows, each a label band and a value band; one status region, aria-busy. detail/detail-resource and detail/detail-version draw the same wire for their `loading` prop.
+- `Onboarding` — The first-access Home: heading, prompt and three cards. Use it while a new account loads.
+- `Session` — The whole app frame over a list page. Use it while an ended session signs out from a list.
+- `SessionDetail` — The whole app frame over a detail page with tabs. Use it while an ended session signs out from a record.
+- `SessionForm` — The whole app frame over a create page. Use it while an ended session signs out from a form.
+- `SessionHome` — The whole app frame over Home. Use it while an ended session signs out from Home.
+- `VersionDetail` — Two sections whose rows end in a switch. Use it while a version page loads.
+- `ResourcePage` — Tabs, a heading and one card of rows. Use it while a resource or version page with tabs loads.
 
 Each variant is the same screen in another state: `get_block("state/state-page-skeleton", { variant })`, or the file under `blocks/state/state-page-skeleton/variants/`.
 

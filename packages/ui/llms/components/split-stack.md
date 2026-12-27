@@ -97,7 +97,6 @@ json_url: https://design.azion.run/components/split-stack.json
 
 ## States
 
-- Visual states: `default`
 - `data-sticky` mirrors the `sticky` prop and is what pins the bands: from `lg` up each band is `position: sticky`, its `top` the site header's height plus one `var(--spacing-md)` step per band before it. Below `lg` the bands stack in normal flow with no pinning, because a pinned pile of full-width bands leaves a phone no room to read
 - `data-flush` mirrors the `flush` prop; the first band's frame then draws no top rule
 - Each band is a `registration-frame` with its top and bottom rules and no marks of its own. The stack provides a context that tells a `media-split` band to frame its two cells, left and right, each with all four registration marks, so every band reads as two frames and both sides of its seam are ticked. Every band after the first pulls up one pixel so neighbouring rules overlap into a single hairline, while each band still owns its top rule: the rule a pinned band shows when it covers the one before it

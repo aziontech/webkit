@@ -20,6 +20,8 @@
     description: string
     /** Where the Documentation button leads. */
     docsHref: string
+    /** There is no record to edit: the default slot fills the page without the heading and its Documentation. */
+    empty?: boolean
     /** The form holds edits. */
     dirty?: boolean
     /** The save is in flight. */
@@ -35,6 +37,7 @@
   }
 
   const props = withDefaults(defineProps<SettingsTabPageProps>(), {
+    empty: false,
     dirty: false,
     saving: false,
     dirtyTab: '',
@@ -102,6 +105,7 @@
         <div class="flex min-w-0 flex-1 flex-col">
           <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col pb-0">
             <PageHeader
+              v-if="!empty"
               :title="title"
               :description="description"
               size="small"

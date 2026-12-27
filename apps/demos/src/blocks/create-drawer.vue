@@ -11,7 +11,6 @@
 
   import { certificateForDomain } from './create-drawer.certificate-match'
   import { DRAWER_COPY, type DrawerCopy } from './create-drawer.drawer-copy'
-  import { sampleCertificates, sampleConnectedEnvironments, sampleEnvironments } from './create-drawer.sample'
   import { useDrawerGuard } from './create-drawer.use-drawer-guard'
   import FormDrawer from './create-drawer-form-drawer.vue'
   import UnsavedChangesDialog from './create-drawer-unsaved-changes-dialog.vue'
@@ -76,11 +75,11 @@
     defaultValues?: Partial<CreateDrawerValues>
     /** Opens the drawer on mount. */
     defaultOpen?: boolean
-    /** Every environment of the account. Left out, the sample renders. */
+    /** Every environment of the account. Empty, the select only offers Create environment. */
     environments?: CreateDrawerEnvironment[]
-    /** Environments the resource already publishes to. Left out, the sample renders. */
+    /** Environments the resource already publishes to; picking another one says it connects it. */
     connectedEnvironments?: string[]
-    /** Certificates that can serve an own domain. Left out, the sample renders. */
+    /** Certificates that can serve an own domain. The free platform certificate, value `''`, is always offered. */
     certificates?: CreateDrawerCertificate[]
     /** The save is in flight: the fieldset locks and the button spins. */
     loading?: boolean
@@ -97,9 +96,9 @@
     mode: 'create',
     defaultValues: () => ({}),
     defaultOpen: false,
-    environments: undefined,
-    connectedEnvironments: undefined,
-    certificates: undefined,
+    environments: () => [],
+    connectedEnvironments: () => [],
+    certificates: () => [],
     loading: false,
     error: '',
     labels: () => ({})
@@ -127,11 +126,11 @@
 
   const environmentSelectOpen = ref(false)
 
-  const environmentOptions = computed(() => props.environments ?? sampleEnvironments)
-  const resourceEnvironments = computed(
-    () => props.connectedEnvironments ?? sampleConnectedEnvironments
+  const certificateOptions = computed<CreateDrawerCertificate[]>(() =>
+    props.certificates.some((certificate) => !certificate.value)
+      ? props.certificates
+      : [{ value: '', label: copy.value.certificateFreeName, subject: '' }, ...props.certificates]
   )
-  const certificateOptions = computed(() => props.certificates ?? sampleCertificates)
   const policyLabels = computed<Record<CreateDrawerDeploymentPolicy, string>>(() => ({
     single_version: copy.value.policySingle,
     versioned_urls: copy.value.policyVersioned
@@ -159,7 +158,7 @@
   }
 
   const environmentLabel = (value: string) =>
-    environmentOptions.value.find((option) => option.value === value)?.label ?? ''
+    props.environments.find((option) => option.value === value)?.label ?? ''
   const certificateLabel = (value: string) =>
     certificateOptions.value.find((option) => option.value === value)?.label ?? ''
 
@@ -210,11 +209,11 @@
   })
 
   const chosen = computed(() =>
-    environmentOptions.value.find((option) => option.value === form.environment)
+    props.environments.find((option) => option.value === form.environment)
   )
 
   const joinsResource = computed(
-    () => Boolean(form.environment) && !resourceEnvironments.value.includes(form.environment)
+    () => Boolean(form.environment) && !props.connectedEnvironments.includes(form.environment)
   )
 
   const environmentHint = computed(() => {
@@ -235,13 +234,16 @@
     errors.environment = ''
   }
 
-  watch(environmentOptions, (next, previous) => {
-    const added = next.find((option) => !previous.some((entry) => entry.value === option.value))
-    if (!added || !open.value || !awaitingEnvironment) return
-    awaitingEnvironment = false
-    form.environment = added.value
-    errors.environment = ''
-  })
+  watch(
+    () => props.environments,
+    (next, previous) => {
+      const added = next.find((option) => !previous.some((entry) => entry.value === option.value))
+      if (!added || !open.value || !awaitingEnvironment) return
+      awaitingEnvironment = false
+      form.environment = added.value
+      errors.environment = ''
+    }
+  )
 
   const { guard, onOpenChange } = useDrawerGuard({
     open,
@@ -320,7 +322,7 @@
             @action="onCreateEnvironment"
           >
             <Select.Item
-              v-for="option in environmentOptions"
+              v-for="option in environments"
               :key="option.value"
               :value="option.value"
             >

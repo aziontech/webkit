@@ -9,7 +9,6 @@ import {
   variables
 } from './edit-rule-builder.rule-behavior-data'
 import type { RuleBuilderCopy, RuleBuilderTextKey } from './edit-rule-builder.rule-builder-copy'
-import { sampleNetworkLists, samplePolicies, sampleSources } from './edit-rule-builder.sample'
 import type { RuleBuilderPhase, RuleBuilderSources } from './edit-rule-builder.vue'
 
 const byValue = Object.fromEntries(catalog.map((behavior) => [behavior.value, behavior]))
@@ -68,13 +67,15 @@ export const behaviorArgumentNote = (copy: RuleBuilderCopy, source: string, phas
 export type RuleCatalog = ReturnType<typeof createCatalog>
 
 export const createCatalog = (read: () => RuleBuilderSources) => {
+  const offers = (source: string) =>
+    source === 'policies' ? Boolean(read().policies) : Boolean(read().options?.[source])
   const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
     if (source === 'policies') {
-      return (read().policies ?? samplePolicies)
+      return (read().policies ?? [])
         .filter((policy) => phase !== 'response' || policy.scope === 'any')
         .map(({ value, label }) => ({ value, label }))
     }
-    return read().options?.[source] ?? sampleSources[source] ?? []
+    return read().options?.[source] ?? []
   }
   const variablesFor = (phase: string) =>
     [
@@ -83,6 +84,6 @@ export const createCatalog = (read: () => RuleBuilderSources) => {
     ]
       .sort((a, b) => a.localeCompare(b))
       .map((value) => ({ value }))
-  const networkListOptions = () => read().networkLists ?? sampleNetworkLists
-  return { behaviorOptions, variablesFor, networkListOptions }
+  const networkListOptions = () => read().networkLists ?? []
+  return { offers, behaviorOptions, variablesFor, networkListOptions }
 }

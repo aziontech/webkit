@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/doc-code-group.json
 
 - Import: `import DocCodeGroup from '@aziontech/ui/doc-code-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX)
 - API as JSON: [doc-code-group.json](doc-code-group.json)
 
 ## Usage
@@ -91,7 +92,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Right-to-left
 
 - Layout: code stays left-to-right inside `CodeBlock`; the strip follows the page direction.
-- Keyboard: unchanged.
 
 ## Responsive
 

@@ -1,5 +1,7 @@
 # useMediaQuery
 
+> Follows a CSS media query, with a value for the server render.
+
 Composable `@aziontech/ui/use-media-query`. The signatures and option tables below are read from its typed source.
 
 ```ts

@@ -1,5 +1,7 @@
 # useAiChatTurnStatus
 
+> Works out what each chat turn and the composer show: waiting, streaming, stopped or failed.
+
 Composable `@aziontech/ui/use-ai-chat-turn-status`. The signatures and option tables below are read from its typed source.
 
 ```ts

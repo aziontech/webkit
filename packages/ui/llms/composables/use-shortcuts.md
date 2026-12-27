@@ -1,5 +1,7 @@
 # useShortcuts
 
+> Registers keyboard shortcuts for the page, and turns them off with the app's shortcut setting.
+
 Composable `@aziontech/ui/use-shortcuts`. The signatures and option tables below are read from its typed source.
 
 ```ts

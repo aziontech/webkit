@@ -1,6 +1,6 @@
 # PageProduct (`page/page-product`)
 
-> A product page as data, in the product pattern (SD-22): `SitePage` renders the page JSON in `sample.ts`: a large title-band hero, highlights on its rule, three features, four use cases, the integrations with code, the client quotes, the FAQ and the primary closing band. The block takes the page JSON through `page`.
+> The page of one product on a site: the promise, the highlights, three features, four use cases, the code, the quotes and the questions. The page is data, passed in `page`. Use it for every product inside `shell/shell-site`; for the front page use `page/page-home`.
 
 - Surface: site
 - Source: `blocks/page/page-product/page-product.vue` in `@aziontech/ui`
@@ -21,7 +21,7 @@ A product page, in the eight-band product pattern of rule `azion-ui-site-pages` 
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block.
+- A page of another type: start from its own `page/*` block (the `azion-ui-site-pages` rule lists the pages and their sections).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -41,6 +41,14 @@ Takes the page JSON through the block's `page` prop and renders it: the opening 
 8. `closing-call-to-action-section` `variant: 'primary'`: the category's closing band
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
+
+## Data
+
+The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
 
 ## Do
 

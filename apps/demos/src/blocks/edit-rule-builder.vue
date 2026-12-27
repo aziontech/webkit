@@ -93,7 +93,7 @@
     scope: string
   }
 
-  /** The option lists the select arguments read; each left out uses the sample list. */
+  /** The option lists the select arguments read; an account list left out is empty, and the variables left out are the ones of the Rules Engine. */
   export interface RuleBuilderSources {
     /** Options per select argument source, keyed by source (`cache-settings`, `services`). */
     options?: Record<string, SelectOptionItem[]>
@@ -191,6 +191,7 @@
     },
     { immediate: true }
   )
+  if (open.value) saveError.value = props.error
 
   const title = computed(() => {
     if (props.readonly) return copy.value.ruleTitle
@@ -206,7 +207,7 @@
           return
         }
         const argument = behaviorArgument(behavior.type)
-        if (argument?.kind !== 'select') return
+        if (argument?.kind !== 'select' || !catalog.offers(argument.source)) return
         const stillOffered = catalog
           .behaviorOptions(argument.source, phase)
           .some((option) => option.value === behavior[argument.field])

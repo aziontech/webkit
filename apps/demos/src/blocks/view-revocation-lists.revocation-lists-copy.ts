@@ -68,6 +68,8 @@ export const REVOCATION_LISTS_COPY = {
   expiresIn: (days: string) => `Expires in ${days}`,
 
   detailFallbackTitle: 'Revocation list',
+  notFoundTitle: 'Revocation list not found',
+  notFoundDescription: 'It may have been deleted, or the link may be out of date.',
   issuedBy: (issuer: string) => `Issued by ${issuer}.`,
   replaceList: 'Replace list',
   expiredNotice: (date: string, issuer: string) =>

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (148 files)
+- Install: `npx @aziontech/ui add flow/functions` (152 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -52,17 +52,17 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`edit/edit-function`](../../blocks/edit/edit-function.md): The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Source document and the Arguments document, each a `CodeEditor` filling the pane with zero-padded line numbers and the Monaco loader from the code-editor spec.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
-- [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card.
-- [`detail/detail-invocations`](../../blocks/detail/detail-invocations.md): The Invocation page of one function run, as a page body for ConsoleLayout: one run end to end.
-- [`detail/detail-source`](../../blocks/detail/detail-source.md): The source files of a version or deployment, laid out like a code host: full width, a collapsible `ResizablePane` on the left holds the file `Tree` (medium rows, scrolling with faded edges) with a Go to file search, and the right pane holds the open file under a bar with the files toggle, the path as a `Breadcrumb` whose crumbs open their folder as a bucket-style list, the line count and size and the file's actions.
-- [`detail/detail-get-started`](../../blocks/detail/detail-get-started.md): The onboarding block for a resource made from the CLI: a section heading with a toggle between the CLI and GitHub Actions paths, then three numbered step cards, each with a code block for its commands.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`edit/edit-function`](../../blocks/edit/edit-function.md): The page that edits a function: its source code, its default arguments as JSON and its settings, with one save bar for all three.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The page of one resource, opened from a list row or a deploy flow: its concerns in tabs and an Overview that opens on one summary card of facts, then the next step.
+- [`detail/detail-invocations`](../../blocks/detail/detail-invocations.md): One run of a function, end to end: its status and outcome, the path the request took, the trace that timed each step and the logs on the same clock.
+- [`detail/detail-source`](../../blocks/detail/detail-source.md): The source files of a version, a deployment or a function, laid out like a code host: the file tree beside the open file, to read, edit or compare with the version before.
+- [`detail/detail-get-started`](../../blocks/detail/detail-get-started.md): The first commands for a resource made from the CLI and not deployed yet: three numbered steps to copy, for the CLI or for GitHub Actions.
 
 ## Files
 
-The command writes 148 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 152 files: the pages and shared files below, the copies of 12 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

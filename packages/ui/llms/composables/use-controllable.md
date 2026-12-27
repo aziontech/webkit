@@ -1,5 +1,7 @@
 # useControllable
 
+> Holds a value that the parent may control through a prop or leave to the component.
+
 Composable `@aziontech/ui/use-controllable`. The signatures and option tables below are read from its typed source.
 
 ```ts

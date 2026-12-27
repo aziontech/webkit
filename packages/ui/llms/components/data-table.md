@@ -15,9 +15,12 @@ json_url: https://design.azion.run/components/data-table.json
 
 - Import: `import DataTable from '@aziontech/ui/data-table'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app
 - API as JSON: [data-table.json](data-table.json)
 
 How it works, in full: [data-table/api.md](data-table/api.md#overview).
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
 ## Usage
 
@@ -56,7 +59,7 @@ Full code: `default.vue` (`v-model:sorting`, `cell-<id>` slot, row actions, `Dat
 
 - A small static table, or cells the column model cannot lay out: compose `table` (no engine in the bundle).
 - Every other case [Table](table.md#when-not-to-use) sends to another component.
-- Docs Markdown or site page JSON: DataTable is app-only, since its engine drives app state; use what [Table](table.md#usage) names.
+- Docs Markdown or site page JSON: DataTable is app-only, since its engine drives app state (rule `azion-ui-content-channels`); use what [Table](table.md#usage) names.
 
 ## Do
 
@@ -159,7 +162,7 @@ Props, events and slots, with their types and defaults: [data-table/api.md](data
 ## Responsive
 
 - Container queries, narrow and reflow as on [Table](table.md#responsive); with `stackable`, below the table's `--container-lg` each row becomes a card by CSS alone.
-- Touch: sort buttons, checkboxes, grips and row action buttons are at least 40 × 40 px; the sort glyph is always shown, as on [Table](table.md#states). The column grip hides on a coarse pointer and when stacked (a column drag is a mouse gesture).
+- Touch: sort buttons, checkboxes, grips and row action buttons are at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer; the sort glyph is always shown, as on [Table](table.md#states). The column grip hides on a coarse pointer and when stacked (a column drag is a mouse gesture).
 
 ## Internationalization
 

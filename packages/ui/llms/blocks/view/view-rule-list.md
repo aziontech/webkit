@@ -1,6 +1,6 @@
 # ViewRuleList (`view/view-rule-list`)
 
-> An ordered list of rules grouped by phase, the Rules tab of an application or a firewall. A `PageHeader` with Documentation and Add rule sits over a `PropertyFilter` (free text, Name, Description, Author and Status) and a flush `Card` holding an `Accordion` with one item per phase (Request, Response), each trigger reading the phase and its rule count and each panel a data-driven `DataTable` (scrolling sideways when narrow) with the grip, Position, Name, Description, Status and Last modified. The table is `reorderable`: its grip drags the row or moves it with the arrow keys, Home and End, and `row-reorderable` pins the locked rule; a Position cell adds a numeric position `Input` (type a position and press Enter to move the rule there; disabled with the lock reason on the locked rule) and Move up and Move down `IconButton`s, folded on a phone into one Move `DropdownMenu` (Move to top, Move up, Move down, Move to bottom) in a Move column pinned to the end edge beside a pinned Status; every move is announced through the page announcer and focus follows the moved rule. A leading locked rule (the default rule) keeps first place and cannot be turned off; a filter turns reordering off and says so in an info `Alert`. The Status cell is a `Switch` that turns a rule on or off without losing its place. Any change raises a `SaveBar` with Discard and Review changes; Review changes opens a `Dialog` listing, per phase, every rule that moves (from and to) and every rule turned on or off, with Cancel and Save, and a danger `Alert` in the dialog when the save fails. A success toast confirms the saved order. `readonly` drops every control that changes the list and shows a Read-only `Tag` and an info `Alert` with `readonlyReason`, `showStatus` false drops the Status column for an API with no active field, and `scrollable` makes the block a `ScrollArea` for a tab of fixed height. Built from `PageHeader`, `Button`, `PropertyFilter`, `Input`, `Alert`, `Card`, `Accordion`, `DataTable`, `IconButton`, `DropdownMenu`, `Tooltip`, `Tag`, `StatusIndicator`, `Switch`, `TableCellTime`, `EmptyState`, `ListState`, `SaveBar`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The unsaved order registers with the app-wide route guard (`useLeaveGuard`), so leaving asks Keep editing or Discard changes.
+> Rules that run in order, grouped by phase: people reorder them, turn them on or off, review the changes and save them at once. Use it for the rules of an application or a firewall, or any list where order matters. For lists with no order, use `view/view-table`.
 
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
@@ -44,9 +44,9 @@ What each part takes: [view-rule-list/api.md](view-rule-list/api.md#building-blo
 
 ## Data
 
-The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the sample application and firewall rules the block renders when `rules` is left out (and never while `loading` or `error` is set). Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
+The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the application and firewall rules the preview and the variants pass. With `rules` left out each phase says it has no rules. Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
 
-Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `showStatus`, `scrollable`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
+Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `showStatus`, `scrollable`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`, `labels`.
 
 Event: `edit`, `create`, `retry`, `save`.
 
@@ -62,15 +62,15 @@ The block is a page body by default and scrolls with the page. In a tab or a pan
 
 `parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It sends no request: Save validates (focus goes to the first invalid field), then emits `apply` with the event and the form. The app saves it and drives `saving`; the drawer closes itself when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. While `saving` is set the form locks, the close button leaves, and Cancel, Escape and the overlay do nothing. A `saveError` shows in a danger `Alert` at the top of the form and the drawer stays open with its values. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`.
 
-What the builder offers comes from `catalog` (`RuleBuilderCatalog` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `variables`, `phaseVariables`, `policies` and `optionSources` (the cache settings and services the other selects pick from). Left out, `sampleRuleCatalog` from `sample.ts` renders; pass the whole catalog from the API before going live. The phase names and descriptions and the operator labels come from the copy catalog.
+What the builder offers comes from `catalog` (`RuleBuilderCatalog` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `variables`, `phaseVariables`, `policies` and `optionSources` (the cache settings and services the other selects pick from). Left out, `RULE_CATALOG` from `lib/rule-catalog.ts` gives the behaviors and the variables of the platform, with no policy, cache setting or service to pick; pass the whole catalog from the API before going live. The phase names and descriptions and the operator labels come from the copy catalog.
 
-Drawer prop: `open`, `seed`, `newPhase`, `saving`, `saveError`, `catalog`, `showStatus`, `labels`.
+The props and the event of `parts/rule-builder-drawer.vue`:
 
-Drawer event: `apply`.
+Prop: `open`, `seed`, `newPhase`, `saving`, `saveError`, `catalog`, `showStatus`, `labels`.
 
-The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule (its criteria and behaviors are kept, so opening the rule again shows them), and passes its own `saving` to the list and the drawer.
+Event: `apply`.
 
-Once every prop above comes from the app, `sample.ts` only feeds the defaults of the props left out.
+The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two (`useRuleEditing(copy, rules, details)`, the details being each rule's criteria and behaviors by rule id); it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule (its criteria and behaviors are kept, so opening the rule again shows them), and passes its own `saving` to the list and the drawer.
 
 Every prop, event and type, with the go-live code: [view-rule-list/api.md](view-rule-list/api.md#data).
 
@@ -97,7 +97,17 @@ In full on the API page: [view-rule-list/api.md](view-rule-list/api.md#live-on-a
 
 ## Copy
 
-In full on the API page: [view-rule-list/api.md](view-rule-list/api.md#copy).
+- **Phase triggers:** "Request phase", "Response phase", with "5 rules" or "2 of 5" beside.
+- **Order control names:** "Reorder Docs rewrite, position 5 of 5" (the table's grip, described by its drag-or-arrow hint), "Position of Docs rewrite in the Request phase. Type a number from 2 to 5 to move it.", "Move Docs rewrite up", and when disabled "Move Default rule down. The default rule runs first and stays first."
+- **Disabled reasons:** "The default rule runs first and stays first.", "Clear the filters to change the order rules run in.", "There is no other rule in this phase to move it past.", "Wait for the save to finish." (only while saving), "This list is read-only."
+- **Read-only:** the description is "Rules run top to bottom within each phase, so their order is their behavior." (a firewall: "Rules run top to bottom on every request this firewall sees, until one of them refuses it."); without a `readonlyReason` the notice says "This version is read-only. Its rules keep this order and status, and none can be added or edited."; an empty phase says "No request rules in this version" with "This version runs no rule on a request, and it can't change."
+- **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Deliver moved to position 1 of 2.", "Changes discarded. The rules are back in their saved order."
+- **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
+- **Translate or reword through `labels`:** every string lives in `lib/rule-list-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
+- **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
+- **Failure:** "The new order wasn't saved. The rules still run in the saved order; save again to apply it."
+- **Success toast:** "Rule order saved." with "The application runs its rules in the new order."
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
 
@@ -117,14 +127,14 @@ In full on the API page: [view-rule-list/api.md](view-rule-list/api.md#copy).
 - Firewall: `subject="firewall"`; one Request phase, every rule movable.
 - ReviewChanges: `defaultEdits` (two moves and one status change) and `defaultReviewOpen`: the save bar and the review dialog open.
 - SaveError: the same with `saveError` set: the failure `Alert` and Save again.
-- Searching: `defaultSearch` "cache": a free-text token: reordering off with its `Alert`, phases reading "n of total".
+- Search with matches (any variant): `defaultSearch` "cache", a free-text token; reordering is off with its `Alert`, every Order control is disabled with the reason, and each phase reads "n of total".
 - Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
 - Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Try again replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
-- InTab: `scrollable` inside a fixed-height parent: the list scrolls in its own `ScrollArea`.
+- In a tab or a panel of fixed height (any variant): `scrollable` inside a parent with a height; the list fills it and scrolls in its own `ScrollArea`, named Rules.
 - NoMatch: `defaultSearch` "kubernetes", a free-text filter that matches no rule; each phase keeps its header and says no rule in it matches these filters, with Clear filters.
 
 ## Related
@@ -136,8 +146,46 @@ In full on the API page: [view-rule-list/api.md](view-rule-list/api.md#copy).
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `InTab` · `EditRule` · `Readonly` · `NoStatus`. What each one shows: [view-rule-list/api.md](view-rule-list/api.md#variants).
+- `Application` — primary (the files below)
+- `Firewall` — Use for a firewall: set `subject="firewall"`. One phase, and no locked rule.
+- `ReviewChanges` — Use to check what saving asks: the dialog lists every rule that moves and every one turned on or off.
+- `SaveError` — Use when the save failed: pass the reason in `saveError`. The dialog stays open and Save reads Save again.
+- `NoMatch` — Use to check a filter that hides every rule. Reordering is off while a filter is set, and an alert says so.
+- `Empty` — Use when there are no rules: pass `[]`. Each phase offers Add rule.
+- `Loading` — Use while the rules load: pass `loading`.
+- `LoadError` — Use when the rules could not load: pass the message in `error`, and answer `retry`.
+- `EditRule` — Use to add and edit rules in place: the list with the rule builder drawer.
+- `Readonly` — Use for a version that cannot change: set `readonly` and say why in `readonlyReason`.
+- `NoStatus` — Use when the API has no active field: set `showStatus` to false, and only the order can change.
+
+Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-rule-list`, or read every file on [view-rule-list/code.md](view-rule-list/code.md).
+
+- `blocks/view/view-rule-list/view-rule-list.vue` (`Application`)
+- `blocks/view/view-rule-list/sample.ts`
+- `blocks/view/view-rule-list/azion-rules.ts`
+- `blocks/view/view-rule-list/composables/use-behavior-drag.ts`
+- `blocks/view/view-rule-list/composables/use-rule-behaviors.ts`
+- `blocks/view/view-rule-list/composables/use-rule-builder-form.ts`
+- `blocks/view/view-rule-list/composables/use-rule-editing.ts`
+- `blocks/view/view-rule-list/composables/use-rule-list-announcement.ts`
+- `blocks/view/view-rule-list/composables/use-rule-list-draft.ts`
+- `blocks/view/view-rule-list/composables/use-rule-list-filter.ts`
+- `blocks/view/view-rule-list/composables/use-rule-list-position.ts`
+- `blocks/view/view-rule-list/composables/use-rule-list-reorder.ts`
+- `blocks/view/view-rule-list/lib/rule-builder.ts`
+- `blocks/view/view-rule-list/lib/rule-list.ts`
+- `blocks/view/view-rule-list/lib/rule-list-copy.ts`
+- `blocks/view/view-rule-list/parts/rule-behaviors-card.vue`
+- `blocks/view/view-rule-list/parts/rule-builder-drawer.vue`
+- `blocks/view/view-rule-list/parts/rule-criteria-editor.vue`
+- `blocks/view/view-rule-list/parts/rule-list-leave-dialog.vue`
+- `blocks/view/view-rule-list/parts/rule-list-save-bar.vue`
+- `blocks/view/view-rule-list/parts/rule-move-cell.vue`
+- `blocks/view/view-rule-list/parts/rule-phase-table.vue`
+- `blocks/view/view-rule-list/parts/rule-review-dialog.vue`
+- `blocks/view/view-rule-list/parts/rule-phases-card.vue`
+- `blocks/view/view-rule-list/lib/rule-catalog.ts`

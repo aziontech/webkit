@@ -1,6 +1,6 @@
 # DashboardScanResults (`dashboard/dashboard-scan-results`)
 
-> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a link-styled Button that emits view-held or view-alerts. A Submissions card across the full width holds a PropertyFilter (free text plus status, verdict, source, name and first submitter, as in the Applications list) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `Tag`, `Button`, `PropertyFilter`, `Hint`, `IconButton`, `Skeleton`, `EmptyState` and `ListState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The items sent for analysis: how many, their verdicts, where they came from, deliveries held for a verdict and a table of every submission. Use it for file or content scanning. For alerts someone must triage use `dashboard/dashboard-alerts`.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
@@ -97,7 +97,7 @@ When `error` is set, one danger `Alert` under the page heading says `Could not l
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `ScanResultsSubmission`, `ScanResultsSummary`, `ScanResultsVerdict`, `ScanResultsSource` and `ScanResultsDashboardProps` are exported from `dashboard-scan-results.vue`, and `sample.ts` holds the sample figures, splits and submissions the block renders when a data prop is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `ScanResultsSubmission`, `ScanResultsSummary`, `ScanResultsVerdict`, `ScanResultsSource` and `ScanResultsDashboardProps` are exported from `dashboard-scan-results.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -108,6 +108,7 @@ The block takes its records through props and emits every action; it fetches not
 | `loading` | `boolean` | The period is loading: every region shows its Skeleton. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `defaultSearch` | `string` | The free-text filter token the Submissions table opens with. |
+| `labels` | `ScanResultsDashboardLabels` | Copy that replaces the English defaults, key by key. |
 
 | Model | Type | What it does |
 | --- | --- | --- |
@@ -124,6 +125,7 @@ Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. 
 
 ```vue
 <script setup lang="ts">
+  import { useScanResults } from '@/api'
   import DashboardScanResults from './dashboard-scan-results.vue'
 
   const { data, pending, error, refresh } = useScanResults()
@@ -143,7 +145,7 @@ Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. 
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 
@@ -192,10 +194,10 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.
-- `Empty` — Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.
-- `SubmissionsNoMatch` — A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over a ListState that says No matching items.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Loading` — Use while the results load: pass `loading`. The tiles, charts, summary and table hold a Skeleton.
+- `Empty` — Use when nothing was sent yet: the tiles read zero and one empty state replaces the filters and the table.
+- `SubmissionsNoMatch` — Use to check a Submissions filter that matches nothing: the figures stay and Clear filters brings the rows back.
+- `Error` — Use when the results could not load: pass the message in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-scan-results", { variant })`, or the file under `blocks/dashboard/dashboard-scan-results/variants/`.
 

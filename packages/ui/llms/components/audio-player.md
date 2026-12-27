@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/audio-player.json
 
 - Import: `import AudioPlayer from '@aziontech/ui/audio-player'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [audio-player.json](audio-player.json)
 
 ## Usage
@@ -105,7 +106,7 @@ json_url: https://design.azion.run/components/audio-player.json
 - Playback stops when the controls turn off: `loading`, `disabled`, `error`, a failed load or an emptied `src` during playback pauses the audio, and `pause` fires.
 - Empty: `src` empty with `loading` false sets `data-disabled`; the times show `--:--` and the Download link is not rendered.
 - Unknown duration (no `duration` and the file not read yet): the times show `--:--` and the seek bar is disabled until the browser reports the length.
-- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. An invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 24 px tall, 40 px on a coarse pointer.
+- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. An invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 24 px tall, 44 px on a coarse pointer, clear of the seek bar above it.
 - Not applicable: `readonly` and `invalid` (the player takes no value input).
 - A new `src` resets the time, the playing state and the error.
 
@@ -126,7 +127,7 @@ json_url: https://design.azion.run/components/audio-player.json
 ## Right-to-left
 
 - Icons: none mirrored; play, pause, volume and download glyphs keep their shape (media glyphs do not flip).
-- Seek bar: media time does not mirror. The seek slider sits in that `dir="ltr"` row, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do (spec_version 2).
+- Seek bar: media time does not mirror. The seek slider sits in that `dir="ltr"` row, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do.
 - Keyboard: the volume slider follows `Slider`'s right-to-left map (`ArrowLeft` raises it in right-to-left).
 - User data: the times and the speed label are wrapped in `bdi` so `0:42` and `1.5×` keep their order; the title and the transcript are `dir="auto"`.
 
@@ -135,7 +136,7 @@ json_url: https://design.azion.run/components/audio-player.json
 - Layout: two rows at every width. The top row holds Play, the title (it takes the free space and truncates), Mute, the volume slider, Speed and Download; the bottom row holds the current time, the seek bar and the duration, so the seek bar always has the full width of the player.
 - Container queries: the root is the `audio-player` container; under `@sm` (24rem) the volume slider hides and Mute stays. The volume slider is 6rem wide.
 - Narrow (≤ 640 px or a narrow container): at a 244 px content width the top row needs about 190 px (40 + 32 + 64 + 32 and the gaps) and the bottom row keeps a seek bar of at least 6rem between the two times; the title truncates with an ellipsis.
-- Touch: 44 × 44 px hit areas on `pointer: coarse` through `IconButton` and `Button`, 40 px tall `Slider` inputs; nothing depends on hover.
+- Touch: 44 × 44 px hit areas on `pointer: coarse` through `IconButton` and `Button`, 44 px tall `Slider`s; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px or at 200 % zoom; the seek bar is the part that shrinks (`min-w-0`).
 
 ## Internationalization

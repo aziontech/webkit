@@ -1,5 +1,7 @@
 # useReferenceLabels
 
+> Shows the name behind an id that points at another resource, and loads the missing names in batches.
+
 Composable `@aziontech/ui/use-reference-labels`. The signatures and option tables below are read from its typed source.
 
 ```ts

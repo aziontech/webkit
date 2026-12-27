@@ -1,7 +1,13 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
-  import { serviceTargets } from './detail-resource.sample'
+  import {
+    productionSteps,
+    sampleService,
+    serviceEnvironments,
+    serviceTargets,
+    serviceTopology
+  } from './detail-resource.sample'
   import { useTopologyStaging } from './detail-resource.use-topology-staging'
   import DeployAction from './detail-resource-deploy-action.vue'
   import DeployDrawer from './detail-resource-deploy-drawer.vue'
@@ -47,6 +53,8 @@
     <ServiceEnvironmentSwitch
       v-model:environment="environment"
       service="service-01"
+      service-href="/services/1020655"
+      :environments="serviceEnvironments"
     />
     <ResourceTabBar
       v-model="activeTab"
@@ -70,6 +78,9 @@
         ref="overviewEl"
         v-model:environment="environment"
         :staging="staging"
+        :service="sampleService"
+        :nodes="serviceTopology"
+        :steps="productionSteps"
       />
     </section>
     <section

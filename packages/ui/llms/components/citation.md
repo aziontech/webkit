@@ -1,6 +1,6 @@
 ---
 title: Citation
-description: "An inline reference in generated text: a small rounded chip with the mark of the source's site (its favicon, its icon, or its first letter on a colour of its own) and the site's name (`Azion`, else the host of `href`…"
+description: "An inline reference in generated text: a small rounded chip with the mark of the source's site and the site's name, and `+N` when one marker cites several sources."
 import: "@aziontech/ui/citation"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/citation.json
 
 - Import: `import Citation from '@aziontech/ui/citation'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [citation.json](citation.json)
 
 ## Usage
@@ -104,7 +104,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Layout: logical padding; the mark sits at the inline start of the chip and the card. In a response (`StreamingResponse`), one normal space separates the chip from the word before, none from the punctuation after (`.` `,` `;` `:` `)`).
 - Icons: site icons and favicons do not mirror; the external-link glyph stays as drawn.
-- Keyboard: none.
 - User data: site names, titles and publishers render with the document direction; the `+N` count is `dir="ltr"`, so the plus sign stays before the number.
 
 ## Responsive

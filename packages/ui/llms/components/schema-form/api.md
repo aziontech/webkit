@@ -17,7 +17,7 @@ It also reads the OpenAPI keywords such a schema may carry: `oneOf` with a `disc
 | `disabled` | `boolean` | `false` | Disables every field. |
 | `readonly` | `boolean` | `false` | Shows every value without letting it change. |
 
-Two-way values (`v-model`) are in [v-model](#v-model).
+Two-way values (`v-model`) are in [v-model](../schema-form.md#v-model).
 
 ## Schema mapping
 

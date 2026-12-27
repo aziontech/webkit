@@ -7,7 +7,6 @@
   import { computed } from 'vue'
 
   import { GET_STARTED_COPY, type GetStartedCopy } from './detail-get-started.get-started-copy'
-  import { sampleResourceName } from './detail-get-started.sample'
 
   /** A deploy path the steps follow. */
   export type GetStartedPath = 'cli' | 'actions'
@@ -15,7 +14,7 @@
   export type GetStartedLabels = Partial<GetStartedCopy>
 
   export interface GetStartedProps {
-    /** The resource slug the link command fills in. Left out, the sample renders. */
+    /** The resource slug the link command fills in. Left out, the command holds the `namePlaceholder` copy. */
     resourceName?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: GetStartedLabels
@@ -30,7 +29,7 @@
 
   const copy = computed<GetStartedCopy>(() => ({ ...GET_STARTED_COPY, ...props.labels }))
 
-  const name = computed(() => props.resourceName || sampleResourceName)
+  const name = computed(() => props.resourceName || copy.value.namePlaceholder)
 
   const paths = computed<{ label: string; value: GetStartedPath }[]>(() => [
     { label: copy.value.pathCli, value: 'cli' },

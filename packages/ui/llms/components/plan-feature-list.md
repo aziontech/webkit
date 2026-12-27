@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/plan-feature-list.json
 
 - Import: `import PlanFeatureList from '@aziontech/ui/plan-feature-list'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, docs pages (MDX), site pages (page JSON)
 - API as JSON: [plan-feature-list.json](plan-feature-list.json)
 
 ## Usage
@@ -40,7 +41,7 @@ json_url: https://design.azion.run/components/plan-feature-list.json
 </template>
 ```
 
-**Three ways in**. From a docs page it is the `<PlanFeatureList items={[…]} />` tag `DocMarkdown` mounts. From the site's page JSON it is the `PlanFeatureList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). From a docs page it is the `<PlanFeatureList items={[…]} />` tag `DocMarkdown` mounts. From the site's page JSON it is the `PlanFeatureList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
 
 ## When to use
 
@@ -81,7 +82,6 @@ json_url: https://design.azion.run/components/plan-feature-list.json
 
 ## States
 
-- Visual states: `default`
 - `data-columns` on the list mirrors `columns`
 - Empty: with no `items` the component renders nothing (no empty list, no placeholder); the card around it decides what to say
 - No `loading`, `disabled`, `invalid`, `readonly`, `error` or `open` states: the list is static, read-only text

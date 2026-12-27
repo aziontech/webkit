@@ -1,11 +1,11 @@
 # AccountOnboardingForm (`account/account-onboarding-form`)
 
-> The /signup/onboarding screen, frame included: the signed-out `AppHeader`, whose Cancel setup at the start clears the answers and emits `cancel`, over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.
+> The full-page screen where a new account creates its organization, in three steps: names and mark, plan, and how the platform will be used, beside a wireframe of the app it opens. Use it once, right after sign-up; to change the plan of an existing account use `account/account-change-plan-drawer`.
 
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-content-height`, `use-enter-from`, `use-entry-focus`, `use-shortcuts`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-content-height`, `use-enter-from`, `use-entry-focus`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -81,62 +81,13 @@ The usage and role questions as `RadioGroup` cards, a `Field.Label` choice card 
 
 ## Data
 
-The block takes the signed-in account, the plans and the create request's state through props and emits the answers; it fetches nothing and fakes no request. `OnboardingFormValues`, `OnboardingFormPlan`, `OnboardingFormAccount` and `OnboardingFormProps` are exported from `account-onboarding-form.vue`, and `sample.ts` holds the sample account and plans the block renders when `account` or `plans` is left out. The form keeps its own draft across the three steps.
+The block takes the signed-in account, the plans and the create request's state through props and emits the answers; it fetches nothing and fakes no request. `OnboardingFormValues`, `OnboardingFormPlan`, `OnboardingFormAccount` and `OnboardingFormProps` are exported from `account-onboarding-form.vue`, and `sample.ts` holds the account and plans the preview passes. The page never imports it: with no `plans` the plan step says so, and with no `account` the upgrade asks for a card and an address. The form keeps its own draft across the three steps.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `account` | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file (`cardLast4`, and `cardBrand` when it is not a Visa). |
-| `plans` | `OnboardingFormPlan[]` | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly. |
-| `defaultValues` | `OnboardingFormDraft` | Answers the form opens with (a draft restored from storage). |
-| `step` | `number` | The open step, `0` to `2` (`v-model:step` to own it, for a route per step). |
-| `loading` | `boolean` | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows. |
-| `error` | `string` | Why the organization was not created, shown in the danger `Alert` with Try again; the answers are kept. |
+Prop: `account`, `plans`, `defaultValues`, `step`, `loading`, `error`, `autofocus`, `labels`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `submit` | `(event, values)` | Create organization (or Try again in the alert) with every step answered; a missing answer opens its step instead. `values` is every answer: `billingPeriod`, `billingAddress` and `card` come from the last confirmed upgrade, and `card` is the new card typed there or `null` for the card on file. |
-| `update:step` | `(step)` | The open step changed. |
-| `cancel` | `(event)` | Cancel setup in the bar; the answers are cleared and the form is back on step 1. |
+Event: `submit`, `update:step`, `cancel`.
 
-To go live, render the block from a route that owns the request and pass what it returns:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import AccountOnboardingForm, { type OnboardingFormValues } from './account-onboarding-form.vue'
-
-  const { data: account } = useAccount()
-  const { data: plans } = usePlans()
-  const creating = ref(false)
-  const createError = ref('')
-
-  const create = async (_event: Event, values: OnboardingFormValues) => {
-    creating.value = true
-    createError.value = ''
-    try {
-      await createOrganization(values)
-    } catch {
-      createError.value =
-        "The organization wasn't created. Check your connection, then retry. Your answers are kept."
-    } finally {
-      creating.value = false
-    }
-  }
-</script>
-
-<template>
-  <AccountOnboardingForm
-    v-if="account && plans"
-    :account="account"
-    :plans="plans"
-    :loading="creating"
-    :error="createError"
-    @submit="create"
-  />
-</template>
-```
-
-Then delete `sample.ts` and its import.
+Every prop, event and type, with the go-live code: [account-onboarding-form/api.md](account-onboarding-form/api.md#data).
 
 ## Do
 
@@ -173,6 +124,8 @@ Then delete `sample.ts` and its import.
 - Organization: step 1 of 3 (`step` is `0`, the default), name fields and the organization mark.
 - Plan: step 2 of 3 (`step` is `1`), the plans as rows; Free selects directly, Pro or Enterprise opens the upgrade drawer and selects only once Upgrade is pressed. The drawer is the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the charge, the payment method and the billing address); keep its fields and copy identical to that block rather than diverging.
 - Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Try again.
+- Creating: the create request runs (`loading`) on step 3; the questions, Back and Cancel setup lock and Create organization spins.
+- Error: the create request failed (`error`) on step 3; the danger `Alert` with the reason and Try again, with the answers kept.
 
 ## Related
 
@@ -191,8 +144,10 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Organization` — primary (the files below)
-- `Plan` — Step 2 of 3: the three plans as full-width rows, the name tag and price at the end of each; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed, then moves on to the last step.
-- `Profile` — Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.
+- `Plan` — Use to open on step 2 of 3: the plans as rows. A free plan selects at once; a paid one opens the upgrade drawer and selects only after Upgrade.
+- `Profile` — Use to open on step 3 of 3: the usage and role questions, the onboarding session switch and Create organization.
+- `Creating` — Use while the create request runs: the last step and Cancel setup lock and Create organization spins.
+- `Error` — Use when the organization was not created: a danger alert with the reason and Try again over the last step, with every answer kept.
 
 Each variant is the same screen in another state: `get_block("account/account-onboarding-form", { variant })`, or the file under `blocks/account/account-onboarding-form/variants/`.
 
@@ -214,3 +169,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-onboarding-form/parts/upgrade-drawer.vue`
 - `blocks/account/account-onboarding-form/parts/upgrade-payment-card.vue`
 - `blocks/account/account-onboarding-form/composables/use-create-outcome.ts`
+- `blocks/account/account-onboarding-form/composables/use-upgrade-draft.ts`

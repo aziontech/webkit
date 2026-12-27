@@ -1,6 +1,6 @@
 # DetailResource (`detail/detail-resource`)
 
-> The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card. The resource overview follows it with Get started for a resource made from the CLI, and the same page plots the Versions tab (the versions table) and the Build tab (repository, build configuration and token bands); the service overview follows the summary with the production checklist and the deployment topology. The Resource, Service and Policy variants are the summary card alone in those shapes: a subject band with the primary link and the actions, a band of labelled facts, a state band on the canvas fill. FirstDeploy draws the summary cards before and during the first deploy, ResourceBuildConnected the Build tab with a connected repository, ApplicationBuild the application page with a Build tab and the project drop target. Application is a whole application page with the same five tabs (Overview, Versions, Build, Deployments, Settings), its Overview following the summary with a deployment topology on `FlowDiagram` whose staged binds deploy through a `Drawer` and the Edit and Redeploy toast. The Deployments tab of a resource and of a service is the TableView controls row over a deployments table scoped to the resource (the resource tab adds a small Deployments heading with Documentation and an outlined Deploy action); the resource Settings tab is the primary of `edit/edit-resource`, the service one a variant of it. A page body for ConsoleLayout; a service's environment crumb is the layout's `breadcrumbs` slot. The tab row's Deploy (`parts/deploy-action.vue`) takes a `label`, e.g. Build and deploy under the latest version policy. The Versions, Build, Deployments and Settings tabs take their panels from the `versions`, `build`, `deployments` and `settings` slots; a tab without one shows an `EmptyState` whose Open link `tabHref` builds (`/resources/<name>/<tab>` by default). While the resource loads (`loading`, no `resource`) a full-page wire stands in; a failed request (`error`) shows its 401 or 403, 404 or retry state with the request ID when there is one.
+> The page of one resource, opened from a list row or a deploy flow: its concerns in tabs and an Overview that opens on one summary card of facts, then the next step. It also draws a service, a policy and an application. To edit one version use `detail/detail-version`; for settings use `edit/edit-resource`.
 
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
@@ -35,7 +35,6 @@ The second-level page of one resource, opened from a list row or a deploy flow, 
 - A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 - B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
 - C. Summary facts band — `TableCellLink`, `Tag`, `StatusIndicator`, `Avatar` (required)
-- Any other resource — compose the summary from the bands
 - D. Summary state band — `Button` (optional)
 - E. Get started — `Subheader`, `ToggleGroup`, `Card`, `CodeBlock` (optional)
 
@@ -46,8 +45,8 @@ What each part takes: [detail-resource/api.md](detail-resource/api.md#building-b
 - **The connected repository is a provider row** (`parts/build-repository-row.vue`, like the Source control rows of `settings/settings-form`): an `Item`, the provider glyph in a bordered tile, the repository as plain title over `Connected with <account>` (its owner), an outline medium Disconnect, never a danger fill (its confirmation dialog carries the danger).
 - **A branch is a rule, not a name.** Production branch and Preview branch (`parts/build-branch-row.vue`) are one `InputGroup`: the `az az-git-branch` glyph in an `InputGroup.Addon`, a `Select` of Branch is, Branch starts with, Branch matches (`v-model:match`, default `is`), a monospace branch `Input`. Every matching branch's pushes deploy.
 - **A command keeps its default until overridden.** Build command and Deploy command (`parts/build-command-row.vue`) stay disabled and empty, the CLI default as placeholder, until their Override `Switch` (`v-model:override`); an empty override still runs the default. Sans face: a command is typed, not copied.
-- Both rows are `SettingsRow variant="stacked"` with the explanation in `hint` (the help glyph beside the title), not a description line, so the field spans the card. Feed `buildCommandDefaults` (`sample.ts`) the defaults the project's preset resolves to.
-- **The save bar is the `edit/edit-resource` one**: the floating `SaveBar`, sibling of the `layout-column-form` column, spans the scroll region, never nested in it (`test/standards/save-bar-placement.test.mjs` fails that); it reads `You have unsaved changes.`, then `Saving changes…`; the Build `Tabs.Trigger` takes `dirty` off the same flag.
+- Both rows are `SettingsRow variant="stacked"` with the explanation in `hint` (the help glyph beside the title), not a description line, so the field spans the card. Set `BUILD_COMMAND_DEFAULTS` (`resource-defaults.ts`) to the defaults the project's preset resolves to.
+- **The save bar is the `edit/edit-resource` one**: the floating `SaveBar`, sibling of the `layout-column-form` column, spans the scroll region, never nested in the column; it reads `You have unsaved changes.`, then `Saving changes…`; the Build `Tabs.Trigger` takes `dirty` off the same flag.
 
 ## Breadcrumb and environment
 
@@ -102,7 +101,7 @@ In full on the API page: [detail-resource/api.md](detail-resource/api.md#copy).
 - New-tab links add visually hidden "(opens in a new tab)"; decorative icons are `aria-hidden`.
 - Every icon-only button has an `aria-label` and a `Tooltip` with the same words ("Resource actions", "Add domain").
 - Status is a `StatusIndicator` with a text label, never color alone.
-- In the build variants (Application build, Resource build, Resource build connected), `⌘ S` (`Ctrl S` off Apple) saves like Save only while the `SaveBar` shows unsaved changes; Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- In the build variants (Application build, Resource build), `⌘ S` (`Ctrl S` off Apple) saves like Save only while the `SaveBar` shows unsaved changes; Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -110,15 +109,14 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 
 ### Resource
 
-- ResourceOverview: a CLI-made resource's Overview (`resource`, `tab` is `overview`): the summary card then Get started; any other `tab` shows the Open link to its child route.
-- Resource: the summary card alone, resource shape.
-- Loading: `loading`, no `resource` yet: the resource page wire (tab bands over a heading and a card of rows) in one busy `role="status"` region, never the sample; with a `resource`, `loading` changes nothing.
+- ResourceOverview: a CLI-made resource's Overview (`resource`, `tab` is `overview`): the summary card then Get started; any other `tab` shows the Open link to its child route. For a repository-connected resource, put the repository and branch in the `source` slot of `parts/resource-summary-card.vue` and say in its state band that a push deploys.
+- Loading: `loading`, no `resource` yet: the resource page wire (tab bands over a heading and a card of rows) in one busy `role="status"` region; with a `resource`, `loading` changes nothing.
 - Error: `error` set, the state-error-page look in the body: 401 or 403 You don't have access, with the request ID to quote; 404 Could not find, with View resources; else Could not load with Try again, which emits `retry` (the parent sets `loading` and clears `error` while refetching).
-- NoDeployment: never deployed (`deploymentId: ''`): Not deployed yet in place of the address, None, None and Not deployed as muted values, no Visit.
+- Never deployed (`deploymentId: ''` on the primary; FirstDeploy shows the card): Not deployed yet in place of the address, None, None and Not deployed as muted values, no Visit.
 - FirstDeploy: the summary cards before and during the first deploy: Not deployed yet for the address, None, Not deployed and Not yet as muted values, no Visit, Connect Git repository and Project upload under Source; a deploying service reads Deploying: Build (loading `StatusIndicator`), one serving nothing Inactive.
 - ResourceVersions: a small Versions heading with New version over the controls row (`PropertyFilter`, Refresh, Download CSV, Columns) and the versions table.
-- ResourceBuild: the Git repository, Build configuration and Deployment bands, a save bar once a command changes.
-- ResourceBuildConnected: the provider row with Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, a save bar once a value changes.
+- ResourceBuild: with no repository, the Git repository, Build configuration and Deployment bands, a save bar once a command changes.
+  - Connected (`connected`; press Continue with GitHub in the preview): the provider row with Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, a save bar once a value changes.
 - NotFound: a link to no resource: the trail ends on the missing name (`ConsoleLayout.Breadcrumb`), the body is the 404 Could not find with View resources. Its part `ResourceNotFound` (on `ResourceErrorState`, copied by `azion-ui add`) serves any route naming a missing record (detail, edit form, deploy run): pass `name` (from the link), `resources-href` (your list, default `/resources`, for the trail and View resources) and `:show-breadcrumb="false"` when the page sets its own `ConsoleLayout.Breadcrumb`, so the header does not get two.
 
 ### Service
@@ -132,7 +130,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 
 ### Application
 
-- Application: a whole application page, five tabs; `application` (`ApplicationOverviewApplication`: name, host, deployment, version) feeds heading, summary card, topology node and deploy drawer (left out, sample `storefront-app`); key it by the application: it reads the name once for its toasts. Overview: summary card, then the `FlowDiagram` topology (domain, workload, firewall, application, function instance); Versions and Deployments: a small `Subheader` over a flush `DataTable`; Build and Settings open their own routes. Binding or removing the firewall or function stages it: dashed node, Staged status, a polite status line naming it, the count as a warning `Tag` beside Deploy. Deploy opens a `Drawer` listing each change from and to, then a loading toast, then the state-async-submit toast with **Edit** (back to the Overview topology) and **Redeploy**, never View deployments.
+- Application: a whole application page, five tabs; `application` (`ApplicationOverviewApplication`: name, host, deployment, version, and optional framework, source and creation; a fact left out is hidden) feeds heading, summary card, topology node and deploy drawer; key it by the application: it reads the name once for its toasts. Overview: summary card, then the `FlowDiagram` topology (domain, workload, firewall, application, function instance); Versions and Deployments: a small `Subheader` over a flush `DataTable`; Build and Settings open their own routes. Binding or removing the firewall or function stages it: dashed node, Staged status, a polite status line naming it, the count as a warning `Tag` beside Deploy. Deploy opens a `Drawer` listing each change from and to, then a loading toast, then the state-async-submit toast with **Edit** (back to the Overview topology) and **Redeploy**, never View deployments.
 - ApplicationBuild: an application page, five tabs. Dragged files raise the dashed drop target of `state/state-project-intake`; a drop or Deploy opens a deploy `Drawer` naming the source, reported by the state-async-submit toast with Edit and Redeploy. Leaving the Build tab unsaved asks first in a `ConfirmDialog`. With no repository the Git repository band holds the application's connect card: a bordered `EmptyState`, Connect your repository, Continue with GitHub centred under it (`ResourceBuildRepository` `bordered`).
 
 ## Related
@@ -150,7 +148,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 
 ## Variants
 
-`ResourceOverview` (primary) · `Resource` · `Service` · `Policy` · `ResourceVersions` · `ResourceBuild` · `ServiceOverview` · `Application` · `NoDeployment` · `FirstDeploy` · `ResourceBuildConnected` · `ApplicationBuild` · `Loading` · `Error` · `NotFound`. What each one shows: [detail-resource/api.md](detail-resource/api.md#variants).
+`ResourceOverview` (primary) · `Service` · `Policy` · `ResourceVersions` · `ResourceBuild` · `ServiceOverview` · `Application` · `FirstDeploy` · `ApplicationBuild` · `Loading` · `Error` · `NotFound`. What each one shows: [detail-resource/api.md](detail-resource/api.md#variants).
 
 ## Files
 

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/architecture-tabs-section.json
 
 - Import: `import ArchitectureTabsSection from '@aziontech/ui/architecture-tabs-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [architecture-tabs-section.json](architecture-tabs-section.json)
 
 ## Usage

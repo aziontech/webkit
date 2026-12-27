@@ -1,6 +1,6 @@
 ---
 title: "Prompt Queue"
-description: "Messages sent while a response is generating, waiting above the prompt input (TanStack AI `useChat` `queue`): each shows its text in send order with a button that removes it before it is sent; changes are announced po…"
+description: "Messages sent while a response is generating, waiting above the prompt input: each shows its text in send order with a button that removes it before it is sent; changes are announced politely."
 import: "@aziontech/ui/prompt-queue"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/prompt-queue.json
 
 - Import: `import PromptQueue from '@aziontech/ui/prompt-queue'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [prompt-queue.json](prompt-queue.json)
 
 ## Usage
@@ -97,7 +97,6 @@ json_url: https://design.azion.run/components/prompt-queue.json
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: the box takes the composer width; text wraps and clamps at two lines.
 - Touch: remove buttons and the disclosure toggle are 44 px on coarse pointers.
 - Reflow: no horizontal scroll at 320 px or 200 % zoom; `wrap-anywhere` breaks long URLs inside the clamp.

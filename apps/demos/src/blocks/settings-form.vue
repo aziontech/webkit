@@ -18,7 +18,6 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { FORM_COPY, type FormCopy } from './settings-form.form-copy'
-  import { sampleProfile } from './settings-form.sample'
 
   /** The saved profile, and the values a save sends. */
   export interface SettingsFormProfile {
@@ -34,10 +33,18 @@
     productUpdates: boolean
   }
 
+  const blankProfile: SettingsFormProfile = {
+    fullName: '',
+    email: '',
+    timezone: 'utc',
+    language: 'en',
+    productUpdates: false
+  }
+
   export type SettingsFormLabels = Partial<FormCopy>
 
   export interface SettingsFormProps {
-    /** The saved profile; the form opens on it and Discard returns to it. Left out, the sample renders. */
+    /** The saved profile; the form opens on it and Discard returns to it. Left out, the form opens blank. */
     profile?: SettingsFormProfile
     /** Unsaved edits the form opens with on top of the profile, so it starts dirty. */
     defaultDraft?: Partial<SettingsFormProfile>
@@ -82,7 +89,7 @@
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''
 
-  const saved = computed<SettingsFormProfile>(() => props.profile ?? sampleProfile)
+  const saved = computed<SettingsFormProfile>(() => props.profile ?? blankProfile)
   const form = reactive<SettingsFormProfile>({ ...saved.value })
   const SAVE_TOAST = 'profile-save'
   const submitted = ref(false)

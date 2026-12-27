@@ -1,5 +1,7 @@
 # usePinnedRow
 
+> Slides a row sideways as the page scrolls, while its band stays pinned.
+
 Composable `@aziontech/ui/use-pinned-row`. The signatures and option tables below are read from its typed source.
 
 ```ts

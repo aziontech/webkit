@@ -1,5 +1,7 @@
 # useTimeRange
 
+> Turns a `DateRangePicker` value, relative or absolute, into start and end instants.
+
 Composable `@aziontech/ui/use-time-range`. The signatures and option tables below are read from its typed source.
 
 ```ts

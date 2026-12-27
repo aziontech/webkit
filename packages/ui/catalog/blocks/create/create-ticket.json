@@ -2,32 +2,32 @@
  "variants": [
   {
    "name": "ValidationErrors",
-   "summary": "Save pressed with gaps: Requester and Description are empty and a CC entry is not an email address, so each turns invalid with its message under it and focus moves to Requester; the typed Subject stays.",
+   "summary": "Use after Save is pressed with gaps: each field says what it needs and the first one takes focus.",
    "file": "blocks/create/create-ticket/variants/validation-errors.vue"
   },
   {
    "name": "ContactError",
-   "summary": "Add new contact chosen and Save pressed: Contact email holds an address with no domain ending and turns invalid, Subject and Description are empty and invalid too, and Search contacts goes back to the contact search.",
+   "summary": "Use when the customer is new and the typed email address is not valid.",
    "file": "blocks/create/create-ticket/variants/contact-error.vue"
   },
   {
    "name": "Submitting",
-   "summary": "A filled ticket in flight: Save spins, every field, Cancel and Save and add another are disabled until the answer comes back.",
+   "summary": "Use while the create request is in flight: pass `submitting`.",
    "file": "blocks/create/create-ticket/variants/submitting.vue"
   },
   {
    "name": "SubmitError",
-   "summary": "The request failed: a danger Alert under the page title says the ticket wasn't created, with Try again, and every value stays as entered.",
+   "summary": "Use when the request failed: pass `error`; every value stays and Try again sends it again.",
    "file": "blocks/create/create-ticket/variants/submit-error.vue"
   },
   {
    "name": "Success",
-   "summary": "After Save and add another: a success toast names Ticket #4840 with Open ticket, and the form is empty again with focus on Requester.",
+   "summary": "Use after Save and add another: pass `created` and the form clears for the next ticket.",
    "file": "blocks/create/create-ticket/variants/success.vue"
   },
   {
    "name": "Loading",
-   "summary": "The contacts, groups and agents are still arriving: skeleton rows hold the three bands and both create buttons are disabled.",
+   "summary": "Use while the contacts, groups and agents load: pass `loading`.",
    "file": "blocks/create/create-ticket/variants/loading.vue"
   }
  ],

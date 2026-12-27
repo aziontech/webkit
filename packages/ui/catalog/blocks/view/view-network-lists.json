@@ -2,38 +2,43 @@
  "variants": [
   {
    "name": "Empty",
-   "summary": "No network list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create network list.",
+   "summary": "Use when the account has no list: pass `[]`. The empty state holds the one Create.",
    "file": "blocks/view/view-network-lists/variants/empty.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
    "file": "blocks/view/view-network-lists/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.",
+   "summary": "Use when the lists could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/view/view-network-lists/variants/error.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no list: the filter keeps its token and the table says No matching network lists with Clear filters.",
+   "summary": "Use to check a filter that hides every row: Clear filters brings the rows back.",
    "file": "blocks/view/view-network-lists/variants/no-match.vue"
   },
   {
    "name": "Detail",
-   "summary": "The page of one list: its name and type in the heading, the facts card (Type, Status, ID, Last modified), the entries table and the Danger zone.",
+   "summary": "Use for the page of one list: pass it in `list` to the detail part.",
    "file": "blocks/view/view-network-lists/variants/detail.vue"
   },
   {
    "name": "DetailLoading",
-   "summary": "The detail page while the list loads: the facts and the entries show their skeletons.",
+   "summary": "Use while one list loads: pass `loading` to the detail part.",
    "file": "blocks/view/view-network-lists/variants/detail-loading.vue"
   },
   {
    "name": "DetailError",
-   "summary": "The list could not load: a danger Alert with Try again takes the page body.",
+   "summary": "Use when one list could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/view/view-network-lists/variants/detail-error.vue"
+  },
+  {
+   "name": "DetailNotFound",
+   "summary": "Use when the list was deleted or the link is wrong: pass no `list`, with nothing loading.",
+   "file": "blocks/view/view-network-lists/variants/detail-not-found.vue"
   }
  ],
  "sfcFile": "blocks/view/view-network-lists/view-network-lists.vue",

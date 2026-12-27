@@ -13,7 +13,6 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import { sampleSources, sampleSubmissions, sampleSummary, sampleVerdictSplit } from './dashboard-scan-results.sample'
   import { scanFigures, scanQuery } from './dashboard-scan-results.scan-results-config'
   import { SCAN_RESULTS_COPY, type ScanResultsCopy } from './dashboard-scan-results.scan-results-copy'
   import HeldFlaggedCard from './dashboard-scan-results-held-flagged-card.vue'
@@ -72,13 +71,13 @@
   export type ScanResultsDashboardLabels = Partial<ScanResultsCopy>
 
   export interface ScanResultsDashboardProps {
-    /** The summary figures. Left out, the sample renders. */
+    /** The summary figures. Left out, every tile reads as a dash. */
     summary?: ScanResultsSummary
-    /** One donut slice per verdict. Left out, the sample renders. */
+    /** One donut slice per verdict. Left out, the card shows its empty state. */
     verdictSplit?: ChartSeries[]
-    /** One bar per source. Left out, the sample renders. */
+    /** One bar per source. Left out, the card shows its empty state. */
     sources?: BarListItem[]
-    /** The Submissions rows, filtered in the browser; pass an empty list when none exists. Left out, the sample renders. */
+    /** The Submissions rows, filtered in the browser; empty or left out, the card shows its empty state. */
     submissions?: ScanResultsSubmission[]
     /** The period is loading. */
     loading?: boolean
@@ -92,9 +91,9 @@
 
   const props = withDefaults(defineProps<ScanResultsDashboardProps>(), {
     summary: undefined,
-    verdictSplit: undefined,
-    sources: undefined,
-    submissions: undefined,
+    verdictSplit: () => [],
+    sources: () => [],
+    submissions: () => [],
     loading: false,
     error: '',
     defaultSearch: '',
@@ -122,14 +121,6 @@
   const figures = computed(() => scanFigures(copy.value))
 
   const blocked = computed(() => props.loading || props.error !== '')
-  const summary = computed<ScanResultsSummary | null>(
-    () => props.summary ?? (blocked.value ? null : sampleSummary)
-  )
-  const verdictSplit = computed(
-    () => props.verdictSplit ?? (blocked.value ? [] : sampleVerdictSplit)
-  )
-  const sourceItems = computed(() => props.sources ?? (blocked.value ? [] : sampleSources))
-  const submissions = computed(() => props.submissions ?? (blocked.value ? [] : sampleSubmissions))
 
   const { formatNumber } = useLocale()
 
@@ -239,7 +230,7 @@
             />
             <BarList
               v-else
-              :items="sourceItems"
+              :items="sources"
               :format-value="formatCompact"
               :empty-title="copy.sourcesEmptyTitle"
               :loading="loading"

@@ -1,11 +1,11 @@
 # ShellAiChat (`shell/shell-ai-chat`)
 
-> The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon button in its header, `ConversationHistory` with Search, Projects and the chats grouped by date as its body, and the account at its foot as a `DropdownMenu` with Settings, Get help and Log out), and the chat as the single `main`, filling the screen. When the rail is collapsed, and below 768 px of its own width where the rail becomes a drawer, a quiet row at the top holds Open chats and New chat. The open chat is `v-model:activeKey`; New chat clears it and emits `new-chat`. The chats, projects and account come in as props (the sample when left out), `loading` and `error` reach the history list, and every visible string reads from the copy catalog that `labels` replaces key by key. Composed once around the chat page (`ai/ai-chat` in the default slot); the primary state shows a stand-in welcome with the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu and the Ultracode switch).
+> The frame of a product that is a chat with an assistant: the past chats and the account in a rail at the start, and the conversation in the rest of the screen. Use it around `ai/ai-chat` for a standalone assistant; inside the console the chat page sits in `shell/shell-console`.
 
 - Surface: app
 - Source: `blocks/shell/shell-ai-chat/shell-ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-ai-chat")`
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - Components: [AppLayout](../../components/app-layout.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [ConversationHistory](../../components/conversation-history.md), [DropdownMenu](../../components/dropdown-menu.md), [IconButton](../../components/icon-button.md), [PromptInput](../../components/prompt-input.md), `SidebarFooter`, `SidebarHeader`, [Sidebar](../../components/sidebar.md), [Tooltip](../../components/tooltip.md)
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
@@ -51,14 +51,15 @@ The default slot, inside the `main`: the `ai/ai-chat` page with its own history 
 
 ## Data
 
-The block fetches nothing. The chats, projects and account are props; a prop left out renders `sample.ts` (the chats and projects never while `loading` or `error` is set). Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
+The block fetches nothing. The chats, projects and account are props; a prop left out shows its empty state, never a sample: no chats, no projects, no account at the foot of the rail. `variants/preview.vue` passes the records of `sample.ts`. Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `chats` | `ConversationHistoryItem[]` | The reader's conversations, any order. |
 | `projects` | `ConversationHistoryProject[]` | The projects listed above the conversations. |
-| `account` | `ShellAiChatAccount` | The signed-in account at the foot of the rail: name, email and plan. |
-| `now` | `string` | The reference time for the history groups and ages. Left out, the current time, or the sample clock while the sample chats show. |
+| `account` | `ShellAiChatAccount` | The signed-in account at the foot of the rail: name, email and plan. Left out, as while the session loads, the rail shows none. |
+| `pickers` | `ShellAiChatPickers` | What the model picker of the stand-in welcome offers: `providers`, `models`, `modes` and the first choices. Left out, the welcome has no picker. |
+| `now` | `string` | The reference time for the history groups and ages. Left out, the current time. |
 | `loading` | `boolean` | The history is loading: the rail holds placeholder rows. |
 | `error` | `string` | Why the history could not load, shown in place of the chats. |
 | `v-model:active-key` | `string \| null` | The open chat; New chat clears it. |
@@ -82,8 +83,8 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 ## Don't
 
-- Add a header bar with a title on desktop: the chat's own floating controls carry the title.
-- Put console navigation in this rail: the console uses `shell/shell-console`.
+- Don't add a header bar with a title on desktop: the chat's own floating controls carry the title.
+- Don't put console navigation in this rail: the console uses `shell/shell-console`.
 
 ## Copy
 
@@ -100,7 +101,10 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 ## States
 
-- Welcome: the primary state, the rail with the sample chats and the stand-in welcome in the `main`.
+- Welcome: the primary state, the rail with the person's chats and the stand-in welcome in the `main`.
+- Loading: `loading`; the rail holds placeholder rows and the composer works.
+- NoChats: an empty `chats`; the history says there are no conversations.
+- Error: `error` with the reason; Try again emits `retry`.
 - With a chat open: `v-model:activeKey` marks the chat in the rail; the app renders the thread in the default slot.
 - Rail collapsed or phone: the top row with Open chats and New chat; the rail is out of the layout or a drawer.
 
@@ -113,6 +117,9 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 ## Variants
 
 - `Welcome` — primary (the files below)
+- `Loading` — Use while the past chats load: pass `loading`; the rail holds placeholder rows and people can already write.
+- `NoChats` — Use for a person with no chats yet: pass an empty `chats`; the rail says so.
+- `Error` — Use when the past chats could not load: pass the reason in `error`, and answer `retry`.
 
 Each variant is the same screen in another state: `get_block("shell/shell-ai-chat", { variant })`, or the file under `blocks/shell/shell-ai-chat/variants/`.
 

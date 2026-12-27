@@ -1,6 +1,6 @@
 # ViewCard (`view/view-card`)
 
-> A first-level list page that shows its resources as a list or as cards, the person's choice: a medium page heading with the resource name and its one-line description and the outlined medium Documentation action beside a primary medium Create application at the same height, then the `CollectionControls` row (`preferences-type="menus"`, `show-view`): its property filter (Name, Status, Region, Requests in 24h, or free text) grows to fill the row, followed by a Delete button that counts the selection and opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert`, the selected names and its typed confirmation phrase, delete), then its Columns menu (checkbox items: which fields the rows and cards show, Name always shown) and its View settings popover: View (List or Cards) leads it, then, in the list only, Appearance (density, column lines, row stripes, wrap lines) and Columns (resizable, movable), and Reset columns; every change applies at once. The list is a selectable, sortable `DataTable` in a flush `Card` with its pagination; the cards are a `CardList` and a `Pagination`, four a row in a wide container down to one in a narrow one. Every row and card names the application with its framework logo in a tile (the colour mark of Next.js, Vue, Astro and the other presets) or, when it has no framework, the application glyph, then its name as plain text; the status is a `StatusIndicator`, the domain is isolated in `bdi` and the request count uses compact notation. All of it runs on one `useCollection` in client mode: the filter and the page live in the URL, and the view, the appearance and the visible fields are saved per account in localStorage; the list is the default view. An account with no applications keeps the heading and the controls and shows a flush `Card` holding a medium `EmptyState` with a Create action; a load failure shows a danger `Alert` with Try again; a filter that matches nothing shows a No matching applications state with Clear filters, in both views. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A first-level list people switch between rows and cards, with one filter, multi-select delete and saved view settings. Use it for items known by sight, such as applications with a logo. For items compared field by field, use `view/view-table`.
 
 - Surface: app
 - Source: `blocks/view/view-card/view-card.vue` in `@aziontech/ui`
@@ -49,9 +49,9 @@ What each part takes: [view-card/api.md](view-card/api.md#building-blocks).
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
 
-Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`.
+Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`, `labels`.
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
@@ -64,7 +64,7 @@ Every prop, event and type, with the go-live code: [view-card/api.md](view-card/
 - Run the whole list on one `useCollection` call with `selection: { mode: 'multiple' }` and bind `cardListProps`, `paginationProps`, `propertyFilterProps` and `preferencesProps` with `v-bind`.
 - Keep the controls row, the cards and the pagination in one band at the group gap; the heading sits one section step above.
 - Name every card with the resource's glyph and its name in the `header` slot, underlined on card hover, and pass `applicationHref` so the name opens the resource's page; keep its fields to the few that tell one item from another.
-- Render the fields from `preferences.columns`, so the order and visibility set in the dialog reach every card.
+- Render the fields from `preferences.columns`, so the order and visibility set in the Columns menu reach every row and card.
 - Count the selection in the bulk action's label and disable it at zero.
 - Put every Delete behind the confirmation dialog, with the count in its title and the names in its body.
 - Set `url: true` so the tokens and the page live in the query string, and give the list a `storageKey` of its own.
@@ -88,7 +88,7 @@ Every prop, event and type, with the go-live code: [view-card/api.md](view-card/
 - **Create action:** `Create <object>` in sentence case, e.g. "Create application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter applications".
 - **Bulk action:** the verb, then the count in parentheses, e.g. "Delete", "Delete (3)".
-- **Field labels:** one or two words, sentence case, no colon, e.g. "Status", "Domain", "Region", "Requests in 24h", "Owner". Preferences title: "Card preferences".
+- **Field labels:** one or two words, sentence case, no colon, e.g. "Status", "Domain", "Region", "Requests in 24h", "Owner".
 - **Delete dialog:** title `Delete <n> applications`, consequence `The selected applications will be deleted, along with their domains and settings:` followed by the names, prompt `Type <name> to confirm.` for one, `Type delete to confirm.` for several, actions `Cancel` and `Delete applications` (singular for one).
 - **No match:** "No matching applications", then "No application matches these filters.", and the action "Clear filters".
 - **Empty:** title states the fact, e.g. "No applications yet"; description is one sentence with what to do, e.g. "Create an application to start serving traffic."
@@ -101,15 +101,15 @@ Every prop, event and type, with the go-live code: [view-card/api.md](view-card/
 - Select all items is a visible, labelled checkbox, not an icon; its state is mixed when part of the page is selected.
 - Field labels and values are a `dl`, so each value is read with its label; status is a `StatusIndicator` with text, never color alone.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder, and the match count is announced after each change.
-- Focus order follows reading order: heading actions, filter, Delete, Preferences, Select all items, each card's checkbox, pagination.
+- Focus order follows reading order: heading actions, filter, Delete, Columns, View settings, Select all items, each card's checkbox, pagination.
 - The delete dialog traps focus, names itself by its title, labels its input by the prompt and returns focus to Delete (n) when it closes.
-- The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
+- The Columns menu and the View settings popover return focus to their trigger when they close.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - Cards are reached with Tab (each card's checkbox); Space toggles the focused checkbox. Delete deletes nothing on its own: select the cards, then Delete (n) asks before it deletes.
 
 ## States
 
-- Default: applications exist; the cards show them with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching applications with Clear filters.
+- Default: applications exist; the list shows them (Cards is one choice away in the view settings), with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching applications with Clear filters.
 - Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`) in the shape of the cards: a title bar, one label and value pair per shown field (`:loading-fields="shownFields.length"`) and the select-all row kept, so the grid does not reflow when the cards arrive.
 - Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Try again takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create application replaces the cards.
@@ -127,10 +127,10 @@ Every prop, event and type, with the go-live code: [view-card/api.md](view-card/
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — The first load: the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards with `aria-busy`.
-- `Error` — The applications could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the cards' place.
-- `Empty` — An account with no applications: the heading and the controls stay, and the cards give way to a medium EmptyState whose primary Create application is the page's only Create (the heading hides its own while the list is empty).
-- `NoMatch` — A search that matches no application: the filter keeps the token, the controls stay, and the cards give way to No matching applications with Clear filters.
+- `Loading` — Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.
+- `Error` — Use when the applications could not load: pass the message in `error`, and answer `retry`.
+- `Empty` — Use when the account has no applications: pass `[]`. The empty state holds the one Create.
+- `NoMatch` — Use to check a filter that hides every item, in rows and in cards: Clear filters brings them back.
 
 Each variant is the same screen in another state: `get_block("view/view-card", { variant })`, or the file under `blocks/view/view-card/variants/`.
 

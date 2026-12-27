@@ -1,6 +1,6 @@
 ---
 title: "Newsletter Section"
-description: "The closing band whose ask is a newsletter sign-up: the overline and a large headline on the lead side, a subscribe form labelled by the ask on the other, over a strip lit by the pixelated primary wave, then the hatch…"
+description: "The closing band whose ask is a newsletter sign-up."
 import: "@aziontech/ui/newsletter-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/newsletter-section.json
 
 - Import: `import NewsletterSection from '@aziontech/ui/newsletter-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [newsletter-section.json](newsletter-section.json)
 
 ## Usage
@@ -144,7 +145,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none; the lead side and the form stack below `lg`.
 - Narrow (below `lg`): the headline sits over the form, the field and the button share the row and the message drops under them.
 - Touch: the field and the button are large; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization
 
@@ -153,8 +153,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `newsletterSection.email` | `Email address` | `title` |
 
 The ask, the button label and every message are props from the page JSON (`title`, `form.*`); the built-in label names the field only when `title` is empty.
-
-- Formatting: none.
 
 ## Examples
 

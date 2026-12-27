@@ -1,6 +1,6 @@
 ---
 title: "Tool Approval"
-description: "A user-authorized action in a conversation (Cloudscape user-authorized actions, AI Elements Confirmation): the agent proposes something with consequences, call a tool, run a command, deploy, delete, and the reader app…"
+description: "A user-authorized action in a conversation: the agent proposes something with consequences, call a tool, run a command, deploy, delete, and the reader approves or denies it before anything runs."
 import: "@aziontech/ui/tool-approval"
 structure: monolithic
 stability: preview
@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/tool-approval.json
 
 - Import: `import ToolApproval from '@aziontech/ui/tool-approval'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [tool-approval.json](tool-approval.json)
 
 Once decided, the buttons give way to the outcome in text (`Approved`, `Denied`, `Request expired`) so the decision stays in the thread. Irreversible actions (`variant="danger"`) turn Approve destructive and can require typing a phrase first. With `editable` (opt-in) the reader corrects the call's arguments in a code field before approving; the edit comes back through `v-model` and `approve`. It is a card in the conversation, not a dialog: it does not trap focus and does not take initial focus; `focus()` moves focus to its heading when the owner wants to bring the reader to it.
@@ -184,19 +184,17 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 - Keyboard map: `Tab` through the Details toggle (`Enter` / `Space` open and close it), the body, the arguments field (with `editable`), the phrase field, Deny, Approve; in the arguments field `Enter` adds a line and `Tab` leaves it; `Enter` / `Space` activate Deny and Approve. No focus trap, no initial focus (Cloudscape: the one-time decision card is not a dialog).
 - ARIA: the Details toggle is a `button` with `aria-expanded` and `aria-controls` on its region; the tool glyph is `aria-hidden`; `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; the outcome is announced through the page's one polite live region (`useAnnouncer`); outcomes are text, never color alone.
-- WAI-ARIA patterns: `disclosure`. The Details toggle and its region follow it, checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`. The Details toggle and its region follow it.
 - Extension points: the root carries `data-slot="tool-approval"` and the `data-testid` fallback `tool-approval` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolApprovalProps`, `ToolApprovalStatus` and `ToolApprovalVariant` are exported.
 
 ## Right-to-left
 
 - Layout: logical utilities; buttons align to the inline end.
 - Icons: the shield is not mirrored; the Details chevron is (it points to the inline end and turns down when open).
-- Keyboard: none.
 - User data: code in the title and body is `dir="ltr"`; the arguments field is `dir="ltr"` (arguments are code).
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: buttons wrap; the title wraps between words (inline code included, breaking inside a word only when it cannot fit), so a flag such as `--env` is never split and the whole command stays readable. What will run must be readable without scrolling sideways before Approve: prefer a `KeyValueList` (or a `CodeBlock` whose lines are short, such as pretty-printed JSON) in the body, since a `CodeBlock` scrolls a long line inside itself.
 - Reflow: no page-level horizontal scroll at 320 px; the arguments field keeps each line of code whole (`wrap="off"`), grows to 12 lines, then scrolls inside itself, sideways for a long line.
 - Touch: medium buttons and the Details toggle are 32 px drawn and reach 44 px on coarse pointers (`--height-touch`); there the confirmation-phrase field and the arguments field (a `Textarea`) also type at 16 px (`text-body-md`), so iOS Safari does not zoom the page on focus.
@@ -216,8 +214,6 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 | `toolApproval.arguments` | `Arguments` | — |
 | `toolApproval.invalidArguments` | `These arguments are not valid. Correct them to approve.` | — |
 | `toolApproval.phraseMismatch` | `This does not match {phrase}. Type it exactly to confirm.` | — |
-
-- Formatting: none.
 
 ## Examples
 

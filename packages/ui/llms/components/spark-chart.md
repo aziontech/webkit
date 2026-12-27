@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/spark-chart.json
 
 - Import: `import SparkChart from '@aziontech/ui/spark-chart'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI, docs pages (MDX), site pages (page JSON)
 - API as JSON: [spark-chart.json](spark-chart.json)
 
 ## Usage
@@ -29,7 +30,7 @@ json_url: https://design.azion.run/components/spark-chart.json
 </template>
 ```
 
-**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `SparkChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+**Docs tag and page JSON** (rule `azion-ui-content-channels`). The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `SparkChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
 
 ```mdx
 <SparkChart aria-label="Requests per minute" values={[310, 290, 340]} />
@@ -38,8 +39,6 @@ json_url: https://design.azion.run/components/spark-chart.json
 ```json
 { "component": "SparkChart", "props": { "values": [310, 290, 340] } }
 ```
-
-The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
 
 ## When to use
 

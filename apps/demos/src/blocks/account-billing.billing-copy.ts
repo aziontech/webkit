@@ -38,7 +38,7 @@ export const BILLING_COPY = {
   usageResets: (date: string) => `Usage counters reset on ${date} with the next billing cycle.`,
   viewUsage: 'View usage',
   changePlan: 'Change plan',
-  currentPlan: 'Current Plan',
+  currentPlan: 'Current plan',
   subscriptionDetailsAriaLabel: 'Subscription details',
   planStartDate: 'Plan start date',
   nextChargeDate: 'Next charge date',

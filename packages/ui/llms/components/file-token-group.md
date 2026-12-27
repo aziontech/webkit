@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/file-token-group.json
 
 # File Token Group
 
-> Use FileTokenGroup for the files picked in a form field, before and during upload; a transfer that runs in the background while the person keeps working is an UploadProgress. The files a person picked for upload, shown as removable tokens before or while they upload: each token names the file with a glyph for its type, its size and, when asked, its last-modified date, carries a progress bar while it uploads and its own error or warning line when it cannot be sent. It pairs with `file-dropzone` (which receives the files) and with a Browse files button: the product keeps the list, the group renders it and reports which token was removed. Taken from Cloudscape's file token group; the Console Kit and the design sample list files by hand.
+> Use FileTokenGroup for the files picked in a form field, before and during upload; a transfer that runs in the background while the person keeps working is an UploadProgress. The files a person picked for upload, shown as removable tokens before or while they upload: each token names the file with a glyph for its type, its size and, when asked, its last-modified date, carries a progress bar while it uploads and its own error or warning line when it cannot be sent. It pairs with `file-dropzone` (which receives the files) and with a Browse files button: the product keeps the list, the group renders it and reports which token was removed.
 
 - Import: `import FileTokenGroup from '@aziontech/ui/file-token-group'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -114,7 +114,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none; vertical tokens fill their container, horizontal tokens are at most `--container-3xs` wide and wrap.
 - Narrow: names truncate with an ellipsis and keep the full name in `title`.
 - Touch: the remove button is a small `IconButton` (32 px), 44 px hit area on `pointer: coarse` through the button.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 

@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/client-story-columns-section.json
 
 - Import: `import ClientStoryColumnsSection from '@aziontech/ui/client-story-columns-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [client-story-columns-section.json](client-story-columns-section.json)
 
 ## Usage

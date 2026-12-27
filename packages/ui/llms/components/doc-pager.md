@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/doc-pager.json
 
 - Import: `import DocPager from '@aziontech/ui/doc-pager'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [doc-pager.json](doc-pager.json)
 
 ## Usage

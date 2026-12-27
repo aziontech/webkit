@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/file-size.json
 
 - Import: `import FileSize from '@aziontech/ui/file-size'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [file-size.json](file-size.json)
 
 ## Usage
@@ -77,15 +77,12 @@ import FileSize from '@aziontech/ui/file-size'
 ## Right-to-left
 
 - Layout: inline text, no physical sides.
-- Icons: none.
-- Keyboard: none.
 - User data: the root carries `dir="auto"`, so a size formatted with Latin digits and unit (`1.2 MB`) keeps its order inside right-to-left text, and a locale that formats with native digits takes its own direction (a fixed `dir="ltr"` would force Latin order on it).
 
 ## Responsive
 
 - Container queries: none: inline text.
 - Narrow (≤ 640 px or a narrow container): a known size does not wrap between the number and its unit (`whitespace-nowrap`) and uses tabular figures (`tabular-nums`), so sizes line up in a table column; the translated placeholder may wrap (the longest, pt-BR `Tamanho desconhecido`, is 20 characters).
-- Touch: not interactive.
 - Reflow: a known size is at most about ten characters and the placeholder wraps, so it never causes horizontal scroll at 320 px.
 
 ## Internationalization

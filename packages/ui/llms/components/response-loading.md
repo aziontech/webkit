@@ -15,7 +15,7 @@ json_url: https://design.azion.run/components/response-loading.json
 
 - Import: `import ResponseLoading from '@aziontech/ui/response-loading'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [response-loading.json](response-loading.json)
 
 ## Usage
@@ -76,7 +76,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Sub-components
 
-_None. Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed DS components: `spinner`, `progress`._
+Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed DS components: `spinner`, `progress`.
 
 Extension points: the root carries `data-slot="response-loading"` and the `data-testid` fallback `response-loading` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`. The typed surface is the exported `ResponseLoadingProps` and `ResponseLoadingVariant`.
 
@@ -94,12 +94,9 @@ Extension points: the root carries `data-slot="response-loading"` and the `data-
 ## Right-to-left
 
 - Layout: logical utilities; the bar sweeps from the inline start (handled by `Progress`).
-- Icons: none.
-- Keyboard: none.
 
 ## Responsive
 
-- Container queries: none.
 - Narrow: the bar fills the width up to `--container-3xs`.
 - Touch: nothing interactive.
 - Reflow: wraps.
@@ -109,8 +106,6 @@ Extension points: the root carries `data-slot="response-loading"` and the `data-
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `responseLoading.generating` | `Generating a response` | `label` |
-
-- Formatting: none.
 
 ## Examples
 

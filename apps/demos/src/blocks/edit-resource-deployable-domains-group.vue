@@ -11,11 +11,11 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { deployableDomainColumns } from './edit-resource.resource-options'
   import {
     type DeployableDomainRow,
-    sampleDeployableDomainColumns as domainColumns
-  } from './edit-resource.sample'
-  import { useDeployableSettingsContext } from './edit-resource.use-deployable-settings'
+    useDeployableSettingsContext
+  } from './edit-resource.use-deployable-settings'
 
   export interface DeployableDomainsGroupProps {
     /** Copy that replaces the English defaults, key by key. */
@@ -35,6 +35,7 @@
   const { saving, domains } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const domainColumns = computed(() => deployableDomainColumns(copy.value))
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
     if (value === 'remove') emit('remove', event, row)

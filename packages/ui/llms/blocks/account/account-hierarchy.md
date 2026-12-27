@@ -1,6 +1,6 @@
 # AccountHierarchy (`account/account-hierarchy`)
 
-> The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection. Each level has its own mark: an organization draws the marble `Avatar` in the accent picked at onboarding (`colors`), a group its initials, a workspace the folder glyph; the current workspace carries a Current tag. A `PageHeader` with Create workspace, a `PropertyFilter` over name, ID, type and labels that keeps the ancestors of each match (a `ListState` no-match state with Clear filters when nothing matches), the tree, and an action row with Create group, Refresh and Hide details. A row click or a selection opens an inspector beside the table (the table drops ID, Last accessed and Labels while it is open): for one resource its path, copyable ID, facts (status, last accessed and charges for a workspace; workspaces inside and their charges for an organization or group), labels, and Who has access, the role bindings set on it or inherited from an ancestor, each naming where it is set, with what a move out of its group would remove; for several, the selection; Move, Edit labels and Delete in its footer. Move picks a new parent in a `Drawer` (never the resource itself or anything inside it); Labels adds and removes labels on every selected resource in a `Drawer`; Delete counts what is inside in a `ConfirmDialog` and keeps it in Resources pending deletion for 30 days; each ends in a toast, Move and Delete with Undo. A page body for ConsoleLayout, rendered in its default slot.
+> Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it. Use it to reorganize an account and check inherited access; for the people themselves use `account/account-users`.
 
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
@@ -34,7 +34,7 @@ Title `Manage resources` and one sentence on what the hierarchy decides. The pag
 
 ### B. Toolbar — `Button`, `Tooltip`, `IconButton` (required)
 
-A `role="group"` row named `Resource actions`: Create group (outlined). At the end, Refresh (spins while the table reloads) and, while something is selected, a transparent `Hide details` / `Show details` that toggles the inspector (`aria-expanded`, `aria-controls`). Move, Labels and Delete live in the inspector, so the row never shows actions disabled for want of a selection. The row wraps on narrow screens.
+A `role="group"` row named `Resource actions`: Create group (outlined). At the end, Refresh (spins while the table reloads) and, while something is selected, a ghost `Hide details` / `Show details` that toggles the inspector (`aria-expanded`, `aria-controls`). Move, Labels and Delete live in the inspector, so the row never shows actions disabled for want of a selection. The row wraps on narrow screens.
 
 ### C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
 
@@ -70,11 +70,11 @@ No resource: a flush `EmptyState` with Create workspace replaces the table. Load
 
 ### Outcomes — through `toast`
 
-With the sample, every action ends in a success toast. With your `resources` the block only emits: the page toasts once each request resolves, so nothing claims success before the server does. Move and Delete carry Undo. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+The rows change at once and the block only emits: your page toasts once each request resolves, so nothing claims success before the server does. Give Move and Delete an Undo that passes the earlier `resources` back. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
+The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the hierarchy the preview passes. The page never imports it: with no `resources` it shows its empty state. `sample-requests.ts` answers the events in the preview the way your app does.
 
 Prop: `resources`, `currentId`, `roleBindings`, `selectedKeys`, `loading`, `error`, `labels`.
 
@@ -134,10 +134,10 @@ Every prop, event and type, with the go-live code: [account-hierarchy/api.md](ac
 ## Variants
 
 - `Default` — primary (the files below)
-- `Selected` — One workspace selected: the inspector beside the table shows its path, ID, facts, labels and the role bindings that reach it, each with where it is set, and Move, Edit labels and Delete.
-- `Empty` — No resource yet: a flush EmptyState with Create workspace replaces the table; the toolbar keeps Create group and Refresh.
-- `Loading` — The first load: the table's loading rows under its headers.
-- `Error` — The hierarchy did not load: a danger Alert with Try again replaces the table; Try again loads it.
+- `Selected` — Use to open on one workspace: the inspector shows its path, ID, facts, labels and the role bindings that reach it, each with where it is set.
+- `Empty` — Use for an account with no resource yet: an empty state with Create workspace replaces the table; Create group and Refresh stay.
+- `Loading` — Use on the first load: loading rows under the table headers.
+- `Error` — Use when the hierarchy did not load: a danger alert with the reason and Try again replaces the table; a 403 or a 404 shows its own state instead.
 
 Each variant is the same screen in another state: `get_block("account/account-hierarchy", { variant })`, or the file under `blocks/account/account-hierarchy/variants/`.
 
@@ -147,6 +147,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 
 - `blocks/account/account-hierarchy/account-hierarchy.vue` (`Default`)
 - `blocks/account/account-hierarchy/sample.ts`
+- `blocks/account/account-hierarchy/sample-requests.ts`
 - `blocks/account/account-hierarchy/hierarchy-model.ts`
 - `blocks/account/account-hierarchy/hierarchy-copy.ts`
 - `blocks/account/account-hierarchy/parts/hierarchy-details.vue`

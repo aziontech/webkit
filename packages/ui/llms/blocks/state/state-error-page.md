@@ -1,6 +1,6 @@
 # StateErrorPage (`state/state-error-page`)
 
-> The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for. Quiet and traceable: one centred `EmptyState` column with the HTTP code as a `StatusCode` in its figure, a title in plain words, one sentence, at most two `Button`s, and a reference line with the error code, the request ID (with `CopyButton`) and the time (`Timestamp`, UTC) for support. A visually hidden h1 names the code. The primary is the 404 (Go to home and Docs); variants cover 401 (session expired, Sign in), 403 (Request access, Switch account), 429 (Try again, About rate limits), 500 (Try again, System status), 503 (scheduled maintenance) and a missing record inside the console (Back to services). A page body: render it in the default slot of ConsoleLayout (or the site and docs shells); the 401 renders signed out, without the rail. The pages Azion's edge serves to visitors of customer sites use `state/state-edge-error-page` instead.
+> The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support. The 404 is the default. For the page a customer's site shows its visitors, use `state/state-edge-error-page`.
 
 - Surface: app
 - Source: `blocks/state/state-error-page/state-error-page.vue` in `@aziontech/ui`
@@ -72,6 +72,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 | `time` | `string` | When the request failed, ISO 8601, in UTC; empty hides it. |
 | `homeHref` | `string` | Where Go to home goes (`/`). |
 | `docsHref` | `string` | Where Docs goes, in a new tab; empty hides Docs. |
+| `labels` | `StateErrorPageLabels` | Copy that replaces the English defaults, key by key. |
 
 | Slot | What it does |
 | --- | --- |
@@ -157,12 +158,12 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 ## Variants
 
 - `Default` — primary (the files below)
-- `SessionExpired` — 401: the session ended. Your session expired, why (signed out after 12 hours for security), and Sign in, which brings the user back to the same address. Rendered signed out, without the console rail.
-- `Forbidden` — 403: the address exists but the user's role does not include it. You don't have access to this page, who can grant it, and Request access with Switch account.
-- `RateLimited` — 429: the account sent more requests than the limit allows. Too many requests, nothing was lost, and Try again with About rate limits.
-- `ServerError` — 500: the page failed on the server. Something went wrong on our side, nothing saved was lost, Try again (which shows its loading state while the page reloads) and System status in a new tab.
-- `Maintenance` — 503: scheduled maintenance. Back soon, until when, that the applications keep serving traffic, and Try again with Status page.
-- `ResourceNotFound` — Inside the console: the route is valid but the record is not (deleted, or a stale link). The 404 names the resource and its ID and offers Back to services.
+- `SessionExpired` — 401 with Sign in, shown signed out. Use it when the session ended.
+- `Forbidden` — 403 with Request access and Switch account. Use it when the page exists but the role does not include it.
+- `RateLimited` — 429 with Try again. Use it when the account sent more requests than the limit.
+- `ServerError` — 500 with Try again and System status. Use it when the page failed on the server.
+- `Maintenance` — 503 with when it ends. Use it during planned maintenance; the applications keep serving traffic.
+- `ResourceNotFound` — Names the missing record and links back to its list. Use it when the route is valid but the record was deleted or the link is old.
 
 Each variant is the same screen in another state: `get_block("state/state-error-page", { variant })`, or the file under `blocks/state/state-error-page/variants/`.
 

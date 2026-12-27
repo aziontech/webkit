@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (121 files)
+- Install: `npx @aziontech/ui add flow/variables` (125 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -45,13 +45,13 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Blocks
 
-- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
-- [`edit/edit-variables`](../../blocks/edit/edit-variables.md): A key/value editor, drawn as a variables list page and the Create variable drawer its heading action opens.
-- [`shell/shell-console`](../../blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`edit/edit-variables`](../../blocks/edit/edit-variables.md): The variables page: a list of names and values, some secret, and the drawer that creates or edits them, one by one or from a .env file.
+- [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 
 ## Files
 
-The command writes 121 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 125 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

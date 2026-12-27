@@ -1,5 +1,7 @@
 # useContentHeight
 
+> Measures the height of a box's content, so the box can ease from one height to the next.
+
 Composable `@aziontech/ui/use-content-height`. The signatures and option tables below are read from its typed source.
 
 ```ts

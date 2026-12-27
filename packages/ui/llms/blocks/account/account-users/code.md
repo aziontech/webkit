@@ -8,6 +8,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/account/account-users/account-users.vue` (`Default`)
 - `blocks/account/account-users/sample.ts`
+- `blocks/account/account-users/sample-requests.ts`
 - `blocks/account/account-users/account-users-format.ts`
 - `blocks/account/account-users/users-copy.ts`
 - `blocks/account/account-users/parts/invite-user-drawer.vue`

@@ -1,9 +1,7 @@
 import type { BarListItem } from '@aziontech/ui/bar-list'
 import type { ChartSeries } from '@aziontech/ui/chart'
-import type { FilteringProperty } from '@aziontech/ui/property-filter'
-import type { SelectOptionItem } from '@aziontech/ui/select'
-import type { SeverityTagSeverity } from '@aziontech/ui/severity-tag'
 
+import type { ActorActivityRow, ActorFigures } from './dashboard-security.security-actors'
 import type {
   SecurityAttentionEntry,
   SecurityCardChanges,
@@ -198,162 +196,20 @@ export const samplePeriodRange: SecurityPeriodRange = {
   end: '2026-11-09T23:59:59Z'
 }
 
-/** What a rule did with one request of the ByActor variant. */
-export type ActorOutcome = 'allowed' | 'blocked' | 'held' | 'approved' | 'denied'
-
-/** One row of the ByActor Requests table. */
-export interface ActorActivityRow {
-  /** Stable row key. */
-  id: string
-  /** When the request arrived. */
-  time: string
-  /** Who sent it. */
-  actor: string
-  /** What the rule did. */
-  outcome: ActorOutcome
-  /** The category of the action. */
-  category: string
-  /** How severe the action is. */
-  severity: SeverityTagSeverity
-  /** The host it went to. */
-  destination: string
-  /** The HTTP method. */
-  method: string
-  /** The rule that decided it. */
-  rule: string
+export const sampleActorFigures: ActorFigures = {
+  requests: { value: 14489, delta: 8.4 },
+  allowed: { value: 12913, delta: 7.9 },
+  blocked: { value: 1348, delta: 12.6 },
+  held: { value: 228, delta: 4.1 },
+  approved: { value: 186, delta: 3.2 },
+  denied: { value: 41, delta: -9.5 },
+  'over-budget': { value: 73, delta: 21.7 }
 }
 
-/** One outcome tile of the ByActor variant. */
-export interface ActorFigure {
-  /** Stable key, the outcome for an outcome tile. */
-  id: string
-  /** The tile label. */
-  label: string
-  /** One sentence that defines the figure. */
-  description: string
-  /** The figure for the time range. */
-  value: number
-  /** Change against the previous day, in percent. */
-  delta: number
-  /** A rise is a regression. */
-  inverse: boolean
-}
-
-export const sampleActorTimeRanges: SelectOptionItem[] = [
-  {
-    value: 'Last hour',
-    label: 'Last hour'
-  },
-  {
-    value: 'Last 24 hours',
-    label: 'Last 24 hours'
-  },
-  {
-    value: 'Last 7 days',
-    label: 'Last 7 days'
-  },
-  {
-    value: 'Last 30 days',
-    label: 'Last 30 days'
-  }
-]
-
-export const sampleActorFilterProperties: FilteringProperty[] = [
-  {
-    key: 'actor',
-    label: 'Actor',
-    operators: ['=', '!='],
-    options: [
-      'report-builder',
-      'ticket-triage',
-      'inventory-sync',
-      'invoice-reader',
-      'release-helper',
-      'data-export',
-      'calendar-sync'
-    ].map((name) => ({ value: name }))
-  },
-  {
-    key: 'outcome',
-    label: 'Outcome',
-    operators: ['=', '!='],
-    options: [
-      { value: 'allowed', label: 'Allowed' },
-      { value: 'blocked', label: 'Blocked' },
-      { value: 'held', label: 'Held' },
-      { value: 'approved', label: 'Approved' },
-      { value: 'denied', label: 'Denied' }
-    ]
-  },
-  {
-    key: 'category',
-    label: 'Category',
-    operators: ['=', '!='],
-    options: ['Read', 'Write', 'Search', 'Export', 'Delete', 'Admin'].map((name) => ({
-      value: name
-    }))
-  },
-  { key: 'destination', label: 'Destination', operators: [':', '!:', '='] }
-]
-
-export const sampleActorFigures: ActorFigure[] = [
-  {
-    id: 'requests',
-    label: 'Requests',
-    description: 'Every request the rules evaluated in the time range.',
-    value: 14489,
-    delta: 8.4,
-    inverse: false
-  },
-  {
-    id: 'allowed',
-    label: 'Allowed',
-    description: 'Requests a rule let through to their destination.',
-    value: 12913,
-    delta: 7.9,
-    inverse: false
-  },
-  {
-    id: 'blocked',
-    label: 'Blocked',
-    description: 'Requests a rule stopped before they reached their destination.',
-    value: 1348,
-    delta: 12.6,
-    inverse: true
-  },
-  {
-    id: 'held',
-    label: 'Held',
-    description: 'Requests a rule paused until someone approves or denies them.',
-    value: 228,
-    delta: 4.1,
-    inverse: true
-  },
-  {
-    id: 'approved',
-    label: 'Approved',
-    description: 'Held requests a reviewer approved.',
-    value: 186,
-    delta: 3.2,
-    inverse: false
-  },
-  {
-    id: 'denied',
-    label: 'Denied',
-    description: 'Held requests a reviewer denied.',
-    value: 41,
-    delta: -9.5,
-    inverse: true
-  },
-  {
-    id: 'over-budget',
-    label: 'Over budget',
-    description: 'Requests that went past the spending or volume budget set for their actor.',
-    value: 73,
-    delta: 21.7,
-    inverse: true
-  }
-]
+export const sampleActorIntervals: Date[] = Array.from(
+  { length: 24 },
+  (_, index) => new Date(Date.UTC(2026, 10, 9, 15 + index))
+)
 
 export const sampleActorOutcomes: ChartSeries[] = [
   {

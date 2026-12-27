@@ -2,8 +2,23 @@
  "variants": [
   {
    "name": "Composed",
-   "summary": "Editing the seeded Docs rewrite rule: the drawer titled Edit rule, the phase locked with its note, one condition on the URI, and two behaviors that rewrite the path and set the Static Assets cache policy.",
+   "summary": "Use to edit a rule: pass `rule`, and the phase is locked.",
    "file": "blocks/edit/edit-rule-builder/variants/composed.vue"
+  },
+  {
+   "name": "SinglePhase",
+   "summary": "Use for a product with one phase, such as a firewall: pass one entry in `phases`.",
+   "file": "blocks/edit/edit-rule-builder/variants/single-phase.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save failed: pass `error`, and the form is kept.",
+   "file": "blocks/edit/edit-rule-builder/variants/save-error.vue"
+  },
+  {
+   "name": "Readonly",
+   "summary": "Use for a rule the reader may not edit: pass `readonly`, and Close is the only button.",
+   "file": "blocks/edit/edit-rule-builder/variants/readonly.vue"
   }
  ],
  "sfcFile": "blocks/edit/edit-rule-builder/edit-rule-builder.vue",

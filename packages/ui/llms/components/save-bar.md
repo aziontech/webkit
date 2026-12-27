@@ -62,7 +62,7 @@ json_url: https://design.azion.run/components/save-bar.json
 - A settings page whose changes are staged and saved together: show the floating bar while the form is dirty or saving.
 - A create page or account form with one Save for the whole page (`plain`).
 - A full-page wizard step: Back in `leading`, the step's primary action in `actions` (`fade`).
-- A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). This is the design sample's create-page footer; use it instead of a full-width `floating` bar there.
+- A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). Use it instead of a full-width `floating` bar there.
 
 ## When not to use
 
@@ -117,7 +117,6 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## States
 
-- Visual states: `default`
 - `data-variant` mirrors the `variant` prop on the root
 - `data-column` mirrors the `column` prop on the content row of a `floating`, `docked`, `plain` or `fade` bar
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ S / Ctrl S does not emit `save`, the browser's own save is not prevented and the shortcut is not listed.
@@ -146,8 +145,6 @@ The status sentence and the action labels come from the consumer's slots. One bu
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `saveBar.saveShortcut` | `Save changes` | — |
-
-- Formatting: none.
 
 ## Examples
 

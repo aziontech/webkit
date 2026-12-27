@@ -4,6 +4,7 @@
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
@@ -27,6 +28,7 @@
   const emit = defineEmits<{
     'add-column': []
     'insert-row': []
+    'create-table': []
     'table-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     'column-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue, name: string]
   }>()
@@ -55,14 +57,36 @@
 </script>
 
 <template>
-  <Card :padded="false">
+  <EmptyState
+    v-if="!table"
+    size="medium"
+    bordered
+    icon="az az-table"
+    :title="copy.noTables"
+    :description="copy.noTablesDescription"
+    data-testid="edit-schema__empty"
+  >
+    <template #actions>
+      <Button
+        :label="copy.createTable"
+        variant="primary"
+        size="medium"
+        icon="az az-plus"
+        @click="emit('create-table')"
+      />
+    </template>
+  </EmptyState>
+  <Card
+    v-else
+    :padded="false"
+  >
     <template #default>
       <DataTable
         :data="definitionRows"
         :columns="definitionColumns"
         row-key="id"
         :bordered="false"
-        :aria-label="copy.tableColumnsOf(table?.name ?? '')"
+        :aria-label="copy.tableColumnsOf(table.name)"
       >
         <template #toolbar>
           <div class="flex w-full flex-wrap items-center gap-(--spacing-xs)">
@@ -71,9 +95,9 @@
                 class="az az-table shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="truncate text-heading-2xs text-(--text-default)">{{ table?.name }}</span>
+              <span class="truncate text-heading-2xs text-(--text-default)">{{ table.name }}</span>
               <Tag
-                :label="copy.tableRowCount(table?.rowCount ?? 0)"
+                :label="copy.tableRowCount(table.rowCount)"
                 severity="neutral"
                 size="small"
               />

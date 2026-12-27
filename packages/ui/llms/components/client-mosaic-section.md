@@ -1,6 +1,6 @@
 ---
 title: "Client Mosaic Section"
-description: "The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a \"read the case study\" link, and a mark cell carries only the client's l…"
+description: "The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a \"read the case study\" link, and a mark cell carries only the client's linked logo on a chosen fill."
 import: "@aziontech/ui/client-mosaic-section"
 structure: monolithic
 stability: ga
@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/client-mosaic-section.json
 
 - Import: `import ClientMosaicSection from '@aziontech/ui/client-mosaic-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, site pages (page JSON)
 - API as JSON: [client-mosaic-section.json](client-mosaic-section.json)
 
 ## Usage
@@ -112,7 +113,6 @@ json_url: https://design.azion.run/components/client-mosaic-section.json
 - Below `lg` a story cell spans two columns (the full row on a phone, half the four-column grid on a tablet), so its claim and its link never squeeze into one narrow column.
 - On a tablet (`md` to `lg`) the band works out where the four-column grid places each cell; when the last row is short, its mark cells widen (carrying `data-tablet-span`) until the row ends flush, and a mark that sits before a slot a wrapped two-column story left empty widens into it, so the frame never runs on over empty slots.
 - Touch: every mark cell is a full-cell link; story links are `link` targets.
-- Reflow: no horizontal scroll at 320 px.
 
 ## Examples
 

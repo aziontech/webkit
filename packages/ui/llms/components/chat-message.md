@@ -1,6 +1,6 @@
 ---
 title: "Chat Message"
-description: "One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and (once the response is complete) the action row a reader uses on it (copy, a Feedback menu with good / bad r…"
+description: "One message in a generative AI conversation: the content and the action row a reader uses on it, and on the reader's own prompt Copy and Edit."
 import: "@aziontech/ui/chat-message"
 structure: composition
 stability: preview
@@ -16,7 +16,7 @@ json_url: https://design.azion.run/components/chat-message.json
 - Import (dot notation): `import ChatMessage from '@aziontech/ui/chat-message'`
 - Root only (tree-shakeable): `import ChatMessageRoot from '@aziontech/ui/chat-message-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [chat-message.json](chat-message.json)
 
 It owns the message lifecycle: `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and `error` (an error line with Try again). Assistant messages are plain text across the reading column at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a filled bubble with a muted border at the inline end, at most 70 % wide; system messages a muted centered line. A user message opens for editing (`v-model:editing`) in the same `PromptInput` the chat uses, text only, and Submit emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on hover over the user's bubble). Alignment comes from the enclosing `Conversation`.

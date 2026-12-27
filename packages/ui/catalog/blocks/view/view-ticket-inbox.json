@@ -2,27 +2,27 @@
  "variants": [
   {
    "name": "Empty",
-   "summary": "My open tickets holds no ticket: the heading and controls stay, and a flush EmptyState says You're all caught up, with Show all open tickets.",
+   "summary": "Use when the view holds no ticket: pass `[]`. The page offers all open tickets.",
    "file": "blocks/view/view-ticket-inbox/variants/empty.vue"
   },
   {
    "name": "Loading",
-   "summary": "The first load: the filter and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+   "summary": "Use while the first request runs: pass `loading` with no tickets.",
    "file": "blocks/view/view-ticket-inbox/variants/loading.vue"
   },
   {
    "name": "Error",
-   "summary": "The tickets could not load: the disabled controls stay and a danger Alert with Try again takes the table's place.",
+   "summary": "Use when the tickets could not load: pass the message in `error`, and answer `retry`.",
    "file": "blocks/view/view-ticket-inbox/variants/error.vue"
   },
   {
    "name": "Filtered",
-   "summary": "A Channel = Phone filter on My open tickets hides every ticket: the table shows No matching tickets with Clear filters.",
+   "summary": "Use to open the inbox already filtered: pass the query in `defaultQuery`. This one matches nothing.",
    "file": "blocks/view/view-ticket-inbox/variants/filtered.vue"
   },
   {
    "name": "Selected",
-   "summary": "Three tickets selected: the selection bar docked at the bottom counts them and offers Assign (3), Change status (3), Merge (3) and Close (3).",
+   "summary": "Use to act on several tickets at once: the selection bar offers Assign, Change status, Merge and Close.",
    "file": "blocks/view/view-ticket-inbox/variants/selected.vue"
   }
  ],

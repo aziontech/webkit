@@ -15,6 +15,7 @@ json_url: https://design.azion.run/components/image-gallery.json
 
 - Import: `import ImageGallery from '@aziontech/ui/image-gallery'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Available in: Vue app, Generative UI
 - API as JSON: [image-gallery.json](image-gallery.json)
 
 ## Usage

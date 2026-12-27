@@ -9,9 +9,9 @@
   export interface CardOnFileProps {
     /** The id of Change, where focus returns when the form closes. */
     changeId?: string
-    /** The card on file. */
-    card: PaymentMethodCardCard
-    /** Disables Change. */
+    /** The card on file; left out, the row says there is none. */
+    card?: PaymentMethodCardCard
+    /** Disables Change or Add card. */
     disabled?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PaymentMethodCardCopy>
@@ -19,6 +19,7 @@
 
   const props = withDefaults(defineProps<CardOnFileProps>(), {
     changeId: '',
+    card: undefined,
     disabled: false,
     labels: () => ({})
   })
@@ -35,13 +36,16 @@
 
 <template>
   <div class="flex bar-lg flex-wrap items-center gap-(--spacing-md)">
-    <PaymentBrand :brand="card.brand" />
+    <PaymentBrand
+      v-if="card"
+      :brand="card.brand"
+    />
     <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-      {{ copy.endingIn(card.last4) }}
+      {{ card ? copy.endingIn(card.last4) : copy.noCard }}
     </p>
     <Button
       :id="changeId || undefined"
-      :label="copy.change"
+      :label="card ? copy.change : copy.addCard"
       variant="outline"
       size="small"
       :disabled="disabled"

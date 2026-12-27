@@ -15,7 +15,6 @@
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
   import { API_KEY_COPY, type ApiKeyCopy } from './settings-api-key.api-key-copy'
-  import { sampleGroups, sampleSavedKeys } from './settings-api-key.sample'
   import KeyDrawer from './settings-api-key-key-drawer.vue'
   import ProviderRow from './settings-api-key-provider-row.vue'
 
@@ -76,9 +75,9 @@
     title?: string
     /** One-sentence purpose shown under the page heading. */
     description?: string
-    /** The provider sections. Left out, the sample renders. */
+    /** The provider sections. Left out, the page shows its empty state. */
     groups?: SettingsApiKeyGroup[]
-    /** One entry per provider with a saved key; an empty list is the empty state. Left out, the sample renders. */
+    /** One entry per provider with a saved key; left out, every provider offers Add key. */
     savedKeys?: SettingsApiKeySavedKey[]
     /** A save is in flight: the key drawer locks and its submit button spins. */
     loading?: boolean
@@ -95,8 +94,8 @@
   const props = withDefaults(defineProps<SettingsApiKeyProps>(), {
     title: '',
     description: '',
-    groups: undefined,
-    savedKeys: undefined,
+    groups: () => [],
+    savedKeys: () => [],
     loading: false,
     error: '',
     loadError: '',
@@ -140,11 +139,9 @@
         }
   )
 
-  const groupList = computed(() => props.groups ?? (loadFailed.value ? [] : sampleGroups))
-  const savedList = computed(() => props.savedKeys ?? (loadFailed.value ? [] : sampleSavedKeys))
-  const savedOf = (provider: string) => savedList.value.find((entry) => entry.provider === provider)
+  const savedOf = (provider: string) => props.savedKeys.find((entry) => entry.provider === provider)
   const providerOf = (value: string) =>
-    groupList.value.flatMap((group) => group.providers).find((entry) => entry.value === value)
+    props.groups.flatMap((group) => group.providers).find((entry) => entry.value === value)
 
   const drawerOpen = computed({
     get: () => Boolean(editingKey.value),
@@ -240,7 +237,7 @@
       />
 
       <div
-        :data-empty="(loadFailed && errorKind !== 'generic') || undefined"
+        :data-empty="(loadFailed ? errorKind !== 'generic' : !groups.length) || undefined"
         class="layout-section-start flex flex-col gap-(--layout-section-gap) data-[empty]:flex-1"
       >
         <template v-if="loadFailed">
@@ -274,8 +271,21 @@
             />
           </Card>
         </template>
+        <Card
+          v-else-if="!groups.length"
+          :padded="false"
+          class="flex-1"
+        >
+          <EmptyState
+            class="flex-1"
+            size="medium"
+            icon="az az-key"
+            :title="copy.emptyTitle"
+            :description="copy.emptyDescription"
+          />
+        </Card>
         <section
-          v-for="group in groupList"
+          v-for="group in loadFailed ? [] : groups"
           :key="group.key"
           class="flex flex-col gap-(--layout-group-gap)"
         >

@@ -12,3 +12,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/auth/auth-sign-in/parts/oauth-consent-card.vue`
 - `blocks/auth/auth-sign-in/parts/device-authorization-card.vue`
 - `blocks/auth/auth-sign-in/parts/accept-invite-card.vue`
+- `blocks/auth/auth-sign-in/parts/request-missing-card.vue`

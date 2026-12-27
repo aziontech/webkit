@@ -12,12 +12,12 @@
   const props = withDefaults(
     defineProps<{
       open: boolean
-      /** The workload the page shows behind the drawer. */
-      workload: AiChatDrawerWorkload
+      /** The workload the page shows behind the drawer; left out, the page says it was not found. */
+      workload?: AiChatDrawerWorkload
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ChatDrawerCopy>
     }>(),
-    { labels: () => ({}) }
+    { workload: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<{ open: [] }>()
@@ -29,8 +29,8 @@
   <div class="layout-column layout-boundary flex min-w-0 flex-col">
     <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <PageHeader
-        :title="workload.name"
-        :description="workload.description"
+        :title="workload?.name ?? copy.workloadMissing"
+        :description="workload?.description ?? copy.workloadMissingDescription"
       >
         <template #actions>
           <Button
@@ -43,7 +43,7 @@
           />
         </template>
       </PageHeader>
-      <Card>
+      <Card v-if="workload">
         <template #default>
           <KeyValueList
             :columns="3"
