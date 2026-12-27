@@ -74,7 +74,7 @@ function watchErrors(page: Page) {
   return errors
 }
 
-test('no in-app link of a demo lands on a not-found page or logs an error', async ({ context }) => {
+test('no in-app link of a demo lands on a not-found page or logs an error', async ({ browser }) => {
   test.setTimeout(20 * 60_000)
   const starts = index.routes.flatMap((route) => (route.url ? [route.url] : []))
   const queue = [...new Set(starts)]
@@ -106,6 +106,7 @@ test('no in-app link of a demo lands on a not-found page or logs an error', asyn
   }
 
   async function crawl() {
+    const context = await browser.newContext()
     const page = await context.newPage()
     await prepare(page, { theme: 'light', width: 1280 })
     const errors = watchErrors(page)
@@ -123,6 +124,7 @@ test('no in-app link of a demo lands on a not-found page or logs an error', asyn
         busy--
       }
     }
+    await context.close()
   }
 
   await Promise.all(Array.from({ length: PAGES_AT_ONCE }, crawl))

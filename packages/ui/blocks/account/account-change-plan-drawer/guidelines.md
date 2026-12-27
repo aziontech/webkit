@@ -198,7 +198,7 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 - Each drawer is a dialog labelled by its title; focus moves into it on open and returns to the trigger on close, including when the stacked drawer closes. The upgrade drawer puts focus on the top of its body (`data-autofocus`), not on its first field, so it opens at the order summary with the price in view instead of scrolled down to the payment form.
 - Each fieldset has a visually hidden legend (`Payment method`, `Address information`).
-- Change moves focus to the card number. After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number.
+- Change moves focus to the card number. After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number, except on a touch screen, where the keyboard would cover the reason.
 - The billing period toggle is labelled; a price change is visible text, not color only.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade, and does nothing while the upgrade runs; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 

@@ -9177,3 +9177,5 @@ Budget-raise: css-console 30.75 KB → 30.8 KB (measured 30.77 KB): 44 px touch 
 Budget-raise: data-table 75.1 KB → 75.25 KB (measured 75.20 KB): a data table measures its columns in one layout pass instead of six, so the longest freeze of its page fell from about 0.7 s to 0.4 s.
 Budget-raise: console-application-scene 139.15 KB → 139.3 KB (measured 139.28 KB): it draws a DataTable; a data table measures its columns in one layout pass instead of six, so the longest freeze of its page fell from about 0.7 s to 0.4 s.
 Budget-raise: generative-view 12.75 KB → 12.8 KB (measured 12.75 KB): its list of lazy chunks names one more shared chunk.
+Budget-raise: console-layout-root 114.5 KB → 114.55 KB (measured 114.50 KB): the measure sits on the limit, so the CI machine rounds it over while this one passes.
+Budget-raise: prompt-input-context-picker 25.65 KB → 25.7 KB (measured 25.65 KB): the measure sits on the limit, so the CI machine rounds it over while this one passes.

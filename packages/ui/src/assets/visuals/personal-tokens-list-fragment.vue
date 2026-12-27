@@ -58,7 +58,7 @@
   const COLUMNS = computed(() => [
     { accessorKey: 'name', header: t('consoleMockup.name'), principal: true },
     { accessorKey: 'status', header: t('consoleMockup.status'), minWidth: 160 },
-    { accessorKey: 'expires', header: t('consoleMockup.expires'), minWidth: 136 },
+    { accessorKey: 'expires', header: t('consoleMockup.expires'), minWidth: 152 },
     { accessorKey: 'lastUsed', header: t('consoleMockup.lastUsed'), minWidth: 128 }
   ])
 

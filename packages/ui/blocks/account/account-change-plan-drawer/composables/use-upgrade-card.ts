@@ -1,5 +1,6 @@
 import type { PaymentBrandId } from '@aziontech/ui/payment-brand'
 import type { PaymentCardFormSummary } from '@aziontech/ui/payment-card-form'
+import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
 import { computed, type ComputedRef, nextTick, type Ref, ref, watch } from 'vue'
 
 import type { ChangePlanDrawerCard } from '../account-change-plan-drawer.vue'
@@ -129,6 +130,7 @@ export function useUpgradeCard(
   const newCard = computed(() => (editing.value ? form.value : keptCard.value))
 
   const focusChange = () => nextTick(() => document.getElementById(options.changeId)?.focus())
+  const { focusUnlessTouch } = useEntryFocus()
   const focusCard = () => nextTick(() => options.card()?.focus())
   const validateCard = () => options.card()?.validate() ?? false
   const typedLabel = () => labelOf(form.value, summary.value)
@@ -162,7 +164,7 @@ export function useUpgradeCard(
     drop()
     if (!editing.value) openBlankForm()
     declined.value = true
-    void focusCard()
+    focusUnlessTouch(() => void focusCard())
   }
 
   const commitCard = () => {

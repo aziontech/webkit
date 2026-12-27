@@ -185,13 +185,12 @@ const minWidthOf = (headEl: HTMLElement | null | undefined): number =>
 
 const watchAutoFit = (o: DataTableResizeOptions, measure: () => void): void => {
   const schedule = useDebounceFn(measure, 32)
+  const onFonts = (): void => void schedule()
   onMounted(() => {
-    void nextTick(() => {
-      measure()
-      const { fonts } = globalThis.document as { fonts?: FontFaceSet }
-      if (fonts?.status === 'loading') void fonts.ready.then(measure)
-    })
+    void nextTick(measure)
+    globalThis.document.fonts?.addEventListener('loadingdone', onFonts)
   })
+  onScopeDispose(() => globalThis.document?.fonts?.removeEventListener('loadingdone', onFonts))
   watch(o.refit, () => void schedule())
 }
 

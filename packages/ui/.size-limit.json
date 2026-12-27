@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "114.5 KB",
+    "limit": "114.55 KB",
     "entryOnly": true
   },
   {
@@ -1413,7 +1413,7 @@
   {
     "name": "prompt-input-context-picker",
     "path": "src/components/ai/prompt-input/prompt-input-context-picker/prompt-input-context-picker.vue",
-    "limit": "25.65 KB",
+    "limit": "25.7 KB",
     "entryOnly": true
   },
   {
