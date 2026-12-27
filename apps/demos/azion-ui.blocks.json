@@ -5709,6 +5709,15 @@
           "checksum": "sha256:441748f892a2b6c6441f180cb37e561cb17b0a88dd9e400905589f436ae32789"
         },
         {
+          "path": "src/blocks/edit-resource-project-stale-notice.vue",
+          "source": "blocks/edit/edit-resource/parts/project-stale-notice.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/resource-copy": "./edit-resource.resource-copy"
+          },
+          "checksum": "sha256:dc476e1121ec27dce89796399348ba021d1e4f28025c2f93901408b65562bdc0"
+        },
+        {
           "path": "src/blocks/edit-resource-project-subscription-group.vue",
           "source": "blocks/edit/edit-resource/parts/project-subscription-group.vue",
           "variant": "Data",
@@ -5929,11 +5938,12 @@
           "variant": "ProjectSettings",
           "imports": {
             "./lib/resource-copy": "./edit-resource.resource-copy",
+            "./parts/project-stale-notice.vue": "./edit-resource-project-stale-notice.vue",
             "./parts/project-subscription-group.vue": "./edit-resource-project-subscription-group.vue",
             "./parts/settings-save-bar.vue": "./edit-resource-settings-save-bar.vue",
             "./sample": "./edit-resource.sample"
           },
-          "checksum": "sha256:6927602e518fc78c2d3cf5d0549601ae27efa2397ca010ab8600df087425cf16"
+          "checksum": "sha256:ab9fd586c511a0dd81a679bb6f88888fbf6b6caa7b2e6478691a77215d3a6323"
         }
       ]
     },

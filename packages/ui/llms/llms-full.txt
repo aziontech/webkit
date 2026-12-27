@@ -8594,6 +8594,7 @@ The settings page of one existing resource. The user comes here to change how th
 - J. Changed elsewhere — `Alert`, `ConfirmDialog`, `Button`, `SaveBar` (optional)
 - K. Danger zone — `SettingsGroup`, `Card`, `SettingsRow`, `Button`, `Input` (optional)
 - L. Shortcut keycap — `Kbd` (optional)
+- M. Nothing to edit — `EmptyState` (required)
 
 What each part takes: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
 
@@ -39423,7 +39424,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (199 files)
+- Install: `npx @aziontech/ui add flow/home` (200 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -39471,7 +39472,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Files
 
-The command writes 199 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 200 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39714,7 +39715,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (256 files)
+- Install: `npx @aziontech/ui add flow/resources` (257 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -39776,7 +39777,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 256 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 257 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40858,7 +40859,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (231 files)
+- Install: `npx @aziontech/ui add flow/observe` (232 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -40926,7 +40927,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 231 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 232 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41276,7 +41277,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (196 files)
+- Install: `npx @aziontech/ui add flow/deployments` (197 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -41322,7 +41323,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 196 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 197 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41373,7 +41374,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 > The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.
 
-- Install: `npx @aziontech/ui add flow/applications` (200 files)
+- Install: `npx @aziontech/ui add flow/applications` (201 files)
 - Open: https://design.azion.run/demos/console/applications
 - MCP: `search_demos("applications")`
 
@@ -41421,7 +41422,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 ## Files
 
-The command writes 200 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 201 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 

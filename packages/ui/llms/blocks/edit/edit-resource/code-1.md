@@ -15,6 +15,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-resource/parts/settings-tab-page.vue`
 - `blocks/edit/edit-resource/parts/policy-groups.vue`
 - `blocks/edit/edit-resource/parts/policy-settings-page.vue`
+- `blocks/edit/edit-resource/parts/project-stale-notice.vue`
 - `blocks/edit/edit-resource/parts/project-subscription-group.vue`
 - `blocks/edit/edit-resource/lib/data-stream-checks.ts`
 - `blocks/edit/edit-resource/lib/resource-copy.ts`

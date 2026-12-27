@@ -43,6 +43,7 @@ The settings page of one existing resource. The user comes here to change how th
 - J. Changed elsewhere — `Alert`, `ConfirmDialog`, `Button`, `SaveBar` (optional)
 - K. Danger zone — `SettingsGroup`, `Card`, `SettingsRow`, `Button`, `Input` (optional)
 - L. Shortcut keycap — `Kbd` (optional)
+- M. Nothing to edit — `EmptyState` (required)
 
 What each part takes: [edit-resource/api.md](edit-resource/api.md#building-blocks).
 
