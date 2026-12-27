@@ -5411,7 +5411,7 @@
             "./parts/source-files-pane.vue": "./detail-source-source-files-pane.vue",
             "./parts/source-folder-list.vue": "./detail-source-source-folder-list.vue"
           },
-          "checksum": "sha256:389ea78f2ec8d68446a49a42e23002d4f74a0f36bcaa9abe37c4016d6e1afa6e"
+          "checksum": "sha256:39d3be662ae6e90d46352c7bc1af40ea4c5f62589039d66288c74f20205808c0"
         }
       ]
     },
@@ -6642,7 +6642,7 @@
             "./parts/variables-leave-dialog.vue": "./edit-variables-variables-leave-dialog.vue",
             "./parts/variables-list.vue": "./edit-variables-variables-list.vue"
           },
-          "checksum": "sha256:f61933bddefd989e464b96da83b546c44afb19079a4401503859145dff171834"
+          "checksum": "sha256:e49aa01d85ec9ac290c0b73f63cf2aa74fa0efbfcdeab86565892bd56ea05f53"
         }
       ]
     },

@@ -329,15 +329,18 @@
             @open="onEntryOpen"
             @go-up="openFolder(parentOf(location))"
           />
-          <ListState
+          <div
             v-else-if="noFiles"
-            class="min-h-0 flex-1 justify-center"
-            :error="error"
-            :empty-title="copy.noFilesTitle"
-            :empty-description="copy.noFilesDescription"
-            data-testid="detail-source__no-files"
-            @retry="(event: MouseEvent) => emit('retry', event)"
-          />
+            class="flex min-h-0 flex-1 flex-col justify-center"
+          >
+            <ListState
+              :error="error"
+              :empty-title="copy.noFilesTitle"
+              :empty-description="copy.noFilesDescription"
+              data-testid="detail-source__no-files"
+              @retry="(event: MouseEvent) => emit('retry', event)"
+            />
+          </div>
           <div
             v-else-if="!file"
             class="flex min-h-0 flex-1 flex-col p-(--spacing-md)"

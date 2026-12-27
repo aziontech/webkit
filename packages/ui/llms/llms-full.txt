@@ -7809,7 +7809,7 @@ The source files of a version or a deployment, laid out like a code host. The us
 - A. Workspace — `ResizableRoot`, `ResizablePane`, `ResizableHandle` (required)
 - B. Files pane — `Tree`, `Input`, `ScrollArea` (required)
 - C. File bar — `IconButton`, `Breadcrumb`, `CopyButton`, `Button`, `ToggleGroup` (required)
-- D. File body — `CodeBlock`, `CodeEditor`, `Table`, `TableCellLink`, `Skeleton`, `EmptyState` (required)
+- D. File body — `CodeBlock`, `CodeEditor`, `Table`, `TableCellLink`, `Skeleton`, `EmptyState`, `ListState` (required)
 
 What each part takes: [blocks/detail/detail-source.md](blocks/detail/detail-source.md).
 

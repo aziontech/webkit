@@ -264,15 +264,18 @@
         </template>
       </PageHeader>
 
-      <Alert
+      <div
         v-if="error"
         class="layout-section-start"
-        severity="danger"
-        :label="error"
-        :action-label="copy.retry"
-        data-testid="edit-variables__load-error"
-        @action="(event: MouseEvent) => emit('retry', event)"
-      />
+      >
+        <Alert
+          severity="danger"
+          :label="error"
+          :action-label="copy.retry"
+          data-testid="edit-variables__load-error"
+          @action="(event: MouseEvent) => emit('retry', event)"
+        />
+      </div>
       <VariablesList
         v-else
         :rows="rows"
