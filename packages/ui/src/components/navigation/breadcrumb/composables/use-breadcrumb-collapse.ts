@@ -30,6 +30,17 @@ const truncated = (el: globalThis.Element) => el.scrollWidth > el.clientWidth + 
 
 const halfShown = (el: globalThis.Element) => el.clientWidth * 2 >= el.scrollWidth
 
+const overflows = (el: globalThis.HTMLElement, pageMayShorten: boolean) => {
+  const list = el.querySelector('ol')
+  if (list && truncated(list)) return true
+  return Array.from(el.querySelectorAll('[data-slot="label"]')).some(
+    (label) =>
+      label.clientWidth > 0 &&
+      truncated(label) &&
+      !(pageMayShorten && halfShown(label) && label.closest('[aria-current="page"]'))
+  )
+}
+
 export function useBreadcrumbCollapse(
   target: MaybeRefOrGetter<globalThis.HTMLElement | null>,
   count: MaybeRefOrGetter<number>,
@@ -39,17 +50,6 @@ export function useBreadcrumbCollapse(
   let settledWidth = -1
   let frame = 0
   let run = 0
-
-  const overflows = (el: globalThis.HTMLElement, pageMayShorten: boolean) => {
-    const list = el.querySelector('ol')
-    if (list && truncated(list)) return true
-    return Array.from(el.querySelectorAll('[data-slot="label"]')).some(
-      (label) =>
-        label.clientWidth > 0 &&
-        truncated(label) &&
-        !(pageMayShorten && halfShown(label) && label.closest('[aria-current="page"]'))
-    )
-  }
 
   const fit = async () => {
     const el = toValue(target)
