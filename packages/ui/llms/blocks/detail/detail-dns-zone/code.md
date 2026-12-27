@@ -12,3 +12,5 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-dns-zone/parts/dns-zone-records-tab.vue`
 - `blocks/detail/detail-dns-zone/parts/dns-zone-settings-tab.vue`
 - `blocks/detail/detail-dns-zone/dns-zone-copy.ts`
+- `blocks/detail/detail-dns-zone/dns-zone-file.ts`
+- `blocks/detail/detail-dns-zone/parts/import-zone-file-drawer.vue`

@@ -57,5 +57,5 @@
  ],
  "sfcFile": "blocks/create/create-drawer/create-drawer.vue",
  "guidelinesFile": "blocks/create/create-drawer/guidelines.md",
- "fileSources": ["sample.ts","composables/use-drawer-guard.ts","lib/certificate-match.ts","lib/drawer-copy.ts","lib/function-instance.ts","parts/custom-pages-page.vue","parts/form-drawer.vue","parts/nested-form-drawer.vue","parts/submit-button.vue","parts/unsaved-changes-dialog.vue","parts/origins-page.vue"]
+ "fileSources": ["sample.ts","composables/use-drawer-guard.ts","lib/certificate-match.ts","lib/drawer-copy.ts","lib/function-instance.ts","parts/custom-pages-page.vue","parts/form-drawer.vue","parts/nested-form-drawer.vue","parts/submit-button.vue","parts/unsaved-changes-dialog.vue","parts/origins-page.vue","parts/add-record-drawer.vue"]
 }

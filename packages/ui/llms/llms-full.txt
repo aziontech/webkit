@@ -24587,7 +24587,7 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
 
 - A small static table, or cells the column model cannot lay out: compose `table` (no engine in the bundle).
 - Every other case Table sends to another component.
-- Docs Markdown or site page JSON: DataTable is app-only, since its engine drives app state (rule `azion-ui-content-channels`); use what Table names.
+- Docs Markdown or site page JSON: DataTable is app-only, since its engine drives app state; use what Table names.
 
 ## Related
 

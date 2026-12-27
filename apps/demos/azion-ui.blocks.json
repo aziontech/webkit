@@ -2565,7 +2565,7 @@
           "path": "src/blocks/create-deploy-success.sample.ts",
           "source": "blocks/create/create-deploy-success/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:9f1f6a441422c22bb853b31d2a850b1b5d8951b11a96e64798dcd8a839f378b9"
+          "checksum": "sha256:fb82270b3956c4c566ee1f41e5af42b9801386580c12696110f9d49c8e0c23a6"
         },
         {
           "path": "src/blocks/create-deploy-success.types.ts",
@@ -2729,7 +2729,7 @@
             "./form-drawer.vue": "./create-drawer-form-drawer.vue",
             "./unsaved-changes-dialog.vue": "./create-drawer-unsaved-changes-dialog.vue"
           },
-          "checksum": "sha256:a3239a30009941a52464ce4df2f07626b73c5a8aa34d7f48f4d17f95d7284d58"
+          "checksum": "sha256:d9dc740fc9ea2f6e9c95457e1f0e43215d171e0818b64776ee59f85c43f3fa24"
         },
         {
           "path": "src/blocks/create-drawer-custom-pages-page.vue",
@@ -4432,10 +4432,9 @@
           "imports": {
             "../detail-dns-zone.vue": "./detail-dns-zone.vue",
             "../dns-zone-copy": "./detail-dns-zone.dns-zone-copy",
-            "../dns-zone-file": "./detail-dns-zone.dns-zone-file",
-            "../sample": "./detail-dns-zone.sample"
+            "../dns-zone-file": "./detail-dns-zone.dns-zone-file"
           },
-          "checksum": "sha256:f4de5437ac95dcf531fc613b8f3c025c5eda69559f9094ac1b9097dbdcb675a0"
+          "checksum": "sha256:52105224a3cede646936742a60f607b25b5439aa36c5b79f1348c58c50f036f9"
         },
         {
           "path": "src/blocks/detail-dns-zone.dns-zone-copy.ts",

@@ -108,7 +108,7 @@ export const sampleUploadedDeployment: DeploySuccessDeployment = {
   created: 'Created just now',
   domain: 'landing-page-m4t7wz.example.com',
   url: 'https://landing-page-m4t7wz.example.com',
-  addDomainHref: '/services/1482736088/settings?name=landing-page'
+  addDomainHref: '/services/1482736015/settings?name=landing-page'
 }
 
 export const sampleUploadedResources: DeploySuccessResource[] = [
@@ -118,7 +118,7 @@ export const sampleUploadedResources: DeploySuccessResource[] = [
     icon: 'az az-server',
     name: 'landing-page',
     state: 'created',
-    reference: '1482736088'
+    reference: '1482736015'
   },
   {
     key: 'storage',
