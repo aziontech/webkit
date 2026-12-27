@@ -5537,7 +5537,7 @@
             "./parts/ticket-properties.vue": "./detail-ticket-ticket-properties.vue",
             "./parts/ticket-requester.vue": "./detail-ticket-ticket-requester.vue"
           },
-          "checksum": "sha256:57316a49e79d4856c1d01c8e4d6aa67175bfaa46656b3a792988cfcee144e6d9"
+          "checksum": "sha256:d371a38551d5c6ea8ac44dc9d96f6f53be00c1c8f52267df74a3d34c3045d32e"
         }
       ]
     },
