@@ -72,83 +72,65 @@ const releaseResetWidths = (
 interface MeasuredColumns {
   ids: string[]
   cells: HTMLElement[]
+  floors: (number | undefined)[]
 }
 
 interface MeasuredWidths {
-  auto: Record<string, number> | null
-  labels: Record<string, number> | null
-  settled: Record<string, number> | null
+  auto?: Record<string, number>
+  labels?: Record<string, number>
+  settled?: Record<string, number>
 }
 
-const autoColumns = (
-  o: DataTableResizeOptions
-): (MeasuredColumns & { floors: number[] }) | null => {
+const pickColumns = (
+  o: DataTableResizeOptions,
+  wanted: boolean,
+  keep: (column: TableColumn, floor: number | undefined) => boolean
+): MeasuredColumns => {
+  const picked: MeasuredColumns = { ids: [], cells: [], floors: [] }
   const root = o.root.value
-  if (!root || o.skip()) return null
-  const headCells = Array.from(root.querySelectorAll<HTMLElement>('th'))
-  const next: MeasuredColumns & { floors: number[] } = { ids: [], cells: [], floors: [] }
-  o.headers.value.forEach((header, index) => {
-    const column = o.columns().find((c) => columnId(c) === header.column.id)
+  if (!root || !wanted) return picked
+  const headCells = root.querySelectorAll<HTMLElement>('th')
+  o.headers.value.forEach(({ column: { id } }, index) => {
+    const column = o.columns().find((c) => columnId(c) === id)
     const cell = headCells[index + o.leadingCells()]
-    const floor = column ? contentFloorOf(column) : undefined
-    if (!column || floor == null || column.width != null || !cell) return
-    next.ids.push(header.column.id)
-    next.cells.push(cell)
-    next.floors.push(floor)
+    if (!column || !cell) return
+    const floor = contentFloorOf(column)
+    if (!keep(column, floor)) return
+    picked.ids.push(id)
+    picked.cells.push(cell)
+    picked.floors.push(floor)
   })
-  return next
+  return picked
 }
 
-const flexibleHeadCells = (o: DataTableResizeOptions, withMeasured = false): MeasuredColumns => {
-  const ids: string[] = []
-  const cells: HTMLElement[] = []
-  const root = o.root.value
-  if (!root) return { ids, cells }
-  const headCells = Array.from(root.querySelectorAll<HTMLElement>('th'))
-  o.headers.value.forEach((header, index) => {
-    const column = o.columns().find((c) => columnId(c) === header.column.id)
-    const cell = headCells[index + o.leadingCells()]
-    const flexible =
-      column && (withMeasured || (column.width == null && contentFloorOf(column) == null))
-    if (!flexible || column.type === 'action' || !cell) return
-    ids.push(header.column.id)
-    cells.push(cell)
-  })
-  return { ids, cells }
-}
-
-const byId = (ids: string[], widths: number[]): Record<string, number> =>
-  Object.fromEntries(ids.map((id, i) => [id, widths[i] ?? 0]))
-
-const cellsOf = (columns: MeasuredColumns | null): HTMLElement[] => columns?.cells ?? []
+const widthsById = ({ ids, floors }: MeasuredColumns, widths: number[]): Record<string, number> =>
+  Object.fromEntries(ids.map((id, i) => [id, Math.max(floors[i] ?? 0, widths[i] ?? 0)]))
 
 const measureWidths = (o: DataTableResizeOptions, withAuto: boolean): MeasuredWidths => {
-  const auto = withAuto ? autoColumns(o) : null
-  const labelled = o.root.value && !o.skipLabels()
-  const labels = labelled ? flexibleHeadCells(o, true) : null
-  const flexible = labelled ? flexibleHeadCells(o) : null
-  let settled: Record<string, number> | null = null
+  const measured: MeasuredWidths = {}
+  if (!o.root.value) return measured
+  const fitted = withAuto && !o.skip()
+  const labelled = !o.skipLabels()
+  const auto = pickColumns(o, fitted, (column, floor) => floor != null && column.width == null)
+  const labels = pickColumns(o, labelled, (column) => column.type !== 'action')
+  const flexible = pickColumns(
+    o,
+    labelled,
+    (column, floor) => column.type !== 'action' && column.width == null && floor == null
+  )
   const [autoWidths = [], labelWidths = []] = contentWidths(
     [
-      { cells: cellsOf(auto), headOnly: o.headOnly() },
-      { cells: cellsOf(labels), headOnly: true }
+      { cells: auto.cells, headOnly: o.headOnly() },
+      { cells: labels.cells, headOnly: true }
     ],
     () => {
-      if (!flexible) return
       const widths = flexible.cells.map((cell) => Math.round(cell.getBoundingClientRect().width))
-      settled = byId(flexible.ids, widths)
+      if (labelled) measured.settled = widthsById(flexible, widths)
     }
   )
-  return {
-    auto:
-      auto &&
-      byId(
-        auto.ids,
-        autoWidths.map((width, i) => Math.max(auto.floors[i] ?? 0, width))
-      ),
-    labels: labels && byId(labels.ids, labelWidths),
-    settled
-  }
+  if (fitted) measured.auto = widthsById(auto, autoWidths)
+  if (labelled) measured.labels = widthsById({ ...labels, floors: [] }, labelWidths)
+  return measured
 }
 
 const floorOf = (

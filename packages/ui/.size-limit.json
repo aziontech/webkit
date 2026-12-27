@@ -108,7 +108,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "75.1 KB",
+    "limit": "75.25 KB",
     "entryOnly": true
   },
   {
@@ -513,7 +513,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "139.15 KB",
+    "limit": "139.3 KB",
     "entryOnly": true
   },
   {
@@ -1343,7 +1343,7 @@
   {
     "name": "generative-view",
     "path": "src/components/ai/generative-view/generative-view.vue",
-    "limit": "12.75 KB",
+    "limit": "12.8 KB",
     "entryOnly": true
   },
   {

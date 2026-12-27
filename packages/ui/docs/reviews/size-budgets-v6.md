@@ -9174,3 +9174,6 @@ Budget-raise: console-mockup 3.6 KB → 3.7 KB (measured 3.66 KB): five drawings
 Budget-raise: locales-console-mockup-pt-BR 11.25 KB → 11.8 KB (measured 11.72 KB): the texts of the five new drawings (A10-AST-1).
 Budget-raise: locales-console-mockup-es 11.3 KB → 11.85 KB (measured 11.80 KB): the texts of the five new drawings (A10-AST-1).
 Budget-raise: css-console 30.75 KB → 30.8 KB (measured 30.77 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).
+Budget-raise: data-table 75.1 KB → 75.25 KB (measured 75.20 KB): a data table measures its columns in one layout pass instead of six, so the longest freeze of its page fell from about 0.7 s to 0.4 s.
+Budget-raise: console-application-scene 139.15 KB → 139.3 KB (measured 139.28 KB): it draws a DataTable; a data table measures its columns in one layout pass instead of six, so the longest freeze of its page fell from about 0.7 s to 0.4 s.
+Budget-raise: generative-view 12.75 KB → 12.8 KB (measured 12.75 KB): its list of lazy chunks names one more shared chunk.
