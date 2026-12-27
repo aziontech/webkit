@@ -273,6 +273,7 @@
   <ConfigProvider
     data-block="detail/detail-ticket"
     :now="now"
+    class="flex min-w-0 flex-1 flex-col"
   >
     <div class="layout-boundary flex min-w-0 flex-1 flex-col">
       <div class="layout-column flex min-w-0 flex-1 flex-col">
