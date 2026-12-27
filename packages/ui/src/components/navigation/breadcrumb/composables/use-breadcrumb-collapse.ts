@@ -40,15 +40,14 @@ export function useBreadcrumbCollapse(
   let frame = 0
   let run = 0
 
-  const overflows = (el: globalThis.HTMLElement, current: BreadcrumbCollapseLevel) => {
+  const overflows = (el: globalThis.HTMLElement, pageMayShorten: boolean) => {
     const list = el.querySelector('ol')
     if (list && truncated(list)) return true
-    const onlyParentLeft = current === 'parent' || (current === 'full' && toValue(count) === 2)
     return Array.from(el.querySelectorAll('[data-slot="label"]')).some(
       (label) =>
         label.clientWidth > 0 &&
         truncated(label) &&
-        !(onlyParentLeft && halfShown(label) && label.closest('[aria-current="page"]'))
+        !(pageMayShorten && halfShown(label) && label.closest('[aria-current="page"]'))
     )
   }
 
@@ -57,12 +56,19 @@ export function useBreadcrumbCollapse(
     if (!el) return
     const id = ++run
     const levels = levelsFor(toValue(count))
+    const last = levels.length - 1
+    let shortened: BreadcrumbCollapseLevel | null = null
     let index = 0
     level.value = levels[0]!
     await nextTick()
-    while (id === run && index < levels.length - 1 && overflows(el, levels[index]!)) {
+    while (id === run && index < last && overflows(el, false)) {
+      if (index === last - 1 && !overflows(el, true)) shortened = levels[index]!
       index += 1
       level.value = levels[index]!
+      await nextTick()
+    }
+    if (id === run && shortened && overflows(el, false)) {
+      level.value = shortened
       await nextTick()
     }
     if (id === run) settledWidth = el.getBoundingClientRect().width

@@ -3,11 +3,11 @@ name: breadcrumb
 category: navigation
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6301
   node_id: 3374:6301
-checksum: 978c08a765bc09c13db79a676cbe7bda2a71bbddbcc036864028bf56131e2af9
+checksum: 307055425dfd003feb988b1a05143bb5995b5a850d654e4f67e5126c77dbff4a
 created: 2026-05-25
 last_updated: 2026-12-27
 ---
@@ -118,7 +118,7 @@ Shows the page hierarchy so users can navigate back to parent views. Composes `B
 ### Responsive contract
 
 - The trail is always a **single row**. A segment wider than the space available shrinks and ellipsizes its label; the current (last) segment gives way first, down to a 2.5rem floor, so the parent link stays readable (the current page is also the page title). A last segment that is a switcher (a `Select`) keeps 4rem, so a short value such as `v14` stays whole; a trail that still does not fit scrolls horizontally. It never wraps to a second line and never extends past its container. The current page is not a control: it has no hover fill and no end padding, so its name takes the whole width.
-- **`items` mode** additionally folds when its segments do not fit the `nav`'s own width (a `ResizeObserver` on the landmark, so a breadcrumb in a narrow panel or drawer folds on a wide screen too, and unfolds when its box grows), and measures again when the number of segments, a label or an icon changes. It folds one step at a time and stops at the first step that fits: every segment; then the first segment, an overflow menu holding the segments between, the parent and the current page; then the overflow menu, the parent and the current page; then the overflow menu holding every ancestor and the current page. A step fits when no ancestor label is cut; the current page may truncate only once the parent is the one ancestor left, so the way back stays readable, and only while at least half of its name shows; a shorter stub says nothing, so the parent moves into the menu instead. The overflow entries are links (`href`) inside the menu, so they navigate natively, open in a new tab, and still emit `navigate`. The fit is owned by the component's own `use-breadcrumb-collapse` composable.
+- **`items` mode** additionally folds when its segments do not fit the `nav`'s own width (a `ResizeObserver` on the landmark, so a breadcrumb in a narrow panel or drawer folds on a wide screen too, and unfolds when its box grows), and measures again when the number of segments, a label or an icon changes. It folds one step at a time and stops at the first step that fits: every segment; then the first segment, an overflow menu holding the segments between, the parent and the current page; then the overflow menu, the parent and the current page; then the overflow menu holding every ancestor and the current page. A step fits when no label is cut, so a parent moves into the menu when that shows the whole name of the current page. When the name is cut even with the row to itself, the parent stays beside it while at least half of the name shows, so the way back stays readable; a shorter stub says nothing, so the parent moves into the menu instead. The overflow entries are links (`href`) inside the menu, so they navigate natively, open in a new tab, and still emit `navigate`. The fit is owned by the component's own `use-breadcrumb-collapse` composable.
 - **Slot (hand-composed) mode** keeps every segment it was given, since the root cannot know which of the consumer's children are middle segments, so on a narrow screen it degrades through the single-row rules above rather than through a collapse.
 - Server render and hydration: the fold measures the `nav` only after mount (`use-breadcrumb-collapse` measures in `onMounted`, then follows a `ResizeObserver`), so the server HTML and the first client render are the full trail and match; in a narrow box the fold applies in the same tick as mount, before paint.
 

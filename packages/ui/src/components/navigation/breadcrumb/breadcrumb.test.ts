@@ -272,9 +272,9 @@ describe('Breadcrumb', () => {
       it('gives the parent its whole width while the current page is shortened', async () => {
         const items = [
           { label: 'Start from a template', href: '/templates' },
-          { label: 'Nuxt E-commerce storefront' }
+          { label: 'Nuxt E-commerce storefront for two regions' }
         ]
-        const view = await renderMounted(inBox(310, { items }))
+        const view = await renderMounted(inBox(340, { items }))
         const labels = Array.from(
           view.container.querySelectorAll<HTMLElement>('[data-slot="label"]')
         )
@@ -290,6 +290,19 @@ describe('Breadcrumb', () => {
         })
         expect(widths[1]).toBeGreaterThan(10)
         expect(widths[0]).toBeLessThan(0.02)
+      })
+
+      it('moves the parent into the menu when that shows the whole name of the current page', async () => {
+        const items = [
+          { label: 'Organizations', href: '/organizations' },
+          { label: 'Create organization' }
+        ]
+        const view = await renderMounted(inBox(230, { items }))
+        expect(view.getByTestId(`${TESTID}__overflow-menu`)).toBeTruthy()
+        const label = view.container.querySelector<HTMLElement>(
+          '[aria-current="page"] [data-slot="label"]'
+        )!
+        expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
       })
 
       it('moves the parent into the menu when less than half of the current page would show', async () => {
