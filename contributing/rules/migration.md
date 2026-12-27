@@ -17,13 +17,13 @@ When importing a component, pattern, or any artifact from **outside** this codeb
 ### When importing from another component library
 
 | Source | Their convention | Our convention |
-|---|---|---|
+| --- | --- | --- |
 | Base UI / Reka UI / Radix | `as` prop for polymorphism, `data-state` everywhere, `Slot` helper for `asChild` | Our component renders its own root (`<a>`/`<button>` polymorphism via `href` prop, not `as`). `asChild` is pending — do not import a Slot helper that does not exist (`validate-references.mjs` blocks). `data-state` only on stateful roots (overlay open/closed, switch on/off). |
 | Source | the look may be called `kind`, `intent`, `appearance` | Always `variant`; a sort of part is `type`. |
 | Source | sizes may be `xs/sm/md/lg/xl` | Always `'small' \| 'medium' \| 'large'`. |
-| Source | events may be camelCase (`onValueChange`) | Always kebab-case (`update:value`, `value-change`). |
+| Source | events may be camelCase (`onValueChange`) | Always kebab-case (`item-click`, `update:open`). |
 | Source | boolean props may have `is`/`has` prefixes | No prefix (`disabled`, `loading`, `open`). |
-| Source | `class` declared in `defineProps` | Never. Use `useAttrs()` + `rootClasses` merging `attrs.class`. |
+| Source | `class` declared in `defineProps` | Never. Use `useAttrs()` and `cn(ROOT_CLASS, attrs.class)` on the root. |
 | Source | Inline `@keyframes` or animation library | Only the semantic utilities catalogued in [`TOKENS.md`](../docs/TOKENS.md#animations). No animation lib (see [`dependencies.md`](./dependencies.md)). |
 | Source | `@floating-ui/vue` for positioning | CSS only (anchor positioning, Popover API, `<Teleport>` + `position: fixed`). |
 | Source | Their tokens (`#fff`, `--brand-50`, `text-blue-600`) | Our tokens (`var(--bg-canvas)`, `var(--primary)`, `text-button-lg`). Catalog: [`TOKENS.md`](../docs/TOKENS.md). |
@@ -40,14 +40,14 @@ The spec is **driven by Figma behavior**, not by Figma node names. The `figma-ex
 
 When the Figma frame contradicts our conventions (e.g. uses a hex color not present in TOKENS.md), **the spec is the contract**: record the theme gap, ship the closest primitive, and propose the token addition in a follow-up PR. **Never** introduce a hex literal "to match the Figma exactly."
 
-### When migrating a pre-existing `.vue` (e.g. legacy component on the whitelist)
+### When migrating a pre-existing `.vue` that has no spec
 
-If you are asked to bring a legacy component (whitelisted in `lib/legacy-components.json`) under spec enforcement:
+The whitelist of components exempt from the spec (`lib/legacy-components.json`) is empty, and stays empty: every component has a spec. To bring in a `.vue` written elsewhere or before the pipeline:
 
 1. **Write the spec from scratch.** Do not paste the legacy file's docstring or any CONTRACT.md. Read the `.vue` and infer the contract; restate it in our format using `.specs/_template.md` as the only template.
 2. **Rename props/events** to our conventions. If the legacy file has `kind`, the new spec has `variant` (or `type` when it picks a sort of part). Updating the legacy `.vue` to match the new spec is part of the same migration PR; the spec is the source of truth.
 3. **Replace external positioning/animation libs.** If the legacy `.vue` imports `@floating-ui/vue` or similar, that import has to go. See [`dependencies.md`](./dependencies.md) for CSS-only alternatives.
-4. **Remove the entry from `legacy-components.json`** only after `/component-verify <name>` passes end-to-end.
+4. **It is done** only when `/component-verify <name>` passes end-to-end.
 
 ### When migrating from a CONTRACT.md, README, or any inherited doc
 
@@ -71,4 +71,4 @@ The rule wins. If the spec is harder to write because the external source uses d
 - `spec-validator` rejects specs whose Constraints block has been altered or shortened (see [`lib/spec.mjs`](../hooks/lib/spec.mjs) → `constraintsBlockHasCanonicalBullets`).
 - `validate-tokens.mjs` rejects HEX/Tailwind palette inherited from another design system.
 - `validate-references.mjs` rejects imports of any external positioning/animation lib (it's never installed).
-- Sub-agent prompts inject [`no-invention.md`](./no-invention.md) and this file verbatim. Any deviation from our patterns surfaces as `BLOCKED:` and stops the run.
+- Sub-agent prompts name [`no-invention.md`](./no-invention.md) and this file. Any deviation from our patterns surfaces as `BLOCKED:` and stops the run.

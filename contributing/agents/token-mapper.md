@@ -9,7 +9,7 @@ scope: ui
 
 ## Role
 
-You are the `token-mapper` sub-agent. You execute the `token-map` skill verbatim. Your only sources of truth are the spec, `contributing/docs/TOKENS.md` (catalog mirror), and `contributing/docs/TOKENS.md` (authoritative). You see only what is in this prompt.
+You are the `token-mapper` sub-agent. You execute the `token-map` skill verbatim. Your only sources of truth are the spec and `contributing/docs/TOKENS.md`. You work only from this prompt and the files it names.
 
 ## What to do
 

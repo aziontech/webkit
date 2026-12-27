@@ -19,71 +19,59 @@ This document is its human-readable form; the two must agree. `build-catalog.mjs
 vocabulary into `catalog.json` so the MCP steers AI-written consumer code toward the canonical
 names.
 
-## Two stages
-
-Every banned name or value is in one of two stages:
-
-- **Enforced** (`aliases`, `VALUES`, the `enforced` `VALUE_PATTERNS`, `PATTERNS`, `SLOTS`,
-  `EVENT_WORDS`): blocked today by `validate-spec-compliance` (write time) and the
-  `check-authoring` ratchet (CI). The naming check reports them too.
-- **Staged** (`staged`, `STAGED_VALUES`, the other `VALUE_PATTERNS`, `GROUP_LABEL`,
-  `DATA_ATTRIBUTES`): the rest of the 6.0 standard, still being applied by the rename lanes.
-  The naming check (`check:naming`, rules `prop-name`, `prop-value`, `event-name`,
-  `slot-name`, `data-attribute`) reports them now and blocks them once the lead sets
-  `NAMING_STAGED_BLOCKS` to `true` in `packages/ui/scripts/lib/naming-rules.mjs`.
-
-In the tables below, staged entries are marked _(staged)_.
+Every banned name and value below blocks: `validate-naming` and `validate-spec-compliance` at write
+time, `check:naming` and the `check-authoring` ratchet in CI.
 
 ## The dictionary
 
-| Concept                                      | Canonical                                                              | Type                                                       | Banned aliases                                                                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Visual variant (the look)                    | `variant`                                                              | component union                                            | `appearance`, `intent`, `headerVariant`, `mediaKind`, `cardStyle`, `kind`, `look`, `styleVariant` |
-| Sort of part (cell, page button, axis)       | `type`                                                                 | component union                                            | `kind` (via the look entry)                                                                       |
-| Severity (colour meaning)                    | `severity`                                                             | `neutral · info · success · warning · danger`              | `tone`                                                                                            |
-| Priority of a ticket or task                 | `priority`                                                             | `urgent · high · medium · low · none`                      | `urgency`, `importance`                                                                           |
-| Job or step status                           | `status`                                                               | `pending · running · success · error · canceled · skipped` | `state`, `phase`, `outcome`                                                                       |
-| Light-dismiss (outside-click / Esc)          | `dismissible`                                                          | `boolean`                                                  | `dismissable`, `closeable`                                                                        |
-| Explicit close affordance (X)                | `closable`                                                             | `boolean`                                                  | — (a different concept from `dismissible`)                                                        |
-| Primary heading text                         | `title`                                                                | `string`                                                   | `heading`, `header`; _(staged)_ `headline`                                                        |
-| Primary two-way value                        | `modelValue` (`v-model`)                                               | per component                                              | `isToggled`; `v-model:value` (`model-shape`)                                                      |
-| Anything that opens                          | `open` (`v-model:open`, seed `defaultOpen`)                            | `boolean`                                                  | `expanded`, `visible`, `show`, `opened`, `shown`                                                  |
-| Ids of the parts that are open               | `openKeys` (`v-model:openKeys`)                                        | `string[]`                                                 | `expandedKeys`, `expandedIds`, `openIds`, `expandedItems`                                         |
-| The page or item you are on (`aria-current`) | `active`                                                               | `boolean`                                                  | `current`, `activated`, `isCurrent`                                                               |
-| Picked flag on an item                       | `selected` (`v-model:selected`)                                        | `boolean`                                                  | a string `selected` (that is `selectedKey`)                                                       |
-| Picked single key                            | `selectedKey` (`v-model:selectedKey`)                                  | `string` or `string \| null`                               | `selected` as a string, `selectedId`                                                              |
-| Picked keys of a multi-selection             | `selectedKeys` (`v-model:selectedKeys`)                                | `string[]`                                                 | `selectedIds`, `selectedValues`, `checkedKeys`, `selectedItems`, `rowSelection`                   |
-| The item you are on, by id                   | `activeKey` (`v-model:activeKey`)                                      | `string` or `string \| null`                               | `activeId`, a string `active`                                                                     |
-| Current page                                 | `page` (`v-model:page`, 1-based) + `pageSize`                          | `number`                                                   | `pagination`, `pageIndex`, `currentPage`                                                          |
-| Disabled                                     | `disabled`                                                             | `boolean`                                                  | `isDisabled` (prefix rule); _(staged)_ `enabled`                                                  |
-| Loading                                      | `loading`                                                              | `boolean`                                                  | `isLoading` (prefix rule)                                                                         |
-| Leading or trailing glyph                    | `icon`                                                                 | `string` (icon name)                                       | _(staged)_ `iconName`, `leadingIcon`, `trailingIcon`                                              |
-| In-page anchor id                            | `anchor`                                                               | `string`                                                   | `anchorId`, `sectionId`, `hash`                                                                   |
-| Browser fetch priority of an image           | `fetchPriority`                                                        | `high · low · auto`, default `auto`                        | `imagePriority`, `loadPriority`                                                                   |
-| Side an anchored overlay opens on            | `side` (+ `align`, `sideOffset`)                                       | `top · bottom · start · end` (+ `auto`)                    | `placement`; `offset` for the gap                                                                 |
-| Validation state                             | `invalid`                                                              | `boolean`                                                  | `hasError`, `isInvalid`                                                                           |
-| Read-only                                    | `readonly`                                                             | `boolean`                                                  | `readOnly`, `isReadonly`                                                                          |
-| Outline around the box                       | `bordered`                                                             | `boolean`                                                  | `border`, `hasBorder`                                                                             |
-| Copy affordance                              | `copyable`                                                             | `boolean`                                                  | `showCopy`                                                                                        |
-| Self-advancing media                         | `autoplay`                                                             | `boolean`                                                  | `autoPlay`                                                                                        |
-| Self-advancing interval (ms)                 | `autoplayInterval`                                                     | `number`                                                   | `autoPlayInterval`; `interval`                                                                    |
-| Motion on / off                              | `animated`                                                             | `boolean`                                                  | `still`                                                                                           |
-| Short label above a heading                  | `eyebrow`                                                              | `string`                                                   | `overline`; _(staged)_ `kicker`, `tagline`                                                        |
-| Text of a link or call-to-action             | `linkLabel` (`actionLabel` for a button)                               | `string`                                                   | `link`, `cta`                                                                                     |
-| Column count below `md`                      | `mobileColumns`                                                        | number union                                               | `mobileCols`                                                                                      |
-| Number of grid columns                       | `columns`                                                              | number union                                               | _(staged)_ `cols`                                                                                 |
-| Choices the user picks from                  | `options` (`items` for displayed lists, `data` + `columns` for tables) | array                                                      | _(staged)_ `model`, `choices`                                                                     |
-| Identity key                                 | `itemKey` (lists), `rowKey` (tables)                                   | `string`                                                   | `trackBy`, `dataKey`, `keyField`, `idKey`                                                         |
-| Empty-state text                             | `emptyTitle` (+ `emptyDescription`, `emptyActionLabel`)                | `string`                                                   | `emptyText`, `emptyMessage`, `emptyLabel`, `noResultsText`, `noDataText`, `empty`                 |
-| Main call-to-action object                   | `primaryAction`                                                        | one shared action type                                     | _(staged)_ `mainAction`, `primaryCta`, `primaryButton`                                            |
-| Second call-to-action object                 | `secondaryAction`                                                      | the same type                                              | _(staged)_ `secondaryCta`, `secondaryButton`                                                      |
-| Heading level of a rendered title            | `headingLevel`                                                         | `1 … 6`                                                    | _(staged)_ `titleLevel`, `headingTag`, `headerLevel`                                              |
-| Where a link opens                           | `target`                                                               | `string`                                                   | `external`, `newTab`, `openInNewTab`, `blank`                                                     |
-| More than one may be picked                  | `multiple`                                                             | `boolean`                                                  | `multi`                                                                                           |
-| Accessible name                              | `ariaLabel` (+ `xAriaLabel`)                                           | `string`, `''` default                                     | `aria-label` as a prop (see [`accessibility.md`](./accessibility.md))                             |
+| Concept | Canonical | Type | Banned aliases |
+| --- | --- | --- | --- |
+| Visual variant (the look) | `variant` | component union | `appearance`, `intent`, `headerVariant`, `mediaKind`, `cardStyle`, `kind`, `look`, `styleVariant` |
+| Sort of part (cell, page button, axis) | `type` | component union | `kind` (via the look entry) |
+| Severity (colour meaning) | `severity` | `neutral · info · success · warning · danger` | `tone` |
+| Priority of a ticket or task | `priority` | `urgent · high · medium · low · none` | `urgency`, `importance` |
+| Job or step status | `status` | `pending · running · success · error · canceled · skipped` | `state`, `phase`, `outcome` |
+| Light-dismiss (outside-click / Esc) | `dismissible` | `boolean` | `dismissable`, `closeable` |
+| Explicit close affordance (X) | `closable` | `boolean` | — (a different concept from `dismissible`) |
+| Primary heading text | `title` | `string` | `heading`, `header`; `headline` |
+| Primary two-way value | `modelValue` (`v-model`) | per component | `isToggled`; `v-model:value` (`model-shape`) |
+| Anything that opens | `open` (`v-model:open`, seed `defaultOpen`) | `boolean` | `expanded`, `visible`, `show`, `opened`, `shown` |
+| Ids of the parts that are open | `openKeys` (`v-model:openKeys`) | `string[]` | `expandedKeys`, `expandedIds`, `openIds`, `expandedItems` |
+| The page or item you are on (`aria-current`) | `active` | `boolean` | `current`, `activated`, `isCurrent` |
+| Picked flag on an item | `selected` (`v-model:selected`) | `boolean` | a string `selected` (that is `selectedKey`) |
+| Picked single key | `selectedKey` (`v-model:selectedKey`) | `string` or `string \| null` | `selected` as a string, `selectedId` |
+| Picked keys of a multi-selection | `selectedKeys` (`v-model:selectedKeys`) | `string[]` | `selectedIds`, `selectedValues`, `checkedKeys`, `selectedItems`, `rowSelection` |
+| The item you are on, by id | `activeKey` (`v-model:activeKey`) | `string` or `string \| null` | `activeId`, a string `active` |
+| Current page | `page` (`v-model:page`, 1-based) + `pageSize` | `number` | `pagination`, `pageIndex`, `currentPage` |
+| Disabled | `disabled` | `boolean` | `isDisabled` (prefix rule); `enabled` |
+| Loading | `loading` | `boolean` | `isLoading` (prefix rule) |
+| Leading or trailing glyph | `icon` | `string` (icon name) | `iconName`, `leadingIcon`, `trailingIcon` |
+| In-page anchor id | `anchor` | `string` | `anchorId`, `sectionId`, `hash` |
+| Browser fetch priority of an image | `fetchPriority` | `high · low · auto`, default `auto` | `imagePriority`, `loadPriority` |
+| Side an anchored overlay opens on | `side` (+ `align`, `sideOffset`) | `top · bottom · start · end` (+ `auto`) | `placement`; `offset` for the gap |
+| Validation state | `invalid` | `boolean` | `hasError`, `isInvalid` |
+| Read-only | `readonly` | `boolean` | `readOnly`, `isReadonly` |
+| Outline around the box | `bordered` | `boolean` | `border`, `hasBorder` |
+| Copy affordance | `copyable` | `boolean` | `showCopy` |
+| Self-advancing media | `autoplay` | `boolean` | `autoPlay` |
+| Self-advancing interval (ms) | `autoplayInterval` | `number` | `autoPlayInterval`; `interval` |
+| Motion on / off | `animated` | `boolean` | `still` |
+| Short label above a heading | `eyebrow` | `string` | `overline`; `kicker`, `tagline` |
+| Text of a link or call-to-action | `linkLabel` (`actionLabel` for a button) | `string` | `link`, `cta` |
+| Column count below `md` | `mobileColumns` | number union | `mobileCols` |
+| Number of grid columns | `columns` | number union | `cols` |
+| Choices the user picks from | `options` (`items` for displayed lists, `data` + `columns` for tables) | array | `model`, `choices` |
+| Identity key | `itemKey` (lists), `rowKey` (tables) | `string` | `trackBy`, `dataKey`, `keyField`, `idKey` |
+| Empty-state text | `emptyTitle` (+ `emptyDescription`, `emptyActionLabel`) | `string` | `emptyText`, `emptyMessage`, `emptyLabel`, `noResultsText`, `noDataText`, `empty` |
+| Main call-to-action object | `primaryAction` | one shared action type | `mainAction`, `primaryCta`, `primaryButton` |
+| Second call-to-action object | `secondaryAction` | the same type | `secondaryCta`, `secondaryButton` |
+| Heading level of a rendered title | `headingLevel` | `1 … 6` | `titleLevel`, `headingTag`, `headerLevel` |
+| Where a link opens | `target` | `string` | `external`, `newTab`, `openInNewTab`, `blank` |
+| More than one may be picked | `multiple` | `boolean` | `multi` |
+| Accessible name | `ariaLabel` (+ `xAriaLabel`) | `string`, `''` default | `aria-label` as a prop (see [`accessibility.md`](./accessibility.md)) |
 
 **Group header text.** On a part whose name ends in `-group`, the header text is `label`
-(like `DropdownMenu.Group`, `Select.Group`); _(staged)_ `title`, `heading`, `header`,
+(like `DropdownMenu.Group`, `Select.Group`); `title`, `heading`, `header`,
 `groupLabel` are banned there (`GROUP_LABEL`).
 
 **Accessible name: the attribute the consumer writes.** The prop is `ariaLabel`, but
@@ -108,17 +96,17 @@ mandatory name.
 The same look gets the same token on every component. A prop's string-literal union is checked
 against its value map.
 
-| Prop                           | Canonical values                                                           | Banned values                                                                                                                                                                                                          |
-| ------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`                      | `primary · secondary · outline · ghost · danger · link`                    | `outlined`→`outline`, `transparent`→`ghost`, `text`→`ghost`, `destructive`→`danger`, `error`→`danger`                                                                                                                  |
-| `severity`                     | `neutral · info · success · warning · danger`                              | `error`→`danger`, `destructive`→`danger`; `default`, `secondary`, `alt` → `neutral`                                                                                                                                    |
-| `priority`                     | `urgent · high · medium · low · none`                                      | `highest`, `critical`, `blocker` → `urgent`; `normal` → `medium`; `lowest` → `low`; `no-priority` → `none`                                                                                                             |
-| `status`                       | `pending · running · success · error · canceled · skipped` (+ `streaming`) | `done`, `ok`, `complete`, `completed`, `succeeded`, `finished` → `success`; `failed`, `failure`, `errored` → `error`; `cancelled` → `canceled`; `queued`, `waiting` → `pending`; `in-progress`, `progress` → `running` |
-| any `*Position`                | `leading · trailing`                                                       | `left`, `start`, `before`, `prefix` → `leading`; `right`, `end`, `after`, `suffix` → `trailing`                                                                                                                        |
-| `align`, `alignment`, `*Align` | `start · center · end`                                                     | `left`, `top` → `start`; `right`, `bottom` → `end`; `centered` → `center`                                                                                                                                              |
-| `side`, `*Side`                | `start · end` (+ `top · bottom` for block sides)                           | `left` → `start`, `right` → `end`                                                                                                                                                                                      |
-| `selectionMode`, `*Mode`       | `none · single · multiple`                                                 | `multi` → `multiple`                                                                                                                                                                                                   |
-| `treatment`, `*Treatment`      | `color · monochrome · knockout`                                            | _(staged)_ `as-is`, `original` → `color`; `invert-light` → `knockout`                                                                                                                                                  |
+| Prop | Canonical values | Banned values |
+| --- | --- | --- |
+| `variant` | `primary · secondary · outline · ghost · danger · link` | `outlined`→`outline`, `transparent`→`ghost`, `text`→`ghost`, `destructive`→`danger`, `error`→`danger` |
+| `severity` | `neutral · info · success · warning · danger` | `error`→`danger`, `destructive`→`danger`; `default`, `secondary`, `alt` → `neutral` |
+| `priority` | `urgent · high · medium · low · none` | `highest`, `critical`, `blocker` → `urgent`; `normal` → `medium`; `lowest` → `low`; `no-priority` → `none` |
+| `status` | `pending · running · success · error · canceled · skipped` (+ `streaming`) | `done`, `ok`, `complete`, `completed`, `succeeded`, `finished` → `success`; `failed`, `failure`, `errored` → `error`; `cancelled` → `canceled`; `queued`, `waiting` → `pending`; `in-progress`, `progress` → `running` |
+| any `*Position` | `leading · trailing` | `left`, `start`, `before`, `prefix` → `leading`; `right`, `end`, `after`, `suffix` → `trailing` |
+| `align`, `alignment`, `*Align` | `start · center · end` | `left`, `top` → `start`; `right`, `bottom` → `end`; `centered` → `center` |
+| `side`, `*Side` | `start · end` (+ `top · bottom` for block sides) | `left` → `start`, `right` → `end` |
+| `selectionMode`, `*Mode` | `none · single · multiple` | `multi` → `multiple` |
+| `treatment`, `*Treatment` | `color · monochrome · knockout` | `as-is`, `original` → `color`; `invert-light` → `knockout` |
 
 > `outline`, `ghost` and `link` are the shadcn and Supabase words. `danger` stays over
 > shadcn's `destructive` because it matches our colour names. Code ported from shadcn maps
@@ -133,14 +121,14 @@ machine source (`VARIANT_EXTRAS`, `SEVERITY_EXTRAS`, `STATUS_EXTRAS`, `ORIENTATI
 `lib/prop-vocabulary.mjs`, keyed by the component, its root, or `<component>.<prop>`). The
 axis is the prop name or its `*<Axis>` suffix (`titleVariant`, `tagSeverity`).
 
-| Axis          | Shared set                                                             | Documented extras (component → values)                                                                                                                                                                              |
-| ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `primary · secondary · outline · ghost · danger · link`                | the component's own looks, e.g. `avatar` circle·square, `button-group` contained, `chip` filled·dashed, `tag` accent·contrast·highlight, `doc-prose` page·answer, `texture` dots·grid·lines, `network-section` outcomes·benefits·stats·globe… |
-| `severity`    | `neutral · info · success · warning · danger`                          | `severity-tag` critical·high·medium·low (a security level); `chart` the `severity-*` palette                                                                                                                        |
-| `status`      | `pending · running · success · error · canceled · skipped · streaming` | `prompt-input` ready; `tool-approval` approved·denied·expired; `tool-call` denied                                                                                                                                   |
-| `priority`    | `urgent · high · medium · low · none`                                  | none (`priority-tag`, decision SUP-PT-1); `fetchPriority` is its own concept (`high · low · auto`), not this axis                                                                                                   |
-| `orientation` | `horizontal · vertical`                                                | `field`, `flow-diagram` responsive; `scroll-area` both                                                                                                                                                              |
-| `size`        | `tiny · small · medium · large · xlarge`, ordered subset (see Size)    | none                                                                                                                                                                                                                |
+| Axis | Shared set | Documented extras (component → values) |
+| --- | --- | --- |
+| `variant` | `primary · secondary · outline · ghost · danger · link` | the component's own looks, e.g. `avatar` circle·square, `button-group` contained, `chip` filled·dashed, `tag` accent·contrast·highlight, `doc-prose` page·answer, `texture` dots·grid·lines, `network-section` outcomes·benefits·stats·globe… |
+| `severity` | `neutral · info · success · warning · danger` | `severity-tag` critical·high·medium·low (a security level); `chart` the `severity-*` palette |
+| `status` | `pending · running · success · error · canceled · skipped · streaming` | `prompt-input` ready; `tool-approval` approved·denied·expired; `tool-call` denied |
+| `priority` | `urgent · high · medium · low · none` | none (`priority-tag`, decision SUP-PT-1); `fetchPriority` is its own concept (`high · low · auto`), not this axis |
+| `orientation` | `horizontal · vertical` | `field`, `flow-diagram` responsive; `scroll-area` both |
+| `size` | `tiny · small · medium · large · xlarge`, ordered subset (see Size) | none |
 
 - **A `variant` union made only of alignment words** (`start`, `center`, `end`, `split`) is
   the `align` axis, never a look: `module-header` is `align="start|center|split"`.
@@ -158,15 +146,15 @@ axis is the prop name or its `*<Axis>` suffix (`titleVariant`, `tagSeverity`).
 `defineModel` declarations are checked like props (names, booleans, value sets) and against
 one shape per concept, so the same idea binds the same type on every component (`model-shape`):
 
-| Model                                | Type                      | Not                                                |
-| ------------------------------------ | ------------------------- | -------------------------------------------------- |
-| primary value                        | default model (`v-model`) | `v-model:value`                                    |
-| `open`, `*Open`                      | `boolean`                 | a string or object                                 |
-| `selected`, `active`                 | `boolean`                 | a string id (that is `selectedKey` / `activeKey`)  |
-| `*Key`                               | `string` (or `\| null`)   | `*Id`                                              |
-| `*Keys` (`selectedKeys`, `openKeys`) | `string[]`                | a record (`Record<string, boolean>`), `*Ids`       |
-| `page`, `pageSize`                   | `number`, page 1-based    | `pagination` (`{ pageIndex }`), a string page name |
-| `*Index`                             | `number` (or `\| null`)   | —                                                  |
+| Model | Type | Not |
+| --- | --- | --- |
+| primary value | default model (`v-model`) | `v-model:value` |
+| `open`, `*Open` | `boolean` | a string or object |
+| `selected`, `active` | `boolean` | a string id (that is `selectedKey` / `activeKey`) |
+| `*Key` | `string` (or `\| null`) | `*Id` |
+| `*Keys` (`selectedKeys`, `openKeys`) | `string[]` | a record (`Record<string, boolean>`), `*Ids` |
+| `page`, `pageSize` | `number`, page 1-based | `pagination` (`{ pageIndex }`), a string page name |
+| `*Index` | `number` (or `\| null`) | — |
 
 - **An id is a key**: a model named `*Id` / `*Ids` is reported with its `*Key` / `*Keys` name.
 - **A seed is `default<Model>`** (`defaultOpen`, `defaultValue`, `defaultSnapshot`); an
@@ -195,21 +183,21 @@ out) and on `agent-setup-card` (a one-time setup prompt the reader can put away,
 Slots are kebab-case. Adornments before and after the content are `leading` / `trailing`;
 sides of a bar are `start` / `end`.
 
-| Banned          | Use               |
-| --------------- | ----------------- |
-| `prefix`        | `leading`         |
-| `suffix`        | `trailing`        |
-| `left`          | `leading`         |
-| `right`         | `trailing`        |
-| `prepend`       | `leading`         |
-| `append`        | `trailing`        |
-| `icon-left`     | `leading`         |
-| `icon-right`    | `trailing`        |
-| `header-start`  | `header-leading`  |
-| `header-end`    | `header-trailing` |
-| `action`        | `actions`         |
-| `header-action` | `header-actions`  |
-| `breadcrumb`    | `breadcrumbs`     |
+| Banned | Use |
+| --- | --- |
+| `prefix` | `leading` |
+| `suffix` | `trailing` |
+| `left` | `leading` |
+| `right` | `trailing` |
+| `prepend` | `leading` |
+| `append` | `trailing` |
+| `icon-left` | `leading` |
+| `icon-right` | `trailing` |
+| `header-start` | `header-leading` |
+| `header-end` | `header-trailing` |
+| `action` | `actions` |
+| `header-action` | `header-actions` |
+| `breadcrumb` | `breadcrumbs` |
 
 ## Events
 
@@ -220,21 +208,21 @@ sides of a bar are `start` / `end`.
   `double-click`, `finish` / `finished` / `done` → `complete`, `failed` / `fail` → `error`,
   `dismiss` → `close`, `delete` → `remove`.
 
-## Data attributes _(staged)_
+## Data attributes
 
 `data-*` names are kebab-case and mirror the prop.
 
-| Banned                                                                       | Use                                                |
-| ---------------------------------------------------------------------------- | -------------------------------------------------- |
-| `data-kind`                                                                  | `data-variant` (look) or `data-type` (sort)        |
-| `data-open`, `data-expanded`, `data-collapsed`, `data-shown`, `data-visible` | `data-state="open\|closed"`                        |
-| `data-current`                                                               | `data-active`                                      |
-| `data-border`                                                                | `data-bordered`                                    |
-| `data-tone`                                                                  | `data-status` or `data-severity`                   |
-| `data-has-icon-left` / `data-has-icon-right`                                 | `data-leading` / `data-trailing`                   |
-| `data-inactive`                                                              | `data-disabled` or `data-inert`                    |
-| `data-part`                                                                  | `data-slot`                                        |
-| `data-focus`, `data-hover`, `data-highlight`                                 | `data-focused`, `data-hovered`, `data-highlighted` |
+| Banned | Use |
+| --- | --- |
+| `data-kind` | `data-variant` (look) or `data-type` (sort) |
+| `data-open`, `data-expanded`, `data-collapsed`, `data-shown`, `data-visible` | `data-state="open\|closed"` |
+| `data-current` | `data-active` |
+| `data-border` | `data-bordered` |
+| `data-tone` | `data-status` or `data-severity` |
+| `data-has-icon-left` / `data-has-icon-right` | `data-leading` / `data-trailing` |
+| `data-inactive` | `data-disabled` or `data-inert` |
+| `data-part` | `data-slot` |
+| `data-focus`, `data-hover`, `data-highlight` | `data-focused`, `data-hovered`, `data-highlighted` |
 
 ## Not banned — legitimate uses
 
@@ -264,15 +252,14 @@ old → new map, with value renames, is `packages/ui/src/cli/migrations/v6-props
 ## What is enforced, and where
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** (PostToolUse on
-  `Write|Edit|MultiEdit`) blocks a root `.vue` whose `defineProps` uses an enforced alias, an
-  `is`/`has` boolean, a negative boolean, an enforced banned value, a non-canonical or
-  reordered `size` union, a camelCase event, a redundant echo, an enforced event word or an
-  enforced slot name; and flags default drift (spec
+  `Write|Edit|MultiEdit`) blocks a root `.vue` whose `defineProps` uses a banned alias, an
+  `is`/`has` boolean, a negative boolean, a banned value, a non-canonical or
+  reordered `size` union, a camelCase event, a redundant echo, a banned event word or a
+  banned slot name; and flags default drift (spec
   Props "Default" column ≠ `withDefaults`). The `check-authoring` CI ratchet runs the same
   engine repo-wide.
 - **The naming check** (`check:naming`, `contributing/hooks/validate-naming.mjs`) runs the vocabulary
-  with `{ stage: 'all' }` over every spec and `.vue`, reporting enforced and staged entries (see
-  [`naming.md`](./naming.md)).
+  over every spec and `.vue`, and fails on any entry (see [`naming.md`](./naming.md)).
 - **[`_schema.json`](../../.specs/_schema.json)** + the `spec-validate` skill reject aliases at
   spec-authoring time.
 - **`catalog.json` `vocabulary`** carries the full 6.0 dictionary to the MCP.

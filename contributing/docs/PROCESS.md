@@ -15,7 +15,7 @@ ship to consumer projects) or **`ui`** (internal to authoring the design system)
 any project even without Azion UI.
 
 **How to read this doc:** every stage starts with a 2–3 line summary. Click
-**▸ Details** to unfold the full mechanics — the exact rules, gates, files, and failure
+**▸ Details** to unfold the mechanics — the exact rules, gates, files, and failure
 modes of that stage. Read only the summaries for the 5-minute version.
 
 ```mermaid
@@ -38,15 +38,15 @@ A component is never written directly. It goes **spec → approval → generatio
 CI → review → release**, and every step is either automated or blocking. The pipeline
 exists so the standard is applied _by construction_, not remembered by discipline.
 
-| #   | Stage            | Trigger                       | Output                                            | Blocks when                                       |
-| --- | ---------------- | ----------------------------- | ------------------------------------------------- | ------------------------------------------------- |
-| 1   | Specify          | `/spec-create <name>`         | `.specs/<name>.md` (`status: draft`)              | —                                                 |
-| 2   | Approve          | `spec-validate`               | `status: approved` + body checksum                | schema/Constraints invalid                        |
-| 3   | Generate         | `/component-create <name>`    | `.vue` + exports + test + examples + Code Connect | spec missing/tampered, any phase fails            |
-| 4   | Write-time gates | every `Write`/`Edit`          | approved or `exit 2`                              | off-token, off-spec, phantom import, missing test |
-| 5   | PR + CI          | `/branch-create` + `/pr-open` | PR to `main`                                      | any governance job fails                          |
-| 6   | Review           | PR                            | 2 approvals (technical + design)                  | review-only surfaces off-pattern                  |
-| 7   | Release          | merge to `main`               | release-please Release PR per package             | commit type ⇄ bump divergence                     |
+| # | Stage | Trigger | Output | Blocks when |
+| --- | --- | --- | --- | --- |
+| 1 | Specify | `/spec-create <name>` | `.specs/<name>.md` (`status: draft`) | — |
+| 2 | Approve | `spec-validate` | `status: approved` + body checksum | schema/Constraints invalid |
+| 3 | Generate | `/component-create <name>` | `.vue` + exports + test + examples + Code Connect | spec missing/tampered, any phase fails |
+| 4 | Write-time gates | every `Write`/`Edit` | approved or `exit 2` | off-token, off-spec, phantom import, missing test |
+| 5 | PR + CI | `/branch-create` + `/pr-open` | PR to the base branch | any governance job fails |
+| 6 | Review | PR | the required approvals, a code owner among them | review-only surfaces off-pattern |
+| 7 | Release | merge to `main` | one release-please Release PR for the four packages | commit type ⇄ bump divergence |
 
 ### Stage 1 — Specify
 
@@ -127,22 +127,23 @@ usage check → PR) is [`/component-new`](../commands/component-new.md).
 <details>
 <summary><b>▸ Details — the 10-step pipeline and its sub-agents</b></summary>
 
-| Step | Phase                | Agent / skill                                       | Writes?                        | Fails the run when                                     |
-| ---- | -------------------- | --------------------------------------------------- | ------------------------------ | ------------------------------------------------------ |
-| 0    | Preflight            | orchestrator                                        | log only                       | spec absent, `draft`, `locked`, or checksum mismatch   |
-| 1    | Spec validation      | `spec-validator`                                    | no                             | any schema/body/Constraints failure                    |
-| 2    | Discovery (parallel) | `figma-extractor` → `token-mapper`, `reuse-auditor` | no                             | — (emit JSON artifacts)                                |
-| 3    | Reconciliation       | orchestrator                                        | no                             | spec tokens/regions don't reconcile with discovery     |
-| 4    | Scaffold             | `component-scaffolder` + `component-scaffold` skill | `.vue`(s), `index.ts`, exports | any hook blocks (surfaced, never worked around)        |
-| 5    | Examples             | orchestrator (`/component-create` step 5)           | `examples/<name>/`             | catalog drift, copyable / server-render harnesses      |
-| 6    | Code Connect         | `code-connect-writer`                               | `.figma.ts` (or skip)          | — (skip becomes a pending item)                        |
-| 7    | Echo cross-check     | `echo-reporter`                                     | no                             | independent re-parse diverges from the spec            |
-| 8    | Validation           | `component-validate`                                | no                             | lint / type-check / type-coverage / server render fail |
-| 9    | Finalize             | orchestrator                                        | spec status → `implemented`    | —                                                      |
+| Step | Phase | Agent / skill | Writes? | Fails the run when |
+| --- | --- | --- | --- | --- |
+| 0 | Preflight | orchestrator | log only | spec absent, `locked`, or checksum mismatch (a `draft` goes to step 1) |
+| 1 | Spec validation | `spec-validator` | the spec: checksum and `approved` | any schema/body/Constraints failure |
+| 2 | Discovery (parallel) | `figma-extractor` → `token-mapper`, `reuse-auditor` | no | — (emit JSON artifacts) |
+| 3 | Reconciliation | orchestrator | no | spec tokens/regions don't reconcile with discovery |
+| 4 | Scaffold | `component-scaffolder` + `component-scaffold` skill | `.vue`(s), `index.ts`, exports | any hook blocks (surfaced, never worked around) |
+| 5 | Examples | orchestrator (`/component-create` step 5) | `examples/<name>/` | catalog drift, copyable / server-render harnesses |
+| 6 | Code Connect | `code-connect-writer` | `.figma.ts` (or skip) | — (skip becomes a pending item) |
+| 7 | Echo cross-check | `echo-reporter` | no | independent re-parse diverges from the spec |
+| 8 | Validation | `component-validate` | no | lint / type-check / type-coverage / server render fail |
+| 9 | Finalize | orchestrator | spec status → `implemented` | — |
 
 Key properties:
 
-- **Isolation** — each sub-agent sees the spec + its rules, never the conversation or
+- **Isolation** — each sub-agent gets the spec and the paths of its rules
+  ([`agents/_README.md`](../agents/_README.md)), never the conversation or
   another agent's raw output. A missing datum surfaces as `BLOCKED: <reason>`, never as an
   invention ([no-invention](../rules/no-invention.md)).
 - **Composition components** get the compound API by construction: `index.ts` with
@@ -162,8 +163,8 @@ Key properties:
   - every built-in string of the spec's `## Internationalization` as a key in all three
     catalogs, `src/locales/en/<component>.ts`, `pt-BR.ts` and `es.ts`
     (`test/standards/i18n-catalogs.test.mjs` checks the parity);
-  - `pnpm --filter @aziontech/ui build:catalog`, which also writes `llms/`; commit
-    `catalog.json`, `catalog/` and `llms/`;
+  - not on the branch: `catalog.json`, `catalog/` and `llms/` are derived, so `pnpm sync:base`
+    regenerates them on the base after the merge ([git-workflow](../rules/git-workflow.md));
   - the visual baseline of the first example
     (`apps/visual/baselines/examples/<name>/<stem>--light-1280.png`), made by `/baselines-regenerate`;
   - the limits of [`CODE_QUALITY.md`](./CODE_QUALITY.md) § 3.1 (`check:maintainability`), no new
@@ -185,17 +186,17 @@ message naming the violated rule.
 Wired in [`.claude/settings.json`](../../.claude/settings.json) (the Claude Code adapter; another agent runs the same scripts, and CI runs the same checks); all fail **open** on
 unexpected errors (a hook bug never bricks the workflow) and fail **closed** on violations.
 
-| Hook                                                                | Fires on                                | Blocks                                                                                                                                                                                                                                         |
-| ------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`enforce-component-create`](../hooks/enforce-component-create.mjs) | first `Write` of a new component `.vue` | creating an Azion UI component outside the `/spec-create` → `/component-create` pipeline                                                                                                                                                       |
-| [`enforce-spec-exists`](../hooks/enforce-spec-exists.mjs)           | `Write` of a component `.vue`           | spec missing, not `approved`/`implemented`, or checksum-tampered (legacy whitelist exempt)                                                                                                                                                     |
-| [`validate-tokens`](../hooks/validate-tokens.mjs)                   | `Write\|Edit\|MultiEdit`                | hex/RGB/HSL, Tailwind palette, raw typography, `class` in `defineProps`, `any`, `@ts-ignore` — engine: [`token-checks.js`](../../packages/ui/src/eslint-plugin/lib/token-checks.js)                                                            |
-| [`validate-references`](../hooks/validate-references.mjs)           | `Write\|Edit\|MultiEdit`                | phantom `@aziontech/ui/*` subpaths, unresolved relative imports, uninstalled npm packages, forbidden positioning/animation libs                                                                                                                |
-| [`validate-authoring`](../hooks/validate-authoring.mjs)             | `Write\|Edit\|MultiEdit`                | construction anti-patterns — manual `v-model`, runtime `defineProps`, undeclared slots, un-`readonly` composable state, silent breaking changes — engine: [`authoring-checks.js`](../../packages/ui/src/eslint-plugin/lib/authoring-checks.js) |
-| [`validate-naming`](../hooks/validate-naming.mjs)                   | `Write\|Edit\|MultiEdit`                | a name the [naming](../rules/naming.md) standard rejects, added by this write — engine: [`naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs)                                                                                   |
-| [`validate-spec-compliance`](../hooks/validate-spec-compliance.mjs) | **Post**ToolUse on component `.vue`     | any divergence from the spec: missing/extra prop/event/slot/sub-component, name/testid drift, uncataloged animations, missing `motion-reduce:`                                                                                                 |
-| [`enforce-test-exists`](../hooks/enforce-test-exists.mjs)           | **Post**ToolUse on a root `.vue`        | a root component without its co-located `<name>.test.ts` ([testing](../rules/testing.md))                                                                                                                                                      |
-| [`validate-authoring-docs`](../hooks/validate-authoring-docs.mjs)   | **Post**ToolUse on a skill or agent doc | frontmatter that breaks [authoring-docs](../rules/authoring-docs.md) (`name`, `description`, `scope`, `enforced_by`) or a component source path used as an example                                                                             |
+| Hook | Fires on | Blocks |
+| --- | --- | --- |
+| [`enforce-component-create`](../hooks/enforce-component-create.mjs) | first `Write` of a new component `.vue` | creating an Azion UI component outside the `/spec-create` → `/component-create` pipeline |
+| [`enforce-spec-exists`](../hooks/enforce-spec-exists.mjs) | `Write` of a component `.vue` | spec missing, not `approved`/`implemented`, or checksum-tampered |
+| [`validate-tokens`](../hooks/validate-tokens.mjs) | `Write\|Edit\|MultiEdit` | hex/RGB/HSL, Tailwind palette, raw typography, `class` in `defineProps`, `any`, `@ts-ignore` — engine: [`token-checks.js`](../../packages/ui/src/eslint-plugin/lib/token-checks.js) |
+| [`validate-references`](../hooks/validate-references.mjs) | `Write\|Edit\|MultiEdit` | phantom `@aziontech/ui/*` subpaths, unresolved relative imports, uninstalled npm packages, forbidden positioning/animation libs |
+| [`validate-authoring`](../hooks/validate-authoring.mjs) | `Write\|Edit\|MultiEdit` | construction anti-patterns — manual `v-model`, runtime `defineProps`, undeclared slots, un-`readonly` composable state, silent breaking changes — engine: [`authoring-checks.js`](../../packages/ui/src/eslint-plugin/lib/authoring-checks.js) |
+| [`validate-naming`](../hooks/validate-naming.mjs) | `Write\|Edit\|MultiEdit` | a name the [naming](../rules/naming.md) standard rejects, added by this write — engine: [`naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs) |
+| [`validate-spec-compliance`](../hooks/validate-spec-compliance.mjs) | **Post**ToolUse on component `.vue` | any divergence from the spec: missing/extra prop/event/slot/sub-component, name/testid drift, uncataloged animations, missing `motion-reduce:` |
+| [`enforce-test-exists`](../hooks/enforce-test-exists.mjs) | **Post**ToolUse on a root `.vue` | a root component without its co-located `<name>.test.ts` ([testing](../rules/testing.md)) |
+| [`validate-authoring-docs`](../hooks/validate-authoring-docs.mjs) | **Post**ToolUse on a skill or agent doc | frontmatter that breaks [authoring-docs](../rules/authoring-docs.md) (`name`, `description`, `scope`, `enforced_by`) or a component source path used as an example |
 
 **One engine, many surfaces.** The hooks do not own their logic — they call shared
 engines (`authoring-checks`, `token-checks`, `spec-compliance-checks`)
@@ -207,7 +208,8 @@ CI by the [invariant test](#the-invariant).
 
 ### Stage 5 — Pull request + CI
 
-Branches and PRs go through `/branch-create` and `/pr-open` (base `main`, Conventional
+Branches and PRs go through `/branch-create` and `/pr-open` (from and to the base branch,
+which `node packages/ui/scripts/lib/base-ref.mjs` prints; Conventional
 Commits, no attribution footers). CI is the **Governance** workflow — the same engines the
 hooks ran, re-run over the whole repo, so an editor push that never ran a hook cannot merge
 an off-pattern change either.
@@ -218,20 +220,20 @@ an off-pattern change either.
 [`.github/workflows/governance.yml`](../../.github/workflows/governance.yml) — jobs
 gated by a `changes` path filter and summarized by a required `gates` gate:
 
-| Job             | Runs                                                                                                                                                                                                                                                                                                                                                                       | Fails the PR when                                                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `security`      | `pnpm audit` + TruffleHog + depcheck                                                                                                                                                                                                                                                                                                                                       | high-severity advisory, a leaked secret, or a ghost dependency                                                                             |
-| `lint-canaries` | `node lint-canaries/index.js`                                                                                                                                                                                                                                                                                                                                              | a deliberately broken fixture stops failing its rule (a lint was weakened)                                                                 |
-| `lint`          | eslint (`--max-warnings 0`) + quality lint + stylelint over `packages/ui`                                                                                                                                                                                                                                                                                                  | any warning                                                                                                                                |
-| `format`        | `oxfmt --check` over every workspace, `contributing/` and root config (`pnpm run check:format`, own `format` path filter)                                                                                                                                                                                                                                                  | format drift                                                                                                                               |
-| `types`         | `vue-tsc --noEmit` + `type-coverage --at-least 95`                                                                                                                                                                                                                                                                                                                         | type error or coverage below 95%                                                                                                           |
-| `build`         | `check:pack` + `check:size` (after `lint` + `types`)                                                                                                                                                                                                                                                                                                                       | a test file leaks into the tarball or an entry exceeds its [bundle budget](../rules/bundle-budget.md)                                      |
-| `site`          | `build:docs` + `build:demos`, artifact for the visual shards (after `lint` + `types`)                                                                                                                                                                                                                                                                                      | a page, example, block or demo fails to build or prerender                                                                                 |
-| `toolkit`       | the package gates of [`run-gates.mjs`](../../packages/ui/scripts/run-gates.mjs): catalog, spec status/integrity/template, blocks, examples lint, cited names, naming, exports, migrations, API diff, hook and toolkit tests, server render, authoring, tests, complete, look-alikes, duplication, maintainability, assertions, size ratchet, authoring docs, docs Markdown | catalog drift, a toolkit test failure, a **new** authoring/doc/quality violation, an incomplete component, or a component without its test |
-| `smoke`         | `test:consume` — packs the three packages, runs `azion-ui init` in a bare Vite app, builds a `Button`                                                                                                                                                                                                                                                                      | the published packages don't install, wire, render styled, or build for a real consumer                                                    |
-| `tests`         | Vitest browser mode (Playwright Chromium), 4 shards (after `lint` + `types`)                                                                                                                                                                                                                                                                                               | any functional or axe assertion fails                                                                                                      |
-| `visual`        | Playwright styled screenshots in the Playwright image, 4 shards (after every job above except `toolkit`/`smoke`)                                                                                                                                                                                                                                                           | an example, block or demo route drifts from its committed baseline                                                                         |
-| `gates`         | summary gate over every job                                                                                                                                                                                                                                                                                                                                                | any upstream job failed (skips count as pass)                                                                                              |
+| Job | Runs | Fails the PR when |
+| --- | --- | --- |
+| `security` | `check:audit` + TruffleHog + `check:unused` (knip) + `check:versions` | an advisory of any severity with no dated exception, a leaked secret, an unused file, export or dependency, or two versions of a shared dependency |
+| `lint-canaries` | `node lint-canaries/index.js` | a deliberately broken fixture stops failing its rule (a lint was weakened) |
+| `lint` | eslint (`--max-warnings 0`) + quality lint + stylelint over `packages/ui` | any warning |
+| `format` | `oxfmt --check` over every workspace, `contributing/` and root config (`pnpm run check:format`, own `format` path filter) | format drift |
+| `types` | `vue-tsc --noEmit` + `type-coverage --at-least 95` | type error or coverage below 95% |
+| `build` | `check:pack` + `check:size` | a test file leaks into the tarball or an entry exceeds its [bundle budget](../rules/bundle-budget.md) |
+| `site` | `build:docs` + `build:demos`, artifact for the visual shards | a page, example, block or demo fails to build or prerender |
+| `toolkit` | the package gates of [`run-gates.mjs`](../../packages/ui/scripts/run-gates.mjs): catalog, spec status/integrity/template, blocks, examples lint, cited names, naming, exports, migrations, API diff, hook and toolkit tests, server render, authoring, tests, complete, look-alikes, duplication, maintainability, assertions, size ratchet, authoring docs, docs Markdown | catalog drift, a toolkit test failure, a **new** authoring/doc/quality violation, an incomplete component, or a component without its test |
+| `smoke` | `test:consume` — packs the packages, runs `azion-ui init` in a bare Vite app, builds a `Button` | the published packages don't install, wire, render styled, or build for a real consumer |
+| `tests` | Vitest browser mode (Playwright Chromium), 4 shards | any functional or axe assertion fails |
+| `visual` | Playwright styled screenshots in the Playwright image, 4 shards | an example, block or demo route drifts from its committed baseline |
+| `gates` | summary gate over every job | any upstream job failed (skips count as pass) |
 
 **The ratchet** ([`check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs)) re-runs the
 construction, token, and spec-compliance engines over every source file and
@@ -259,7 +261,7 @@ are the same definition — they cannot drift without failing CI.
 
 ### Stage 6 — Review
 
-Two approvals (technical + design) are mandatory. Review covers only what a machine
+The approvals the branch rules ask for are mandatory, one of them from a code owner. Review covers only what a machine
 cannot: behavioural accessibility, `defineExpose` minimality, state-matrix completeness,
 event-payload shape, and design intent. Everything mechanical arrived already verified.
 
@@ -288,8 +290,8 @@ Branch protection makes the approvals required; the PR cannot merge without them
 
 ### Stage 7 — Release
 
-Merging to `main` updates a release-please Release PR per package (`ui`, `theme`,
-`icons`); merging that Release PR cuts the versions. Merges are squash merges, so the
+Merging to `main` updates one release-please Release PR for the four packages (`ui`, `theme`,
+`icons`, `ui-mcp`), which share one version; merging that Release PR cuts it. Merges are squash merges, so the
 Conventional Commit type in the **PR title** decides the bump, and the type set is kept
 identical across commitlint, release-please, CONTRIBUTING, and the PR flows.
 
@@ -298,12 +300,12 @@ identical across commitlint, release-please, CONTRIBUTING, and the PR flows.
 
 Per [release-types](../rules/release-types.md):
 
-| Type                                                                        | Release             |
-| --------------------------------------------------------------------------- | ------------------- |
-| `feat`                                                                      | minor               |
-| `fix`                                                                       | patch               |
+| Type | Release |
+| --- | --- |
+| `feat` | minor |
+| `fix` | patch |
 | `chore` / `docs` / `style` / `refactor` / `perf` / `test` / `ci` / `revert` | none (hygiene only) |
-| `!` or `BREAKING CHANGE:`                                                   | major               |
+| `!` or `BREAKING CHANGE:` | major |
 
 Stock release-please cannot remap types — anything that must ship is a `fix`/`feat`.
 The four places that carry this mapping —
@@ -321,7 +323,7 @@ type/`!` calculation. Two constraints follow from how release-please reads it:
 
 - the commit must **touch a file under that package's path**, or the footer never reaches
   the package. An **empty** commit is applied to _every_ configured package, so it would
-  pin all three at once.
+  pin all four at once.
 - the footer must survive into the **squash commit on `main`** — that is the message
   release-please parses — so it belongs in the squash body, not only in a branch commit.
 
@@ -349,18 +351,18 @@ A product team adopts Azion UI with **one command** and lives inside two layers:
 (ESLint + Stylelint + pre-commit + CI block what's wrong). Both read the same
 `catalog.json`, so they always agree with the installed Azion UI version.
 
-| #   | Stage          | What happens                              | Layer        |
-| --- | -------------- | ----------------------------------------- | ------------ |
-| 1   | Install & wire | `npx @aziontech/ui init`                  | sets up both |
-| 2   | Build          | components composed with guided discovery | GUIDE        |
-| 3   | Enforce        | lint on save / commit / CI + `doctor`     | FORCE        |
-| 4   | Evolve         | upgrades, deprecations, catalog re-lock   | both         |
+| # | Stage | What happens | Layer |
+| --- | --- | --- | --- |
+| 1 | Install & wire | `npx @aziontech/ui init` | sets up both |
+| 2 | Build | components composed with guided discovery | GUIDE |
+| 3 | Enforce | lint on save / commit / CI + `doctor` | FORCE |
+| 4 | Evolve | upgrades, deprecations, catalog re-lock | both |
 
 ### Stage 1 — Install & wire
 
 `npx @aziontech/ui init` reads the project first, computes a plan, and applies it
 without clobbering anything: dependencies, ESLint + Stylelint presets, the MCP server,
-husky pre-commit, and a `contributing/` guidance bundle. Idempotent; `--dry-run` previews.
+husky pre-commit, and the agent files in `.agents/`. Idempotent; `--dry-run` previews.
 
 <details>
 <summary><b>▸ Details — everything init writes and the flags</b></summary>
@@ -400,19 +402,18 @@ right _before_ the linter would have to reject them.
 
 **Usage rules** (the FORCE layer blocks each ❌):
 
-| Concern      | ❌                                       | ✅                                          |
-| ------------ | ---------------------------------------- | ------------------------------------------- |
-| Import       | `import { Button } from '@aziontech/ui'` | `import Button from '@aziontech/ui/button'` |
-| Internals    | `@aziontech/ui/src/…`                    | published subpaths only                     |
-| Tree-shaking | compound `…/table` for root-only use     | `…/table-root`                              |
-| Styling      | `class="p-8 text-[#fff]"` on a component | compose slots; tokens via `var(--*)`        |
-| Icons        | importing the whole set                  | per-icon subpaths / side-effect import      |
-| Deprecated   | keep using it                            | the `@deprecated`-named replacement         |
+| Concern | ❌ | ✅ |
+| --- | --- | --- |
+| Import | `import { Button } from '@aziontech/ui'` | `import Button from '@aziontech/ui/button'` |
+| Internals | `@aziontech/ui/src/…` | published subpaths only |
+| Tree-shaking | compound `…/table` for root-only use | `…/table-root` |
+| Styling | `class="p-8 text-[#fff]"` on a component | compose slots; tokens via `var(--*)` |
+| Icons | importing the whole set | per-icon subpaths / side-effect import |
+| Deprecated | keep using it | the `@deprecated`-named replacement |
 
-**MCP tools** (the `@aziontech/ui-mcp` package, bin `azion-ui-mcp`, registered in `.mcp.json` by
-`init`): `list_components`,
-`list_categories`, `list_tokens`, `get_component`, `get_import`, `search_components`,
-`suggest_component`, `get_usage_example`, `validate_usage` — every answer derived from the
+**MCP server** (the `@aziontech/ui-mcp` package, bin `azion-ui-mcp`, registered in `.mcp.json` by
+`init`): it lists, searches and explains components, blocks, tokens and icons, and validates
+usage ([its README](../../packages/ui-mcp/README.md) lists the tools). Every answer is derived from the
 installed [`catalog.json`](../../packages/ui/catalog.json), never from training data.
 
 **Building your own components?** The `general` construction standards apply to any Vue
@@ -477,13 +478,13 @@ major ahead; `doctor` reports the resolved versions to pin.
 
 ## Ownership
 
-| Area                                                                 | Owner                                                                                                  |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| The Azion UI repository, its packages and apps                       | Design team (`@aziontech/team-uxe`)                                                                    |
-| The design rules of product screens and web pages                    | Design team, in Azion UI: `skills/`, `rules/` (the Web Design Guide is `rules/azion-ui-site-pages.md`) |
-| The action labels of web pages (Start for free, Docs, Talk to sales) | Design team, in Azion UI: SD-04                                                                        |
-| Voice, every other label, facts, positioning, product names, terms   | Marketing, in `azioncorp/azion-ai-toolkit` (`azion-brand-voice`, `azion-kb`)                           |
-| Translation of page copy                                             | Marketing, `translate-content`                                                                         |
+| Area | Owner |
+| --- | --- |
+| The Azion UI repository, its packages and apps | Design team (`@aziontech/team-uxe`) |
+| The design rules of product screens and web pages | Design team, in Azion UI: `skills/`, `rules/` (the Web Design Guide is `rules/azion-ui-site-pages.md`) |
+| The action labels of web pages (Start for free, Docs, Talk to sales) | Design team, in Azion UI: SD-04 |
+| Voice, every other label, facts, positioning, product names, terms | Marketing, in `azioncorp/azion-ai-toolkit` (`azion-brand-voice`, `azion-kb`) |
+| Translation of page copy | Marketing, `translate-content` |
 
 Design knowledge lives in Azion UI only (owner decision 2026-11-16, C10): when Azion UI and any other
 document disagree about a design decision, Azion UI wins and the other document is fixed. Azion UI
@@ -502,54 +503,17 @@ and the [invariant test](#the-invariant) fails CI if a rule and its gate ever dr
 
 **Enforcement surfaces**
 
-| Surface      | Meaning                                       | Executor                                                                |
-| ------------ | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `write-time` | blocks the file operation (`exit 2`)          | `contributing/hooks/*.mjs`                                              |
-| `lint`       | `error` in the shipped ESLint plugin          | `src/eslint-plugin/rules/*`                                             |
-| `ci`         | fails the PR                                  | governance jobs / ratchet / commitlint / size-limit / branch protection |
-| `review`     | cannot merge without the 2 required approvals | humans                                                                  |
+| Surface | Meaning | Executor |
+| --- | --- | --- |
+| `write-time` | blocks the file operation (`exit 2`) | `contributing/hooks/*.mjs` |
+| `lint` | `error` in the shipped ESLint plugin | `src/eslint-plugin/rules/*` |
+| `ci` | fails the PR | governance jobs / ratchet / commitlint / size-limit / branch protection |
+| `review` | cannot merge without the required approvals | humans |
 
-### `scope: general` — 17 standards (ship to consumer projects)
-
-Construction patterns for **any** Vue component, anywhere. These are the future
-[standards pack](#roadmap--the-standards-pack).
-
-| Standard                                               | One line                                                                                      |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [prop-vocabulary](../rules/prop-vocabulary.md)         | one canonical name/type/default per concept (`variant`, `small/medium/large`, `dismissible`…) |
-| [props](../rules/props.md)                             | exported `interface <Component>Props` + `withDefaults` + JSDoc; no prefixed booleans          |
-| [v-model](../rules/v-model.md)                         | two-way state via `defineModel`, never manual prop+emit                                       |
-| [emits](../rules/emits.md)                             | typed `defineEmits`; no echo events duplicating `update:*`                                    |
-| [event-payloads](../rules/event-payloads.md)           | activation events emit `(event, item?)` — DOM event always first                              |
-| [slots](../rules/slots.md)                             | typed `defineSlots`; fallback content lives in the slot                                       |
-| [composables](../rules/composables.md)                 | `readonly` state out, `toValue` args in, cleanup in `onScopeDispose`                          |
-| [styling](../rules/styling.md)                         | utilities inline on the root; variants via `data-*`; no class-map presets, no `<style>`       |
-| [component-structure](../rules/component-structure.md) | one folder per component; fixed `<script setup>` order                                        |
-| [root-element](../rules/root-element.md)               | own the root; `inheritAttrs:false` + `$attrs` + `cn`; polymorphism via `href`                 |
-| [component-states](../rules/component-states.md)       | loading/empty/error rendered via `data-*` + DS components                                     |
-| [accessibility](../rules/accessibility.md)             | semantics, keyboard, `focus-visible`, `motion-reduce`, `useId`                                |
-| [testid](../rules/testid.md)                           | overridable `data-testid`: the component's own name                                           |
-| [deprecation](../rules/deprecation.md)                 | `@deprecated` naming the replacement → one major → removal                                    |
-| [comments](../rules/comments.md)                       | no prose comments; only API JSDoc and tool directives                                         |
-| [testing](../rules/testing.md)                         | one `<name>.test.ts` per component — Vitest browser mode, example fixtures, axe               |
-| [example-data](../rules/example-data.md)               | `example.com` domains, Acme, fictional US data, no national formats                           |
-
-### `scope: ui` — 10 standards (internal to the design system)
-
-How **this repo** authors, documents, and releases; they never ship to consumers.
-
-| Standard                                     | One line                                                                                 |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [no-invention](../rules/no-invention.md)     | the spec is a sealed contract; anything missing → `BLOCKED`, not invented                |
-| [naming](../rules/naming.md)                 | one kebab name across spec, folder, export, `defineOptions`, testid, example binding     |
-| [imports](../rules/imports.md)               | flat public export (`@aziontech/ui/<name>`); category only in the folder                 |
-| [compound-api](../rules/compound-api.md)     | composition = compound `index.ts` + tree-shakeable `-root` export                        |
-| [dependencies](../rules/dependencies.md)     | CSS-only positioning/animation; granted exceptions listed in the rule                    |
-| [migration](../rules/migration.md)           | external artifacts are rewritten to our conventions, never inherited                     |
-| [release-types](../rules/release-types.md)   | commit type ⇄ version bump identical across 4 sources                                    |
-| [git-workflow](../rules/git-workflow.md)     | branches/PRs only via `/branch-create` + `/pr-open`, base `main`                         |
-| [bundle-budget](../rules/bundle-budget.md)   | size-limit per entry; tree-shaking preserved                                             |
-| [authoring-docs](../rules/authoring-docs.md) | skills/agents carry conforming frontmatter + `enforced_by`; no source file as an example |
+**Scopes.** 17 standards are `general`: construction patterns for any Vue component, which ship to
+consumer projects and are the future [standards pack](#roadmap--the-standards-pack). 11 are `ui`: how
+this repo authors, documents and releases; they never ship. The one list, with one line per rule and
+what blocks it, is [`rules/README.md`](../rules/README.md).
 
 ---
 
@@ -565,17 +529,17 @@ practices**, adoptable by any project (with or without Azion UI components).
 
 **What moves into the pack** (everything already exists; the work is repackaging):
 
-| Asset                      | Today                                            | In the pack                                 |
-| -------------------------- | ------------------------------------------------ | ------------------------------------------- |
-| The 17 `general` rule docs | `contributing/rules/*.md`                        | the pack's `rules/` (source of truth)       |
-| Construction engine        | `src/eslint-plugin/lib/authoring-checks.js`      | pack engine                                 |
-| Token discipline engine    | `src/eslint-plugin/lib/token-checks.js`          | pack engine (token source configurable)     |
-| ESLint preset              | `@aziontech/ui/eslint-plugin` (standards subset) | the pack's eslint plugin                    |
-| Stylelint config           | `@aziontech/ui/stylelint-config`                 | the pack's stylelint config                 |
-| AI guidance bundle         | `skills/`, `rules/`, `agents/`, `fragments/`     | the pack's `init` bundle                    |
-| Registry + invariant       | `standards.mjs` + `invariant.test.mjs`           | the pack's registry; Azion UI re-imports it |
+| Asset | Today | In the pack |
+| --- | --- | --- |
+| The 17 `general` rule docs | `contributing/rules/*.md` | the pack's `rules/` (source of truth) |
+| Construction engine | `src/eslint-plugin/lib/authoring-checks.js` | pack engine |
+| Token discipline engine | `src/eslint-plugin/lib/token-checks.js` | pack engine (token source configurable) |
+| ESLint preset | `@aziontech/ui/eslint-plugin` (standards subset) | the pack's eslint plugin |
+| Stylelint config | `@aziontech/ui/stylelint-config` | the pack's stylelint config |
+| AI guidance bundle | `skills/`, `rules/`, `agents/`, `fragments/` | the pack's `init` bundle |
+| Registry + invariant | `standards.mjs` + `invariant.test.mjs` | the pack's registry; Azion UI re-imports it |
 
-**What stays in Azion UI**: the 10 `ui`-scope standards, the spec pipeline
+**What stays in Azion UI**: the 11 `ui`-scope standards, the spec pipeline
 (`.specs/`, `/spec-create`, `/component-create`), the catalog-backed usage rules
 (`no-unknown-import`, `prefer-tree-shakeable-root`, …), the MCP server, and `catalog.json`
 — these are about _this_ design system, not about construction in general.
@@ -602,16 +566,16 @@ a non-azion-ui repo can adopt the pack with one command.
 
 ## Map of artifacts
 
-| Concern                          | Where                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rule documents (28)              | [`contributing/rules/`](../rules/) — index in its [README](../rules/README.md)                                                                                                                                                                                                                                            |
-| Machine registry (scope + gates) | [`contributing/hooks/lib/standards.mjs`](../hooks/lib/standards.mjs)                                                                                                                                                                                                                                                      |
-| Write-time hooks                 | [`contributing/hooks/`](../hooks/) — [README](../hooks/README.md)                                                                                                                                                                                                                                                         |
-| Shared check engines             | [`src/eslint-plugin/lib/*.js`](../../packages/ui/src/eslint-plugin/lib/) + [`contributing/hooks/lib/*.mjs`](../hooks/lib/)                                                                                                                                                                                                |
-| Specs                            | [`.specs/`](../../.specs/) — template, schema, one `.md` per component                                                                                                                                                                                                                                                    |
-| Pipeline commands & skills       | [`contributing/commands/`](../commands/) + [`contributing/skills/`](../skills/)                                                                                                                                                                                                                                           |
-| CI                               | [`.github/workflows/governance.yml`](../../.github/workflows/governance.yml) + [`scripts/check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs)                                                                                                                                                             |
-| Invariant test                   | [`test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs)                                                                                                                                                                                                                                |
-| Consumer toolkit                 | [`src/cli/`](../../packages/ui/src/cli/) · [`src/catalog/`](../../packages/ui/src/catalog/) · [`packages/ui-mcp/`](../../packages/ui-mcp/) · [`src/eslint-plugin/`](../../packages/ui/src/eslint-plugin/) · [`catalog.json`](../../packages/ui/catalog.json) — docs in [`docs/toolkit/`](../../packages/ui/docs/toolkit/) |
-| Consumer pattern digest          | [`GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md) (one page) → [`STYLEGUIDE.md`](../../packages/ui/docs/STYLEGUIDE.md) (full detail)                                                                                                                                                                                |
-| Every lint in the stack          | [`DOC_LINTS.md`](./DOC_LINTS.md) — wrong ❌ vs correct ✅ per check                                                                                                                                                                                                                                                       |
+| Concern | Where |
+| --- | --- |
+| Rule documents (28) | [`contributing/rules/`](../rules/) — index in its [README](../rules/README.md) |
+| Machine registry (scope + gates) | [`contributing/hooks/lib/standards.mjs`](../hooks/lib/standards.mjs) |
+| Write-time hooks | [`contributing/hooks/`](../hooks/) — [README](../hooks/README.md) |
+| Shared check engines | [`src/eslint-plugin/lib/*.js`](../../packages/ui/src/eslint-plugin/lib/) + [`contributing/hooks/lib/*.mjs`](../hooks/lib/) |
+| Specs | [`.specs/`](../../.specs/) — template, schema, one `.md` per component |
+| Pipeline commands & skills | [`contributing/commands/`](../commands/) + [`contributing/skills/`](../skills/) |
+| CI | [`.github/workflows/governance.yml`](../../.github/workflows/governance.yml) + [`scripts/check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs) |
+| Invariant test | [`test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs) |
+| Consumer toolkit | [`src/cli/`](../../packages/ui/src/cli/) · [`src/catalog/`](../../packages/ui/src/catalog/) · [`packages/ui-mcp/`](../../packages/ui-mcp/) · [`src/eslint-plugin/`](../../packages/ui/src/eslint-plugin/) · [`catalog.json`](../../packages/ui/catalog.json) — docs in [`docs/toolkit/`](../../packages/ui/docs/toolkit/) |
+| Consumer pattern digest | [`GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md) (one page) → [`STYLEGUIDE.md`](../../packages/ui/docs/STYLEGUIDE.md) (full detail) |
+| Every lint in the stack | [`DOC_LINTS.md`](./DOC_LINTS.md) — wrong ❌ vs correct ✅ per check |

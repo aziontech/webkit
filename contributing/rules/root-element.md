@@ -93,4 +93,4 @@ A component exposes an imperative method only when the DOM genuinely requires it
 
 ## Why this rule exists
 
-`COMPONENT_REQUIREMENTS.md` covered these as three separate prose notes (§2.5 as-child pending, §2.6 `data-*`, §2.7 `cn`), so a component could render an implicit wrapper that ate the consumer's `class`, or expose its whole internal state through `defineExpose`, without anything catching it. The root element is the component's contact surface with the consumer: fixing which element it is, that attributes reach it, and that the imperative API is minimal keeps that surface honest.
+The root element is the component's contact surface with the consumer: fixing which element it is, that attributes reach it, and that the imperative API is minimal keeps that surface honest.

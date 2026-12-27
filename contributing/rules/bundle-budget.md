@@ -34,17 +34,7 @@ A design system is imported into every consumer, so its size is the consumer's s
 
 What it costs to build and ship the repository is budgeted the same way as what a consumer downloads. [`scripts/build-budgets.json`](../../scripts/build-budgets.json) holds one `goal` (what was measured) and one `limit` per entry, and **a limit is at most 20% over its goal** (`headroom` 1.2, decision BB-1):
 
-| Entry                                                                                         | Goal (2026-12-16)                                          | Limit                             | Checked by                          |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------- | ----------------------------------- |
-| Docs build, whole                                                                             | 32.3 s                                                     | 38.7 s                            | `apps/docs/scripts/build.mjs`       |
-| Docs client and server bundles                                                                | 24.5 s                                                     | 29.4 s                            | `apps/docs/scripts/build.mjs`       |
-| Docs pages (measured on the GitHub runner)                                                    | 10.2 s (2026-12-22)                                        | 12.2 s                            | `apps/docs/scripts/build.mjs`       |
-| Demos build                                                                                   | 13.7 s                                                     | 16.4 s                            | `scripts/timed.mjs`                 |
-| The gates side by side, full uncached run (not the browser gate, which runs alone after them) | 192 s                                                      | 230 s                             | `packages/ui/scripts/run-gates.mjs` |
-| Docs deploy (reported, the network sets it)                                                   | 528 s                                                      | 633 s                             | `apps/docs/scripts/deploy.mjs`      |
-| Docs `dist`                                                                                   | 379.4 MB (2026-12-22), 9,105 files, 502 pages (2026-12-19) | 455.2 MB, 10,926 files, 602 pages | `apps/docs/scripts/check-dist.mjs`  |
-| Docs first-paint and full stylesheet                                                          | 57.1 / 188.6 KB gzip                                       | 60 / 226.3 KB gzip                | `apps/docs/scripts/check-dist.mjs`  |
-| Docs largest script (the editor's TypeScript worker)                                          | 1,462 KB gzip                                              | 1,754.4 KB gzip                   | `apps/docs/scripts/check-dist.mjs`  |
+It covers the docs build (whole, bundles, pages), the demos build, the full gate run, the docs deploy (reported only: the network sets it), and the docs `dist` (size, files, pages, first-paint and full stylesheet, largest script). Read the figures there, never from a copy: each entry names the script that checks it in `checkedBy`.
 
 - **Times are relative to the machine.** Each check first times a fixed reference workload ([`scripts/lib/build-budgets.mjs`](../../scripts/lib/build-budgets.mjs), `calibration.hostMs` on the shared host) and multiplies the limit by that time over `hostMs`, never by less than 1 and never by more than `maxFactor`, like the render budgets of `perf-budgets.json`. A slow or busy machine moves the limit with it; a build fails only when it got slower than the machine.
 - **A build over its limit fails.** The docs build writes no build stamp, so `deploy.mjs` will not ship it.
@@ -57,14 +47,14 @@ The Markdown an agent reads is budgeted in characters (`String.length`), like a 
 
 The generator splits a page at its **target** (decision LEAN-14): every page it writes lands at or under its target, and the limit is the gate's hard ceiling for a page that cannot.
 
-| Page                                                                                                                                       | Target | Limit   |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------- |
-| Package page (`llms/components/`, `llms/blocks/`, `llms/foundations/`, `llms/composables/`, `blocks.md`, `components.md`, the group pages) | 20,000 | 40,000  |
-| Package foundation topic page (`llms/foundations/<slug>/<topic>.md`)                                                                       | 20,000 | 40,000  |
-| Package `llms/llms.txt`, and the site `/llms.txt` (with its Brand and content section)                                                     | 30,000 | 50,000  |
-| Site component or block page (the package page, with the component's examples inlined)                                                     | 40,000 | 48,000  |
-| Site split code page (`/components/<name>/examples.md`, `/blocks/<group>/<id>/code.md`, `/blocks/<group>/<id>/code-<n>.md`)                | —      | 100,000 |
-| Package split page (`llms/components/<name>/api.md` and `examples.md`, `llms/blocks/<group>/<id>/api.md`)                                  | —      | 100,000 |
+| Page | Target | Limit |
+| --- | --- | --- |
+| Package page (`llms/components/`, `llms/blocks/`, `llms/foundations/`, `llms/composables/`, `blocks.md`, `components.md`, the group pages) | 20,000 | 40,000 |
+| Package foundation topic page (`llms/foundations/<slug>/<topic>.md`) | 20,000 | 40,000 |
+| Package `llms/llms.txt`, and the site `/llms.txt` (with its Brand and content section) | 30,000 | 50,000 |
+| Site component or block page (the package page, with the component's examples inlined) | 40,000 | 48,000 |
+| Site split code page (`/components/<name>/examples.md`, `/blocks/<group>/<id>/code.md`, `/blocks/<group>/<id>/code-<n>.md`) | — | 100,000 |
+| Package split page (`llms/components/<name>/api.md` and `examples.md`, `llms/blocks/<group>/<id>/api.md`) | — | 100,000 |
 
 - **Split the code, not the guidance.** A block page never inlines code: its files live on `<id>/code.md` (inlined on the site, listed in the package), and past 100,000 characters `code.md` becomes an index of `code-1.md`, `code-2.md`… that each hold whole files. A component moves its examples to `<name>/examples.md` when the package page passes 20,000 or the site page with its examples inlined passes 40,000; the same file then exists in both trees, so the site still mirrors the package.
 - **Move reference, keep the standard sections.** Usage, When to use, When not to use, Do, Don't, Common mistakes and Related always stay on the page, and so do the standard sections every page reads the same way: States and Accessibility on a component and a block page, and v-model, Right-to-left, Responsive and Internationalization on a component page (decision LEAN-20). A page those sections push over its target is fixed in its source (a tighter spec or `guidelines.md` that keeps every rule), never by moving them. A package block page over 20,000 moves sections to `<id>/api.md` in this order, stopping when it fits: Data (with Live on API v6, as names), Building blocks (as names), Copy, the Files list (`code.md` lists every file), the Variants summaries (the page keeps their names), Asked as, the rest of Data; each moved section keeps its heading and a link. A package component page over 20,000 moves its examples (above), then the API of its parts, then its own props, events and slots (the page keeps their names and the part imports, and links the rest), then its overview, then Schema mapping, ui options and Assets to `<name>/api.md`, stopping when it fits. A component purpose over 900 characters keeps its lead sentences in the blockquote and the rest as a paragraph after the facts. A foundation page over 20,000 moves its largest H2 sections to `foundations/<slug>/<topic>.md` until it is at most 15,000 (a moved section over 20,000 splits again by H3, and an H3 group over 20,000 by H4); `llms-full.txt` keeps the unsplit text.
@@ -99,4 +89,4 @@ The generator splits a page at its **target** (decision LEAN-14): every page it 
 
 ## Why this rule exists
 
-`GOVERNANCE_NEXT_STEPS.md` flagged the absence of bundle-size tracking: nothing measured whether a component grew, and nothing verified that importing `<Button>` did not pull in the rest of the catalog. Because the package is consumed as source and leads with a compound (non-tree-shakeable) path, a size regression was invisible until it landed in the consumer. A per-entry budget that only ratchets down turns bundle size into a required check instead of a periodic audit.
+Nothing used to measure whether a component grew or to verify that importing `<Button>` did not pull in the rest of the catalog. Because the package is consumed as source and leads with a compound (non-tree-shakeable) path, a size regression was invisible until it landed in the consumer. A per-entry budget that only ratchets down turns bundle size into a required check instead of a periodic audit.

@@ -31,7 +31,7 @@ export const STANDARDS = [
       { surface: 'lint', by: 'prefer-href-in-menu-node' },
       { surface: 'lint', by: 'no-deprecated-name' }
     ],
-    note: 'One machine source, lib/prop-vocabulary.mjs: its `aliases` block today in validate-spec-compliance and the check-authoring ratchet; its `staged` aliases, values, slots, event words and data attributes (the 6.0 standard) are reported by check-naming and validate-naming and block once NAMING_STAGED_BLOCKS flips. no-deprecated-name flags the renamed props on Azion UI tags in consumer code from v6-props.json.'
+    note: 'One machine source, lib/prop-vocabulary.mjs: its `aliases` block in validate-spec-compliance and the check-authoring ratchet, and every entry, the `staged` ones included, blocks in check-naming and validate-naming. no-deprecated-name flags the renamed props on Azion UI tags in consumer code from v6-props.json.'
   },
   {
     id: 'naming',
@@ -46,7 +46,7 @@ export const STANDARDS = [
       { surface: 'lint', by: 'no-deprecated-name' },
       { surface: 'review', by: 'required-approval' }
     ],
-    note: 'check-spelling (typos, root pnpm check:spelling, _typos.toml lists each accepted word with its reason) keeps every name and doc whole English words. One engine, packages/ui/scripts/lib/naming-rules.mjs (RULES registry, one id per checkable rule of decisions N1-N18): check-naming runs it in CI (gate `naming`, toolkit job) and validate-naming write-time on the file a write produces (only added violations block). Enforced rules (export-kebab, block-id, export-synonym, export-retired) block now; staged rules are reported until the rename lanes merge, then NAMING_STAGED_BLOCKS flips. no-deprecated-name carries the old→new maps (src/cli/migrations/v6*.json, the ones azion-ui migrate applies) to consumer code. What a machine cannot decide is listed review-only in naming.md.'
+    note: 'check-spelling (typos, root pnpm check:spelling, _typos.toml lists each accepted word with its reason) keeps every name and doc whole English words. One engine, packages/ui/scripts/lib/naming-rules.mjs (RULES registry, one id per checkable rule of decisions N1-N18): check-naming runs it in CI (gate `naming`, toolkit job) and validate-naming write-time on the file a write produces (only added violations block). Every rule blocks. no-deprecated-name carries the old→new maps (src/cli/migrations/v6*.json, the ones azion-ui migrate applies) to consumer code. What a machine cannot decide is listed review-only in naming.md.'
   },
   {
     id: 'imports',

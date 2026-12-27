@@ -18,22 +18,22 @@ The consumer must always be able to answer two questions from the payload alone:
 
 > An **activation event** emits `(event: Event, item?)`. The DOM `event` is **always the first argument**. When the activation concerns a specific subject (a row, a menu action, a selected value, a tab, a chip, a crumb), that subject is the **second argument**. The subject is whatever identifies _which_ element was activated: its bound data object, or its `value` / `label` / `href` when there is no richer model. A control with no distinct subject (a lone button) emits `(event)` alone.
 
-**Model / value events are not activation events** and are unchanged: `update:*` emits the new value, `value-change` / `page-change` / `sort` / `toggle` emit their value or state. They already answer "what is the new value"; they do not take a DOM event.
+**Model / value events are not activation events** and are unchanged: `update:*` emits the new value, `change` / `sort` emit their value (a `toggle` a person presses is an activation and takes the event first, as in `ButtonGroup`). They already answer "what is the new value"; they do not take a DOM event.
 
 ## What counts as the `item`
 
 The `item` is a per-component decision. Pick the smallest thing that unambiguously says _which_ element was activated, and **never duplicate** the same datum in more than one place:
 
-| Component shape                                                                            | `item`                                                                                             |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Emits a row/record from a data set (`table` row-click)                                     | the record (`row.original`)                                                                        |
-| Emits a matched entry from a `model` array (`split-button` item-click)                     | the matched item object                                                                            |
-| Emits an applied filter/tag being removed or edited                                        | the filter object                                                                                  |
-| A menu selection carrying a value (`dropdown` select)                                      | the selected `value`                                                                               |
-| A leaf that owns a `value` (`tabs-trigger`)                                                   | its `value`                                                                                        |
-| A leaf identified only by display fields (`chip`, `menu-item`, `breadcrumb-item`)          | `label` / `href` — or `{ label, href }` when more than one is needed                               |
-| A structured activation (`transfer-list` item-double-click)                                    | `(event, { list, item, index })` — the existing payload object, with `event` promoted to first arg |
-| A lone control with no subject (`button`, `icon-button`, `link`, a pagination page button) | nothing — emit `(event)`                                                                           |
+| Component shape | `item` |
+| --- | --- |
+| Emits a row/record from a data set (`table` row-click) | the record (`row.original`) |
+| Emits a matched entry from a `model` array (`split-button` item-click) | the matched item object |
+| Emits an applied filter/tag being removed or edited | the filter object |
+| A menu selection carrying a value (`dropdown` select) | the selected `value` |
+| A leaf that owns a `value` (`tabs-trigger`) | its `value` |
+| A leaf identified only by display fields (`chip`, `menu-item`, `breadcrumb-item`) | `label` / `href` — or `{ label, href }` when more than one is needed |
+| A structured activation (`transfer-list` item-double-click) | `(event, { list, item, index })` — the existing payload object, with `event` promoted to first arg |
+| A lone control with no subject (`button`, `icon-button`, `link`, a pagination page button) | nothing — emit `(event)` |
 
 Two shapes are allowed for the second argument, never mixed within one event:
 
@@ -72,8 +72,8 @@ emit('click', event, { label, href }) // menu-item / breadcrumb-item — needs b
 emit('click', event) // button, icon-button, link
 
 // ✅ Unchanged — model / value events take the value, never a DOM event
-emit('update:value', next)
-emit('value-change', next)
+emit('update:modelValue', next)
+emit('change', next)
 emit('sort', direction)
 ```
 
@@ -93,7 +93,7 @@ The examples' `@event` handlers use the `(event, item)` signature, so the code s
 - Do not put the subject before the event (`(item, event)`); event is always first.
 - Do not bury the `event` inside a payload object; promote it to the first positional argument.
 - Do not pass the same datum both positionally and inside a payload object (no duplication).
-- Do not add a DOM `event` to a model/value event (`update:*`, `value-change`, `sort`, `toggle`); those emit their value.
+- Do not add a DOM `event` to a model/value event (`update:*`, `change`, `sort`); those emit their value.
 - Do not reshape an event's payload without marking the change breaking and updating the spec's Events table and the examples together.
 
 ## Why this rule exists

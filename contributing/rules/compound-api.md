@@ -60,25 +60,32 @@ The dot-notation **must** use a PascalCase root binding (`Table`). `table` (lowe
 - **No per-component `package.json`.** Components and sub-components do **not** ship a local `package.json`. The root `packages/ui/package.json#exports` map points every public path directly at a source file, so a per-folder `package.json` (`main`/`module`/`types`/`browser`) would never be consulted for resolution. `sideEffects` is declared once at the root (`["**/*.css", "src/styles/katex.js"]`: a stylesheet, and the module that imports the KaTeX stylesheet for the lazy formula renderer).
 - **Root export** in `packages/ui/package.json#exports` points the component's public path at `index.ts` (not the root `.vue`):
   ```json
-  "./table": "./src/components/data/table/index.ts"
+  "./table": {
+    "types": "./types/components/data/table/index.d.ts",
+    "default": "./src/components/data/table/index.ts"
+  }
   ```
+  Write the source target alone and run `pnpm --filter @aziontech/ui build:exports`: it rewrites every entry into this typed shape, and the `exports` gate fails until it has run.
 - **Standalone root export (tree-shaking).** Alongside the compound, add a flat `<name>-root` key pointing **directly at the root `.vue`**, bypassing `index.ts`:
   ```json
-  "./table-root": "./src/components/data/table/table.vue"
+  "./table-root": {
+    "types": "./types/components/data/table/table.vue.d.ts",
+    "default": "./src/components/data/table/table.vue"
+  }
   ```
   The compound path cannot be tree-shaken: `Object.assign(Table, { Row, Cell, ... })` in `index.ts` references every sub-component, so a bundler retains them all even when the consumer only renders `<Table>`. The `-root` key resolves straight to the root `.vue`, so a root-only import pulls in nothing else. Sub-components are already individually importable; this gives the **root** the same tree-shakeable path. The compound (`./table` → `index.ts`) still leads the docs; the `-root` key is the opt-in for consumers who want only the root.
-- **Sub-component exports stay flat and unchanged**: one entry per public sub-component pointing at its `.vue` (`"./table-row": ".../table-row/table-row.vue"`); keys are flat, the category stays in the source path only (see [`imports.md`](./imports.md)).
+- **Sub-component exports stay flat and unchanged**: one entry per public sub-component pointing at its `.vue` (`"./table-row"`, whose `default` is `.../table-row/table-row.vue`); keys are flat, the category stays in the source path only (see [`imports.md`](./imports.md)).
 - **The package ships source and is consumed as source** (the exports map points at `./src/...`, and `.vue` files already import `.ts` such as `injection-key.ts`). A `.ts` index is therefore safe: the consumer's build transpiles it the same way it transpiles every `.vue` and the shared `injection-key.ts`. `.d.ts` files are gitignored and generated at publish time by the publish workflow ([`publish-ui.yml`](../../.github/workflows/publish-ui.yml) runs `vue-tsc --declaration --emitDeclarationOnly` right before `npm publish`, on release-please's `release: published`), not in dev or CI.
 
 ## Naming — anatomy, not generic convention
 
 The members of the compound mirror **that component's** real anatomy. Do not copy a part name from another component because it exists there.
 
-| Concern                                                                   | Correct                          | Wrong                                     |
-| ------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------- |
-| A part that is structural                                                 | `Header`, `Body`, `Row`, `Cell`  | —                                         |
-| A control that toggles state but opens nothing                            | `SortButton` (says what it does) | `Trigger` (it opens no `Content`)         |
-| A part that opens a paired overlay with `open`/`closed` + `aria-expanded` | `Trigger` + `Content`            | naming it after the table/list it sits in |
+| Concern | Correct | Wrong |
+| --- | --- | --- |
+| A part that is structural | `Header`, `Body`, `Row`, `Cell` | — |
+| A control that toggles state but opens nothing | `SortButton` (says what it does) | `Trigger` (it opens no `Content`) |
+| A part that opens a paired overlay with `open`/`closed` + `aria-expanded` | `Trigger` + `Content` | naming it after the table/list it sits in |
 
 `Trigger` / `Content` belong to **overlay / disclosure** components (dropdown, dialog, popover): anything with `data-state="open|closed"`. A component with no open/close state has **no** `Trigger`. When a non-overlay component needs an overlay (row-action menu, filter popover), it **composes** the overlay component; the trigger comes from that overlay, not from the host's compound.
 
@@ -103,10 +110,10 @@ Repeated **data** is the one thing that earns props (`:data` + `:columns`); hand
 
 The compound cannot be tree-shaken: `Object.assign` keeps every attached part in the bundle even when the page renders only the root. So the compound attaches the **structural** parts only. A part that composes another overlay or input component (a `Tooltip`, `DropdownMenu`, `Popover`, `Input`, `CopyButton`) to deliver a feature is a **companion part**: it lives in the component's folder, reads the same injected context, has its own flat export, and is **not** attached. The consumer imports it on its own.
 
-| Kind                                                 | Attached                                                              | Example                                                              |
-| ---------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Structural part (where things go)                    | yes, `<Table.Row>`                                                    | `Header`, `Body`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar` |
-| Companion part (a feature built on other components) | no, `import TableCellActions from '@aziontech/ui/table-cell-actions'` | Table's cell presets and toolbar controls                            |
+| Kind | Attached | Example |
+| --- | --- | --- |
+| Structural part (where things go) | yes, `<Table.Row>` | `Header`, `Body`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar` |
+| Companion part (a feature built on other components) | no, `import TableCellActions from '@aziontech/ui/table-cell-actions'` | Table's cell presets and toolbar controls |
 
 A companion part is still documented in its root's spec, under Sub-components, marked as a companion. The catalog records it (`attached: false`) so the MCP offers the standalone import, never a dot-notation it does not have.
 

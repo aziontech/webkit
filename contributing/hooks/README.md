@@ -4,7 +4,7 @@
 
 The hooks fail open on unexpected errors (invalid JSON input, missing files, etc.) — they never silently break the workflow.
 
-Hooks do not own their logic: the checks live in **shared engines** ([`lib/`](./lib/) shims re-exporting [`packages/ui/src/eslint-plugin/lib/*.js`](../../packages/ui/src/eslint-plugin/lib/), plus the DS-internal `_lib/spec-compliance-checks.mjs`) that the CI ratchet ([`packages/ui/scripts/check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs)) re-runs repo-wide. The rule ⇄ gate pairing is declared in [`_lib/standards.mjs`](./lib/standards.mjs) and asserted in CI by [`packages/ui/test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs).
+Hooks do not own their logic: the checks live in **shared engines** ([`lib/`](./lib/) shims re-exporting [`packages/ui/src/eslint-plugin/lib/*.js`](../../packages/ui/src/eslint-plugin/lib/), plus the DS-internal `lib/spec-compliance-checks.mjs`) that the CI ratchet ([`packages/ui/scripts/check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs)) re-runs repo-wide. The rule ⇄ gate pairing is declared in [`lib/standards.mjs`](./lib/standards.mjs) and asserted in CI by [`packages/ui/test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs).
 
 ## Hooks
 
@@ -46,7 +46,11 @@ Blocks `Write`/`Edit`/`MultiEdit` when the resulting file introduces a construct
 - A prose comment (`prose-comment`) in any non-test source under `packages/` — only component API JSDoc and tool directives are allowed ([`comments`](../rules/comments.md)); blocks when the count grows
 - A built-in string typed in a component (`i18n:hardcoded-ui-string`, `i18n:hardcoded-default-string`): a literal UI text attribute in a `src/components/**/*.vue` template, or an English prop default; the text goes to `src/locales/*.ts` ([`azion-ui-strings`](../../rules/azion-ui-strings.md)); blocks when the count grows
 
-Engine: [`lib/authoring-checks.mjs`](./lib/authoring-checks.mjs) → [`packages/ui/src/eslint-plugin/lib/authoring-checks.js`](../../packages/ui/src/eslint-plugin/lib/authoring-checks.js) — the same module the CI ratchet and the consumer ESLint rule (`require-authoring-standards`) run. The string check is [`_lib/built-in-strings.mjs`](./lib/built-in-strings.mjs) → [`packages/ui/src/eslint-plugin/lib/built-in-strings.js`](../../packages/ui/src/eslint-plugin/lib/built-in-strings.js), shared with `scripts/check-authoring.mjs`.
+Engine: [`lib/authoring-checks.mjs`](./lib/authoring-checks.mjs) → [`packages/ui/src/eslint-plugin/lib/authoring-checks.js`](../../packages/ui/src/eslint-plugin/lib/authoring-checks.js) — the same module the CI ratchet and the consumer ESLint rule (`require-authoring-standards`) run. The string check is [`lib/built-in-strings.mjs`](./lib/built-in-strings.mjs) → [`packages/ui/src/eslint-plugin/lib/built-in-strings.js`](../../packages/ui/src/eslint-plugin/lib/built-in-strings.js), shared with `scripts/check-authoring.mjs`.
+
+### [`validate-naming.mjs`](./validate-naming.mjs)
+
+PreToolUse hook on `Write|Edit|MultiEdit`. Runs the naming engine ([`packages/ui/scripts/lib/naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs), the one `check:naming` runs in CI) on the file the write would produce and blocks only the violations the write adds: props and their values, events, slots, types, data attributes, test ids, i18n keys, injection keys, handlers, element refs, CSS variables, tokens, icons, scripts, workflows and file names ([`naming`](../rules/naming.md)).
 
 ### [`enforce-component-create.mjs`](./enforce-component-create.mjs)
 
@@ -59,9 +63,9 @@ PreToolUse hook on `Write` of any `packages/ui/src/components/<category>/<name>/
 - `.specs/<name>.md` is missing.
 - The spec's `status` is not `approved` or `implemented` (drafts cannot drive code generation; locked specs require a `spec_version` bump).
 - The body sha256 does not match the frontmatter `checksum` (tamper detection).
-- The spec is on `template: 2` (or was created on or after 2026-11-12) and one of `## Internationalization`, `## Right-to-left`, `## Responsive`, `## Performance` is missing, empty, `TBD` or still a template placeholder (`templateSectionErrors` in [`_lib/spec.mjs`](./lib/spec.mjs); the CI twin is `pnpm --filter @aziontech/ui run check:spec-template`).
+- The spec is on `template: 2` (or was created on or after 2026-11-12) and one of `## Internationalization`, `## Right-to-left`, `## Responsive`, `## Performance` is missing, empty, `TBD` or still a template placeholder (`templateSectionErrors` in [`lib/spec.mjs`](./lib/spec.mjs); the CI twin is `pnpm --filter @aziontech/ui run check:spec-template`).
 
-Bypassed for components on the legacy whitelist ([`lib/legacy-components.json`](./lib/legacy-components.json)).
+The legacy whitelist ([`lib/legacy-components.json`](./lib/legacy-components.json)) would exempt a component; it is empty, so none is.
 
 ### [`validate-spec-compliance.mjs`](./validate-spec-compliance.mjs)
 
@@ -74,11 +78,15 @@ PostToolUse hook on `Write|Edit|MultiEdit` of the same `.vue` paths. Re-reads th
 - Animation classes in the `.vue` that aren't in the spec's "Motion & Animations" table (or vice versa).
 - Motion-bearing classes without a `motion-reduce:*` escape.
 
-Bypassed for legacy components (same whitelist). Shared parser library: [`lib/spec.mjs`](./lib/spec.mjs).
+Shared parser library: [`lib/spec.mjs`](./lib/spec.mjs).
 
 ### [`enforce-test-exists.mjs`](./enforce-test-exists.mjs)
 
-PostToolUse hook on `Write` of a **root** component `.vue` (`packages/ui/src/components/<category>/<name>/<name>.vue` — file name equals its folder). Warns (exit 2, surfaced to the agent) when the co-located `<name>.test.ts` is missing, so every component ships the browser-mode functional suite mandated by [`../rules/testing.md`](../rules/testing.md). PostToolUse (not Pre) so it never deadlocks `/component-create`, which writes the `.vue` before a test can exist. Composition sub-components are skipped (tested through their root). Bypassed for legacy components (same whitelist).
+PostToolUse hook on `Write|Edit|MultiEdit` of a **root** component `.vue` (`packages/ui/src/components/<category>/<name>/<name>.vue` — file name equals its folder). Blocks (exit 2) when the co-located `<name>.test.ts` is missing, so every component ships the browser-mode functional suite mandated by [`../rules/testing.md`](../rules/testing.md). PostToolUse (not Pre) so it never deadlocks `/component-create`, which writes the `.vue` before a test can exist. Composition sub-components are skipped (tested through their root).
+
+### [`validate-authoring-docs.mjs`](./validate-authoring-docs.mjs)
+
+PostToolUse hook on `Write|Edit|MultiEdit` of a skill (`contributing/skills/*/SKILL.md`, `skills/*/SKILL.md`) or an agent (`contributing/agents/*.md`, `agents/*.md`). Blocks when the file breaks [`authoring-docs`](../rules/authoring-docs.md): missing or mismatched frontmatter (`name`, `description`, `scope`, and `enforced_by` on a skill), or a component source file named as an example. Findings recorded in `packages/ui/scripts/authoring-docs-baseline.json` do not block. Engine: [`lib/authoring-docs-checks.mjs`](./lib/authoring-docs-checks.mjs), shared with `check:authoring-docs` in CI.
 
 ## Adding a new hook
 

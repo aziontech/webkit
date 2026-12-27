@@ -1,3 +1,5 @@
+> **Historical snapshot (July 2026).** Kept for the reasons it records, not as a reference. Today's sources: [`governance.yml`](../../.github/workflows/governance.yml) and [`run-gates.mjs`](../../packages/ui/scripts/run-gates.mjs) for what runs, [`eslint.config.js`](../../eslint.config.js) for the rules, `package.json` for the versions.
+
 # ESLint Dependencies Responsibility Matrix
 
 **Package:** @aziontech/ui
@@ -13,19 +15,19 @@ This document provides a comprehensive breakdown of each ESLint-related dependen
 
 ## Dependencies Table
 
-| Package                               | Version  | Category      | Responsibility               | What It Does                                                                                                                                                                                                      |
-| ------------------------------------- | -------- | ------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **eslint**                            | ^10.16.0 | Core          | Base linter                  | The core ESLint engine. Parses code, runs rules, reports issues. Flat config only (`eslint.config.js`); ESLint 10 removed the legacy `.eslintrc.*` format and the deprecated rule-context methods.                |
-| **@typescript-eslint/parser**         | ^8.75.0  | TypeScript    | TypeScript parser            | Parses TypeScript syntax (types, interfaces, enums, etc.) into ESLint's AST format. Required for ESLint to understand TypeScript code. Without this, ESLint can't parse `.ts` files.                              |
-| **@typescript-eslint/eslint-plugin**  | ^8.75.0  | TypeScript    | TypeScript rules             | Provides TypeScript-specific lint rules: `no-unused-vars`, `no-explicit-any`, `explicit-module-boundary-types`, etc. Catches TypeScript-specific issues that JavaScript rules miss.                               |
-| **eslint-plugin-vue**                 | ^10.13.0 | Vue           | Vue linting                  | Vue-specific lint rules for `.vue` files. Validates template syntax, script setup, Composition API, props, emits, lifecycle hooks. Includes `vue3-recommended` config.                                            |
-| **vue-eslint-parser**                 | ^10.5.1  | Vue           | Vue parser                   | Parses Vue single-file components (`.vue`) with `<template>`, `<script>`, `<style>` blocks. Enables ESLint to understand Vue SFCs and `<script setup>` syntax. Works with TypeScript parser.                      |
-| **eslint-plugin-import-x**            | ^4.19.0  | Imports       | Import validation            | The maintained fork of `eslint-plugin-import` (which does not support ESLint 10). Registered under the `import/` prefix, so the rules stay `import/first`, `import/no-duplicates`, `import/newline-after-import`. |
-| **eslint-import-resolver-typescript** | ^4.4.6   | Imports       | TypeScript import resolution | Tells `eslint-plugin-import-x` (through `import-x/resolver-next`) how to resolve TypeScript path aliases (`@/`, `~/*`) and `.ts`/`.vue` imports. Without this, import validation fails on TypeScript paths.       |
-| **eslint-plugin-simple-import-sort**  | ^13.0.0  | Imports       | Import sorting               | Automatically sorts imports alphabetically: `import/exports` rules. Groups: built-ins → externals → internals → relative. Prevents merge conflicts, improves readability.                                         |
-| **eslint-plugin-unused-imports**      | ^4.4.1   | Imports       | Remove unused imports        | Detects and auto-removes imports that are declared but never used. Rule: `unused-imports/no-unused-imports`. Keeps code clean during refactoring.                                                                 |
-| **eslint-plugin-vuejs-accessibility** | ^2.6.3   | Accessibility | Vue a11y rules               | Vue-specific accessibility linting (not React's jsx-a11y). Rules: `alt-text`, `aria-props`, `aria-role`, `click-events-have-key-events`. Enforces WCAG compliance in Vue components.                              |
-| **lint-staged**                       | ^16.4.0  | Tooling       | Staged file linting          | Runs linters only on Git staged files (changed files in commit), not entire codebase. Makes pre-commit hooks fast. Configured in `package.json` under `"lint-staged"` key.                                        |
+| Package | Version | Category | Responsibility | What It Does |
+| --- | --- | --- | --- | --- |
+| **eslint** | ^10.17.0 | Core | Base linter | The core ESLint engine. Parses code, runs rules, reports issues. Flat config only (`eslint.config.js`); ESLint 10 removed the legacy `.eslintrc.*` format and the deprecated rule-context methods. |
+| **@typescript-eslint/parser** | ^8.75.0 | TypeScript | TypeScript parser | Parses TypeScript syntax (types, interfaces, enums, etc.) into ESLint's AST format. Required for ESLint to understand TypeScript code. Without this, ESLint can't parse `.ts` files. |
+| **@typescript-eslint/eslint-plugin** | ^8.75.0 | TypeScript | TypeScript rules | Provides TypeScript-specific lint rules: `no-unused-vars`, `no-explicit-any`, `explicit-module-boundary-types`, etc. Catches TypeScript-specific issues that JavaScript rules miss. |
+| **eslint-plugin-vue** | ^10.13.0 | Vue | Vue linting | Vue-specific lint rules for `.vue` files. Validates template syntax, script setup, Composition API, props, emits, lifecycle hooks. Includes `vue3-recommended` config. |
+| **vue-eslint-parser** | ^10.5.1 | Vue | Vue parser | Parses Vue single-file components (`.vue`) with `<template>`, `<script>`, `<style>` blocks. Enables ESLint to understand Vue SFCs and `<script setup>` syntax. Works with TypeScript parser. |
+| **eslint-plugin-import-x** | ^4.19.0 | Imports | Import validation | The maintained fork of `eslint-plugin-import` (which does not support ESLint 10). Registered under the `import/` prefix, so the rules stay `import/first`, `import/no-duplicates`, `import/newline-after-import`. |
+| **eslint-import-resolver-typescript** | ^4.4.6 | Imports | TypeScript import resolution | Tells `eslint-plugin-import-x` (through `import-x/resolver-next`) how to resolve TypeScript path aliases (`@/`, `~/*`) and `.ts`/`.vue` imports. Without this, import validation fails on TypeScript paths. |
+| **eslint-plugin-simple-import-sort** | ^13.0.0 | Imports | Import sorting | Automatically sorts imports alphabetically: `import/exports` rules. Groups: built-ins → externals → internals → relative. Prevents merge conflicts, improves readability. |
+| **eslint-plugin-unused-imports** | ^4.4.1 | Imports | Remove unused imports | Detects and auto-removes imports that are declared but never used. Rule: `unused-imports/no-unused-imports`. Keeps code clean during refactoring. |
+| **eslint-plugin-vuejs-accessibility** | ^2.6.3 | Accessibility | Vue a11y rules | Vue-specific accessibility linting (not React's jsx-a11y). Rules: `alt-text`, `aria-props`, `aria-role`, `click-events-have-key-events`. Enforces WCAG compliance in Vue components. |
+| **lint-staged** | ^16.4.0 | Tooling | Staged file linting | Runs linters only on Git staged files (changed files in commit), not entire codebase. Makes pre-commit hooks fast. Configured in `package.json` under `"lint-staged"` key. |
 
 ---
 
@@ -58,31 +60,31 @@ eslint (Core Engine)
 
 ## What Each Package Catches
 
-| Package                               | Example Issues It Catches                                                              |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
-| **eslint**                            | `no-unused-vars`, `no-undef`, `no-console`, `prefer-const`                             |
-| **@typescript-eslint/eslint-plugin**  | `any` type usage, missing return types, unused parameters with types                   |
-| **eslint-plugin-vue**                 | Missing prop defaults, undefined emits, multi-word component names, `v-html` usage     |
-| **eslint-plugin-import-x**            | Importing non-existent modules, duplicate imports, missing exports                     |
-| **eslint-plugin-simple-import-sort**  | Imports not alphabetized, wrong import order                                           |
-| **eslint-plugin-unused-imports**      | `import { unused } from 'lib'` where `unused` is never used                            |
+| Package | Example Issues It Catches |
+| --- | --- |
+| **eslint** | `no-unused-vars`, `no-undef`, `no-console`, `prefer-const` |
+| **@typescript-eslint/eslint-plugin** | `any` type usage, missing return types, unused parameters with types |
+| **eslint-plugin-vue** | Missing prop defaults, undefined emits, multi-word component names, `v-html` usage |
+| **eslint-plugin-import-x** | Importing non-existent modules, duplicate imports, missing exports |
+| **eslint-plugin-simple-import-sort** | Imports not alphabetized, wrong import order |
+| **eslint-plugin-unused-imports** | `import { unused } from 'lib'` where `unused` is never used |
 | **eslint-plugin-vuejs-accessibility** | Missing alt text on images, click handlers without keyboard events, invalid ARIA props |
-| **lint-staged**                       | N/A (orchestrates other linters on staged files)                                       |
+| **lint-staged** | N/A (orchestrates other linters on staged files) |
 
 ---
 
 ## Auto-fix Capabilities
 
-| Package                               | Auto-fixable? | What It Auto-fixes                                      |
-| ------------------------------------- | ------------- | ------------------------------------------------------- |
-| **eslint**                            | ✅ Yes        | Basic formatting, `prefer-const`, `no-extra-semi`, etc. |
-| **@typescript-eslint/eslint-plugin**  | ✅ Yes        | Adding return types (partial), removing explicit types  |
-| **eslint-plugin-simple-import-sort**  | ✅ Yes        | **Sorts imports alphabetically automatically**          |
-| **eslint-plugin-unused-imports**      | ✅ Yes        | **Removes unused imports automatically**                |
-| **eslint-plugin-vue**                 | ✅ Yes        | Vue attribute ordering, fixing component name casing    |
-| **eslint-plugin-import-x**            | ⚠️ Partial    | Fixes import order, cannot fix missing modules          |
-| **eslint-plugin-vuejs-accessibility** | ❌ No         | Requires manual fixes (accessibility is design choice)  |
-| **lint-staged**                       | N/A           | Orchestrates auto-fixes from other packages             |
+| Package | Auto-fixable? | What It Auto-fixes |
+| --- | --- | --- |
+| **eslint** | ✅ Yes | Basic formatting, `prefer-const`, `no-extra-semi`, etc. |
+| **@typescript-eslint/eslint-plugin** | ✅ Yes | Adding return types (partial), removing explicit types |
+| **eslint-plugin-simple-import-sort** | ✅ Yes | **Sorts imports alphabetically automatically** |
+| **eslint-plugin-unused-imports** | ✅ Yes | **Removes unused imports automatically** |
+| **eslint-plugin-vue** | ✅ Yes | Vue attribute ordering, fixing component name casing |
+| **eslint-plugin-import-x** | ⚠️ Partial | Fixes import order, cannot fix missing modules |
+| **eslint-plugin-vuejs-accessibility** | ❌ No | Requires manual fixes (accessibility is design choice) |
+| **lint-staged** | N/A | Orchestrates auto-fixes from other packages |
 
 **How to auto-fix:**
 
@@ -370,11 +372,11 @@ Commit proceeds or fails
 
 ## Configuration Locations
 
-| Package                  | Config Location                       |
-| ------------------------ | ------------------------------------- |
-| **eslint** + all plugins | `/packages/ui/eslint.config.js`       |
-| **lint-staged**          | `/package.json` → `"lint-staged"` key |
-| **Oxfmt** (formatting)   | `/.oxfmtrc.json`                      |
+| Package | Config Location |
+| --- | --- |
+| **eslint** + all plugins | `/packages/ui/eslint.config.js` |
+| **lint-staged** | `/package.json` → `"lint-staged"` key |
+| **Oxfmt** (formatting) | `/.oxfmtrc.json` |
 
 ---
 
@@ -443,17 +445,17 @@ Oxfmt: Formatting with 2 spaces
 
 ## Performance Impact
 
-| Package                               | Performance Impact | Notes                                      |
-| ------------------------------------- | ------------------ | ------------------------------------------ |
-| **eslint**                            | Low-Medium         | Core engine, unavoidable                   |
-| **@typescript-eslint/parser**         | Medium             | TypeScript parsing is more complex than JS |
-| **vue-eslint-parser**                 | Low                | Fast Vue SFC parsing                       |
-| **eslint-plugin-import-x**            | Medium             | Has to check module resolution             |
-| **eslint-import-resolver-typescript** | Medium             | TypeScript compilation for path resolution |
-| **eslint-plugin-simple-import-sort**  | Low                | Simple alphabetical sort                   |
-| **eslint-plugin-unused-imports**      | Low                | Checks variable usage                      |
-| **eslint-plugin-vuejs-accessibility** | Low                | Template tree traversal                    |
-| **lint-staged**                       | Reduces time       | Only lints changed files                   |
+| Package | Performance Impact | Notes |
+| --- | --- | --- |
+| **eslint** | Low-Medium | Core engine, unavoidable |
+| **@typescript-eslint/parser** | Medium | TypeScript parsing is more complex than JS |
+| **vue-eslint-parser** | Low | Fast Vue SFC parsing |
+| **eslint-plugin-import-x** | Medium | Has to check module resolution |
+| **eslint-import-resolver-typescript** | Medium | TypeScript compilation for path resolution |
+| **eslint-plugin-simple-import-sort** | Low | Simple alphabetical sort |
+| **eslint-plugin-unused-imports** | Low | Checks variable usage |
+| **eslint-plugin-vuejs-accessibility** | Low | Template tree traversal |
+| **lint-staged** | Reduces time | Only lints changed files |
 
 **Total overhead:** ~2-5 seconds on cached runs for a medium-sized file
 
@@ -461,12 +463,12 @@ Oxfmt: Formatting with 2 spaces
 
 ## Version Compatibility
 
-| Package                 | Version Requirement | Reason                           |
-| ----------------------- | ------------------- | -------------------------------- |
-| **eslint**              | ^9.x                | Required for flat config         |
-| **eslint-plugin-vue**   | ^9.x                | Supports Vue 3 + Composition API |
-| **@typescript-eslint/** | ^8.x                | Compatible with ESLint 9         |
-| **vue-eslint-parser**   | ^10.x               | Supports Vue 3 + TypeScript      |
+| Package | Version Requirement | Reason |
+| --- | --- | --- |
+| **eslint** | ^10.17.0 | Flat config only |
+| **eslint-plugin-vue** | ^10.13.0 | Supports Vue 3 + Composition API |
+| **@typescript-eslint/** | ^8.x | Compatible with ESLint 10 |
+| **vue-eslint-parser** | ^10.x | Supports Vue 3 + TypeScript |
 
 **⚠️ Warning:** Using incompatible versions can cause:
 
@@ -527,4 +529,4 @@ export default [
 **Document created:** 2026-04-14
 **Package:** @aziontech/ui
 **Framework:** Vue 3 + TypeScript
-**ESLint Version:** 9.x (Flat Config)
+**ESLint Version:** 10.x (Flat Config)

@@ -2,7 +2,7 @@
 name: spec-create
 description: Interactively draft `.specs/<name>.md` for a new Azion UI component. Owns the questions, the cross-reference with TOKENS.md and Figma, and the initial `status: draft` write. Never writes component code.
 status: active
-last_updated: 2026-11-23
+last_updated: 2026-12-27
 scope: ui
 enforced_by: [no-invention, props, styling]
 ---
@@ -41,10 +41,10 @@ Confirm the mode with the user before drafting. If it's ambiguous which one they
    - Props, events, slots and models follow [`prop-vocabulary.md`](../../rules/prop-vocabulary.md), [`emits.md`](../../rules/emits.md) and [`event-payloads.md`](../../rules/event-payloads.md) (activation events are `(event, item?)`, event first). A list-showing component takes the list state contract and an `options` / `items` prop, an action control takes `disabledReason`, and a root stays within 20 props and 5 models ([`CODE_QUALITY.md`](../../docs/CODE_QUALITY.md) § 3.4, 3.6, 3.7, 3.9).
    - `## Internationalization` keys use the camelCase component name as namespace (`feedbackReasonDialog.title`; shared words in `common`, [`naming.md`](../../rules/naming.md) § 13). The build adds every key to all three catalogs, `packages/ui/src/locales/en/<component>.ts`, `pt-BR.ts` and `es.ts`, which `packages/ui/test/standards/i18n-catalogs.test.mjs` holds to the same keys and placeholders.
    - `## Performance` names the gzip budget that becomes the component's `.size-limit.json` entry ([`bundle-budget.md`](../../rules/bundle-budget.md)).
-   - `## Examples` starts with Default (the file `default.vue`), then one composite example per axis (`variants.vue`, `sizes.vue`) and the state examples; names follow [`naming.md`](../../rules/naming.md) § 4. `examples.json` later ships at least this many (`check-complete`).
+   - `## Examples` starts with Default (the file `default.vue`), then one example per value of a meaning axis (`outline.vue`, `ghost.vue`, `danger.vue`), one comparison for an ordered scale (`sizes.vue`) and one per state (`disabled.vue`, `loading.vue`); names follow [`naming.md`](../../rules/naming.md) § 4. `examples.json` later ships at least this many (`check-complete`).
    - Sample text in `## Usage` and the examples follows [`example-data.md`](../../rules/example-data.md) (`example.com`, Acme, no national formats).
 
-5. **Echo.** Print the path. Tell the user to review it, then run `/component-create <name>` (which calls `spec-validator`) or set `status: approved` and re-run.
+5. **Echo.** Print the path. Tell the user to review it, then run `/component-create <name>` (which calls `spec-validator` to approve it). Never tell them to set `status: approved` by hand: an approved spec needs its `checksum`.
 
 ## Mode A — Figma-driven (`--figma <url>`)
 

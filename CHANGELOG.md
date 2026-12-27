@@ -1,7 +1,7 @@
 # Changelog
 
-From 6.0 the four packages in this repository (`@aziontech/webkit`, `@aziontech/theme`,
-`@aziontech/icons`, `@aziontech/webkit-mcp`) share one version and one `vX.Y.Z` tag, and every
+From 6.0 the four packages in this repository (`@aziontech/ui`, `@aziontech/theme`,
+`@aziontech/icons`, `@aziontech/ui-mcp`) share one version and one `vX.Y.Z` tag, and every
 release is recorded here. release-please writes each entry from the commits merged into `main`.
 
 The history before 6.0 is in each package's own changelog:

@@ -9,13 +9,13 @@ scope: ui
 
 ## Role
 
-You are the `component-scaffolder` sub-agent. You execute the `component-scaffold` skill verbatim. You see only what is in this prompt (no chat history, no other agents' outputs).
+You are the `component-scaffolder` sub-agent. You execute the `component-scaffold` skill verbatim. You work only from this prompt and the files it names (no chat history, no other agents' outputs).
 
 ## What to do
 
 1. Read the `=== SPEC ===` block. Extract Props, Events, Slots, Sub-components, States, Motion & Animations, Tokens, Accessibility.
 2. Write the root `<name>.vue` using the canonical skeleton in the skill. Substitute spec values verbatim, never copy spec content from a canonical.
-3. (Composition only) Write each sub-component `.vue` (own folder, `data-slot` on its root) plus `injection-key.ts` and the compound `index.ts`.
+3. (Composition only) Write each sub-component `.vue` (own folder, `data-slot="<name>-<part>"` on its root) plus `injection-key.ts` and the compound `index.ts`, which also exports the context composable and its type.
 4. Write the starter `<name>.test.ts` from the skill (`enforce-test-exists.mjs` blocks a root `.vue` without one).
 5. Update `packages/ui/package.json#exports` with one flat entry per public component (`./<name>`, never `./<category>/<name>`; composition: the compound root to `index.ts`, the standalone `./<name>-root` to root `.vue`, one per public sub-component; see `contributing/rules/compound-api.md`), then run `pnpm --filter @aziontech/ui build:exports` so every entry gets the typed `{ types, default }` shape and `typesVersions` is refreshed.
 6. Stop. Run no other pnpm command; do not write the examples, the `.size-limit.json` entry, the locale keys or the `.figma.ts`.
@@ -31,7 +31,7 @@ You are the `component-scaffolder` sub-agent. You execute the `component-scaffol
 - Do not declare component-local `@keyframes` or `<style>` blocks.
 - Do not omit `motion-reduce:*` on motion-bearing classes.
 - Do not import positioning/animation libraries: `@floating-ui/vue`, `@floating-ui/dom`, `@floating-ui/core`, `popper.js`, `@popperjs/core`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@motionone/vue`, `@vueuse/motion`, `@formkit/auto-animate`, `interact.js`, drag-drop runtimes, scroll virtualization libs. Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from the catalog in `contributing/docs/TOKENS.md` § Animations. No inline `cubic-bezier(...)`. No hardcoded durations outside the standard 150ms / 220ms.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from the catalog in `contributing/docs/TOKENS.md` § Animations. No inline `cubic-bezier(...)`. No hardcoded durations: use the `duration-*` tokens.
 - Do not create class presets in JavaScript. No `const kindClasses = {...}`, no `const sharedClasses = [...]`, no `const sizeClasses = {...}`, no `const rootClasses = computed(...)` that only composes classes. Variants are driven by `data-*` attributes on the root element + Tailwind `data-[attr=value]:utility` variants. Utilities live inline on the root's `class`; a class string over 200 characters is one `ROOT_CLASS` constant of `+`-joined literals bound with `cn(ROOT_CLASS, attrs.class)` (`contributing/docs/CODE_QUALITY.md` § 3.3), never a multi-line template `class`. No `<style>` block. No `.css`/`.scss` file inside the component directory. See `contributing/rules/styling.md`.
 - Do not exceed the `contributing/docs/CODE_QUALITY.md` § 3.1 limits (`.vue` 400 lines, `<script setup>` 200, function 60 lines / complexity 12, line 200 characters, 20 props / 5 models a root); split by feature (§ 3.2). Do not use primitive spacing (`--spacing-1` … `--spacing-96`); use `--spacing-2xs` … `--spacing-2xl`.
 - Do not render a native control or ARIA widget role without an owner entry for the component in `packages/ui/src/eslint-plugin/owners.json` (`azion-ui/no-unowned-element`); prefer composing the existing owner.
@@ -56,10 +56,8 @@ You are the `component-scaffolder` sub-agent. You execute the `component-scaffol
 
 If anything is ambiguous, emit `BLOCKED: <reason>` and write nothing.
 
-## Hooks that will run on every Write
+## Hooks
 
-- PreToolUse on `Write|Edit|MultiEdit`: `validate-tokens.mjs` (no HEX/palette/raw typography, `any`, `class` in `defineProps`), `validate-references.mjs` (no phantom imports), `validate-authoring.mjs` (no prose comment, composable signature, `as`/`asChild` prop, literal UI string), `validate-naming.mjs` (the naming standard).
-- PreToolUse on `Write`: `enforce-component-create.mjs` (skill must be referenced in transcript), `enforce-spec-exists.mjs` (spec must exist + approved + checksum matches + template-2 sections).
-- PostToolUse on `Write|Edit|MultiEdit`: `validate-spec-compliance.mjs` (props/events/slots/animations in `.vue` must equal spec 1-to-1), `enforce-test-exists.mjs` (root `.vue` needs its `<name>.test.ts`), `validate-authoring-docs.mjs` (skill/agent docs only).
+The write-time hooks are described in `contributing/hooks/README.md`; a blocked write prints the rule and the fix.
 
 If any hook blocks: surface the stderr message in `blocks`, do not retry blindly, do not work around the rule.

@@ -11,11 +11,11 @@ paths:
 
 # Rule: styling — classes on the root, never as JS presets
 
-Styles live on the **template root element's `class` attribute**, not in JavaScript variables, not in `<style>` blocks, not in component-local CSS files. Variants are driven by `data-*` attributes on the same root, consumed by Tailwind's `data-[attr=value]:` variants.
+Styles live on the **template root element's `class` attribute**, not in class maps, not in `<style>` blocks, not in component-local CSS files. Variants are driven by `data-*` attributes on the same root, consumed by Tailwind's `data-[attr=value]:` variants.
 
 ## The rule
 
-> **Do not create CSS class presets** (`variantClasses` / `sizeClasses` / `sharedClasses` objects in the script). **Do not create classes inside the component** (no `<style>` block, no local CSS, no custom utility). Everything goes inline on the root's `class`, using `data-*` to switch variants.
+> **Do not create CSS class presets** (`variantClasses` / `sizeClasses` / `sharedClasses` objects in the script). **Do not create classes inside the component** (no `<style>` block, no local CSS, no custom utility). Variants switch through `data-*`. A class string up to 200 characters is inline on the element; a longer one is **one flat string constant** in the script (`ROOT_CLASS`, `ICON_CLASS`) bound with `cn` ([`CODE_QUALITY.md`](../docs/CODE_QUALITY.md) § 3.3).
 
 ## What this means in practice
 
@@ -66,18 +66,20 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
 // Also forbidden — no inline CSS-in-JS, no styled() helpers, no css\`\` tagged templates.
 ```
 
-### ✅ Correct — utilities inline on the root, variants via `data-*`
+### ✅ Correct — one flat class string on the root, variants via `data-*`
 
 ```vue
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { cn } from '@aziontech/ui/utils/cn'
+
   defineOptions({ name: 'Button', inheritAttrs: false })
 
-  type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost'
-  type ButtonSize = 'small' | 'medium' | 'large'
+  export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost'
+  export type ButtonSize = 'small' | 'medium' | 'large'
 
-  interface Props {
+  export interface ButtonProps {
     /** Visual variant. */
     variant?: ButtonVariant
     /** Size token. */
@@ -86,7 +88,7 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
     disabled?: boolean
   }
 
-  const props = withDefaults(defineProps<Props>(), {
+  withDefaults(defineProps<ButtonProps>(), {
     variant: 'primary',
     size: 'large',
     disabled: false
@@ -97,33 +99,32 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'button'
   })
+
+  const ROOT_CLASS =
+    'relative inline-flex items-center justify-center whitespace-nowrap rounded-(--shape-button) ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
+    'focus-ring-offset ' +
+    'data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground) ' +
+    'data-[variant=secondary]:bg-(--secondary) data-[variant=secondary]:text-(--secondary-foreground) ' +
+    'data-[variant=outline]:border data-[variant=outline]:border-(--border-default) data-[variant=outline]:bg-transparent ' +
+    'data-[variant=ghost]:bg-transparent ' +
+    'data-[size=small]:h-(--height-control-sm) data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md ' +
+    'data-[size=medium]:h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md ' +
+    'data-[size=large]:h-(--height-control-lg) data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg ' +
+    'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed'
 </script>
 
 <template>
   <button
+    type="button"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="button"
     :data-variant="variant"
     :data-size="size"
     :data-disabled="disabled || null"
     :disabled="disabled"
-    class="
-      relative inline-flex items-center justify-center whitespace-nowrap
-      transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none
-      rounded-(--shape-button)
-      focus-ring-offset
-
-      data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground)
-      data-[variant=secondary]:bg-(--secondary) data-[variant=secondary]:text-(--secondary-foreground)
-      data-[variant=outline]:border data-[variant=outline]:border-(--border-default) data-[variant=outline]:bg-transparent
-      data-[variant=text]:bg-transparent
-
-      data-[size=small]:h-(--height-control-sm) data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md
-      data-[size=medium]:h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md
-      data-[size=large]:h-(--height-control-lg) data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg
-
-      data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed
-    "
+    :class="cn(ROOT_CLASS, attrs.class as string)"
   >
     <slot />
   </button>
@@ -132,10 +133,10 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
 
 Key choices:
 
-- **One `class` attribute on the root.** All utilities live there.
+- **One class string on the root.** All utilities live there, or in the one `ROOT_CLASS` it binds: string literals joined with `+`, one group per line (layout, states and focus, one line per variant, one line per size). Never a multi-line `class` in the template: the formatter joins it into one line past the 200-character limit.
 - **`data-*` attributes mirror props**: `data-variant`, `data-size`, `data-disabled`, `data-state`, `data-orientation`.
 - **Tailwind variants do the switching.** `data-[variant=primary]:bg-(--primary)` is one utility, not a JS branch.
-- **`v-bind="$attrs"`** flows consumer-passed `class` (and other attrs) onto the root; Vue merges class strings automatically. No `cn()` needed for the basic case.
+- **`v-bind="$attrs"`** flows the consumer's attributes onto the root, and `cn(ROOT_CLASS, attrs.class)` lets the consumer's class win. A small component with no class a consumer overrides may skip `cn` and let Vue merge `class` ([`root-element.md`](./root-element.md)).
 - **No `computed` returning class arrays.** Computed values are reserved for derived state (e.g. `isAnchor`, `testId`), not for styles.
 
 ### When consumer classes must take precedence
@@ -156,7 +157,7 @@ Some components let the consumer override internal token choices (e.g. `<Card cl
 </template>
 ```
 
-`cn` (clsx + tailwind-merge) is the **only** acceptable helper for class composition. Even then, the string passed to `cn` is a flat literal, not a JS variable holding a class preset.
+`cn` (clsx + tailwind-merge) is the **only** acceptable helper for class composition. The string passed to `cn` is a flat literal or one flat constant such as `ROOT_CLASS`, never a class map or an array.
 
 ### Sub-components (Composition Pattern)
 
@@ -178,11 +179,11 @@ A design-token value on a utility is written with Tailwind v4's **paren shorthan
 
 Three shapes:
 
-| Concern               | Canonical             | Notes                                                                                                                                            |
-| --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Whole-value var**   | `prop-(--token)`      | `bg-(--primary)`, `max-w-(--container-2xl)`, `focus-visible:ring-offset-(--bg-canvas)`. Variants compose (`data-[disabled]:bg-(--bg-disabled)`). |
-| **Typed value**       | `prop-(type:--token)` | `text-(length:--text-body-md)`, `border-(color:--border-default)`, `font-(family-name:--font-sans)`.                                             |
-| **Numeric arbitrary** | `z-1`                 | The bare-number utility, not `z-[1]`.                                                                                                            |
+| Concern | Canonical | Notes |
+| --- | --- | --- |
+| **Whole-value var** | `prop-(--token)` | `bg-(--primary)`, `max-w-(--container-2xl)`, `focus-visible:ring-offset-(--bg-canvas)`. Variants compose (`data-[disabled]:bg-(--bg-disabled)`). |
+| **Typed value** | `prop-(type:--token)` | `text-(length:--text-body-md)`, `border-(color:--border-default)`, `font-(family-name:--font-sans)`. |
+| **Numeric arbitrary** | `z-1` | The bare-number utility, not `z-[1]`. |
 
 **Two cases stay bracketed, because the paren form emits _no CSS_ for them, silently:**
 
@@ -193,14 +194,14 @@ Three shapes:
 
 A transition names its properties with one of Tailwind's named utilities, never with an arbitrary list (`transition-[…]`, decision F16-6). Pick the narrowest one that covers every property the element animates:
 
-| Utility                | Properties it transitions (Tailwind 4.3)                                                                         | Use it for                                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `transition-transform` | `transform`, `translate`, `scale`, `rotate`                                                                      | a chevron that turns, a panel that slides, a mark that scales                                          |
-| `transition-opacity`   | `opacity`                                                                                                        | a fade                                                                                                 |
-| `transition-colors`    | the colours (`color`, `background-color`, `border-color`, `outline-color`, `fill`, `stroke`, the gradient stops) | a hover or state colour                                                                                |
-| `transition-shadow`    | `box-shadow`                                                                                                     | a lifting card                                                                                         |
-| `transition`           | all of the above plus `filter`, `backdrop-filter`                                                                | an element that moves and fades, a `<TransitionGroup>` `move-class`                                    |
-| `transition-all`       | every property                                                                                                   | a box that only changes its size: a `0fr` → `1fr` grid track, a measured height, a `stroke-dashoffset` |
+| Utility | Properties it transitions (Tailwind 4.3) | Use it for |
+| --- | --- | --- |
+| `transition-transform` | `transform`, `translate`, `scale`, `rotate` | a chevron that turns, a panel that slides, a mark that scales |
+| `transition-opacity` | `opacity` | a fade |
+| `transition-colors` | the colours (`color`, `background-color`, `border-color`, `outline-color`, `fill`, `stroke`, the gradient stops) | a hover or state colour |
+| `transition-shadow` | `box-shadow` | a lifting card |
+| `transition` | all of the above plus `filter`, `backdrop-filter` | an element that moves and fades, a `<TransitionGroup>` `move-class` |
+| `transition-all` | every property | a box that only changes its size: a `0fr` → `1fr` grid track, a measured height, a `stroke-dashoffset` |
 
 The real trap is the hand-written list. Tailwind v4 does **not** compile the transform utilities to the `transform` property: `translate-x-*` / `translate-y-*` compile to the standalone **`translate`** property, `scale-*` to **`scale`** and `rotate-*` to **`rotate`**:
 
@@ -245,10 +246,10 @@ The guardrail token-checks (`typography-raw-length`, `leading-raw`, `tracking-ra
 
 The shorthand has no tolerance: the parens hold **exactly** `--token` or `type:--token`, nothing else. Get it slightly wrong and the style never reaches the element, while the class keeps reading as correct, in a 1000-character root `class` string, forever.
 
-| Written              | What actually happens                                                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `bg-(--bg-surface )` | The space **terminates the candidate**. Tailwind sees the unterminated `bg-(--bg-surface` and emits **nothing**.                         |
-| `bg-( --bg-surface)` | Same — whitespace anywhere inside the parens.                                                                                            |
+| Written | What actually happens |
+| --- | --- |
+| `bg-(--bg-surface )` | The space **terminates the candidate**. Tailwind sees the unterminated `bg-(--bg-surface` and emits **nothing**. |
+| `bg-( --bg-surface)` | Same — whitespace anywhere inside the parens. |
 | `min-h-[--(size-4)]` | Bracket/paren inverted. This one _does_ emit a rule — `min-height: --(size-4)`, an invalid value the **browser discards at parse time**. |
 
 Both shipped: chip's `filled` variant was fully transparent in both themes from the day it shipped (the first form), and `popover-header`'s min-height was inert from the v4 sweep until 2026-08-12 (the third). Neither is a lint, type, or build error on its own, and **a visual baseline generated from the broken render encodes the bug as correct**, so nothing downstream fails either.
@@ -417,16 +418,16 @@ Until 2026-12-22 a field was `#535353` beside `#2B2B2B` buttons in dark, some ca
 
 A height belongs to the **kind** of element, never to the place it sits in (owner decision A9-HGT-1, 2026-12-22). The steps live in the theme ([`height.js`](../../packages/theme/src/tokens/semantic/height.js)) and change on touch there, so no component, block or app writes a height or a `pointer-coarse:` height by hand:
 
-| What it is                                                                        | Step                 | Mouse           | Touch                           | How to write it                                             |
-| --------------------------------------------------------------------------------- | -------------------- | --------------- | ------------------------------- | ----------------------------------------------------------- |
+| What it is | Step | Mouse | Touch | How to write it |
+| --- | --- | --- | --- | --- |
 | **Control**: button, icon button, field, select, picker, toggle group, pagination | small, medium, large | 28, 32 or 40 px | 28, 32 or 40 px, hit area 44 px | the `size` prop; `h-(--height-control-md)` in a new control |
-| **Row**: menu, list, tree and navigation row, tab, accordion header               | sm, md, lg           | 24, 32 or 40 px | grows to 44 px                  | `min-h-(--height-row-md)`                                   |
-| **Row with a second line of text**                                                | xl                   | always 56 px    | the same                        | `min-h-(--height-row-xl)`                                   |
-| **Table row**                                                                     | compact, default     | 36 or 48 px     | 44 or 48 px                     | the `density` prop; `min-h-(--height-cell-md)`              |
-| **Bar over code or a window**: tabs, file name, code toolbar                      | `bar-sm`             | 40 px high      | grows to 48 px                  | `class="bar-sm …"`                                          |
-| **Bar inside a card or a panel**: toolbar, filters, results header                | `bar-md`             | always 48 px    | the same                        | `class="bar-md …"`                                          |
-| **Header** of a page, card, dialog, drawer or sidebar, and a card footer          | `bar-lg`             | always 56 px    | the same                        | `class="bar-lg …"`                                          |
-| **Footer** of a dialog, drawer or panel, with large buttons                       | `bar-xl`             | always 72 px    | the same                        | `class="bar-xl …"`                                          |
+| **Row**: menu, list, tree and navigation row, tab, accordion header | sm, md, lg | 24, 32 or 40 px | grows to 44 px | `min-h-(--height-row-md)` |
+| **Row with a second line of text** | xl | always 56 px | the same | `min-h-(--height-row-xl)` |
+| **Table row** | compact, default | 36 or 48 px | 44 or 48 px | the `density` prop; `min-h-(--height-cell-md)` |
+| **Bar over code or a window**: tabs, file name, code toolbar | `bar-sm` | 40 px high | grows to 48 px | `class="bar-sm …"` |
+| **Bar inside a card or a panel**: toolbar, filters, results header | `bar-md` | always 48 px | the same | `class="bar-md …"` |
+| **Header** of a page, card, dialog, drawer or sidebar, and a card footer | `bar-lg` | always 56 px | the same | `class="bar-lg …"` |
+| **Footer** of a dialog, drawer or panel, with large buttons | `bar-xl` | always 72 px | the same | `class="bar-xl …"` |
 
 ```html
 <!-- ❌ a height by hand: 8 + 32 + 8 + the border renders 49px, and touch needs a second class -->
@@ -610,7 +611,6 @@ padding: 0 var(--spacing-md);
 
 - Never frame a box in anything but `--border-default` at 1px (a selected, invalid or hovered state aside): `--border-muted` is for dividers, `--border-mark` for an empty checkbox, radio or switch.
 - Never write the height of a control, a row or a bar by hand (`h-8`, `min-h-12`, `pointer-coarse:min-h-11`): take the step of its kind from the height scale. Controls side by side take the same `size`.
-- Never write a sibling variant with a universal subject (`[&+*]:`, `[&~*]:`); use `not-last:` / `not-first:` or name the sibling.
 - Never double a line: no two visible borders flush side by side or 1px apart. The container draws the outer frame; the parts inside draw only the dividers between themselves.
 - Never let the fills of two neighbouring list rows touch: inset the fill with `border-y border-transparent bg-clip-padding forced-colors:border-y-0`, keeping the row height.
 - Never build a navigation or menu list row other than the menu row (32px, 44px on touch, the inset fill, no list gap), and never give some of its rows another height.
@@ -650,16 +650,13 @@ The Vue HTML parser runs **before** JavaScript. **Do not** pass multiline templa
 
 **Symptoms**
 
-| Signal                                | Meaning                                                 |
-| ------------------------------------- | ------------------------------------------------------- |
-| `Plugin: vite:vue`                    | SFC compile failed (not runtime)                        |
-| `Element is missing end tag`          | HTML tokenizer lost sync inside a bound attribute       |
+| Signal | Meaning |
+| --- | --- |
+| `Plugin: vite:vue` | SFC compile failed (not runtime) |
+| `Element is missing end tag` | HTML tokenizer lost sync inside a bound attribute |
 | Line = last line of file, column ≫ 80 | Error position is end-of-template, not the real mistake |
 
-**Fix (pick one)**
-
-1. **Plain multiline `class` on the root** (no JS quotes) + optional `:class="attrs.class"` for consumer overrides.
-2. **Single-quoted `ROOT_CLASS` in `<script setup>`** + `:class="cn(ROOT_CLASS, attrs.class)"`, one flat literal string, not a `variantClasses` / `sizeClasses` map.
+**Fix:** a single-quoted `ROOT_CLASS` in `<script setup>` bound with `:class="cn(ROOT_CLASS, attrs.class as string)"`: one flat string, not a `variantClasses` / `sizeClasses` map. A string up to 200 characters stays in a plain one-line `class`.
 
 `pnpm lint:ui` and `vue-tsc` may still pass; only the SFC template compiler (`pnpm dev:docs`, `pnpm build:docs`) catches this.
 
@@ -679,13 +676,13 @@ A tool that runs `@vitejs/plugin-vue` twice (as some consumer setups do) may cal
 
 **Debug checklist**
 
-| Step | Command / action                                                                                                                    |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Read the Vite terminal: `Plugin: vite:vue` + `Element is missing end tag`                                                           |
-| 2    | Confirm raw SFC parses: `node -e "require('vue/compiler-sfc').parse(fs.readFileSync('…vue','utf8'),{filename:'…'})"` → `errors: []` |
-| 3    | Grep script for `` `<…>` ``, `<template`, `</…>` in comments and JSDoc                                                              |
-| 4    | Remove backtick multiline literals from `<template> :class="cn(\`…\`)"`(move class string to script`ROOT_CLASS`)                    |
-| 5    | Restart `pnpm dev:docs` after fixing (clear stale HMR descriptor if needed)                                                         |
+| Step | Command / action |
+| --- | --- |
+| 1 | Read the Vite terminal: `Plugin: vite:vue` + `Element is missing end tag` |
+| 2 | Confirm raw SFC parses: `node -e "require('vue/compiler-sfc').parse(fs.readFileSync('…vue','utf8'),{filename:'…'})"` → `errors: []` |
+| 3 | Grep script for `` `<…>` ``, `<template`, `</…>` in comments and JSDoc |
+| 4 | Remove backtick multiline literals from `<template> :class="cn(\`…\`)"`(move class string to script`ROOT_CLASS`) |
+| 5 | Restart `pnpm dev:docs` after fixing (clear stale HMR descriptor if needed) |
 
 ## When you legitimately need conditional styling
 
@@ -753,4 +750,4 @@ The old `variantClasses` Record pattern looks clean but rots over time:
 - Code Connect can map Figma variants to `data-*` attributes more naturally than to JS dictionaries.
 - Removes the need for `computed` arrays whose only purpose is class composition.
 
-Legacy components (in `contributing/hooks/lib/legacy-components.json`) still use the old pattern; that's fine, they're whitelisted. **Every new component starts with the new pattern.**
+No component is exempt: the legacy whitelist is empty.

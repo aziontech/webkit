@@ -2,7 +2,7 @@
 name: figma-extract
 description: Pull design tokens, regions, and states from a Figma frame via the Figma MCP. Pure read; emits a structured JSON blob the rest of the pipeline consumes.
 status: active
-last_updated: 2026-07-23
+last_updated: 2026-12-27
 scope: ui
 enforced_by: [dependencies, migration]
 ---
@@ -63,13 +63,13 @@ The discovery output drives the spec, which drives the `.vue`. The downstream co
 - **Animation specs** the frame declares (timing, easing, named effect): surface these in a `motion` sub-key so `token-map` can match them against [`primitives/animations/animate.js`](../../../packages/theme/src/tokens/primitives/animations/animate.js) (`animate-popup-scale-in`, `animate-fade-in`, etc.). If the Figma timing or easing does not match the catalog, surface it as a gap; **never** suggest inventing a new keyframe.
 - **Layout intent**: fixed vs reorderable regions. This informs the monolithic vs composition decision later.
 - **Component composition**: slots vs sub-components (header / body / footer / actions). Surface as `regions`.
-- **Anchoring behavior**: for overlays/popovers, capture which side/align the frame implies (top/bottom/left/right), the offset, and whether it tracks the trigger. The component-scaffolder will implement this with CSS (`<Teleport>` + absolute positioning + CSS variables), **never** with `@floating-ui/*` or similar (see [`dependencies.md`](../../rules/dependencies.md)).
+- **Anchoring behavior**: for overlays/popovers, capture which side/align the frame implies (as Figma draws it: top, bottom, left or right; the spec turns left and right into `start` and `end`), the offset, and whether it tracks the trigger. The component-scaffolder will implement this with CSS (`useAnchoredPopover`: the Popover API and CSS anchor positioning), **never** with `@floating-ui/*` or similar (see [`dependencies.md`](../../rules/dependencies.md)).
 
 Output the behavior structurally; do not paraphrase Figma's documentation into the spec.
 
 ## Migration fidelity
 
-Surface the frame's component name **raw** as `component_name` (e.g. `HeaderNavigationMenuItem`, `Tabs/Variant=Primary`) for traceability and so `spec-create` can _propose_ a normalized kebab name from it. Do **not** kebab or rewrite it here, and never bake a raw Figma name into a decision: the canonical name is the normalized kebab that `spec-create` confirms with the user, and our naming (`kind`, `size`, kebab-case files) always takes precedence (see [`migration.md`](../../rules/migration.md)). If the frame carries no usable component name, emit `component_name: null`; `spec-create` then asks the user.
+Surface the frame's component name **raw** as `component_name` (e.g. `HeaderNavigationMenuItem`, `Tabs/Variant=Primary`) for traceability and so `spec-create` can _propose_ a normalized kebab name from it. Do **not** kebab or rewrite it here, and never bake a raw Figma name into a decision: the canonical name is the normalized kebab that `spec-create` confirms with the user, and our naming (`variant`, `size`, kebab-case files) always takes precedence (see [`migration.md`](../../rules/migration.md)). If the frame carries no usable component name, emit `component_name: null`; `spec-create` then asks the user.
 
 ## Fallbacks
 

@@ -56,7 +56,7 @@ A new component or block ships as **preview** (`stability: preview` in its spec 
 
 ## Hard prohibitions
 
-- Do not remove or rename a public part without a deprecation cycle first (except while a component is still on the legacy whitelist and unreleased, and except the 6.0 clean break, which removed old names outright).
+- Do not remove or rename a public part without a deprecation cycle first (except a part that was never released, and the 6.0 clean break, which removed old names outright).
 - Do not add a compatibility alias for a code-level name (prop, event, slot, type, export) in 6.x; only data aliases for stored external content are kept, plus the one listed `RegistrationFrame` side alias.
 - Do not write `@deprecated` without naming the replacement and the removal version.
 - Do not change a deprecated part's behaviour during its cycle: annotate, don't mutate.

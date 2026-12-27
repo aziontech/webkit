@@ -6,9 +6,8 @@
 // Two stages. `aliases`, `VALUES`, the `enforced` VALUE_PATTERNS, PATTERNS, SLOTS and
 // EVENT_WORDS are blocked today by the spec-compliance hook and ratchet. `staged` aliases,
 // STAGED_VALUES, the other VALUE_PATTERNS, GROUP_LABEL and DATA_ATTRIBUTES belong to the
-// 6.0 naming standard (decisions N1-N18) still being applied: the naming check reports
-// them now and blocks them once the lead flips NAMING_STAGED_BLOCKS in
-// packages/ui/scripts/lib/naming-rules.mjs. Pass { stage: 'all' } to see both.
+// 6.0 naming standard (decisions N1-N18), which only the naming check reads; it blocks them
+// too (NAMING_STAGED_BLOCKS in packages/ui/scripts/lib/naming-rules.mjs is true). Pass { stage: 'all' } to see both.
 
 const CONCEPTS = [
   {

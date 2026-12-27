@@ -1,5 +1,5 @@
 ---
-description: Draft a `.specs/<name>.md` for a new Azion UI component interactively. Status starts at `draft`; review the file, mark `status: approved`, then run `/component-create <name>`.
+description: Draft a `.specs/<name>.md` for a new Azion UI component interactively. Status starts at `draft`; review the file, then run `/component-create <name>`, which validates and approves it.
 argument-hint: [<name>] [--category <category>] [--figma <url>]
 ---
 
@@ -43,7 +43,7 @@ If `--figma` is absent, you are in **Mode B** — do not quietly infer from inte
 
 - **One file only.** This command writes nothing besides `.specs/<name>.md`. No `.vue`, no `package.json`, no test, no example file.
 - **Status starts at `draft`.** Only `spec-validator` may flip to `approved` — and only after the body satisfies every rule.
-- **Examples are minimal.** The list holds only Default + per `variant` + per `size` + Disabled. Any other example needs an explicit justification in the spec. Default comes first (it becomes `default.vue`); names follow `contributing/rules/naming.md` § 4.
+- **Examples are minimal.** The list holds only Default, one example per value of a meaning axis (`variant`, `severity`, `status`, `type`), one `sizes` comparison and one per state the component has, such as Disabled. Any other example needs an explicit justification in the spec. Default comes first (it becomes `default.vue`); names follow `contributing/rules/naming.md` § 4.
 - **Animations come from `packages/theme/src/tokens/primitives/animations/animate.js` (keyframes in the sibling `keyframes.js`).** No component-local `@keyframes`. Every motion class pairs with `motion-reduce:*`.
 - **If anything is ambiguous,** the agent emits `BLOCKED: <reason>` and writes nothing.
 - **Mode B is stricter than Mode A.** Without a Figma source there is nothing to fall back on, so: never infer a prop/event/slot/token; ask for each; and refuse to write (`BLOCKED:`) rather than leave a mandatory section as `TBD`. `TBD` + `status: draft` is tolerated only in Mode A when the frame genuinely cannot express a section.

@@ -78,4 +78,4 @@ Every public prop gets a one-line JSDoc `/** ... */`. It is the source of the do
 
 ## Why this rule exists
 
-Prop typing was described across `COMPONENT_REQUIREMENTS.md` (§2 Props, §2.1 JSDoc, §2.8 exported variant props) as prose, so it held only where the author remembered it: some components used the runtime object form, some skipped JSDoc, some inlined variant unions the consumer then could not name. Fixing the shape (named interface + `withDefaults` + JSDoc + exported unions) makes the prop table, the type hover, and the examples all derive from one honest source.
+Fixing the shape (named interface + `withDefaults` + JSDoc + exported unions) makes the prop table, the type hover, and the examples all derive from one honest source.

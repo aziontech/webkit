@@ -1,3 +1,5 @@
+> **Historical snapshot (July 2026).** Kept for the reasons it records, not as a reference. Today's sources: one broken fixture per rule in [`lint-canaries/`](../../lint-canaries/README.md), run in CI, and [`eslint.config.js`](../../eslint.config.js).
+
 # DOC_LINTS — every lint in the stack, wrong ❌ vs. correct ✅
 
 > **@aziontech/ui monorepo** · snapshot of July 2026
@@ -25,15 +27,15 @@ All examples follow the repo's own conventions (PascalCase components, `<script 
 
 ## 1. How to run
 
-| Command (repo root)                        | What it checks                                               |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| `pnpm lint:ui` / `lint:ui:fix`             | ESLint (§2–§6), zero warnings / with auto-fix                |
-| `pnpm lint:ui:style` / `lint:ui:style:fix` | Stylelint (§7) / with auto-fix                               |
-| `pnpm check:ui:format` / `format:ui`       | Oxfmt (§8) check / write, `packages/ui` only                 |
-| `pnpm check:format` / `format`             | Oxfmt (§8) check / write, every workspace                    |
-| `pnpm typecheck:ui`                        | `vue-tsc --noEmit` (§9)                                      |
-| `pnpm check:ui:type-coverage`              | type-coverage ≥ 95% (§9)                                     |
-| `pnpm gates`                               | lint + typecheck + format check + audit — local mirror of CI |
+| Command (repo root) | What it checks |
+| --- | --- |
+| `pnpm lint:ui` / `lint:ui:fix` | ESLint (§2–§6), zero warnings / with auto-fix |
+| `pnpm lint:ui:style` / `lint:ui:style:fix` | Stylelint (§7) / with auto-fix |
+| `pnpm check:ui:format` / `format:ui` | Oxfmt (§8) check / write, `packages/ui` only |
+| `pnpm check:format` / `format` | Oxfmt (§8) check / write, every workspace |
+| `pnpm typecheck:ui` | `vue-tsc --noEmit` (§9) |
+| `pnpm check:ui:type-coverage` | type-coverage ≥ 95% (§9) |
+| `pnpm gates` | lint + typecheck + format check + audit — local mirror of CI |
 
 On `git commit`, husky runs lint-staged (ESLint/Stylelint/Oxfmt with auto-fix on staged files) and commitlint (§10). Never bypass with `--no-verify` — forbidden by [`git-workflow.md`](../rules/git-workflow.md).
 
@@ -667,7 +669,7 @@ One space inside interpolation braces.
 
 ```vue
 <template>
-  <span>{{ label }}</span>
+  <span>{{label}}</span>
 </template>
 ```
 
@@ -1178,7 +1180,7 @@ Properties always alphabetical — declaration diffs stay minimal. Auto-fixable 
 .panel {
   display: flex;
   border: 1px solid var(--border-default);
-  color: var(--text-primary);
+  color: var(--text-default);
   align-items: center;
 }
 ```
@@ -1189,7 +1191,7 @@ Properties always alphabetical — declaration diffs stay minimal. Auto-fixable 
 .panel {
   align-items: center;
   border: 1px solid var(--border-default);
-  color: var(--text-primary);
+  color: var(--text-default);
   display: flex;
 }
 ```
@@ -1224,11 +1226,11 @@ A less specific selector after a more specific one for the same element makes so
 
 ```css
 .menu .item {
-  color: var(--text-primary);
+  color: var(--text-default);
 }
 
 .item {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 ```
 
@@ -1236,11 +1238,11 @@ A less specific selector after a more specific one for the same element makes so
 
 ```css
 .item {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .menu .item {
-  color: var(--text-primary);
+  color: var(--text-default);
 }
 ```
 
@@ -1264,16 +1266,16 @@ Tailwind's at-rules are valid input here; do not "fix" them away.
 
 Formatting is Oxfmt's job alone — never hand-fight it; run `pnpm format` (every workspace) or `pnpm format:ui` (`packages/ui` only). Oxfmt honours a `prettier-ignore` comment. The options in [`.oxfmtrc.json`](../../.oxfmtrc.json) and what they produce:
 
-| Option                    | Value                   |
-| ------------------------- | ----------------------- |
-| `semi`                    | `false` — no semicolons |
-| `singleQuote`             | `true`                  |
-| `tabWidth`                | `2`                     |
-| `printWidth`              | `100`                   |
-| `trailingComma`           | `"none"`                |
-| `singleAttributePerLine`  | `true`                  |
-| `vueIndentScriptAndStyle` | `true`                  |
-| `sortPackageJson`         | `false`                 |
+| Option | Value |
+| --- | --- |
+| `semi` | `false` — no semicolons |
+| `singleQuote` | `true` |
+| `tabWidth` | `2` |
+| `printWidth` | `100` |
+| `trailingComma` | `"none"` |
+| `singleAttributePerLine` | `true` |
+| `vueIndentScriptAndStyle` | `true` |
+| `sortPackageJson` | `false` |
 
 In Markdown, Oxfmt formats the prose and leaves the code inside fences as written (`embeddedLanguageFormatting: "off"` for `*.md`).
 
@@ -1438,7 +1440,10 @@ const testId = attrs.class // dot access on an index signature
 
 ```ts
 const attrs = useAttrs()
-const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'button')
+const testId = computed(() => {
+  const id = attrs['data-testid']
+  return typeof id === 'string' ? id : 'button'
+})
 const consumerClass = attrs['class']
 ```
 
@@ -1489,7 +1494,7 @@ ENG-1231 fix(ui): focus ring          → header must start with the type: fix(u
 fix(ui): [eng-123] focus ring         → malformed tag; use [ABC-123] (subject-ticket-tag)
 Feat(ui): add table export            → type must be lower-case
 feature(ui): add table export         → "feature" is not in the enum; use feat
-feat(Azion UI): add table export            → scope must be lower-case
+feat(UI): add table export            → scope must be lower-case
 fix(ui):                              → subject is required
 fix(ui): correct the pagination focus ring so that it stays visible in dark mode and in high-contrast themes
                                           → header over 100 chars (111)
@@ -1515,12 +1520,12 @@ BREAKING CHANGE: size "xlarge" was removed; use "large".
 
 **Type → release** (must stay identical across `commitlint.config.js`, release-please's stock semantics (`release-please-config.json`), `CONTRIBUTING.md`, and the `/pr-open` / `/branch-create` flows):
 
-| Type                                                                        | Release             |
-| --------------------------------------------------------------------------- | ------------------- |
-| `feat`                                                                      | **minor**           |
-| `fix`                                                                       | **patch**           |
+| Type | Release |
+| --- | --- |
+| `feat` | **minor** |
+| `fix` | **patch** |
 | `chore` · `docs` · `style` · `refactor` · `perf` · `test` · `ci` · `revert` | none (hygiene only) |
-| any type with `!` or `BREAKING CHANGE:` footer                              | **major**           |
+| any type with `!` or `BREAKING CHANGE:` footer | **major** |
 
 Also enforced: never `Co-Authored-By` / attribution footers, never `--no-verify` ([`git-workflow.md`](../rules/git-workflow.md)).
 

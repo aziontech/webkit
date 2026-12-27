@@ -34,13 +34,13 @@ take the one Supabase and shadcn use (`variant`, `outline`, `ghost`, the part wo
 
 The kebab name is the single source. Six surfaces must agree:
 
-| Surface                                     | Form                     | Example (`empty-state`)                              |
-| ------------------------------------------- | ------------------------ | ---------------------------------------------------- |
-| spec file + `name:` frontmatter             | kebab                    | `.specs/empty-state.md`, `name: empty-state`         |
-| component folder + `.vue` file              | kebab                    | `content/empty-state/empty-state.vue`                |
-| export subpath in `package.json#exports`    | kebab, flat              | `"./empty-state"`                                    |
-| `defineOptions({ name })`                   | PascalCase               | `name: 'EmptyState'`                                 |
-| `data-testid` fallback                      | the kebab name itself    | `'empty-state'`                                      |
+| Surface | Form | Example (`empty-state`) |
+| --- | --- | --- |
+| spec file + `name:` frontmatter | kebab | `.specs/empty-state.md`, `name: empty-state` |
+| component folder + `.vue` file | kebab | `content/empty-state/empty-state.vue` |
+| export subpath in `package.json#exports` | kebab, flat | `"./empty-state"` |
+| `defineOptions({ name })` | PascalCase | `name: 'EmptyState'` |
+| `data-testid` fallback | the kebab name itself | `'empty-state'` |
 | import binding + tag in examples and blocks | PascalCase of the export | `import EmptyState from '@aziontech/ui/empty-state'` |
 
 - **English, singular, whole words.** `chip`, not `chips`; `navigation`, not `nav`; `button`,
@@ -60,14 +60,14 @@ The kebab name is the single source. Six surfaces must agree:
 - **No synonym of an existing export.** One overlay is `dialog` (never `modal`), the side panel
   is `drawer` (never `sheet`), the moving strip is `marquee` (never `ticker`).
 
-| ✅                    | ❌                                       |
-| --------------------- | ---------------------------------------- |
-| `pricing-card`        | `card-pricing` (noun first)              |
-| `site-header-section` | `site-nav-section` (abbreviation)        |
-| `eyebrow`             | `overline` (banned word)                 |
-| `marquee`             | `ticker` (synonym of an existing family) |
-| `key-value-list`      | `key-value-pairs` (plural root)          |
-| `hero-section`        | `hero-band` (sections end in `-section`) |
+| ✅ | ❌ |
+| --- | --- |
+| `pricing-card` | `card-pricing` (noun first) |
+| `site-header-section` | `site-nav-section` (abbreviation) |
+| `eyebrow` | `overline` (banned word) |
+| `marquee` | `ticker` (synonym of an existing family) |
+| `key-value-list` | `key-value-pairs` (plural root) |
+| `hero-section` | `hero-band` (sections end in `-section`) |
 
 Near-duplicate words the check knows (`ABBREVIATIONS` and `SYNONYMS` in the engine):
 abbreviations `btn`→`button`, `img`/`pic`→`image`, `nav`→`navigation`, `cols`/`col`→`columns`,
@@ -104,12 +104,12 @@ The check reads the part's last word (`table-head-cell` → `cell`, `table-sort-
 - **Removed words:** `Option` → `Item`, `Panel` → `Content` (Tabs) or `Body` (overlays),
   `Overlay` and `Portal` are gone (Content renders both), `Tabs.Item` → `Tabs.Trigger`.
 
-| ✅                             | ❌                                           |
-| ------------------------------ | -------------------------------------------- |
-| `Select.Item` · `select-item`  | `Select.Option` · `select-option`            |
-| `Tabs.Trigger`, `Tabs.Content` | `Tabs.Item`, `Tabs.Panel`                    |
-| `Dialog.Body` · `dialog-body`  | `Dialog.Body` that is a file `panel-content` |
-| `Table.SortButton`             | `Table.Trigger` (opens nothing)              |
+| ✅ | ❌ |
+| --- | --- |
+| `Select.Item` · `select-item` | `Select.Option` · `select-option` |
+| `Tabs.Trigger`, `Tabs.Content` | `Tabs.Item`, `Tabs.Panel` |
+| `Dialog.Body` · `dialog-body` | `Dialog.Body` that is a file `panel-content` |
+| `Table.SortButton` | `Table.Trigger` (opens nothing) |
 
 A `Trigger` exists only on a part that opens a paired `Content` (`data-state="open|closed"`);
 see [`compound-api.md`](./compound-api.md).
@@ -142,15 +142,15 @@ retired, because old agents would expect a block from them).
   `azion-ui add` copies into an app (`dashboard-alerts.vue`), its route and its component name
   (`DashboardAlerts`), so it keeps the group word, and the docs list shows it whole (§ 25).
 
-| ✅                                  | ❌                                                    |
-| ----------------------------------- | ----------------------------------------------------- |
-| `blocks/create/create-hub`          | `blocks/platform/create/create-hub` (surface level)   |
-| `blocks/state/state-async-submit`   | `blocks/platform/states/async-submit` (plural group)  |
-| `blocks/shell/shell-console`        | `blocks/shells/console`                               |
+| ✅ | ❌ |
+| --- | --- |
+| `blocks/create/create-hub` | `blocks/platform/create/create-hub` (surface level) |
+| `blocks/state/state-async-submit` | `blocks/platform/states/async-submit` (plural group) |
+| `blocks/shell/shell-console` | `blocks/shells/console` |
 | `blocks/dashboard/dashboard-alerts` | `blocks/dashboard/alerts-dashboard` (group word last) |
-| `blocks/account/account-billing`    | `blocks/account/billing` (no group word)              |
-| `search_blocks`                     | `search_patterns`                                     |
-| `Blocks/Create/CreateHub`           | `Templates/Platform/Create/CreateHub`                 |
+| `blocks/account/account-billing` | `blocks/account/billing` (no group word) |
+| `search_blocks` | `search_patterns` |
+| `Blocks/Create/CreateHub` | `Templates/Platform/Create/CreateHub` |
 
 ### Block variant states
 
@@ -159,11 +159,11 @@ or `<subject>-<state>` (`deploy-error`, `repositories-loading`), or `no-<thing>`
 specific empty (`no-invoices`). Banned: `failed`, `failure`, `fail`, `done`, `finished`,
 `succeeded`, `ok`, `complete`, `completed`.
 
-| ✅                     | ❌                                    |
-| ---------------------- | ------------------------------------- |
-| `variants/error.vue`   | `variants/failed.vue`                 |
-| `repositories-loading` | `loading-repositories` (state first)  |
-| `#deploy-error`        | `#DeployFailed` (PascalCase fragment) |
+| ✅ | ❌ |
+| --- | --- |
+| `variants/error.vue` | `variants/failed.vue` |
+| `repositories-loading` | `loading-repositories` (state first) |
+| `#deploy-error` | `#DeployFailed` (PascalCase fragment) |
 
 ## 4. Example files
 
@@ -223,16 +223,16 @@ Compositions**
 The group check is `scripts/lib/example-groups.mjs`, run by `check:examples-lint`; it fails the
 gate while `EXAMPLE_GROUPS_BLOCK` in the same file is `true`, which it is.
 
-| ✅                                  | ❌                                        |
-| ----------------------------------- | ----------------------------------------- |
-| `default.vue` first                 | `default-footer.vue` / `inline.vue` first |
-| `outline.vue`, `ghost.vue`          | `variants.vue`, `types.vue`, `kinds.vue`  |
-| `danger.vue`                        | `destructive.vue`, `severities.vue`       |
-| `sizes.vue` (the whole scale)       | `small.vue`, `medium.vue`, `large.vue`    |
-| `with-trailing-icon.vue`            | `icon-right.vue`                          |
-| `with-addon-start.vue`              | `with-addon-left.vue`                     |
-| `readonly.vue`                      | `read-only.vue`                           |
-| `"group": "States"` after `"Sizes"` | `"group": "Sizes"` after `"States"`       |
+| ✅ | ❌ |
+| --- | --- |
+| `default.vue` first | `default-footer.vue` / `inline.vue` first |
+| `outline.vue`, `ghost.vue` | `variants.vue`, `types.vue`, `kinds.vue` |
+| `danger.vue` | `destructive.vue`, `severities.vue` |
+| `sizes.vue` (the whole scale) | `small.vue`, `medium.vue`, `large.vue` |
+| `with-trailing-icon.vue` | `icon-right.vue` |
+| `with-addon-start.vue` | `with-addon-left.vue` |
+| `readonly.vue` | `read-only.vue` |
+| `"group": "States"` after `"Sizes"` | `"group": "Sizes"` after `"States"` |
 
 ## 5. Props
 
@@ -272,15 +272,15 @@ The full dictionary (concept → canonical name, banned aliases, values) is
   `enable*` (→ the `-able` adjective: `sortable`), no `disable*` except `disabled`.
 - **camelCase** in `defineProps`; consumers write kebab attributes (`aria-label`, `icon-position`).
 
-| ✅                                | ❌                                |
-| --------------------------------- | --------------------------------- |
-| `variant="outline"`               | `kind="outlined"`                 |
+| ✅ | ❌ |
+| --- | --- |
+| `variant="outline"` | `kind="outlined"` |
 | `<Pagination.Button type="next">` | `<Pagination.Button kind="next">` |
-| `status="running"`                | `state="running"`                 |
-| `<NavigationMenu.Link active>`    | `<NavigationMenu.Link current>`   |
-| `v-model:open`                    | `v-model:expanded`                |
-| `icon-position="trailing"`        | `icon-position="right"`           |
-| `showOperations`                  | `hideOperations`                  |
+| `status="running"` | `state="running"` |
+| `<NavigationMenu.Link active>` | `<NavigationMenu.Link current>` |
+| `v-model:open` | `v-model:expanded` |
+| `icon-position="trailing"` | `icon-position="right"` |
+| `showOperations` | `hideOperations` |
 
 > Supabase and shadcn both call the look `variant`; people and AI type it by habit, which is
 > why our old check had to ban it. Material splits it four ways (element per look,
@@ -288,34 +288,34 @@ The full dictionary (concept → canonical name, banned aliases, values) is
 
 ## 6. Value sets
 
-| Concept          | Values                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| Look (`variant`) | `primary · secondary · outline · ghost · danger · link` (+ documented extras)          |
-| Size (`size`)    | `small · medium · large`; `tiny` / `xlarge` only for a real 4th step                   |
-| Severity         | `neutral · info · success · warning · danger`                                          |
-| Status           | `pending · running · success · error · canceled · skipped` (+ `streaming` for AI text) |
-| Position         | `leading · trailing`                                                                   |
-| Side, align      | `start · center · end`                                                                 |
-| Orientation      | `horizontal · vertical`                                                                |
-| Priority         | `urgent · high · medium · low · none`                                                  |
-| Overlay side     | `top · bottom · start · end` (+ `auto`); `start`/`end` follow the text direction       |
-| Selection mode   | `none · single · multiple`                                                             |
-| Logo treatment   | `color · monochrome · knockout`                                                        |
-| Scale steps      | `2xs · xs · sm · md · lg · xl · 2xl · 3xl` (tokens and utilities only)                 |
+| Concept | Values |
+| --- | --- |
+| Look (`variant`) | `primary · secondary · outline · ghost · danger · link` (+ documented extras) |
+| Size (`size`) | `small · medium · large`; `tiny` / `xlarge` only for a real 4th step |
+| Severity | `neutral · info · success · warning · danger` |
+| Status | `pending · running · success · error · canceled · skipped` (+ `streaming` for AI text) |
+| Position | `leading · trailing` |
+| Side, align | `start · center · end` |
+| Orientation | `horizontal · vertical` |
+| Priority | `urgent · high · medium · low · none` |
+| Overlay side | `top · bottom · start · end` (+ `auto`); `start`/`end` follow the text direction |
+| Selection mode | `none · single · multiple` |
+| Logo treatment | `color · monochrome · knockout` |
+| Scale steps | `2xs · xs · sm · md · lg · xl · 2xl · 3xl` (tokens and utilities only) |
 
 Six axes are **closed**: a `variant`, `severity`, `status`, `orientation`, `priority` or `size` union holds
 only shared values or extras the component documents in the vocabulary (see
 [`prop-vocabulary.md`](./prop-vocabulary.md) § Closed value sets). A `variant` made only of
 alignment words is `align`; an exported `*Severity` type derives from `Severity`.
 
-| ✅                               | ❌                                                           |
-| -------------------------------- | ------------------------------------------------------------ |
-| `'outline' \| 'ghost'`           | `'outlined' \| 'transparent' \| 'text'`                      |
-| `'danger'`                       | `'destructive'`, `'error'` as a look or severity             |
-| `'success'`                      | `'done' \| 'ok' \| 'complete' \| 'completed' \| 'succeeded'` |
-| `'canceled'`                     | `'cancelled'`                                                |
-| `'small' \| 'medium' \| 'large'` | `'sm' \| 'md' \| 'lg'`, a reordered union                    |
-| `'multiple'`                     | `'multi'`                                                    |
+| ✅ | ❌ |
+| --- | --- |
+| `'outline' \| 'ghost'` | `'outlined' \| 'transparent' \| 'text'` |
+| `'danger'` | `'destructive'`, `'error'` as a look or severity |
+| `'success'` | `'done' \| 'ok' \| 'complete' \| 'completed' \| 'succeeded'` |
+| `'canceled'` | `'cancelled'` |
+| `'small' \| 'medium' \| 'large'` | `'sm' \| 'md' \| 'lg'`, a reordered union |
+| `'multiple'` | `'multi'` |
 
 > `outline`, `ghost` and `link` are the shadcn and Supabase words. We keep `danger` over
 > shadcn's `destructive`: it matches our colour names. We keep whole size words like
@@ -329,12 +329,12 @@ alignment words is `align`; an exported `*Severity` type derives from `Severity`
   `finished`, `done`), `error` (never `failed`, `fail`), `close` (never `dismiss`), `remove`
   (never `delete`), `double-click` (never `dblclick`).
 
-| ✅                  | ❌              |
-| ------------------- | --------------- |
-| `item-click`        | `itemClick`     |
+| ✅ | ❌ |
+| --- | --- |
+| `item-click` | `itemClick` |
 | `item-double-click` | `item-dblclick` |
-| `row-remove`        | `row-delete`    |
-| `complete`          | `finished`      |
+| `row-remove` | `row-delete` |
+| `complete` | `finished` |
 
 ## 8. Slots
 
@@ -342,12 +342,12 @@ kebab-case, typed `defineSlots` ([`slots.md`](./slots.md)). Adornments before an
 content are **`leading` / `trailing`**; sides of a bar are **`start` / `end`**. Plural slots
 for plural content (`actions`, `breadcrumbs`).
 
-| ✅                      | ❌                                         |
-| ----------------------- | ------------------------------------------ |
-| `#leading`, `#trailing` | `#prefix`, `#suffix`, `#left`, `#right`    |
-| `#header-actions`       | `#header-action`                           |
-| `#breadcrumbs`          | `#breadcrumb`                              |
-| `#header-leading`       | `#header-start` (an adornment, not a side) |
+| ✅ | ❌ |
+| --- | --- |
+| `#leading`, `#trailing` | `#prefix`, `#suffix`, `#left`, `#right` |
+| `#header-actions` | `#header-action` |
+| `#breadcrumbs` | `#breadcrumb` |
+| `#header-leading` | `#header-start` (an adornment, not a side) |
 
 > Material uses leading/trailing for in-component positions and start/end for sides, and both
 > flip correctly in right-to-left; `left`/`right` do not.
@@ -358,11 +358,11 @@ for plural content (`actions`, `breadcrumbs`).
   **`<Component>Props`**: every exported type starts with its component's PascalCase name.
 - Never a `*Kind` type, never a bare exported `Props`.
 
-| ✅                            | ❌                         |
-| ----------------------------- | -------------------------- |
-| `ButtonVariant`               | `ButtonKind`               |
-| `TableFilterField`            | `FilterField` (from table) |
-| `export interface FieldProps` | `export interface Props`   |
+| ✅ | ❌ |
+| --- | --- |
+| `ButtonVariant` | `ButtonKind` |
+| `TableFilterField` | `FilterField` (from table) |
+| `export interface FieldProps` | `export interface Props` |
 
 ## 10. Data attributes
 
@@ -371,14 +371,14 @@ kebab-case and mirror the prop (see [`styling.md`](./styling.md)): `data-variant
 one attribute, `data-state="open|closed"`. Part markers are `data-slot="<part>"`. Transient
 states are past participles: `data-focused`, `data-hovered`, `data-highlighted`.
 
-| ✅                       | ❌                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `data-variant="outline"` | `data-kind="outlined"`                                                       |
-| `data-state="open"`      | `data-open`, `data-expanded`, `data-collapsed`, `data-shown`, `data-visible` |
-| `data-active`            | `data-current`                                                               |
-| `data-bordered`          | `data-border`                                                                |
-| `data-leading`           | `data-has-icon-left`                                                         |
-| `data-slot="tree-row"`   | `data-part="tree-row"`                                                       |
+| ✅ | ❌ |
+| --- | --- |
+| `data-variant="outline"` | `data-kind="outlined"` |
+| `data-state="open"` | `data-open`, `data-expanded`, `data-collapsed`, `data-shown`, `data-visible` |
+| `data-active` | `data-current` |
+| `data-bordered` | `data-border` |
+| `data-leading` | `data-has-icon-left` |
+| `data-slot="tree-row"` | `data-part="tree-row"` |
 
 > shadcn v4 marks every part with `data-slot`; Supabase does the same (`page-header-title`).
 
@@ -389,11 +389,11 @@ The `data-testid` fallback is **the component's own kebab name**, no category: `
 `${testId}__<part>` (two underscores). The consumer's `data-testid` always wins
 ([`testid.md`](./testid.md)).
 
-| ✅                       | ❌                                         |
-| ------------------------ | ------------------------------------------ |
-| `'button'`               | `'actions-button'` (category prefix)       |
-| `'dialog-header'`        | the parent's `'dialog'` reused on the part |
-| `` `${testId}__label` `` | `` `${testId}-label` `` (single dash)      |
+| ✅ | ❌ |
+| --- | --- |
+| `'button'` | `'actions-button'` (category prefix) |
+| `'dialog-header'` | the parent's `'dialog'` reused on the part |
+| `` `${testId}__label` `` | `` `${testId}-label` `` (single dash) |
 
 Moving a component between category folders no longer changes its test id, for the same reason
 imports are flat ([`imports.md`](./imports.md)).
@@ -405,10 +405,10 @@ Singular, from a closed list: `action`, `ai`, `chart`, `code`, `content`, `data`
 `section`. `utils` and `provider` dissolve (spinner → `feedback`, config-provider →
 `layout`). The category never appears in an export key or a test id.
 
-| ✅                              | ❌                               |
-| ------------------------------- | -------------------------------- |
+| ✅ | ❌ |
+| --- | --- |
 | `src/components/action/button/` | `src/components/actions/button/` |
-| `"./button"`                    | `"./action/button"`              |
+| `"./button"` | `"./action/button"` |
 
 ## 13. i18n keys
 
@@ -421,21 +421,21 @@ search or filter miss is `noMatch`, a no-data state is `emptyTitle` / `emptyDesc
 keys mirror the props they default (`emptyTitle`, `noMatch`). Locale catalogs live in
 `src/locales/<bcp47>.ts`, the same path as the `./locales/<bcp47>` export.
 
-| ✅                           | ❌                                                               |
-| ---------------------------- | ---------------------------------------------------------------- |
-| `kbd.arrowUp`                | `kbd['arrow-up']`                                                |
-| `feedbackReasonDialog.title` | `feedbackReason.title` (not the component)                       |
-| `articleBody.linkCopied`     | `articleBody.copiedLink` next to `linkCopied` elsewhere (review) |
+| ✅ | ❌ |
+| --- | --- |
+| `kbd.arrowUp` | `kbd['arrow-up']` |
+| `feedbackReasonDialog.title` | `feedbackReason.title` (not the component) |
+| `articleBody.linkCopied` | `articleBody.copiedLink` next to `linkCopied` elsewhere (review) |
 
 ## 14. Internal code — composables, injection keys, handlers, refs, helpers
 
-| Thing            | Shape                                                             | ✅                                      | ❌                                                             |
-| ---------------- | ----------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------- |
-| Composable       | file `use-x.ts` exporting `useX`                                  | `use-toast-store.ts` → `useToastStore`  | `useToastStore.ts`, `toast-store.ts` exporting `useToastStore` |
-| Injection key    | `<Component>[<Part>]InjectionKey = Symbol('<Component>[<Part>]')` | `SelectInjectionKey = Symbol('Select')` | `selectContextKey`, `Symbol('SelectContext')`                  |
-| Event handler    | `onX`, Vue's DOM casing                                           | `onClick`, `onKeydown`, `onPointerdown` | `handleClick`, `onKeyDown`, `onPointerDown`                    |
-| DOM template ref | `xEl` (one) / `xEls` (list)                                       | `triggerEl`, `optionEls`                | `triggerRef`, `trigger`, `options`                             |
-| Private helper   | a module in the component's `lib/`                                | `navigation-menu/lib/css-dimensions.ts` | `_lib/`, `utils/`, `helpers/` inside a component               |
+| Thing | Shape | ✅ | ❌ |
+| --- | --- | --- | --- |
+| Composable | file `use-x.ts` exporting `useX` | `use-toast-store.ts` → `useToastStore` | `useToastStore.ts`, `toast-store.ts` exporting `useToastStore` |
+| Injection key | `<Component>[<Part>]InjectionKey = Symbol('<Component>[<Part>]')` | `SelectInjectionKey = Symbol('Select')` | `selectContextKey`, `Symbol('SelectContext')` |
+| Event handler | `onX`, Vue's DOM casing | `onClick`, `onKeydown`, `onPointerdown` | `handleClick`, `onKeyDown`, `onPointerDown` |
+| DOM template ref | `xEl` (one) / `xEls` (list) | `triggerEl`, `optionEls` | `triggerRef`, `trigger`, `options` |
+| Private helper | a module in the component's `lib/` | `navigation-menu/lib/css-dimensions.ts` | `_lib/`, `utils/`, `helpers/` inside a component |
 
 Composables live in the component's `composables/` (or `src/composables/use-x/` when shared);
 see [`composables.md`](./composables.md).
@@ -444,11 +444,11 @@ see [`composables.md`](./composables.md).
 
 A component's own custom property is **`--<component>-<part>-<property>`**, whole words.
 
-| ✅                    | ❌                 |
-| --------------------- | ------------------ |
-| `--texture-row`       | `--row`            |
+| ✅ | ❌ |
+| --- | --- |
+| `--texture-row` | `--row` |
 | `--card-grid-columns` | `--card-grid-cols` |
-| `--trace-tick-at`     | `--tick-at`        |
+| `--trace-tick-at` | `--tick-at` |
 
 ## 16. Tokens and utilities
 
@@ -458,10 +458,10 @@ A component's own custom property is **`--<component>-<part>-<property>`**, whol
   The `-contrast` suffix is gone.
 - Correct English: `code-syntax`, never `code-sintax`.
 
-| ✅                      | ❌                      |
-| ----------------------- | ----------------------- |
-| `--spacing-2xs`         | `--spacing-xxs`         |
-| `--primary-foreground`  | `--primary-contrast`    |
+| ✅ | ❌ |
+| --- | --- |
+| `--spacing-2xs` | `--spacing-xxs` |
+| `--primary-foreground` | `--primary-contrast` |
 | `--code-syntax-keyword` | `--code-sintax-keyword` |
 
 > `X` / `X-foreground` is the shadcn and Supabase pair; Material writes the same idea as
@@ -480,14 +480,14 @@ are spelled out. Every official Azion product and Solution has an icon: the list
 azioncorp's `product-naming.md` and `solutions.md`, and the `toolkit` CI job fails when one has no
 SVG, no `icons.json` entry or no glyph in the built font.
 
-| ✅                   | ❌                                      |
-| -------------------- | --------------------------------------- |
-| `az az-x`            | `ai ai-x`, `ai ai-times`, `pi pi-times` |
-| `az az-menu`         | `ai ai-bars`                            |
-| `az az-settings`     | `ai ai-cog`                             |
-| `az az-chevron-down` | `ai ai-angle-down`                      |
-| `az-color az-openai` | `ai-cor ai-open`, `ai-color ai-openai`  |
-| `az az-scissors`     | `ai ai-scizors` (typo)                  |
+| ✅ | ❌ |
+| --- | --- |
+| `az az-x` | `ai ai-x`, `ai ai-times`, `pi pi-times` |
+| `az az-menu` | `ai ai-bars` |
+| `az az-settings` | `ai ai-cog` |
+| `az az-chevron-down` | `ai ai-angle-down` |
+| `az-color az-openai` | `ai-cor ai-open`, `ai-color ai-openai` |
+| `az az-scissors` | `ai ai-scizors` (typo) |
 
 The old `pi` icon set and the `ai` / `ai-cor` / `ai-color` base classes are removed; `v6-icons.json`
 maps every old name and base class.
@@ -501,9 +501,9 @@ kebab-case everywhere, apps included. Allowed exceptions: `UPPER_SNAKE.md` docs 
 `MIGRATION_V6.md`), dotfiles, and the config names tools require (`vite.config.ts`,
 `package.json`, `tsconfig.json`).
 
-| ✅                 | ❌                |
-| ------------------ | ----------------- |
-| `api-table.vue`    | `ApiTable.vue`    |
+| ✅ | ❌ |
+| --- | --- |
+| `api-table.vue` | `ApiTable.vue` |
 | `brand-marks.json` | `brandMarks.json` |
 
 ## 19. Scripts
@@ -517,11 +517,11 @@ that runs every gate). A bare npm lifecycle name is fine (`prepare`,
 A script that runs `node scripts/<file>.mjs` with no arguments is named after the file
 (`check:naming` runs `check-naming.mjs`). `pnpm --filter` takes the full package name.
 
-| ✅                                  | ❌                                  |
-| ----------------------------------- | ----------------------------------- |
-| `build:catalog`, `check:catalog`    | `catalog:build`, `catalog:check`    |
+| ✅ | ❌ |
+| --- | --- |
+| `build:catalog`, `check:catalog` | `catalog:build`, `catalog:check` |
 | `check:naming` → `check-naming.mjs` | `naming:check` → `check-naming.mjs` |
-| `pnpm --filter @aziontech/ui test`  | `pnpm --filter Azion UI test`       |
+| `pnpm --filter @aziontech/ui test` | `pnpm --filter Azion UI test` |
 
 > Supabase and Material both write `build:catalog`-style verb-first scripts.
 
@@ -532,20 +532,20 @@ A script that runs `node scripts/<file>.mjs` with no arguments is named after th
   `check`, `validate`, `explain`, `find`, and `render` for the one tool that shows the reader a
   view (`render_ui`, an MCP App); never "pattern" or "template".
 
-| ✅                           | ❌                               |
-| ---------------------------- | -------------------------------- |
+| ✅ | ❌ |
+| --- | --- |
 | `search_blocks`, `get_block` | `search_patterns`, `get_pattern` |
-| `list_components`            | `components`, `listComponents`   |
+| `list_components` | `components`, `listComponents` |
 
 ## 21. ESLint rules
 
 A rule name starts with a verb prefix: `no-`, `prefer-`, `require-`, `valid-` or
 `consistent-`.
 
-| ✅                                 | ❌                         |
-| ---------------------------------- | -------------------------- |
+| ✅ | ❌ |
+| --- | --- |
 | `azion-ui/require-accessible-name` | `azion-ui/accessible-name` |
-| `azion-ui/no-deprecated-name`      | `azion-ui/deprecated-name` |
+| `azion-ui/no-deprecated-name` | `azion-ui/deprecated-name` |
 
 ## 22. Skills, agents, hooks
 
@@ -560,12 +560,12 @@ A rule name starts with a verb prefix: `no-`, `prefer-`, `require-`, `valid-` or
 - **Hooks:** `validate-<x>.mjs` (checks content), `enforce-<x>.mjs` (requires a step) or
   `check-<x>.mjs`; a data module is not a hook and lives in `contributing/hooks/lib/`.
 
-| ✅                        | ❌                      |
-| ------------------------- | ----------------------- |
-| `azion-ui-adoption`       | `azion-ui-ds-adoption`  |
-| `baselines-regenerate`    | `regen-baselines`       |
+| ✅ | ❌ |
+| --- | --- |
+| `azion-ui-adoption` | `azion-ui-ds-adoption` |
+| `baselines-regenerate` | `regen-baselines` |
 | `figma-extractor` (agent) | `figma-extract` (agent) |
-| `validate-naming.mjs`     | `naming-hook.mjs`       |
+| `validate-naming.mjs` | `naming-hook.mjs` |
 
 Frontmatter is governed by [`authoring-docs.md`](./authoring-docs.md).
 
@@ -577,11 +577,11 @@ Frontmatter is governed by [`authoring-docs.md`](./authoring-docs.md).
 - **Required status checks keep their display names:** "OSSF Scorecard" and "Governance Gate"
   are referenced by the branch ruleset and are exempt.
 
-| ✅                                 | ❌                                      |
-| ---------------------------------- | --------------------------------------- |
-| `Publish @aziontech/icons to npm`  | `Publish @aziontech/icons to NPM`       |
-| `Naming`                           | `Naming (2.7) — kebab-case English ids` |
-| `Blocks — every block has intents` | `Patterns (G1) — every template story`  |
+| ✅ | ❌ |
+| --- | --- |
+| `Publish @aziontech/icons to npm` | `Publish @aziontech/icons to NPM` |
+| `Naming` | `Naming (2.7) — kebab-case English ids` |
+| `Blocks — every block has intents` | `Patterns (G1) — every template story` |
 
 ## 24. Website components — docs, marketing and page sections
 
@@ -590,11 +590,11 @@ is in. The namespace is flat (`@aziontech/ui/<name>`), and the plain names (`tab
 `accordion`, `card`, `hero`, `pagination`) already belong to other components, so the surface or
 the level goes into the name only where it has to.
 
-| Folder       | What it holds                                           | Name shape                                                                          | Example                                                                                |
-| ------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `docs/`      | pieces of the documentation site                        | `doc-<thing>`; the `<thing>` is the MDX tag `DocMarkdown` renders, otherwise a noun | `doc-callout` (`<Callout>`), `doc-card-group` (`<CardGroup>`), `doc-table-of-contents` |
-| `marketing/` | marketing-site pieces composed by hand, with slots      | the plain noun                                                                      | `hero`, `faq`, `quote`, `media-tabs`, `logo-wall`                                      |
-| `section/`   | whole marketing bands placed from page JSON, props only | `<what>-section`, the same string as the page `_id`                                 | `faq-section`, `hero-section`                                                          |
+| Folder | What it holds | Name shape | Example |
+| --- | --- | --- | --- |
+| `docs/` | pieces of the documentation site | `doc-<thing>`; the `<thing>` is the MDX tag `DocMarkdown` renders, otherwise a noun | `doc-callout` (`<Callout>`), `doc-card-group` (`<CardGroup>`), `doc-table-of-contents` |
+| `marketing/` | marketing-site pieces composed by hand, with slots | the plain noun | `hero`, `faq`, `quote`, `media-tabs`, `logo-wall` |
+| `section/` | whole marketing bands placed from page JSON, props only | `<what>-section`, the same string as the page `_id` | `faq-section`, `hero-section` |
 
 - **The prefix covers the whole docs folder.** Every docs piece starts with `doc-`, even where the
   plain name is free (`doc-prose`, `doc-code-group`); a docs piece never drops it, and nothing
@@ -612,12 +612,12 @@ the level goes into the name only where it has to.
 - **A section pairs with the piece it builds on** where one exists: `faq` / `faq-section`,
   `media-tabs` / `feature-tabs-section`, `media-scroll` / `feature-scroll-section`.
 
-| ✅                      | ❌                                      |
-| ----------------------- | --------------------------------------- |
-| `doc-steps`             | `steps` in `docs/` (no prefix)          |
+| ✅ | ❌ |
+| --- | --- |
+| `doc-steps` | `steps` in `docs/` (no prefix) |
 | `doc-table-of-contents` | `doc-on-this-page` (the heading's text) |
-| `media-scroll`          | `sticky-stack` (a behaviour)            |
-| `layout/card-grid`      | `marketing/card-grid` (a generic grid)  |
+| `media-scroll` | `sticky-stack` (a behaviour) |
+| `layout/card-grid` | `marketing/card-grid` (a generic grid) |
 
 > Docusaurus prefixes its doc-page parts with `Doc` because one theme serves the docs and the
 > blog; Fumadocs (`DocsPage`) and VitePress (`VPDoc`) do the same. Tailwind Plus splits Marketing
@@ -629,11 +629,11 @@ the level goes into the name only where it has to.
 A name that belongs to a group says its group once, and every list shows that full name: the
 menu label, the page heading, the import and the id are one string. One rule, three cases:
 
-| Family        | Code name (import, id, `_id`, file) | Where the group word sits | Shown under its group as                             |
-| ------------- | ----------------------------------- | ------------------------- | ---------------------------------------------------- |
-| Blocks        | `dashboard/dashboard-alerts`        | first (§ 3)               | **Dashboard Alerts** under _Dashboard_               |
-| Docs pieces   | `doc-callout`                       | first (§ 24)              | **DocCallout** under _Docs_                          |
-| Page sections | `architecture-tabs-section`         | last (N12, § 1)           | **ArchitectureTabsSection** under _Website sections_ |
+| Family | Code name (import, id, `_id`, file) | Where the group word sits | Shown under its group as |
+| --- | --- | --- | --- |
+| Blocks | `dashboard/dashboard-alerts` | first (§ 3) | **Dashboard Alerts** under _Dashboard_ |
+| Docs pieces | `doc-callout` | first (§ 24) | **DocCallout** under _Docs_ |
+| Page sections | `architecture-tabs-section` | last (N12, § 1) | **ArchitectureTabsSection** under _Website sections_ |
 
 - **The code name keeps the group word.** It travels without its list: into an app (`azion-ui add`
   copies `dashboard-alerts.vue`), into page JSON (`_id: 'hero-section'`), into an import
@@ -653,11 +653,11 @@ menu label, the page heading, the import and the id are one string. One rule, th
   (`icon-button`, `pricing-card`); the category is a folder and a sidebar heading, never a word in
   the name (WN10).
 
-| ✅                                             | ❌                                                         |
-| ---------------------------------------------- | ---------------------------------------------------------- |
-| sidebar _Dashboard_ → `Dashboard Alerts`       | `Alerts` (a label that is not the title or the id)         |
-| sidebar _Website sections_ → `HeroFormSection` | `Hero Form` (reads like the `Hero` building piece)         |
-| `dashboard/dashboard-alerts`                   | `dashboard/alerts` (the copied file would be `alerts.vue`) |
+| ✅ | ❌ |
+| --- | --- |
+| sidebar _Dashboard_ → `Dashboard Alerts` | `Alerts` (a label that is not the title or the id) |
+| sidebar _Website sections_ → `HeroFormSection` | `Hero Form` (reads like the `Hero` building piece) |
+| `dashboard/dashboard-alerts` | `dashboard/alerts` (the copied file would be `alerts.vue`) |
 
 > shadcn, Primer, MUI, Carbon, Supabase, Mantine and Chakra all list the exact component name in
 > their navigation, so the label a reader clicks is the name they import. shadcn names its blocks
@@ -666,53 +666,51 @@ menu label, the page heading, the import and the id are one string. One rule, th
 
 ## How it is checked
 
-One engine checks every rule that a machine can decide, and every rule blocks: the four
-`enforced` rules from the start, the `staged` ones since the rename lanes merged
-(`NAMING_STAGED_BLOCKS` is `true`). The write-time hook blocks a violation a write adds, and
-`check:naming` fails CI on any violation in the tree.
+One engine checks every rule that a machine can decide, and every rule blocks. The write-time hook
+blocks a violation a write adds, and `check:naming` fails CI on any violation in the tree.
 
-| Rule id             | Checks                                                                                                          | Decision       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
-| `export-kebab`      | export subpaths and block ids are kebab-case English                                                            | N18            |
-| `block-id`          | a block's `id` equals its folder path                                                                           | N9             |
-| `export-synonym`    | no export is a market alias or synonym of another export                                                        | N12            |
-| `export-retired`    | no retired v6 name (`v6.json`) comes back as an export                                                          | N12            |
-| `near-duplicate`    | abbreviations, plurals and synonyms in exports, blocks, folders, examples                                       | N12, N18       |
-| `export-category`   | no category segment in an export key                                                                            | N11            |
-| `category-folder`   | category folders are singular and in the closed list                                                            | N11            |
-| `block-path`        | `blocks/<group>/<block>/`, group in the closed list, no surface level                                           | N9             |
-| `block-word`        | "block", never "pattern" or "template", in titles, catalog keys and MCP tools                                   | N9             |
-| `block-state`       | block variant names use the state words                                                                         | N10            |
-| `part-word`         | part suffix in the closed list or a declared domain part; `Body` placement                                      | N8             |
-| `part-export`       | every part folder has its `<root>-<part>` export                                                                | N8             |
-| `block-group-first` | a block's name starts with its group word, once (`dashboard/dashboard-alerts`)                                  | WN07           |
-| `section-suffix`    | every component in `src/components/section/` ends in `-section`, and no other has the word                      | N12, WN-S01    |
-| `docs-prefix`       | every component in `src/components/docs/` starts with `doc-`, and only those do                                 | WN04           |
-| `example-file`      | first example is `default.vue`; no banned example file names; aggregate files once the switch is on             | N13            |
-| `prop-name`         | prop names against the vocabulary (specs and `.vue`)                                                            | N1, N5, N6     |
-| `prop-value`        | value sets, `Severity`-derived types, `left`/`right` only in `PHYSICAL_EDGE_TYPES` or `DEPRECATED_EDGE_ALIASES` | N2, N3, N5, N7 |
-| `model-shape`       | `defineModel` names and types per concept, `default<Model>` seeds, template `v-model:`                          | N6             |
-| `event-name`        | kebab events, no echo, the shared event words                                                                   | N5             |
-| `slot-name`         | kebab slots; `leading`/`trailing`, never `prefix`/`suffix`/`left`/`right`                                       | N7             |
-| `type-name`         | no `*Kind` type, no bare `Props`, exported types prefixed, `<Component><Axis>` unions                           | N1             |
-| `data-attribute`    | kebab `data-*`, no banned attributes                                                                            | N1, N6, N7     |
-| `testid`            | fallback is the own name; inner parts `__part`; no category prefix                                              | N11            |
-| `i18n-key`          | camelCase namespaces and keys                                                                                   | N16            |
-| `injection-key`     | `<Component>[<Part>]InjectionKey` and its `Symbol` description                                                  | N16            |
-| `composable-file`   | `use-x.ts` exports `useX`                                                                                       | N16            |
-| `handler-name`      | `onX` handlers in Vue DOM casing, no `handleX`                                                                  | N16            |
-| `dom-ref-name`      | element refs end in `El` / `Els`                                                                                | N16            |
-| `private-folder`    | a component's private helpers in `lib/`, never `_lib`, `utils`, `helpers`                                       | N16            |
-| `css-variable`      | component CSS variables carry the component prefix, no abbreviations                                            | N16            |
-| `token-name`        | `2xs`/`2xl`, `-foreground`, `code-syntax`, every fill has a foreground pair                                     | N4, N15        |
-| `icon-name`         | used icon names exist in the icons package; no legacy or `pi` names                                             | N14            |
-| `file-name`         | kebab files and folders in packages and apps                                                                    | N18            |
-| `script-name`       | `<verb>:<target>` scripts named after their script file                                                         | N17            |
-| `filter-name`       | `pnpm --filter` with the full package name                                                                      | N17            |
-| `workflow-name`     | kebab workflow files; sentence-case names without milestone codes or Storybook                                  | N17            |
-| `eslint-rule-name`  | lint rule names start with a verb prefix                                                                        | N18            |
-| `tooling-name`      | skills, agents and hooks name shapes                                                                            | N18            |
-| `cli-name`          | CLI commands one word; MCP tools `<verb>_<noun>`                                                                | N9, N18        |
+| Rule id | Checks | Decision |
+| --- | --- | --- |
+| `export-kebab` | export subpaths and block ids are kebab-case English | N18 |
+| `block-id` | a block's `id` equals its folder path | N9 |
+| `export-synonym` | no export is a market alias or synonym of another export | N12 |
+| `export-retired` | no retired v6 name (`v6.json`) comes back as an export | N12 |
+| `near-duplicate` | abbreviations, plurals and synonyms in exports, blocks, folders, examples | N12, N18 |
+| `export-category` | no category segment in an export key | N11 |
+| `category-folder` | category folders are singular and in the closed list | N11 |
+| `block-path` | `blocks/<group>/<block>/`, group in the closed list, no surface level | N9 |
+| `block-word` | "block", never "pattern" or "template", in titles, catalog keys and MCP tools | N9 |
+| `block-state` | block variant names use the state words | N10 |
+| `part-word` | part suffix in the closed list or a declared domain part; `Body` placement | N8 |
+| `part-export` | every part folder has its `<root>-<part>` export | N8 |
+| `block-group-first` | a block's name starts with its group word, once (`dashboard/dashboard-alerts`) | WN07 |
+| `section-suffix` | every component in `src/components/section/` ends in `-section`, and no other has the word | N12, WN-S01 |
+| `docs-prefix` | every component in `src/components/docs/` starts with `doc-`, and only those do | WN04 |
+| `example-file` | first example is `default.vue`; no banned example file names; aggregate files once the switch is on | N13 |
+| `prop-name` | prop names against the vocabulary (specs and `.vue`) | N1, N5, N6 |
+| `prop-value` | value sets, `Severity`-derived types, `left`/`right` only in `PHYSICAL_EDGE_TYPES` or `DEPRECATED_EDGE_ALIASES` | N2, N3, N5, N7 |
+| `model-shape` | `defineModel` names and types per concept, `default<Model>` seeds, template `v-model:` | N6 |
+| `event-name` | kebab events, no echo, the shared event words | N5 |
+| `slot-name` | kebab slots; `leading`/`trailing`, never `prefix`/`suffix`/`left`/`right` | N7 |
+| `type-name` | no `*Kind` type, no bare `Props`, exported types prefixed, `<Component><Axis>` unions | N1 |
+| `data-attribute` | kebab `data-*`, no banned attributes | N1, N6, N7 |
+| `testid` | fallback is the own name; inner parts `__part`; no category prefix | N11 |
+| `i18n-key` | camelCase namespaces and keys | N16 |
+| `injection-key` | `<Component>[<Part>]InjectionKey` and its `Symbol` description | N16 |
+| `composable-file` | `use-x.ts` exports `useX` | N16 |
+| `handler-name` | `onX` handlers in Vue DOM casing, no `handleX` | N16 |
+| `dom-ref-name` | element refs end in `El` / `Els` | N16 |
+| `private-folder` | a component's private helpers in `lib/`, never `_lib`, `utils`, `helpers` | N16 |
+| `css-variable` | component CSS variables carry the component prefix, no abbreviations | N16 |
+| `token-name` | `2xs`/`2xl`, `-foreground`, `code-syntax`, every fill has a foreground pair | N4, N15 |
+| `icon-name` | used icon names exist in the icons package; no legacy or `pi` names | N14 |
+| `file-name` | kebab files and folders in packages and apps | N18 |
+| `script-name` | `<verb>:<target>` scripts named after their script file | N17 |
+| `filter-name` | `pnpm --filter` with the full package name | N17 |
+| `workflow-name` | kebab workflow files; sentence-case names without milestone codes or Storybook | N17 |
+| `eslint-rule-name` | lint rule names start with a verb prefix | N18 |
+| `tooling-name` | skills, agents and hooks name shapes | N18 |
+| `cli-name` | CLI commands one word; MCP tools `<verb>_<noun>` | N9, N18 |
 
 ## Review-only
 
@@ -749,11 +747,10 @@ These cannot be decided by a machine; the reviewer holds them.
 ## Enforcement
 
 - **One engine**, `packages/ui/scripts/lib/naming-rules.mjs`: the rule registry (id,
-  decision, stage) and every check above.
+  decision) and every check above.
 - **CI:** `packages/ui/scripts/check-naming.mjs` (`check:naming`, gate `naming` in
-  `scripts/gates.mjs`, the `toolkit` job). It fails on `enforced` rules and reports `staged`
-  ones; `--strict` blocks staged rules too; `--rule <id> --all` lists one rule; `--json` prints
-  every violation.
+  `scripts/run-gates.mjs`, the `toolkit` job). It fails on any violation of any rule;
+  `--rule <id> --all` lists one rule; `--json` prints every violation.
 - **Write time:** `contributing/hooks/validate-naming.mjs` (PreToolUse on `Write|Edit|MultiEdit`)
   runs the same engine on the file being written and blocks only violations the write adds.
   It fails open on any error.
@@ -763,8 +760,6 @@ These cannot be decided by a machine; the reviewer holds them.
 - **Consumers:** the ESLint rule `azion-ui/no-deprecated-name` reads
   `src/cli/migrations/v6*.json` and flags retired component imports, renamed props on Azion UI
   tags and retired icon classes; `npx @aziontech/ui migrate v6` rewrites them.
-- **The switch:** `NAMING_STAGED_BLOCKS` in `naming-rules.mjs` is `false` while the rename
-  lanes land; the lead sets it to `true` after they merge, and every staged rule blocks.
 - **Old → new pairs** come from the `v6*.json` maps, so the check and `azion-ui migrate` always
   agree on what a name became.
 

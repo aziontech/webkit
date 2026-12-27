@@ -29,10 +29,10 @@ jsdom returns no-ops for `focus`, `document.activeElement`, layout/`getBoundingC
 
 `vitest.config.ts` runs the Tailwind Vite plugin, but Tailwind only compiles a stylesheet a suite imports, and [`setup.ts`](../../packages/ui/src/test/setup.ts) imports none. So a suite runs in one of two modes, chosen by its own first line:
 
-| Mode                   | How                                                                                                                       | What a computed style reads                          | Used by                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Unstyled** (default) | import nothing                                                                                                            | the UA default: utility classes emit no CSS          | almost every component suite                                                                                    |
-| **Styled**             | `import '<relative>/test/reflow.css'` first (the theme's `globals.css` plus `@source` on components, blocks and examples) | the real theme: tokens, utilities, container queries | `reflow`, `forced-colors`, `screen-reader`, the `*-rtl` suites, and the few component suites that assert layout |
+| Mode | How | What a computed style reads | Used by |
+| --- | --- | --- | --- |
+| **Unstyled** (default) | import nothing | the UA default: utility classes emit no CSS | almost every component suite |
+| **Styled** | `import '<relative>/test/reflow.css'` first (the theme's `globals.css` plus `@source` on components, blocks and examples) | the real theme: tokens, utilities, container queries | `reflow`, `forced-colors`, `screen-reader`, the `*-rtl` suites, and the few component suites that assert layout |
 
 What that decides:
 
@@ -64,19 +64,19 @@ The styled stylesheet holds every class Tailwind finds: the `@source` folders, i
 
 ## What every `<name>.test.ts` must cover
 
-| #   | Surface          | Assertion                                                                                                                                                                                                                                                                         |
-| --- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Render           | mounts without throwing; the `data-testid` fallback is present; consumer `data-testid` override wins                                                                                                                                                                              |
-| 2   | Props / variants | each variant prop (`variant`, `size`, …) maps to its `data-*` / attribute / rendered state                                                                                                                                                                                        |
-| 3   | Events           | every event in the spec's Events table fires with the right payload on the real user action                                                                                                                                                                                       |
-| 4   | Suppression      | when `disabled` / `loading` / `readonly`, the action is **not** emitted                                                                                                                                                                                                           |
-| 5   | v-model          | drive the input, assert `update:modelValue` (and `update:open` / `update:*`) with the exact value                                                                                                                                                                                 |
-| 6   | ARIA             | `role`, `aria-expanded`, `aria-busy`, `aria-disabled`, `aria-selected`… as the template declares                                                                                                                                                                                  |
-| 7   | a11y             | `expectNoA11yViolations(container)` on the default render + any variant whose semantics differ (semantics only — contrast is the visual suite's)                                                                                                                                  |
-| 8   | Composition      | a context-aware sub-component reflects/drives the root's `provide`/`inject` state with no manual wiring                                                                                                                                                                           |
-| 9   | Overlay          | open/close (trigger + second click), `Escape` closes and returns focus, panel Teleports to `body`, scroll-lock while open                                                                                                                                                         |
-| 10  | Recursive        | nested instances ≥2 levels deep render and propagate context (active item, open submenu, orientation)                                                                                                                                                                             |
-| 11  | WAI-ARIA pattern | every pattern the spec's Accessibility section names (`- WAI-ARIA patterns: \`listbox\``) is checked with its shared check from `src/test/patterns` (`describeListboxPattern(Example)`): left-to-right, right-to-left and hydrated; `check-tests.mjs` fails a test that skips one |
+| # | Surface | Assertion |
+| --- | --- | --- |
+| 1 | Render | mounts without throwing; the `data-testid` fallback is present; consumer `data-testid` override wins |
+| 2 | Props / variants | each variant prop (`variant`, `size`, …) maps to its `data-*` / attribute / rendered state |
+| 3 | Events | every event in the spec's Events table fires with the right payload on the real user action |
+| 4 | Suppression | when `disabled` / `loading` / `readonly`, the action is **not** emitted |
+| 5 | v-model | drive the input, assert `update:modelValue` (and `update:open` / `update:*`) with the exact value |
+| 6 | ARIA | `role`, `aria-expanded`, `aria-busy`, `aria-disabled`, `aria-selected`… as the template declares |
+| 7 | a11y | `expectNoA11yViolations(container)` on the default render + any variant whose semantics differ (semantics only — contrast is the visual suite's) |
+| 8 | Composition | a context-aware sub-component reflects/drives the root's `provide`/`inject` state with no manual wiring |
+| 9 | Overlay | open/close (trigger + second click), `Escape` closes and returns focus, panel Teleports to `body`, scroll-lock while open |
+| 10 | Recursive | nested instances ≥2 levels deep render and propagate context (active item, open submenu, orientation) |
+| 11 | WAI-ARIA pattern | every pattern the spec's Accessibility section names (`- WAI-ARIA patterns: \`listbox\``) is checked with its shared check from `src/test/patterns` (`describeListboxPattern(Example)`): left-to-right, right-to-left and hydrated; `check-tests.mjs` fails a test that skips one |
 
 A tiny `it.each` smoke over enum variants ("mounts without throwing") is a **floor**, never the substance.
 
@@ -105,7 +105,7 @@ A tiny `it.each` smoke over enum variants ("mounts without throwing") is a **flo
 
 Existence is blocking, with no advisory path:
 
-- **Write-time: existence, on create AND update.** `contributing/hooks/enforce-test-exists.mjs` (PostToolUse on `Write`/`Edit`/`MultiEdit`) blocks (exit 2) when a ROOT component `.vue` is written or edited and its co-located `<name>.test.ts` is missing. Composition sub-components are exempt (tested through their root); `wip/` and the legacy whitelist (`contributing/hooks/lib/legacy-components.json`) are exempt.
+- **Write-time: existence, on create AND update.** `contributing/hooks/enforce-test-exists.mjs` (PostToolUse on `Write`/`Edit`/`MultiEdit`) blocks (exit 2) when a ROOT component `.vue` is written or edited and its co-located `<name>.test.ts` is missing. Composition sub-components are exempt (tested through their root); `wip/` is exempt. The legacy whitelist (`contributing/hooks/lib/legacy-components.json`) is empty, so no component is exempt.
 - **CI: existence (mandatory).** `packages/ui/scripts/check-tests.mjs` (`pnpm --filter @aziontech/ui run check:tests`, run in the `toolkit` job of `governance.yml`) fails the PR when **any** ROOT component has no co-located `<name>.test.ts`. **Never grandfathered**: a component without a test always fails the build. This is what makes "no untested component" true at merge, not just at save. There is deliberately **no** diff-freshness gate (changed `.vue` ⇒ changed test): it cannot tell a behavior change from a style-only one, so it taxed CSS/token PRs with no-op test edits; keeping the test honest on behavior changes is the reviewer's job (below).
 - **CI: spec coverage (ratchet).** `packages/ui/scripts/check-spec-coverage.mjs` (`check:spec-coverage`, the `spec-coverage` gate and the `toolkit` job) reads every spec's Props, v-model, Events and Slots tables, the `data-*` attributes of its States section and the keys of its Accessibility section, and fails a row that no test in the component's folder names (or an example the test imports). How a row matches: a prop as an object key, a shorthand or a kebab attribute; an event as its string or `on<Name>` handler; a slot as an object key or `#name`; a state as its `data-*` name; a key as its name, and every key row when the test runs a shared WAI-ARIA pattern check (row 11). It proves a test refers to the row, not that it asserts the behaviour; review still does that. A row no test can reach goes in `spec-coverage-exempt.json` (`"<component>::<kind>:<name>": "<reason>"`). The rows uncovered when the gate landed are in `spec-coverage-baseline.json`; it only shrinks (a new uncovered row fails, a covered row must be removed, and a key added against the base branch fails).
 - **CI: the suite runs.** The sharded Vitest browser job (`vitest`, Playwright Chromium) runs the suite on every PR/push touching Azion UI; a failing assertion fails the PR. Locally, the `browser` gate of `run-gates.mjs` runs the same suite after the other gates (skipped only with `--no-browser`), so a dependency update cannot break it unseen.

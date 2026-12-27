@@ -98,7 +98,8 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
     kebab-case, `leading` / `trailing` for adornments, scoped payloads as named-key objects
     (`contributing/rules/slots.md`).
 13. **Examples.** `## Examples` starts with Default (`default.vue`), names the rest after what they
-    show (`naming.md` § 4: `variants`, `sizes`, `disabled`, never `types`, `basic`, `playground`),
+    show (`naming.md` § 4: one per value of a meaning axis such as `outline` or `danger`, one `sizes`,
+    one per state such as `disabled`; never an aggregate, `types`, `basic` or `playground`),
     and lists only the examples the template allows unless one is justified there. A content
     component states how it renders in the app, the docs and the site
     (`rules/azion-ui-content-channels.md`).

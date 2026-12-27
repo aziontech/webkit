@@ -2,7 +2,7 @@
 name: code-connect-write
 description: Generate the `<name>.figma.ts` Code Connect mapping. Skipped automatically when `@figma/code-connect` is not installed.
 status: active
-last_updated: 2026-10-27
+last_updated: 2026-12-27
 scope: ui
 enforced_by: [no-invention, prop-vocabulary, naming]
 ---
@@ -29,7 +29,7 @@ Map Figma variants (variant / size / state) to Vue props and Figma slots to Vue 
 
 1. **Pre-flight.** If `@figma/code-connect` is not in `packages/ui/package.json` devDependencies, emit `SKIPPED: @figma/code-connect not installed` and exit. The orchestrator records this as a pending item.
 2. **Load prerequisite skill.** Invoke `figma:figma-code-connect` (mandatory before any Code Connect tool call).
-3. **Read the Figma properties.** Call `get_context_for_code_connect` on the spec's `figma.node_id`. It must be a COMPONENT or COMPONENT_SET; a frame id is a spec defect (`BLOCKED: figma.node_id is not a component`). Property names are case-sensitive and are copied verbatim. Azion UI Figma properties mirror the code: names are lowerCamelCase (`showIcon`, `state`, `modelValue`) and variant options are lowercase (`size=large`, `disabled=true`). A capitalized or spaced name in Figma is a library defect to report, not a name to copy.
+3. **Read the Figma properties.** Call `get_context_for_code_connect` on the spec's `figma.node_id`. It must be a COMPONENT or COMPONENT_SET; a frame id is a spec defect (`BLOCKED: figma.node_id is not a component`). Property names are case-sensitive and are copied verbatim: a library component that still names its look `kind` is read as `getEnum('kind', …)` and passed to the `variant` prop. Azion UI Figma properties mirror the code: names are lowerCamelCase (`showIcon`, `state`, `modelValue`) and variant options are lowercase (`size=large`, `disabled=true`). A capitalized or spaced name in Figma is a library defect to report, not a name to copy.
 4. **Write `<name>.figma.ts`** as a **parserless template**, never `figma.connect()`, never `@figma/code-connect/html`, never a `.vue` import:
 
    ```ts
@@ -41,7 +41,7 @@ Map Figma variants (variant / size / state) to Vue props and Figma slots to Vue 
    const instance = figma.selectedInstance
 
    const label = instance.getString('label')
-   const variant = instance.getEnum('kind', {
+   const variant = instance.getEnum('variant', {
      primary: 'primary',
      secondary: 'secondary'
    })

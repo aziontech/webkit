@@ -11,7 +11,7 @@ branch up to date, run the checks, draft the pull request body, prepare the tool
 then stops.
 
 Sources: `ROADMAP.md` ("Plan to launch" step 4, items L.1 to L.7, rows 1.8, 2.5, 2.10, 2.19, 2.21,
-2.23 and 2.24), [`CI.md`](./CI.md) § 7, the publish workflows in `.github/workflows/`, and the
+2.23 and 2.24, M2.11 and M2.13), [`CI.md`](./CI.md) § 7, the publish workflows in `.github/workflows/`, and the
 owner decisions of 2026-12-16 in [`DECISIONS.md`](./DECISIONS.md) (OD-1216). This runbook replaces
 the order of [`LAUNCH_OPS.md`](./LAUNCH_OPS.md), which keeps the hosting details it links.
 
@@ -54,9 +54,11 @@ Who: a repository admin of `aziontech/webkit`. Where: GitHub, Settings of the re
      failed night blocks the release, not the pull request (TST-1, which replaces row 2.24).
      Devices are covered by emulators only (OD-1204-2), so the night is the whole device gate.
 
-   The ruleset keeps verified signatures, linear history, an up-to-date branch and two code-owner
-   approvals. Check: `gh api repos/aziontech/webkit/rulesets` lists the `main` ruleset with these
-   checks.
+   Both are already required (read 2026-12-27). Keep them reported by the `pull_request` run, the
+   only run `governance.yml` has. The rulesets also ask for verified signatures, linear history, an
+   up-to-date branch and two approvals with a code-owner review. Check:
+   `gh api repos/aziontech/webkit/rules/branches/main` lists the rules that apply to `main`, these two
+   checks and `required_signatures` included.
 
 5. Create the **`npm` environment** (audit-6 A6-295) with required reviewers and a deployment policy
    limited to `main` and the `v*` tags. `release-package.yml` runs in it, so every publish waits for
@@ -64,6 +66,11 @@ Who: a repository admin of `aziontech/webkit`. Where: GitHub, Settings of the re
 6. Add a **tag ruleset** so only release-please and admins can create, move or delete the `v*`
    tags. Check: `gh api 'repos/aziontech/webkit/rulesets?targets=tag'` lists one ruleset for
    `refs/tags/v*`.
+7. Turn on **Allow auto-merge** (Settings, General), so `sync-base.yml` can merge its own pull
+   request once the checks pass (SRC-1). Check:
+   `gh api repos/aziontech/webkit --jq .allow_auto_merge` answers `true`.
+8. Optional: turn on a **merge queue** for `main` (SRC-1). `governance.yml` has no `merge_group`
+   trigger today, so engineering adds it first, or the queue waits for checks that never run.
 
 ## 2. Secrets and npm rights (L.2)
 
@@ -82,11 +89,22 @@ only here; never paste a value into an issue, a pull request or a chat.
      pull request titled `docs(ui): release notes for <version>`. That pull request is opened
      with the workflow token, so GitHub starts no checks on it: close and reopen it (or push an
      edit) to run them, read the notes, and merge.
-2. npm publishes with **trusted publishing** (OpenID Connect from GitHub Actions, provenance on),
+2. The **sync-base GitHub App** (SRC-1), needed before the merge: after it, `sync-base.yml`
+   regenerates the derived files on `main` after every merge, and it needs the App to open that pull
+   request with a signed commit and auto-merge. An organization admin creates the App
+   with the repository permissions Contents and Pull requests (read and write) and installs it on
+   `aziontech/webkit` only. A repository admin then adds two secrets:
+   - `SYNC_BASE_APP_ID`: the App's Client ID;
+   - `SYNC_BASE_APP_PRIVATE_KEY`: the App's private key.
+
+   Without them the workflow opens an issue with the patch instead of a pull request. Check:
+   `gh api repos/aziontech/webkit/actions/secrets --jq '.secrets[].name'` lists both names.
+
+3. npm publishes with **trusted publishing** (OpenID Connect from GitHub Actions, provenance on),
    so there is no npm token secret. A scope owner sets a trusted publisher on each of the four
    packages: repository `aziontech/webkit`, the workflow file (`publish-ui.yml`,
    `publish-theme.yml`, `publish-icons.yml`, `publish-ui-mcp.yml`) and the environment `npm`.
-3. **`@aziontech/ui` and `@aziontech/ui-mcp` are new names.** The scope owner confirms who owns the
+4. **`@aziontech/ui` and `@aziontech/ui-mcp` are new names.** The scope owner confirms who owns the
    `@aziontech` scope, creates the two packages (or confirms the first publish from the workflow
    may create them) and sets their trusted publishers. Check: `npm access list packages @aziontech`
    shows both names, and each package's settings page on npmjs.com shows its trusted publisher.
@@ -107,6 +125,10 @@ Who: the person who runs the Azion workloads (the owner today). Where: the respo
 edge function) of each workload in Azion Console. Audits A5P3-L12-12 and A6-299 asked for the
 headers the repository's own servers already send (`apps/docs/scripts/serve.mjs`, the demos
 server; listed in `apps/docs/README.md` and `apps/demos/README.md`).
+
+**Done:** the docs workload sends the three static headers below on every response, the demos under
+`/demos/` included, from the `Security Headers` response rule of `apps/docs/azion.config.cjs`.
+**Left:** the same three on the icons gallery workload, the per-page `script-src`, and `/.vite/`.
 
 On every response of the docs site, the demos and the icons gallery:
 
@@ -161,13 +183,32 @@ chose to keep as preview.
 
 Who: engineering (an agent may do it). Where: `feat/webkit-ai-ready` and PR #1170.
 
-1. Merge `origin/main` into `feat/webkit-ai-ready`. In a conflict the branch's version wins; from
+1. Merge `origin/main` into `feat/webkit-ai-ready` (the one branch that takes merges from `main`;
+   every other branch rebases). In a conflict the branch's version wins; from
    `main` take only a fix the branch lacks, rewritten to 6.0 (M2.11).
 2. `main` released 5.14.0 after the branch was cut (#1222): move `last-release-sha` in
    `release-please-config.json` to the last 5.x release commit of `main`, so the first shared
    changelog starts there.
 3. Regenerate the visual baselines in the Playwright image (`/baselines-regenerate`) and commit
    them.
+4. Change `DEPLOY_BRANCH` in `apps/docs/scripts/lib/deploy-guard.mjs` to `main`, as the last code
+   change before the merge. Without it every docs deploy after the merge is refused; with it, no
+   deploy runs from the branch any more. Check:
+   `grep DEPLOY_BRANCH apps/docs/scripts/lib/deploy-guard.mjs` prints `'main'`.
+5. **Sign the commits.** Most commits of the branch are unsigned, and `main` requires verified
+   signatures. GitHub signs the squash commit, but a pull request that holds unsigned commits stays
+   blocked ([`git-workflow`](../rules/git-workflow.md#signed-commits), F16-17). Someone with a signing
+   key rewrites them as [`CONTRIBUTING.md`](../../CONTRIBUTING.md#signed-commits) describes and
+   force-pushes. The branch holds thousands of commits and merges, so the owner may prefer one signed
+   commit with the same files on top of `main`: the squash merge gives `main` the same result. Do it
+   before step 8, because it makes a new head commit and dismisses approvals. Check: this prints `0`:
+
+   ```bash
+   git rev-list origin/main..origin/feat/webkit-ai-ready |
+     while read -r c; do git cat-file commit "$c" | grep -q '^gpgsig' || echo "$c"; done | wc -l
+   ```
+
+6. Take PR #1170 out of draft.
 
 Check: `gh pr view 1170 --json mergeable,mergeStateStatus` answers `MERGEABLE` and the checks of
 the head commit are green, `Governance Gate` and `OSSF Scorecard` included.
@@ -186,18 +227,21 @@ commit, and nothing lands on the branch after it. A later commit means running i
 
 Who: two code owners approve; the owner merges. Where: PR #1170 on GitHub.
 
-1. Title: `feat(ui)!: Azion UI 6.0`. The `!` is what makes release-please cut the major; the squash
-   commit is signed by GitHub, so the unsigned branch commits need no rewrite.
+1. Title: `feat(ui)!: Azion UI 6.0`. The `!` is what makes release-please cut the major. GitHub
+   signs the squash commit; the commits of the branch are signed in step 7.
 2. Body: the `Budget-raise:` lines of
    [`packages/ui/docs/reviews/size-budgets-v6.md`](../../packages/ui/docs/reviews/size-budgets-v6.md),
-   as the bundle budget rule asks. The file holds about 4,500 lines (1.2 MB) and GitHub caps a pull
+   as the bundle budget rule asks. The file is over 1 MB and GitHub caps a pull
    request body at 65,536 characters, so paste what fits and link the file for the rest:
    `check-size-ratchet.mjs` reads the file as well as the body, so the check passes either way.
    Keep the "Site JSON changes" text and the link to `MIGRATION_V6.md`.
 3. Squash-merge.
+4. Delete `feat/webkit-ai-ready` on GitHub. A squash leaves the branch unmerged for git, so
+   `base-ref.mjs` keeps naming it as the base until it is gone. Check, after `git fetch --prune`:
+   `node packages/ui/scripts/lib/base-ref.mjs` prints `main`.
 
-Check: `main` has one new commit titled `feat(ui)!: Azion UI 6.0`, and release-please opens or
-updates its Release PR within minutes.
+Check: `main` has one new commit titled `feat(ui)!: Azion UI 6.0`, release-please opens or
+updates its Release PR within minutes, and the `Sync the base branch` run on `main` is green.
 
 ## 10. The Release PR and the first publish (L.5)
 
@@ -205,8 +249,8 @@ Who: the owner, and the `npm` environment reviewers. **This cannot be undone**: 
 version can be deprecated but never reused.
 
 1. Read the Release PR: one version for the four packages, one root `CHANGELOG.md`. Expected:
-   `@aziontech/ui` 6.0.0, `@aziontech/theme` 6.0.0, `@aziontech/icons` 5.0.0,
-   `@aziontech/ui-mcp` 6.0.0. A different number means a commit type is wrong; stop and fix it.
+   6.0.0 for all four, `@aziontech/icons` included (CMP-4). A different number means a commit type is
+   wrong; stop and fix it.
 2. Merge the Release PR. release-please creates the `v6.0.0` tag and the GitHub Release, then
    dispatches the four publish workflows.
 3. Approve the four `npm` environment deployments. Each run builds from the tag, writes the SBOM,
@@ -214,14 +258,15 @@ version can be deprecated but never reused.
    with provenance.
 
 Check: `npm view @aziontech/ui@6.0.0 version`, and the same for the other three packages, answer
-their versions; the GitHub Release carries the SBOMs, signature bundles and `SHA256SUMS`.
+`6.0.0`; the GitHub Release carries the SBOMs, signature bundles and `SHA256SUMS`.
 
 ## 11. Docs site and demos online at `design.azion.run` (2.5, L.6)
 
 Who: CI deploys; the owner points the domain. Where: `deploy-docs.yml`, Azion Console, the
 `azion.com` DNS zone.
 
-1. The push to `main` runs `deploy-docs.yml` (needs `AZION_PERSONAL_TOKEN`, step 2). The demos ship
+1. The push to `main` runs `deploy-docs.yml` (needs `AZION_PERSONAL_TOKEN`, step 2, and
+   `DEPLOY_BRANCH` set to `main`, step 7). The demos ship
    inside the docs workload at `/demos/`; the icons gallery deploys from
    `deploy-icons-gallery.yml`.
 2. `https://design.azion.run` is the canonical host (decision LEAN-6): the package Markdown, the
@@ -255,6 +300,9 @@ Who: the owner, or an agent on the owner's request. Where: a clean folder, outsi
   remove the design content Azion UI now owns (list in ROADMAP M2.13). The owner merges it, and
   only for the 6.0 release.
 - The console migration (M2.10 row 1) and the marketing site migration (M2.8).
+- Delete `last-release-sha` from `release-please-config.json` once the `v6.0.0` tag exists.
+- Remove the `push` trigger on the `nightly` branch from `nightly.yml`, and stop the server job that
+  moves that branch: from `main`, GitHub runs the schedule itself.
 - The UXE manager names the design team's GitHub handle; add it to `CODEOWNERS` for the specs,
   examples and visual baselines.
 

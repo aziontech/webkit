@@ -2,7 +2,7 @@
 name: echo-report
 description: Re-read every file written this run and diff its content against the spec. Independent parser (cross-check with `validate-spec-compliance.mjs`). Final defensive line.
 status: active
-last_updated: 2026-11-23
+last_updated: 2026-12-27
 scope: ui
 enforced_by: [no-invention, props, emits, slots]
 ---
@@ -37,14 +37,15 @@ Two parsers agreeing is the precision boost.
    - `defineOptions({ name: '...' })`: component name.
    - `provide(<Key>InjectionKey, ...)` / `inject(<Key>InjectionKey)`: composition marker.
    - Examples: the `examples[]` names in `examples.json` and the props each `.vue` passes.
-   - `.figma.ts`: `figma.connect(<Component>, '...', { props: {...} })` keys.
+   - `.figma.ts` (a parserless template): the `// url=`, `// source=` and `// component=` lines, the option keys of every `instance.getEnum(...)`, the names read with `instance.getString(...)` and `getBoolean(...)`, and the exported `id`.
+   - The order of the `<script setup>` sections (`contributing/rules/component-structure.md`): report a new file that breaks it; no gate checks it.
 3. **Diff against spec.**
    - Props in `.vue` ≠ spec.Props: block.
    - Events in `.vue` ≠ spec.Events: block.
    - Slots in `.vue` ≠ spec.Slots: block.
    - Sub-components: every `<name>-<part>.vue` matches spec.Sub-components.
    - Example names ≠ spec.Examples: block. `examples.json` ships at least as many examples as the spec lists (`check-complete` fails otherwise), the first is `default.vue`, and no file uses a banned example name (`naming.md` § 4).
-   - `.figma.ts` enum keys ≠ spec.Props values: block.
+   - `.figma.ts` enum values (the right side of each `getEnum` map) ≠ spec.Props values: block.
 4. **Animations cross-check.** The spec's `## Motion & Animations` section lists the expected `animate-*` / `transition-*` classes per state. Grep the `.vue` files:
    - Every animation class in the spec must appear at least once in the `.vue`.
    - Every animation class in the `.vue` must appear in the spec.

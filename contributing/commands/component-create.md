@@ -5,7 +5,7 @@ argument-hint: <name> [--dry-run]
 
 Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 5 (build), 6 (tests) and 7 (examples): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
 
-You are the orchestrator for `/component-create`. **You do not write component code yourself.** You execute a fixed pipeline that delegates each phase to an isolated sub-agent. Each sub-agent receives only the spec + its narrow rules — never the conversation, never another sub-agent's output (except sanitized JSON artifacts you explicitly pass forward).
+You are the orchestrator for `/component-create`. **You do not write component code yourself.** You execute a fixed pipeline that delegates each phase to an isolated sub-agent. Each sub-agent receives only the spec, its skill and the paths of its rules — never the conversation, never another sub-agent's output (except sanitized JSON artifacts you explicitly pass forward).
 
 **User input:** $ARGUMENTS
 
@@ -17,14 +17,14 @@ You are the orchestrator for `/component-create`. **You do not write component c
 2. Generate a run-id (uuid). Open `contributing/logs/<run-id>.jsonl` and append one line per phase.
 3. Resolve `.specs/<name>.md`:
    - Absent → tell the user `Run /spec-create <name> first.` Exit 1.
-   - `status: draft` → tell the user the spec is not approved; suggest re-running after fixing issues. Exit 1.
+   - `status: draft` → proceed to Step 1, which approves it or stops the run. It has no `checksum` yet, so skip item 4.
    - `status ∈ {approved, implemented}` → proceed (implemented re-runs are allowed for follow-up edits).
    - `status: locked` → block unless the user explicitly bumps `spec_version`. Exit 1.
-4. Recompute `sha256(body)` and compare to the frontmatter `checksum`. Mismatch → `BLOCKED: spec tampered after approval`. Exit 1.
+4. For `approved` and `implemented`, recompute `sha256(body)` and compare to the frontmatter `checksum`. Mismatch → `BLOCKED: spec tampered after approval`. Exit 1.
 
 ### Step 1 — Spec validation (blocking)
 
-Spawn the `spec-validator` sub-agent (`contributing/agents/spec-validator.md`, skill `contributing/skills/spec-validate/SKILL.md`) with the universal envelope (see `contributing/agents/_README.md`). It re-runs the schema, body, and Constraints checks. On `FAIL`, surface every failure and exit. No writes happen until this passes.
+Spawn the `spec-validator` sub-agent (`contributing/agents/spec-validator.md`, skill `contributing/skills/spec-validate/SKILL.md`) with the universal envelope (see `contributing/agents/_README.md`). It re-runs the schema, body, and Constraints checks. A valid draft leaves this step `approved` with its `checksum`; an `approved` or `implemented` spec is only checked. On `FAIL`, surface every failure and exit 1. No other writes happen until this passes.
 
 ### Step 2 — Parallel discovery (read-only, safe to parallelize)
 
@@ -34,7 +34,8 @@ Spawn the `spec-validator` sub-agent (`contributing/agents/spec-validator.md`, s
 
 ### Step 3 — Reconciliation (blocking)
 
-- Every token listed in `spec.Tokens` must resolve in `token-mapper` output (no theme gaps that the spec did not flag).
+- Every token listed in `spec.Tokens` must exist in `contributing/docs/TOKENS.md`, or be listed in the spec's `## Theme gaps`.
+- With a Figma source (`spec.figma.url` is set), every theme gap `token-mapper` reports must be flagged in the spec. Without one there is no `token-mapper` or `figma-extractor` output: skip this check and the next.
 - Every region from `figma-extractor` must be covered by the spec (Props/Slots/Sub-components).
 - Mismatch → exit with the diff and instruct the user to update the spec and re-run.
 
@@ -42,16 +43,11 @@ If `--dry-run`, print the planned writes here and exit 0.
 
 ### Step 4 — Scaffold (writes)
 
-Spawn the `component-scaffolder` sub-agent (`contributing/agents/component-scaffolder.md`). Envelope includes: spec verbatim + Constraints + the construction rules — `no-invention`, `naming`, `imports`, `compound-api`, `component-structure`, `props`, `prop-vocabulary`, `v-model`, `emits`, `event-payloads`, `slots`, `composables`, `root-element`, `component-states`, `styling`, `accessibility`, `testid`, `comments`, `dependencies`, `bundle-budget` — + `contributing/docs/TOKENS.md` (tokens) + `contributing/docs/CODE_QUALITY.md` § 3 (size limits, grouped class strings, extension points) + the `component-scaffold` skill (`contributing/skills/component-scaffold/SKILL.md`) + the reference components to inspect (`button`, `pricing-card`, found through the MCP `get_component`). Task tells it exactly which files to write: the `.vue` files, the starter `<name>.test.ts`, and the flat `package.json#exports` entries.
+Spawn the `component-scaffolder` sub-agent (`contributing/agents/component-scaffolder.md`). Envelope: the spec verbatim, its Constraints block, the `component-scaffold` skill (`contributing/skills/component-scaffold/SKILL.md`), and the paths in the `component-scaffolder` row of `contributing/agents/_README.md` (the one list of its rules and docs) + the reference components to inspect (`button`, `pricing-card`, found through the MCP `get_component`). Task tells it exactly which files to write: the `.vue` files, the starter `<name>.test.ts`, and the flat `package.json#exports` entries.
 
 The scaffolder writes the root `.vue` first and its starter test right after (`validate-references` blocks a test whose import does not exist yet; `enforce-test-exists` reports the `.vue` until the test is there). It runs `pnpm --filter @aziontech/ui build:exports` itself; when it did not, run it so the new entries take the typed `{ types, default }` shape and `typesVersions` follows (`exports` gate). A component with built-in strings also gets its keys, from the spec's `## Internationalization`, in `packages/ui/src/locales/en/<component>.ts` (one module per namespace, which `en.ts` imports, re-exports and adds to its catalog object), `pt-BR.ts` and `es.ts` (camelCase component namespace; `test/standards/i18n-catalogs.test.mjs`). A native control or ARIA widget role it renders gets its owner entry in `packages/ui/src/eslint-plugin/owners.json`.
 
-Hooks that fire on every Write or Edit:
-
-- PreToolUse: `validate-tokens`, `validate-references`, `validate-authoring`, `validate-naming`; on Write also `enforce-component-create`, `enforce-spec-exists`.
-- PostToolUse: `validate-spec-compliance`, `enforce-test-exists` (a root `.vue` without its `<name>.test.ts`), `validate-authoring-docs`.
-
-If any hook blocks, surface the stderr and abort. **Do not retry with workarounds.**
+The write-time hooks run on every Write and Edit; `contributing/hooks/README.md` describes each one. If any hook blocks, surface the stderr and abort. **Do not retry with workarounds.**
 
 ### Step 5 — Examples (writes)
 
@@ -81,15 +77,9 @@ Spawn a sub-agent with the `component-validate` skill (`contributing/skills/comp
 - Close `contributing/logs/<run-id>.jsonl` with a summary line.
 - Emit the final Markdown report (from `echo-reporter`) to the user.
 
-## Hard rules — enforced by hooks, the orchestrator must surface them
+## Hard rules
 
-- **No phantom imports.** `validate-references.mjs` blocks any `Write`/`Edit` that introduces an unresolved import.
-- **No HEX/Tailwind palette/raw typography/`class` in defineProps/`any`/`@ts-ignore`** in `packages/ui/src/components/**`. `validate-tokens.mjs` enforces this.
-- **No Azion UI `.vue` write without the spec.** `enforce-spec-exists.mjs` blocks Writes when `.specs/<name>.md` is missing, not approved, or checksum-mismatched.
-- **No `.vue` that diverges from the spec.** `validate-spec-compliance.mjs` blocks props/events/slots/animations the spec did not list.
-- **No root `.vue` without its test.** `enforce-test-exists.mjs` blocks it, so the starter test is written with the component.
-- **No naming or authoring drift.** `validate-naming.mjs` (the `check:naming` engine) and `validate-authoring.mjs` (prose comments, composable signatures, `as`/`asChild` props, literal UI strings) block a write that adds a violation.
-- **No bypass.** `enforce-component-create.mjs` blocks first Write to a new Azion UI `.vue` if this command or skill was not referenced in the session.
+The hooks in `contributing/hooks/README.md` enforce them; surface a block verbatim and never work around it: no import that does not resolve, no raw colour or typography, no `.vue` without an approved spec or that differs from it, no root `.vue` without its test, no naming or authoring drift, and no component written outside this command or its skill.
 
 ## Acknowledge before doing anything
 

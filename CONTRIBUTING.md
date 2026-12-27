@@ -111,9 +111,9 @@ The PR title is the commit release-please reads, so pick its type honestly:
 Every new component and block ships as **preview**; the owner marks it **GA** by hand. The field
 is `stability`, separate from the spec `status` (which tracks the authoring pipeline):
 
-| Where                           | Preview                  | GA                               |
-| ------------------------------- | ------------------------ | -------------------------------- |
-| Component: `.specs/<name>.md`   | `stability: preview`     | `stability: ga`, or no field     |
+| Where | Preview | GA |
+| --- | --- | --- |
+| Component: `.specs/<name>.md` | `stability: preview` | `stability: ga`, or no field |
 | Block: `blocks/<id>/block.json` | `"stability": "preview"` | `"stability": "ga"`, or no field |
 
 - **Preview**: the API (props, events, slots, models, parts, exports) may still change in a minor
@@ -428,16 +428,16 @@ The table says what you write and what is generated from it. The generated colum
 by the integrator on the base, after merge, with `pnpm sync:base`; on a branch the matching gates
 only warn (`--profile branch`).
 
-| When you…                                         | You write                                                                                                               | Generated (by `pnpm sync:base`, after merge)   | CI gate                                                                |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
-| Create or change a component or a section         | `.specs/<name>.md` (with Purpose, When to use, When NOT to use), the `.vue` and its examples                            | `catalog.json` imports, with docs and examples | `check:catalog` (fails on a missing doc section), hooks                |
-| Create or change a block in `packages/ui/blocks/` | `block.json` (`intents` in English and pt-BR, `skills`, `files`), the `.vue`, `sample.ts`, `variants/`, `guidelines.md` | `catalog.json` `blocks`, the demo copies       | `check:blocks` (G1), `check:demos`                                     |
-| Rename, deprecate or remove a component           | The spec, with `deprecated: true` / `replaced_by`                                                                       | The catalog                                    | `cited-names` (G2)                                                     |
-| Create or change a skill or a rule                | `skills/<name>/SKILL.md` or `rules/<name>.md` at the repo root                                                          | The copy in the package (`prepack`)            | `cited-names` (G2), `authoring-docs`, `docs-markdown`, invariant tests |
-| Change a token                                    | `packages/theme`                                                                                                        | Tokens in the catalog                          | `validate-tokens`                                                      |
-| Add or move an export                             | The flat entry in `packages/ui/package.json#exports` (`build:exports` writes its typed shape on the branch)             | `typesVersions`, the runtime `.d.ts`           | `exports`, `js-dts`                                                    |
-| Open a new spec                                   | The spec in `status: draft`, `template: 2`, only on your branch                                                         | —                                              | `spec-status` (G3): no draft lands on `main`; `check:spec-template`    |
-| Release a version                                 | Nothing                                                                                                                 | The release, by release-please                 | —                                                                      |
+| When you… | You write | Generated (by `pnpm sync:base`, after merge) | CI gate |
+| --- | --- | --- | --- |
+| Create or change a component or a section | `.specs/<name>.md` (with Purpose, When to use, When NOT to use), the `.vue` and its examples | `catalog.json` imports, with docs and examples | `check:catalog` (fails on a missing doc section), hooks |
+| Create or change a block in `packages/ui/blocks/` | `block.json` (`intents` in English and pt-BR, `skills`, `files`), the `.vue`, `sample.ts`, `variants/`, `guidelines.md` | `catalog.json` `blocks`, the demo copies | `check:blocks` (G1), `check:demos` |
+| Rename, deprecate or remove a component | The spec, with `deprecated: true` / `replaced_by` | The catalog | `cited-names` (G2) |
+| Create or change a skill or a rule | `skills/<name>/SKILL.md` or `rules/<name>.md` at the repo root | The copy in the package (`prepack`) | `cited-names` (G2), `authoring-docs`, `docs-markdown`, invariant tests |
+| Change a token | `packages/theme` | Tokens in the catalog | `validate-tokens` |
+| Add or move an export | The flat entry in `packages/ui/package.json#exports` (`build:exports` writes its typed shape on the branch) | `typesVersions`, the runtime `.d.ts` | `exports`, `js-dts` |
+| Open a new spec | The spec in `status: draft`, `template: 2`, only on your branch | — | `spec-status` (G3): no draft lands on `main`; `check:spec-template` |
+| Release a version | Nothing | The release, by release-please | — |
 
 `pnpm --filter @aziontech/ui build:catalog` writes `catalog.json`, `catalog/` and `llms/`; you may
 run it on a branch to see the docs page, then restore those files before you commit. After adding
@@ -508,7 +508,7 @@ are never fixed in a component PR):
 pnpm gates             # lint + Stylelint + format check + every typecheck + type coverage + audit
 ```
 
-The `governance` workflow runs on every push to `main` — its status is the badge at the top of the README.
+The `governance` workflow runs on every pull request to `main` or to the base branch, never on a push; its status is the badge at the top of the README.
 
 The `complete` gate (`pnpm --filter @aziontech/ui run check:complete`) fails when a root component lacks an export (or a `-root` export for an `index.ts` compound), a `.size-limit.json` entry, its examples, a visual baseline for its first example, or still has a spec in `status: approved`; current debt lives in `packages/ui/scripts/complete-baseline.json`, which only shrinks. `check:size-ratchet` fails a PR that raises a size limit unless each raised entry has its own `Budget-raise: <name> <old> → <new> (measured <n>): <reason>` line, in the PR body or in `packages/ui/docs/reviews/size-budgets-*.md`.
 
@@ -597,12 +597,12 @@ step is the baseline. Baselines are committed and are valid only when taken in
 Every browser test in this repo runs on **one Playwright version**, written in one place:
 [`playwright-version.json`](./playwright-version.json) at the repo root.
 
-| What                | Today                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| npm packages        | `playwright` and `@playwright/test` `1.66.0`, exact (no `^`)                                     |
-| Container image     | `mcr.microsoft.com/playwright:v1.66.0-noble`                                                     |
-| Image digest        | `sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe` (the multi-arch index) |
-| Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate)                       |
+| What | Today |
+| --- | --- |
+| npm packages | `playwright` and `@playwright/test` `1.66.0`, exact (no `^`) |
+| Container image | `mcr.microsoft.com/playwright:v1.66.0-noble` |
+| Image digest | `sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe` (the multi-arch index) |
+| Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate) |
 
 - **Why the image matters.** A screenshot depends on the browser build, the fonts and the
   rasterizer, so the visual baselines are valid only when taken in that exact image. The CI
@@ -634,23 +634,23 @@ Every browser test in this repo runs on **one Playwright version**, written in o
 
 We use [Conventional Commits](https://www.conventionalcommits.org/). Merges to `main` are **squash merges**, and [release-please](https://github.com/googleapis/release-please) parses the squashed commit — the **PR title** — to compute version bumps and changelogs through its Release PR, so the scope and type matter.
 
-| Type                                        | When                                                                                                 | Release |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------- |
-| `feat`                                      | New component or block (ships as preview), new optional prop/event/slot, new public export           | minor   |
-| `fix`                                       | Bug fix, a11y correction, visual regression that leaves the public API as it is (incl. urgent fixes) | patch   |
-| `chore`                                     | Tooling, dependency bumps, internal cleanup                                                          | none    |
-| `docs`                                      | README, spec body, JSDoc, examples only (`docs(ui)`)                                                 | none    |
-| `style`                                     | Formatting / whitespace only                                                                         | none    |
-| `refactor`                                  | Internal restructure with no API change                                                              | none    |
-| `perf`                                      | Performance improvement (use `fix` if it must ship on its own)                                       | none    |
-| `test`                                      | Test additions or changes only (`test(ui)`)                                                          | none    |
-| `ci`                                        | CI/CD pipeline changes                                                                               | none    |
-| `revert`                                    | Reverting a prior commit                                                                             | none    |
-| `!` after type or `BREAKING CHANGE:` footer | Removed/renamed prop, event, slot, or export                                                         | major   |
+| Type | When | Release |
+| --- | --- | --- |
+| `feat` | New component or block (ships as preview), new optional prop/event/slot, new public export | minor |
+| `fix` | Bug fix, a11y correction, visual regression that leaves the public API as it is (incl. urgent fixes) | patch |
+| `chore` | Tooling, dependency bumps, internal cleanup | none |
+| `docs` | README, spec body, JSDoc, examples only (`docs(ui)`) | none |
+| `style` | Formatting / whitespace only | none |
+| `refactor` | Internal restructure with no API change | none |
+| `perf` | Performance improvement (use `fix` if it must ship on its own) | none |
+| `test` | Test additions or changes only (`test(ui)`) | none |
+| `ci` | CI/CD pipeline changes | none |
+| `revert` | Reverting a prior commit | none |
+| `!` after type or `BREAKING CHANGE:` footer | Removed/renamed prop, event, slot, or export | major |
 
 A `fix` must not change the public API: `check:api-diff` fails a `fix` that does, and a breaking change to a GA part without `!` (see [Release type](#release-type)). Types marked **none** never release on their own — they ride along in the next release cut by a `feat`/`fix`. Release-please cannot be configured to change this mapping; the full contract is [`contributing/rules/release-types.md`](./contributing/rules/release-types.md).
 
-### Alert shape
+### Message shape
 
 The commit parser accepts these forms:
 
@@ -782,7 +782,7 @@ Releases are automated by [release-please](https://github.com/googleapis/release
 
 Each of them calls one shared workflow, [`release-package.yml`](./.github/workflows/release-package.yml), which runs in the `npm` GitHub environment, so it waits for a required reviewer to approve the deployment before it gets an npm token. A publish run only starts from `main` or from a release tag of its own package, and it refuses a tag whose commit is not on `main`. It packs the tarball once, writes an SBOM of what a consumer installs (Syft, SPDX and CycloneDX), stops on a high or critical vulnerability (Grype), signs the tarball (Cosign, keyless), publishes that exact tarball with npm provenance, and attaches the SBOM, the signature bundle and `SHA256SUMS` to the GitHub Release.
 
-[`security.yml`](./.github/workflows/security.yml) runs the Azion security scan on every pull request to `main`, on `main` and every week: Gitleaks over the full history, osv-scanner over the lockfiles and Semgrep. A reviewed Gitleaks finding goes in `.gitleaksignore`, which `@aziontech/security-office` owns. The repository follows the Azion Engineering Playbook compliance checks. The one waiver, in `.azion-compliance.yml`, covers the per-package tags made before the switch to one version (`@aziontech/ui@5.13.0` and older), which stay as they are; every new tag is `vX.Y.Z`. `release-please-config.json` sets `last-release-sha` to the 5.13.0 release commit so the first shared changelog starts there: move it to the last 5.x release commit if `main` releases again before 6.0 merges, and delete it once `v6.0.0` is out. Report a vulnerability as described in [`SECURITY.md`](./SECURITY.md).
+[`security.yml`](./.github/workflows/security.yml) runs the Azion security scan on every pull request that runs `governance`, on every push to `main` and every week: Gitleaks over the full history, osv-scanner over the lockfiles and Semgrep. A reviewed Gitleaks finding goes in `.gitleaksignore`, which `@aziontech/security-office` owns. The repository follows the Azion Engineering Playbook compliance checks. The one waiver, in `.azion-compliance.yml`, covers the per-package tags made before the switch to one version (`@aziontech/ui@5.13.0` and older), which stay as they are; every new tag is `vX.Y.Z`. `release-please-config.json` sets `last-release-sha` to the 5.13.0 release commit so the first shared changelog starts there: move it to the last 5.x release commit if `main` releases again before 6.0 merges, and delete it once `v6.0.0` is out. Report a vulnerability as described in [`SECURITY.md`](./SECURITY.md).
 
 ### Release notes
 

@@ -34,13 +34,13 @@ A component named `<name>` in category `<category>` lives at `packages/ui/src/co
 
 Names a consumer never imports still read the same in every component:
 
-| Thing                                            | Name                                                               | Example                                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Function bound to an event                       | `on<Event>`, the event spelled as Vue compiles the listener        | `onClick`, `onKeydown`, `onPointerdown`, `onFocusout`, `onTriggerKeydown` — never `handleClick`, `onKeyDown` |
-| Template ref to an element or component instance | `<thing>El`, a list `<thing>Els`                                   | `triggerEl`, `panelEl`, `optionEls` — never `triggerRef` or a bare `trigger`                                 |
-| Injection key                                    | `<Component>[<Part>]InjectionKey`, `Symbol('<Component>[<Part>]')` | `TableRowGroupInjectionKey` (see [`composables.md`](./composables.md))                                       |
-| Component-local CSS variable                     | `--<component>-<part>-<property>`, full words                      | `--trace-span-width`, `--card-grid-columns` — never `--row`, `--cols`, `--panel-h`                           |
-| Private helper folder                            | `lib/`                                                             | `chart/lib/scale.ts` — never `_lib/`, `_helpers/`, `utils/` or `data/`                                       |
+| Thing | Name | Example |
+| --- | --- | --- |
+| Function bound to an event | `on<Event>`, the event spelled as Vue compiles the listener | `onClick`, `onKeydown`, `onPointerdown`, `onFocusout`, `onTriggerKeydown` — never `handleClick`, `onKeyDown` |
+| Template ref to an element or component instance | `<thing>El`, a list `<thing>Els` | `triggerEl`, `panelEl`, `optionEls` — never `triggerRef` or a bare `trigger` |
+| Injection key | `<Component>[<Part>]InjectionKey`, `Symbol('<Component>[<Part>]')` | `TableRowGroupInjectionKey` (see [`composables.md`](./composables.md)) |
+| Component-local CSS variable | `--<component>-<part>-<property>`, full words | `--trace-span-width`, `--card-grid-columns` — never `--row`, `--cols`, `--panel-h` |
+| Private helper folder | `lib/` | `chart/lib/scale.ts` — never `_lib/`, `_helpers/`, `utils/` or `data/` |
 
 `src/utils/` holds plain functions only (the public `./utils/*` exports and shared helpers), in TypeScript; anything PascalCase is a component and lives under `src/components/`.
 
@@ -107,9 +107,9 @@ Every `<script setup lang="ts">` reads top-to-bottom in this fixed order. Omit a
 ## Enforcement
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** already enforces `defineOptions.name` = PascalCase(spec name) and the folder/testid derivation; a `.vue` off-layout is blocked at write.
-- **`vue/block-order`** (ESLint) keeps SFC blocks ordered; the `<script setup>` internal order is checked by the component-scaffolder skeleton and `echo-reporter`.
-- The component-scaffolder writes the layout and the section order verbatim from the skeleton in [`component-scaffold`](../skills/component-scaffold/SKILL.md); this rule is the human-readable form of that skeleton. See also [`COMPONENT_REQUIREMENTS.md`](../docs/COMPONENT_REQUIREMENTS.md) § "Component Structure Order".
+- **`vue/block-order`** (ESLint) keeps SFC blocks ordered; no gate checks the internal order of `<script setup>`: new components get it from the scaffold skeleton, the `echo-reporter` agent and review look at it, and some older files (`button.vue` puts its variant types first) still differ. Fix the order when you touch one.
+- The component-scaffolder writes the layout and the section order verbatim from the skeleton in [`component-scaffold`](../skills/component-scaffold/SKILL.md); this rule is the human-readable form of that skeleton.
 
 ## Why this rule exists
 
-`COMPONENT_REQUIREMENTS.md` described the structure order as prose in a long document; it bound nothing, so new components arranged their scripts however the author happened to. A fixed layout + fixed order is what lets a reader (or `validate-spec-compliance`) find `defineModel` or the `data-testid` fallback in the same place in every file, and what lets the component-scaffolder emit a skeleton that never has to be rearranged in review.
+A fixed layout + fixed order is what lets a reader (or `validate-spec-compliance`) find `defineModel` or the `data-testid` fallback in the same place in every file, and what lets the component-scaffolder emit a skeleton that never has to be rearranged in review.

@@ -2,7 +2,7 @@
 name: asset-create
 description: Contributor workflow for adding or changing a visual asset in Azion UI (product visual, scene, diagram, backdrop, brand mark; illustrations are deprecated). Picks the kind, builds it from the shared visual-language parts, registers it and regenerates the catalog so Marketing › Assets, catalog.json and the MCP list it.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-27
 scope: ui
 enforced_by: [review]
 ---
@@ -34,27 +34,29 @@ scene and a diagram come out as one family. Illustrations are deprecated: never 
    Replacing an illustration: add it to `ILLUSTRATION_REPLACEMENTS` in `scripts/build-catalog.mjs`.
 3. **Build from the shared parts.**
 
-   | Kind           | Where                                                                                                     | Registry                                                                                                                       | Built from                                                                                                                                       |
-   | -------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | Kind | Where | Registry | Built from |
+   | --- | --- | --- | --- |
    | Product visual | `packages/ui/src/assets/visuals/<name>-widget.vue` (screen) or `-fragment.vue` | `console-mockup/registry.ts` (`consoleMockupScreens` / `consoleMockupFragments`), `plates.ts` and the `ConsoleMockupName` type | Real Azion UI components inside the mockup shell, a `hovered`-driven beat (`useMockupFrames`) whose last frame is the still picture, sample data |
-   | Scene          | `packages/ui/src/assets/scenes/<name>/`                                                                   | `assets/scene-registry.ts`, the `./assets/<name>` export, `SCENE_ITEMS` in `scripts/build-catalog.mjs`                         | Product visuals and components, scripted moves, `active` replay                                                                                  |
-   | Diagram        | `packages/ui/src/assets/diagrams/<name>.ts`                                                               | `diagrams/registry.ts`                                                                                                         | Node and edge data with an `ariaLabel`                                                                                                           |
-   | Backdrop       | `Texture` variant, `NetworkMap`, globe                                                                    | `BACKDROP_ITEMS` in `scripts/build-catalog.mjs`                                                                                | Theme ink, ambient motion only                                                                                                                   |
-   | Brand mark     | `packages/ui/src/assets/logos/<group>/` and `brands/`                                                     | `brands/registry.ts`                                                                                                           | The owner's artwork, theme-aware variants                                                                                                        |
+   | Scene | `packages/ui/src/assets/scenes/<name>/` | `assets/scene-registry.ts`, the `./assets/<name>` export, `SCENE_ITEMS` in `scripts/build-catalog.mjs` | Product visuals and components, scripted moves, `active` replay |
+   | Diagram | `packages/ui/src/assets/diagrams/<name>.ts` | `diagrams/registry.ts` | Node and edge data with an `ariaLabel` |
+   | Backdrop | `Texture` variant, `NetworkMap`, globe | `BACKDROP_ITEMS` in `scripts/build-catalog.mjs` | Theme ink, ambient motion only |
+   | Brand mark | `packages/ui/src/assets/logos/<group>/` and `brands/` | `brands/registry.ts` | The owner's artwork, theme-aware variants |
    - Colors from theme roles only; no hex, no `rgb()`.
    - Motion from `animate-*` and the `duration-*` / `ease-*` tokens, `transform` and `opacity` only,
      with a `motion-reduce:*` escape that lands on the final beat.
    - Sample data from `rules/azion-ui-example-data.md`.
 
 4. **Register and regenerate.** Add the name to the registry, then run
-   `pnpm --filter @aziontech/ui build:catalog`. Commit `catalog.json`, `catalog/` and `llms/`.
+   `pnpm --filter @aziontech/ui build:catalog` to check the asset is listed. Do not commit
+   `catalog.json`, `catalog/` or `llms/`: they are derived, and `pnpm sync:base` settles them on the
+   base after merge.
 5. **Check.** Render it in light, dark, `motion="play"` (it must move on a phone as well as with a
    mouse) and `motion="still"` (the last beat, used for PDF and slides), at the smallest size a section
    shows it. Run the asset's tests (`illustration.test.ts`, `console-mockup.test.ts`, the
    scene's own test) and the visual suite for the pages that use it.
 6. **Review.** The `ui-craft` review applies to product visuals and scenes like any component.
 
-## Never
+## Don't
 
 - Add an illustration, or draw console UI as SVG.
 - Hand-draw a control, chart or table that Azion UI has as a component.

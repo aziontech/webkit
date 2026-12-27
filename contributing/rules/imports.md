@@ -13,14 +13,14 @@ Every Azion UI component is published under a **flat, single-segment public name
 
 > The export is **flat**: `@aziontech/ui/<name>`. **Never** with a category prefix (`@aziontech/ui/feedback/skeleton`). The category lives in the folder (`src/components/<category>/<name>/`) and in the `title` of its `examples.json` (`Components/<Category>/<Name>`), not in the public name.
 
-| Concern                          | Correct                                             | Forbidden                                 |
-| -------------------------------- | --------------------------------------------------- | ----------------------------------------- |
-| `package.json#exports` key       | `"./skeleton"`                                      | `"./feedback/skeleton"`                   |
-| `package.json#exports` value     | `"./src/components/feedback/skeleton/skeleton.vue"` | — (folder keeps the category)             |
-| Consumer / example / spec import | `@aziontech/ui/skeleton`                            | `@aziontech/ui/feedback/skeleton`         |
-| Source folder                    | `src/components/feedback/skeleton/skeleton.vue`     | `src/components/skeleton/skeleton.vue`    |
-| Examples folder                  | `packages/ui/examples/skeleton/`                    | `packages/ui/examples/feedback/skeleton/` |
-| `examples.json` `title`          | `Components/Feedback/Skeleton`                      | `Azion UI/Feedback/Skeleton`              |
+| Concern | Correct | Forbidden |
+| --- | --- | --- |
+| `package.json#exports` key | `"./skeleton"` | `"./feedback/skeleton"` |
+| `package.json#exports` `default` | `"./src/components/feedback/skeleton/skeleton.vue"` | — (folder keeps the category) |
+| Consumer / example / spec import | `@aziontech/ui/skeleton` | `@aziontech/ui/feedback/skeleton` |
+| Source folder | `src/components/feedback/skeleton/skeleton.vue` | `src/components/skeleton/skeleton.vue` |
+| Examples folder | `packages/ui/examples/skeleton/` | `packages/ui/examples/feedback/skeleton/` |
+| `examples.json` `title` | `Components/Feedback/Skeleton` | `Azion UI/Feedback/Skeleton` |
 
 ## Why
 
@@ -35,8 +35,12 @@ When adding or migrating a component named `<name>` in category `<category>`:
 1. **Source** lives at `packages/ui/src/components/<category>/<name>/<name>.vue`.
 2. **Export** in `packages/ui/package.json#exports` is the flat key:
    ```jsonc
-   "./<name>": "./src/components/<category>/<name>/<name>.vue"
+   "./<name>": {
+     "types": "./types/components/<category>/<name>/<name>.vue.d.ts",
+     "default": "./src/components/<category>/<name>/<name>.vue"
+   }
    ```
+   Write the source target and run `pnpm --filter @aziontech/ui build:exports`, which adds the `types` line.
 3. **Examples** live at `packages/ui/examples/<name>/` (one `.vue` per example plus `examples.json` with `component: '<name>'` and `title: 'Components/<Category>/<PascalName>'`); the docs site and the visual suite pick them up from there.
 4. **Every import** (in the examples, the spec's `## Usage` block, and any consumer) is `@aziontech/ui/<name>`.
 
@@ -50,10 +54,10 @@ A few export keys have two segments on purpose. The first segment is a **namespa
 
 The two marketing categories follow the flat rule like every other category; only their docs navigation is grouped under one `Marketing` node.
 
-| Category                  | Source folder                      | Export / import                       | Examples `title`                         |
-| ------------------------- | ---------------------------------- | ------------------------------------- | ---------------------------------------- |
-| `marketing` (elements)    | `src/components/marketing/<name>/` | `"./<name>"` · `@aziontech/ui/<name>` | `Components/Marketing/Elements/<Pascal>` |
-| `section` (page sections) | `src/components/section/<name>/`   | `"./<name>"` · `@aziontech/ui/<name>` | `Components/Marketing/Sections/<Pascal>` |
+| Category | Source folder | Export / import | Examples `title` |
+| --- | --- | --- | --- |
+| `marketing` (elements) | `src/components/marketing/<name>/` | `"./<name>"` · `@aziontech/ui/<name>` | `Components/Marketing/Elements/<Pascal>` |
+| `section` (page sections) | `src/components/section/<name>/` | `"./<name>"` · `@aziontech/ui/<name>` | `Components/Marketing/Sections/<Pascal>` |
 
 - A page section's `<name>` is the `_id` the marketing site writes in a page's `sections[]` JSON, so the `_id` and the import subpath are the same string (see [`SECTIONS.md`](../docs/SECTIONS.md)).
 - The `<name>` is unique across every category (`.specs/<name>.md` is a flat folder): `sections/customer-use-cases-section` and a future `content/customer-use-cases-section` cannot coexist.

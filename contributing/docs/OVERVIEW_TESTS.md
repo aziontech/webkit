@@ -1,3 +1,5 @@
+> **Historical snapshot (July 2026).** Kept for the reasons it records, not as a reference. Today's sources: [`testing.md`](../rules/testing.md) for what a test covers, [`CI.md`](./CI.md) for the four stages, [`governance.yml`](../../.github/workflows/governance.yml) for the jobs.
+
 # Test Architecture — Overview
 
 > **@aziontech/ui monorepo** · snapshot of July 2026, visual layer updated November 2026
@@ -7,12 +9,12 @@
 
 Azion UI ships **two complementary test layers**, both running in **real Chromium** (never jsdom):
 
-| Layer                    | Tooling                                                                          | DOM                                                                    | Owns                                                                                   | CI workflow                                                                                    |
-| ------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **1. Functional / unit** | Vitest 4 browser mode + Playwright                                               | Unstyled by default; styled when a suite imports `src/test/reflow.css` | Behavior, structure, events, v-model, ARIA, structural a11y                            | `package-azion-ui-test.yml` (4 shards)                                                         |
-| **2. Visual regression** | Playwright `toHaveScreenshot` (`apps/visual`) over the built docs site and demos | Fully styled (theme + Tailwind)                                        | Pixels, layout, color, typography — light/dark at 1280 and 390 px (sampled matrix, §3) | `governance.yml` → `visual` (4 shards, Playwright image); baselines via `visual-baselines.yml` |
+| Layer | Tooling | DOM | Owns | CI workflow |
+| --- | --- | --- | --- | --- |
+| **1. Functional / unit** | Vitest 4 browser mode + Playwright | Unstyled by default; styled when a suite imports `src/test/reflow.css` | Behavior, structure, events, v-model, ARIA, structural a11y | `governance.yml` → `tests` (4 shards) |
+| **2. Visual regression** | Playwright `toHaveScreenshot` (`apps/visual`) over the built docs site and demos | Fully styled (theme + Tailwind) | Pixels, layout, color, typography — light/dark at 1280 and 390 px (sampled matrix, §3) | `governance.yml` → `visual` (4 shards, Playwright image); baselines via `visual-baselines.yml` |
 
-Current numbers: **67 component test suites · 1362 tests passing · 1 skipped · ~97% of in-scope component roots covered** — over a library of ~150 components (roots + sub-components).
+Numbers in July 2026: **67 component test suites · 1362 tests passing · 1 skipped · ~97% of in-scope component roots covered** — over a library of ~150 components (roots + sub-components).
 
 The split is deliberate: **units prove it works, visual proves it looks right.** Neither layer pretends to do the other's job.
 
@@ -65,24 +67,24 @@ Two ideas hold this together:
 
 jsdom silently no-ops exactly the APIs component behavior depends on. A suite that passes there is a false positive for the things that break in production:
 
-| Capability                              | jsdom        | Real Chromium |
-| --------------------------------------- | ------------ | ------------- |
-| `focus()` / `document.activeElement`    | no-op        | real          |
-| Layout / `getBoundingClientRect`        | zeros        | real          |
-| `<Teleport>` content in `document.body` | not surfaced | real          |
-| Keyboard navigation / focus trap        | fake         | real          |
-| Scroll-lock, overlay dismissal          | fake         | real          |
+| Capability | jsdom | Real Chromium |
+| --- | --- | --- |
+| `focus()` / `document.activeElement` | no-op | real |
+| Layout / `getBoundingClientRect` | zeros | real |
+| `<Teleport>` content in `document.body` | not surfaced | real |
+| Keyboard navigation / focus trap | fake | real |
+| Scroll-lock, overlay dismissal | fake | real |
 
 Consequence: **no mocks for layout, positioning, focus, or `<Teleport>` — ever.** If a test "needs" one of those mocks, the test is wrong.
 
 ### 2.2 The stack
 
-| Piece         | File                            | What it does                                                                                                                                                                     |
-| ------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runner config | `packages/ui/vitest.config.ts`  | Vitest **4.1.9** browser mode: `provider: playwright()` (v4 factory), `headless: true`, single `chromium` instance, `retry: 2` in CI (0 local), includes `src/**/*.test.{ts,js}` |
-| Global setup  | `packages/ui/src/test/setup.ts` | `cleanup()` after each test + **anchor-navigation guard** (prevents `<a href>` clicks from tearing down the test iframe, while `@click` handlers still fire)                     |
-| A11y helper   | `packages/ui/src/test/axe.ts`   | `expectNoA11yViolations(container)` — runs **axe-core 4.10** and asserts zero violations                                                                                         |
-| Coverage      | `vitest.config.ts` → `coverage` | V8 provider, `text` + `lcov`, **reporting-only** (no gate yet); measures `src/components/**`, excludes tests, `.figma.ts`, barrels, presets                                      |
+| Piece | File | What it does |
+| --- | --- | --- |
+| Runner config | `packages/ui/vitest.config.ts` | Vitest **4.1.9** browser mode: `provider: playwright()` (v4 factory), `headless: true`, single `chromium` instance, `retry: 2` in CI (0 local), includes `src/**/*.test.{ts,js}` |
+| Global setup | `packages/ui/src/test/setup.ts` | `cleanup()` after each test + **anchor-navigation guard** (prevents `<a href>` clicks from tearing down the test iframe, while `@click` handlers still fire) |
+| A11y helper | `packages/ui/src/test/axe.ts` | `expectNoA11yViolations(container)` — runs **axe-core 4.10** and asserts zero violations |
+| Coverage | `vitest.config.ts` → `coverage` | V8 provider, `text` + `lcov`, **reporting-only** (no gate yet); measures `src/components/**`, excludes tests, `.figma.ts`, barrels, presets |
 
 ### 2.3 Anatomy of a component test
 
@@ -128,18 +130,18 @@ Conventions that matter:
 
 Fixed by [`contributing/rules/testing.md`](../rules/testing.md); this is the **floor**, not the ceiling:
 
-| #   | Surface          | Assertion                                                                   |
-| --- | ---------------- | --------------------------------------------------------------------------- |
-| 1   | Render           | mounts; `data-testid` fallback present; consumer override wins              |
-| 2   | Props / variants | each `variant` / `size` / … maps to its `data-*` attribute                  |
-| 3   | Events           | every spec'd event fires with the right payload on real user action         |
-| 4   | Suppression      | `disabled` / `loading` / `readonly` → action **not** emitted                |
-| 5   | v-model          | drive the input, assert `update:modelValue` with the exact value            |
-| 6   | ARIA             | `role`, `aria-expanded`, `aria-busy`, `aria-selected`… as declared          |
-| 7   | a11y             | `expectNoA11yViolations` on default render + semantically-distinct variants |
-| 8   | Composition      | context-aware sub-component reflects/drives the root's `provide`/`inject`   |
-| 9   | Overlay          | open/close, `Escape` closes + returns focus, Teleport to body, scroll-lock  |
-| 10  | Recursive        | ≥2-level nesting renders and propagates context                             |
+| # | Surface | Assertion |
+| --- | --- | --- |
+| 1 | Render | mounts; `data-testid` fallback present; consumer override wins |
+| 2 | Props / variants | each `variant` / `size` / … maps to its `data-*` attribute |
+| 3 | Events | every spec'd event fires with the right payload on real user action |
+| 4 | Suppression | `disabled` / `loading` / `readonly` → action **not** emitted |
+| 5 | v-model | drive the input, assert `update:modelValue` with the exact value |
+| 6 | ARIA | `role`, `aria-expanded`, `aria-busy`, `aria-selected`… as declared |
+| 7 | a11y | `expectNoA11yViolations` on default render + semantically-distinct variants |
+| 8 | Composition | context-aware sub-component reflects/drives the root's `provide`/`inject` |
+| 9 | Overlay | open/close, `Escape` closes + returns focus, Teleport to body, scroll-lock |
+| 10 | Recursive | ≥2-level nesting renders and propagates context |
 
 ### 2.5 Unstyled by default, styled on request (and what axe checks)
 
@@ -163,12 +165,12 @@ Fixed by [`contributing/rules/testing.md`](../rules/testing.md); this is the **f
 Playwright serves the built docs site (`apps/docs/dist`) and demos (`apps/demos/dist`) and takes
 screenshots with the real theme CSS. Specs and matrix:
 
-| Spec               | Pages                                                                                                                                                      | Modes                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `examples.spec.ts` | `/example?path=<dir>/<file>`, the first example of every component                                                                                         | light 1280, dark 1280, light 390                                                         |
-| `blocks.spec.ts`   | `/frame/<state>/<id>`, the primary state of every block; every state of `ai/*`                                                                             | light 1280, dark 1280, dark 390; AI blocks light/dark at 320 and 1280 plus right to left |
-| `demos.spec.ts`    | every demo route, plus the flows end to end                                                                                                                | light 1280, dark 1280, dark 390; resource routes also right to left in pt-BR             |
-| `geometry.spec.ts` | styled geometry the unit layer cannot see (table presets, reorder mid-drag beside frozen columns, `OverflowCount` open, `OtpInput` at 320, account pieces) | per test                                                                                 |
+| Spec | Pages | Modes |
+| --- | --- | --- |
+| `examples.spec.ts` | `/example?path=<dir>/<file>`, the first example of every component | light 1280, dark 1280, light 390 |
+| `blocks.spec.ts` | `/frame/<state>/<id>`, the primary state of every block; every state of `ai/*` | light 1280, dark 1280, dark 390; AI blocks light/dark at 320 and 1280 plus right to left |
+| `demos.spec.ts` | every demo route, plus the flows end to end | light 1280, dark 1280, dark 390; resource routes also right to left in pt-BR |
+| `geometry.spec.ts` | styled geometry the unit layer cannot see (table presets, reorder mid-drag beside frozen columns, `OverflowCount` open, `OtpInput` at 320, account pieces) | per test |
 
 Determinism: a fixed clock (2026-11-10 12:00 UTC), `timezoneId: 'UTC'`, `locale: 'en-US'`,
 `reducedMotion: 'reduce'`, `animations: 'disabled'`, fonts awaited, and every request that is not
@@ -183,11 +185,11 @@ and demo routes are picked up from the files; only their baseline is a manual st
 
 ## 4. CI pipelines
 
-### 4.1 Functional suite — `.github/workflows/package-azion-ui-test.yml`
+### 4.1 Functional suite — the `tests` job of `.github/workflows/governance.yml`
 
 ```mermaid
 flowchart LR
-    T["PR / push → dev"] --> CH["changes job<br/>dorny/paths-filter"]
+    T["PR → main, base branch"] --> CH["changes job<br/>dorny/paths-filter"]
     CH -- "packages/ui/**" --> MX["matrix: shard 1–4<br/>fail-fast: false"]
     CH -- "nothing relevant" --> SKIP["skip (gate passes as skipped)"]
     MX --> S1["vitest run --shard=1/4"]
@@ -216,6 +218,50 @@ flowchart LR
 - Runs `pnpm --filter @aziontech/ui test:starter-e2e` ([`CLI.md`](../../packages/ui/docs/toolkit/CLI.md) § End-to-end run against fresh apps): it packs the theme, the icons and Azion UI, scaffolds a create-vite, a create-nuxt and a create-vue app on ESLint 9 from the npm registry, and runs each through `init`, `add`, `diff`, `doctor`, `check`, ESLint, Stylelint, the pre-commit hook, `build` and `check --url`.
 - In the Playwright image, which already holds git and the pinned Chromium that `check --url` opens. On failure it uploads the log and the apps (without `node_modules`, `.nuxt`, `.output` and the tarballs) as the `starter-e2e` artifact.
 - Every night (`nightly.yml`) and by hand (`workflow_dispatch`); never on a pull request and not a required check, because it needs the npm registry and about ten minutes.
+
+`pnpm --filter @aziontech/ui test:starter-e2e` proves the toolkit works the way an app uses it,
+outside the monorepo. It builds the theme, the icons and the catalog, packs `@aziontech/ui`,
+`@aziontech/theme` and `@aziontech/icons` with `pnpm pack`, and in a temporary folder runs three
+apps from their own scaffolders, installing the tarballs and every other package from the npm
+registry:
+
+| Scenario | Scaffolder | What it adds |
+| --- | --- | --- |
+| `vite` | `create-vite@9.3.4 --template vue-ts` | `init` adds ESLint 10 and the Stylelint the running Node takes (18 on Node 24.15 or later); `vue-tsc -b` with the template's options |
+| `nuxt` | `create-nuxt@4.1.1 --template minimal` | `init` edits `nuxt.config`; blocks land in `app/views`; the pages render on the server |
+| `eslint9` | `create-vue@3.22.3 --typescript --router --eslint`, ESLint 9 | `init` keeps ESLint 9 and prints the merge snippet; `noUncheckedIndexedAccess` type-checks |
+
+In each app it runs `init --yes`, the install, `add` for `view/view-table`,
+`detail/detail-resource` and `create/create-drawer`, `diff`, then wires the routes the way the
+`add` output says (a router in a Vite app, a page under `app/pages/` that imports the block in
+Nuxt), `ConfigProvider` and `ToastPlugin`. Then, each step failing the run on a non-zero exit:
+
+1. `doctor` (no `FAIL`) and `check`. In the `eslint9` app, `doctor` runs once before `add` too
+   and must fail `blocks file`, since its routed starter pages came from no block.
+2. `eslint .` and the pre-commit hook's Stylelint command, then a commit through the hook
+   `init` installed, and a second commit with a raw hex colour that the hook must reject.
+3. `npm run build`.
+4. The render: `vite preview`, or the Nuxt server (`node .output/server/index.mjs`), whose HTML
+   must hold `data-block="<id>"` and `<html lang="en">` for each route; then
+   `check --url` over the three routes, which opens them in Chromium through the app's own
+   Playwright.
+
+```bash
+pnpm --filter @aziontech/ui test:starter-e2e                 # all three
+pnpm --filter @aziontech/ui test:starter-e2e --only nuxt     # one, or a comma list
+pnpm --filter @aziontech/ui test:starter-e2e --skip-build --keep --workdir /tmp/e2e
+```
+
+`--skip-build` reuses the built theme, icons and catalog; `--keep` keeps the apps (a failed run
+always keeps them) and `--workdir` puts them in a folder of your choice. It needs Node 24, git,
+network access to the npm registry, and Chromium for Playwright (downloaded on the first run).
+A run takes about ten minutes. The scaffolders are pinned in `SCAFFOLDERS` in the script: raise
+a pin when its template changes, and fix what the new template breaks.
+
+CI runs it every night and by hand in the Playwright image
+([`starter-e2e.yml`](../../.github/workflows/starter-e2e.yml)), which already holds git and
+the pinned Chromium; a failed run uploads its log and the apps as the `starter-e2e` artifact. It
+is not a pull-request check.
 
 ### 4.2 Visual suite — `governance.yml` → `site` + `visual` jobs (+ `visual-baselines.yml` for baselines)
 
@@ -249,41 +295,41 @@ Two mechanisms, verified in CI (`governance.yml` → build job):
 
 ## 6. Enforcement & scaffolding — how the floor stays enforced
 
-| Mechanism                                              | Kind                         | What it does                                                                                                                 |
-| ------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [`contributing/rules/testing.md`](../rules/testing.md) | Rule (source of truth)       | Fixes the browser-mode requirement, the 10-surface floor, and the hard prohibitions                                          |
-| `enforce-test-exists.mjs`                              | Claude Code PostToolUse hook | Warns when a root `.vue` is written without a co-located `<name>.test.ts`                                                    |
-| `component-scaffold` skill                             | Generator                    | Every new component is born with a starter test (render + testid override + axe) that the author expands to the full surface |
-| `validate-references.mjs`                              | Claude Code PreToolUse hook  | Blocks test files whose imports don't resolve (e.g. a vite alias instead of a relative path)                                 |
-| `package-azion-ui-test.yml` gate                       | CI                           | No PR merges with a red shard                                                                                                |
+| Mechanism | Kind | What it does |
+| --- | --- | --- |
+| [`contributing/rules/testing.md`](../rules/testing.md) | Rule (source of truth) | Fixes the browser-mode requirement, the 10-surface floor, and the hard prohibitions |
+| `enforce-test-exists.mjs` | Claude Code PostToolUse hook | Blocks when a root `.vue` is written without a co-located `<name>.test.ts` |
+| `component-scaffold` skill | Generator | Every new component is born with a starter test (render + testid override + axe) that the author expands to the full surface |
+| `validate-references.mjs` | Claude Code PreToolUse hook | Blocks test files whose imports don't resolve (e.g. a vite alias instead of a relative path) |
+| `tests` job of `governance.yml` | CI | No PR merges with a red shard |
 
 ---
 
 ## 7. Command cheat sheet
 
-| Command (repo root)                                                        | What it runs                                                         |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm test:ui`                                                             | full browser-mode suite, headless                                    |
-| `pnpm test:ui:watch`                                                       | watch mode                                                           |
-| `pnpm test:ui:ui`                                                          | Vitest UI with a **headed** browser (debugging)                      |
-| `pnpm test:ui:coverage`                                                    | suite + V8 coverage report (`text` + `lcov`)                         |
-| `pnpm test:visual`                                                         | styled screenshots vs baselines (after `build:docs` + `build:demos`) |
-| `pnpm --filter @aziontech/ui test:browser-firefox` / `test:browser-webkit` | component suite on Firefox / WebKit                                  |
-| `pnpm update:baselines`                                                    | dispatch the baseline workflow for this branch                       |
-| `pnpm --filter @aziontech/ui check:pack`                                   | assert no test file leaks into the npm tarball                       |
+| Command (repo root) | What it runs |
+| --- | --- |
+| `pnpm test:ui` | full browser-mode suite, headless |
+| `pnpm test:ui:watch` | watch mode |
+| `pnpm test:ui:ui` | Vitest UI with a **headed** browser (debugging) |
+| `pnpm test:ui:coverage` | suite + V8 coverage report (`text` + `lcov`) |
+| `pnpm test:visual` | styled screenshots vs baselines (after `build:docs` + `build:demos`) |
+| `pnpm --filter @aziontech/ui test:browser-firefox` / `test:browser-webkit` | component suite on Firefox / WebKit |
+| `pnpm update:baselines` | dispatch the baseline workflow for this branch |
+| `pnpm --filter @aziontech/ui check:pack` | assert no test file leaks into the npm tarball |
 
 ---
 
 ## 8. Design decisions — the "why" in one table
 
-| Decision                                                                                                | Alternative rejected                            | Rationale                                                                                                         |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Vitest **browser mode** (real Chromium)                                                                 | jsdom                                           | jsdom no-ops focus/layout/Teleport — false positives on exactly the behaviors that break in production            |
-| **Example as fixture** (`examples/<name>/*.vue`)                                                        | separate hand-written fixtures                  | docs and tests exercise the same files; drift becomes impossible                                                  |
-| **Unstyled** unit DOM                                                                                   | wiring the Tailwind pipeline into Vitest        | no unit assertion needs pixels; cost (postcss + theme config duplication) buys nothing — pixels are Layer 2's job |
-| axe **structural-only** in units                                                                        | full axe rule set                               | contrast/target-size without real CSS would mislead; structural rules caught every real defect so far             |
-| **Snapshots of the built docs site and demos**, one container image                                     | visual SaaS (Chromatic etc.) / per-OS baselines | self-hosted, zero external service; one image for local and CI removes font-rasterization noise                   |
-| **Sampled matrix** (first example per component, primary block state, all AI-block states, demo routes) | every example × every mode                      | ~900 screenshots keep the run CI-sized; the geometry spec adds targeted shots where layout is fragile             |
-| **4-shard CI matrix** + retry 2                                                                         | single job                                      | ~150-component suite parallelizes; retries absorb browser-launch flakes without hiding real failures              |
-| Coverage **reporting-only**                                                                             | coverage gate                                   | signal first, ratchet later — the functional floor (10 surfaces) is the real gate                                 |
-| Tests co-located, published-excluded                                                                    | separate `__tests__/` tree                      | test lives with the component it proves; `files` negation + `check:pack` keep npm clean                           |
+| Decision | Alternative rejected | Rationale |
+| --- | --- | --- |
+| Vitest **browser mode** (real Chromium) | jsdom | jsdom no-ops focus/layout/Teleport — false positives on exactly the behaviors that break in production |
+| **Example as fixture** (`examples/<name>/*.vue`) | separate hand-written fixtures | docs and tests exercise the same files; drift becomes impossible |
+| **Unstyled** unit DOM | wiring the Tailwind pipeline into Vitest | no unit assertion needs pixels; cost (postcss + theme config duplication) buys nothing — pixels are Layer 2's job |
+| axe **structural-only** in units | full axe rule set | contrast/target-size without real CSS would mislead; structural rules caught every real defect so far |
+| **Snapshots of the built docs site and demos**, one container image | visual SaaS (Chromatic etc.) / per-OS baselines | self-hosted, zero external service; one image for local and CI removes font-rasterization noise |
+| **Sampled matrix** (first example per component, primary block state, all AI-block states, demo routes) | every example × every mode | ~900 screenshots keep the run CI-sized; the geometry spec adds targeted shots where layout is fragile |
+| **4-shard CI matrix** + retry 2 | single job | ~150-component suite parallelizes; retries absorb browser-launch flakes without hiding real failures |
+| Coverage **reporting-only** | coverage gate | signal first, ratchet later — the functional floor (10 surfaces) is the real gate |
+| Tests co-located, published-excluded | separate `__tests__/` tree | test lives with the component it proves; `files` negation + `check:pack` keep npm clean |

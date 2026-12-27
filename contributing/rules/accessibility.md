@@ -111,4 +111,4 @@ checks it, and the `keyboard` check of the styled visual suite drives it over ev
 
 ## Why this rule exists
 
-Accessibility lived as a "Best Practices" prose section in `COMPONENT_REQUIREMENTS.md`, and the ESLint a11y plugin caught only the static ~40% (missing `alt`, bad `role`). Focus trapping, restore-on-close, the keyboard map, and `useId` associations (the behavioural 60%) were left to whoever built the component. Making them a per-component contract (declared in the spec, implemented in the component, checked by `axe` in the test layer) is what lets a consumer trust every Azion UI component in a WCAG-audited app.
+The ESLint a11y plugin catches only the static ~40% (missing `alt`, bad `role`). Focus trapping, restore-on-close, the keyboard map, and `useId` associations (the behavioural 60%) need a contract. Making them a per-component contract (declared in the spec, implemented in the component, checked by `axe` in the test layer) is what lets a consumer trust every Azion UI component in a WCAG-audited app.

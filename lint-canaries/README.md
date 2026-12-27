@@ -2,10 +2,10 @@
 
 Every fixture in this directory **violates exactly one configured lint rule on purpose** and is expected to **keep failing** that rule. The runner inverts the usual logic:
 
-| Fixture behavior          | Canary result                           |
-| ------------------------- | --------------------------------------- |
-| still fails its lint rule | ✅ pass                                 |
-| lints clean               | ❌ **fail — someone weakened the lint** |
+| Fixture behavior | Canary result |
+| --- | --- |
+| still fails its lint rule | ✅ pass |
+| lints clean | ❌ **fail — someone weakened the lint** |
 
 If a fixture stops failing, a rule in [`eslint.config.js`](../eslint.config.js), [`.stylelintrc.json`](../.stylelintrc.json), [`.oxfmtrc.json`](../.oxfmtrc.json) or [`commitlint.config.js`](../commitlint.config.js) was relaxed/removed — or a dependency bump changed the rule's behavior. Either way CI stops so a human decides.
 
@@ -36,7 +36,7 @@ lint-canaries/
     typescript/           # §4 — @typescript-eslint/*, unused-imports/no-unused-vars
     import-hygiene/       # §5 — simple-import-sort/*, import/*, unused-imports/no-unused-imports
     clean-code/           # §6 — no-console, no-debugger, prefer-const
-    Azion UI/               # azion-ui/* rules from the package ESLint plugin (no-physical-direction, its gradient case, prefer-table-cell-category, require-input-group-field)
+    azion-ui/             # azion-ui/* rules from the package ESLint plugin (no-physical-direction, its gradient case, prefer-table-cell-category, require-input-group-field)
     blocks/               # blocks/no-literal-copy, the repo rule over packages/ui/blocks (F12-LB-1)
   stylelint/              # §7 — one .css per rule
   oxfmt/                  # §8 — files that must stay "unformatted"

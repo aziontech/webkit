@@ -23,15 +23,15 @@ components, and the docs site.
 
 Starting point, measured on 2026-11-20 (`feat/webkit-ai-ready`):
 
-| Measure                                              | Value                                    |
-| ---------------------------------------------------- | ---------------------------------------- |
-| Component `.vue` files                               | 549                                      |
-| Component files over 400 lines / over 800 lines      | 42 / 9 (largest: `data-table.vue`, 2175) |
-| Component files with a source line over 1500 chars   | 11                                       |
-| Components that write the link and button root twice | 6                                        |
-| Component files that inspect slot vnodes themselves  | 7                                        |
-| Block `.vue` files / total lines                     | 412 / 108,129                            |
-| Block files over 400 lines                           | 102 (largest variant: 1846)              |
+| Measure | Value |
+| --- | --- |
+| Component `.vue` files | 549 |
+| Component files over 400 lines / over 800 lines | 42 / 9 (largest: `data-table.vue`, 2175) |
+| Component files with a source line over 1500 chars | 11 |
+| Components that write the link and button root twice | 6 |
+| Component files that inspect slot vnodes themselves | 7 |
+| Block `.vue` files / total lines | 412 / 108,129 |
+| Block files over 400 lines | 102 (largest variant: 1846) |
 
 ## 2. How decisions are made (no owner question)
 
@@ -65,14 +65,14 @@ updates the spec, the examples, `MIGRATION_V6.md` and the `v6*.json` maps in the
 
 ### 3.1 File and function size
 
-| Unit                                   | Limit                     |
-| -------------------------------------- | ------------------------- |
-| Component `.vue` (whole file)          | 400 lines                 |
-| `<script setup>` of one `.vue`         | 200 lines                 |
-| Composable or `lib/` module            | 300 lines                 |
-| Function                               | 60 lines, complexity 12   |
-| Source line (class strings included)   | 200 characters            |
-| Block page file / block variant file   | 400 lines / 120 lines     |
+| Unit | Limit |
+| --- | --- |
+| Component `.vue` (whole file) | 400 lines |
+| `<script setup>` of one `.vue` | 200 lines |
+| Composable or `lib/` module | 300 lines |
+| Function | 60 lines, complexity 12 |
+| Source line (class strings included) | 200 characters |
+| Block page file / block variant file | 400 lines / 120 lines |
 | Props on one root / models on one root | 20 / 5, see 3.4 when over |
 
 Reference: shadcn's largest component file is under 800 lines, and Cloudscape splits its table
@@ -155,7 +155,7 @@ shadcn is extended by editing the copied file; Cloudscape hardly at all. Azion U
 package, so the extension points are part of the contract:
 
 1. The consumer `class` merges onto the root, and wins.
-2. Every part of the anatomy carries `data-slot="<part>"`, so an app can style it from outside.
+2. Every part of the anatomy carries `data-slot` with its own full name (`table-row`, `select-item`), so an app can style it from outside.
 3. Every region an app may want to replace is a slot with the default content inside it.
 4. Every public part is importable on its own.
 5. `<Component>Props` and each variant union are exported.
@@ -186,13 +186,13 @@ option labels this way). Two paths replace it:
 Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable take
 the same state surface, rendered by the component (`component-states.md`):
 
-| State        | Prop                             | Event       |
-| ------------ | -------------------------------- | ----------- |
-| Loading      | `loading`                        |             |
-| Failed       | `error` (the message)            | `retry`     |
-| More to load | `moreRows`, `loadingMore`        | `load-more` |
-| No data      | `emptyTitle`, `emptyDescription` |             |
-| No match     | `noMatch`                        |             |
+| State | Prop | Event |
+| --- | --- | --- |
+| Loading | `loading` | |
+| Failed | `error` (the message) | `retry` |
+| More to load | `moreRows`, `loadingMore` | `load-more` |
+| No data | `emptyTitle`, `emptyDescription` | |
+| No match | `noMatch` | |
 
 Cloudscape has this as `statusType` and `onLoadItems`; shadcn leaves it to the app. We take
 Cloudscape's coverage with our prop names. The component still fetches nothing.
@@ -260,17 +260,17 @@ one still listed fails until `--prune` removes it, and an exception is an `accep
 `CQ-<n>` reason. The three share one engine, `scripts/lib/code-quality.mjs`, which
 `node scripts/generate-code-quality-report.mjs` also runs to write the phase 0 page.
 
-| Gate                      | Checks                                                                                                                                             | State            |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `check:maintainability`   | Every limit in 3.1 (lines, function length, complexity, line length, props, models)                                                                | gate and CI step |
-| `check:duplication`       | Cloned code in components and in one block; logic two blocks copy                                                                                  | gate and CI step |
-| `check:look-alikes`       | Components that do the same job and neither uses the other; a shared private part counts as reuse                                                  | gate and CI step |
-| `check:extension`         | 3.5: `data-slot` on parts, exported props types, exported context                                                                                  | gate and CI step |
-| `check:slot-reading`      | 3.6: no slot walking outside the shared modules, no reading the vnode's own listeners, no `compareDocumentPosition` sort outside `useItemRegistry` | gate and CI step |
-| `check:contracts`         | 3.6 to 3.10: list data prop and states, hand-made `aria-live`, `disabledReason`, roles for native elements                                         | gate and CI step |
-| `check:assertions`        | 3.11: no `as never` or `as unknown as` (only `undefined as never` for an unbound model), assertion count                                           | gate and CI step |
-| `check:blocks` (extended) | 3.12: variant size, variant imports its block, no repeated template; the consumer lint on every local file                                         | gate and CI step |
-| `check:unused` (root)     | No unused file, export or dependency (knip)                                                                                                        | gate and CI step |
+| Gate | Checks | State |
+| --- | --- | --- |
+| `check:maintainability` | Every limit in 3.1 (lines, function length, complexity, line length, props, models) | gate and CI step |
+| `check:duplication` | Cloned code in components and in one block; logic two blocks copy | gate and CI step |
+| `check:look-alikes` | Components that do the same job and neither uses the other; a shared private part counts as reuse | gate and CI step |
+| `check:extension` | 3.5: `data-slot` on parts, exported props types, exported context | gate and CI step |
+| `check:slot-reading` | 3.6: no slot walking outside the shared modules, no reading the vnode's own listeners, no `compareDocumentPosition` sort outside `useItemRegistry` | gate and CI step |
+| `check:contracts` | 3.6 to 3.10: list data prop and states, hand-made `aria-live`, `disabledReason`, roles for native elements | gate and CI step |
+| `check:assertions` | 3.11: no `as never` or `as unknown as` (only `undefined as never` for an unbound model), assertion count | gate and CI step |
+| `check:blocks` (extended) | 3.12: variant size, variant imports its block, no repeated template; the consumer lint on every local file | gate and CI step |
+| `check:unused` (root) | No unused file, export or dependency (knip) | gate and CI step |
 
 Rule files change in the same lanes: `component-structure.md` (limits, the split by feature),
 `styling.md` (grouped class lines), `composables.md` (feature composables), `compound-api.md`
@@ -280,14 +280,14 @@ rule for 3.12.
 
 ## 5. How the run goes
 
-| Phase | What                                                                                                                                                             | Runs                    |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 0     | **Measure.** A script scores every component and block against section 3 and writes one JSON and one page. This is the work list; nothing is fixed by hand list. | One agent               |
-| 1     | **Foundations.** The gates of section 4 with their baselines, the shared primitives (`use-announcer`, `use-item-registry`), the rule edits.                      | One agent, alone        |
-| 2     | **Internal refactor.** Sections 3.1 to 3.3 and 3.11, no public API change. One lane per category folder; the nine largest components get a lane each.            | Parallel                |
-| 3     | **API work.** Sections 3.4 to 3.10: spec first (version bump, `spec-reviewer`), then code, test, examples, migration map.                                        | Parallel, after phase 2 |
-| 4     | **Blocks.** Section 3.12, one lane per block group.                                                                                                              | Parallel, after phase 3 |
-| 5     | **Verify.** Full gates, browser suite on three engines, visual suite, size and performance budgets, then the phase-0 script again.                               | One agent               |
+| Phase | What | Runs |
+| --- | --- | --- |
+| 0 | **Measure.** A script scores every component and block against section 3 and writes one JSON and one page. This is the work list; nothing is fixed by hand list. | One agent |
+| 1 | **Foundations.** The gates of section 4 with their baselines, the shared primitives (`use-announcer`, `use-item-registry`), the rule edits. | One agent, alone |
+| 2 | **Internal refactor.** Sections 3.1 to 3.3 and 3.11, no public API change. One lane per category folder; the nine largest components get a lane each. | Parallel |
+| 3 | **API work.** Sections 3.4 to 3.10: spec first (version bump, `spec-reviewer`), then code, test, examples, migration map. | Parallel, after phase 2 |
+| 4 | **Blocks.** Section 3.12, one lane per block group. | Parallel, after phase 3 |
+| 5 | **Verify.** Full gates, browser suite on three engines, visual suite, size and performance budgets, then the phase-0 script again. | One agent |
 
 Order inside each phase: worst score first.
 
@@ -311,17 +311,54 @@ For the whole item:
 
 ## 7. What the earlier comparison found, and where it is fixed
 
-| Finding (Button, Select, Table against shadcn and Cloudscape) | Section    |
-| ------------------------------------------------------------- | ---------- |
-| Button writes its template twice                              | 3.3        |
-| Button's styles are one 5,000-character line                  | 3.3        |
-| Select reads slot vnodes to learn labels                      | 3.6        |
-| Select has no loading, error or load-more state               | 3.7        |
-| DataTable is one 2,175-line file, 31 props, 11 models         | 3.1 to 3.4 |
-| No screen-reader announcement for loading, sort, selection    | 3.8        |
-| No "why is this disabled"                                     | 3.9        |
-| Table is built from `div`s with roles                         | 3.10       |
+| Finding (Button, Select, Table against shadcn and Cloudscape) | Section |
+| --- | --- |
+| Button writes its template twice | 3.3 |
+| Button's styles are one 5,000-character line | 3.3 |
+| Select reads slot vnodes to learn labels | 3.6 |
+| Select has no loading, error or load-more state | 3.7 |
+| DataTable is one 2,175-line file, 31 props, 11 models | 3.1 to 3.4 |
+| No screen-reader announcement for loading, sort, selection | 3.8 |
+| No "why is this disabled" | 3.9 |
+| Table is built from `div`s with roles | 3.10 |
 
 Inline cell editing, multi-column sort and grouped column headers are new features, not code
 quality. They are not part of this item; after it, each is a companion part or a composable
 (3.4), which is what makes them cheap to add.
+
+## What checks motion
+
+- The mandatory `motion-reduce:*` escape overlaps the shipped `azion-ui-accessibility` rule (motion is
+  an a11y concern) and is verified at runtime by the `azion-ui-verifier` agent (it exercises
+  `prefers-reduced-motion`).
+- The no-external-lib constraint holds because the forbidden packages are never installed: an import
+  fails the build.
+- The token discipline (no hardcoded ms / inline `cubic-bezier` / layout-prop animation) is the
+  `/azion-ui-motion-polish` review pass; where a stylelint rule can catch a raw `cubic-bezier(` or a
+  bare `transition: all`, wire it as the mechanical floor. Suggestion is not the ceiling: what a lint
+  can block, block.
+
+- What CI checks on the library itself: `no-hardcoded-motion` in `lint:quality` (numeric
+  `duration-150`, arbitrary timing, unknown `animate-*` names, a missing `motion-reduce:`);
+  `no-unowned-element` (an owned animation such as `animate-spin` or `animate-shimmer` used outside
+  its component); `test/standards/motion-usage.test.mjs` (every name is catalogued and used, every
+  entrance has its exit, a loop is only used by a live or pausable part, `page-enter` only on a
+  `<main>`, `content-enter` never on first paint, a tab switch in a block, an example or an app
+  slides by the tab order); the theme's `motion-catalog.test.mjs` (every
+  animation runs a keyframe that moves, nothing animates to `auto` or a layout property); and the
+  docs smoke test, which plays every sample on the Motion page and fails one that does not move.
+
+### Known `no-hardcoded-motion` gaps (review still owns these)
+
+The lint is a heuristic over class and style strings; one shape is known to slip past it and
+stay a review concern:
+
+- **The `motion-reduce:` pairing check reads only the static `class` attribute**: when the escape
+  lives in a coexisting bound `:class` fragment, the static-side motion class is flagged even
+  though the element is correctly paired.
+
+## Lint checks the package runs on itself
+
+`no-clock-in-setup` is an internal check, not a rule the plugin exports: it flags `Date.now()` and an argument-less `new Date()` read while a component renders (at setup, in a `computed` getter or in a template expression), because the server and the browser then render different text. A read in `onMounted`, a watcher or an event handler passes. It guards Azion UI's own copyable code: `scripts/check-authoring.mjs` runs it over `blocks` and `examples`, which count sample dates from a fixed reference and pass it to `ConfigProvider` as `now`. In a client-only app a clock read in setup is correct, so the plugin does not ship it.
+
+The package holds its own code to the same check: `scripts/check-authoring.mjs` runs `no-physical-direction` over `src/components`, `blocks` and `examples`, and the repo ESLint config runs it on every `.vue` file (canaries: `lint-canaries/eslint/azion-ui/no-physical-direction.vue` and `no-physical-direction-gradient.vue`). `test/eslint-plugin/asset-paths.test.mjs` (the toolkit tests gate) runs `no-root-relative-asset` over the same three folders and fails on any hit.

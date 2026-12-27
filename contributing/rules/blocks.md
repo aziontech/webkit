@@ -53,8 +53,7 @@ A block is a screen an app feeds, not a demo. The page SFC:
 - never falls back to `sample.ts`: a left-out data prop shows the empty state (a single record, its
   empty or not-found state), so an app that forgets a prop never shows fictional data (decision
   A10-SMP-1). `primary.preview` in `block.json` names a wrapper, `variants/preview.vue`, that
-  passes the sample; the docs site shows it as the first state. The blocks that still read
-  `props.x ?? sampleX` are converted when they are next touched (BD-6);
+  passes the sample; the docs site shows it as the first state;
 - emits every action with the typed tuple form (`create`, `refresh`, `retry`, `delete`,
   `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
   the parent must control through `defineModel` (time range, open folder, active tab);
@@ -107,6 +106,14 @@ with the variant's props to assert its events.
   under `src/test/blocks/` imports (`no-test`); `scripts/blocks-data-baseline.json` freezes the
   legacy findings and only shrinks. Its consumer lint runs the app ESLint rules on every block
   file, `azion-ui/no-style-override` among them.
+- **The block standard** ([`block-standard.mjs`](../../packages/ui/scripts/lib/block-standard.mjs), run by
+  `check:blocks`) fails a block with fewer than 3 or more than 10 variants (an exception is listed there
+  with its reason), a `summary` over 320 characters, a variant with no line that says when to use it, and
+  a page, part or module that imports the sample.
+- **The guidelines** ([`guideline-contract.mjs`](../../packages/ui/scripts/lib/guideline-contract.mjs),
+  [`guideline-text.mjs`](../../packages/ui/scripts/lib/guideline-text.mjs), also `check:blocks`): the Props,
+  Events, Models and Slots tables name what the page declares, and the text names real components and
+  nothing npm does not ship. `test/copyable/guideline-samples.test.mjs` type-checks every sample.
 - **`blocks/no-literal-copy`** ([`no-literal-block-copy.js`](../../packages/ui/scripts/eslint/no-literal-block-copy.js),
   a repo rule: apps write their own copy, so it ships in no preset) fails a literal string with a
   letter in a block's template text, in a copy attribute or binding (`label`, `title`,

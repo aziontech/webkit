@@ -12,9 +12,7 @@ apps/demos/azion-ui.blocks.json merge=keep linguist-generated=true
 packages/ui/scripts/api-snapshot.json linguist-generated=true
 packages/ui/scripts/*-baseline.json linguist-generated=true
 
-# Append-only lists: a merge keeps the lines of both sides.
-ROADMAP.md merge=union
-**/DECISIONS.md merge=union
-**/CONSOLE_REVIEW_FOLLOWUPS.md merge=union
-**/API_V6_GAPS.md merge=union
+# An append-only list: a merge keeps the lines of both sides. ROADMAP.md, DECISIONS.md,
+# CONSOLE_REVIEW_FOLLOWUPS.md and API_V6_GAPS.md are edited in place, so they merge as text:
+# a union keeps the old and the new version of the same row.
 **/size-budgets-v6.md merge=union

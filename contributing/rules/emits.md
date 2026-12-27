@@ -27,8 +27,8 @@ Events are declared with the **type-only `defineEmits`** form, named in **kebab-
 ### Two kinds of event
 
 | Kind | Shape | Example |
-|---|---|---|
-| **Model / value** | the new value only, no DOM event | `update:modelValue`, `value-change`, `sort` |
+| --- | --- | --- |
+| **Model / value** | the new value only, no DOM event | `update:modelValue`, `change`, `sort` |
 | **Activation** (click, select, remove, row-click…) | `(event: Event, item?)` — DOM event **first**, subject **second** | `item-click`, `row-click`, `remove` |
 
 - **Prefer `defineModel`** over declaring `update:<name>` by hand: a two-way value is a model, not a manual emit (see [`v-model.md`](./v-model.md)). Declare `update:*` in `defineEmits` only for a one-way "changed" signal that is not a `v-model`.

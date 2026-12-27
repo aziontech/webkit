@@ -469,6 +469,39 @@ timestamp) is not one; its spec says so in Purpose or Best practices.
 - Props a JSON can carry; in the `chat` channel it also follows
   [`azion-ui-generative-ready`](../../rules/azion-ui-generative-ready.md) (`generative`).
 
+#### Add a component to the chat channel
+
+1. Check the [`azion-ui-generative-ready`](../../rules/azion-ui-generative-ready.md) contract against the component's spec: its props carry JSON, its content goes
+   in the default slot, and it has an empty and an error state.
+2. Add its entry, and its parts' entries, to `CHAT_COMPONENTS` in
+   `packages/ui/scripts/lib/content-channels.mjs`: the folder, a `description`, the props a model
+   may set, its `children` and any tighter `caps`.
+3. Run `pnpm --filter @aziontech/ui build:catalog`; it derives the schema from the spec and writes
+   `catalog/generative.json`.
+4. Run `pnpm --filter @aziontech/ui check:generative` and the browser test
+   `src/test/generative-ready.test.ts`; both must pass before the component ships in the channel.
+
+#### What checks the chat channel
+
+- `packages/ui/scripts/check-generative.mjs` (`check:generative`, the `generative` gate and the
+  `toolkit` CI job) fails a chat component without a spec, a prop typed as a function or a
+  component, a string or an array without its cap, an open object, an entry without a
+  description, an actionable entry other than `Button` without a reason, a root that takes
+  children with no default slot, and a component folder that builds markup from a string.
+- `packages/ui/src/test/generative-ready.test.ts` (the browser suite) renders every catalog
+  component from data with only its required props (and axe), with two streaming partial values,
+  and with model-hostile strings, and fails on a throw, a console error, a Vue warning or an
+  element built from a string.
+- `packages/ui/test/generative/evals.test.mjs` (the `toolkit` tests) validates a set of model
+  answers for the Azion console, valid and hostile, against the shipped catalog.
+
+#### Why the chat channel is strict
+
+Generative UI (decision GU-15) lets a model answer with the same components the console
+uses. That only holds if a component cannot be broken by what a model sends: a half-streamed
+array, a missing prop or a string with markup in it must still draw a readable, accessible view,
+and nothing a model writes may run code in the page.
+
 ### Page section
 
 A marketing band the site places from JSON ([`SECTIONS.md`](./SECTIONS.md)).
@@ -501,8 +534,10 @@ A screen an agent copies with `azion-ui add` ([`blocks`](../rules/blocks.md)).
   skills, `stability: "preview"`, the official Azion `products` the block and each variant draw,
   and `aliases` for a generic variant named after a product, such as `Workload` for `Service`), the page SFC, `sample.ts`, `variants/` and `guidelines.md`
   (`blocks`, `naming`).
-- The page takes its data through typed props, a left-out prop renders `sample.ts`, and it fakes
-  no backend; a variant imports the page and passes props (`blocks`, `duplication`).
+- 3 to 10 variants, one per real state, each with a line that says when to use it; a `summary` of at
+  most 320 characters; guideline tables that match the page (`blocks`).
+- The page takes its data through typed props, a left-out prop shows the empty state, and it
+  fakes no backend; `variants/preview.vue` passes `sample.ts`; a variant imports the page and passes props (`blocks`, `duplication`).
 - Built only from `@aziontech/ui` components, which own every native control (`quality-lint`), and
   inside [`CODE_QUALITY.md`](./CODE_QUALITY.md) § 3.12 (`maintainability`); only layout utilities on
   an Azion UI tag, never `gap-*` on `Field.Set` or `text-*` on `Field.Legend`

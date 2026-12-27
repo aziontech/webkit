@@ -67,19 +67,8 @@ differs. Every rule, skill, command and agent brief is a Markdown file here, so 
 contributing/
 ├── rules/                 # the construction standards (one .md each) — see rules/README.md
 │   └── README.md          #   ↳ index (foundational/construction · general/ui · enforcer)
-├── hooks/                 # write-time gates — exit 2 blocks (PreToolUse, except where noted)
-│   ├── validate-authoring.mjs        # blocks off-standard component authoring
-│   ├── validate-spec-compliance.mjs  # .vue must match its spec 1:1 (PostToolUse)
-│   ├── validate-tokens.mjs           # tokens only; no hex/palette/raw typography
-│   ├── validate-references.mjs       # no phantom imports / forbidden deps
-│   ├── enforce-spec-exists.mjs       # no .vue without an approved spec
-│   ├── enforce-component-create.mjs  # authoring only via the pipeline
-│   └── lib/              # shared, single-source engines
-│       ├── standards.mjs         #   the registry: rule ↔ enforcement + scope (general/ui)
-│       ├── authoring-checks.mjs  #   construction checks (one of the shared engines: authoring, token, spec, naming)
-│       ├── prop-vocabulary.mjs   #   canonical prop dictionary
-│       ├── spec.mjs              #   SFC/spec parsing
-│       └── legacy-components.json #   grandfather list
+├── hooks/                 # write-time gates, exit 2 blocks — see hooks/README.md for each one
+│   └── lib/               #   ↳ the shared engines: standards.mjs (rule ↔ gate registry), authoring, naming vocabulary, spec parsing
 ├── skills/                # executable playbooks (spec-create, component-scaffold, …)
 ├── agents/                # isolated sub-agents that run the skills — see agents/_README.md
 ├── commands/              # orchestrators (/component-create, /pr-open, …)
@@ -98,19 +87,19 @@ packages/ui/           # the parts of the system that live in the package
 
 ## Where each concern lives (index)
 
-| Concern                           | Path                                                                         |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| The standards (human)             | [`rules/`](./rules/) → [`rules/README.md`](./rules/README.md)                |
-| Standard ↔ enforcement (machine)  | [`hooks/lib/standards.mjs`](./hooks/lib/standards.mjs)                       |
-| The check engine (hook + ratchet) | [`hooks/lib/authoring-checks.mjs`](./hooks/lib/authoring-checks.mjs)         |
-| Write-time gates                  | [`hooks/`](./hooks/)                                                         |
-| CI ratchet + baseline             | `packages/ui/scripts/check-authoring.mjs` · `authoring-baseline.json`        |
-| The invariant (anti-drift)        | `packages/ui/test/standards/invariant.test.mjs`                              |
-| Consumer lints                    | `packages/ui/src/eslint-plugin/rules/*.js`                                   |
-| Creation pipeline                 | [`skills/`](./skills/) · [`agents/`](./agents/) · [`commands/`](./commands/) |
-| Tokens (source of truth)          | [`docs/TOKENS.md`](./docs/TOKENS.md)                                         |
-| Consumer styleguide               | `packages/ui/docs/GUIDELINES.md`                                             |
-| The 6.0 release (owner steps)     | [`docs/RELEASE_RUNBOOK.md`](./docs/RELEASE_RUNBOOK.md)                       |
+| Concern | Path |
+| --- | --- |
+| The standards (human) | [`rules/`](./rules/) → [`rules/README.md`](./rules/README.md) |
+| Standard ↔ enforcement (machine) | [`hooks/lib/standards.mjs`](./hooks/lib/standards.mjs) |
+| The check engine (hook + ratchet) | [`hooks/lib/authoring-checks.mjs`](./hooks/lib/authoring-checks.mjs) |
+| Write-time gates | [`hooks/`](./hooks/) |
+| CI ratchet + baseline | `packages/ui/scripts/check-authoring.mjs` · `authoring-baseline.json` |
+| The invariant (anti-drift) | `packages/ui/test/standards/invariant.test.mjs` |
+| Consumer lints | `packages/ui/src/eslint-plugin/rules/*.js` |
+| Creation pipeline | [`skills/`](./skills/) · [`agents/`](./agents/) · [`commands/`](./commands/) |
+| Tokens (source of truth) | [`docs/TOKENS.md`](./docs/TOKENS.md) |
+| Consumer styleguide | `packages/ui/docs/GUIDELINES.md` |
+| The 6.0 release (owner steps) | [`docs/RELEASE_RUNBOOK.md`](./docs/RELEASE_RUNBOOK.md) |
 
 ## The standards flow (single source, no drift)
 

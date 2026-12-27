@@ -66,7 +66,7 @@ adopts the checks).
   the imports of its parts): it renders `Input`, `Textarea`, `Select`, `Switch`, `PasswordInput`,
   `Combobox`, `MultiSelect` and `AttributeEditor`. It never renders `NumberInput`, `DatePicker`,
   `RadioGroup`, `Checkbox` or `CodeEditor`. An `enum` is a `Select` of the raw values; `format:
-date-time` is an unchecked text field; an array of objects or a free-form object is a JSON
+  date-time` is an unchecked text field; an array of objects or a free-form object is a JSON
   `Textarea`; a string with `maxLength` over 200 is a `Textarea`.
 - Done in docs: the scope is now "schemas known only at run time", and the form pattern lists each
   limit with its repair.
@@ -132,17 +132,17 @@ API's labels per status code (row 102).
 Reported by the review against its pinned v6 contract (156 paths). Not re-verified here, since this
 repository holds no v6 contract; the first proposal is to pin one.
 
-| Block                              | The block assumes                                                 | API v6 (per the review)                                                             |
-| ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `view/view-table`                  | `resources` in props; filter, sort and pages in the browser       | every list is paged on the server                                                   |
-| `detail/detail-version`            | states `draft`, `deployed`, `ready`                               | ten version states, none named `deployed`; three lifecycle models                   |
-| `detail/detail-resource`           | `domain`, `deploymentId`, `environment`, `createdBy`, `framework` | an application has `id`, `name`, `modules`, `debug`, `last_editor`, `last_modified` |
-| `view/view-rule-list`              | `phase`, `locked`, `author` on one list                           | two endpoints (request and response rules), an `order` field, `last_editor`         |
-| `view/view-file-browser`           | a `/v4/storage/...` path in its example                           | `/v6/workspace/storage/buckets/{bucket_name}/objects`                               |
-| `view/view-query-editor`           | a tables listing with columns and keys                            | only `POST .../databases/{id}/query`                                                |
-| `create/create-page` `CreatePurge` | a `tiered_cache` layer                                            | the layer enum is `cache` only                                                      |
-| `edit/edit-resource` `DataStream`  | one flat form record                                              | `inputs[]`, `transform[]`, `outputs[]` with discriminated output types              |
-| `dashboard/dashboard-home`         | usage metrics, Projects, Domains, Recents, a first name           | metrics come from GraphQL; Projects and Domains are not v6 resources                |
+| Block | The block assumes | API v6 (per the review) |
+| --- | --- | --- |
+| `view/view-table` | `resources` in props; filter, sort and pages in the browser | every list is paged on the server |
+| `detail/detail-version` | states `draft`, `deployed`, `ready` | ten version states, none named `deployed`; three lifecycle models |
+| `detail/detail-resource` | `domain`, `deploymentId`, `environment`, `createdBy`, `framework` | an application has `id`, `name`, `modules`, `debug`, `last_editor`, `last_modified` |
+| `view/view-rule-list` | `phase`, `locked`, `author` on one list | two endpoints (request and response rules), an `order` field, `last_editor` |
+| `view/view-file-browser` | a `/v4/storage/...` path in its example | `/v6/workspace/storage/buckets/{bucket_name}/objects` |
+| `view/view-query-editor` | a tables listing with columns and keys | only `POST .../databases/{id}/query` |
+| `create/create-page` `CreatePurge` | a `tiered_cache` layer | the layer enum is `cache` only |
+| `edit/edit-resource` `DataStream` | one flat form record | `inputs[]`, `transform[]`, `outputs[]` with discriminated output types |
+| `dashboard/dashboard-home` | usage metrics, Projects, Domains, Recents, a first name | metrics come from GraphQL; Projects and Domains are not v6 resources |
 
 Proposals:
 
@@ -176,18 +176,18 @@ navigation skill's own description), the create label is `Create <Object>` in th
 (its rule 2 and table), and a failed create is the danger `Alert` of `create/create-page` section H
 (its SFC renders no error toast). These are left:
 
-| Topic                      | One place says                                                                                                | Another says                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Detail page header         | `.specs/page-header.md`: `PageHeader` has a `tabs` slot and a DetailPage example for a resource detail page   | `skills/azion-ui-navigation`: "A tabbed page renders no `PageHeader`"; `detail/detail-resource` uses `PageTabs` |
-| Active tab                 | `skills/azion-ui-navigation`: "The active tab lives in the URL (`?tab=`)"                                     | the same skill and `detail/detail-resource`: each tab is its own page, its own route                            |
-| A 403                      | `skills/azion-ui-azion-api`: "A 401 or 403 signs the person out"                                              | `state/state-error-page` `Forbidden`: a page inside the shell                                                   |
-| An ended session           | `state/state-error-page` `SessionExpired`                                                                     | `auth/auth-sign-in` `SessionExpired` (the card notice), and the `Session` wires of `state/state-page-skeleton`  |
-| Token storage              | `auth/auth-sign-in` guidelines: never a cookie the app's server can read                                      | `skills/azion-ui-azion-api`: a server-readable cookie is right with a backend session                           |
-| A refresh                  | `skills/azion-ui-tables`, Refresh: keep the rows on screen while refreshing                                   | `view/view-table` passes `loading \|\| fetching` to `DataTable`, which draws skeleton rows on every fetch       |
-| Create label in block copy | `skills/azion-ui-microcopy`: `Create Network List`                                                            | block copy: "Create domain", "Create resource", "Create database"                                               |
-| Empty list                 | `skills/azion-ui-lists` and the `view/view-table` SFC: `empty` is an `EmptyState` card with the create action | `view/view-table` guidelines: an account that never created the resource uses `state/state-first-use`           |
-| Validation timing          | `skills/azion-ui-form`: on submit                                                                             | `SchemaForm` default: `validate-on="blur"`                                                                      |
-| Rail depth                 | rule `azion-ui-navigation-levels`: a product with more than three resources drills                            | `shell/shell-console` sample lists five or more flat rows under a group (per the review; not re-verified)       |
+| Topic | One place says | Another says |
+| --- | --- | --- |
+| Detail page header | `.specs/page-header.md`: `PageHeader` has a `tabs` slot and a DetailPage example for a resource detail page | `skills/azion-ui-navigation`: "A tabbed page renders no `PageHeader`"; `detail/detail-resource` uses `PageTabs` |
+| Active tab | `skills/azion-ui-navigation`: "The active tab lives in the URL (`?tab=`)" | the same skill and `detail/detail-resource`: each tab is its own page, its own route |
+| A 403 | `skills/azion-ui-azion-api`: "A 401 or 403 signs the person out" | `state/state-error-page` `Forbidden`: a page inside the shell |
+| An ended session | `state/state-error-page` `SessionExpired` | `auth/auth-sign-in` `SessionExpired` (the card notice), and the `Session` wires of `state/state-page-skeleton` |
+| Token storage | `auth/auth-sign-in` guidelines: never a cookie the app's server can read | `skills/azion-ui-azion-api`: a server-readable cookie is right with a backend session |
+| A refresh | `skills/azion-ui-tables`, Refresh: keep the rows on screen while refreshing | `view/view-table` passes `loading \|\| fetching` to `DataTable`, which draws skeleton rows on every fetch |
+| Create label in block copy | `skills/azion-ui-microcopy`: `Create Network List` | block copy: "Create domain", "Create resource", "Create database" |
+| Empty list | `skills/azion-ui-lists` and the `view/view-table` SFC: `empty` is an `EmptyState` card with the create action | `view/view-table` guidelines: an account that never created the resource uses `state/state-first-use` |
+| Validation timing | `skills/azion-ui-form`: on submit | `SchemaForm` default: `validate-on="blur"` |
+| Rail depth | rule `azion-ui-navigation-levels`: a product with more than three resources drills | `shell/shell-console` sample lists five or more flat rows under a group (per the review; not re-verified) |
 
 For the session row, one paragraph repeated in the three blocks should say which surface is used
 when. The states pattern currently tells the reader the 403 and session answers are open.
@@ -203,14 +203,14 @@ when. The states pattern currently tells the reader the 403 and session answers 
 
 ## P2: rules that exist only as prose
 
-| Rule                                         | Why it was missed                                                    | Proposal                                                                              |
-| -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| A reference shows its name                   | the api-data pattern sketches the lookup and ships nothing           | `TableCellReference` or `useReferenceLabels`, batched, with `Unknown <noun> (ID n)`   |
-| One status chip per row; a category is quiet | `Tag` defaults to the primary variant                                | `TableCellCategory`; the lint rule on a `Tag` in a cell with no severity              |
-| Focus the `h1` on a browse page              | the example is a per-page `onMounted`, wrong for a shared page       | `ConsoleLayout` focuses the first `h1` on route change, or ship `useRouteFocus()`     |
-| A first-level page passes no trail           | the breadcrumb accepts one item silently                             | a dev warning in `ConsoleLayout.Breadcrumb`                                           |
-| Shell regions marked required                | Create, Agent and System status have no stated target or data source | state the wiring of each and the allowed omission in `shell/shell-console` guidelines |
-| `PropertyFilter` in server mode              | `propertyFilterProps` does not carry `showOperations` or `freeText`  | options on `useCollection` (`propertyFiltering.operations`, `freeText`) that set both |
+| Rule | Why it was missed | Proposal |
+| --- | --- | --- |
+| A reference shows its name | the api-data pattern sketches the lookup and ships nothing | `TableCellReference` or `useReferenceLabels`, batched, with `Unknown <noun> (ID n)` |
+| One status chip per row; a category is quiet | `Tag` defaults to the primary variant | `TableCellCategory`; the lint rule on a `Tag` in a cell with no severity |
+| Focus the `h1` on a browse page | the example is a per-page `onMounted`, wrong for a shared page | `ConsoleLayout` focuses the first `h1` on route change, or ship `useRouteFocus()` |
+| A first-level page passes no trail | the breadcrumb accepts one item silently | a dev warning in `ConsoleLayout.Breadcrumb` |
+| Shell regions marked required | Create, Agent and System status have no stated target or data source | state the wiring of each and the allowed omission in `shell/shell-console` guidelines |
+| `PropertyFilter` in server mode | `propertyFilterProps` does not carry `showOperations` or `freeText` | options on `useCollection` (`propertyFiltering.operations`, `freeText`) that set both |
 
 The last row corrects the review, which asked for new options to hide Match any and free text:
 `PropertyFilter` already has `showOperations` and `freeText` (`.specs/property-filter.md`). What is
@@ -248,18 +248,18 @@ after them each name the workaround the console carries today.
 
 ### V1.1 Contradictions
 
-| Files                                                                                                                                         | Conflict                                                                                                                                                                                                                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Files | Conflict |
+| --- | --- |
 | `blocks/detail/detail-resource/guidelines.md` (Accessibility), `blocks/edit/edit-resource/guidelines.md` §B, `llms/components/page-header.md` | The first says the page's only `h1` is the hidden resource name; the second requires a `PageHeader` in the Settings tab; the third says `PageHeader` renders the page's only `h1`. The variants disagree too (`resource-versions.vue` uses `PageHeader`, the Application variant `Subheader`), and so do the baselines |
-| `skills/azion-ui-lists/SKILL.md` §4, `blocks/view/view-table/guidelines.md`, `blocks/state/state-first-use/guidelines.md`                     | The no-match title, whether empty keeps the controls, and whether the error `Alert` sits above the table or replaces it                                                                                                                                                                                                |
-| `skills/azion-ui-usage/SKILL.md` ("Showing a value"), `skills/azion-ui-tables/SKILL.md`                                                       | Resource state is `StatusIndicator`, never a coloured `Tag`; `TableCellStatus` is a coloured `Tag` and the default list uses it                                                                                                                                                                                        |
-| `blocks/create/create-drawer/guidelines.md` D to G, `skills/azion-ui-form/SKILL.md` (create drawer)                                           | Separate `Field` controls against Cards and rows                                                                                                                                                                                                                                                                       |
-| `blocks/create/create-page/guidelines.md` H and its Do list                                                                                   | A failed request shows an `Alert` and nothing only in a toast, against "on failure, an error toast with Retry"                                                                                                                                                                                                         |
-| `blocks/edit/edit-variables/guidelines.md` (`loading`), `skills/azion-ui-tables/SKILL.md`                                                     | The table shows its loading state while refreshing, against keeping the rows on screen                                                                                                                                                                                                                                 |
-| `blocks/auth/auth-sign-in/guidelines.md`                                                                                                      | RejectedToken: a danger notice under the heading (States) against on the field with no notice (section R). It also forbids a cookie the app's server can read, while `skills/azion-ui-azion-api` describes a same-origin edge proxy                                                                                    |
-| `blocks/state/state-page-skeleton/guidelines.md`, `blocks/dashboard/dashboard-home/guidelines.md`                                             | Both claim the Home loading state, and their baselines differ                                                                                                                                                                                                                                                          |
-| `blocks/shell/shell-console/guidelines.md` L, the AGENTS block                                                                                | The shell mounts `Toaster`, against `ToastPlugin` mounts the region                                                                                                                                                                                                                                                    |
-| `blocks/view/view-query-editor/guidelines.md` §K, `skills/azion-ui-layout/SKILL.md` §2                                                        | The measure and bar position of the create-database page                                                                                                                                                                                                                                                               |
+| `skills/azion-ui-lists/SKILL.md`, Empty is not no-match, `blocks/view/view-table/guidelines.md`, `blocks/state/state-first-use/guidelines.md` | The no-match title, whether empty keeps the controls, and whether the error `Alert` sits above the table or replaces it |
+| `skills/azion-ui-usage/SKILL.md` ("Showing a value"), `skills/azion-ui-tables/SKILL.md` | Resource state is `StatusIndicator`, never a coloured `Tag`; `TableCellStatus` is a coloured `Tag` and the default list uses it |
+| `blocks/create/create-drawer/guidelines.md` D to G, `skills/azion-ui-form/SKILL.md` (create drawer) | Separate `Field` controls against Cards and rows |
+| `blocks/create/create-page/guidelines.md` H and its Do list | A failed request shows an `Alert` and nothing only in a toast, against "on failure, an error toast with Retry" |
+| `blocks/edit/edit-variables/guidelines.md` (`loading`), `skills/azion-ui-tables/SKILL.md` | The table shows its loading state while refreshing, against keeping the rows on screen |
+| `blocks/auth/auth-sign-in/guidelines.md` | RejectedToken: a danger notice under the heading (States) against on the field with no notice (section R). It also forbids a cookie the app's server can read, while `skills/azion-ui-azion-api` describes a same-origin edge proxy |
+| `blocks/state/state-page-skeleton/guidelines.md`, `blocks/dashboard/dashboard-home/guidelines.md` | Both claim the Home loading state, and their baselines differ |
+| `blocks/shell/shell-console/guidelines.md` L, the AGENTS block | The shell mounts `Toaster`, against `ToastPlugin` mounts the region |
+| `blocks/view/view-query-editor/guidelines.md` §K, `skills/azion-ui-layout/SKILL.md` §2 | The measure and bar position of the create-database page |
 
 ### V1.2 Gaps
 
@@ -294,36 +294,36 @@ after them each name the workaround the console carries today.
 
 ### V2.1 Components
 
-| Component                                         | Problem                                                                                                                           | In the console                                                                      |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `PageHeader`                                      | Always renders an `h1`; no way to use it as a tab heading under the page's own `h1`                                               | A tab has the tab name as its `h1`                                                  |
-| `Toast` in a Vite dev server                      | The app's `toast()` and the mounted region load two copies of the store (prebundled and source), so no toast renders              | Worked around: `optimizeDeps.exclude: ['@aziontech/ui']`                            |
-| `CodeEditor`                                      | An app shortcut such as Ctrl Enter never fires with focus in Monaco; there is no `submit` hook                                    | Worked around: a Monaco command registered on `ready`                               |
-| `Select`                                          | Ctrl Enter on a focused trigger opens the list instead of submitting the form                                                     | Open                                                                                |
-| `Select.Item`                                     | An icon in the footer slot never renders                                                                                          | Open                                                                                |
-| `PropertyFilter`                                  | After a token is added the suggestion list reopens over the token row; Enter on a typed property name makes a free-text token     | Open                                                                                |
-| `useCollection` with `routerAdapter`, server mode | Every sort or filter change fetches twice                                                                                         | Open                                                                                |
-| `StatTile` in a chartless group                   | A `null` value draws a "No data" chart band and grows the tile; the guideline says it reads as a dash                             | Open                                                                                |
-| `LanguageSelect`                                  | Always shows search, against the rule that search starts past 7 options                                                           | Open                                                                                |
-| `TableCellStatus`                                 | No loading state                                                                                                                  | Open                                                                                |
-| `SettingsGroup`                                   | The copy-link button is named "Copy link to Advanced", colliding with the "Advanced" disclosure by accessible name                | Open                                                                                |
-| `ConsoleLayout`                                   | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens)                                           | Done (F12-KF-3, the Sidebar `nav` landmark); the re-run of F12-AX finds no `region` |
-| `DataTable`                                       | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Header named (F12-KF-3); the Transition warning is not an axe finding               |
-| Focused bar account button                        | axe `label-content-name-mismatch`                                                                                                 | Done (F12-AX-1)                                                                     |
-| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Done (lane MK, F12-MK-2, F12-MK-3; lane a11y-sweep, F12-AX-3)                       |
+| Component | Problem | In the console |
+| --- | --- | --- |
+| `PageHeader` | Always renders an `h1`; no way to use it as a tab heading under the page's own `h1` | A tab has the tab name as its `h1` |
+| `Toast` in a Vite dev server | The app's `toast()` and the mounted region load two copies of the store (prebundled and source), so no toast renders | Worked around: `optimizeDeps.exclude: ['@aziontech/ui']` |
+| `CodeEditor` | An app shortcut such as Ctrl Enter never fires with focus in Monaco; there is no `submit` hook | Worked around: a Monaco command registered on `ready` |
+| `Select` | Ctrl Enter on a focused trigger opens the list instead of submitting the form | Open |
+| `Select.Item` | An icon in the footer slot never renders | Open |
+| `PropertyFilter` | After a token is added the suggestion list reopens over the token row; Enter on a typed property name makes a free-text token | Open |
+| `useCollection` with `routerAdapter`, server mode | Every sort or filter change fetches twice | Open |
+| `StatTile` in a chartless group | A `null` value draws a "No data" chart band and grows the tile; the guideline says it reads as a dash | Open |
+| `LanguageSelect` | Always shows search, against the rule that search starts past 7 options | Open |
+| `TableCellStatus` | No loading state | Open |
+| `SettingsGroup` | The copy-link button is named "Copy link to Advanced", colliding with the "Advanced" disclosure by accessible name | Open |
+| `ConsoleLayout` | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens) | Done (F12-KF-3, the Sidebar `nav` landmark); the re-run of F12-AX finds no `region` |
+| `DataTable` | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Header named (F12-KF-3); the Transition warning is not an axe finding |
+| Focused bar account button | axe `label-content-name-mismatch` | Done (F12-AX-1) |
+| Monaco theme | One token fails contrast (axe `color-contrast`) | Done (lane MK, F12-MK-2, F12-MK-3; lane a11y-sweep, F12-AX-3) |
 
 ### V2.2 Blocks
 
-| Block                                                                                        | Problem                                                                                                                                                                            | In the console                                                                                  |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `create/create-drawer` `form-drawer.vue`, and every `fieldset` with `SettingsGroup` children | In Chromium 159 a child inserted into a `fieldset` in the same frame as a text change inside a `@container` child loses its layout box: fields vanish                              | Worked around in the function instance drawer (a wrapper `div`); the block should wrap its slot |
-| `edit/edit-function` `lib/function-editor.ts`                                                | `structuredClone` on reactive data throws `DataCloneError`                                                                                                                         | Worked around: JSON clone                                                                       |
-| `view/view-query-editor`                                                                     | `useShortcuts('meta+enter')` never fires inside Monaco; `create-database-page.vue` does not put its `SaveBar` at the bottom and uses a different measure from `create/create-page` | Worked around                                                                                   |
-| `view/view-file-browser`                                                                     | Its path `Breadcrumb` uses the default landmark name and duplicates the layout's breadcrumb                                                                                        | Worked around: its own name                                                                     |
-| `view/view-file-browser` `upload-dialog.vue`                                                 | The label breaks once translated with vue-i18n plurals ("Upload 1 files" with no file)                                                                                             | Worked around                                                                                   |
-| `state/state-error-page`                                                                     | The reference line assumes a short ID; a UUID leaves the separator hanging at 1280 and breaks mid-value at 390                                                                     | Open                                                                                            |
-| `dashboard/dashboard-home`                                                                   | Recents show a skeleton and an error band with the remote panels although they are local                                                                                           | Open                                                                                            |
-| `create/create-drawer` `rules-page.vue`                                                      | Uses the `Select.Item` footer icon that never renders                                                                                                                              | Open                                                                                            |
+| Block | Problem | In the console |
+| --- | --- | --- |
+| `create/create-drawer` `form-drawer.vue`, and every `fieldset` with `SettingsGroup` children | In Chromium 159 a child inserted into a `fieldset` in the same frame as a text change inside a `@container` child loses its layout box: fields vanish | Worked around in the function instance drawer (a wrapper `div`); the block should wrap its slot |
+| `edit/edit-function` `lib/function-editor.ts` | `structuredClone` on reactive data throws `DataCloneError` | Worked around: JSON clone |
+| `view/view-query-editor` | `useShortcuts('meta+enter')` never fires inside Monaco; `create-database-page.vue` does not put its `SaveBar` at the bottom and uses a different measure from `create/create-page` | Worked around |
+| `view/view-file-browser` | Its path `Breadcrumb` uses the default landmark name and duplicates the layout's breadcrumb | Worked around: its own name |
+| `view/view-file-browser` `upload-dialog.vue` | The label breaks once translated with vue-i18n plurals ("Upload 1 files" with no file) | Worked around |
+| `state/state-error-page` | The reference line assumes a short ID; a UUID leaves the separator hanging at 1280 and breaks mid-value at 390 | Open |
+| `dashboard/dashboard-home` | Recents show a skeleton and an error band with the remote panels although they are local | Open |
+| `create/create-drawer` `rules-page.vue` | Uses the `Select.Item` footer icon that never renders | Open |
 
 ### V2.3 Tooling and gates
 
@@ -352,21 +352,21 @@ gaps are split in `API_V6_GAPS.md`.
 
 Left, each with a recommendation for the maintainers:
 
-| Item                                                 | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Detail page header and active tab                    | A tabbed detail page keeps one `h1` (the resource name, in `PageTabs`' heading row) and each tab is its own route; `PageHeader` gains a heading level option for a tab heading (V2.1), so the Settings tab of `edit/edit-resource` stops drawing a second `h1`.                                                                                                                                                                                   |
-| Create label in block copy                           | Follow the microcopy rule (`Create <Object>`, sentence case for the object: "Create domain") and fix the skill's `Create Network List` example, not the blocks.                                                                                                                                                                                                                                                                                   |
-| Empty list                                           | Keep both and say when: `state/state-first-use` when the account never created the resource (a first visit), the table's `EmptyState` card when the list was emptied or the filter set holds nothing.                                                                                                                                                                                                                                             |
-| Validation timing                                    | Keep "on submit" for forms built from blocks; `SchemaForm` defaults to `blur` because its schema is unknown at build time. State the exception in its spec rather than change the default.                                                                                                                                                                                                                                                        |
-| Rail depth                                           | Re-check the `shell/shell-console` sample against `azion-ui-navigation-levels`; drill any product group over three resources.                                                                                                                                                                                                                                                                                                                     |
-| `TableCellStatus` against `StatusIndicator` (V1.1)   | Resource state is `StatusIndicator`; `TableCellStatus` renders a `StatusIndicator` for a resource state and keeps the `Tag` only for a job outcome. Needs a spec change of the table cell presets.                                                                                                                                                                                                                                                |
-| Shell regions marked required                        | State in `shell/shell-console` guidelines the data source of Create, Agent and System status and that a console with no source omits the region.                                                                                                                                                                                                                                                                                                  |
-| Blocks hard-code English copy                        | A typed `labels` prop per block, with English defaults in its own catalog, starting with `auth/auth-sign-in` and `dashboard/dashboard-home`; lint literal user-facing strings in files recorded in `azion-ui.blocks.json`. A cross-block change: its own lane.                                                                                                                                                                                    |
-| axe `region` on `ConsoleLayout`                      | Make the sidebar root a landmark (`aside` with the navigation name) so its brand header and account footer sit in it. It changes the landmark tree of every console screen and their ARIA snapshots: do it with the snapshot refresh.                                                                                                                                                                                                             |
-| `require-authoring-standards` in the consumer preset | Done 2026-12-10 (F12-CL-4): the rule stays in the presets, because ten shipped consumer rules name it as their gate; the consumer rule accepts one tagged, file-level JSDoc header (V2.3).                                                                                                                                                                                                                                                        |
-| Skills that ship reference files                     | Let `sync` and `init` copy a skill's whole folder, so the product map can live beside `azion-ui-azion-resources`.                                                                                                                                                                                                                                                                                                                                 |
-| Remaining V2.1 components                            | `CodeEditor` `submit` hook (Ctrl Enter inside Monaco), `Select` trigger passing Ctrl Enter to the form, `PropertyFilter` suggestion reopening, double fetch with `routerAdapter`, `StatTile` dash for `null`, `LanguageSelect` search threshold, `TableCellStatus` loading, `SettingsGroup` copy-link name: each is a spec change of its component.                                                                                               |
-| Remaining V1.2 gaps and V2.3                         | The read-only rule list, the edit-function loading state and the query editor's tables not available state are done (see below). Left: a read-only version of a resource whose editing lives on the Settings tab, the FunctionInstance drawer's pending and load-error states, the `defineProps` type import through `~` in Nuxt (a doctor check), checksums that go stale after a fix in a copied part, and baselines of the non-default states. |
+| Item | Recommendation |
+| --- | --- |
+| Detail page header and active tab | A tabbed detail page keeps one `h1` (the resource name, in `PageTabs`' heading row) and each tab is its own route; `PageHeader` gains a heading level option for a tab heading (V2.1), so the Settings tab of `edit/edit-resource` stops drawing a second `h1`. |
+| Create label in block copy | Follow the microcopy rule (`Create <Object>`, sentence case for the object: "Create domain") and fix the skill's `Create Network List` example, not the blocks. |
+| Empty list | Keep both and say when: `state/state-first-use` when the account never created the resource (a first visit), the table's `EmptyState` card when the list was emptied or the filter set holds nothing. |
+| Validation timing | Keep "on submit" for forms built from blocks; `SchemaForm` defaults to `blur` because its schema is unknown at build time. State the exception in its spec rather than change the default. |
+| Rail depth | Re-check the `shell/shell-console` sample against `azion-ui-navigation-levels`; drill any product group over three resources. |
+| `TableCellStatus` against `StatusIndicator` (V1.1) | Resource state is `StatusIndicator`; `TableCellStatus` renders a `StatusIndicator` for a resource state and keeps the `Tag` only for a job outcome. Needs a spec change of the table cell presets. |
+| Shell regions marked required | State in `shell/shell-console` guidelines the data source of Create, Agent and System status and that a console with no source omits the region. |
+| Blocks hard-code English copy | A typed `labels` prop per block, with English defaults in its own catalog, starting with `auth/auth-sign-in` and `dashboard/dashboard-home`; lint literal user-facing strings in files recorded in `azion-ui.blocks.json`. A cross-block change: its own lane. |
+| axe `region` on `ConsoleLayout` | Make the sidebar root a landmark (`aside` with the navigation name) so its brand header and account footer sit in it. It changes the landmark tree of every console screen and their ARIA snapshots: do it with the snapshot refresh. |
+| `require-authoring-standards` in the consumer preset | Done 2026-12-10 (F12-CL-4): the rule stays in the presets, because ten shipped consumer rules name it as their gate; the consumer rule accepts one tagged, file-level JSDoc header (V2.3). |
+| Skills that ship reference files | Let `sync` and `init` copy a skill's whole folder, so the product map can live beside `azion-ui-azion-resources`. |
+| Remaining V2.1 components | `CodeEditor` `submit` hook (Ctrl Enter inside Monaco), `Select` trigger passing Ctrl Enter to the form, `PropertyFilter` suggestion reopening, double fetch with `routerAdapter`, `StatTile` dash for `null`, `LanguageSelect` search threshold, `TableCellStatus` loading, `SettingsGroup` copy-link name: each is a spec change of its component. |
+| Remaining V1.2 gaps and V2.3 | The read-only rule list, the edit-function loading state and the query editor's tables not available state are done (see below). Left: a read-only version of a resource whose editing lives on the Settings tab, the FunctionInstance drawer's pending and load-error states, the `defineProps` type import through `~` in Nuxt (a doctor check), checksums that go stale after a fix in a copied part, and baselines of the non-default states. |
 
 ## Status after the console-shell lane (2026-12-10)
 
@@ -392,12 +392,12 @@ teach both.
 
 Left:
 
-| Item                                    | Recommendation                                                                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Item | Recommendation |
+| --- | --- |
 | Lint rule on a category `Tag` in a cell | `azion-ui/prefer-table-cell-category`: a `Tag` with no `severity` (or a constant one) inside a `#cell-*` slot of `DataTable` suggests `TableCellCategory`. |
-| Visual baselines of the touched screens | Regenerate with `baselines-regenerate` once the branch is pushed: the CellPresets example and the eleven blocks changed pixels (F12-NP-6).                 |
-| Recorded block copies in `apps/demos`   | `apps/demos/src/blocks/table-view.deployments.ts` still maps `environmentSeverity`; re-record the demos from the blocks when the lane merges.              |
-| Raises of `config-provider` and pt-BR   | The two `referenceLabels` strings raise `config-provider` and `locales-pt-BR` by 0.1 KB each; the `Budget-raise:` lines wait for the owner (R4-OD-3).      |
+| Visual baselines of the touched screens | Regenerate with `baselines-regenerate` once the branch is pushed: the CellPresets example and the eleven blocks changed pixels (F12-NP-6). |
+| Recorded block copies in `apps/demos` | Done: `apps/demos/src/blocks/view-table.deployments.ts` is re-recorded from the block and no longer maps `environmentSeverity`. |
+| Raises of `config-provider` and pt-BR | The two `referenceLabels` strings raise `config-provider` and `locales-pt-BR` by 0.1 KB each; the `Budget-raise:` lines wait for the owner (R4-OD-3). |
 
 ## Status after lane PV (2026-12-10)
 
@@ -417,9 +417,10 @@ Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
   has no or a constant severity (F12-PV-11).
 - `sync` and `init` ship every Markdown file of a skill's folder, so a skill can keep reference
   files beside `SKILL.md` (F12-PV-12).
-- `apps/demos/src/blocks/table-view.deployments.ts` is re-recorded from the block (F12-PV-10).
+- `apps/demos/src/blocks/view-table.deployments.ts` is re-recorded from the block (F12-PV-10).
 
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Item | State |
+| --- | --- |
 | Product map as a reference file | Done in lane SR (F12-SR-1, F12-SR-2): the docs site renders reference files, and the map is `skills/azion-ui-product-screens/references/console-screens.md`. |
 | Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one. |
 | `labels` on the other blocks | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`). |
@@ -438,11 +439,11 @@ in `scripts/block-copy-content.json`.
 
 Left:
 
-| Item                                  | Recommendation                                                                                                                                                                                                                                                 |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Item | Recommendation |
+| --- | --- |
 | Recorded block copies in `apps/demos` | Re-record them from the blocks: the copies keep the old helper signatures (`auth-sign-in` `email-field` now takes `placeholder`; `account-user-profile` option helpers take the copy; dashboard chart data props are `periods`). They still build as they are. |
-| Translated block catalogs             | Blocks ship English; an app passes `labels`. pt-BR and es catalogs per block are a later call, written by AI like the component catalogs (row 1.9).                                                                                                                            |
-| Visual baselines                      | Regenerate with `baselines-regenerate` once the branch is pushed; English output is unchanged by design, so only the few reworded defaults move pixels.                                                                                                        |
+| Translated block catalogs | Blocks ship English; an app passes `labels`. pt-BR and es catalogs per block are a later call, written by AI like the component catalogs (row 1.9). |
+| Visual baselines | Regenerate with `baselines-regenerate` once the branch is pushed; English output is unchanged by design, so only the few reworded defaults move pixels. |
 
 ## Status after lane MK (2026-12-10)
 
@@ -457,7 +458,8 @@ Done (decisions F12-MK-1 to F12-MK-3 in `DECISIONS.md`):
   rule; the theme now overrides it and every other base rule under WCAG AA, and a test checks every
   token in both themes (F12-MK-2, F12-MK-3).
 
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Item | State |
+| --- | --- |
 | APCA of the dark code colours | Dark `--code-syntax-function` (brand orange) and `--code-syntax-comment` are Lc 44 to 47, under Lc 60: owner call. |
 | `view/view-query-editor` Ctrl Enter in Monaco | Its own item (FU V1.1), after lanes block-states and console-calls merge. |
 
@@ -490,15 +492,15 @@ past its limit. Each is fixed in the component or block, with a test that fails 
 
 What the harness does not count as a finding, and why (F12-AX-8, F12-AX-12):
 
-| Case                                                                      | Reason                                                                                                                             |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| A tree parent row                                                         | axe reads the child rows inside it as its label; the row's own words are in its name                                               |
-| A conversation row with its metadata                                      | the metadata is the row's `aria-describedby` description, not its label                                                            |
-| A link around an illustration (`MediaSplit` media link)                   | the words drawn in the `svg` or `role=img` are part of a picture, not the link's label                                             |
-| A media link around an inert console mock-up (`MediaSplitSection` widget) | the mock-up is an `inert`, `aria-hidden` picture of a console; the link repeats the band's primary action and takes no focus       |
-| The account switcher of `shell/shell-console`                             | the initials belong to the `Avatar`, a `role=img` already named by the account; the account name it shows is in the button's name  |
-| Monaco view lines reported `incomplete` for contrast                      | the layered DOM defeats axe's background lookup; `code-editor-monaco.test.ts` measures every token at 4.5:1 in both themes instead |
-| A middle dot between two words                                            | axe keeps `·` as text, so the dot is drawn as generated content                                                                    |
+| Case | Reason |
+| --- | --- |
+| A tree parent row | axe reads the child rows inside it as its label; the row's own words are in its name |
+| A conversation row with its metadata | the metadata is the row's `aria-describedby` description, not its label |
+| A link around an illustration (`MediaSplit` media link) | the words drawn in the `svg` or `role=img` are part of a picture, not the link's label |
+| A media link around an inert console mock-up (`MediaSplitSection` widget) | the mock-up is an `inert`, `aria-hidden` picture of a console; the link repeats the band's primary action and takes no focus |
+| The account switcher of `shell/shell-console` | the initials belong to the `Avatar`, a `role=img` already named by the account; the account name it shows is in the button's name |
+| Monaco view lines reported `incomplete` for contrast | the layered DOM defeats axe's background lookup; `code-editor-monaco.test.ts` measures every token at 4.5:1 in both themes instead |
+| A middle dot between two words | axe keeps `·` as text, so the dot is drawn as generated content |
 
 ## Status after the followups-sweep lane (2026-12-10)
 

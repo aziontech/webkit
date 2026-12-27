@@ -18,9 +18,9 @@ the differences are written here.
 A screen built only from `@aziontech/ui` components, which agents copy through the MCP
 (`search_blocks` → `get_block`). It lives in one folder:
 
-| Group                                                                                                             | Folder                               |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `account`, `ai`, `auth`, `create`, `dashboard`, `detail`, `edit`, `settings`, `state`, `view`, `shell`, `top-bar` | `packages/ui/blocks/<group>/<name>/` |
+| Group | Folder |
+| --- | --- |
+| `account`, `ai`, `auth`, `create`, `dashboard`, `detail`, `edit`, `page`, `settings`, `state`, `view`, `shell`, `top-bar` | `packages/ui/blocks/<group>/<name>/` |
 
 The group is the job, never the surface: `block.json#surface` says where the screen lives (`app`,
 `docs` or `site`). The `<name>` starts with the group word, once: `<group>-<what>`
@@ -35,8 +35,8 @@ docs sidebar lists its full title ("Dashboard Alerts" under Dashboard); see
 │                       skills, primary { name, file }, variants[], files,
 │                       keyboard (entry field of a task screen), steps?
 ├── <name>.vue          the primary state, a copyable SFC that takes its data through typed props
-├── sample.ts           the sample records the primary renders when its data props are left out
-│                       (listed in block.json "files", with any adapter next to it)
+├── sample.ts           the sample records variants/preview.vue passes to the primary; a left-out
+│                       data prop shows the empty state, never the sample (listed in block.json "files", with any adapter next to it)
 ├── guidelines.md       when to use / not, building blocks A, B, C… (each naming the components
 │                       the primary SFC imports), data (props, events, going live), do / don't,
 │                       copy, accessibility, one States line per variant, related blocks
@@ -47,7 +47,7 @@ docs sidebar lists its full title ("Dashboard Alerts" under Dashboard); see
 ### The data contract
 
 The rule is [`blocks`](../rules/blocks.md) § "The data contract": props in (records, `loading`,
-`error`, a left-out prop renders `sample.ts`), typed events out, no fake backend, and what
+`error`, a left-out prop shows the empty state), typed events out, no fake backend, and what
 `check:blocks` fails. The exemplar is `view/view-table`.
 
 ### What else the gates hold a block to

@@ -46,49 +46,50 @@ Each key (for example `text-button-lg`) becomes:
 
 ### How to apply
 
-Add the class name as a Tailwind utility on the element or size variant:
+Add the class name as a Tailwind utility on the element, or under the `data-size` variant ([`styling.md`](../rules/styling.md): one flat string, never a class map):
 
-```js
-const sizeClasses = {
-  large: 'min-w-20 h-10 px-(--spacing-md) text-button-lg',
-  medium: 'min-w-16 h-8 px-(--spacing-sm) text-button-md',
-  small: 'min-w-14 h-7 px-(--spacing-xs) text-button-md'
-}
+```ts
+const ROOT_CLASS =
+  'data-[size=small]:h-(--height-control-sm) data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md ' +
+  'data-[size=medium]:h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md ' +
+  'data-[size=large]:h-(--height-control-lg) data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg'
 ```
 
 Reference: `packages/ui/src/components/action/button/button.vue`.
 
 ### Available text styles
 
-| Class                                                              | Use for                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text-big-number-lg` / `text-big-number-md` / `text-big-number-sm` | Large numeric displays                                                                                                                                                                                                             |
-| `text-big-number-unit`                                             | The word unit inside a big-number figure (`ms`, `Tbps`): the text face at the size the figure sets, so the unit keeps its case                                                                                                     |
-| `text-heading-3xl` … `text-heading-sm`                             | Headings                                                                                                                                                                                                                           |
-| `text-heading-xs` / `text-heading-2xs`                             | Small headings — a flat 16px / 14px, no responsive ladder (a card's title, a wordmark written in type)                                                                                                                             |
-| `text-title-lg` / `text-title-md` / `text-title-sm`                | Titles of a contained surface, medium weight (500): a dialog or drawer (lg, the heading-sm ladder), a side panel (md, 16px), a popover, card, alert or toast (sm, 14px). Page and section headings stay `text-heading-*`, regular. |
-| `text-title-nested`                                                | The page title of a deeper console page (detail, settings tab, create step): 14px semibold (600). `PageHeader` picks it when the page has breadcrumbs. Console type set only (CT-1)                                                |
-| `text-body-lg` … `text-body-2xs`                                   | Body copy                                                                                                                                                                                                                          |
-| `text-body-prose-md`                                               | Long-form prose — body copy at `--leading-relaxed` (1.625); the `text-body-*` set is `snug` (1.375)                                                                                                                                |
-| `text-label-sm` / `text-label-md` / `text-label-lg`                | Labels, compact UI text                                                                                                                                                                                                            |
-| `text-label-code-sm` / `text-label-code-md` / `text-label-code-lg` | Monospace code labels (filename bar, code lines, line numbers)                                                                                                                                                                     |
-| `text-body-code-sm`                                                | Monospace prose — a mono paragraph that WRAPS (the `label-code-*` set is `leading-none`, made for one-row-per-line code)                                                                                                           |
-| `text-body-code-lg`                                                | Wrapping or multi-line code at 16px with a 1.5 line height: the touch size of a code field (`pointer-coarse:text-body-code-lg` on the code editor's text area and gutter), so lines never touch                                    |
-| `text-heading-code-md`                                             | A code the reader compares or copies by eye (a device code, a recovery code): 24px Proto Mono (the display face), 1.375 line height, tabular figures                                                                               |
-| `text-overline-md` / `text-overline-sm` / `text-overline-xs`       | Overlines (uppercase, tracking baked in)                                                                                                                                                                                           |
-| `text-button-lg` / `text-button-md`                                | Button labels                                                                                                                                                                                                                      |
-| `text-link`                                                        | A link inside body/heading copy, rendered by `Link inline` (inherits parent size; quiet underline at rest, full underline on hover)                                                                                                |
+| Class | Use for |
+| --- | --- |
+| `text-big-number-lg` / `text-big-number-md` / `text-big-number-sm` | Large numeric displays |
+| `text-big-number-unit` | The word unit inside a big-number figure (`ms`, `Tbps`): the text face at the size the figure sets, so the unit keeps its case |
+| `text-amount-lg` / `text-amount-md` / `text-amount-sm` | Prices and other amounts, tracked tight (`-0.08em`); `lg` and `md` grow with the screen, `sm` is a flat 16px |
+| `text-heading-3xl` … `text-heading-sm` | Headings |
+| `text-heading-xs` / `text-heading-2xs` | Small headings — a flat 16px / 14px, no responsive ladder (a card's title, a wordmark written in type) |
+| `text-title-lg` / `text-title-md` / `text-title-sm` | Titles of a contained surface, medium weight (500): a dialog or drawer (lg, the heading-sm ladder), a side panel (md, 16px), a popover, card, alert or toast (sm, 14px). Page and section headings stay `text-heading-*`, regular. |
+| `text-title-nested` | The page title of a deeper console page (detail, settings tab, create step): 14px semibold (600). `PageHeader` picks it when the page has breadcrumbs. Console type set only (CT-1) |
+| `text-body-lg` … `text-body-2xs` | Body copy |
+| `text-body-prose-md` | Long-form prose — body copy at `--leading-relaxed` (1.625); the `text-body-*` set is `snug` (1.375) |
+| `text-label-sm` / `text-label-md` / `text-label-lg` | Labels, compact UI text |
+| `text-label-code-sm` / `text-label-code-md` / `text-label-code-lg` | Monospace code labels (filename bar, code lines, line numbers) |
+| `text-body-code-sm` | Monospace prose — a mono paragraph that WRAPS (the `label-code-*` set is `leading-none`, made for one-row-per-line code) |
+| `text-body-code-lg` | Wrapping or multi-line code at 16px with a 1.5 line height: the touch size of a code field (`pointer-coarse:text-body-code-lg` on the code editor's text area and gutter), so lines never touch |
+| `text-heading-code-md` | A code the reader compares or copies by eye (a device code, a recovery code): 24px Proto Mono (the display face), 1.375 line height, tabular figures |
+| `text-overline-md` / `text-overline-sm` / `text-overline-xs` | Overlines (uppercase, tracking baked in) |
+| `text-button-lg` / `text-button-md` | Button labels |
+| `text-tag-md` / `text-tag-sm` | The text of a `Tag`, 12px |
+| `text-link` | A link inside body/heading copy, rendered by `Link inline` (inherits parent size; quiet underline at rest, full underline on hover) |
 
 ### Console type set (CT-1)
 
 The console (`ConsoleLayout`, blocks with `surface: app`, the demos app) uses its own set: no heading above 16px. The docs site and the marketing site keep the sizes above.
 
-| Role                                   | Top-level page (list, dashboard, home)        | Deeper page (detail, settings tab, create step) |
-| -------------------------------------- | --------------------------------------------- | ----------------------------------------------- |
-| Page title (h1)                        | `text-title-md` 16 / 500                      | `text-title-nested` 14 / 600                    |
-| Dialog or drawer title                 | `text-title-md` 16 / 500                      | `text-title-md` 16 / 500                        |
-| Section band (h2), card or group title | `text-title-sm` 14 / 500                      | `text-title-sm` 14 / 500                        |
-| Item title                             | `text-heading-2xs` / `text-label-md` 14 / 400 | same                                            |
+| Role | Top-level page (list, dashboard, home) | Deeper page (detail, settings tab, create step) |
+| --- | --- | --- |
+| Page title (h1) | `text-title-md` 16 / 500 | `text-title-nested` 14 / 600 |
+| Dialog or drawer title | `text-title-md` 16 / 500 | `text-title-md` 16 / 500 |
+| Section band (h2), card or group title | `text-title-sm` 14 / 500 | `text-title-sm` 14 / 500 |
+| Item title | `text-heading-2xs` / `text-label-md` 14 / 400 | same |
 
 Data values (stat numbers, amounts, the device code) are data, not headings, and keep their own steps. A shared component that also renders on the site (`EmptyState`, `Dialog.Title`, `Drawer.Title`) switches with `in-data-[type-set=console]:`; the console sets `data-type-set="console"` on `ConsoleLayout` and on `<html>`, because overlays teleport to `body`.
 
@@ -166,15 +167,15 @@ Breakpoint growth is baked into the CSS variables; you do not duplicate responsi
 
 ### Available spacing tokens
 
-| Token         | CSS variable    | Base (`_`) | Also at breakpoints |
-| ------------- | --------------- | ---------- | ------------------- |
-| `spacing-2xl` | `--spacing-2xl` | `2rem`     | `sm`, `xl`          |
-| `spacing-xl`  | `--spacing-xl`  | `1.5rem`   | `sm`, `xl`          |
-| `spacing-lg`  | `--spacing-lg`  | `1rem`     | `sm`                |
-| `spacing-md`  | `--spacing-md`  | `1rem`     | —                   |
-| `spacing-sm`  | `--spacing-sm`  | `0.75rem`  | —                   |
-| `spacing-xs`  | `--spacing-xs`  | `0.5rem`   | —                   |
-| `spacing-2xs` | `--spacing-2xs` | `0.25rem`  | —                   |
+| Token | CSS variable | Base (`_`) | Also at breakpoints |
+| --- | --- | --- | --- |
+| `spacing-2xl` | `--spacing-2xl` | `2rem` | `sm`, `xl` |
+| `spacing-xl` | `--spacing-xl` | `1.5rem` | `sm`, `xl` |
+| `spacing-lg` | `--spacing-lg` | `1rem` | `sm` |
+| `spacing-md` | `--spacing-md` | `1rem` | — |
+| `spacing-sm` | `--spacing-sm` | `0.75rem` | — |
+| `spacing-xs` | `--spacing-xs` | `0.5rem` | — |
+| `spacing-2xs` | `--spacing-2xs` | `0.25rem` | — |
 
 If none of these fit the design, add a new entry in `spacing.js` and rebuild the theme; do not hardcode spacing in the component.
 
@@ -201,14 +202,14 @@ A page does **not** pick its own `max-w-*`. It carries one of the six **containe
 system ships (`semantic/layouts` in `@aziontech/theme`), and the type is chosen by what the page's
 _payload_ is. `.layout-column` is the default; the others are all narrower:
 
-| Class                        | Type                   | Measure token                  | Today  | Use for                                                                          |
-| ---------------------------- | ---------------------- | ------------------------------ | ------ | -------------------------------------------------------------------------------- |
-| `.layout-column`             | Data                   | `--layout-measure`             | 1620px | **The standard page container** — lists, home, overviews, detail dashboards      |
-| `.layout-column-focused`     | Focused                | `--layout-measure-focused`     | 1024px | Home, single-task multi-column pages                                             |
-| `.layout-column-form`        | Form                   | `--layout-measure-form`        | 1024px | Settings, in-page edit forms                                                     |
-| `.layout-form-create`        | Create                 | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes `--layout-measure-control`)                 |
-| `.layout-column-form-single` | Create (single column) | `--layout-measure-form-single` | 644px  | A single-column create form: one stack of fields, label over control (OD-1129-7) |
-| `.layout-column-content`     | Content                | `--layout-measure-content`     | 876px  | Prose columns — documentation, blog (capped by line length, not by payload)      |
+| Class | Type | Measure token | Today | Use for |
+| --- | --- | --- | --- | --- |
+| `.layout-column` | Data | `--layout-measure` | 1620px | **The standard page container** — lists, home, overviews, detail dashboards |
+| `.layout-column-focused` | Focused | `--layout-measure-focused` | 1024px | Home, single-task multi-column pages |
+| `.layout-column-form` | Form | `--layout-measure-form` | 1024px | Settings, in-page edit forms |
+| `.layout-form-create` | Create | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes `--layout-measure-control`) |
+| `.layout-column-form-single` | Create (single column) | `--layout-measure-form-single` | 644px | A single-column create form: one stack of fields, label over control (OD-1129-7) |
+| `.layout-column-content` | Content | `--layout-measure-content` | 876px | Prose columns — documentation, blog (capped by line length, not by payload) |
 
 The marketing site is measured by two more tokens. `--layout-measure-site` (1388px) is the page's frame (the hero, every
 section, the docs home and the footer share it, which is the only reason the border-x running down
@@ -295,15 +296,15 @@ Apply on the element that should cast elevation (panel shell, floating surface, 
 
 ### Scale
 
-| Token          | Typical use in Azion UI                                |
-| -------------- | ------------------------------------------------------ |
+| Token | Typical use in Azion UI |
+| --- | --- |
 | `--shadow-2xs` | Hairline lift (rare; prefer border tokens when unsure) |
-| `--shadow-xs`  | Subtle chips, compact controls                         |
-| `--shadow-sm`  | Cards and inline surfaces at rest                      |
-| `--shadow-md`  | **Panels, dialogs, drawers** (overlay shells)          |
-| `--shadow-lg`  | Prominent floating UI, emphasized modals               |
-| `--shadow-xl`  | High emphasis overlays (use sparingly)                 |
-| `--shadow-2xl` | Maximum elevation (marketing hero cards, not forms)    |
+| `--shadow-xs` | Subtle chips, compact controls |
+| `--shadow-sm` | Cards and inline surfaces at rest |
+| `--shadow-md` | **Panels, dialogs, drawers** (overlay shells) |
+| `--shadow-lg` | Prominent floating UI, emphasized modals |
+| `--shadow-xl` | High emphasis overlays (use sparingly) |
+| `--shadow-2xl` | Maximum elevation (marketing hero cards, not forms) |
 
 Reference: `packages/ui/src/components/overlay/panel/panel.vue` (`shadow-(--shadow-md)`).
 
@@ -334,20 +335,20 @@ text-(--text-default) text-(--text-muted) ring-(--ring-color)
 
 Every fill colour pairs with a `-foreground` text colour of the same role (`--primary` / `--primary-foreground`). The one exception is the inverted surface: `--bg-contrast` takes `--text-contrast`.
 
-| Role          | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand actions | `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Accent        | `--accent`, `--accent-foreground` — the blue for a live state or a connection, never an action: `Switch` on, `Slider` fill, `Tag variant="accent"`, resize handles, a dragged `Table` row, `FlowDiagram` edges and ports. There is no accent `Button`. `--accent-mask` and `--accent-selected` are defined but unused. Blue 600 with white text in light, blue 200 with black text in dark, so the Tag label and the marks pass APCA on both grounds.                                                                                                                       |
-| Brand marks   | `--brand-blue`, `--brand-blue-foreground` — the azion.com blue (`#0072F5`), the same in both themes, for brand marks only: the `Eyebrow` cursor. The `Eyebrow` label uses the logo orange, `--primary`, as text.                                                                                                                                                                                                                                                                                                                                                            |
-| Surfaces      | `--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--bg-surface-overlay`, `--bg-hover`, `--bg-active`, `--bg-selected`, `--bg-disabled`, `--bg-mask`                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Placeholders  | `--bg-placeholder`, `--bg-placeholder-highlight` (see § Loading placeholders)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Text          | `--text-default`, `--text-muted`, `--text-disabled`, `--text-danger` (error text on the page: the `FieldError` message; red.600 in light, red.200 in dark, 4.5:1 and APCA Lc 60 on every surface; never `--danger-foreground`, which is text on the `--danger` fill). The logo orange is never a text colour: brand text is `--text-default` with a `--primary` bar, underline or fill (owner 2026-11-22). `--text-primary` and `--text-brand` were removed in 6.0                                                                                                          |
-| Borders       | `--border-default`, `--border-muted`, `--border-strong`, `--border-selected`, `--border-input` (the resting and disabled outline of a field: text fields, select and multi-select triggers, number, password and OTP boxes, date fields; the same colour as `--border-default` in both themes), `--border-mark` (an empty checkbox, radio or switch and the diagram lines; brighter in dark). Every box is framed in `--border-default`; `--border-muted` only rules dividers                                                                                               |
-| Feedback      | `--success`, `--success-border`, `--success-foreground`, `--warning`, `--warning-border`, `--warning-foreground`, `--danger`, `--danger-border` (solid red.400, 3:1 or more on every surface: the invalid field outline), `--danger-foreground`, `--info`, `--info-border`, `--info-foreground`; the soft tint of an `Alert` box: `--success-mask`, `--warning-mask`, `--danger-mask` (an info `Alert` is neutral); marks on the page (status dot, outcome disc): `--success-mark`, `--warning-mark`, `--danger-mark`, `--info-mark`                                        |
-| Code syntax   | `--code-syntax-identifier`, `--code-syntax-line-number`, `--code-syntax-keyword`, `--code-syntax-string`, `--code-syntax-function`, `--code-syntax-type`, `--code-syntax-punctuation`, `--code-syntax-comment`                                                                                                                                                                                                                                                                                                                                                              |
-| Heights       | `--height-control-sm` / `-md` / `-lg` (28, 32, 40px), `--height-row-sm` / `-md` / `-lg` (24, 32, 40px, 44px on touch), `--height-row-xl` (56px), `--height-cell-sm` / `-md` (36px and 44px on touch, 48px), `--height-bar-sm` (40px, 48px on touch) / `-md` / `-lg` / `-xl` (48, 56, 72px), `--height-touch` (44px); the utilities `bar-sm`, `bar-md`, `bar-lg`, `bar-xl` set a bar's height and padding with its border                                                                                                                                                    |
-| Code editor   | `--code-editor-line-height` (20 px line step of code in `CodeEditor`, the same as a `CodeBlock` row; Monaco reads it when the editor is created)                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Charts        | `--chart-series-1` … `--chart-series-8` and `--chart-series-other` (categories), `--chart-sequential-1` … `--chart-sequential-7` (magnitude), `--chart-diverging-negative`, `-negative-2`, `-negative-3`, `-neutral`, `-positive-3`, `-positive-2`, `-positive` (a seven-step scale around a midpoint; three steps use the end and neutral tokens only), `--chart-status-*` (a series that means a state), and the chrome `--chart-grid`, `--chart-axis`, `--chart-label`, `--chart-crosshair`, `--chart-tooltip-*`. Rules in `rules/azion-ui-tokens.md` § "Chart palettes" |
+| Role | Examples |
+| --- | --- |
+| Brand actions | `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground` |
+| Accent | `--accent`, `--accent-foreground` — the blue for a live state or a connection, never an action: `Switch` on, `Slider` fill, `Tag variant="accent"`, resize handles, a dragged `Table` row, `FlowDiagram` edges and ports. There is no accent `Button`. `--accent-mask` and `--accent-selected` are defined but unused. Blue 600 with white text in light, blue 200 with black text in dark, so the Tag label and the marks pass APCA on both grounds. |
+| Brand marks | `--brand-blue`, `--brand-blue-foreground` — the azion.com blue (`#0072F5`), the same in both themes, for brand marks only: the `Eyebrow` cursor. The `Eyebrow` label uses the logo orange, `--primary`, as text. |
+| Surfaces | `--bg-canvas`, `--bg-surface`, `--bg-surface-raised`, `--bg-surface-overlay`, `--bg-hover`, `--bg-active`, `--bg-selected`, `--bg-disabled`, `--bg-mask` |
+| Placeholders | `--bg-placeholder`, `--bg-placeholder-highlight` (see § Loading placeholders) |
+| Text | `--text-default`, `--text-muted`, `--text-disabled`, `--text-danger` (error text on the page: the `FieldError` message; red.600 in light, red.200 in dark, 4.5:1 and APCA Lc 60 on every surface; never `--danger-foreground`, which is text on the `--danger` fill). The logo orange is never a text colour: brand text is `--text-default` with a `--primary` bar, underline or fill (owner 2026-11-22). `--text-primary` and `--text-brand` were removed in 6.0 |
+| Borders | `--border-default`, `--border-muted`, `--border-strong`, `--border-selected`, `--border-input` (the resting and disabled outline of a field: text fields, select and multi-select triggers, number, password and OTP boxes, date fields; the same colour as `--border-default` in both themes), `--border-mark` (an empty checkbox, radio or switch and the diagram lines; brighter in dark). Every box is framed in `--border-default`; `--border-muted` only rules dividers |
+| Feedback | `--success`, `--success-border`, `--success-foreground`, `--warning`, `--warning-border`, `--warning-foreground`, `--danger`, `--danger-border` (solid red.400, 3:1 or more on every surface: the invalid field outline), `--danger-foreground`, `--info`, `--info-border`, `--info-foreground`; the soft tint of an `Alert` box: `--success-mask`, `--warning-mask`, `--danger-mask` (an info `Alert` is neutral); marks on the page (status dot, outcome disc): `--success-mark`, `--warning-mark`, `--danger-mark`, `--info-mark` |
+| Code syntax | `--code-syntax-identifier`, `--code-syntax-line-number`, `--code-syntax-keyword`, `--code-syntax-string`, `--code-syntax-function`, `--code-syntax-type`, `--code-syntax-punctuation`, `--code-syntax-comment` |
+| Heights | `--height-control-sm` / `-md` / `-lg` (28, 32, 40px), `--height-row-sm` / `-md` / `-lg` (24, 32, 40px, 44px on touch), `--height-row-xl` (56px), `--height-cell-sm` / `-md` (36px and 44px on touch, 48px), `--height-bar-sm` (40px, 48px on touch) / `-md` / `-lg` / `-xl` (48, 56, 72px), `--height-touch` (44px); the utilities `bar-sm`, `bar-md`, `bar-lg`, `bar-xl` set a bar's height and padding with its border |
+| Code editor | `--code-editor-line-height` (20 px line step of code in `CodeEditor`, the same as a `CodeBlock` row; Monaco reads it when the editor is created) |
+| Charts | `--chart-series-1` … `--chart-series-8` and `--chart-series-other` (categories), `--chart-sequential-1` … `--chart-sequential-7` (magnitude), `--chart-diverging-negative`, `-negative-2`, `-negative-3`, `-neutral`, `-positive-3`, `-positive-2`, `-positive` (a seven-step scale around a midpoint; three steps use the end and neutral tokens only), `--chart-status-*` (a series that means a state), and the chrome `--chart-grid`, `--chart-axis`, `--chart-label`, `--chart-crosshair`, `--chart-tooltip-*`. Rules in `rules/azion-ui-tokens.md` § "Chart palettes" |
 
 Which token does which job, and which components use each one, is in [`rules/azion-ui-tokens.md`](../../rules/azion-ui-tokens.md) § "Which color token does which job". Update that table when a component starts or stops using a color token. A mock-up, example or proposal draws only variants the component's `variant` / `severity` union lists.
 
@@ -364,9 +365,9 @@ are opaque and tuned for one background, so a placeholder built from one is only
 picked against: `--bg-surface-overlay` (`#FAFAFA`) on a `--bg-surface` card (`#FFFFFF`) is a contrast ratio of
 **1.02**, effectively invisible. Use the placeholder pair instead:
 
-| Token                        | light                   | dark                    | Role                                               |
-| ---------------------------- | ----------------------- | ----------------------- | -------------------------------------------------- |
-| `--bg-placeholder`           | `#00000014` (8% black)  | `#FFFFFF1A` (10% white) | The fill that reserves the content's space.        |
+| Token | light | dark | Role |
+| --- | --- | --- | --- |
+| `--bg-placeholder` | `#00000014` (8% black) | `#FFFFFF1A` (10% white) | The fill that reserves the content's space. |
 | `--bg-placeholder-highlight` | `#FFFFFF99` (60% white) | `#FFFFFF1A` (10% white) | The sweep that passes over the fill while loading. |
 
 Both are **translucent by design**: that is what makes one value per mode correct everywhere. The fill
@@ -409,43 +410,48 @@ Reference: `button.vue` variants (`bg-(--secondary)`, `text-(--secondary-foregro
 6. **Shadow**: `shadow-(--shadow-*)` from `primitives/effects/shadow.js` when the surface elevates.
 7. **Color**: `bg-(--…)`, `text-(--…)`, `border-(--…)`.
 8. **Interactive states**: `::before` / `::after` ghost layers for `--bg-hover` / `--bg-active`; the `focus-ring`, `focus-ring-offset` or `focus-ring-inset` utility (never the long form); `duration-fast-02` + `ease-productive-*` (see § Interactive states).
-9. **Motion**: `duration` / `curve` from `animate.js` only; `data-state` overlays use a `presets/transitions.ts` module (see § Motion — reference: Drawer).
+9. **Motion**: `duration` / `curve` from `animate.js` only; `data-state` overlays set each phase with `data-[state=closed]:` utilities (see § Motion — reference: Drawer).
 10. **Examples**: add or update examples under `packages/ui/examples/<name>/` for new states and sizes.
 
 ---
 
 ## Animations
 
-Use **only** the named utilities below; they ship with `motion-safe` / `motion-reduce` variants enabled by the theme plugin. The `--animate-*` presets are defined in `packages/theme/src/tokens/primitives/animations/animate.js` (each with a one-line `useWhen` note) and their `@keyframes` in the sibling `keyframes.js`; `build-tokens.mjs` emits both into `dist/globals.css`.
+Use **only** the named utilities below; pair each one with its `motion-reduce:` escape (§ Reduced motion). The `--animate-*` presets are defined in `packages/theme/src/tokens/primitives/animations/animate.js` (each with a one-line `useWhen` note) and their `@keyframes` in the sibling `keyframes.js`; `build-tokens.mjs` emits both into `dist/globals.css`.
 
-| Utility                                             | Behavior                                                              | Duration · Easing                                                             |
-| --------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `animate-fade-in`                                   | opacity 0 → 1                                                         | 220ms · `ease-in-out`                                                         |
-| `animate-fade-out`                                  | opacity 1 → 0                                                         | 220ms · `ease-in-out`                                                         |
-| `animate-content-enter`                             | rises `--spacing-xs` into place + fade in                             | `moderate-02` · `productive-entrance`                                         |
-| `animate-content-exit`                              | sinks `--spacing-xs` + fade out, the exit of `content-enter`          | `moderate-02` · `productive-exit`                                             |
-| `animate-popup-scale-in`                            | scale 0.9 → 1 + fade in                                               | `moderate-01` · `productive-entrance` (origin: `var(--popup-origin, center)`) |
-| `animate-popup-scale-out`                           | scale 1 → 0.9 + fade out                                              | `fast-02` · `productive-exit`                                                 |
-| `animate-slide-in-start`                            | from the start side → 0                                               | `slow-01` · `expressive-entrance`                                             |
-| `animate-slide-out-start`                           | 0 → the start side                                                    | `moderate-02` · `expressive-exit`                                             |
-| `animate-slide-in-end`                              | from the end side → 0                                                 | `slow-01` · `expressive-entrance`                                             |
-| `animate-slide-out-end`                             | 0 → the end side                                                      | `moderate-02` · `expressive-exit`                                             |
-| `animate-shimmer`                                   | `background-position` 200% → -200% sweep                              | 1.6s · `linear` infinite                                                      |
-| `animate-blink`                                     | opacity 1/0 cycle                                                     | 1s · `step-end` infinite                                                      |
-| `animate-progress-indeterminate`                    | indeterminate bar, primary sweep                                      | `slow-04` · `productive-entrance` infinite                                    |
-| `animate-progress-indeterminate-short`              | indeterminate bar, secondary short sweep                              | `slow-04` · `expressive-entrance` (delay `slow-03`) infinite                  |
-| `animate-flow-dash`                                 | marching dashes along an SVG stroke (`stroke-dashoffset` 24 → 0)      | `slow-02` · `linear` infinite                                                 |
-| `animate-flow-dash-settle`                          | the same marching dashes, six runs, then still                        | `slow-02` · `linear` × 6 (4.2s)                                               |
-| `animate-spin-settle`                               | one eased revolution, then still                                      | 4.2s · `ease-in-out` · once                                                   |
-| `animate-spin-slow`                                 | one turn after another, the `CopyPromptButton` glow                   | 8s · `linear` infinite                                                        |
-| `animate-ping-settle`                               | three attention rings, then still                                     | 1s · `ease-out` × 3 (3s)                                                      |
-| `animate-blink-settle`                              | four caret blinks, then a solid caret                                 | 1s · `step-end` × 4 (4s)                                                      |
-| `animate-ring-pulse`                                | a faint `--primary` ring around the active marker, while it is active | 2.4s · `cubic-bezier(0.4, 0, 0.2, 1)` · infinite                              |
-| `animate-texture-wave-a` · `animate-texture-wave-b` | the two pixelate texture bands drift apart and ease to a stop, held   | 4.8s · `productive-entrance` · once, `forwards`                               |
-| `animate-status-pulse`                              | opacity pulse while a status is live                                  | 2s · infinite                                                                 |
-| `animate-spin`                                      | one turn per second, the Spinner mark                                 | 1s · `linear` infinite                                                        |
+| Utility | Behavior | Duration · Easing |
+| --- | --- | --- |
+| `animate-fade-in` | opacity 0 → 1 | 220ms · `ease-in-out` |
+| `animate-fade-out` | opacity 1 → 0 | 220ms · `ease-in-out` |
+| `animate-content-enter` | rises `--spacing-xs` into place + fade in | `moderate-02` · `productive-entrance` |
+| `animate-content-exit` | sinks `--spacing-xs` + fade out, the exit of `content-enter` | `moderate-02` · `productive-exit` |
+| `animate-page-enter` | a page arriving on a route change, on the content zone only, never the shell | `moderate-02` · `productive-entrance` |
+| `animate-content-enter-from-end` | content of a later tab or step sliding in from the end edge (`useEnterFrom` picks the side) | `moderate-02` · `productive-entrance` |
+| `animate-content-enter-from-start` | the mirror: content of an earlier tab or step sliding in from the start edge | `moderate-02` · `productive-entrance` |
+| `animate-popup-scale-in` | scale 0.9 → 1 + fade in | `moderate-01` · `productive-entrance` (origin: `var(--popup-origin, center)`) |
+| `animate-popup-scale-out` | scale 1 → 0.9 + fade out | `fast-02` · `productive-exit` |
+| `animate-slide-in-start` | from the start side → 0 | `slow-01` · `expressive-entrance` |
+| `animate-slide-out-start` | 0 → the start side | `moderate-02` · `expressive-exit` |
+| `animate-slide-in-end` | from the end side → 0 | `slow-01` · `expressive-entrance` |
+| `animate-slide-out-end` | 0 → the end side | `moderate-02` · `expressive-exit` |
+| `animate-shimmer` | `background-position` 200% → -200% sweep | 1.6s · `linear` infinite |
+| `animate-blink` | opacity 1/0 cycle | 1s · `step-end` infinite |
+| `animate-progress-indeterminate` | indeterminate bar, primary sweep | `slow-04` · `productive-entrance` infinite |
+| `animate-progress-indeterminate-short` | indeterminate bar, secondary short sweep | `slow-04` · `expressive-entrance` (delay `slow-03`) infinite |
+| `animate-flow-dash` | marching dashes along an SVG stroke (`stroke-dashoffset` 24 → 0) | `slow-02` · `linear` infinite |
+| `animate-flow-dash-settle` | the same marching dashes, six runs, then still | `slow-02` · `linear` × 6 (4.2s) |
+| `animate-spin-settle` | one eased revolution, then still | 4.2s · `ease-in-out` · once |
+| `animate-spin-slow` | one turn after another, the `CopyPromptButton` glow | 8s · `linear` infinite |
+| `animate-ping-settle` | three attention rings, then still | 1s · `ease-out` × 3 (3s) |
+| `animate-blink-settle` | four caret blinks, then a solid caret | 1s · `step-end` × 4 (4s) |
+| `animate-ring-pulse` | a faint `--primary` ring around the active marker, while it is active | 2.4s · `cubic-bezier(0.4, 0, 0.2, 1)` · infinite |
+| `animate-texture-wave-a` · `animate-texture-wave-b` | the two pixelate texture bands drift apart and ease to a stop, held | 4.8s · `productive-entrance` · once, `forwards` |
+| `animate-status-pulse` | opacity pulse while a status is live | 2s · infinite |
+| `animate-spin` | one turn per second, the Spinner mark | 1s · `linear` infinite |
+| `animate-autoplay-progress` | a hairline filling while a rotating band waits for its next item | `slow-04` · `linear` · once; the element sets its own duration |
+| `animate-brand-marquee` | the moving strip of `Marquee`, never applied by hand | 59s · `linear` infinite |
 
-**Stop within 5 seconds (WCAG 2.2.2 Pause, Stop, Hide).** Motion that starts by itself, runs beside other content and only decorates must end on its own within 5 seconds, unless the component offers a pause control. Decorative loops use a `*-settle` utility, which runs a fixed number of times and rests on a still frame. The infinite utilities (`animate-spin`, `animate-status-pulse`, `animate-blink`, `animate-flow-dash`, `animate-shimmer`) are for loading and live status only (a spinner, a skeleton, a caret while text streams, a dot that shows a live tail is running), where the motion is the signal and stops when the state does. Two owner exceptions: `animate-ring-pulse` on the active `Stepper` marker (decision CR-NAV-6), which pulses for as long as the reader is on that step, and `animate-spin-slow` on the `CopyPromptButton` glow (decision CPB-3), which turns for as long as the button is shown and never under reduced motion.
+**Stop within 5 seconds (WCAG 2.2.2 Pause, Stop, Hide).** Motion that starts by itself, runs beside other content and only decorates must end on its own within 5 seconds, unless the component offers a pause control. Decorative loops use a `*-settle` utility, which runs a fixed number of times and rests on a still frame. The infinite utilities (`animate-spin`, `animate-status-pulse`, `animate-blink`, `animate-flow-dash`, `animate-shimmer`) are for loading and live status only (a spinner, a skeleton, a caret while text streams, a dot that shows a live tail is running), where the motion is the signal and stops when the state does. Two owner exceptions: `animate-ring-pulse` on the active `Stepper` marker (decision F15-SP-4), which pulses for as long as the reader is on that step, and `animate-spin-slow` on the `CopyPromptButton` glow (decision CPB-3), which turns for as long as the button is shown and never under reduced motion.
 
 `animate-shimmer` drives a gradient sweep and expects a `background-image` gradient plus `bg-[length:200%_100%]`; see § Loading placeholders for the canonical class string.
 
@@ -455,11 +461,11 @@ Use **only** the named utilities below; they ship with `motion-safe` / `motion-r
 
 Generic curves for simple Tailwind transitions when no productive/expressive pair is required:
 
-| Token         | Tailwind utility | Use when                |
-| ------------- | ---------------- | ----------------------- |
-| `ease.in`     | `ease-in`        | Accelerating out (exit) |
-| `ease.out`    | `ease-out`       | Decelerating in (enter) |
-| `ease.in-out` | `ease-in-out`    | Symmetric state changes |
+| Token | Tailwind utility | Use when |
+| --- | --- | --- |
+| `ease.in` | `ease-in` | Accelerating out (exit) |
+| `ease.out` | `ease-out` | Decelerating in (enter) |
+| `ease.in-out` | `ease-in-out` | Symmetric state changes |
 
 Productive and expressive curves live in `animate.js`; see § Motion primitives below.
 
@@ -469,86 +475,79 @@ Productive and expressive curves live in `animate.js`; see § Motion primitives 
 
 **Durations**
 
-| Token         | Value    | Typical use                              |
-| ------------- | -------- | ---------------------------------------- |
-| `fast-01`     | `70ms`   | Micro-feedback                           |
-| `fast-02`     | `110ms`  | Hover / active ghost layers, popup close |
-| `moderate-01` | `150ms`  | Popup open, overlay open (drawer)        |
-| `moderate-02` | `240ms`  | General color/layout transitions         |
-| `slow-01`     | `400ms`  | Panel close (drawer), overlay open       |
-| `slow-02`     | `700ms`  | Large surface enter (drawer panel open)  |
-| `slow-03`     | `1100ms` | Highlight fade, indeterminate offset     |
-| `slow-04`     | `2100ms` | Indeterminate progress sweep             |
+| Token | Value | Typical use |
+| --- | --- | --- |
+| `fast-01` | `70ms` | Micro-feedback |
+| `fast-02` | `110ms` | Hover / active ghost layers, popup close |
+| `moderate-01` | `150ms` | Popup open, an inline section folding |
+| `moderate-02` | `240ms` | General color/layout transitions, drawer panel close, drawer backdrop open |
+| `slow-01` | `400ms` | Drawer panel open, drawer backdrop close |
+| `slow-02` | `700ms` | Marching dashes along a line |
+| `slow-03` | `1100ms` | Highlight fade, indeterminate offset |
+| `slow-04` | `2100ms` | Indeterminate progress sweep |
 
 **Curves**
 
-| Token                 | Tailwind utility           | Typical use                                    |
-| --------------------- | -------------------------- | ---------------------------------------------- |
-| `productive-entrance` | `ease-productive-entrance` | UI chrome entering (hover in, overlay open)    |
-| `productive-exit`     | `ease-productive-exit`     | UI chrome exiting (hover out, overlay close)   |
+| Token | Tailwind utility | Typical use |
+| --- | --- | --- |
+| `productive-entrance` | `ease-productive-entrance` | UI chrome entering (hover in, overlay open) |
+| `productive-exit` | `ease-productive-exit` | UI chrome exiting (hover out, overlay close) |
 | `expressive-entrance` | `ease-expressive-entrance` | Prominent surface entering (drawer panel open) |
-| `expressive-exit`     | `ease-expressive-exit`     | Prominent surface exiting (drawer panel close) |
+| `expressive-exit` | `ease-expressive-exit` | Prominent surface exiting (drawer panel close) |
 
 Named keyframe bundles in the same file (`popup-scale-in`, `popup-scale-out`, …) already pair these tokens; do not duplicate their duration/curve literals elsewhere.
 
-### Motion — reference: Drawer (`presets/transitions.ts`)
+### Motion — reference: Drawer
 
-Canonical pattern for **`data-state`** / open-close motion. Read values **only** from `animate.js`; never hardcode `110ms`, `400ms`, or raw `cubic-bezier(...)` in components.
+The pattern for **`data-state`** motion (open and closed). The timing is in classes: the open phase is the base, and `data-[state=closed]:` changes the duration and the curve for the exit. Never write `110ms`, `400ms` or a raw `cubic-bezier(...)` in a component.
 
-**Reference:** `packages/ui/src/components/overlay/drawer/presets/transitions.ts`
+**Reference:** `packages/ui/src/components/overlay/drawer/drawer-content.vue`
 
-1. **Import primitives**: `import { curve, duration } from '…/animate.js'`.
-2. **Declare a preset map**: per target (`panel`, `overlay`, …) and phase (`open`, `close`), pick `duration[…]` + `curve[…]`.
-3. **Expose a style helper**: build inline `transition` for the active state (Tailwind cannot emit dynamic `duration-[…]` per `data-state`).
-4. **Keep transform/opacity in classes**: only timing goes inline; always add `motion-reduce:transition-none` (and `motion-reduce:transform-none` when transforming).
-5. **Defer unmount**: export the longest **close** duration in ms (see `DRAWER_EXIT_MS`) so the portal waits for exit motion to finish.
+1. **Name the property**: `transition-transform` for the panel, `transition-opacity` for the backdrop, never `transition-[…]`.
+2. **Set the open phase**: `duration-*` and `ease-*-entrance`.
+3. **Set the close phase**: `data-[state=closed]:duration-*` and `data-[state=closed]:ease-*-exit`.
+4. **Add the escape**: `motion-reduce:transition-none`.
+5. **Defer the unmount**: the portal waits for the exit. Read that time from the token, never as a number: `presets/transitions.ts` exports `DRAWER_EXIT_MS` from `duration['slow-01']`, the longest exit of the drawer.
 
-**Drawer preset map** (copy the shape for Dialog and the other overlays):
-
-| Target    | Phase | Duration  | Curve                 |
-| --------- | ----- | --------- | --------------------- |
-| `panel`   | open  | `slow-02` | `expressive-entrance` |
-| `panel`   | close | `slow-01` | `expressive-exit`     |
-| `overlay` | open  | `slow-01` | `productive-entrance` |
-| `overlay` | close | `fast-02` | `productive-exit`     |
+| Target | Phase | Duration | Curve |
+| --- | --- | --- | --- |
+| panel | open | `slow-01` | `expressive-entrance` |
+| panel | close | `moderate-02` | `expressive-exit` |
+| backdrop | open | `moderate-02` | `productive-entrance` |
+| backdrop | close | `slow-01` | `productive-exit` |
 
 ```ts
-import { curve, duration } from '…/animate.js'
-
-export const getDrawerTransitionStyle = (state: 'open' | 'closed', target: 'panel' | 'overlay') => {
-  const phase = state === 'open' ? 'open' : 'close'
-  const motion = drawerMotion[target][phase] // { duration, curve } from animate.js
-  const property = target === 'panel' ? 'transform' : 'opacity'
-  return { transition: `${property} ${motion.duration} ${motion.curve}` }
-}
+const BACKDROP_CLASS =
+  'transition-opacity duration-moderate-02 ease-productive-entrance ' +
+  'data-[state=closed]:duration-slow-01 data-[state=closed]:ease-productive-exit motion-reduce:transition-none'
 ```
 
-```html
-<!-- panel: translate classes on root; timing via :style -->
-<div
-  :style="getDrawerTransitionStyle(state, 'panel')"
-  class="data-[state=closed]:-translate-x-full data-[state=open]:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none"
-/>
+```ts
+import { duration } from '@aziontech/theme/animations'
+
+export const DRAWER_EXIT_MS = Number.parseInt(duration['slow-01'], 10)
 ```
 
 **When to use which pattern**
 
-| Situation                                                    | Approach                                                        |
-| ------------------------------------------------------------ | --------------------------------------------------------------- |
-| Static pseudo-states (`hover:`, `active:`, `focus-visible:`) | Tailwind: `duration-fast-02`, `ease-productive-entrance`, …     |
-| `data-state` / Vue `<Transition>` / per-phase open vs close  | `presets/transitions.ts` + inline `transition` (Drawer pattern) |
-| Catalogued keyframe entrances                                | Named `animate-*` utilities (§ Animations table)                |
+| Situation | Approach |
+| --- | --- |
+| Static pseudo-states (`hover:`, `active:`, `focus-visible:`) | Tailwind: `duration-fast-02`, `ease-productive-entrance`, … |
+| `data-state`, a different open and close | `data-[state=closed]:duration-*` and `data-[state=closed]:ease-*` (Drawer pattern) |
+| Vue `<Transition>` | the named bundles of § Interactive states, or the `animate-*` utilities |
+| A size or time only the script knows | a module that reads `duration` / `curve` from `@aziontech/theme/animations` (`sidebar-menu/presets/transitions.ts`) |
+| Catalogued keyframe entrances | Named `animate-*` utilities (§ Animations table) |
 
 ### Interactive states (hover, active, focus-visible)
 
 Use semantic surface tokens from `theme/background.js`, never swap the root `background-color` on hover/active when the base fill must stay (brand buttons, tinted surfaces).
 
-| State                       | Token          | How to apply                                                                                                                                                                                                                                         |
-| --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **hover**                   | `--bg-hover`   | `::before` ghost layer                                                                                                                                                                                                                               |
-| **active** (rows and items) | `--bg-active`  | `::after` ghost layer on rows and items (not on the Button family, see pressed below)                                                                                                                                                                |
-| **pressed (Button family)** | `--bg-hover`   | `::after` ghost layer over the hover layer, so the press reads one step darker; on `secondary`, `--secondary-foreground` at 12 % (`Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `CopyPromptButton`, and `HighlightButton` over its gradient) |
-| **focus-visible**           | `--ring-color` | a `focus-ring` utility on the interactive root (below)                                                                                                                                                                                               |
+| State | Token | How to apply |
+| --- | --- | --- |
+| **hover** | `--bg-hover` | `::before` ghost layer |
+| **active** (rows and items) | `--bg-active` | `::after` ghost layer on rows and items (not on the Button family, see pressed below) |
+| **pressed (Button family)** | `--bg-hover` | `::after` ghost layer over the hover layer, so the press reads one step darker; on `secondary`, `--secondary-foreground` at 12 % (`Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `CopyPromptButton`, and `HighlightButton` over its gradient) |
+| **focus-visible** | `--ring-color` | a `focus-ring` utility on the interactive root (below) |
 
 **Ghost layers**: stack overlays with pseudo-elements so you do not add wrapper `<div>`s only for state fills. Root stays `relative`; both layers are `pointer-events-none`, `absolute`, `inset-0`, `rounded-[inherit]`, start at `opacity-0`, and fade in on state.
 
@@ -562,14 +561,14 @@ focus-visible:ring-offset-(--bg-canvas) disabled:before:hidden disabled:after:hi
 
 **Focus ring, hit area and popup utilities**: the theme ships utilities for the class lists every interactive part repeats (`packages/theme/src/tokens/semantic/interaction.js`). Each compiles to exactly the classes it stands for (`packages/theme/test/interaction-utilities.test.mjs`), so swapping one for the other changes no pixel. Write the utility, never the list.
 
-| Utility             | Stands for                                                                           | Use on                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `focus-ring`        | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)`  | Any focusable control; add `focus-visible:ring-offset-*` for another offset |
+| Utility | Stands for | Use on |
+| --- | --- | --- |
+| `focus-ring` | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)` | Any focusable control; add `focus-visible:ring-offset-*` for another offset |
 | `focus-ring-offset` | `focus-ring` + `focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` | A control on the canvas whose ring stands 2px clear (buttons, cards, links) |
-| `focus-ring-inset`  | `focus-ring` + `focus-visible:ring-inset`                                            | Rows, cells and items inside a scroll container that would clip the ring    |
-| `tap-label`         | an invisible `before:` layer behind the text, 24px tall, 44px on touch               | The words beside a checkbox or a radio (`Field.Label`, `RadioGroup`)        |
-| `popup-enter`       | `animate-popup-scale-in motion-reduce:animate-none`                                  | `enter-active-class` of a popup panel's `<Transition>`                      |
-| `popup-leave`       | `animate-popup-scale-out motion-reduce:animate-none`                                 | `leave-active-class` of a popup panel's `<Transition>`                      |
+| `focus-ring-inset` | `focus-ring` + `focus-visible:ring-inset` | Rows, cells and items inside a scroll container that would clip the ring |
+| `tap-label` | an invisible `before:` layer behind the text, 24px tall, 44px on touch | The words beside a checkbox or a radio (`Field.Label`, `RadioGroup`) |
+| `popup-enter` | `animate-popup-scale-in motion-reduce:animate-none` | `enter-active-class` of a popup panel's `<Transition>` |
+| `popup-leave` | `animate-popup-scale-out motion-reduce:animate-none` | `leave-active-class` of a popup panel's `<Transition>` |
 
 A ring without `focus-visible:outline-none` (the browser's own outline stays) keeps the long form until the owner decides (R4-TH-3).
 
@@ -608,9 +607,9 @@ For `animate-popup-scale-in/out`, set `--popup-origin` per instance to match the
 ### Forbidden in animations
 
 - Custom `@keyframes` declared inside a component `.vue`: keyframes live in `primitives/animations/keyframes.js`.
-- Hardcoded durations (`duration-[180ms]`, `transition: opacity 200ms`): use `duration` from `animate.js`, Tailwind `duration-*` utilities, or a `presets/transitions.ts` helper (Drawer pattern).
+- Hardcoded durations (`duration-[180ms]`, `transition: opacity 200ms`): use the `duration-*` utilities, or `duration` from `@aziontech/theme/animations` in a script.
 - Inline easing (`ease-[cubic-bezier(...)]`): use `curve` from `animate.js` or `ease-productive-*` / `ease-expressive-*` / `ease.in` · `ease.out` · `ease.in-out`.
-- `data-state` / overlay motion without importing `duration` / `curve` from `animate.js` (no ad-hoc ms or bezier literals in `.vue` files).
+- An ad-hoc ms or bezier literal for `data-state` or overlay motion in a `.vue` file: use the utilities, or import `duration` / `curve`.
 - Motion-bearing classes without a `motion-reduce:*` escape on the same class string.
 - Spinning / rotating decorative elements without `aria-hidden="true"`.
 - Animations longer than 5 seconds that are not pausable.
@@ -643,4 +642,4 @@ The `validate-tokens.mjs` PreToolUse hook enforces these at write time. If a hoo
 - Monorepo agent guide: [`../AGENTS.md`](../AGENTS.md)
 - Agent rules (discipline layer): [`../rules/`](../rules/)
 - Per-component specs: [`../../.specs/`](../../.specs/)
-- Drawer motion preset: [`../../packages/ui/src/components/overlay/drawer/presets/transitions.ts`](../../packages/ui/src/components/overlay/drawer/presets/transitions.ts)
+- Drawer exit time: [`../../packages/ui/src/components/overlay/drawer/presets/transitions.ts`](../../packages/ui/src/components/overlay/drawer/presets/transitions.ts)

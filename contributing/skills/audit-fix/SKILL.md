@@ -1,8 +1,8 @@
 ---
 name: audit-fix
-description: Fix `pnpm audit --audit-level=high` failures by bumping the offending dependency to its patched version, with a semver-aware guardrail (patch = auto, minor = validate carefully, major = ALERT and ask). Identifies the owning monorepo project and emits a status report.
+description: Fix a failing `pnpm run check:audit` (the CI step "Audit dependencies") by moving the vulnerable package to its patched version, with a semver guardrail (patch = apply, minor = apply and validate, major = ask first), a workspace override for a transitive package and a dated ignore entry when no fix exists. Emits a status report.
 status: active
-last_updated: 2026-06-28
+last_updated: 2026-12-27
 scope: ui
 enforced_by: [release-types, git-workflow]
 ---
@@ -13,126 +13,62 @@ Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 8 (gates
 
 ## Purpose
 
-`pnpm audit --audit-level=high` is a required gate in CI: the **Security Scans** job in [`.github/workflows/governance.yml`](../../../.github/workflows/governance.yml) (and the local `pnpm run check:audit`). When it exits non-zero, at least one **high** or **critical** advisory matched a package in the workspace dependency graph.
-
-This skill takes the failing audit, finds the **minimal** version bump that clears every high+ advisory, applies it to the **owning** workspace project, and verifies the gate passes again, while honoring a strict **semver** policy so a fix never silently performs a risky major upgrade.
-
-Scope discipline: `--audit-level=high` ignores `low` / `moderate`. Those stay reported (informational) and are **not** a reason to bump anything.
+`pnpm run check:audit` runs `pnpm audit` from the repo root over the whole workspace lockfile. It has no severity floor: an advisory of any level fails it. CI runs it as "Audit dependencies" in the security job of [`governance.yml`](../../../.github/workflows/governance.yml). This skill finds the smallest change that makes it pass.
 
 ## When to invoke
 
-- CI's "Audit dependencies" step fails, or `pnpm run check:audit` exits non-zero locally.
-- A dependency review surfaces a new high/critical advisory you want remediated.
-- Never inside a component or block PR: an audit failure there is pre-existing (it fails on the base too), so the PR lists it and the fix goes in its own PR against the base branch.
+- The "Audit dependencies" step fails, or `pnpm run check:audit` exits non-zero.
+- `packages/ui/test/standards/supply-chain.test.mjs` fails because an ignored advisory passed its review date.
+- Never inside a component or block PR: an audit failure there also fails on the base, so the PR lists it and the fix goes in its own PR against the base branch.
 
-## Inputs
+## Semver policy
 
-- The repo (write access limited to manifests + the lockfile).
-- Optional: a captured audit log. If none is provided, the skill runs the audit itself.
+Compare the resolved version with the lowest patched version.
 
-## Semver policy (the core guardrail)
+| Bump | Action |
+| --- | --- |
+| patch | Apply. |
+| minor | Apply, then validate: frozen install, `check:audit` again, and for a runtime or build dependency `pnpm run lint:ui`, `pnpm run typecheck:ui` and `pnpm build:docs`. |
+| major | Ask first. Show the advisory, the jump, the project that owns it and whether it runs in an app or only in tooling. Never apply it on your own. For a `0.y.z` package a minor counts as a major. |
 
-Compare the **current resolved version** against the **minimum patched version** that clears the advisory, per the SemVer spec (https://semver.org/lang/pt-BR/). Classify the bump and act accordingly:
+If only a major clears the advisory and the answer is no, stop and report. Do not apply a weaker bump that leaves the advisory open.
 
-| Bump class          | Example             | Action                                                                                                                                                                                                           |
-| ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **patch** (`x.y.Z`) | `1.2.3 → 1.2.9`     | ✅ **Apply automatically.** Patches are backward-compatible bug fixes.                                                                                                                                           |
-| **minor** (`x.Y.z`) | `10.30.3 → 10.34.4` | ⚠️ **Apply, then validate carefully** — frozen-lockfile install + re-audit; for runtime/build deps also run the affected `governance` checks (lint / type-check / docsbook build).                               |
-| **major** (`X.y.z`) | `10.x → 11.x`       | 🚨 **ALERT and ASK first** (`AskUserQuestion`). Majors carry breaking changes — **never auto-apply.** Present the advisory, the current → target jump, and the blast radius (which project; runtime vs tooling). |
+## Steps
 
-**Pre-1.0 caveat (SemVer §4):** for a `0.y.z` package, a **minor** bump (`0.Y.z`) MAY break, so treat it with the **major** rule (ALERT + ask). Only `0.y.Z` patch stays patch.
+1. **Read the advisories.** `pnpm audit --json` for the facts, `pnpm run check:audit` for the exit code. Exit 0: report it and stop.
+2. **For each advisory, find** the package, its resolved version (`pnpm why <pkg> -r`), the patched range and the path. The first path segment is the project that owns it: `.` is the root, otherwise `packages/<name>` or `apps/<name>`.
+3. **Pick the lowest published version** that satisfies every advisory for that package (`npm view <pkg> versions`; a dist-tag can point below the newest patch).
+4. **Classify it** with the policy above.
+5. **Apply it where the package is declared.**
+   - A direct dependency: raise its range in the owning project's `package.json`, not in the root. For `pnpm` itself, set the root `packageManager` field to the exact version.
+   - A transitive dependency: add or raise an entry in `overrides` in [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml), with the lowest safe range and a cap below the next major (`">=7.1.0 <8"`). The root `package.json` has no `pnpm` key; do not add one.
+6. **Refresh only that part of the lockfile:** `COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm update <pkg> -r --lockfile-only`. A bare `pnpm install` can move every range and makes a noisy diff.
+7. **Verify:** `pnpm install --frozen-lockfile`, `pnpm run check:audit` (exit 0) and `node --test packages/ui/test/standards/supply-chain.test.mjs`. An advisory still open goes back to step 3, policy included.
 
-If the _only_ version that clears a high advisory is a major (or a `0.x` minor) and the user declines, **STOP and report**. Do not apply a weaker bump that leaves the high unresolved.
+## No fixed version
 
-## Workflow
+Only when no published version clears the advisory and the package cannot be dropped, add its GHSA id to `audit.ignore` in `pnpm-workspace.yaml`. The comment above it names the package and range, why it can wait and a `Review by YYYY-MM-DD` date, like the entries already there. `supply-chain.test.mjs` fails once that date has passed; then check again for a fix before moving the date. Ask before you ignore an advisory in a package that ships to apps.
 
-1. **Capture structured advisories** from the repo root:
+## Report
 
-   ```bash
-   pnpm audit --audit-level=high --json > audit.json   # machine-readable
-   pnpm audit --audit-level=high                        # human view + exit code
-   ```
-
-   Already exit 0: nothing to do; report "no high/critical advisories" and stop.
-
-2. **Per advisory, resolve four facts:** the **package**, the **current resolved version** (`pnpm why <pkg>` or the lockfile), the **patched range** (advisory _Patched versions_), and the **owning path** (advisory _Paths_). Map the first path segment to a workspace project:
-   - `.` → root [`package.json`](../../../package.json)
-   - `packages/<name>` → `packages/<name>/package.json`
-   - `apps/<name>` → `apps/<name>/package.json`
-
-3. **Pick the target version** = the lowest published version satisfying **every** advisory for that package (intersect the patched ranges; confirm it exists with `npm view <pkg> versions`). Watch for **lagging dist-tags**, e.g. `latest-10` can point below the newest published `10.x` (`npm view <pkg>@<version> version` confirms a specific version exists even when no tag points at it).
-
-4. **Classify with the semver policy** above. For **major** (or `0.x` minor): ALERT + ASK before continuing.
-
-5. **Apply to the OWNING manifest, by dependency kind:**
-   - **Direct dependency** (the package is in some project's `dependencies`/`devDependencies`): raise its range floor in _that_ project's `package.json` (e.g. `^10.34.4`). If the package is `pnpm` itself, also bump the root **`packageManager`** field to the same exact version.
-   - **Transitive dependency** (appears only deep in _Paths_, in no manifest): pin it via **`pnpm.overrides`** in the **root** `package.json` (and mirror it in [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml) `overrides` if that file also declares overrides, and keep the two consistent). Use the lowest safe constraint, e.g. `">=1.2.9"`.
-
-6. **Refresh the lockfile minimally**. Prefer a targeted update so the diff stays reviewable:
-
-   ```bash
-   COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm update <pkg> --lockfile-only
-   ```
-
-   A bare `pnpm install` can re-resolve every `^`/`~` range to its newest in-range version, producing a large, noisy lockfile diff. Avoid it for a security fix unless that broad refresh is the explicit intent.
-
-7. **Verify (CI parity).**
-
-   ```bash
-   pnpm install --frozen-lockfile                       # CI's first step — must pass
-   cd packages/ui && pnpm audit --audit-level=high  # CI runs the audit HERE; exit must be 0
-   ```
-
-   For a **minor**+ bump of a runtime/build dependency, also run the affected `governance` checks (`pnpm run lint:ui`, `pnpm run typecheck:ui`, `pnpm build:docs`).
-   If a high advisory remains, return to step 3 with a higher target, and **re-apply the semver policy**, because a higher target may cross into major (then ASK).
-
-8. **Repeat** until `pnpm audit --audit-level=high` exits **0**.
-
-## Environment notes (this repo)
-
-- `pnpm` runs through **corepack**. If `pnpm` is not on PATH, run `corepack enable`: the husky `pre-commit` (`pnpm lint-staged`) and `commit-msg` (`pnpm exec commitlint`) hooks call `pnpm`, so it must resolve. **Never** `--no-verify` past them.
-- When bumping the `packageManager` field, prefix install commands with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` so corepack fetches the new pnpm non-interactively.
-- The audit gate runs in `working-directory: packages/ui`, but `pnpm audit` covers the **whole workspace** lockfile, so a root-only dependency surfaces as the path `.>pnpm` and is still fixed at the root.
-
-## Outputs — status report
-
-Emit this Markdown report (the semver class is always visible):
-
-```markdown
-## pnpm audit — high/critical remediation
-
-**Gate:** `pnpm audit --audit-level=high` — before: ❌ exit 1 (N high) · after: ✅ exit 0 (0 high)
-
-| Advisory | Package | Owns (workspace) | Current → Target | Bump | Mechanism | Result |
-|---|---|---|---|---|---|---|
-| GHSA-… | pnpm | root (`.`) | 10.30.3 → 10.34.4 | minor ⚠️ | `dependencies` + `packageManager` | ✅ cleared |
-| GHSA-… | foo  | packages/ui | 1.2.0 → 1.2.9   | patch ✅ | `pnpm.overrides`              | ✅ cleared |
-
-**Validation:** `pnpm install --frozen-lockfile` ✅ · re-audit ✅ exit 0 · (minor/major) governance ✅
-**Remaining (below the gate, informational):** e.g. 2 low, 2 moderate — not addressed; they do not fail `--audit-level=high`.
-**Deferred / needs decision:** any major bump the user declined, with the advisory link.
-```
+A table with one row per advisory (advisory, package, owner, current → target, bump, where it was changed, result), the validation commands with their results, every ignored advisory with its date, and anything that waits for a decision.
 
 ## Rules
 
-- **Never** clear an advisory by lowering `--audit-level`, deleting the audit step, or using `--no-verify`. The gate stays as-is; only versions move.
-- **Never** auto-apply a **major** bump (or a `0.x` **minor**): ALERT and ask first.
-- Keep the diff **minimal**: bump only the offending package(s); do not opportunistically refresh the whole lockfile.
-- Apply the bump to the **owning** project's manifest, not blindly to the root, unless the dependency is the root's.
-- Branches/PRs go through [`/branch-create`](../../commands/branch-create.md) and [`/pr-open`](../../commands/pr-open.md). This skill's own file is a `contributing/skills/*` change, so it ships in a **separate PR from the dependency fix** (see [`contributing/rules/git-workflow.md`](../../rules/git-workflow.md)).
-- A dependency bump is commit type **`chore`** (per [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) § Commit convention); honor the type-to-bump invariant in [`contributing/rules/release-types.md`](../../rules/release-types.md).
+- Never clear an advisory by adding an audit level, removing the step or using `--no-verify`.
+- Bump only the packages with an advisory.
+- Branch and PR go through [`/branch-create`](../../commands/branch-create.md) and [`/pr-open`](../../commands/pr-open.md); the commit type is `chore`. A change to this file ships in its own PR.
+- `pnpm` runs through corepack: when it is not on `PATH`, run `corepack enable`.
 
 ## Fallbacks
 
-- No published version clears the advisory: emit `BLOCKED: <pkg> <advisory> has no patched release; options: pnpm.overrides to a fixed fork, remove the dependency, or document an accepted-risk exception` and stop.
-- The patched version requires a Node engine the repo/CI doesn't provide: surface it; do **not** silently raise the Node baseline.
-- `pnpm audit` cannot reach the registry: emit `BLOCKED: audit endpoint unreachable` and stop.
-- Clearing all highs for `pnpm` itself needs a major (`11.x`): ALERT and ask (the common case this policy exists for).
+- The registry cannot be reached: `BLOCKED: audit endpoint unreachable`.
+- The patched version needs a newer Node than the repo has: report it, never raise the Node baseline on your own.
 
 ## Definition of Done
 
-- [ ] `pnpm audit --audit-level=high` exits **0** (run from `packages/ui`, matching CI).
-- [ ] `pnpm install --frozen-lockfile` succeeds against the updated lockfile.
-- [ ] Every applied bump is patch, or minor-with-validation; any major was explicitly approved.
-- [ ] The lockfile diff is limited to the offending package(s).
-- [ ] The status report (table + validation + remaining + deferred) is emitted.
+- [ ] `pnpm run check:audit` exits 0 and the frozen install passes.
+- [ ] Every bump is a patch or a validated minor; every major was approved.
+- [ ] Every new ignore entry has its package, reason and review date.
+- [ ] The lockfile diff holds only the packages with an advisory.
+- [ ] The report is given.

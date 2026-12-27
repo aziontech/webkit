@@ -1,3 +1,5 @@
+> **Historical (2026-12-10).** All seven calls are confirmed and recorded in [`DECISIONS.md`](../DECISIONS.md) as F12-CC-1 to F12-CC-7.
+
 # Console calls: the review's open questions, decided
 
 The console review (`contributing/docs/CONSOLE_REVIEW_FOLLOWUPS.md`) left six items that needed a

@@ -11,17 +11,17 @@ A component is not just its happy path. Every interactive component has a **stat
 
 ## The canonical state surface
 
-| State             | Prop / trigger                    | How it renders                                                           |
-| ----------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| `disabled`        | `disabled` prop                   | `data-disabled` + disabled tokens + `cursor-not-allowed`; not focusable  |
-| `loading`         | `loading` prop                    | `data-loading` + `Skeleton` / spinner affordance; interaction suppressed |
-| `invalid`         | validation (form field)           | `data-invalid` + error tokens + `FieldError` message                     |
-| `readonly`        | `readonly` prop                   | `data-readonly`; value visible, not editable                             |
-| `empty`           | a list has no rows                | `ListState`, which draws the `EmptyState` block                          |
-| `no-match`        | a search leaves a list empty      | `ListState` with `filtered` and the host's Clear action                  |
-| `empty`           | a region that is not a list       | the `EmptyState` component, not an ad-hoc "no results" string            |
-| `error`           | load/action failure (data-driven) | `ListState` for a list; an error slot / message otherwise                |
-| `open` / `closed` | `open` (+ `v-model:open`)         | `data-state="open                                                        | closed"` (overlays) |
+| State | Prop / trigger | How it renders |
+| --- | --- | --- |
+| `disabled` | `disabled` prop | `data-disabled` + disabled tokens + `cursor-not-allowed`; not focusable |
+| `loading` | `loading` prop | `data-loading` + `Skeleton` / spinner affordance; interaction suppressed |
+| `invalid` | validation (form field) | `data-invalid` + error tokens + `FieldError` message |
+| `readonly` | `readonly` prop | `data-readonly`; value visible, not editable |
+| `empty` | a list has no rows | `ListState`, which draws the `EmptyState` block |
+| `no-match` | a search leaves a list empty | `ListState` with `filtered` and the host's Clear action |
+| `empty` | a region that is not a list | the `EmptyState` component, not an ad-hoc "no results" string |
+| `error` | load/action failure (data-driven) | `ListState` for a list; an error slot / message otherwise |
+| `open` / `closed` | `open` (+ `v-model:open`) | `data-state="open | closed"` (overlays) |
 
 Not every component has every state: a `Button` has `disabled` + `loading`; a data `Table` adds `empty` + `error`. The spec's **state matrix** lists exactly the ones that component owns.
 
@@ -54,7 +54,7 @@ Not every component has every state: a `Button` has `disabled` + `loading`; a da
 
 ## The disabled cursor
 
-Every disabled part a pointer can reach shows `cursor-not-allowed`: a button, a toggle, a tab, a chip's remove button, a checkbox, a radio, a menu or tree row, a resize handle, a disabled editor surface. The hover and press fills stay off while disabled. A disabled part never takes `pointer-events-none`: it hides the cursor and the browser's `title` (the `disabledReason`), and the native `disabled` attribute or the click guard already blocks the action (decision CR-DIS-1).
+Every disabled part a pointer can reach shows `cursor-not-allowed`: a button, a toggle, a tab, a chip's remove button, a checkbox, a radio, a menu or tree row, a resize handle, a disabled editor surface. The hover and press fills stay off while disabled. A disabled part never takes `pointer-events-none`: it hides the cursor and the browser's `title` (the `disabledReason`), and the native `disabled` attribute or the click guard already blocks the action (decision F16-3).
 
 ### Do
 
@@ -92,13 +92,13 @@ start, no next arrow at the end, neither when everything fits. It is never drawn
 
 Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable take the same state surface, on the root or one of its parts (`CODE_QUALITY.md` 3.7):
 
-| State        | Prop                             | Event       |
-| ------------ | -------------------------------- | ----------- |
-| Loading      | `loading`                        |             |
-| Failed       | `error` (the message)            | `retry`     |
-| More to load | `moreRows`, `loadingMore`        | `load-more` |
-| No data      | `emptyTitle`, `emptyDescription` |             |
-| No match     | `noMatch`                        |             |
+| State | Prop | Event |
+| --- | --- | --- |
+| Loading | `loading` | |
+| Failed | `error` (the message) | `retry` |
+| More to load | `moreRows`, `loadingMore` | `load-more` |
+| No data | `emptyTitle`, `emptyDescription` | |
+| No match | `noMatch` | |
 
 A picker also takes its list as data: an optional `options` or `items` prop (3.6).
 
@@ -141,16 +141,16 @@ A fact is a label and its value: `KeyValueList`, a summary card's facts, any `<d
 row on a phone, in a drawer and in a card, and one value never shows as "acme-store-custo…" (owner
 decision A10-FACT-1, 2026-12-26). The same rule for every value, on every screen:
 
-| The value                                                         | What it does                                                                            |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| fits half a row                                                   | shares the row with the next fact                                                       |
-| does not fit half a row                                           | takes the whole row                                                                     |
-| a name longer than the row (service, resource, domain, storage…)  | breaks onto the next line, in full                                                      |
-| a name with a glyph, an external mark or a copy button            | the glyph stays on the first line, the mark follows the last letter, the button is always there and copies the whole name |
-| a name with a tag (a bucket and its version)                      | the tag moves under the name when both do not fit                                       |
-| several names                                                     | the first and `+N` (`TableCellLink` `more`)                                             |
-| a sentence or longer                                              | three lines and Show more (`expandable` on the Item)                                    |
-| a key, a token, a hash                                            | `CopyText`: the middle is shortened, the copy is whole                                  |
+| The value | What it does |
+| --- | --- |
+| fits half a row | shares the row with the next fact |
+| does not fit half a row | takes the whole row |
+| a name longer than the row (service, resource, domain, storage…) | breaks onto the next line, in full |
+| a name with a glyph, an external mark or a copy button | the glyph stays on the first line, the mark follows the last letter, the button is always there and copies the whole name |
+| a name with a tag (a bucket and its version) | the tag moves under the name when both do not fit |
+| several names | the first and `+N` (`TableCellLink` `more`) |
+| a sentence or longer | three lines and Show more (`expandable` on the Item) |
+| a key, a token, a hash | `CopyText`: the middle is shortened, the copy is whole |
 
 `KeyValueList` and `TableCellLink` do the first five by themselves, so a block only leaves `columns` at
 its default (2; ask for 3 or 4 when the list spans a page) and never puts `truncate` on a value. In 3 or 4
