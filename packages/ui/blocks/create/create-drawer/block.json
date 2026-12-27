@@ -86,7 +86,8 @@
     "parts/nested-form-drawer.vue",
     "parts/submit-button.vue",
     "parts/unsaved-changes-dialog.vue",
-    "parts/origins-page.vue"
+    "parts/origins-page.vue",
+    "parts/add-record-drawer.vue"
   ],
   "variants": [
     {

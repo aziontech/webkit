@@ -125,5 +125,8 @@ export const productWidgets: Record<ConsoleMockupName, ConsoleMockupLoader> = {
   ...consoleMockupFragments
 }
 
+const isRegistered = (name: string): name is ConsoleMockupName =>
+  Object.hasOwn(productWidgets, name)
+
 export const resolveConsoleMockup = (name: string): ConsoleMockupLoader | null =>
-  Object.hasOwn(productWidgets, name) ? productWidgets[name as ConsoleMockupName] : null
+  isRegistered(name) ? productWidgets[name] : null

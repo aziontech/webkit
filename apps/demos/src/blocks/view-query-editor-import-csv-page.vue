@@ -70,13 +70,6 @@
       props.tables.find((table) => table.id === selectedTableId.value) ?? props.tables[0] ?? null
   )
 
-  const onDeleteRows = (
-    event: Event,
-    payload: { table: QueryEditorTable; rows: QueryEditorRow[] }
-  ) => emit('delete-rows', event, payload)
-
-  const onDeleteTable = (event: Event, table: QueryEditorTable) =>
-    emit('delete-table', event, table)
   const importOpen = ref(props.defaultOpen)
   const csvPicker = useFilePicker({ accept: '.csv,text/csv' })
   const importFile = ref<ImportFile | null>(null)
@@ -234,8 +227,8 @@
     :tables="tables"
     :labels="labels"
     @import-csv="onImportCsv"
-    @delete-rows="onDeleteRows"
-    @delete-table="onDeleteTable"
+    @delete-rows="(event, payload) => emit('delete-rows', event, payload)"
+    @delete-table="(event, table) => emit('delete-table', event, table)"
   />
 
   <Drawer

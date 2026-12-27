@@ -94,7 +94,7 @@ The block is a page body by default and scrolls with the page. In a tab or a pan
 
 `parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It sends no request: Save validates (focus goes to the first invalid field), then emits `apply` with the event and the form. The app saves it and drives `saving`; the drawer closes itself when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. While `saving` is set the form locks, the close button leaves, and Cancel, Escape and the overlay do nothing. A `saveError` shows in a danger `Alert` at the top of the form and the drawer stays open with its values. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`.
 
-What the builder offers comes from `catalog` (`RuleBuilderCatalog` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `variables`, `phaseVariables`, `policies` and `optionSources` (the cache settings and services the other selects pick from). Left out, `RULE_CATALOG` from `lib/rule-catalog.ts` gives the behaviors and the variables of the platform, with no policy, cache setting or service to pick; pass the whole catalog from the API before going live. The phase names and descriptions and the operator labels come from the copy catalog.
+What the builder offers comes from `catalog` (`RuleBuilderCatalog` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `variables`, `phaseVariables`, `policies` and `optionSources` (the cache settings and services the other selects pick from). Left out, `RULE_CATALOG` from `lib/rule-catalog-copy.ts` gives the behaviors and the variables of the platform, with no policy, cache setting or service to pick; pass the whole catalog from the API before going live. The phase names and descriptions and the operator labels come from the copy catalog.
 
 The props and the event of `parts/rule-builder-drawer.vue`:
 
@@ -105,7 +105,7 @@ The props and the event of `parts/rule-builder-drawer.vue`:
 | `newPhase` | `RuleListPhase` | The phase a new rule starts in. |
 | `saving` | `boolean` | The save is in flight: the form locks, the drawer cannot be closed and Save spins. |
 | `saveError` | `string` | Why the save was refused, in a danger `Alert` at the top of the form. |
-| `catalog` | `RuleBuilderCatalog` | The behaviors, variables, policies, cache settings and services the form offers; left out, the behaviors and variables of `lib/rule-catalog.ts` with nothing of the account to pick. |
+| `catalog` | `RuleBuilderCatalog` | The behaviors, variables, policies, cache settings and services the form offers; left out, the behaviors and variables of `lib/rule-catalog-copy.ts` with nothing of the account to pick. |
 | `showStatus` | `boolean` | Default `true`; `false` drops the Status group with its switch. Pass the same value as the list's own. |
 | `labels` | `Partial<RuleListCopy>` | Copy that replaces the English defaults, key by key. |
 

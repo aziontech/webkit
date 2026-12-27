@@ -39,7 +39,9 @@
     "dns-zone-policy.ts",
     "parts/dns-zone-records-tab.vue",
     "parts/dns-zone-settings-tab.vue",
-    "dns-zone-copy.ts"
+    "dns-zone-copy.ts",
+    "dns-zone-file.ts",
+    "parts/import-zone-file-drawer.vue"
   ],
   "variants": [
     {

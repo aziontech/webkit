@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (208 files)
+- Install: `npx @aziontech/ui add flow/deployments` (209 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -57,7 +57,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 208 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 209 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

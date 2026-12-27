@@ -33,7 +33,7 @@
     ruleFormFactory,
     type RuleSeed
   } from './view-rule-list.rule-builder'
-  import { RULE_CATALOG } from './view-rule-list.rule-catalog'
+  import { RULE_CATALOG } from './view-rule-list.rule-catalog-copy'
   import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
   import { useBehaviorDrag } from './view-rule-list.use-behavior-drag'
   import { useRuleBehaviors } from './view-rule-list.use-rule-behaviors'

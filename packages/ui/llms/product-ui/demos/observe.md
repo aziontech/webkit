@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (235 files)
+- Install: `npx @aziontech/ui add flow/observe` (237 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -79,7 +79,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 235 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 237 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

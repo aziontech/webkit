@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (267 files)
+- Install: `npx @aziontech/ui add flow/resources` (268 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -73,7 +73,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 267 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 268 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

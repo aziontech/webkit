@@ -16,6 +16,15 @@ import type {
   DeploymentSettingsSetting
 } from './account-deployment-settings.vue'
 
+function useAnswer() {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  onScopeDispose(() => clearTimeout(timer))
+  return (done: () => void) => {
+    clearTimeout(timer)
+    timer = setTimeout(done, 700)
+  }
+}
+
 export function useSampleDeploymentSettings() {
   const page = reactive({
     settings: sampleSettings,
@@ -25,12 +34,7 @@ export function useSampleDeploymentSettings() {
     saving: false,
     pending: false
   })
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const answer = (done: () => void) => {
-    clearTimeout(timer)
-    timer = setTimeout(done, 700)
-  }
-  onScopeDispose(() => clearTimeout(timer))
+  const answer = useAnswer()
 
   const change = (
     type: Parameters<typeof applySettingAction>[2],

@@ -139,6 +139,8 @@ export const RESOURCE_COPY = {
   deployments: 'Deployments',
   newVersion: 'New version',
   latest: 'Latest',
+  deployed: 'Deployed',
+  archived: 'Archived',
   noVersionsTitle: 'No versions yet',
   noVersionsDescription: 'Every deploy creates a version of this application.',
   noResourceVersionsDescription: 'Every deploy creates a version of this resource.',

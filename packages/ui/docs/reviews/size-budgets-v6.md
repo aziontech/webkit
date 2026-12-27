@@ -9173,3 +9173,4 @@ Budget-raise: console-layout 115.1 KB → 115.15 KB (measured 115.11 KB): 44 px 
 Budget-raise: console-mockup 3.6 KB → 3.7 KB (measured 3.66 KB): five drawings of the Platform screens join the registry (A10-AST-1).
 Budget-raise: locales-console-mockup-pt-BR 11.25 KB → 11.8 KB (measured 11.72 KB): the texts of the five new drawings (A10-AST-1).
 Budget-raise: locales-console-mockup-es 11.3 KB → 11.85 KB (measured 11.80 KB): the texts of the five new drawings (A10-AST-1).
+Budget-raise: css-console 30.75 KB → 30.8 KB (measured 30.77 KB): 44 px touch areas and focus rings that follow the shape of the control (A10-TAP-2).

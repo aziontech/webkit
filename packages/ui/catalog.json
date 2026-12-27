@@ -11384,7 +11384,7 @@
      "name": "Error"
     },
     {
-     "name": "ErrorRetry"
+     "name": "RetryError"
     }
    ],
    "file": "catalog/blocks/edit/edit-delete-dialog.json"
@@ -11885,7 +11885,7 @@
    "title": "Blocks/Shell/ShellDocs",
    "source": "blocks/shell/shell-docs/shell-docs.vue",
    "surface": "docs",
-   "summary": "The frame of a documentation site: the bar with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes. Each state is one kind of page inside it. Use it for every docs page; marketing pages use `shell/shell-site`.",
+   "summary": "The frame of a documentation site: the header with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes. Each state is one kind of page inside it. Use it for every docs page; marketing pages use `shell/shell-site`.",
    "intents": ["docs shell","documentation layout","docs page layout","documentation site","docs sidebar","on this page outline","knowledge base layout","layout da documentação","página de documentação","estrutura da documentação","documentation shell","docs layout","documentation article","docs article page","tutorial page","getting started guide","how-to guide","product reference page","reference documentation","docs page with steps and code","documentation home","docs home page","docs landing page","developer portal home","artigo da documentação","página de tutorial","guia de primeiros passos","página de referência do produto","página inicial da documentação","home da documentação","docs home with copy prompt and AI agent logos","your AI agent fluent in Azion card","botão copiar prompt com logos de IA","docs layout component","DocLayout","agent setup page","coding agent setup","mcp setup guide","AI agent comparison table","configurar agente de IA","página de configuração do agente","agent setup index","connect an AI agent to the docs","docs page body","documentation page body","docs outline from headings","docs topic page","docs section index page","página de seção da documentação"],
    "skills": ["azion-ui-layout","azion-ui-navigation"],
    "components": ["claudeMark","codexMark","copilotMark","cursorMark","geminiMark","opencodeMark","Brand","Button","CodeBlock","CopyPromptButton","DataTable","Diagram","DocAccordion","DocAccordionGroup","DocAgentCard","DocCallToAction","DocCallout","DocCard","DocCardGroup","DocCodeGroup","DocFrame","DocHeading","DocHero","DocItem","DocLayout","DocMarkdown","DocPageHeader","DocPreviousNext","DocPrompt","DocProse","DocSteps","Footer","IconButton","ItemList","Item","LanguageSelect","Link","RegistrationFrame","StatusIndicator","Tabs","Tag","ThemeSwitcher","ThirdPartyLogo","use-color-mode"],

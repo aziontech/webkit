@@ -526,6 +526,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-mockup-motion.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-mockup-pause.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-mockup-scroll-frames.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-sample-clock.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-scene-script.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/composables/use-workload-topology.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/console-mockup.vue";

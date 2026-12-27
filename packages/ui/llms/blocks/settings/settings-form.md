@@ -143,3 +143,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/settings/settings-form/composables/use-form-copy.ts`
 - `blocks/settings/settings-form/lib/profile-group.ts`
 - `blocks/settings/settings-form/lib/profile-account.ts`
+- `blocks/settings/settings-form/lib/source-controls-copy.ts`

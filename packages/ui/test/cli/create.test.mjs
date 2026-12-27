@@ -303,7 +303,7 @@ test('the created app records its blocks at the canonical copy: no drift, no rev
   writeFileSync(
     edited,
     readFileSync(edited, 'utf8').replace(
-      ':severity="statusSeverity[current.status]"',
+      ':severity="statusSeverity[ticket.status]"',
       ':severity="ticketSeverity"'
     )
   )

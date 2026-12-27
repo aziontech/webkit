@@ -11,9 +11,9 @@
    "file": "blocks/edit/edit-delete-dialog/variants/error.vue"
   },
   {
-   "name": "ErrorRetry",
+   "name": "RetryError",
    "summary": "Use when the delete failed and can run again: pass `error` alone.",
-   "file": "blocks/edit/edit-delete-dialog/variants/error-retry.vue"
+   "file": "blocks/edit/edit-delete-dialog/variants/retry-error.vue"
   }
  ],
  "sfcFile": "blocks/edit/edit-delete-dialog/edit-delete-dialog.vue",

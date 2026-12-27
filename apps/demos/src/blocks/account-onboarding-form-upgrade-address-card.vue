@@ -6,8 +6,8 @@
   import Select from '@aziontech/ui/select'
   import { computed } from 'vue'
 
+  import { cityOptions, countryOptions, stateOptions } from './account-onboarding-form.address-options-copy'
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './account-onboarding-form.onboarding-form-copy'
-  import { cityOptions, countryOptions, stateOptions } from './account-onboarding-form.onboarding-form-data'
   import type { OnboardingFormAddress } from './account-onboarding-form.vue'
 
   const props = withDefaults(

@@ -129,6 +129,8 @@ const countMatches = (
   matches: (event: EventsExplorerEvent) => boolean
 ) => events.filter((event) => timeRange.inWindow(event.at) && matches(event)).length
 
+const NO_QUERY: PropertyFilterQuery = { tokens: [], operation: 'and' }
+
 export function useEventQuery(
   timeRange: UseEventQueryRangeReturn,
   options: UseEventQueryOptions,
@@ -137,7 +139,7 @@ export function useEventQuery(
   const events = () => toValue(options.events)
   const fields = () => toValue(options.fields)
   const queryProperties = computed(() => queryPropertiesOf(copy(), events(), fields()))
-  const initialQuery = options.initialQuery ?? { tokens: [], operation: 'and' }
+  const initialQuery = options.initialQuery ?? NO_QUERY
   const queryText = ref(queryToText(initialQuery))
   const appliedQuery = ref<PropertyFilterQuery>(initialQuery)
   const appliedText = ref(queryText.value)
@@ -145,14 +147,8 @@ export function useEventQuery(
   const page = ref(1)
   const recentQueries = ref<QueryEntry[]>(options.recentQueries ?? [])
 
-  const applyQuery = queryApplier({
-    queryNotice,
-    appliedQuery,
-    appliedText,
-    page,
-    recentQueries,
-    copy
-  })
+  const state = { queryNotice, appliedQuery, appliedText, page, recentQueries }
+  const applyQuery = queryApplier({ ...state, copy })
 
   const submitQuery = (_event: KeyboardEvent, payload: PropertyFilterSubmit) => applyQuery(payload)
 
@@ -172,7 +168,7 @@ export function useEventQuery(
       const periodChanged = next.period?.[0] !== current.period?.[0]
       if (!periodChanged && Object.keys(next).every((id) => id === 'period')) {
         queryText.value = ''
-        applyQuery({ text: '', query: { tokens: [], operation: 'and' } })
+        applyQuery({ text: '', query: NO_QUERY })
         return
       }
       if (periodChanged) timeRange.setPeriod(next.period?.[0])

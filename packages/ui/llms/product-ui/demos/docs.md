@@ -51,7 +51,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 ## Blocks
 
-- [`shell/shell-docs`](../../blocks/shell/shell-docs.md): The frame of a documentation site: the bar with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes.
+- [`shell/shell-docs`](../../blocks/shell/shell-docs.md): The frame of a documentation site: the header with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes.
 
 ## Files
 

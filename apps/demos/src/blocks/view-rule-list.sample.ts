@@ -1,5 +1,5 @@
 import type { CatalogPolicy, RuleBuilderCatalog, RuleDetails } from './view-rule-list.rule-builder'
-import { RULE_CATALOG } from './view-rule-list.rule-catalog'
+import { RULE_CATALOG } from './view-rule-list.rule-catalog-copy'
 import type { RuleListRule } from './view-rule-list.vue'
 
 export const sampleApplicationRules: RuleListRule[] = [

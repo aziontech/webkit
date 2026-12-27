@@ -1,6 +1,6 @@
 # ShellDocs (`shell/shell-docs`)
 
-> The frame of a documentation site: the bar with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes. Each state is one kind of page inside it. Use it for every docs page; marketing pages use `shell/shell-site`.
+> The frame of a documentation site: the header with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes. Each state is one kind of page inside it. Use it for every docs page; marketing pages use `shell/shell-site`.
 
 - Surface: docs
 - Source: `blocks/shell/shell-docs/shell-docs.vue` in `@aziontech/ui`
