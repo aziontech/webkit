@@ -35,7 +35,7 @@ export const flowDiagram = {
   fit: 'Fit the diagram',
   emptyTitle: 'Nothing is connected yet',
   loading: 'Loading the diagram',
-  errorTitle: "Couldn't load the diagram",
+  errorTitle: 'Could not load the diagram',
   retry: 'Try again',
   zoom: 'Zoom',
   resetZoom: 'Reset zoom, now {level}',

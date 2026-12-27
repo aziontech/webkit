@@ -75,7 +75,7 @@ describe('view/view-card block', () => {
     expect(loading.container.textContent).not.toContain('storefront')
     loading.unmount()
     const failed = render(CardViewFailed)
-    expect(failed.container.textContent).toContain("Couldn't load the applications.")
+    expect(failed.container.textContent).toContain('Could not load the applications.')
     failed.unmount()
     const view = render(ViewCard, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')

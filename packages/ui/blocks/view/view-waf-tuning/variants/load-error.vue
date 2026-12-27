@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewWafTuning error="Couldn't load the matched requests. Check your connection and retry." />
+  <ViewWafTuning error="Could not load the matched requests. Check your connection and retry." />
 </template>

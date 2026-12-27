@@ -189,7 +189,7 @@ describe('create-hub', () => {
     })
     const state = view.container.querySelector('[data-type="error"]') as HTMLElement
     expect(await within(state).findByText("The repositories didn't load.")).toBeTruthy()
-    expect(within(state).getByText("Couldn't load the repositories")).toBeTruthy()
+    expect(within(state).getByText('Could not load the repositories')).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'Repositories in jane-doe' })).toBeNull()
     expect(screen.getByRole('textbox', { name: SEARCH })).not.toBeDisabled()
     await fireEvent.click(within(state).getByRole('button', { name: 'Try again' }))

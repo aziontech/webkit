@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
@@ -9,8 +10,9 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref, watch } from 'vue'
+  import { computed, reactive, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { buildCommandDefaults, buildRepository, buildSettingsSample, buildToken } from '../sample'
@@ -80,8 +82,14 @@
 
   const stored = computed(() => JSON.stringify({ ...buildSettingsSample, ...props.settings }))
   const form = reactive<ResourceBuildSettings>({ ...buildSettingsSample, ...props.settings })
-  const baseline = ref(stored.value)
-  const dirty = computed(() => JSON.stringify(form) !== baseline.value)
+  const guard = useLeaveGuard(() => form, {
+    scope: 'tab',
+    onDiscard: (saved) => Object.assign(form, saved)
+  })
+  const dirty = guard.isDirty
+  const leaveDialog = guard.dialogProps
+  const leaveLabels = guard.labels
+  const settingsOf = (text: string) => JSON.parse(text) as ResourceBuildSettings
   let pending = ''
 
   const save = (event: Event) => {
@@ -94,7 +102,7 @@
     () => props.saving,
     (now, before) => {
       if (before && !now && pending) {
-        baseline.value = pending
+        guard.commit(settingsOf(pending))
         pending = ''
       }
     }
@@ -102,8 +110,8 @@
 
   watch(stored, (next) => {
     const untouched = !dirty.value
-    baseline.value = next
-    if (untouched) discard()
+    guard.commit(settingsOf(next))
+    if (untouched) guard.discard()
   })
 
   const onSaveShortcut = (event: KeyboardEvent) => {
@@ -111,9 +119,10 @@
     save(event)
   }
 
-  const discard = () => {
-    Object.assign(form, JSON.parse(baseline.value) as typeof form)
-  }
+  defineExpose({
+    /** Asks before unsaved edits are lost; resolves true when the page may leave the tab. */
+    confirmLeave: guard.confirmLeave
+  })
 </script>
 
 <template>
@@ -244,7 +253,7 @@
                 variant="outline"
                 size="medium"
                 :disabled="saving"
-                @click="discard"
+                @click="guard.discard()"
               />
               <Button
                 variant="primary"
@@ -266,5 +275,22 @@
         </Transition>
       </div>
     </div>
+
+    <ConfirmDialog v-bind="leaveDialog">
+      <template #actions>
+        <Button
+          :label="leaveLabels.keepEditing"
+          variant="ghost"
+          size="medium"
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="leaveLabels.discard"
+          variant="outline"
+          size="medium"
+          @click="guard.discardAndLeave"
+        />
+      </template>
+    </ConfirmDialog>
   </section>
 </template>

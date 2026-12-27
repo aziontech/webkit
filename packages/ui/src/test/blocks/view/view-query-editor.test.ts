@@ -394,9 +394,9 @@ describe('view/view-query-editor data contract', () => {
 
   it('shows the error with Try again and emits retry', async () => {
     const view = render(ViewQueryEditor, {
-      props: { tables: [ledger], error: "Couldn't load the rows of ledger." }
+      props: { tables: [ledger], error: 'Could not load the rows of ledger.' }
     })
-    expect(view.container.textContent).toContain("Couldn't load the rows of ledger.")
+    expect(view.container.textContent).toContain('Could not load the rows of ledger.')
     await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
@@ -649,9 +649,9 @@ describe('view/view-query-editor unknown tables (A9-B07-1)', () => {
     'shows the load error with Try again and never claims there are no tables (%j)',
     async (tables) => {
       const view = render(ViewQueryEditor, {
-        props: { tables, error: "Couldn't load the tables." }
+        props: { tables, error: 'Could not load the tables.' }
       })
-      expect(view.container.textContent).toContain("Couldn't load the tables.")
+      expect(view.container.textContent).toContain('Could not load the tables.')
       expect(view.container.textContent).not.toContain('No tables yet')
       expect(view.container.textContent).not.toContain('No tables created yet')
       await userEvent.click(view.getByRole('button', { name: 'Try again' }))

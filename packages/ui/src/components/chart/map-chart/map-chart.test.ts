@@ -302,7 +302,7 @@ describe('MapChart', () => {
   it('offers Try again in the Error example and draws the data once it is pressed', async () => {
     const view = render(ErrorExample)
     const retry = view.getByRole('button', { name: 'Try again' })
-    expect(view.getByRole('alert').textContent).toContain("Couldn't load")
+    expect(view.getByRole('alert').textContent).toContain('Could not load')
     await fireEvent.click(retry)
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()

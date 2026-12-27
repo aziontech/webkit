@@ -33,9 +33,9 @@ export const VERSION_COPY = {
   noAccessTitle: (subject: string) => `You don't have access to ${subject}`,
   noAccessDescription:
     'Ask an account owner to grant you access. Quote the request ID if you contact support.',
-  notFoundSubjectTitle: (subject: string) => `Couldn't find ${subject}`,
+  notFoundSubjectTitle: (subject: string) => `Could not find ${subject}`,
   notFoundSubjectDescription: 'It may have been deleted, or the link may be out of date.',
-  loadFailedTitle: (subject: string) => `Couldn't load ${subject}`,
+  loadFailedTitle: (subject: string) => `Could not load ${subject}`,
   loadFailedDescription: 'Something went wrong on our side. Try again in a moment.',
   requestId: 'ID',
   copyRequestId: 'Copy the request ID',

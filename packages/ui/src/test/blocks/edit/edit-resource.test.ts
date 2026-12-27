@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import DetailResource from '../../../../blocks/detail/detail-resource/detail-resource.vue'
+import { sampleResource } from '../../../../blocks/detail/detail-resource/sample'
 import EditResource from '../../../../blocks/edit/edit-resource/edit-resource.vue'
 import CacheSettingsPage from '../../../../blocks/edit/edit-resource/parts/cache-settings-page.vue'
 import DataStreamPage from '../../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
@@ -18,6 +19,7 @@ import {
   sampleDeployableDomains,
   sampleDeployableResource,
   samplePolicy,
+  sampleProject,
   sampleProtocolSettings,
   sampleWafRuleSet
 } from '../../../../blocks/edit/edit-resource/sample'
@@ -27,6 +29,7 @@ import DataStream from '../../../../blocks/edit/edit-resource/variants/data-stre
 import DeployableSettings from '../../../../blocks/edit/edit-resource/variants/deployable-settings.vue'
 import DestinationError from '../../../../blocks/edit/edit-resource/variants/destination-error.vue'
 import PolicySettings from '../../../../blocks/edit/edit-resource/variants/policy-settings.vue'
+import Preview from '../../../../blocks/edit/edit-resource/variants/preview.vue'
 import Protocols from '../../../../blocks/edit/edit-resource/variants/protocols.vue'
 import ResourceSettings from '../../../../blocks/edit/edit-resource/variants/resource-settings.vue'
 import Saving from '../../../../blocks/edit/edit-resource/variants/saving.vue'
@@ -69,7 +72,7 @@ describe('edit-resource#ResourceSettings list', () => {
 
 describe('edit-resource locked modules', () => {
   it.each([
-    ['primary', EditResource],
+    ['Preview', Preview],
     ['StaleRecord', StaleRecord],
     ['DangerZone', DangerZone]
   ])('%s tags the locked module title with Upgrade to Pro', (_name, block) => {
@@ -133,7 +136,7 @@ describe('edit-resource#StaleRecord', () => {
   })
 
   it('leaves the default page without the notice', () => {
-    const view = render(EditResource)
+    const view = render(EditResource, { props: { resource: sampleProject } })
     expect(view.queryByTestId('stale-record-notice')).toBeNull()
   })
 })
@@ -282,6 +285,13 @@ describe('edit-resource data contract', () => {
     }
   }
 
+  it('shows an empty state, never the sample, with no resource', () => {
+    const view = render(EditResource)
+    expect(view.getByText('No project to edit')).toBeTruthy()
+    expect(nameField(view.container)).toBeNull()
+    expect(view.container.textContent).not.toContain(sampleProject.name)
+  })
+
   it('opens on the resource it is given instead of the sample', () => {
     render(EditResource, { props: { resource: given } })
     expect((nameField() as HTMLInputElement).value).toBe('acme-store')
@@ -359,7 +369,7 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 
 describe('edit-resource save shortcut', () => {
   it('saves on Command S only while the form has changes, and labels Save with the keys', async () => {
-    const { emitted } = render(EditResource)
+    const { emitted } = render(EditResource, { props: { resource: sampleProject } })
     const clean = pressShortcut('s')
     expect(clean.defaultPrevented).toBe(false)
     expect(emitted().submit).toBeUndefined()
@@ -526,7 +536,7 @@ describe('edit/edit-resource leave guard', () => {
 
 describe('edit-resource subscription modules (A7-R6-10)', () => {
   it('keeps a sales-locked module switch focusable and says why on focus', async () => {
-    render(EditResource)
+    render(EditResource, { props: { resource: sampleProject } })
     const proxy = await screen.findByRole('switch', { name: 'WebSocket Proxy' })
     expect(proxy.matches(':disabled')).toBe(false)
     expect(proxy.getAttribute('aria-readonly')).toBe('true')
@@ -545,7 +555,14 @@ describe('edit-resource subscription modules (A7-R6-10)', () => {
 
 describe('edit-resource name field ids', () => {
   it('gives each Name field its own id and points the required error at it', async () => {
-    render(defineComponent({ render: () => [h(EditResource), h(EditResource)] }))
+    render(
+      defineComponent({
+        render: () => [
+          h(EditResource, { resource: sampleProject }),
+          h(EditResource, { resource: sampleProject })
+        ]
+      })
+    )
     const fields = Array.from(
       document.querySelectorAll<HTMLInputElement>('input[aria-label="Name"][required]')
     )
@@ -723,8 +740,8 @@ describe('edit-resource tab set (A6-W7-4)', () => {
     ).map((tab) => tab.textContent?.trim())
 
   it('draws the five tabs of the resource overview, on Settings, and hands any other tab back', async () => {
-    const view = render(EditResource)
-    const detail = render(DetailResource)
+    const view = render(EditResource, { props: { resource: sampleProject } })
+    const detail = render(DetailResource, { props: { resource: sampleResource } })
     const viewEl = view.container as HTMLElement
     const detailEl = detail.container as HTMLElement
     const shared = ['Overview', 'Versions', 'Build', 'Deployments', 'Settings']
@@ -739,7 +756,7 @@ describe('edit-resource tab set (A6-W7-4)', () => {
     expect(detail.emitted('update:tab')).toEqual([['settings']])
   })
   it('leaves its own tabs and h1 out when the app draws the tabs', () => {
-    const view = render(EditResource, { props: { pageTabs: false } })
+    const view = render(EditResource, { props: { resource: sampleProject, pageTabs: false } })
     expect(view.queryByRole('tablist')).toBeNull()
     expect(view.queryByRole('heading', { level: 1 })).toBeNull()
     expect(view.getByRole('heading', { level: 2, name: 'Settings' })).toBeTruthy()

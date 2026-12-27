@@ -41,7 +41,7 @@ describe('dashboard blocks · a failed period', () => {
         '[data-testid="alert"], [data-testid$="__error"]'
       )
       expect(new Set(alerts)).toHaveProperty('size', 1)
-      expect(alerts[0]!.textContent).toContain("Couldn't load")
+      expect(alerts[0]!.textContent).toContain('Could not load')
       expect(alerts[0]!.textContent).toContain('The API answered 503.')
       const retries = Array.from(view.container.querySelectorAll('button')).filter(
         (button) => button.textContent?.trim() === 'Try again'

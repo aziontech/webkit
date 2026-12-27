@@ -102,7 +102,7 @@ To go live, render the block from a page that owns the request and the deploy:
 
   const { data, pending, error, refresh } = useDeployTargets(serviceId)
   const { deploy } = useDeploy()
-  const loadError = "The deploy targets couldn't be loaded. Check your connection and try again."
+  const loadError = "The deploy targets could not be loaded. Check your connection and try again."
 </script>
 
 <template>
@@ -199,7 +199,7 @@ When the page already has its own Deploy button (a version page header, a save b
 - **Project modes:** "Use existing" and "Create new".
 - **Environment descriptions:** one sentence on how it serves, e.g. "Live traffic. One version serves the domain, and deploying replaces it."
 - **Footer summary:** "1 change goes live in Production." or "3 changes go live in Production."
-- **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Try again".
+- **Load failure:** "The deploy targets for project-01 could not be loaded. Check your connection and try again." with "Try again".
 - **No environment:** "No environment on this project", one sentence on why there is no target, and "Add environment"; footer "Add an environment to deploy."
 - **Status:** one or two words in a `StatusIndicator`, e.g. "Ready", "No ready version", "Active".
 - **Tags:** one or two words, e.g. "Last Used", "Selected", "New", "Shared".

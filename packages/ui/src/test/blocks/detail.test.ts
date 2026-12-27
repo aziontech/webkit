@@ -27,7 +27,7 @@ describe('the load states of the detail blocks', () => {
     }
   )
 
-  it.each([['detail-dns-zone', DnsZoneError, "Couldn't load the records."]])(
+  it.each([['detail-dns-zone', DnsZoneError, 'Could not load the records.']])(
     '%s shows a failed load as a danger alert with Try again, never as empty',
     async (_name, variant, copy) => {
       const view = render(variant)
@@ -50,7 +50,7 @@ describe('the load states of the detail blocks', () => {
     const view = render(DomainsCardError)
     const failed = await waitFor(() => {
       const table = view.container.querySelector<HTMLElement>('[data-slot="data-table"]')
-      expect(table?.textContent ?? '').toContain("Couldn't load the domains.")
+      expect(table?.textContent ?? '').toContain('Could not load the domains.')
       return table as HTMLElement
     })
     expect(within(failed).getByRole('button', { name: 'Try again' })).toBeTruthy()

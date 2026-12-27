@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewCard error="Couldn't load the applications. Check your connection and retry." />
+  <ViewCard error="Could not load the applications. Check your connection and retry." />
 </template>

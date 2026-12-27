@@ -44,8 +44,11 @@ A block is a screen an app feeds, not a demo. The page SFC:
   (`export interface <Name><Thing>`), each member with a one-line JSDoc;
 - takes its records, `loading?: boolean` and `error?: string` (the message the error state shows)
   as props; empty is the data prop set to `[]`;
-- reads each data prop as `props.x ?? (props.loading || props.error ? [] : sampleX)`, so a
-  left-out prop renders `sample.ts` and the sample never shows while loading or failed;
+- never falls back to `sample.ts`: a left-out data prop shows the empty state (a single record, its
+  empty or not-found state), so an app that forgets a prop never shows fictional data (decision
+  A10-SMP-1). `primary.preview` in `block.json` names a wrapper, `variants/preview.vue`, that
+  passes the sample; the docs site shows it as the first state. The blocks that still read
+  `props.x ?? sampleX` are converted when they are next touched (BD-6);
 - emits every action with the typed tuple form (`create`, `refresh`, `retry`, `delete`,
   `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
   the parent must control through `defineModel` (time range, open folder, active tab);

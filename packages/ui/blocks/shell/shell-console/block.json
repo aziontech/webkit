@@ -87,7 +87,8 @@
   "skills": ["azion-ui-navigation", "azion-ui-layout"],
   "primary": {
     "name": "ListPage",
-    "file": "shell-console.vue"
+    "file": "shell-console.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",

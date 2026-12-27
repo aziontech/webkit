@@ -1,7 +1,7 @@
 export const ANALYTICS_COPY = {
   title: 'Analytics',
   description: 'Requests, data transferred and errors your services handled in the period.',
-  loadError: (error: string) => `Couldn't load analytics. ${error}`,
+  loadError: (error: string) => `Could not load analytics. ${error}`,
   retry: 'Try again',
   keyFigures: 'Key figures',
   emptyTitle: 'No traffic yet',
@@ -87,7 +87,7 @@ export const ANALYTICS_COPY = {
   filterProductMetrics: (product: string) => `Filter ${product} metrics`,
   filterMetricsPlaceholder: 'Filter by domain, status or country',
   productLoadError: (product: string, error: string) =>
-    `Couldn't load ${product} metrics. ${error}`,
+    `Could not load ${product} metrics. ${error}`,
 
   status: 'Status',
   upstreamStatus: 'Upstream status',

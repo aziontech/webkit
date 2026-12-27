@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewConnectors error="Couldn't load the connectors. Check your connection and retry." />
+  <ViewConnectors error="Could not load the connectors. Check your connection and retry." />
 </template>

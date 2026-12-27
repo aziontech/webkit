@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <EditFunction error="Couldn't load image-optimizer. Check your connection and retry." />
+  <EditFunction error="Could not load image-optimizer. Check your connection and retry." />
 </template>

@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewTemplateBrowser error="Couldn't load templates. Check your connection and retry." />
+  <ViewTemplateBrowser error="Could not load templates. Check your connection and retry." />
 </template>

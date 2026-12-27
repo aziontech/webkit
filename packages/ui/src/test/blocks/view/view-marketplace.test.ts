@@ -195,7 +195,7 @@ describe('view/view-marketplace block', () => {
   it('replaces the catalog with a danger alert whose Try again emits retry when it fails to load', async () => {
     const view = render(MarketplaceError)
     const alert = within(view.container as HTMLElement).getByRole('alert')
-    expect(alert.textContent).toContain("Couldn't load the integrations.")
+    expect(alert.textContent).toContain('Could not load the integrations.')
     expect(view.queryByRole('heading', { name: 'More integrations' })).toBeNull()
     expect(view.queryByRole('heading', { name: 'Featured' })).toBeNull()
     const page = render(ViewMarketplace, { props: { loadError: 'The API answered 503.' } })

@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import EmptyState from '@aziontech/ui/empty-state'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -20,7 +21,7 @@
   import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
   import ProjectSubscriptionGroup from './parts/project-subscription-group.vue'
   import SettingsSaveBar from './parts/settings-save-bar.vue'
-  import { sampleProject, sampleProjectModules } from './sample'
+  import { sampleProjectModules } from './sample'
 
   /** The saved project settings, and the values a save sends. */
   export interface EditResourceProject {
@@ -36,7 +37,7 @@
   export type EditResourceTab = 'overview' | 'versions' | 'build' | 'deployments' | 'settings'
 
   export interface EditResourceProps {
-    /** The saved settings; the form opens on them and Discard returns to them. Left out, the sample renders. */
+    /** The saved settings; the form opens on them and Discard returns to them. Left out, an empty state takes the form's place. */
     resource?: EditResourceProject
     /** Unsaved edits the form opens with on top of the resource, so it starts dirty. */
     defaultDraft?: Partial<EditResourceProject>
@@ -89,7 +90,9 @@
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
-  const record = computed<EditResourceProject>(() => props.resource ?? sampleProject)
+  const record = computed<EditResourceProject>(
+    () => props.resource ?? { name: '', active: false, modules: {} }
+  )
   const form = reactive<EditResourceProject>(copyOf(record.value))
   const saving = computed(() => props.loading)
   const baseline = ref(JSON.stringify(record.value))
@@ -234,7 +237,7 @@
       v-if="pageTabs"
       class="sr-only"
     >
-      {{ record.name }}
+      {{ record.name || copy.settingsTitle }}
     </h1>
     <div
       v-if="pageTabs"
@@ -252,7 +255,18 @@
 
     <div class="relative flex min-h-0 flex-1 flex-col">
       <section class="min-h-0 flex-1">
-        <div class="flex min-h-full flex-col">
+        <EmptyState
+          v-if="!resource"
+          class="min-h-full"
+          size="medium"
+          icon="az az-settings"
+          :title="copy.noProjectTitle"
+          :description="copy.noProjectDescription"
+        />
+        <div
+          v-else
+          class="flex min-h-full flex-col"
+        >
           <form
             class="flex min-h-full flex-col"
             :aria-label="copy.projectFormLabel"

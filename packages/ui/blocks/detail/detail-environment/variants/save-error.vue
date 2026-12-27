@@ -11,6 +11,6 @@
   <DetailEnvironment
     tab="settings"
     :draft="draft"
-    save-error="The settings couldn't be saved. Your changes are still here; try again."
+    save-error="The settings could not be saved. Your changes are still here; try again."
   />
 </template>

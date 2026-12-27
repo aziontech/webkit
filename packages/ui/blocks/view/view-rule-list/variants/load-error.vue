@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewRuleList error="Couldn't load the rules. Check your connection and retry." />
+  <ViewRuleList error="Could not load the rules. Check your connection and retry." />
 </template>

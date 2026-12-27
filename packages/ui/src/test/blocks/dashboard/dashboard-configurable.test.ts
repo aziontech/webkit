@@ -49,7 +49,7 @@ describe('dashboard/dashboard-configurable', () => {
     const view = render(DashboardConfigurable, { props: { error: 'The API answered 503.' } })
     expect(view.getAllByRole('alert')).toHaveLength(1)
     expect(view.getByRole('alert').textContent).toContain(
-      "Couldn't load the traffic overview. The API answered 503."
+      'Could not load the traffic overview. The API answered 503.'
     )
     expect(view.container.textContent).not.toContain('payments-api')
     expect(view.container.textContent).not.toContain('Not available')

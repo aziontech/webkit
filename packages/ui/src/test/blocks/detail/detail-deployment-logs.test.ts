@@ -43,7 +43,7 @@ describe('detail/detail-deployment-logs', () => {
   it('shows the load error with Try again and emits retry', async () => {
     const view = render(DetailDeploymentLogs, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain(
-      "Couldn't load the deployment logs. The API answered 503."
+      'Could not load the deployment logs. The API answered 503.'
     )
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)

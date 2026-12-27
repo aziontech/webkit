@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewCustomPages error="Couldn't load the custom pages. Check your connection and retry." />
+  <ViewCustomPages error="Could not load the custom pages. Check your connection and retry." />
 </template>

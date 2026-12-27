@@ -156,7 +156,7 @@ describe('view/view-network-lists detail', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
     const variant = render(DetailError)
-    expect(variant.container.textContent).toContain("Couldn't load the network list.")
+    expect(variant.container.textContent).toContain('Could not load the network list.')
   })
 })
 

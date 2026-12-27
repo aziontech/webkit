@@ -30,7 +30,7 @@ describe('invocations', () => {
   it('shows the load error with Try again and emits retry', async () => {
     const view = render(DetailInvocations, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain(
-      "Couldn't load the invocations. The API answered 503."
+      'Could not load the invocations. The API answered 503.'
     )
     expect(view.container.textContent).not.toContain('inv_8f2c1a9d')
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))

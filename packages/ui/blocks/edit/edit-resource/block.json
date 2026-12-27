@@ -73,7 +73,8 @@
   "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-layout", "azion-ui-ux-heuristics"],
   "primary": {
     "name": "ProjectSettings",
-    "file": "edit-resource.vue"
+    "file": "edit-resource.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "sample.ts",

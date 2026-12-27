@@ -275,9 +275,9 @@ describe('dashboard/dashboard-home data', () => {
     await fireEvent.update(field, name)
     await fireEvent.submit(field.closest('form')!)
     await view.rerender({
-      domainAvailability: { name, registered: false, error: `Couldn't check ${name}.` }
+      domainAvailability: { name, registered: false, error: `Could not check ${name}.` }
     })
-    await waitFor(() => expect(announced()).toBe(`Couldn't check ${name}.`))
+    await waitFor(() => expect(announced()).toBe(`Could not check ${name}.`))
     const retry = await view.findByRole('button', { name: 'Try again' })
     expect(view.queryByRole('button', { name: 'Register' })).toBeNull()
     await userEvent.click(retry)
@@ -292,7 +292,7 @@ describe('dashboard/dashboard-home data', () => {
     loading.unmount()
     const view = render(Home, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain(
-      "Couldn't load your usage and resources. The API answered 503."
+      'Could not load your usage and resources. The API answered 503.'
     )
     await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)

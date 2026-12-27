@@ -5,7 +5,7 @@ export const trace = {
   clearSearch: 'Clear search',
   emptyTitle: 'No spans in this trace',
   loading: 'Loading spans',
-  errorTitle: "Couldn't load the trace",
+  errorTitle: 'Could not load the trace',
   details: 'Details of {name}',
   close: 'Close',
   copyName: 'Copy span name',

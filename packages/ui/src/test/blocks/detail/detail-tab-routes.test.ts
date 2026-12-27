@@ -15,6 +15,7 @@ import {
 import DetailResource, {
   type ResourceDetailTab
 } from '../../../../blocks/detail/detail-resource/detail-resource.vue'
+import { sampleResource } from '../../../../blocks/detail/detail-resource/sample'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
@@ -33,6 +34,7 @@ const ResourcePage = defineComponent({
     return () =>
       h('div', [
         h(DetailResource, {
+          resource: sampleResource,
           tab: tab.value,
           'onUpdate:tab': (next: ResourceDetailTab) => (tab.value = next)
         }),

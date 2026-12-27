@@ -3,5 +3,7 @@
 </script>
 
 <template>
-  <DetailEnvironment error="Couldn't load this environment. Check your connection and try again." />
+  <DetailEnvironment
+    error="Could not load this environment. Check your connection and try again."
+  />
 </template>

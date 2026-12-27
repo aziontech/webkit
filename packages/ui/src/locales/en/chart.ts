@@ -1,6 +1,6 @@
 export const chart = {
   emptyTitle: 'No data available',
-  loadError: "Couldn't load",
+  loadError: 'Could not load',
   retry: 'Try again',
   noData: 'no data',
   category: 'Category',

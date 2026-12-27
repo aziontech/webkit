@@ -2,7 +2,7 @@
 name: azion-ui-errors
 description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Try again, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/alert, /toast, /field.
 status: active
-last_updated: 2026-12-20
+last_updated: 2026-12-27
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-accessibility, ui-verify]
 ---
@@ -210,15 +210,15 @@ away from the only thing they are looking at. It **self-dismisses**, so the reas
 expire while the user is still typing. And it **stacks**: three attempts leave three corner cards
 saying the same thing, none of them near the fields.
 
-| Outcome                           | Status        | Severity                      | Carries             |
-| --------------------------------- | ------------- | ----------------------------- | ------------------- |
-| signed in / account created       | 200           | `success`                     | nothing             |
-| credentials rejected              | 401           | the password field, `invalid` | nothing             |
-| MFA code or token rejected        | 401 / 403     | its field, `invalid`          | nothing             |
-| the service itself is down        | 503           | `warning`                     | Try again           |
-| request failed, tied to no field  | 500           | `danger`                      | Try again           |
-| no answer came back               | (no response) | `warning`                     | Try again           |
-| the address is already registered | 409           | `danger`                      | two exits, as links |
+| Outcome                           | Status        | Severity                      | Carries   |
+| --------------------------------- | ------------- | ----------------------------- | --------- |
+| signed in / account created       | 200           | `success`                     | nothing   |
+| credentials rejected              | 401           | the password field, `invalid` | nothing   |
+| MFA code or token rejected        | 401 / 403     | its field, `invalid`          | nothing   |
+| the service itself is down        | 503           | `warning`                     | Try again |
+| request failed, tied to no field  | 500           | `danger`                      | Try again |
+| no answer came back               | (no response) | `warning`                     | Try again |
+| the address is already registered | 409           | `success`, as a new sign-up   | nothing   |
 
 With the placement settled, three decisions are left per outcome:
 
@@ -232,8 +232,9 @@ With the placement settled, three decisions are left per outcome:
 2. **Whether the outcome carries an action, decided by whether the user can fix it.** After a 401 the
    credentials are right there to retype, so a button would only repeat the form. A 503, a 500 and a
    timeout are fixable by nobody, so the `Alert` carries the one move left (**Try again**) and stays
-   until it works. A 409 _is_ fixable, but not only here, so it carries the two exits (sign in, reset
-   your password) as links in the copy.
+   until it works. A 409 never shows as an error: the card answers with the same Check your inbox
+   notice as a new sign-up, because saying "already registered" tells anyone which addresses have an
+   account. The email the server sends to the owner says how to sign in or reset the password.
 3. **Severity follows certainty, not severity of tone.** A 500 is a failure: `danger`. A timeout is an
    _unknown_, so `warning`: the POST may well have landed, so its copy must not claim the account was
    not created.
@@ -295,7 +296,7 @@ the block **`state/state-async-submit`**; every build and deploy screen follows 
 - **The status code goes last**, if at all. It is for the support ticket, not the lede.
 - **Say what was _not_ lost.** On a rejected submit, `"Nothing else was lost"` is the sentence that
   stops a user from re-entering a six-section form.
-- **`Try again`**, never "Retry" or "Reload". Sentence case, no em dash. Full copy rules: **[Interface text](../azion-ui-microcopy/SKILL.md)**.
+- **`Try again`**, never "Retry" or "Reload". **`Could not <verb>`**, never the contraction, "Unable to" or "Failed to". Sentence case, no em dash. Full copy rules: **[Interface text](../azion-ui-microcopy/SKILL.md)**.
 
 ## Hard rules
 

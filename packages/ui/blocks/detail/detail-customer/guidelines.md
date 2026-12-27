@@ -27,7 +27,7 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 ### C. States — `Skeleton`, `Alert`
 
-While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Try again in place of the details and tabs.
+While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Could not load this customer" with Try again in place of the details and tabs.
 
 ### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
@@ -157,7 +157,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 - **Tickets:** caption "Tickets from Jane Doe"; columns "Subject", "Status", "Priority", "Next reply", "Updated"; statuses "Open", "Pending", "Solved", "Closed"; "No SLA running" for the screen reader; empty "No tickets yet" with "Alex Morgan has not contacted support yet." and "New ticket".
 - **Activity:** day labels as the long date ("November 24, 2026"); titles that name the ticket ("Opened ticket #4812", "Replied on ticket #4790", "Ticket #4793 merged into #4790", "Rated ticket #4755 with 5 out of 5", "Ticket #4755 solved", "Customer created"); empty "No activity yet".
 - **Notes:** "Add a note", "Only agents can read notes.", "Add note"; error "Write the note first."
-- **Error:** title "Couldn't load this customer", message "Check your connection and retry.", action "Try again".
+- **Error:** title "Could not load this customer", message "Check your connection and retry.", action "Try again".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash in copy, no "please", no exclamation marks.
 
 ## Accessibility

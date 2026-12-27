@@ -73,7 +73,7 @@ To go live, render the card from the settings section that owns the request:
   import DetailDomainsCard from './detail-domains-card.vue'
 
   const { data, pending, error, refresh } = useResourceDomains()
-  const loadError = "Couldn't load the domains. Check your connection and retry."
+  const loadError = "Could not load the domains. Check your connection and retry."
 </script>
 
 <template>

@@ -3,13 +3,13 @@ name: breadcrumb
 category: navigation
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6301
   node_id: 3374:6301
-checksum: ab773fb0bec4050a3996b5c9d4c134ffd2b7920c9085b242f0c9d981bc007ff2
+checksum: 978c08a765bc09c13db79a676cbe7bda2a71bbddbcc036864028bf56131e2af9
 created: 2026-05-25
-last_updated: 2026-12-25
+last_updated: 2026-12-27
 ---
 
 # Breadcrumb — Component Spec
@@ -40,7 +40,7 @@ Shows the page hierarchy so users can navigate back to parent views. Composes `B
 ## Best practices
 
 - Prefer `items`; only `items` mode folds segments into an overflow menu when they do not fit its own box. The default slot renders only when `items` is empty, and a hand-composed trail never collapses.
-- Let the last entry be the current page: it is treated as current unless its `active` is set to `false`; give every ancestor an `href`.
+- Let the last entry be the current page: it is treated as current unless its `active` is set to `false`; give every ancestor that has a page an `href`. An ancestor without one is plain text in the trail and a disabled row in the overflow menu, and never emits `navigate`.
 - Handle routing in `@navigate`, which receives `(event, href)` for ancestor segments; call `event.preventDefault()` when a client-side router takes over.
 - **Vue Router:** a segment has no `to`; put the route's path in `href` (for a named route, `router.resolve(to).href`) and write `@navigate="(event, href) => { event.preventDefault(); router.push(href) }"`. The segment stays a real link, so open-in-new-tab keeps working; leave a modified click (Ctrl, ⌘, Shift, middle button) to the browser.
 - In slot mode, wrap each `Breadcrumb.Item` in an `li`: `Breadcrumb.List` is an `ol` and the item renders an `a` / `span`, while `Breadcrumb.Separator` is already an `li`.
@@ -100,9 +100,9 @@ Shows the page hierarchy so users can navigate back to parent views. Composes `B
 
 ## Events
 
-| Event      | Payload                             | Notes                                                                                                              |
-| ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `navigate` | `(event: MouseEvent, href: string)` | Fires when an ancestor segment is activated. `event` is the activation event; `href` is the segment's destination. |
+| Event      | Payload                             | Notes                                                                                                                             |
+| ---------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `navigate` | `(event: MouseEvent, href: string)` | Fires when an ancestor segment with an `href` is activated. `event` is the activation event; `href` is the segment's destination. |
 
 ## Slots
 

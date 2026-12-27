@@ -45,10 +45,18 @@
         href="/home"
         :aria-label="copy.home"
       >
-        <Brand
-          variant="default"
-          size="small"
-        />
+        <span class="flex max-sm:hidden">
+          <Brand
+            variant="default"
+            size="small"
+          />
+        </span>
+        <span class="flex sm:hidden">
+          <Brand
+            variant="reduced"
+            size="small"
+          />
+        </span>
       </AppHeader.Brand>
       <Breadcrumb :items="breadcrumb" />
     </AppHeader.Start>

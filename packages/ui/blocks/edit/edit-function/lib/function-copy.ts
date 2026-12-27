@@ -18,7 +18,7 @@ export const FUNCTION_COPY = {
   retry: 'Try again',
   loadingSource: 'Loading the source code',
   loadingSettings: 'Loading the settings',
-  loadFailed: "Couldn't load the function",
+  loadFailed: 'Could not load the function',
   notLoaded: 'The function did not load. Try again to edit it.',
   noAccess: "You can't edit this function",
   noAccessDescription: 'Ask an account owner for access to this resource.',

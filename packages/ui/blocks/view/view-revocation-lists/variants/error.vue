@@ -4,6 +4,6 @@
 
 <template>
   <ViewRevocationLists
-    error="Couldn't load the revocation lists. Check your connection and try again."
+    error="Could not load the revocation lists. Check your connection and try again."
   />
 </template>

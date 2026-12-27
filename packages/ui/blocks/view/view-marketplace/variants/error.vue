@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewMarketplace load-error="Couldn't load the integrations. Check your connection and retry." />
+  <ViewMarketplace load-error="Could not load the integrations. Check your connection and retry." />
 </template>

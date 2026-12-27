@@ -24,9 +24,8 @@
     useCollection
   } from '@aziontech/ui/use-collection'
   import { type ResourceErrorInput, resourceErrorKind } from '@aziontech/ui/utils/resource-error'
-  import { computed, type Ref, ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { useResourceRows } from './composables/use-resource-rows'
   import { useRowDelete } from './composables/use-row-delete'
   import {
     columnGroupsOf,
@@ -94,7 +93,7 @@
   export type TableViewLabels = Partial<TableCopy>
 
   export interface TableViewProps<Row extends TableViewRow = TableViewRow> {
-    /** The rows to list; filtered, sorted and paged in the browser. Left out, the sample loads and renders. */
+    /** The rows to list; filtered, sorted and paged in the browser. Left out, the list is empty. */
     resources?: Row[]
     /** The page title; also the not-found title and the link destination. Empty, the catalog's `title`. */
     title?: string
@@ -179,16 +178,10 @@
   const pageTitle = computed(() => props.title || copy.value.title)
   const noun = computed(() => resolveNoun(props.noun ?? copy.value.noun, props.plural))
 
-  const items = ref([]) as Ref<TRow[]>
-  const { source, waiting } = useResourceRows<TRow>({
-    items,
-    resources: () => props.resources,
-    controlled: () => !!props.fetch || !!props.error,
-    loading: () => props.loading
-  })
+  const items = computed<TRow[]>(() => [...(props.resources ?? [])])
 
   const shape = computed(() =>
-    props.fetch || (waiting.value && !source.value.length) ? undefined : source.value
+    props.fetch || (props.loading && !items.value.length) ? undefined : items.value
   )
   const domains = computed(() => hasDomains(shape.value))
   const columns = computed(() => props.columns ?? resourceColumnsOf(copy.value, shape.value))
@@ -238,14 +231,14 @@
   const reachable = computed(() => !failure.value || resourceErrorKind(failure.value) === 'generic')
   const firstLoad = computed(
     () =>
-      (waiting.value && items.value.length === 0) ||
+      (props.loading && items.value.length === 0) ||
       (fetching.value && !tableProps.value.data.length)
   )
   const blocked = computed(() => firstLoad.value || !!failure.value)
-  const emptyList = computed(() => status.value === 'empty' && !waiting.value)
+  const emptyList = computed(() => status.value === 'empty' && !props.loading)
   const showFirstUse = computed(() => props.firstUse ?? emptyList.value)
   const showEmpty = computed(() => showFirstUse.value || emptyList.value)
-  const noMatch = computed(() => status.value === 'no-match' && !waiting.value)
+  const noMatch = computed(() => status.value === 'no-match' && !props.loading)
 
   const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
     if (props.fetch) void refresh()
@@ -265,10 +258,8 @@
     ask: askDelete,
     confirm: confirmDelete
   } = useRowDelete<TRow>({
-    items,
     deleting: () => props.deleting,
     deleteError: () => props.deleteError,
-    controlled: () => props.resources !== undefined || !!props.fetch,
     onDelete: (event, row) => emit('delete', event, row),
     onDeleted: () => {
       if (props.fetch) void refresh()
@@ -308,7 +299,7 @@
             target="_blank"
           />
           <Button
-            v-if="failure || waiting || status !== 'empty'"
+            v-if="failure || loading || status !== 'empty'"
             key="create"
             :label="copy.create(noun)"
             icon="az az-plus"
@@ -326,7 +317,7 @@
             :preferences-props="preferencesProps"
             :show-clear="false"
             :label="copy.filter(noun)"
-            :loading="waiting || fetching"
+            :loading="loading || fetching"
             :disabled="blocked"
             :download-scope="downloadScope"
             :filterable-keys="filterableKeys"
@@ -369,7 +360,7 @@
                 v-if="!failure && !showEmpty"
                 ref="resourcesTableEl"
                 v-bind="tableProps"
-                :loading="(waiting || fetching) && items.length === 0"
+                :loading="(loading || fetching) && items.length === 0"
                 sortable
                 :bordered="false"
                 @row-click="onRowOpen"

@@ -116,7 +116,7 @@ describe('dashboard/dashboard-executive-summary', () => {
       props: { error: 'The API answered 503.', quarter: '2026-q2' }
     })
     expect(view.container.textContent).toContain(
-      "Couldn't load the executive summary. The API answered 503."
+      'Could not load the executive summary. The API answered 503.'
     )
     await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)

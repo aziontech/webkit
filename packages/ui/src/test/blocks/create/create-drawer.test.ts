@@ -607,7 +607,7 @@ describe('create-drawer#FunctionInstance load states', () => {
       return lastDialog()
     })
     const panel = within(drawer)
-    expect(panel.getByText("Couldn't load resize-product-images")).toBeTruthy()
+    expect(panel.getByText('Could not load resize-product-images')).toBeTruthy()
     expect(panel.getByText(/The request timed out/)).toBeTruthy()
     await fireEvent.click(panel.getByRole('button', { name: 'Try again' }))
     expect(panel.getByRole('status', { name: 'Loading resize-product-images' })).toBeTruthy()

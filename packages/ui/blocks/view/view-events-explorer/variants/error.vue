@@ -9,6 +9,6 @@
     :fields="sampleFields"
     :categories="sampleCategories"
     :now="sampleNow"
-    error="Couldn't load events. Check your connection and retry."
+    error="Could not load events. Check your connection and retry."
   />
 </template>

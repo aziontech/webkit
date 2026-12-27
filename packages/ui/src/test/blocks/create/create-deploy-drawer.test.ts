@@ -72,10 +72,10 @@ describe('create-deploy-drawer', () => {
 
   it('shows the load error it is given, emits retry and keeps Deploy disabled', async () => {
     const view = render(CreateDeployDrawer, {
-      props: { open: true, error: "The deploy targets couldn't be loaded." }
+      props: { open: true, error: 'The deploy targets could not be loaded.' }
     })
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText("The deploy targets couldn't be loaded.")).toBeTruthy()
+    expect(within(dialog).getByText('The deploy targets could not be loaded.')).toBeTruthy()
     expect(within(dialog).getByRole('button', { name: 'Deploy' }).hasAttribute('disabled')).toBe(
       true
     )

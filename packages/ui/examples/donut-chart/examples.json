@@ -41,7 +41,7 @@
     {
       "name": "Error",
       "group": "States",
-      "summary": "Use when the request failed. The gray ring carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; a failed load is never drawn as an empty ring.",
+      "summary": "Use when the request failed. The gray ring carries a danger Could not load label with the cause, and Try again shows because the page listens to `retry`; a failed load is never drawn as an empty ring.",
       "file": "error.vue"
     },
     {

@@ -70,9 +70,9 @@ describe('detail/detail-domains-card', () => {
 
   it('shows the error with Try again instead of the sample', async () => {
     const view = render(DetailDomainsCard, {
-      props: { error: "Couldn't load the domains." }
+      props: { error: 'Could not load the domains.' }
     })
-    expect(view.container.textContent).toContain("Couldn't load the domains.")
+    expect(view.container.textContent).toContain('Could not load the domains.')
     expect(view.container.textContent).not.toContain('shop.example.com')
     expect(view.container.textContent).not.toContain('0 domains')
     expect(view.container.querySelector('[data-slot="alert"]')).toBeNull()

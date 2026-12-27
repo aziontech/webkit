@@ -91,7 +91,7 @@ To go live, render the block from a page that owns the request and pass what it 
   import ViewCard from './view-card.vue'
 
   const { data, pending, error, refresh } = useApplications()
-  const loadError = "Couldn't load the applications. Check your connection and retry."
+  const loadError = "Could not load the applications. Check your connection and retry."
 </script>
 
 <template>

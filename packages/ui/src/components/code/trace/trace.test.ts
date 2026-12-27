@@ -206,7 +206,7 @@ describe('Trace', () => {
     })
     expect(view.getByTestId('trace').hasAttribute('data-error')).toBe(true)
     const error = await view.findByTestId('trace__state__error')
-    expect(await within(error).findByText("Couldn't load the trace")).toBeTruthy()
+    expect(await within(error).findByText('Could not load the trace')).toBeTruthy()
     expect(error.textContent).toContain('The trace service timed out.')
     expect(view.queryByTestId('trace__state__empty')).toBeNull()
     expect(view.queryByTestId('trace__state__loading')).toBeNull()
@@ -221,7 +221,7 @@ describe('Trace', () => {
 
   it('offers Try again only when the page listens to retry', async () => {
     const silent = render(Trace, { props: { error: 'Timed out.' } })
-    await silent.findByText("Couldn't load the trace")
+    await silent.findByText('Could not load the trace')
     expect(silent.queryByTestId('trace__state__retry')).toBeNull()
     silent.unmount()
     const view = render(Trace, { props: { error: 'Timed out.', onRetry: () => undefined } })

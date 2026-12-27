@@ -30,6 +30,7 @@ describe('view/view-table block', () => {
   it('renames its heading, filter and columns through labels', () => {
     const view = render(ViewTable, {
       props: {
+        resources: sampleResources,
         labels: {
           create: (noun) => `Criar ${noun.singular}`,
           filter: (noun) => `Filtrar ${noun.plural}`,
@@ -80,7 +81,7 @@ describe('view/view-table block', () => {
     await waitFor(() =>
       expect(failed.container.textContent).toContain('The API answered 500. Request ID req_1.')
     )
-    expect(failed.container.textContent).toContain("Couldn't load the resources")
+    expect(failed.container.textContent).toContain('Could not load the resources')
     await fireEvent.click(await failed.findByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
@@ -125,7 +126,7 @@ describe('view/view-table block', () => {
   })
 
   it('shows the grouped Columns menu and View settings, not the Preferences dialog, and hides a column', async () => {
-    const view = render(ViewTable)
+    const view = render(ViewTable, { props: { resources: sampleResources } })
     await waitFor(() => expect(view.container.querySelector('tbody tr')).toBeTruthy())
     expect(view.queryByTestId('collection-controls__preferences')).toBeNull()
     expect(await view.findByTestId('collection-controls__view-settings')).toBeTruthy()
@@ -197,7 +198,7 @@ describe('view/view-table block', () => {
   })
 
   it('sorts Last modified on the timestamp, not on a relative string', async () => {
-    const view = render(ViewTable)
+    const view = render(ViewTable, { props: { resources: sampleResources } })
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     const head = Array.from(view.container.querySelectorAll('th')).find((th) =>
       th.textContent?.includes('Last modified')
@@ -226,17 +227,6 @@ describe('view/view-table block', () => {
     const download = view.getByRole('button', { name: 'Download CSV' })
     expect(download.getAttribute('aria-disabled')).toBe('true')
     expect(download.getAttribute('title')).toBe('Available once the list loads.')
-  })
-
-  it('loads its sample only when no rows are passed, and holds the loading state until then', async () => {
-    const view = render(ViewTable)
-    expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
-    expect(view.container.textContent).not.toContain('No resources yet')
-    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
-    view.unmount()
-    const failed = render(ViewTable, { props: { error: 'The API answered 503.' } })
-    await waitFor(() => expect(failed.container.textContent).toContain('The API answered 503.'))
-    expect(resourceNames(failed.container as HTMLElement)).toEqual([])
   })
 
   it('announces a failure and an emptied list when they happen after the rows', async () => {
@@ -277,7 +267,7 @@ describe('view/view-table block', () => {
   it('replaces the table with the failed list state whose Try again emits retry', async () => {
     const failed = render(TableViewFailed)
     await waitFor(() =>
-      expect(failed.container.textContent).toContain("Couldn't load the resources")
+      expect(failed.container.textContent).toContain('Could not load the resources')
     )
     const state = failed.container.querySelector('[data-slot="list-state"]')
     expect(state?.getAttribute('data-type')).toBe('error')
@@ -319,7 +309,7 @@ describe('view/view-table block', () => {
   })
 
   it('emits create, refresh and the row actions instead of faking them', async () => {
-    const view = render(ViewTable)
+    const view = render(ViewTable, { props: { resources: sampleResources } })
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     const create = view.getByRole('link', { name: 'Create resource' })
     expect(create.getAttribute('href')).toBe('/resources/create')
@@ -340,7 +330,7 @@ describe('view/view-table block', () => {
       )
 
     it('asks before deleting the focused row on Delete and then focuses the next row', async () => {
-      const view = render(ViewTable)
+      const view = render(ViewTable, { props: { resources: sampleResources } })
       await waitFor(() => expect(bodyRows().length).toBeGreaterThan(2))
       const doomed = bodyRows()[1]!
       const doomedName = doomed.querySelector('a')!.textContent!.trim()
@@ -360,6 +350,11 @@ describe('view/view-table block', () => {
       )!
       await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
       await fireEvent.click(confirm)
+      await view.rerender({ deleting: true })
+      await view.rerender({
+        deleting: false,
+        resources: sampleResources.filter((resource) => resource.name !== doomedName)
+      })
       await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
       await waitFor(() => {
         expect(document.activeElement?.hasAttribute('data-focus-row')).toBe(true)
@@ -370,7 +365,7 @@ describe('view/view-table block', () => {
 
     it('reaches the row menu by keyboard and returns focus to its trigger when the delete is canceled', async () => {
       const user = userEvent.setup()
-      render(ViewTable)
+      render(ViewTable, { props: { resources: sampleResources } })
       await waitFor(() => expect(bodyRows().length).toBeGreaterThan(2))
       const row = bodyRows()[1]!
       const trigger = row.querySelector<HTMLElement>('[data-testid="table-cell-actions__trigger"]')!
@@ -388,7 +383,7 @@ describe('view/view-table block', () => {
     })
 
     it('opens the focused row on Enter as View details does', async () => {
-      const view = render(ViewTable)
+      const view = render(ViewTable, { props: { resources: sampleResources } })
       await waitFor(() => expect(bodyRows().length).toBeGreaterThan(0))
       const row = bodyRows()[0]!
       row.focus()
@@ -400,7 +395,7 @@ describe('view/view-table block', () => {
     })
 
     it('focuses the filter on / and types / while in it', async () => {
-      const view = render(ViewTable)
+      const view = render(ViewTable, { props: { resources: sampleResources } })
       await waitFor(() => expect(bodyRows().length).toBeGreaterThan(0))
       const field = view.getByRole('combobox', { name: 'Filter resources' })
       key(document.body, { key: '/' })
@@ -456,7 +451,7 @@ describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
     )
 
   it('offers the grouped Columns menu and View settings on the deployments page', async () => {
-    const view = render(DeploymentsPage)
+    const view = render(DeploymentsPage, { props: { deployments: sampleDeployments } })
     expect(view.queryByTestId('collection-controls__preferences')).toBeNull()
     await userEvent.click(await view.findByRole('button', { name: 'Columns' }))
     const menu = await waitFor(() => {
@@ -511,7 +506,7 @@ describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
     )
     const state = view.container.querySelector('[data-slot="list-state"]')
     expect(state?.getAttribute('data-type')).toBe('error')
-    expect(state?.textContent).toContain("Couldn't load the deployments")
+    expect(state?.textContent).toContain('Could not load the deployments')
     expect(view.container.querySelector('table, [role=grid]')).toBeNull()
     await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
@@ -677,7 +672,9 @@ describe('view/view-table#Server', () => {
       throw new Error('503')
     }
     const view = render(ViewTable, { props: { fetch } })
-    await waitFor(() => expect(view.container.textContent).toContain("Couldn't load the resources"))
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('Could not load the resources')
+    )
     await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
     await waitFor(() => expect(attempts).toBe(2))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
@@ -762,5 +759,19 @@ describe('view/view-table server-mode reduced states', () => {
     const view = render(TableViewServer)
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     expect(view.queryByTestId('collection-controls__note')).toBeNull()
+  })
+})
+
+describe('view/view-table with no data passed', () => {
+  it('shows the empty list, never the sample', () => {
+    const view = render(ViewTable)
+    expect(view.getByText('No resources yet')).toBeTruthy()
+    expect(view.container.textContent).not.toContain(sampleResources[0]!.name)
+  })
+
+  it('shows no deployments, never the sample', () => {
+    const view = render(DeploymentsPage)
+    expect(view.getByText('No deployments yet')).toBeTruthy()
+    expect(view.container.textContent).not.toContain(sampleDeployments[0]!.id)
   })
 })

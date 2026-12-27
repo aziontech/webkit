@@ -37,7 +37,7 @@ describe('view/view-connectors block', () => {
     await expectNoA11yViolations(loading.container as HTMLElement)
     loading.unmount()
     const failed = render(ConnectorsError)
-    expect(failed.container.textContent).toContain("Couldn't load the connectors.")
+    expect(failed.container.textContent).toContain('Could not load the connectors.')
     await expectNoA11yViolations(failed.container as HTMLElement)
     failed.unmount()
     const view = render(ViewConnectors, { props: { error: 'The API answered 503.' } })

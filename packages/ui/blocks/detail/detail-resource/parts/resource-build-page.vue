@@ -29,7 +29,16 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const activeTab = ref('build')
+  const currentTab = ref('build')
+  const buildTabEl = ref<InstanceType<typeof ResourceBuildTab> | null>(null)
+  const activeTab = computed({
+    get: () => currentTab.value,
+    set: async (value) => {
+      if (value === currentTab.value) return
+      if (buildTabEl.value && !(await buildTabEl.value.confirmLeave())) return
+      currentTab.value = value
+    }
+  })
   const tabs = computed(() => resourceTabsOf(copy.value))
   const tabLabel = computed(
     () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
@@ -50,6 +59,7 @@
     <div class="relative flex min-h-0 flex-1 flex-col">
       <ResourceBuildTab
         v-if="activeTab === 'build'"
+        ref="buildTabEl"
         :connected="connected"
         :saving="saving"
         :providers-href="providersHref"

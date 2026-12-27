@@ -1281,7 +1281,7 @@ describe('Chart', () => {
     const { default: Example } = await import('../../../../examples/chart/error-state.vue')
     const view = render(Example)
     const alert = view.getByRole('alert')
-    expect(alert.textContent).toContain("Couldn't load")
+    expect(alert.textContent).toContain('Could not load')
     expect(alert.textContent).toContain('The analytics service did not answer.')
     await expectNoA11yViolations(view.container)
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
@@ -1292,7 +1292,7 @@ describe('Chart', () => {
   it('tells a failed load from an empty one and offers Try again only to a listener', async () => {
     const failed = mount({ error: 'The analytics service did not answer.' })
     expect(failed.getByTestId('chart__placeholder').getAttribute('data-type')).toBe('error')
-    expect(failed.getByTestId('chart__error__title').textContent).toContain("Couldn't load")
+    expect(failed.getByTestId('chart__error__title').textContent).toContain('Could not load')
     expect(failed.queryByTestId('chart__retry')).toBeNull()
     failed.unmount()
 

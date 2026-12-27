@@ -25,6 +25,7 @@ import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-r
 import {
   firstDeployServices,
   productionSteps,
+  sampleResource,
   sampleService,
   serviceTargets,
   serviceTopology
@@ -105,7 +106,7 @@ describe('detail-resource#ResourceBuild', () => {
 
 describe('detail/detail-resource', () => {
   it('gives Visit the live address and links each tab the variant does not draw to its child route', async () => {
-    const view = render(DetailsPage)
+    const view = render(DetailsPage, { props: { resource: sampleResource } })
     const visit = view.getByRole('link', { name: /Visit/ })
     expect(visit.getAttribute('href')).toBe('https://analytics-app-z1x2c3.example.com')
     expect(visit.closest('[data-duplicate]')).not.toBeNull()
@@ -162,7 +163,11 @@ describe('detail/detail-resource', () => {
 
   it('links a tab with no content through tabHref and renders the content a tab slot gives', async () => {
     const view = render(DetailsPage, {
-      props: { tab: 'build', tabHref: (tab: string) => `/console/apps/analytics-app/${tab}` },
+      props: {
+        resource: sampleResource,
+        tab: 'build',
+        tabHref: (tab: string) => `/console/apps/analytics-app/${tab}`
+      },
       slots: {
         versions: ({ resource }: { resource: { name: string } }) =>
           h('p', { 'data-testid': 'app-versions' }, `Versions of ${resource.name}`)
@@ -847,6 +852,34 @@ describe('detail-resource tab parts', () => {
     expect(branch().value).toBe('release')
   })
 
+  it('asks before the Build tab loses an unsaved edit', async () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    const branch = () =>
+      view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement
+    const dialog = () => within(document.body).findByRole('alertdialog')
+    await fireEvent.update(branch(), 'hotfix')
+    await fireEvent.mouseDown(view.getByRole('tab', { name: 'Versions' }))
+    await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
+    await fireEvent.click(within(await dialog()).getByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => expect(within(document.body).queryByRole('alertdialog')).toBeNull())
+    expect(branch().value).toBe('hotfix')
+    await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
+    const discard = within(await dialog()).getByRole('button', { name: /^Discard/ })
+    await fireEvent.click(discard)
+    await waitFor(() =>
+      expect(view.getByRole('tab', { name: 'Versions' }).getAttribute('aria-selected')).toBe('true')
+    )
+  })
+
+  it('leaves the Build tab at once when nothing changed', async () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
+    await waitFor(() =>
+      expect(view.getByRole('tab', { name: 'Versions' }).getAttribute('aria-selected')).toBe('true')
+    )
+    expect(within(document.body).queryByRole('alertdialog')).toBeNull()
+  })
+
   it('shows Manage connected providers only with providersHref', async () => {
     const view = render(ResourceBuildTab)
     expect(view.queryByRole('link', { name: /Manage/ })).toBeNull()
@@ -890,7 +923,7 @@ describe('detail-resource tab parts', () => {
 
 describe('detail-resource drop hint', () => {
   it('offers drag and drop only on a fine pointer, never on a phone', () => {
-    const { container } = render(DetailsPage)
+    const { container } = render(DetailsPage, { props: { resource: sampleResource } })
     const hints = Array.from(container.querySelectorAll('span')).filter((el) =>
       el.textContent?.includes('drop your project')
     )
@@ -908,7 +941,7 @@ describe('detail-resource#NotFound', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'checkout-api' })).toBeTruthy()
     const state = screen.getByTestId('resource-error-state')
     expect(state.dataset['type']).toBe('not-found')
-    expect(state.textContent).toContain("Couldn't find checkout-api")
+    expect(state.textContent).toContain('Could not find checkout-api')
   })
 
   it('points the trail and View resources at resourcesHref', async () => {
@@ -956,6 +989,7 @@ describe('detail-resource labels', () => {
   it('rewords its tabs, facts and state band through labels', () => {
     const view = render(DetailsPage, {
       props: {
+        resource: sampleResource,
         labels: {
           tabOverview: 'Visão geral',
           deployment: 'Implantação',
@@ -1091,7 +1125,7 @@ describe('useTopologyStaging deploy', () => {
     await staging.deploy()
     expect(staging.deploying.value).toBe(false)
     expect(staging.stagedCount.value).toBe(1)
-    expect(await screen.findByText("Couldn't deploy acme-store.", {}, wait)).toBeTruthy()
+    expect(await screen.findByText('Could not deploy acme-store.', {}, wait)).toBeTruthy()
     expect(screen.getByText('Quota reached')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Redeploy' })).toBeTruthy()
     scope.stop()
@@ -1262,6 +1296,7 @@ describe('detail-resource controls report to the parent', () => {
   it('builds the deploy hint from one translatable sentence', () => {
     const view = render(DetailsPage, {
       props: {
+        resource: sampleResource,
         labels: {
           deployHint: 'Run {command} from the CLI, {drop}or connect Git.',
           deployHintDrop: 'drop a folder here, '
@@ -1289,6 +1324,12 @@ describe('detail-resource DeployAction', () => {
 })
 
 describe('detail-resource loading and errors', () => {
+  it('shows not found, never the sample, with no resource', () => {
+    const view = render(DetailsPage)
+    expect(view.getByTestId('resource-error-state').getAttribute('data-type')).toBe('not-found')
+    expect(view.container.textContent).not.toContain('analytics-app')
+  })
+
   it('shows the resource page wire while loading, never the sample', () => {
     const view = render(DetailsPage, { props: { loading: true, error: 'ignored' } })
     const status = view.getByTestId('resource-page-skeleton')
@@ -1314,7 +1355,7 @@ describe('detail-resource loading and errors', () => {
   it('renders not found for a 404', () => {
     const view = render(DetailsPage, { props: { error: { status: 404 } } })
     expect(view.getByTestId('resource-error-state').dataset['type']).toBe('not-found')
-    expect(view.container.textContent).toContain("Couldn't find this resource")
+    expect(view.container.textContent).toContain('Could not find this resource')
   })
 
   it('renders any other failure with Try again, emitted as retry', async () => {
@@ -1345,7 +1386,7 @@ describe('detail-resource fail by status', () => {
       props: { error: { status: 500 }, resource: { ...sampleResourceLike, name: 'acme-store' } }
     })
     expect(view.getByTestId('resource-error-state').textContent).toContain(
-      "Couldn't load acme-store"
+      'Could not load acme-store'
     )
   })
 })

@@ -4,6 +4,6 @@
 
 <template>
   <RevocationListDetail
-    error="Couldn't load this revocation list. Check your connection and try again."
+    error="Could not load this revocation list. Check your connection and try again."
   />
 </template>

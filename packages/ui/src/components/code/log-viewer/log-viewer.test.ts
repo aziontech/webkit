@@ -801,7 +801,7 @@ describe('LogViewer', () => {
           slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
         })
         const error = await view.findByTestId('log-viewer-content__state__error')
-        expect(await within(error).findByText("Couldn't load the logs")).toBeTruthy()
+        expect(await within(error).findByText('Could not load the logs')).toBeTruthy()
         expect(error.textContent).toContain('The log service timed out.')
         expect(view.queryByTestId('log-viewer-content__state__empty')).toBeNull()
         expect(view.getByTestId('log-viewer').hasAttribute('data-error')).toBe(true)
@@ -813,7 +813,7 @@ describe('LogViewer', () => {
           slots: { default: () => [h(LogViewerContent)] }
         })
         await silent.findByTestId('log-viewer-content__state__error')
-        await silent.findByText("Couldn't load the logs")
+        await silent.findByText('Could not load the logs')
         expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
         silent.unmount()
         const view = render(LogViewer, {

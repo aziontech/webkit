@@ -119,7 +119,7 @@ export type BlockManifest = {
   surface?: string
   summary?: string
   intents?: string[]
-  primary: { name: string; file: string; summary?: string }
+  primary: { name: string; file: string; summary?: string; preview?: string }
   variants?: { name: string; file: string; summary?: string }[]
   preview?: { layout?: string; background?: string; frame?: string }
 }
@@ -136,7 +136,9 @@ export function readBlocks(): (BlockManifest & { dir: string; states: BlockVaria
   return walk(packageContent(AZION_UI, 'blocks'), (name) => name === 'block.json').map((file) => {
     const manifest = JSON.parse(readFileSync(file, 'utf8')) as BlockManifest
     const dir = relative(packageContent(AZION_UI, 'blocks'), dirname(file))
-    const states = [manifest.primary, ...(manifest.variants ?? [])].map((state) => ({
+    const { preview, ...primary } = manifest.primary
+    const first = { ...primary, file: preview ?? primary.file }
+    const states = [first, ...(manifest.variants ?? [])].map((state) => ({
       ...state,
       slug: slugify(state.name)
     }))

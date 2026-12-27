@@ -93,8 +93,8 @@ describe('view/view-template-browser block', () => {
   })
 
   it('shows the error alert with Try again and emits retry', async () => {
-    const view = render(ViewTemplateBrowser, { props: { error: "Couldn't load templates." } })
-    expect(view.getByText("Couldn't load templates.")).toBeTruthy()
+    const view = render(ViewTemplateBrowser, { props: { error: 'Could not load templates.' } })
+    expect(view.getByText('Could not load templates.')).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Astro Blog' })).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)

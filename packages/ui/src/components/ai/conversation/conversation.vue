@@ -233,7 +233,7 @@
     :style="
       slots.composer ? { '--conversation-composer-height': `${composerHeight}px` } : undefined
     "
-    class="relative isolate flex min-h-0 w-full flex-1 flex-col"
+    class="relative isolate flex max-h-dvh min-h-0 w-full flex-1 flex-col"
   >
     <div
       ref="viewportEl"

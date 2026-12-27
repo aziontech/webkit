@@ -5,6 +5,7 @@
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
   import { directionalIconClass } from '../../../utils/directional-icons'
+  import { safeHref } from '../../../utils/safe-href'
   import DropdownMenu from '../dropdown-menu'
   import BreadcrumbItem from './breadcrumb-item/breadcrumb-item.vue'
   import BreadcrumbList from './breadcrumb-list.vue'
@@ -64,7 +65,7 @@
       return {
         ...item,
         active,
-        href: item.href ?? '#'
+        href: safeHref(item.href) ?? ''
       }
     })
   )
@@ -128,7 +129,7 @@
                 :show-icon="item.showIcon"
                 :icon="item.icon"
                 :data-testid="`${testId}__item-${index}`"
-                @click="(event) => !item.active && onItemClick(event, item.href ?? '#')"
+                @click="(event) => !item.active && onItemClick(event, item.href)"
               />
             </li>
             <BreadcrumbSeparator
@@ -150,7 +151,7 @@
                 :show-icon="firstItem.showIcon"
                 :icon="firstItem.icon"
                 :data-testid="`${testId}__item-0`"
-                @click="(event) => onItemClick(event, firstItem.href ?? '#')"
+                @click="(event) => onItemClick(event, firstItem.href)"
               />
             </li>
             <BreadcrumbSeparator :data-testid="`${testId}__separator-overflow-before`" />
@@ -183,8 +184,9 @@
                 <DropdownMenu.Item
                   v-for="(item, index) in middleItems"
                   :key="`${item.label}-${index}`"
-                  :value="item.href ?? '#'"
-                  :href="item.href ?? '#'"
+                  :value="item.href || item.label"
+                  :href="item.href"
+                  :disabled="!item.href"
                   :label="item.label"
                   :data-testid="`${testId}__overflow-item-${index}`"
                 >
@@ -229,7 +231,7 @@
                 :data-testid="
                   index === tailItems.length - 1 ? `${testId}__item-last` : `${testId}__item-parent`
                 "
-                @click="(event) => !item.active && onItemClick(event, item.href ?? '#')"
+                @click="(event) => !item.active && onItemClick(event, item.href)"
               />
             </li>
           </template>

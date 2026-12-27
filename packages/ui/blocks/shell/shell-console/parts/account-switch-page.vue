@@ -20,18 +20,18 @@
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
   import {
     sampleAccountTypes as accountTypes,
-    sampleShellConsole,
-    sampleSwitchAccounts,
     type ShellConsoleSwitchAccount as Account
   } from '../sample'
-  import ShellConsole from '../shell-console.vue'
+  import ShellConsole, { type ShellConsoleProps } from '../shell-console.vue'
   import AccountSwitchTable, {
     type ShellConsoleAccountRow as AccountRow
   } from './account-switch-table.vue'
 
   export interface AccountSwitchProps {
-    /** The account tree the switch lists; left out, the sample accounts. */
+    /** The account tree the switch lists; empty shows that there is no account to switch to. */
     accounts?: Account[]
+    /** The console around the switch: the props of `ShellConsole` (its navigation, the signed-in account, the limits). */
+    shell?: ShellConsoleProps
     /** The account list is loading: the table shows its loading rows. Load it when `open` turns true. */
     loading?: boolean
     /** Why the account list failed to load; set, a danger alert with Try again replaces the table. */
@@ -41,7 +41,8 @@
   }
 
   const props = withDefaults(defineProps<AccountSwitchProps>(), {
-    accounts: undefined,
+    accounts: () => [],
+    shell: () => ({}),
     loading: false,
     error: '',
     labels: () => ({})
@@ -58,17 +59,16 @@
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
-  const knownAccounts = computed(() => props.accounts ?? sampleSwitchAccounts)
-  const accounts = computed(() => (props.loading || props.error ? [] : knownAccounts.value))
-  const childrenOf = (id: string | null) => accounts.value.filter((entry) => entry.parentId === id)
+  const listed = computed(() => (props.loading || props.error ? [] : props.accounts))
+  const childrenOf = (id: string | null) => listed.value.filter((entry) => entry.parentId === id)
 
   const noAccount: Account = { id: '', clientId: '', name: '', type: 'workspace', parentId: null }
 
   const currentAccount = ref<Account>(noAccount)
   watchEffect(() => {
     const found = activeKey.value
-      ? knownAccounts.value.find((entry) => entry.id === activeKey.value)
-      : knownAccounts.value[0]
+      ? props.accounts.find((entry) => entry.id === activeKey.value)
+      : props.accounts[0]
     if (found) currentAccount.value = found
   })
 
@@ -142,7 +142,7 @@
 
   const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string) => {
     if (value === 'switch-account') openSwitch()
-    const chosen = knownAccounts.value.find((entry) => `organization:${entry.id}` === value)
+    const chosen = props.accounts.find((entry) => `organization:${entry.id}` === value)
     if (chosen) chooseAccount(event, chosen)
   }
 
@@ -170,9 +170,9 @@
 <template>
   <div data-block="shell/shell-console">
     <ShellConsole
-      v-bind="sampleShellConsole"
+      v-bind="shell"
       :labels="labels"
-      :hierarchy="knownAccounts"
+      :hierarchy="accounts"
       :workspace-key="currentAccount.id"
       @account-select="onAccountSelect"
       @sign-out="(event) => emit('sign-out', event)"

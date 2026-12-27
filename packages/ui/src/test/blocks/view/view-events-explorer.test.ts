@@ -258,7 +258,7 @@ describe('view/view-events-explorer block', () => {
 
   it('replaces the log with a danger alert whose Try again emits retry', async () => {
     const failed = render(EventsExplorerFailed)
-    expect(failed.container.textContent).toContain("Couldn't load events.")
+    expect(failed.container.textContent).toContain('Could not load events.')
     failed.unmount()
     const view = render(ViewEventsExplorer, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')

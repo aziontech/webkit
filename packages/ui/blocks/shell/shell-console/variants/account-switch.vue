@@ -2,9 +2,11 @@
   import { ref } from 'vue'
 
   import AccountSwitchPage, { type AccountSwitchProps } from '../parts/account-switch-page.vue'
-  import { sampleActiveAccountKey } from '../sample'
+  import { sampleActiveAccountKey, sampleShellConsole, sampleSwitchAccounts } from '../sample'
 
   const props = withDefaults(defineProps<AccountSwitchProps>(), {
+    accounts: () => sampleSwitchAccounts,
+    shell: () => sampleShellConsole,
     loading: false,
     error: ''
   })

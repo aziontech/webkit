@@ -4,6 +4,6 @@
 
 <template>
   <ViewFileBrowser
-    error="Couldn't load the files in this folder. Check your connection and retry."
+    error="Could not load the files in this folder. Check your connection and retry."
   />
 </template>

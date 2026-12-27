@@ -77,7 +77,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
       props: { error: 'Check your connection and retry.' }
     })
     expect(view.container.textContent).toContain(
-      "Couldn't load service monitoring. Check your connection and retry."
+      'Could not load service monitoring. Check your connection and retry.'
     )
     expect(view.container.textContent).not.toContain('web-app-prod')
     await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])

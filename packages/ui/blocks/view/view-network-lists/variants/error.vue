@@ -3,5 +3,7 @@
 </script>
 
 <template>
-  <ViewNetworkLists error="Couldn't load the network lists. Check your connection and try again." />
+  <ViewNetworkLists
+    error="Could not load the network lists. Check your connection and try again."
+  />
 </template>

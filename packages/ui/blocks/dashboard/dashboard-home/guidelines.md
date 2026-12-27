@@ -48,7 +48,7 @@ for Recents), the same `ListState` that holds the panel's loading rows.
 
 ### C. Failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### D. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
@@ -143,7 +143,7 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
     try {
       answer = { name, registered: await isRegistered(name) }
     } catch {
-      answer = { name, registered: false, error: `Couldn't check ${name}. Check your connection.` }
+      answer = { name, registered: false, error: `Could not check ${name}. Check your connection.` }
     }
     if (latest !== name) return
     availability.value = answer
@@ -234,7 +234,7 @@ whose workloads, applications and recents are all empty opens the first-access s
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
-- **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Try again.
+- **Failure:** `Could not load <thing>. Check your connection and retry.` with Try again.
 - **Prompt label:** `Search resources, pages and commands`.
 - **Summary:** section headings `Metrics`, `Resources`, `Recent activity`; card titles `Monthly usage`, `Marketplace trends`; footer links `View all <thing>` in sentence case (`View all DNS zones`).
 

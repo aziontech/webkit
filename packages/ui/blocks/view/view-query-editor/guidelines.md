@@ -131,7 +131,7 @@ To go live, render the block from a page that owns the database and the query ru
 
   const { tables, pending, error, refresh } = useDatabaseTables()
   const { history, run, running, result } = useQueryRunner()
-  const loadError = "Couldn't load the tables. Check your connection and retry."
+  const loadError = "Could not load the tables. Check your connection and retry."
 </script>
 
 <template>

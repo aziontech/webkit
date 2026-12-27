@@ -3,13 +3,13 @@ name: breadcrumb-item
 category: navigation
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: 946b6c23f93b9238e080b700b0dc453979d8a2be1573934899350f2cde5519b7
+checksum: 7c8c5534d0b0185b41345b5613b669ca6bc8b68c2e47aadc6478e287617303a7
 created: 2026-05-25
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # Breadcrumb Item — Component Spec
@@ -38,7 +38,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 ## Best practices
 
 - Set `active` on the last segment only; it renders a `span` with `aria-current="page"`, drops out of the tab order and ignores `href`.
-- Always pass a real `href` on ancestors: an empty `href` (the default) renders `#`, and the segment renders an `a`.
+- Pass a real `href` on every ancestor that has a page. An ancestor with no page of its own (a menu group) takes no `href`: the segment renders as plain text, outside the tab order, and emits no `click`.
 - Use `show-icon` together with `icon` (an Azion icon class; empty shows `az az-box`); `icon` alone renders nothing.
 - `disabled` suppresses the `click` emit and removes the segment from the tab order; prefer omitting an unreachable ancestor over disabling it.
 
@@ -61,20 +61,20 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 
 ## Props
 
-| Prop       | Type      | Default | Required | JSDoc                                                                                      |
-| ---------- | --------- | ------- | -------- | ------------------------------------------------------------------------------------------ |
-| `label`    | `string`  | `''`    | false    | Visible segment label.                                                                     |
-| `href`     | `string`  | `''`    | false    | Destination when the segment is a link (ignored when `active` is true); empty renders `#`. |
-| `active`   | `boolean` | `false` | false    | Marks the current page (last segment); renders as span with `aria-current="page"`.         |
-| `showIcon` | `boolean` | `false` | false    | When true, renders a leading icon before the label.                                        |
-| `icon`     | `string`  | `''`    | false    | Azion icon class for the leading icon when `showIcon` is true; empty shows `az az-box`.    |
-| `disabled` | `boolean` | `false` | false    | Disables interaction and applies disabled tokens.                                          |
+| Prop       | Type      | Default | Required | JSDoc                                                                                                            |
+| ---------- | --------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `label`    | `string`  | `''`    | false    | Visible segment label.                                                                                           |
+| `href`     | `string`  | `''`    | false    | Destination when the segment is a link (ignored when `active` is true); empty renders the segment as plain text. |
+| `active`   | `boolean` | `false` | false    | Marks the current page (last segment); renders as span with `aria-current="page"`.                               |
+| `showIcon` | `boolean` | `false` | false    | When true, renders a leading icon before the label.                                                              |
+| `icon`     | `string`  | `''`    | false    | Azion icon class for the leading icon when `showIcon` is true; empty shows `az az-box`.                          |
+| `disabled` | `boolean` | `false` | false    | Disables interaction and applies disabled tokens.                                                                |
 
 ## Events
 
-| Event   | Payload                                                      | Notes                                                                                                                                                |
-| ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `click` | `(event: MouseEvent, item: { label: string; href: string })` | Fires when the segment's link is activated (the `active` segment renders a non-interactive `span`). `item` carries the segment's `label` and `href`. |
+| Event   | Payload                                                      | Notes                                                                                                                                                                      |
+| ------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `click` | `(event: MouseEvent, item: { label: string; href: string })` | Fires when the segment's link is activated (the `active` segment and one with no `href` render a non-interactive `span`). `item` carries the segment's `label` and `href`. |
 
 ## Slots
 
@@ -84,6 +84,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `data-active` mirrors the `active` prop
+- `data-inert` marks a segment with no usable `href`: a `span` in the muted color, with no hover, press or touch target
 - `data-disabled` mirrors the `disabled` prop; a disabled segment has no `href`, so neither a click, a middle click nor the browser's link menu can open it
 
 ## Motion & Animations
@@ -121,7 +122,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on color transitions.
 - Touch target: a linked segment is drawn at its text size; on a coarse pointer an invisible `data-slot="touch-target"` span extends its hit area to 44 × 44 px.
-- Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): points at `#`.
+- Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): the segment renders as plain text.
 
 ## Right-to-left
 

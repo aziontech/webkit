@@ -358,7 +358,7 @@ describe('FlowDiagram', () => {
       props: { nodes: [], error: 'The topology service timed out.' }
     })
     const alert = await view.findByRole('alert')
-    expect(alert.textContent).toContain("Couldn't load the diagram")
+    expect(alert.textContent).toContain('Could not load the diagram')
     expect(alert.textContent).toContain('The topology service timed out.')
     expect(view.getByTestId('flow-diagram').dataset.error).toBe('true')
     expect(view.queryByTestId('flow-diagram__empty')).toBeNull()

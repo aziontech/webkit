@@ -47,6 +47,7 @@
 
 <template>
   <EditResource
+    :resource="sampleProject"
     :loading="saving"
     @submit="onSubmit"
   >

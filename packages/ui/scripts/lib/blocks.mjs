@@ -140,6 +140,11 @@ export function readBlocks(pkgRoot) {
       errors.push(`${expectedId}/block.json: ${invalid}`)
       continue
     }
+    const { preview } = block.primary
+    if (preview !== undefined && !existsSync(join(dir, preview))) {
+      errors.push(`${expectedId}/block.json: primary preview "${preview}" is not a file`)
+      continue
+    }
     const badVisual = (block.variants || []).find(
       (v) => v.visual !== undefined && typeof v.visual !== 'boolean'
     )

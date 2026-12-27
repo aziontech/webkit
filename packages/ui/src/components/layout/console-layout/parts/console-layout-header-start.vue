@@ -3,7 +3,6 @@
 
   import type { AppLinkTarget } from '../../../../composables/use-app-navigation'
   import { renderedNodes } from '../../../../utils/rendered-content'
-  import { safeHref } from '../../../../utils/safe-href'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Brand from '../../../content/brand/brand.vue'
   import type { BreadcrumbItemData } from '../../../navigation/breadcrumb/breadcrumb.vue'
@@ -86,12 +85,6 @@
     const crumb = activeCrumbs.value.find((entry) => props.hrefOf(entry) === href)
     if (crumb) props.follow(event, crumb)
   }
-
-  const pageCrumbHref = (crumb: BreadcrumbItemData) => safeHref(props.hrefOf(crumb))
-
-  const onPageCrumbClick = (event: globalThis.MouseEvent, crumb: BreadcrumbItemData) => {
-    if (pageCrumbHref(crumb)) props.follow(event, crumb)
-  }
 </script>
 
 <template>
@@ -151,16 +144,10 @@
           >
             <li class="inline-flex items-center">
               <BreadcrumbItem
-                v-if="pageCrumbHref(crumb)"
                 :label="crumb.label"
-                :href="pageCrumbHref(crumb) ?? undefined"
-                @click="(event) => onPageCrumbClick(event, crumb)"
+                :href="hrefOf(crumb)"
+                @click="(event) => follow(event, crumb)"
               />
-              <span
-                v-else
-                class="inline-flex min-h-6 min-w-0 items-center px-(--spacing-xs) py-(--spacing-2xs) text-label-md text-(--text-muted)"
-                >{{ crumb.label }}</span
-              >
             </li>
             <BreadcrumbSeparator />
           </template>

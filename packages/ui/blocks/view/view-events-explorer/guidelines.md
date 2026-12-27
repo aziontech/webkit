@@ -128,7 +128,7 @@ To go live, render the block from a page that owns the query and pass what it re
   const page = ref(1)
   const pageSize = ref(25)
   const { data, pending, error, refresh } = useEvents({ filters, search, page, pageSize })
-  const loadError = "Couldn't load events. Check your connection and retry."
+  const loadError = "Could not load events. Check your connection and retry."
 </script>
 
 <template>

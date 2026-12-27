@@ -13,7 +13,6 @@
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
   import { hintSegments, RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-copy'
-  import { sampleResource } from './sample'
 
   /** A tab of the resource page. */
   export type ResourceDetailTab = 'overview' | 'versions' | 'build' | 'deployments' | 'settings'
@@ -59,7 +58,7 @@
   export type ResourceDetailLabels = Partial<ResourceCopy>
 
   export interface ResourceDetailProps {
-    /** The resource the page shows. Left out, the sample renders. */
+    /** The resource the page shows. Left out, with nothing loading or failed, the not-found state renders. */
     resource?: ResourceDetailResource
     /** True while the resource loads; with no resource yet, the resource page wire stands in for the page. */
     loading?: boolean
@@ -107,7 +106,9 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const skeleton = computed(() => props.loading && !props.resource)
-  const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
+  const failure = computed<ResourceErrorInput>(
+    () => props.error || (props.resource ? '' : { status: 404 })
+  )
 
   const resourceTabs = computed(() => resourceTabsOf(copy.value))
   const { enterFrom } = useEnterFrom(() => resourceTabs.value.map((tab) => tab.value), activeTab)
@@ -115,7 +116,7 @@
   const tabAddress = computed(() =>
     props.tabHref
       ? props.tabHref(activeTab.value)
-      : `/resources/${resource.value.name}/${activeTab.value}`
+      : `/resources/${props.resource?.name ?? ''}/${activeTab.value}`
   )
 
   const tabLabel = computed(
@@ -133,9 +134,9 @@
       :label="copy.loadingResource"
     />
     <ResourceErrorState
-      v-else-if="error"
-      :error="error"
-      :name="props.resource?.name ?? ''"
+      v-else-if="failure || !resource"
+      :error="failure"
+      :name="resource?.name ?? ''"
       :resources-href="resourcesHref"
       :labels="labels"
       @retry="(event) => emit('retry', event)"

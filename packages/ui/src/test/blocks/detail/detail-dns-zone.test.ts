@@ -99,8 +99,8 @@ describe('detail/detail-dns-zone', () => {
     await waitFor(() => expect(view.container.textContent).toContain('No records yet'))
     await fireEvent.click(buttonByText('Import zone file', view.container as HTMLElement))
     expect(view.emitted<unknown[]>('import')).toHaveLength(1)
-    await view.rerender({ tab: 'records', records: [], error: "Couldn't load the records." })
-    expect(view.container.textContent).toContain("Couldn't load the records.")
+    await view.rerender({ tab: 'records', records: [], error: 'Could not load the records.' })
+    expect(view.container.textContent).toContain('Could not load the records.')
     expect(view.container.textContent).not.toContain('No records yet')
   })
 

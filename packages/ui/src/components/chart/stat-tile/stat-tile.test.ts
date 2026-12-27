@@ -183,7 +183,7 @@ describe('StatTile', () => {
     const root = view.getByTestId('stat-tile')
     expect(root.hasAttribute('data-error')).toBe(true)
     expect(view.getByTestId('stat-tile__value').textContent?.trim()).toBe('–')
-    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain("Couldn't Load")
+    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('Could Not Load')
     expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'error')
     expect(view.getByTestId('stat-tile__empty-label').getAttribute('data-severity')).toBe('neutral')
     expect(view.getByTestId('stat-tile__empty').textContent).not.toContain('No Data')
@@ -194,7 +194,7 @@ describe('StatTile', () => {
 
   it('keeps a tile with no trend at its height on error, with the tag in the delta slot', () => {
     const view = mount({ value: 48210, delta: 4, error: 'The request timed out.' })
-    expect(view.getByTestId('stat-tile__error-label').textContent).toContain("Couldn't Load")
+    expect(view.getByTestId('stat-tile__error-label').textContent).toContain('Could Not Load')
     expect(view.queryByTestId('stat-tile__empty')).toBeNull()
     expect(view.queryByTestId('stat-tile__delta')).toBeNull()
   })
@@ -277,13 +277,13 @@ describe('StatTile', () => {
     const view = render(ErrorExample)
     const [plain, charted] = view.getAllByTestId('stat-tile')
     for (const tile of [plain, charted]) {
-      expect(tile?.textContent).toContain("Couldn't load. The metrics service timed out.")
+      expect(tile?.textContent).toContain('Could not load. The metrics service timed out.')
       expect(tile?.textContent).not.toContain('No Data')
     }
     expect(plain?.querySelector('[data-testid="stat-tile__error-label"]')).not.toBeNull()
     expect(charted?.querySelector('[data-testid="stat-tile__sparkline"]')).toBeNull()
     expect(charted?.querySelector('[data-testid="stat-tile__empty"]')?.textContent).toContain(
-      "Couldn't Load"
+      'Could Not Load'
     )
     await expectNoA11yViolations(view.container)
   })

@@ -344,7 +344,7 @@ describe('DonutChart', () => {
   it('offers Try again in the Error example and draws the ring once it is pressed', async () => {
     const { default: Example } = await import('../../../../examples/donut-chart/error.vue')
     const view = render(Example)
-    expect(view.getByRole('alert').textContent).toContain("Couldn't load")
+    expect(view.getByRole('alert').textContent).toContain('Could not load')
     await expectNoA11yViolations(view.container)
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.queryByRole('alert')).toBeNull()

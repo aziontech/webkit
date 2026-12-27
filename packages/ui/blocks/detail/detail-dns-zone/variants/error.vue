@@ -5,6 +5,6 @@
 <template>
   <DetailDnsZone
     tab="records"
-    error="Couldn't load the records. Check your connection and retry."
+    error="Could not load the records. Check your connection and retry."
   />
 </template>

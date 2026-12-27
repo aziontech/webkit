@@ -3,11 +3,11 @@ name: stat-tile-group
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 6b10cdc4b9dd8e83788c8ef88a7eeb2bbe6fa45fcff962658a84ec40f7f6f827
+checksum: e56e31176cd68eff71fb7035de8fdf8444e5a019e137778d60e4eea25357a2a9
 created: 2026-11-12
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # StatTileGroup — Component Spec
@@ -178,7 +178,7 @@ _No events: the group is layout; each tile is content._
 
 - Default: four tiles with deltas in one card: the overview's usage strip.
 - BesideCard: justification: the stretch to a taller neighbour is layout behaviour no prop shows; the strip sits beside a taller card in a dashboard row and fills its height.
-- MissingData: justification: the row rule lives in the group (a cell with no trend shows its placeholder band once a sibling draws one), so only a mixed row shows it: two sparklines, Not enough data, No data and Couldn't load on one line.
+- MissingData: justification: the row rule lives in the group (a cell with no trend shows its placeholder band once a sibling draws one), so only a mixed row shows it: two sparklines, Not enough data, No data and Could not load on one line.
 - Markdown: the same data as a `<StatTileGroup>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `StatTileGroup` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

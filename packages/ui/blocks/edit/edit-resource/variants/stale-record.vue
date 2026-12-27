@@ -2,7 +2,7 @@
   import { onBeforeUnmount, ref } from 'vue'
 
   import EditResource from '../edit-resource.vue'
-  import { sampleProjectDraft, sampleStaleProject } from '../sample'
+  import { sampleProject, sampleProjectDraft, sampleStaleProject } from '../sample'
 
   const saving = ref(false)
   let saveTimer: ReturnType<typeof setTimeout> | undefined
@@ -20,6 +20,7 @@
 
 <template>
   <EditResource
+    :resource="sampleProject"
     :default-draft="sampleProjectDraft"
     :stale="sampleStaleProject"
     :loading="saving"

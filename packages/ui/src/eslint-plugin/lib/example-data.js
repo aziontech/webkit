@@ -124,6 +124,9 @@ export const EXAMPLE_DATA_MESSAGES = {
     'A button or accessible name that reads Retry. The button that repeats a failed request reads ' +
     'Try again (Try {name} again when it names its subject); Retry stays in event and key names ' +
     '(skills/azion-ui-microcopy).',
+  'could-not':
+    'Error text that contracts Could not. Write Could not (Could not load the domains), so every ' +
+    'failure reads the same (skills/azion-ui-microcopy).',
   'autocomplete-token':
     'An autocomplete value that is not an HTML autofill token (off, on, email, username, ' +
     'new-password, current-password, one-time-code, tel, postal-code, cc-number…). The browser ' +
@@ -197,6 +200,8 @@ const MISSPELLED =
 const RETRY_LABEL =
   /(?<=[:=?]\s*)(["'`])Retry(?: failed| \$?\{[^}]*\})?\1|>\s*Retry(?: failed)?\s*<\//g
 
+const COULD_NOT = /\bcouldn(?:['\u2019]|\\'|&#39;|&apos;)t\b/gi
+
 const REQUIRED_SUFFIX = /\(\s*required\s*\)/gi
 
 const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g
@@ -250,7 +255,8 @@ const count = (content, regex, id) => [...content.matchAll(regex)].map(() => id)
 function scanAnywhere(content, rel) {
   const found = [
     ...count(content, MISSPELLED, 'misspelled-name'),
-    ...count(content, RETRY_LABEL, 'retry-label')
+    ...count(content, RETRY_LABEL, 'retry-label'),
+    ...count(content, COULD_NOT, 'could-not')
   ]
   if (/\.(vue|ts|js)$/.test(rel)) found.push(...count(content, SANDBOX_ESCAPE, 'sandbox-escape'))
   if (rel.endsWith('.vue'))

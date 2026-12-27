@@ -537,9 +537,11 @@ describe('view/view-rule-list block', () => {
 
   it('replaces the phases with a danger alert whose Try again emits retry when the rules fail to load', async () => {
     const view = render(RulesList, {
-      props: { error: "Couldn't load the rules. Check your connection and retry." }
+      props: { error: 'Could not load the rules. Check your connection and retry.' }
     })
-    expect(view.getByText("Couldn't load the rules. Check your connection and retry.")).toBeTruthy()
+    expect(
+      view.getByText('Could not load the rules. Check your connection and retry.')
+    ).toBeTruthy()
     expect(view.queryByText('Docs rewrite')).toBeNull()
     expect(view.getByRole('button', { name: 'Add rule' }).hasAttribute('disabled')).toBe(true)
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))

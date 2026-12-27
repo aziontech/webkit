@@ -151,7 +151,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
       entries.value = toFileBrowserEntries(objects, path.value)
     } catch {
       entries.value = []
-      error.value = "Couldn't load the files in this folder. Check your connection and retry."
+      error.value = "Could not load the files in this folder. Check your connection and retry."
     } finally {
       loading.value = false
     }

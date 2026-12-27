@@ -6,6 +6,7 @@ import { page } from 'vitest/browser'
 
 import FunctionTestRun from '../../../blocks/edit/edit-function/variants/test-run.vue'
 import ProjectSettings from '../../../blocks/edit/edit-resource/edit-resource.vue'
+import { sampleProject } from '../../../blocks/edit/edit-resource/sample'
 import DataStream from '../../../blocks/edit/edit-resource/variants/data-stream.vue'
 import DeployableSettings from '../../../blocks/edit/edit-resource/variants/deployable-settings.vue'
 import { useToastRegion } from '../toast-region'
@@ -35,7 +36,7 @@ describe('edit blocks layout', () => {
   })
 
   it('starts the first group of every settings page on the same step', () => {
-    const project = render(ProjectSettings)
+    const project = render(ProjectSettings, { props: { resource: sampleProject } })
     const step = headerStep(project.container as HTMLElement)
     project.unmount()
     expect(step).toBeGreaterThan(0)

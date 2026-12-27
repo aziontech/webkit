@@ -25,7 +25,7 @@
       <div class="flex min-w-0 flex-col items-start gap-(--spacing-sm)">
         <Alert
           severity="danger"
-          label="The deploy targets for project-01 couldn't be loaded. Check your connection and try again."
+          label="The deploy targets for project-01 could not be loaded. Check your connection and try again."
         />
         <Button
           label="Try again"

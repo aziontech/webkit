@@ -383,7 +383,7 @@ refresh, says when it last loaded, and only refreshes by itself when the reader 
 5. **Refresh once after the reader's own change** (create, delete, a bulk action), then fall back to
    the rules above.
 6. **A failed refresh keeps the stale rows** and says so in an `Alert` above the table
-   (`Couldn't refresh. Showing data from 2 minutes ago.`) with **Try again**; auto-refresh stops until a
+   (`Could not refresh. Showing data from 2 minutes ago.`) with **Try again**; auto-refresh stops until a
    refresh succeeds. A failure is the only refresh outcome a screen reader hears.
 
 `examples/data-table/refresh.vue` is the reference.

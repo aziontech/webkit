@@ -44,7 +44,11 @@ function blockFiles() {
   return walk(join(PKG, 'blocks'), (name) => name === 'block.json').flatMap((manifest) => {
     const block = JSON.parse(readFileSync(manifest, 'utf8'))
     const dir = dirname(manifest)
-    return [block.primary, ...(block.variants || [])].map((v) => join(dir, v.file))
+    return [
+      block.primary.file,
+      ...(block.primary.preview ? [block.primary.preview] : []),
+      ...(block.variants || []).map((v) => v.file)
+    ].map((file) => join(dir, file))
   })
 }
 

@@ -6,7 +6,7 @@ export const logViewer = {
   gzip: 'gzip:',
   empty: 'No log lines match the current filters.',
   noLines: 'No log lines yet.',
-  errorTitle: "Couldn't load the logs",
+  errorTitle: 'Could not load the logs',
   noMatch: 'No line matches “{query}”.',
   clearSearch: 'Clear search',
   copy: 'Copy logs',

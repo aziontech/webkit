@@ -24,7 +24,7 @@ export const schemaForm = {
   date: 'Enter a date as YYYY-MM-DD.',
   datePlaceholder: 'YYYY-MM-DD',
   searchPlaceholder: 'Search',
-  optionsError: "Couldn't load the options.",
+  optionsError: 'Could not load the options.',
   writeOnlyPlaceholder: 'Leave empty to keep the current value',
   item: 'Item {index}',
   itemTitled: '{title} {index}',

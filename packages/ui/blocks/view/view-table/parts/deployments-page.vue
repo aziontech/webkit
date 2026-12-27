@@ -11,14 +11,13 @@
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref, watch } from 'vue'
 
-  import { useSample } from '../composables/use-sample'
   import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
   import { columnGroupsOf } from '../lib/resource-table'
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
   import DeploymentsTable from './deployments-table.vue'
 
   export interface DeploymentsPageProps {
-    /** The runs to list, newest first; filtered, sorted and paged in the browser. Left out, the sample loads and renders. */
+    /** The runs to list, newest first; filtered, sorted and paged in the browser. Left out, the list is empty. */
     deployments?: Deployment[]
     /** A request is in flight: with no runs it is the first load, with runs a refresh. */
     loading?: boolean
@@ -56,13 +55,7 @@
   const columns = computed(() => deploymentColumnsOf(copy.value))
   const columnGroups = computed(() => columnGroupsOf(copy.value, columns.value))
 
-  const { sample, pending: samplePending } = useSample(
-    () => !props.deployments && !props.loading && !props.error
-  )
-  const waiting = computed(() => props.loading || samplePending.value)
-  const items = computed<Deployment[]>(
-    () => props.deployments ?? sample.value?.sampleDeployments ?? []
-  )
+  const items = computed<Deployment[]>(() => props.deployments ?? [])
 
   const {
     paginationProps,
@@ -86,12 +79,12 @@
     url: true
   })
 
-  const firstLoad = computed(() => waiting.value && items.value.length === 0)
+  const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
   const empty = computed<boolean>(
-    () => !waiting.value && (status.value === 'empty' || status.value === 'no-match')
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
   )
-  const noRuns = computed(() => status.value === 'empty' && !waiting.value)
+  const noRuns = computed(() => status.value === 'empty' && !props.loading)
 
   const deploymentsTableEl = ref<InstanceType<typeof DeploymentsTable> | null>(null)
   const exportCsv = () => deploymentsTableEl.value?.exportCsv('deployments.csv')
@@ -155,7 +148,7 @@
             :preferences-props="preferencesProps"
             :show-clear="false"
             :label="copy.filterDeployments"
-            :loading="waiting || fetching"
+            :loading="loading || fetching"
             :disabled="blocked"
             preferences-type="menus"
             :column-groups="columnGroups"

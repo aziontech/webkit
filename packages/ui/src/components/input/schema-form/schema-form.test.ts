@@ -570,7 +570,7 @@ describe('SchemaForm', () => {
       })
       await fireEvent.update(view.getByLabelText(/Origin/), 'x')
       await waitFor(
-        () => expect(document.body.textContent).toContain("Couldn't load the options."),
+        () => expect(document.body.textContent).toContain('Could not load the options.'),
         {
           timeout: 1500
         }
@@ -607,7 +607,7 @@ describe('SchemaForm', () => {
       await fireEvent.click(view.getByRole('combobox'))
       settleWith(null)
       const retry = await body.findByRole('button', { name: 'Try again' })
-      expect(document.body.textContent).toContain("Couldn't load the options.")
+      expect(document.body.textContent).toContain('Could not load the options.')
       await fireEvent.click(retry)
       expect(calls).toEqual(['', ''])
       settleWith(list)

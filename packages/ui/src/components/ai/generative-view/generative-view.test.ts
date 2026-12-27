@@ -236,7 +236,9 @@ describe('GenerativeView', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const result = view({ tree: [{ component: 'Progress', props: { value: 40 } }, ...tiles] })
     await waitFor(() => expect(notices(result.container)).toHaveLength(1))
-    expect(notices(result.container)[0]?.textContent).toContain("Progress\u2069 couldn't be loaded")
+    expect(notices(result.container)[0]?.textContent).toContain(
+      'Progress\u2069 could not be loaded'
+    )
     expect(notices(result.container)[0]?.textContent).toContain('Try again later.')
     await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())
   })
@@ -253,7 +255,7 @@ describe('GenerativeView', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const result = view({ tree: [{ component: 'Tracker', props: {} }, ...tiles] })
     await waitFor(() => expect(notices(result.container)).toHaveLength(1))
-    expect(notices(result.container)[0]?.textContent).toContain("Its data couldn't be drawn.")
+    expect(notices(result.container)[0]?.textContent).toContain('Its data could not be drawn.')
     await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())
   })
 
@@ -306,7 +308,7 @@ describe('GenerativeView', () => {
     load.mockRejectedValueOnce(new Error('offline'))
     const result = render(GenerativeView, { props: { tree: tiles, streaming: true } })
     await waitFor(() => expect(notices(result.container)).toHaveLength(1))
-    expect(notices(result.container)[0]?.textContent).toContain("This view couldn't be loaded")
+    expect(notices(result.container)[0]?.textContent).toContain('This view could not be loaded')
     expect(pending(result.container)).toHaveLength(0)
     await result.rerender({ tree: [...tiles], streaming: false })
     await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())

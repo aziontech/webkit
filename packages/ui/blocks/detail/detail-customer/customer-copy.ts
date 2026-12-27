@@ -6,7 +6,7 @@ export const CUSTOMER_COPY = {
   exportData: 'Export data',
   deleteCustomer: 'Delete customer',
   newTicket: 'New ticket',
-  loadErrorTitle: "Couldn't load this customer",
+  loadErrorTitle: 'Could not load this customer',
   retry: 'Try again',
   tabTickets: 'Tickets',
   tabActivity: 'Activity',

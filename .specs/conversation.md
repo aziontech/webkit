@@ -3,12 +3,12 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
-checksum: 42fb14811d5c1f3e5933f10438e4c33935c7074daabaccfcbdab10e671616ff7
+checksum: 6dfb74cb3581aa541a92ac62ce5e451843c9e923189872e3b2fb5413abc851a6
 stability: preview
-spec_version: 16
+spec_version: 17
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 ---
 
 # Conversation — Component Spec
@@ -209,6 +209,7 @@ The `--conversation-*` names in Tokens are component-local custom properties the
 
 ## Responsive
 
+- Height: the log fills the height its host gives it. In a host with no height it stops at the screen height (`max-h-dvh`) and scrolls inside itself, so a long chat never stretches the page.
 - Container queries: none; the thread and the composer centre at `--container-2xl` and fill narrower hosts with the `--spacing-md` gutter.
 - Narrow (≤ 640 px or a drawer): full width; the owner should pass `layout="start"`.
 - Touch: the scroll button and the Load earlier messages button meet 44 px on coarse pointers (both through their own `pointer-coarse` hit area).

@@ -212,6 +212,17 @@ test('retry-label fires on a Retry button anywhere and stays silent on keys, eve
     assert.deepEqual(copy(content, COMPONENT), [], content)
 })
 
+test('could-not fires on the contraction anywhere and stays silent on the full words', () => {
+  for (const content of [
+    `title: "Couldn't load the domains"`,
+    "title: 'Couldn\\'t load'",
+    '<p>We couldn\u2019t save it.</p>'
+  ])
+    assert.deepEqual(copy(content, COMPONENT), ['could-not'], content)
+  for (const content of ["title: 'Could not load the domains'", 'title: "You can\'t edit this"'])
+    assert.deepEqual(copy(content, COMPONENT), [], content)
+})
+
 test('new-tab-unannounced fires on a raw new-tab link with no notice', () => {
   assert.deepEqual(copy('<a href="https://example.com" target="_blank" rel="noopener">Docs</a>'), [
     'new-tab-unannounced'

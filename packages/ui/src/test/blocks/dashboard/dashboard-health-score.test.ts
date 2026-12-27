@@ -126,7 +126,7 @@ describe('dashboard/dashboard-health-score', () => {
   it('shows the error in every region and emits retry', async () => {
     const view = render(Health, { props: { error: 'Check your connection and retry.' } })
     expect(view.container.textContent).toContain(
-      "Couldn't load the experience score. Check your connection and retry."
+      'Could not load the experience score. Check your connection and retry.'
     )
     expect(view.container.textContent).not.toContain('Top cause')
     await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])

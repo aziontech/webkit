@@ -4,10 +4,12 @@ import type { Component } from 'vue'
 
 import DetailDnsZone from '../../../blocks/detail/detail-dns-zone/detail-dns-zone.vue'
 import DetailResource from '../../../blocks/detail/detail-resource/detail-resource.vue'
+import { sampleResource } from '../../../blocks/detail/detail-resource/sample'
 import ResourceBuild from '../../../blocks/detail/detail-resource/variants/resource-build.vue'
 import ResourceVersions from '../../../blocks/detail/detail-resource/variants/resource-versions.vue'
 import DetailVersion from '../../../blocks/detail/detail-version/detail-version.vue'
 import EditResource from '../../../blocks/edit/edit-resource/edit-resource.vue'
+import { sampleProject } from '../../../blocks/edit/edit-resource/sample'
 import DeployableSettings from '../../../blocks/edit/edit-resource/variants/deployable-settings.vue'
 import PolicySettings from '../../../blocks/edit/edit-resource/variants/policy-settings.vue'
 import WafSettings from '../../../blocks/edit/edit-resource/variants/waf-settings.vue'
@@ -19,12 +21,12 @@ useToastRegion()
 afterEach(() => cleanup())
 
 const pages: [string, Component, Record<string, unknown>, string, string][] = [
-  ['detail-resource', DetailResource, {}, 'analytics-app', ''],
+  ['detail-resource', DetailResource, { resource: sampleResource }, 'analytics-app', ''],
   ['detail-resource ResourceVersions', ResourceVersions, {}, 'analytics-app', 'Versions'],
   ['detail-resource ResourceBuild', ResourceBuild, {}, 'analytics-app', 'Build'],
   ['detail-dns-zone Records', DetailDnsZone, { tab: 'records' }, 'main-zone', 'Records'],
   ['detail-version', DetailVersion, {}, '', 'Settings'],
-  ['edit-resource', EditResource, {}, 'web-app', 'Settings'],
+  ['edit-resource', EditResource, { resource: sampleProject }, 'web-app', 'Settings'],
   ['edit-resource PolicySettings', PolicySettings, {}, 'production-policy', 'Settings'],
   ['edit-resource WafSettings', WafSettings, {}, 'Core protection', 'Main settings'],
   ['edit-resource DeployableSettings', DeployableSettings, {}, 'resource-01', 'Settings'],

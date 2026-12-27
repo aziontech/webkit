@@ -103,6 +103,40 @@ describe('Breadcrumb', () => {
       })
     })
 
+    describe('segment without an address', () => {
+      const items = [{ label: 'Organizations' }, { label: 'Broken', href: 'javascript:alert(1)' }]
+
+      it('renders plain text that navigates nowhere', async () => {
+        const onNavigate = vi.fn()
+        const { getByTestId } = await renderMounted(Breadcrumb, {
+          props: { items: [...items, { label: 'Settings' }], onNavigate }
+        })
+
+        for (const index of [0, 1]) {
+          const item = getByTestId(`${TESTID}__item-${index}`)
+          expect(item.tagName).toBe('SPAN')
+          expect(item.hasAttribute('href')).toBe(false)
+          expect(item.hasAttribute('data-inert')).toBe(true)
+          expect(item.hasAttribute('aria-current')).toBe(false)
+          expect(item.querySelector('[data-slot="touch-target"]')).toBeNull()
+          await fireEvent.click(item)
+        }
+        expect(onNavigate).not.toHaveBeenCalled()
+      })
+
+      it('is a disabled row once it folds into the menu', async () => {
+        const { getByTestId } = await folded({
+          items: FIVE.map((item) => (item.label === 'Projects' ? { label: item.label } : item))
+        })
+
+        await fireEvent.click(getByTestId(`${TESTID}__overflow-trigger`))
+        const row = document.body.querySelector(`[data-testid="${TESTID}__overflow-item-0"]`)
+        expect(row?.textContent).toContain('Projects')
+        expect(row?.getAttribute('aria-disabled')).toBe('true')
+        expect(row?.hasAttribute('href')).toBe(false)
+      })
+    })
+
     describe('folded trail', () => {
       it('keeps the first segment, the parent and the current page around the overflow menu', async () => {
         const { container, getByTestId } = await folded()

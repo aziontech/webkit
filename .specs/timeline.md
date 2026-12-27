@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 2a38ed3823ca6685d443be0945e68783e2a7210b6fa1114e1f8f94f4ee8d3629
+checksum: 05ad625e477f98510fbd8e539f36c1b1d4f756ac485f0b46ec5541f600d707c6
 created: 2026-11-23
-last_updated: 2026-12-18
+last_updated: 2026-12-27
 ---
 
 # Timeline — Component Spec
@@ -198,7 +198,7 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-state`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states (decision R1-L7-3, roadmap 1.11): every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Couldn't load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, shown while the app listens to it) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel` (decision OD-1129-3), which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states (decision R1-L7-3, roadmap 1.11): every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Could not load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, shown while the app listens to it) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel` (decision OD-1129-3), which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 
@@ -254,7 +254,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 | `timeline.loading`          | `Loading activity`                    | `loadingLabel`     |
 | `timeline.emptyTitle`       | `No activity yet`                     | `emptyTitle`       |
 | `timeline.emptyDescription` | `Events show up here as they happen.` | `emptyDescription` |
-| `timeline.errorTitle`       | `Couldn't load the activity`          | —                  |
+| `timeline.errorTitle`       | `Could not load the activity`         | —                  |
 
 - Every key is added to `en.ts`, `pt-BR.ts` and `es.ts`.
 - Formatting: times go through `Timestamp` (`Intl.DateTimeFormat` and `Intl.RelativeTimeFormat` with the `ConfigProvider` locale and time zone). Titles, descriptions, actors and group labels are the app's text, already translated.

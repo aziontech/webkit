@@ -4,7 +4,7 @@ export const EXECUTIVE_SUMMARY_COPY = {
     'Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads.',
   quarter: 'Quarter',
   export: 'Export',
-  loadError: (error: string) => `Couldn't load the executive summary. ${error}`,
+  loadError: (error: string) => `Could not load the executive summary. ${error}`,
   retry: 'Try again',
 
   scorecard: 'Scorecard',

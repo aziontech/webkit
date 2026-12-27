@@ -2,7 +2,7 @@
 name: azion-ui-microcopy
 description: The writing rules for Azion product interfaces (Console). Use whenever you author or review any interface string: page and section titles, field labels, helper text, buttons, menu and nav items, table headers, tags, tooltips, empty states, toasts, dialogs, validation messages. Fixes punctuation and capitalization (no em dash, no ampersand, no parentheses in labels, no bold in running text, sentence case with Azion product names capitalized), which surface each kind of copy belongs on (label names, description constrains, Alert explains impact, Popover defines, StatusIndicator states), one word per concept (Select not Pick, Include dependencies not Additional dependencies, Deployment topology not Composition, Review and deploy not Build and activate, Application not Edge Application, and no `edge` as a prefix or a location), navigation and IA naming, and copy that survives every breakpoint.
 status: active
-last_updated: 2026-12-19
+last_updated: 2026-12-27
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-prefer-over-custom, review]
 ---
@@ -142,19 +142,20 @@ section heading, table header, dialog title, button, toast, empty state.
 
 **Verbs.**
 
-| Use                 | Not                                      | Note                                                          |
-| ------------------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `Select`            | `Pick`, `Choose`                         | For choosing among existing options                           |
-| `Create`            | `New`, `Add new`, `Set up`               | The object the page lists. See the create button rule below   |
-| `Include`           | `Add additional`, `Attach extra`         | See `Include dependencies` below                              |
-| `Deploy`            | `Publish`, `Activate`, `Ship`, `Go live` | One verb for putting a package into traffic                   |
-| `Review and deploy` | `Build and activate`                     | Names the two steps the reader actually performs              |
-| `Remove`            | `Delete`                                 | Detaches a reference; the object survives                     |
-| `Delete`            | `Remove`, `Destroy`, `Erase`             | Permanent. Always behind a confirmation that repeats the verb |
-| `Save`              | `Apply`, `Confirm`, `Submit`, `OK`       | Persists edits to an existing object                          |
-| `Cancel`            | `Back`, `Nevermind`, `Close`             | Abandons a create flow or a dialog. Always exactly `Cancel`   |
-| `Discard`           | `Cancel`, `Reset`, `Revert`, `Undo`      | Settings save bar only: restores the saved record in place    |
-| `Try again`         | `Retry`, `Reload`                        | After a failed request                                        |
+| Use                 | Not                                       | Note                                                          |
+| ------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| `Select`            | `Pick`, `Choose`                          | For choosing among existing options                           |
+| `Create`            | `New`, `Add new`, `Set up`                | The object the page lists. See the create button rule below   |
+| `Include`           | `Add additional`, `Attach extra`          | See `Include dependencies` below                              |
+| `Deploy`            | `Publish`, `Activate`, `Ship`, `Go live`  | One verb for putting a package into traffic                   |
+| `Review and deploy` | `Build and activate`                      | Names the two steps the reader actually performs              |
+| `Remove`            | `Delete`                                  | Detaches a reference; the object survives                     |
+| `Delete`            | `Remove`, `Destroy`, `Erase`              | Permanent. Always behind a confirmation that repeats the verb |
+| `Save`              | `Apply`, `Confirm`, `Submit`, `OK`        | Persists edits to an existing object                          |
+| `Cancel`            | `Back`, `Nevermind`, `Close`              | Abandons a create flow or a dialog. Always exactly `Cancel`   |
+| `Discard`           | `Cancel`, `Reset`, `Revert`, `Undo`       | Settings save bar only: restores the saved record in place    |
+| `Try again`         | `Retry`, `Reload`                         | After a failed request                                        |
+| `Could not load`    | its contraction, `Unable to`, `Failed to` | The title of what failed: `Could not load the domains`        |
 
 **Nouns.** `deployment`, `release`, `version`, `workload`, `application`, `firewall`, `connector`,
 `network list`, `custom page`, `function`, `dependency`, `variable`. A collection is plural

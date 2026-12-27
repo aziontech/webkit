@@ -13,7 +13,7 @@
   export interface BreadcrumbItemProps {
     /** Visible segment label. */
     label?: string
-    /** Destination when the segment is a link (ignored when `active` is true); empty renders `#`. */
+    /** Destination when the segment is a link (ignored when `active` is true); empty renders the segment as plain text. */
     href?: string
     /** Marks the current page (last segment); renders as span with `aria-current="page"`. */
     active?: boolean
@@ -49,6 +49,7 @@
     'data-[active=true]:text-(--text-default) data-[active=true]:hover:text-(--text-default) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:hover:text-(--text-disabled) data-[disabled]:hover:before:opacity-0 ' +
     'data-[disabled]:active:after:opacity-0 ' +
+    'data-[inert]:before:hidden data-[inert]:after:hidden data-[inert]:hover:text-(--text-muted) ' +
     "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] before:transition-opacity " +
     'before:duration-fast-02 before:ease-productive-entrance after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) after:opacity-0 ' +
     "after:content-[''] after:transition-opacity after:duration-fast-02 after:ease-productive-entrance hover:before:opacity-100 active:after:opacity-100 " +
@@ -56,7 +57,8 @@
     'focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas) focus-visible:bg-(--bg-mask) focus-visible:border focus-visible:border-(--border-default)'
 
   const resolvedIcon = computed(() => props.icon || 'az az-box')
-  const resolvedHref = computed(() => safeHref(props.href) ?? '#')
+  const resolvedHref = computed(() => safeHref(props.href) ?? '')
+  const isInert = computed(() => !props.active && !props.disabled && !resolvedHref.value)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'breadcrumb-item')
 
@@ -74,6 +76,7 @@
       event.preventDefault()
       return
     }
+    if (isInert.value) return
 
     emit('click', event, { label: props.label, href: resolvedHref.value })
   }
@@ -81,15 +84,16 @@
 
 <template>
   <component
-    :is="active ? 'span' : 'a'"
+    :is="active || isInert ? 'span' : 'a'"
     data-slot="breadcrumb-item"
     v-bind="passthroughAttrs"
-    :href="active || disabled ? undefined : resolvedHref"
+    :href="active || disabled || isInert ? undefined : resolvedHref"
     :role="disabled && !active ? 'link' : (passthroughAttrs['role'] as string | undefined)"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"
     :data-active="active ? 'true' : undefined"
     :data-disabled="disabled ? '' : undefined"
+    :data-inert="isInert ? '' : undefined"
     :aria-current="active ? 'page' : undefined"
     :aria-disabled="disabled ? true : undefined"
     :tabindex="active || disabled ? -1 : undefined"
@@ -110,7 +114,7 @@
       {{ label }}
     </span>
     <span
-      v-if="!active"
+      v-if="!active && !isInert"
       aria-hidden="true"
       data-slot="touch-target"
       class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"

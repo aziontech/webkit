@@ -7,6 +7,9 @@ import AccountSwitchPage from '../../../../blocks/shell/shell-console/parts/acco
 import AgentHistoryPart from '../../../../blocks/shell/shell-console/parts/agent-history.vue'
 import {
   sampleAgentChats,
+  sampleAgentHistoryNow,
+  sampleAgentOpenKeys,
+  sampleAgentProjects,
   sampleNavigation,
   sampleShellConsole
 } from '../../../../blocks/shell/shell-console/sample'
@@ -459,6 +462,7 @@ describe('shell/shell-console#AccountSwitch organization row', () => {
     const chosen: string[] = []
     const view = at(AccountSwitchPage, 1280, {
       accounts,
+      shell: sampleShellConsole,
       activeKey: '9001',
       onChoose: (_event: MouseEvent, account: { id: string }) => chosen.push(account.id)
     })
@@ -746,7 +750,20 @@ describe('shell/shell-console app wiring', () => {
   })
 })
 
+const agentData = () => ({
+  items: sampleAgentChats,
+  projects: sampleAgentProjects,
+  openKeys: sampleAgentOpenKeys,
+  now: sampleAgentHistoryNow
+})
+
 describe('shell/shell-console#AgentHistory', () => {
+  it('starts empty, never on the sample', () => {
+    const view = render(AgentHistoryPart)
+    for (const chat of sampleAgentChats)
+      expect(view.container.textContent).not.toContain(chat.title)
+  })
+
   it('lists the agent chats in the rail in place of the navigation', async () => {
     const view = at(AgentHistory, 1280)
     const rail = view.getByTestId('console-layout__activity-panel')
@@ -777,7 +794,7 @@ describe('shell/shell-console#AgentHistory', () => {
   })
 
   it('emits create for New chat and project-create for New project', async () => {
-    const view = render(AgentHistoryPart)
+    const view = render(AgentHistoryPart, { props: agentData() })
     const toolbar = await view.findByTestId('conversation-history__toolbar')
     await fireEvent.click(within(toolbar).getByRole('button', { name: 'New chat' }))
     await fireEvent.click(within(toolbar).getByRole('button', { name: 'New project' }))
@@ -786,7 +803,7 @@ describe('shell/shell-console#AgentHistory', () => {
   })
 
   it('asks before it deletes a chat, and keeps it on Cancel', async () => {
-    const view = render(AgentHistoryPart)
+    const view = render(AgentHistoryPart, { props: agentData() })
     const askDelete = async () => {
       const more = await waitFor(() => {
         const button = view.getByRole('button', {
@@ -816,7 +833,7 @@ describe('shell/shell-console#AgentHistory', () => {
   })
 
   it('emits create with the project for a new chat inside it', async () => {
-    const view = render(AgentHistoryPart)
+    const view = render(AgentHistoryPart, { props: agentData() })
     const create = await view.findByRole('button', { name: 'New chat in storefront' })
     await fireEvent.click(create)
     const [event, project] = (view.emitted('create') as [Event, { id: string }][])[0]

@@ -135,6 +135,8 @@
             size="medium"
             :count="rows.length"
             :filtered="accountQuery.trim() !== ''"
+            :empty-title="copy.emptyAccountsTitle"
+            :empty-description="copy.emptyAccountsDescription"
             :no-match="copy.noAccountsTitle"
             :no-match-description="copy.noAccountsDescription(accountQuery)"
           >

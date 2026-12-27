@@ -12,7 +12,11 @@
   import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { sampleAgentPrompt, sampleLimits } from '../blocks/shell-console.sample'
+  import {
+    sampleAgentHistoryNow,
+    sampleAgentPrompt,
+    sampleLimits
+  } from '../blocks/shell-console.sample'
   import ShellConsole, {
     type ShellConsoleAccountItem,
     type ShellConsoleCreateItem,
@@ -267,6 +271,7 @@
         v-if="id === 'ai'"
         v-model="activeChat"
         :items="copilotChats"
+        :now="sampleAgentHistoryNow"
         v-model:projects="copilotProjects"
         v-model:open-keys="copilotOpenKeys"
         v-model:open-section-keys="copilotOpenSections"

@@ -6,6 +6,6 @@
 <template>
   <ViewQueryEditor
     :tables="sampleTables"
-    error="Couldn't load the rows of customers. Check your connection and retry."
+    error="Could not load the rows of customers. Check your connection and retry."
   />
 </template>

@@ -65,7 +65,7 @@ A failed load (`error`) fails by status, read with `resourceErrorKind` from `@az
 
 - **No access** (401, 403): a small bordered `EmptyState` with a lock glyph, "You can't edit this function", and who to ask. No Try again: trying again changes nothing.
 - **Gone** (404, 410): the same `EmptyState` with a search glyph, "This function no longer exists", and where to open it again.
-- **Anything else** (a message, or another status): a danger `Alert` titled "Couldn't load the function" with the message (or a default line) and Try again, which emits `retry`.
+- **Anything else** (a message, or another status): a danger `Alert` titled "Could not load the function" with the message (or a default line) and Try again, which emits `retry`.
 
 The page's one `h1` is visually hidden at the top of the page body, above the tabs: the tabs head the page and the layout's breadcrumb already shows the name. It reads the service name, and "Function" while the service loads or failed, so the heading never names the sample or a blank.
 
@@ -159,7 +159,7 @@ Then delete `sample.ts` and its import.
 - **Buttons:** verb first, three words or fewer, e.g. "Discard", "Save".
 - **Errors:** short and specific, e.g. "This field is required.", "Enter a JSON object, such as { "quality": 80 }, or {} for none."
 - **Save bar:** "You have unsaved changes."
-- **Load failures:** the title states the fact ("You can't edit this function", "This function no longer exists", "Couldn't load the function"); the description says what to do.
+- **Load failures:** the title states the fact ("You can't edit this function", "This function no longer exists", "Could not load the function"); the description says what to do.
 - **Test run:** status as one word ("Completed", "Running", "Failed"); the outcome as the status code and what happened, e.g. "200, served from the transform and written to cache."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 

@@ -8,7 +8,7 @@ import { defineComponent, h, nextTick } from 'vue'
 
 import ScanResults from '../../blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue'
 import RulesList from '../../blocks/view/view-rule-list/view-rule-list.vue'
-import ViewTable from '../../blocks/view/view-table/view-table.vue'
+import ViewTable from '../../blocks/view/view-table/variants/preview.vue'
 import TicketList from '../../examples/countdown/ticket-list.vue'
 import DataGridDefault from '../../examples/data-grid/default.vue'
 import DataGridReadonly from '../../examples/data-grid/readonly.vue'

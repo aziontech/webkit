@@ -136,7 +136,7 @@ describe('dashboard/dashboard-security', () => {
   it('names what failed in each card and emits retry', async () => {
     const view = render(Security, { props: { error: 'Check your connection and retry.' } })
     expect(view.container.textContent).toContain(
-      "Couldn't load security data. Check your connection and retry."
+      'Could not load security data. Check your connection and retry.'
     )
     await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)

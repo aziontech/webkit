@@ -3,12 +3,12 @@ name: mcp-app-frame
 category: ai
 structure: monolithic
 status: implemented
-checksum: 3d3ecfdfc583ca333465d1de62fcecacbb4a33c74674a4f35a76c413a3e8eae5
+checksum: 194269a0b2730b25df06328daec0ad6dbf8455d200519994dca8d9348f4e74f3
 stability: preview
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-22
+last_updated: 2026-12-27
 ---
 
 # McpAppFrame — Component Spec
@@ -181,12 +181,12 @@ _None._
 
 ## Internationalization
 
-| Key                            | English source                                    | Override prop |
-| ------------------------------ | ------------------------------------------------- | ------------- |
-| `mcpAppFrame.loading`          | `Loading {title}`                                 | —             |
-| `mcpAppFrame.loadingLabel`     | `Loading app`                                     | —             |
-| `mcpAppFrame.errorTitle`       | `{title} can't be shown`                          | —             |
-| `mcpAppFrame.errorDescription` | `The app was blocked or couldn't be loaded here.` | —             |
+| Key                            | English source                                     | Override prop |
+| ------------------------------ | -------------------------------------------------- | ------------- |
+| `mcpAppFrame.loading`          | `Loading {title}`                                  | —             |
+| `mcpAppFrame.loadingLabel`     | `Loading app`                                      | —             |
+| `mcpAppFrame.errorTitle`       | `{title} can't be shown`                           | —             |
+| `mcpAppFrame.errorDescription` | `The app was blocked or could not be loaded here.` | —             |
 
 - Formatting: none. The widget's own text is the widget's.
 

@@ -203,17 +203,14 @@ test('add copies the block data files beside the SFC and points every local impo
     const r = cli(dir, 'add', id, '--variant', 'Empty')
     assert.equal(r.code, 0, r.stderr)
     const primary = readFileSync(join(dir, 'src/views/view-table.vue'), 'utf8')
-    assert.match(primary, /from '\.\/view-table\.use-resource-rows'/)
-    const rows = readFileSync(join(dir, 'src/views/view-table.use-resource-rows.ts'), 'utf8')
-    assert.match(rows, /from '\.\/view-table\.use-sample'/)
-    const loader = readFileSync(join(dir, 'src/views/view-table.use-sample.ts'), 'utf8')
-    assert.match(loader, /import\('\.\/view-table\.sample'\)/)
+    assert.match(primary, /from '\.\/view-table\.use-row-delete'/)
+    const remove = readFileSync(join(dir, 'src/views/view-table.use-row-delete.ts'), 'utf8')
+    assert.match(remove, /export function useRowDelete/)
     assert.equal(primary, expectedContent(id, 'view-table.vue', { variant: 'Empty' }))
     const variant = readFileSync(join(dir, 'src/views/view-table-empty.vue'), 'utf8')
     assert.match(variant, /import ViewTable from '\.\/view-table\.vue'/)
     const { files } = assertBlockCopy(dir, id, { variant: 'Empty' })
-    const sample = files.find((f) => f.path === 'src/views/view-table.sample.ts')
-    assert.equal(sample.variant, 'Data')
+    assert.ok(!files.some((f) => f.path.endsWith('.sample.ts')), 'the page needs no sample')
     assert.ok(files.filter((f) => f.variant === 'Data').length > 2)
     assert.deepEqual(files.find((f) => f.path === 'src/views/view-table-empty.vue').imports, {
       '../view-table.vue': './view-table.vue'
@@ -242,8 +239,6 @@ test('add renames the data files after a --dest name', () => {
       assert.deepEqual(file.imports ?? {}, expectedImports(id, source, file.path, expected))
     }
     assert.ok(r.json.files.some((f) => f.path === 'src/screens/Resources.sample.ts'))
-    const loader = r.json.files.find((f) => f.path.endsWith('Resources.use-sample.ts'))
-    assert.equal(loader.imports['../sample'], './Resources.sample')
     const sample = r.json.files.find((f) => f.path.endsWith('Resources.sample.ts'))
     assert.equal(sample.imports['./view-table.vue'], './Resources.vue')
   } finally {

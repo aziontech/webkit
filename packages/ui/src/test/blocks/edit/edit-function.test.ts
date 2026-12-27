@@ -209,8 +209,8 @@ describe('edit-function#Loading', () => {
 
   it('shows the load error with Try again and emits retry', async () => {
     const variant = render(FunctionEditorLoadError)
-    expect(variant.getByText("Couldn't load the function")).toBeTruthy()
-    expect(variant.getByText(/Couldn't load image-optimizer/)).toBeTruthy()
+    expect(variant.getByText('Could not load the function')).toBeTruthy()
+    expect(variant.getByText(/Could not load image-optimizer/)).toBeTruthy()
     variant.unmount()
     const view = render(EditFunction, { props: { error: { status: 500 } } })
     expect(view.queryByText('image-optimizer')).toBeNull()

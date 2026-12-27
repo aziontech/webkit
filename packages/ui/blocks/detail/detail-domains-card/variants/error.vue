@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <DetailDomainsCard error="Couldn't load the domains. Check your connection and retry." />
+  <DetailDomainsCard error="Could not load the domains. Check your connection and retry." />
 </template>

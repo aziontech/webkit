@@ -65,7 +65,7 @@ describe('dashboard/dashboard-breakdown', () => {
   it('disables the exports and names each card while failed, and emits retry', async () => {
     const view = render(DashboardBreakdown, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain(
-      "Couldn't load the cost breakdown. The API answered 503."
+      'Could not load the cost breakdown. The API answered 503.'
     )
     expect(view.container.textContent).not.toContain('worker-pool')
     expect((view.getByRole('button', { name: 'Download CSV' }) as HTMLButtonElement).disabled).toBe(

@@ -80,11 +80,11 @@
   "primary": {
     "name": "Default",
     "summary": "The list with its rows. Start here for any resource.",
-    "file": "view-table.vue"
+    "file": "view-table.vue",
+    "preview": "variants/preview.vue"
   },
   "files": [
     "composables/use-row-delete.ts",
-    "composables/use-sample.ts",
     "lib/deployments.ts",
     "lib/resource-table.ts",
     "lib/sample-fetch.ts",

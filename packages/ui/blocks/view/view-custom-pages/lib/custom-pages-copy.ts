@@ -8,7 +8,7 @@ export const CUSTOM_PAGES_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createCustomPage: 'Create custom page',
   filterCustomPages: 'Filter custom pages',
-  loadError: "Couldn't load the custom pages. Check your connection and retry.",
+  loadError: 'Could not load the custom pages. Check your connection and retry.',
   retry: 'Try again',
 
   propertyName: 'Name',

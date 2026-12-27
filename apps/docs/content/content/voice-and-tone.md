@@ -34,13 +34,13 @@ Where you write sets how far along each range you go. A launch page is bold and 
 
 ## Where the tone shifts
 
-| Place                       | Tone                                     | Example                                                                       |
-| --------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
-| Launch page, keynote        | Bold, aspirational                       | "Run your applications everywhere your users are."                            |
-| Product page, documentation | Clear, collaborative                     | "Deploy a function in one command, then watch its logs in real time."         |
-| Sales or support email      | Warm, personal, to the point             | "Hi Jane, how's 10am on Friday for a 30-minute walkthrough?"                  |
-| Product interface           | Plain and exact (Brand › Interface text) | "Function deployed."                                                          |
-| Error or outage             | Calm, factual, what to do next           | "We couldn't reach the origin. Check that example.com is online, then retry." |
+| Place                       | Tone                                     | Example                                                                        |
+| --------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| Launch page, keynote        | Bold, aspirational                       | "Run your applications everywhere your users are."                             |
+| Product page, documentation | Clear, collaborative                     | "Deploy a function in one command, then watch its logs in real time."          |
+| Sales or support email      | Warm, personal, to the point             | "Hi Jane, how's 10am on Friday for a 30-minute walkthrough?"                   |
+| Product interface           | Plain and exact (Brand › Interface text) | "Function deployed."                                                           |
+| Error or outage             | Calm, factual, what to do next           | "We could not reach the origin. Check that example.com is online, then retry." |
 
 ## Emails and messages
 

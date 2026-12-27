@@ -136,7 +136,7 @@ describe('BreadcrumbItem', () => {
   describe('click event', () => {
     it('emits click with the MouseEvent when activated', async () => {
       const { getByTestId, emitted } = render(BreadcrumbItem, {
-        props: { label: 'Home' }
+        props: { label: 'Home', href: '/home' }
       })
 
       await fireEvent.click(getByTestId(TESTID))
@@ -148,7 +148,7 @@ describe('BreadcrumbItem', () => {
 
     it('emits a separate click for each activation', async () => {
       const { getByTestId, emitted } = render(BreadcrumbItem, {
-        props: { label: 'Home' }
+        props: { label: 'Home', href: '/home' }
       })
 
       await fireEvent.click(getByTestId(TESTID))
@@ -258,10 +258,11 @@ describe('BreadcrumbItem', () => {
   })
 
   describe('defaults', () => {
-    it('renders no placeholder label and links to # when href is empty', () => {
+    it('renders no placeholder label and is plain text when href is empty', () => {
       const { getByTestId } = render(BreadcrumbItem)
       expect(getByTestId(`${TESTID}__label`).textContent?.trim()).toBe('')
-      expect(getByTestId(TESTID).getAttribute('href')).toBe('#')
+      expect(getByTestId(TESTID).tagName).toBe('SPAN')
+      expect(getByTestId(TESTID).hasAttribute('href')).toBe(false)
     })
 
     it('keeps the box glyph for show-icon without an icon', () => {

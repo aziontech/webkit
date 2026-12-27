@@ -52,7 +52,7 @@ describe('dashboard/dashboard-switcher', () => {
       (button) => button.textContent?.trim() === 'Try again'
     )
     expect(retries.length).toBe(1)
-    expect(view.container.textContent).toContain("Couldn't load")
+    expect(view.container.textContent).toContain('Could not load')
   })
 
   it('shows the empty state of the period when there is no data', () => {
@@ -101,10 +101,10 @@ describe('dashboard/dashboard-switcher', () => {
     await fireEvent.click(buttonByText('Try again', view.container as HTMLElement)!)
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
     expect(view.container.textContent).toContain(
-      "Couldn't load the dashboard. Check your connection and retry."
+      'Could not load the dashboard. Check your connection and retry.'
     )
     const figures = view.getByRole('list', { name: 'Key figures' })
-    expect(figures.textContent).toContain("Couldn't load")
+    expect(figures.textContent).toContain('Could not load')
     expect(figures.textContent).not.toContain('No data')
   })
 

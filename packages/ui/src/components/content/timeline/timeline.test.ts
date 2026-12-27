@@ -251,7 +251,7 @@ describe('Timeline', () => {
     expect((await empty.findByRole('heading', { name: 'No activity yet' })).tagName).toBe('H2')
     empty.unmount()
     const failed = mount({ error: 'Timed out.' })
-    const heading = await failed.findByRole('heading', { name: "Couldn't load the activity" })
+    const heading = await failed.findByRole('heading', { name: 'Could not load the activity' })
     expect(heading.tagName).toBe('H2')
   })
 
@@ -260,7 +260,7 @@ describe('Timeline', () => {
     expect((await empty.findByRole('heading', { name: 'No activity yet' })).tagName).toBe('H3')
     empty.unmount()
     const failed = mount({ error: 'Timed out.', headingLevel: 4 })
-    const heading = await failed.findByRole('heading', { name: "Couldn't load the activity" })
+    const heading = await failed.findByRole('heading', { name: 'Could not load the activity' })
     expect(heading.tagName).toBe('H4')
   })
 
@@ -307,7 +307,7 @@ describe('Timeline', () => {
     })
     const state = await findByTestId('timeline__state__error')
     expect(getByTestId('timeline').dataset.error).toBe('true')
-    await waitFor(() => expect(state.textContent).toContain("Couldn't load the activity"))
+    await waitFor(() => expect(state.textContent).toContain('Could not load the activity'))
     expect(state.textContent).toContain('The activity service timed out.')
     expect(queryByRole('alert')).toBeNull()
     expect(queryByTestId('timeline__state__empty')).toBeNull()
@@ -322,7 +322,7 @@ describe('Timeline', () => {
 
   it('offers Try again only when the page listens to retry, and emits retry from it', async () => {
     const silent = mount({ error: 'Timed out.' })
-    await silent.findByText("Couldn't load the activity")
+    await silent.findByText('Could not load the activity')
     expect(silent.queryByTestId('timeline__state__retry')).toBeNull()
     silent.unmount()
     const view = render(ErrorExample)

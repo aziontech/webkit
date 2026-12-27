@@ -102,7 +102,7 @@ To go live, render the page from a route that owns the requests and pass what th
 
   const { zone, update } = useZone()
   const { data: records, pending, error, refresh } = useZoneRecords()
-  const loadError = "Couldn't load the records. Check your connection and retry."
+  const loadError = "Could not load the records. Check your connection and retry."
   const saving = ref(false)
 
   const save = async (_event: Event, values: DnsZoneDetailSettings) => {
