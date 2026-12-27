@@ -31,18 +31,36 @@ const columnCells = (headEl: HTMLElement, tableEl: HTMLElement | null): HTMLElem
     .filter((c): c is HTMLElement => c instanceof globalThis.HTMLElement)
 }
 
-export const columnContentMinWidths = (headEls: HTMLElement[], headOnly = false): number[] => {
-  const groups = headEls.map((headEl) => {
-    const tableEl = headEl.closest('table') as HTMLElement | null
-    const clones = (headOnly ? [headEl] : columnCells(headEl, tableEl)).map(contentClone)
-    ;(tableEl ?? globalThis.document.body).append(...clones)
-    return clones
-  })
-  const widths = groups.map(
-    (clones) =>
-      Math.ceil(Math.max(0, ...clones.map((c) => c.getBoundingClientRect().width))) ||
-      RESIZE_FALLBACK_MIN_WIDTH
+export interface ContentWidthRequest {
+  cells: HTMLElement[]
+  headOnly: boolean
+}
+
+export const contentWidths = (requests: ContentWidthRequest[], read?: () => void): number[][] => {
+  const sources = requests.map(({ cells, headOnly }) =>
+    cells.map((headEl) => {
+      const tableEl = headEl.closest('table') as HTMLElement | null
+      return { tableEl, cells: headOnly ? [headEl] : columnCells(headEl, tableEl) }
+    })
   )
-  for (const clones of groups) for (const clone of clones) clone.remove()
+  const clones = sources.map((columns) =>
+    columns.map((column) => {
+      const copies = column.cells.map(contentClone)
+      ;(column.tableEl ?? globalThis.document.body).append(...copies)
+      return copies
+    })
+  )
+  read?.()
+  const widths = clones.map((columns) =>
+    columns.map(
+      (copies) =>
+        Math.ceil(Math.max(0, ...copies.map((c) => c.getBoundingClientRect().width))) ||
+        RESIZE_FALLBACK_MIN_WIDTH
+    )
+  )
+  for (const copy of clones.flat(2)) copy.remove()
   return widths
 }
+
+export const columnContentMinWidth = (headEl: HTMLElement): number =>
+  contentWidths([{ cells: [headEl], headOnly: false }])[0]?.[0] ?? RESIZE_FALLBACK_MIN_WIDTH
