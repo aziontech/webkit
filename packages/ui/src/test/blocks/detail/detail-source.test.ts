@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { h } from 'vue'
 
 import DetailSource from '../../../../blocks/detail/detail-source/detail-source.vue'
@@ -10,7 +11,10 @@ import Readonly from '../../../../blocks/detail/detail-source/variants/readonly.
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
 
-afterEach(() => cleanup())
+afterEach(async () => {
+  cleanup()
+  await page.viewport(1280, 900)
+})
 
 const files = [
   { path: 'src/index.js', code: 'export default 2\n', original: 'export default 1\n' },
@@ -35,6 +39,18 @@ describe('detail/detail-source block', () => {
     expect(view.container.textContent).toContain('No file open')
     expect(view.container.textContent).not.toContain('acme-store')
     expect(view.container.textContent).not.toContain('index.js')
+  })
+
+  it('says on a phone, where the files pane is closed, that the files failed and retries', async () => {
+    await page.viewport(390, 844)
+    const view = render(DetailSource, { props: { error: 'The API did not answer.' } })
+    const state = await view.findByTestId('detail-source__no-files')
+    await waitFor(() => expect(state.textContent).toContain('The API did not answer.'))
+    await fireEvent.click(await within(state).findByRole('button', { name: 'Try again' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+    await view.rerender({ error: '' })
+    await waitFor(() => expect(state.textContent).toContain('This version has no source files.'))
+    expect(view.container.textContent).not.toContain('Select a file')
   })
 
   it('renders the files it is given and switches between the files and the changes', async () => {

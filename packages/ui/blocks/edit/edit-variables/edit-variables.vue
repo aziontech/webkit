@@ -266,6 +266,7 @@
 
       <Alert
         v-if="error"
+        class="layout-section-start"
         severity="danger"
         :label="error"
         :action-label="copy.retry"
