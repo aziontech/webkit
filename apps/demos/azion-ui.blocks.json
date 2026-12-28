@@ -3582,7 +3582,7 @@
             "./analytics-copy": "./dashboard-analytics.analytics-copy",
             "./analytics-report": "./dashboard-analytics.analytics-report"
           },
-          "checksum": "sha256:f71720fc9314e5af8b5781c51a30784564cbcca885d61333a8df27db935b6015"
+          "checksum": "sha256:0ad5e127860673b00cf7c740e512c1e793f0f43d3ceeda9e800ef1dbe59eaae4"
         },
         {
           "path": "src/blocks/dashboard-analytics.vue",
