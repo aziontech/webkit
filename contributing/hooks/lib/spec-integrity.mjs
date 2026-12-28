@@ -1,11 +1,18 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { bodyChecksum, parseSpecFile, templateSectionErrors, validateFrontmatter } from './spec.mjs'
+import {
+  bodyChecksum,
+  CONSTRAINTS_FILE,
+  constraintsReferenceErrors,
+  historyErrors,
+  parseSpecFile,
+  templateSectionErrors,
+  validateFrontmatter
+} from './spec.mjs'
 
-const SHIPPABLE_STATUSES = ['approved', 'implemented', 'locked']
-const SHIPPED_STATUSES = ['implemented', 'locked']
-const SPEC_EXEMPT = new Set(['_template.md', 'README.md'])
+const SHIPPABLE_STATUSES = ['approved', 'implemented']
+const SPEC_EXEMPT = new Set(['_template.md', CONSTRAINTS_FILE, 'README.md'])
 
 export function specFiles(specsDir) {
   return readdirSync(specsDir, { withFileTypes: true })
@@ -21,7 +28,7 @@ function componentShipped(frontmatter, repoRoot) {
   )
 }
 
-function specIntegrityErrors(parsed, { forWrite = false, shipped = false } = {}) {
+function specIntegrityErrors(parsed, { shipped = false } = {}) {
   const { frontmatter, body } = parsed
   const fmErrors = validateFrontmatter(frontmatter)
   if (fmErrors.length) {
@@ -43,28 +50,45 @@ function specIntegrityErrors(parsed, { forWrite = false, shipped = false } = {})
       ]
     })
   }
+  const constraintErrors = constraintsReferenceErrors(body)
+  if (constraintErrors.length) {
+    errors.push({
+      kind: 'constraints',
+      lines: [
+        `Spec does not use the one constraints file (.specs/${CONSTRAINTS_FILE}):`,
+        ...constraintErrors.map((e) => `  - ${e}`),
+        '',
+        'Copy the ## Constraints section of .specs/_template.md: it holds the link and nothing else.'
+      ]
+    })
+  }
+  const history = historyErrors(body)
+  if (history.length) {
+    errors.push({
+      kind: 'history',
+      lines: [
+        'Spec carries decision history. A spec says only what the component is:',
+        ...history.map((e) => `  - ${e}`),
+        '',
+        'Keep the rule in its section, and put the reason in a row of contributing/docs/DECISIONS.md. A literal that looks like a code goes in backticks.'
+      ]
+    })
+  }
   const status = frontmatter.status
   if (!SHIPPABLE_STATUSES.includes(status)) {
     errors.push({
       kind: 'status',
       lines: [
-        `Spec status is "${status}". A spec must be "approved", "implemented" or "locked" before a component is written or merged.`,
+        `Spec status is "${status}". A spec must be "approved" or "implemented" before a component is written or merged.`,
         '',
         'Run spec-validator: it flips draft → approved when the body satisfies every rule.'
       ]
     })
-  } else if (forWrite && status === 'locked') {
-    errors.push({
-      kind: 'locked',
-      lines: [
-        'Spec is locked. Edits require bumping spec_version, setting status back to approved, and re-running spec-validator.'
-      ]
-    })
-  } else if (shipped && !SHIPPED_STATUSES.includes(status)) {
+  } else if (shipped && status !== 'implemented') {
     errors.push({
       kind: 'shipped-status',
       lines: [
-        `Spec status is "${status}" but the component is shipped. A shipped component's spec stays "implemented" (or "locked").`
+        `Spec status is "${status}" but the component is shipped. A shipped component's spec stays "implemented".`
       ]
     })
   }
@@ -78,7 +102,7 @@ function specIntegrityErrors(parsed, { forWrite = false, shipped = false } = {})
           `  expected: ${frontmatter.checksum}`,
           `  actual:   ${actual}`,
           '',
-          'Re-run spec-validator to re-approve the body and refresh the checksum.'
+          'When the edit is intended, seal it: pnpm --filter @aziontech/ui check:spec-integrity --write <name>'
         ]
       })
     }
@@ -105,4 +129,38 @@ export function checkAllSpecs(repoRoot) {
     if (errors.length) failures.push({ file: `.specs/${name}`, errors })
   }
   return failures
+}
+
+const setField = (head, key, value) =>
+  new RegExp(`^${key}:`, 'm').test(head)
+    ? head.replace(new RegExp(`^${key}:.*$`, 'm'), `${key}: ${value}`)
+    : `${head}\n${key}: ${value}`
+
+/**
+ * Recomputes `checksum` and sets `last_updated` on each spec whose body changed since its checksum
+ * was written. A spec with any other error is refused, never sealed. `names` limits the run to those
+ * specs. Returns { written, refused } with repo-relative paths.
+ */
+export function refreshChecksums(repoRoot, { names = [], today } = {}) {
+  const specsDir = join(repoRoot, '.specs')
+  const all = specFiles(specsDir)
+  const wanted = names.map((name) => `${name.replace(/^.*\//, '').replace(/\.md$/, '')}.md`)
+  const unknown = wanted.filter((name) => !all.includes(name))
+  const written = []
+  const refused = unknown.map((name) => ({ file: `.specs/${name}`, kinds: ['missing'] }))
+  for (const name of wanted.length ? all.filter((n) => wanted.includes(n)) : all) {
+    const path = join(specsDir, name)
+    const kinds = checkSpecFile(path, repoRoot).map((e) => e.kind)
+    if (!kinds.includes('checksum')) continue
+    const other = kinds.filter((kind) => kind !== 'checksum')
+    if (other.length) {
+      refused.push({ file: `.specs/${name}`, kinds: other })
+      continue
+    }
+    const [, head, body] = readFileSync(path, 'utf-8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+    const sealed = setField(setField(head, 'checksum', bodyChecksum(body)), 'last_updated', today)
+    writeFileSync(path, `---\n${sealed}\n---\n${body}`)
+    written.push(`.specs/${name}`)
+  }
+  return { written, refused }
 }

@@ -9,9 +9,9 @@ setup: "One-time app-level wiring before the first toast() call — service (rec
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: de653f996480fccc121e0125c692dadcc2b911fed54056795a2387d9bf2e5e1c
+checksum: 5bac3858777fa9a3c9189192f767c5caf8caab2fe3024de856b0300b746540ce
 created: 2026-06-23
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Toast — Component Spec
@@ -274,11 +274,11 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | block-axis slide-in/out for toasts (the catalog has `slide-in-start` / `slide-in-end` for side panels only) | inline `transform` (computed geometry) + `duration-*` / `ease-*` transition utilities bound to the foundation tokens (enter / leave / reflow) | `TODO: add directional toast slide utilities to packages/theme/src/tokens/primitives/animations/animate.js` |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: `focus-ring-offset` on the action and close controls (inherited from `Button` / `IconButton`).
 - Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T` (the close control, a custom slot's `dismiss`, and an action that dismisses its own toast do the same when focus is inside the toast that leaves, unless the action moved focus itself); a toast queued behind `max` and a toast that is leaving are `inert`, except that a toast holding focus stays shown when newer ones push it past `max`; `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region, or on a toast without controls (which `Alt+T` focuses itself), returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
-- Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › R2-A-7; a toast with an action stays at least 10 s unless it sets its own `duration`.
+- Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › auto-dismiss pauses while the window is blurred and resumes when it is back; a toast with an action stays at least 10 s unless it sets its own `duration`.
 - ARIA: `danger` toasts are announced assertively (`__live-assertive`, `role="alert"`), every other severity politely (`__live-polite`, `role="status"`); items inside a Toaster have no role (a standalone `ToastItem` is `role="status"`, or `role="alert"` for `danger`); the close control has an `aria-label`; the severity icon is `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted description text and severity icons.
 - `motion-reduce:animate-none` on the enter/leave fades and `motion-reduce:transition-none` on the move transition.
@@ -334,23 +334,4 @@ This component has no `variant`/`size` on its root, and it is driven imperativel
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

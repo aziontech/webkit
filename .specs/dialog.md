@@ -7,9 +7,9 @@ spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: 704cac3fca5c7a7e96b92cceca762f56053b6eee1373e9fe99f43b865ec98698
+checksum: d5299dd269d8caafa7bf67f1eb659cc34de31dbd375ee433c7b0aae62b567362
 created: 2026-05-22
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Dialog — Component Spec
@@ -174,10 +174,10 @@ No element sets an inline `transition` or `animation` (an inline style beats the
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the close button draws `focus-ring-offset`; controls inside the dialog keep their own focus ring.
-- Keyboard map: `Enter`/`Space` on the trigger opens the dialog and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a dialog that opens with a form starts in its first field rather than on the close button. On a touch screen a text field never takes that focus, since it would open the on-screen keyboard over the panel: the panel itself does (A9-TCH-1). Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it (unless the consumer blocks dismissal) and focus returns to the trigger; when the dialog was opened without a `Dialog.Trigger` (controlled `v-model:open`), focus returns to whatever element held it when the dialog opened. When that element was removed while the dialog was open (a row deleted from its own dialog), focus goes to the next focusable element after the place it held, else the last one before it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. A `DialogContent` with `role="alertdialog"` ignores presses on the backdrop (the alert dialog pattern); `Escape` still closes it. Tests: `dialog.test.ts` › keyboard map (spec).
+- Keyboard map: `Enter`/`Space` on the trigger opens the dialog and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a dialog that opens with a form starts in its first field rather than on the close button. On a touch screen a text field never takes that focus, since it would open the on-screen keyboard over the panel: the panel itself does. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it (unless the consumer blocks dismissal) and focus returns to the trigger; when the dialog was opened without a `Dialog.Trigger` (controlled `v-model:open`), focus returns to whatever element held it when the dialog opened. When that element was removed while the dialog was open (a row deleted from its own dialog), focus goes to the next focusable element after the place it held, else the last one before it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. A `DialogContent` with `role="alertdialog"` ignores presses on the backdrop (the alert dialog pattern); `Escape` still closes it. Tests: `dialog.test.ts` › keyboard map (spec).
 - ARIA: the panel is `role="dialog"` with `aria-modal="true"`, and while it is open the page behind it is `inert` (every child of `body` that was there when it opened, except live regions and the toast regions; layers teleported from inside the dialog stay live), so a screen reader's browse mode cannot reach it either. Tests: `dialog.test.ts` › page behind the modal. The panel has `aria-labelledby` on the `DialogTitle` id, and `aria-describedby` on the `DialogDescription` id **only while a `DialogDescription` is mounted** (it registers itself, as in `Popover`), so the dialog never references a missing id. A consumer `role` passed to `DialogContent` (for example `role="alertdialog"` from `ConfirmDialog`) replaces `dialog`.
 - Nested overlays: every open `DialogContent` joins the shared overlay layer stack (`composables/use-overlay-layer`). Only the top layer handles `Escape` and `Tab` trapping, so `Escape` in a dialog opened from a `Drawer` closes the dialog only, and a `Popover` teleported out of a dialog keeps its own `Tab` containment. Tests: `dialog.test.ts` › nested overlays.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
@@ -196,22 +196,4 @@ No element sets an inline `transition` or `animation` (an inline style beats the
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

@@ -94,6 +94,8 @@ Every `<script setup lang="ts">` reads top-to-bottom in this fixed order. Omit a
 
 `defineOptions` sets `name` in **PascalCase** (drives the six naming surfaces, [`naming.md`](./naming.md)) and `inheritAttrs: false` so attributes flow explicitly to the root (see [`root-element.md`](./root-element.md)).
 
+One exception: in a component with a `generic` attribute that exports a type, the types come before `defineOptions`. `vue-tsc` keeps only what leads the script at module level there, and an exported type after another statement fails with TS1184.
+
 ## Hard prohibitions
 
 - Do not put more than one component in a `.vue` file.
@@ -107,7 +109,8 @@ Every `<script setup lang="ts">` reads top-to-bottom in this fixed order. Omit a
 ## Enforcement
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** already enforces `defineOptions.name` = PascalCase(spec name) and the folder/testid derivation; a `.vue` off-layout is blocked at write.
-- **`vue/block-order`** (ESLint) keeps SFC blocks ordered; no gate checks the internal order of `<script setup>`: new components get it from the scaffold skeleton, the `echo-reporter` agent and review look at it, and some older files (`button.vue` puts its variant types first) still differ. Fix the order when you touch one.
+- **`check-script-order.mjs`** (`check:script-order`, the `script-order` gate and a `toolkit` CI step, no baseline) fails a component whose imports, `defineOptions`, types, props, emits, models and slots are not in that order at the top of `<script setup>`, or whose `defineExpose` is not last. `node packages/ui/scripts/check-script-order.mjs --fix` orders the file. Sections 8 to 12 stay in review: a value must be declared before the code that reads it, so they can interleave.
+- **`vue/block-order`** (ESLint) keeps SFC blocks ordered.
 - The component-scaffolder writes the layout and the section order verbatim from the skeleton in [`component-scaffold`](../skills/component-scaffold/SKILL.md); this rule is the human-readable form of that skeleton.
 
 ## Why this rule exists

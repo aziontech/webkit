@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 21
 template: 2
-checksum: c3cb77e25a5802808bf0d283f5bb9c6acf610bd09f76c0b81e3de246ee2b944e
+checksum: 457684ce4bebf56e600cb3c17b10d0f1ea5f59d5e7a3dffe2a94ee3548c659f2
 created: 2026-11-12
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # CopyPromptButton — Component Spec
@@ -138,7 +138,7 @@ _none_
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Pattern: a WAI-ARIA APG **button** (`<button type="button">`); its accessible name is the label (`Copy prompt`, then `Copied` while the copied state shows). A `Tooltip` on hover and focus says what it does (`Copies a setup prompt for your AI coding tool`).
 - With `closable`, the dismiss control is a separate `IconButton` laid over the chip's end edge (a sibling of the chip's button, never nested in it), named `Dismiss`; it fades in on hover and focus inside the frame and stays visible on a coarse pointer; dismissing unmounts both, so neither stays in the tab order. When focus was inside (the dismiss was pressed from the keyboard), it moves to the next tabbable element after the chip, else the last one before it, else the chip's container (given `tabindex="-1"`), never to `body`.
@@ -148,7 +148,7 @@ _none_
 - Keyboard map: `Tab` focuses the chip, then the dismiss button when `closable`; `Enter` and `Space` copy on the chip and dismiss on the dismiss button; `Esc` closes an open tooltip (owned by `Tooltip`).
 - Visible focus: the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
 - Contrast: the white label and marks sit on the 80% black scrim at rest; on hover the scrim keeps 60% black, which holds white text above 4.5:1 even over the white end of the glow, at every point of its turn, in both page themes.
-- Motion: the glow does not stop by itself. The owner accepted it as an exception to the 5-second stop of WCAG 2.2.2 (CPB-3); under `prefers-reduced-motion` it never turns.
+- Motion: the glow does not stop by itself. The owner accepted it as an exception to the 5-second stop of WCAG 2.2.2; under `prefers-reduced-motion` it never turns.
 - Touch target: 40, 32 or 28 px tall by `size`; on a coarse pointer an invisible touch-target layer reaches 44 px (`--height-touch`) and the drawn size stays.
 - Extension points: the inner button carries `data-slot="copy-prompt-button"` and the `data-testid` fallback `copy-prompt-button` (the consumer's `data-testid` wins; the frame, label, agents, tooltip, close button and fallback popover derive `copy-prompt-button__frame`, `__label`, `__agents`, `__tooltip`, `__close` and `__fallback` from it). Consumer attributes and `class` land on the inner button, not on the frame span; the frame is not a styling surface. The typed surface is the exported `CopyPromptButtonProps`, `CopyPromptButtonSize` and `CopyPromptButtonAgent`.
 - `motion-reduce:transition-none` on every transition: under reduced motion the label swaps at once and nothing scales (the pressed content keeps `scale-100` with `motion-reduce:`).
@@ -199,23 +199,4 @@ _none_
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

@@ -58,6 +58,9 @@ A block is a screen an app feeds, not a demo. The page SFC:
   `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
   the parent must control through `defineModel` (time range, open folder, active tab);
 - fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
+- takes no record out of its own list on a confirmed delete: it emits, takes `deleting` and
+  `deleteError`, keeps the dialog open until the request ends, and the row leaves when the parent
+  removes it from the data. A removal with Undo in a toast, and a row of an unsaved form, are exempt.
 - keeps its copy in a typed catalog beside it (`lib/<what>-copy.ts`, or `<stem>-copy.ts` in a
   flat block: an object of English strings, a function where the string holds a value or a count,
   or one object per locale), reads every visible string from it, and takes
@@ -83,6 +86,18 @@ its baseline on a pushed branch.
 Every block has a test, `src/test/blocks/<group>/<block>.test.ts`
 ([`testing`](testing.md) § Conventions). A variant is a wrapper, so the test renders the page
 with the variant's props to assert its events.
+
+### No backend in the guidelines
+
+The guidelines document the block's own data: the props it takes, the events it emits, their types,
+the states, and what the page shows when a value is missing. They name no API version, no endpoint that
+is still pending and no "to be confirmed" note, so nothing outside the block has to land before a block
+ships. What the review found about the Azion API lives in
+[`API_V6_GAPS.md`](../docs/API_V6_GAPS.md), section (c). An adapter (`azion-<record>.ts`) may ship with a
+block; its text describes the record it maps, never the state of the API.
+
+- ✅ **Do:** `Leave createdBy out: the row shows the time without an avatar.`
+- ❌ **Don't:** `createdBy | not pinned yet | no v6 field`
 
 ## Hard prohibitions
 
@@ -112,8 +127,8 @@ with the variant's props to assert its events.
   a page, part or module that imports the sample.
 - **The guidelines** ([`guideline-contract.mjs`](../../packages/ui/scripts/lib/guideline-contract.mjs),
   [`guideline-text.mjs`](../../packages/ui/scripts/lib/guideline-text.mjs), also `check:blocks`): the Props,
-  Events, Models and Slots tables name what the page declares, and the text names real components and
-  nothing npm does not ship. `test/copyable/guideline-samples.test.mjs` type-checks every sample.
+  Events, Models and Slots tables name what the page declares, and the text names real components,
+  nothing npm does not ship and no API version or pending backend (block files included). `test/copyable/guideline-samples.test.mjs` type-checks every sample.
 - **`blocks/no-literal-copy`** ([`no-literal-block-copy.js`](../../packages/ui/scripts/eslint/no-literal-block-copy.js),
   a repo rule: apps write their own copy, so it ships in no preset) fails a literal string with a
   letter in a block's template text, in a copy attribute or binding (`label`, `title`,
@@ -122,6 +137,10 @@ with the variant's props to assert its events.
   lint-staged uses; `variants/`, `sample*.ts` and `*-copy.ts` are out of scope, and
   `scripts/block-copy-baseline.json` lists the blocks not converted yet (it only shrinks).
   Canary: `lint-canaries/eslint/blocks/no-literal-copy.vue`.
+- **A delete waits for the server**: [`delete-waits.test.mjs`](../../packages/ui/test/standards/delete-waits.test.mjs)
+  (the toolkit tests) fails a block file outside `variants/` that filters or splices an entry out of
+  its own list, unless the file is listed there with its reason; a listed file that no longer does it
+  fails too.
 - **`check:maintainability`** fails a page, part or variant over its line limit;
   **`check:duplication`** fails code cloned inside a block.
 - Using the component contracts (options, list states, disabled reasons) is held in review

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 28982a3f01f174fd42d21374e933b53c6d8c5c4098ca8409efabd046d0ef2ee6
+checksum: ce5fe14d090c3e4589def34afc1d22419aa016b44dfa28ea1c38b73f26d91384
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # AttributeEditor — Component Spec
@@ -179,7 +179,7 @@ Reordering moves rows without animation; the controls keep their own transitions
 | -------------- | ------------------- | --------- |
 | —              | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: a focused cell shows a 2 px inset `var(--ring-color)` ring on its frame (the control inside draws none, as in `InputGroup`); every button keeps its own ring.
 - Keyboard map: Tab moves through the cells of a row, its reorder controls, its Remove, then the next row; Add moves focus to the first control of the new row; Remove moves focus to the same position in the next row, else the previous row, else Add. Enter or Space on a join button switches that row's join and keeps focus on it; the And and Or buttons of a group add a row with that join and move focus to it. With `reorderable`: Arrow Up / Arrow Down on a grip, or Alt+Arrow Up / Alt+Arrow Down on any control of a row, move the row one position inside its group (on a group's grip, the group); focus follows the moved row (the same control, or its grip when that control is now disabled). Drag and drop is a pointer shortcut only; every move is reachable by keyboard and by the buttons.
@@ -228,7 +228,7 @@ Reordering moves rows without animation; the controls keep their own transitions
 
 ## Responsive
 
-- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells (the connector starts and the actions end on the cells' edges, and a row with nothing to show there has no such line), and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
+- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells (the connector starts and the actions end on the cells' edges, and a row with nothing to show there has no such line), and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
 - A `Checkbox` or a `Switch` in a cell keeps its own size at every width, at the start of the cell and centered on its height; every other control fills the cell.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.
@@ -255,23 +255,4 @@ Reordering moves rows without animation; the controls keep their own transitions
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

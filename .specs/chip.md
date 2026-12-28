@@ -7,9 +7,9 @@ spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-948
   node_id: 476:948
-checksum: e6f5e4cef5b4ccf938d995cb046840c60036129db85f7e160cede08eebf5a34c
+checksum: 0bcffc5f4d7b979b4c87cfb0cbdb7f12a6d6b947f700d938af56c6a11c30868c
 created: 2026-06-23
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Chip — Component Spec
@@ -218,7 +218,7 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | label↔icon gap `6px` | `var(--spacing-2xs)` (4px) | `TODO: tokenize the 6px gap if it recurs` |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: both the clickable root (when `clickable`) and the remove button use `focus-ring-offset`.
 - Keyboard map: when `clickable` or `selectable` (and not `disabled`), the chip is a native `<button>` (`CODE_QUALITY.md` 3.10), so it is in the tab order and `Enter` / `Space` activate it with a real DOM click, which emits `click` (and, when `selectable`, toggles `selected`). A real click is what lets a chip serve as an overlay trigger: `Popover.Trigger` and friends open on the DOM click that bubbles out of their child. When `removable`, `Tab` reaches the remove button and `Enter` / `Space` activate it and emit `remove`. When a chip is both interactive and `removable`, the root is a `<span>` and the button, with `aria-pressed`, is an inner body element (`data-slot="chip-body"`, testid `<testid>__body`) that holds the label; the remove button sits beside it, not inside it, because a button inside a button is `nested-interactive`. The root keeps the click handler and draws the focus ring when the body is focused (`has-[[data-slot=chip-body]:focus-visible]`). Tab order is body, then remove button.
@@ -240,22 +240,4 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

@@ -208,9 +208,9 @@ Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise ad
 ### Live previews
 
 - **Docs site** — `apps/docs` (`pnpm dev:docs`) — every component's API and examples beside their source, every block in every state, the foundations. Live at <https://design.azion.run/> (the demos at <https://design.azion.run/demos/>).
-- **Icon catalog** — <https://icons-gallery.azion.app/> — Searchable browser for the icon sets of `@aziontech/icons`.
+- **Icons** — <https://design.azion.run/foundations/icons> — search every icon of `@aziontech/icons`, copy its class or SVG, download it as SVG or PNG.
 
-Run them locally with `pnpm dev:docs`, `pnpm dev:demos` and `pnpm dev:icons-gallery`.
+Run them locally with `pnpm dev:docs` and `pnpm dev:demos`.
 
 ## Changing Azion UI (contribute)
 
@@ -237,7 +237,6 @@ changes: "What to update when Azion UI changes", in [CONTRIBUTING.md](./CONTRIBU
 - `@aziontech/icons`: the Azion icon font and colored brand icons as CSS/woff2 assets.
 - `@aziontech/ui-mcp`: the MCP server that gives AI tools the Azion UI catalog (`npx -y @aziontech/ui-mcp@^6`).
 - Docs site (`apps/docs`), demos (`apps/demos`) and the styled visual suite (`apps/visual`).
-- Icons Gallery app for icon exploration and QA.
 
 ### Workspace structure
 
@@ -246,8 +245,7 @@ azion-ui/
 ├── apps/
 │   ├── docs/           # Docs site: components, blocks, foundations (static pages)
 │   ├── demos/          # Routed flows assembled from blocks with `azion-ui add`
-│   ├── visual/         # Playwright visual suite with the real theme CSS
-│   └── icons-gallery/  # Interactive icon browser
+│   └── visual/         # Playwright visual suite with the real theme CSS
 ├── packages/
 │   ├── ui/             # Reusable Vue components
 │   ├── ui-mcp/         # MCP server for AI tools
@@ -285,7 +283,6 @@ If you are new (human or AI), open these in order — together they describe the
 | [docs](./apps/docs) | Docs site for `@aziontech/ui`: components, blocks and foundations from the files. | [![Governance](https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=branch%3Amain) |
 | [demos](./apps/demos) | Routed console flows on mock data, assembled from blocks with `azion-ui add`. | [![Governance](https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=branch%3Amain) |
 | [visual](./apps/visual) | Styled visual regression (Playwright) over examples, blocks and demos. | [![Visual baselines](https://github.com/aziontech/webkit/actions/workflows/visual-baselines.yml/badge.svg)](https://github.com/aziontech/webkit/actions/workflows/visual-baselines.yml) |
-| [icons-gallery](./apps/icons-gallery) | Interactive gallery for Azion icons. Live: <https://icons-gallery.azion.app/> | [![Deploy icons gallery](https://github.com/aziontech/webkit/actions/workflows/deploy-icons-gallery.yml/badge.svg?branch=main)](https://github.com/aziontech/webkit/actions/workflows/deploy-icons-gallery.yml?query=branch%3Amain) |
 
 ### Getting started (contributors)
 
@@ -355,7 +352,6 @@ pnpm build:demos            # Demos static build
 # Icons
 pnpm build:icons            # Generate icon artifacts
 pnpm check:icons         # Validate icon source
-pnpm dev:icons-gallery    # Icons Gallery dev server
 
 # Tests
 pnpm test:ui                # Unit suite (headless Chromium)

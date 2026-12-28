@@ -30,7 +30,7 @@ If `--figma` is absent, you are in **Mode B** — do not quietly infer from inte
 
 2. **Parse the arguments.** `<name>` (kebab-case) is **required in Mode B**; in **Mode A it is optional** — when omitted it is derived from the frame's component name (normalized + confirmed), and a passed `<name>` overrides. **If the frame has no usable name, ask the user.** Optional: `--category`, `--figma`. If the name is missing in Mode B (no `--figma`), ask the user.
 
-3. **Refuse to overwrite** any existing `.specs/<name>.md` whose `status ∈ {approved, implemented, locked}`.
+3. **Refuse to overwrite** any existing `.specs/<name>.md` whose `status ∈ {approved, implemented}`.
 
 4. **Invoke the `spec-creator` sub-agent** (`contributing/agents/spec-creator.md`) with the universal envelope from `contributing/agents/_README.md`. Pass it the user's arguments, the **mode** (A or B), and ask it to:
    - **Mode A (Figma):** run `figma-extractor` (`contributing/agents/figma-extractor.md`, skill `contributing/skills/figma-extract/SKILL.md`) + `token-mapper` (`contributing/agents/token-mapper.md`, skill `contributing/skills/token-map/SKILL.md`) to pre-fill Tokens/regions/states; confirm the extracted values with the user; ask only about behavior/a11y/examples the frame cannot express. Derive the component **name** from the frame's `component_name` (normalize to kebab, confirm) unless `<name>` was passed (which overrides); **if the frame has no usable name, ask the user for it.** Infer the category from the frame + confirm.

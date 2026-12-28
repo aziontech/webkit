@@ -3,12 +3,12 @@ name: mcp-app-frame
 category: ai
 structure: monolithic
 status: implemented
-checksum: 1b5827efdab87c7cf580260d3f9c79276542e3ae6e099005c8c8862ddaa16532
+checksum: 0c8a9e2ed3365579ae88d1810877b1fa1df80bc0efd68abf015a1d68d10d6020
 stability: preview
 spec_version: 8
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # McpAppFrame — Component Spec
@@ -144,7 +144,7 @@ _No slots._
 
 - Visual states: `loading`, `ready`, `error` (blocked). The frame has no `disabled`, `readonly`, `invalid`, `empty` or open/closed state.
 - Header: the one part the frame draws itself, shown in `loading` and `ready` and replaced by the `Alert` in `error`. It holds the app icon (`az az-app-window`, `aria-hidden`), the `title` (truncated on one line) and, when the resource has a `uri`, the `uri` in code type, capped at `max-w-56` and hidden in a container narrower than the `sm` container step. It carries `${testId}__header` and is not focusable.
-- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and the loading cover holds the place at the starting height. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it once the component is mounted, so a server-rendered page holds only the loading cover and no `load` or first message comes before the listeners (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the loading cover absolutely on top, until that `iframe`'s first `load`. The loading cover (`${testId}__loading`) fills the view with `var(--bg-surface)` and centres a 16 px `Spinner` (`${testId}__spinner`, `aria-hidden`) beside the label `Loading app` (`mcpAppFrame.loadingLabel`, `.text-body-sm`, `var(--text-muted)`, truncated on one line), `var(--spacing-xs)` apart; no `Skeleton`, because the widget's layout is unknown until it loads. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (decision R1-W2-AI-4: content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
+- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and the loading cover holds the place at the starting height. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it once the component is mounted, so a server-rendered page holds only the loading cover and no `load` or first message comes before the listeners (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the loading cover absolutely on top, until that `iframe`'s first `load`. The loading cover (`${testId}__loading`) fills the view with `var(--bg-surface)` and centres a 16 px `Spinner` (`${testId}__spinner`, `aria-hidden`) beside the label `Loading app` (`mcpAppFrame.loadingLabel`, `.text-body-sm`, `var(--text-muted)`, truncated on one line), `var(--spacing-xs)` apart; no `Skeleton`, because the widget's layout is unknown until it loads. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
 - Messages are accepted from the moment the `iframe` exists, before its `load`, because a widget sends its handshake while it starts; early size messages apply too.
 - `ready` follows the first `load` of the current `iframe`: the loading cover goes.
 - `error` (`data-error` on the root) replaces the `iframe` with an `Alert` (`severity="warning"`) naming the app that cannot be shown; the root then drops its own border and fill so the Alert's frame is the only line. Recovery (a retry) belongs to the app, next to the `tool-call` row. It happens when the resource is not inline HTML and there is no `resolveUrl`; when `resolveUrl` returns an empty string or a URL that is not absolute `https:`, throws, or rejects; when a `blob` is not valid base64 UTF-8; and on a second `load` of the same `iframe` (the widget navigated). A resolved URL that fails on the network cannot be detected (an `iframe` fires no `error` event), so its failure shows inside the frame and does not become `error`.
@@ -171,7 +171,7 @@ _No slots._
 
 _None._
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the widget draws focus inside its own document; the frame adds no focusable element of its own, and its root shows the ring token (`focus-within:ring-2 focus-within:ring-(--ring-color)`) while focus is inside the widget, so the reader sees they are in third-party content.
 - Keyboard map: `Tab` moves into the widget and on through it; the frame intercepts no key.
@@ -220,23 +220,4 @@ _None._
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

@@ -58,7 +58,7 @@ async function main() {
     ])
   }
 
-  const errors = checkSpecFile(info.specPath, ROOT, { forWrite: true, shipped: false })
+  const errors = checkSpecFile(info.specPath, ROOT, { shipped: false })
   if (errors.length > 0) {
     fail([
       ...errors.flatMap((e, i) => (i ? ['', ...e.lines] : e.lines)),

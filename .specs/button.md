@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 19
 template: 2
-checksum: 2a92c9f0572e8d2a670030cc38e022136ec0cc6d4f98948120656ea935f19dfd
+checksum: 5adfac16fedec9630463681ae9fc063dbac31468e13d465892923e8e484bc056
 created: 2026-05-22
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Button — Component Spec
@@ -127,7 +127,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - `inline` with `variant="link"`: the root is a native `<button>` with `data-inline`, styled by the `text-link` class (inherits the size and line height of its sentence, `var(--text-link)`, underline at rest at 40 % of the link colour, a 2px underline on hover, a 2px outline focus ring); it draws no icon, spinner or touch-target layer, as an inline target is exempt from the 24 px target size (WCAG 2.5.8). While inert the label takes `--text-disabled`. `inline` has no effect on any other variant.
 - The root is one element: an anchor when `href` is set, otherwise a button. Its inner parts carry `data-slot`: `content`, `icon`, `label`, `touch-target`.
 - With `type="submit"`, `disabled` (native) and `loading` (the click is cancelled) both stop the form from submitting, including implicit submission on `Enter`
-- Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button. `variant="link"` has no box (its line is 20 px), so with a mouse the same span extends it to at least 24 px tall (F13-RF-S-1).
+- Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button. `variant="link"` has no box (its line is 20 px), so with a mouse the same span extends it to at least 24 px tall.
 
 ## Motion & Animations
 
@@ -158,7 +158,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Pattern: the WAI-ARIA APG button pattern; with `href` set it is the link pattern (an `<a>`).
 - Role and name: a native `<button>` (or `<a>` with `href`), named by its visible label (`label` or the default slot). The icon is `aria-hidden`. `aria-busy` is set while `loading`; `aria-disabled` is set while inert (disabled with a reason, loading or an `aria-disabled="true"` attribute); an inert link takes `role="link"`.
@@ -216,23 +216,4 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

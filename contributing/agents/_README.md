@@ -11,7 +11,7 @@ Every sub-agent is spawned with this envelope (filled in by the orchestrator):
 <full content of .specs/<name>.md>
 
 === CONSTRAINTS (binding) ===
-<verbatim copy of the spec's "Constraints — DO NOT" block>
+<full content of .specs/_constraints.md, then any bullet of the spec's own "Constraints — DO NOT" section>
 
 === RULES ===
 <the paths of the rules and docs in this sub-agent's row of the catalog below>
@@ -49,7 +49,7 @@ This table is the one list of what each sub-agent reads. The commands and skills
 
 ## Rules catalog ([contributing/rules/](../rules/))
 
-All 28 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs`](../hooks/lib/standards.mjs) pairs each one with its gates.
+All 29 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs`](../hooks/lib/standards.mjs) pairs each one with its gates.
 
 | File | Purpose |
 | --- | --- |

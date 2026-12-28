@@ -257,8 +257,7 @@ merges into `main` everything counts as new, so a check starts from an empty lis
 fixed). The gates of 3.5 to 3.10 hold the findings measured in run R1 in
 `scripts/code-quality-baseline.json`, which only shrinks (R1-L1-1): a new finding fails, a fixed
 one still listed fails until `--prune` removes it, and an exception is an `accepted` entry with its
-`CQ-<n>` reason. The three share one engine, `scripts/lib/code-quality.mjs`, which
-`node scripts/generate-code-quality-report.mjs` also runs to write the phase 0 page.
+`CQ-<n>` reason. The three share one engine, `scripts/lib/code-quality.mjs`.
 
 | Gate | Checks | State |
 | --- | --- | --- |
@@ -266,6 +265,7 @@ one still listed fails until `--prune` removes it, and an exception is an `accep
 | `check:duplication` | Cloned code in components and in one block; logic two blocks copy | gate and CI step |
 | `check:look-alikes` | Components that do the same job and neither uses the other; a shared private part counts as reuse | gate and CI step |
 | `check:extension` | 3.5: `data-slot` on parts, exported props types, exported context | gate and CI step |
+| `check:script-order` | Rule `component-structure`: the `<script setup>` sections in their fixed order, `defineExpose` last | gate and CI step, no baseline |
 | `check:slot-reading` | 3.6: no slot walking outside the shared modules, no reading the vnode's own listeners, no `compareDocumentPosition` sort outside `useItemRegistry` | gate and CI step |
 | `check:contracts` | 3.6 to 3.10: list data prop and states, hand-made `aria-live`, `disabledReason`, roles for native elements | gate and CI step |
 | `check:assertions` | 3.11: no `as never` or `as unknown as` (only `undefined as never` for an unbound model), assertion count | gate and CI step |

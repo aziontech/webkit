@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 1c2dcc195c138836f1b7fcceb2541aa275ee0369b794de46f033575eabfe980e
+checksum: 88582c047e046fbbb263b4192a9650bb726349f1264b13f9eaef31128f60cd9c
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Combobox — Component Spec
@@ -176,7 +176,7 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - ARIA 1.2 combobox: the `<input>` has `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` (the listbox id) and `aria-activedescendant` (the highlighted option); the list is `role="listbox"`, rows are `role="option"` with `aria-selected` and `aria-disabled`; grouped rows sit in `role="group"` named by their title (`aria-labelledby`).
 - Keyboard map: focus, a click on the field or `ArrowDown` opens the list, scrolled so the committed option (when the value is one of the options) sits in the middle of the list; `ArrowDown`/`ArrowUp` move the highlight (wrapping, skipping disabled rows); `Home`/`End` move it to the first/last option while the list is open (otherwise the caret moves); `Enter` commits the highlighted option, or the typed text when nothing is highlighted (`allowCustom`); `Escape` closes the list, and a second `Escape` restores the last committed text; `Tab` commits the highlighted option or the typed text and moves on; `Alt+ArrowUp` closes. While the list shows a Try again or Load more button, `Tab` goes to that button first and the list stays open: `Enter` or `Space` presses it and focus returns to the field, `Shift+Tab` returns to the field, `Escape` closes the list and returns to the field, and `Tab` past the last button commits as above, closes the list and moves on. Keys of an IME composition are left to the input method.
@@ -238,35 +238,6 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 
 Justification: Combobox has no `variant`. Groups and Server show the two data shapes a consumer must wire differently. Error and LoadMore show the failed and paged states, which need the app to answer `retry` and `load-more`.
 
-## Decisions and open questions
-
-- **Commit on leave, not on each keystroke.** The value changes on pick, Enter, Tab, blur and clear; `search` carries the keystrokes. Forms validate a stable value and `Escape` can restore it.
-- **The field shows the label** of the matching option, the value otherwise. The sample shows the value with the label muted beside it; here the row shows `label ?? value` with `description` muted, which covers both.
-- **Opens on focus**, so the suggestions are visible without a key press.
-- **No virtualisation.** Very long lists go through server filtering, or are paged with `ComboboxLoadMore`.
-- **The no-data state opens the list only when asked for.** A free-text field with no suggestions stays closed on focus; setting `emptyTitle` or `emptyDescription` opens the list to say so. Cloudscape's Autosuggest shows `empty` text the same way only when it is given; shadcn leaves it to the app.
-- **Paging is a companion part (6.0).** The root is at the limit of 20 props and models (`CODE_QUALITY.md` § 3.4), so `moreRows`, `loadingMore` and `load-more` left it for `ComboboxLoadMore` in the `load-more` slot, which also takes `moreCount` (Load N more) like every other list. A combobox that does not page loads none of it. Same route as `DataTableLoadMore` (CQ-E11); `azion-ui migrate` names the move.
-- **`emptyTitle` changed meaning (6.0).** It was the no-match text; it is now the no-data title, and `noMatch` takes the no-match text, the names every list in the library uses.
-
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

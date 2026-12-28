@@ -3,11 +3,11 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-checksum: e6d3937939bbc10d6a45973a016f767927b1763d5c9d232738235b77c1513abf
+checksum: dd22729cf097ec4b3dab9e4ec45f0c7b4c4b88dbb1accac779b375cd7d18ef70
 spec_version: 24
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # ConversationHistory — Component Spec
@@ -147,7 +147,7 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 - Pull requests (`pullRequests`): a button at the inline end of the second line, outside the row button, drawn 24 px tall (28 px on a coarse pointer) with an invisible hit area at least 24 px wide, 44 × 44 px on a coarse pointer (the `touch-target` span, as `IconButton`), with the glyph of the pull requests' shared state (`az-git-pull-request` open, `az-git-merge` merged, `az-git-pull-request-closed` closed; open when they differ) and, for more than one, their count. It opens a `Popover` (`side="end"`) holding a `ScrollArea` with `fade`, at most 320 px tall, that scrolls inside and fades its top and bottom edges while there is more to scroll: one menu row per pull request (a link when `href` is set) with the title, then the state glyph (`var(--success-mark)` open, `var(--info-mark)` merged, `var(--danger-mark)` closed), the state, `·`, `repository #number`, and the diff stat at the end: a `var(--success-mark)` dot (a mark beside the number, not a text colour) and `+additions` in `var(--text-default)`, then `−deletions` in `var(--text-danger)`. The count, `+additions` and `−deletions` are formatted with `Intl.NumberFormat` in the active locale (`1,800`); `#number` is an identifier and stays ungrouped. Without `item` slot the row keeps room for it so the text truncates 4 px before it.
 - Pull request state: the item field is `state` (`open | merged | closed`), not `status`, whose closed set (`pending · running · success · error · canceled · skipped`) has neither `merged` nor `closed`. The state glyph carries it as `data-pr-state`, not `data-state` (reserved for `open | closed`).
 - Not applicable: `disabled`, `readonly` and `invalid` (the list takes no value input of its own; the search and rename fields are `Input`s).
-- Row actions: Pin and More (`itemActions`), or Delete alone (`removable` only), `IconButton` `variant="ghost"` `size="small"` (28 px), 4 px (`var(--spacing-2xs)`) from the row end, centred on the 32 px row (2 px above and below) or on the title line of a rich row; the row end keeps 4 px from them. Each names itself in a `Tooltip` on hover and keyboard focus (`Pin` / `Unpin`, `More actions`, `Delete`); with a fine pointer they show on hover, focus inside the row, the active row and an open menu. On a coarse pointer (owner decision OD-1129-5) only the More button shows, always: Pin is hidden there because the More menu already holds Pin / Unpin (P), so the title keeps the row width minus one 40 px button. The `item-actions` slot replaces them with the app's own controls (Snooze, Settle), rendered as a sibling of the row button so the row never nests one control in another. More opens Pin (P), Rename (R), Share, Lock, Move to project (a sub-menu of the other projects), Archive (A), then Delete in `var(--text-danger)`; labels flip to Unpin, Unlock, Unarchive. Letter hints are `DropdownMenu.Item` `command`s, mounted only while the menu is open.
+- Row actions: Pin and More (`itemActions`), or Delete alone (`removable` only), `IconButton` `variant="ghost"` `size="small"` (28 px), 4 px (`var(--spacing-2xs)`) from the row end, centred on the 32 px row (2 px above and below) or on the title line of a rich row; the row end keeps 4 px from them. Each names itself in a `Tooltip` on hover and keyboard focus (`Pin` / `Unpin`, `More actions`, `Delete`); with a fine pointer they show on hover, focus inside the row, the active row and an open menu. On a coarse pointer only the More button shows, always: Pin is hidden there because the More menu already holds Pin / Unpin (P), so the title keeps the row width minus one 40 px button. The `item-actions` slot replaces them with the app's own controls (Snooze, Settle), rendered as a sibling of the row button so the row never nests one control in another. More opens Pin (P), Rename (R), Share, Lock, Move to project (a sub-menu of the other projects), Archive (A), then Delete in `var(--text-danger)`; labels flip to Unpin, Unlock, Unarchive. Letter hints are `DropdownMenu.Item` `command`s, mounted only while the menu is open.
 - Project actions: New chat (`az-square-pen`) and More (ghost): Pin project, Project settings, then Delete project in danger; with `Tooltip`s `New chat` and `More actions`. The Projects header controls, Organize (`az-filter`) and New project (`az-plus`), sit in the row actions' column (4 px from the end) with `Organize projects` and `New project` tooltips; the toolbar New project and New chat buttons have tooltips too. `az-square-pen` marks New chat only (row, project, toolbar); Rename keeps `az-pencil`. Every tooltip opens at the inline end of its control (`side="end"`), centred, beside the panel instead of over the rows above.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: a chat or project title cut off by the row (its `scrollWidth` above its `clientWidth`, measured when the pointer enters the row or focus enters it) shows the full title in a `Tooltip` at the inline end of the row; a title that fits shows none. No native `title` attribute.
@@ -185,7 +185,7 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - The root is a `nav` named by `ariaLabel`; each group is a `ul` labelled by its heading (`aria-labelledby`).
 - A chat is a `button` named by its content in reading order: tag, title, description and end (`Locked`, `Working`, `Failed`, age), so the name holds every word the row shows (WCAG 2.5.3); the open one is `aria-current="page"`.
@@ -300,23 +300,4 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

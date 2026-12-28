@@ -140,7 +140,7 @@ One export per block in `packages/ui/package.json`, and one `.size-limit.json` b
 ## Authoring a section through the pipeline
 
 1. Read the section's page entry (`examples/<name>/site-*.json`, or the JSON in the request when the section is new): `props` → the Props table; nested shapes → exported types; interaction → local state. The spec decides the layout, composed from existing components.
-2. Write `.specs/<name>.md` from `.specs/_template.md`: `category: section`, `structure: monolithic`, `status: draft`, no `checksum`, no `figma:`; drop `## Sub-components`; Events and Slots tables are `_none_`; `## Usage` imports `@aziontech/ui/<name>`; the Constraints block verbatim. Then run `spec-validator`.
+2. Write `.specs/<name>.md` from `.specs/_template.md`: `category: section`, `structure: monolithic`, `status: draft`, no `checksum`, no `figma:`; drop `## Sub-components`; Events and Slots tables are `_none_`; `## Usage` imports `@aziontech/ui/<name>`; the Constraints section as the template has it (the link to `_constraints.md`). Then run `spec-validator`.
    - The spec parser reads the first `interface …Props {` block line by line: never inline an object type in `Props`, never name a helper type `*Props`.
    - `Motion & Animations: _none_` is only valid when the file carries no `transition-*` / `animate-*` at all; otherwise list each class, and each must exist in the catalog's animations.
 3. `/component-create <name>`: the export key is the flat `./<name>`; the template composes existing Azion UI components, as the spec says; there is no `figma:` block, so the Code Connect step is a documented skip.

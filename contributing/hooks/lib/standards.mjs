@@ -17,7 +17,7 @@ export const STANDARDS = [
       { surface: 'ci', by: 'check-authoring' },
       { surface: 'ci', by: 'check-spec-integrity' }
     ],
-    note: 'The spec is the contract: enforce-spec-exists blocks a component Write whose spec is missing, not approved, locked or edited after approval; check-spec-integrity runs the same lib/spec-integrity engine over every .specs/*.md in CI (approved or beyond, a shipped component stays implemented, body checksum matches).'
+    note: 'The spec is the contract: enforce-spec-exists blocks a component Write whose spec is missing, not approved, without the link to _constraints.md, carrying decision history or edited after approval; check-spec-integrity runs the same lib/spec-integrity engine over every .specs/*.md in CI (approved or beyond, a shipped component stays implemented, body checksum matches).'
   },
   {
     id: 'prop-vocabulary',
@@ -131,9 +131,10 @@ export const STANDARDS = [
     scope: 'ui',
     enforce: [
       { surface: 'ci', by: 'commitlint' },
-      { surface: 'ci', by: 'check-api-diff' }
+      { surface: 'ci', by: 'check-api-diff' },
+      { surface: 'ci', by: 'check-release-note' }
     ],
-    note: 'commitlint checks every commit and, on pull requests, the PR title (the squash commit release-please reads); check-api-diff fails a breaking public API change whose PR title has no "!" before the colon.'
+    note: 'commitlint checks every commit and, on pull requests, the PR title (the squash commit release-please reads); check-api-diff fails a breaking public API change whose PR title has no "!" before the colon; check-release-note fails a feat, fix or breaking change of what a published package ships that adds no file in release-notes/ and gives no "Release-note: none, <reason>" (never accepted for a breaking change), and any note without who it affects and what to do.'
   },
   {
     id: 'git-workflow',
@@ -156,10 +157,11 @@ export const STANDARDS = [
       { surface: 'write-time', by: 'validate-spec-compliance' },
       { surface: 'review', by: 'required-approval' },
       { surface: 'ci', by: 'check-authoring' },
+      { surface: 'ci', by: 'check-script-order' },
       { surface: 'ci', by: 'check-maintainability' },
       { surface: 'ci', by: 'check-duplication' }
     ],
-    note: 'Folder layout + defineOptions blocked by spec-compliance; <script setup> section order confirmed in review. check-maintainability fails a file, script block, function, line, prop or model count over the CODE_QUALITY.md 3.1 limits, so a component is split by feature into composables/, parts/ and lib/; check-duplication (jscpd) fails code copied between components or inside a block. Both run with no baseline.'
+    note: 'Folder layout + defineOptions blocked by spec-compliance; check-script-order fails a <script setup> whose imports, defineOptions, types, props, emits, models and slots are out of order, or whose defineExpose is not last, with no baseline (--fix orders the file); the order inside the rest is confirmed in review. check-maintainability fails a file, script block, function, line, prop or model count over the CODE_QUALITY.md 3.1 limits, so a component is split by feature into composables/, parts/ and lib/; check-duplication (jscpd) fails code copied between components or inside a block. Both run with no baseline.'
   },
   {
     id: 'props',
@@ -378,6 +380,16 @@ export const STANDARDS = [
       { surface: 'ci', by: 'visual' }
     ],
     note: "Rendered docs (rules, foundation skills, block guidelines, specs) label every example pair Do / Don't, colour its icons with --success-mark / --danger-mark, carry no task list and print no HTML comment: check-docs-markdown + apps/docs/test/content.test.ts (toolkit job) and the visual do-dont spec (contrast, light and dark). Skills (contributing/skills + skills/) and agents (contributing/agents + agents) carry conforming frontmatter (name==folder/filename, non-empty description, scope matching location; consumer skills azion-ui-* + status + last_updated) and no file-as-example refs. validate-authoring-docs blocks a new/edited doc write-time (exit 2); check-authoring-docs is the CI ratchet over all four populations; both share lib/authoring-docs-checks.mjs. Every component has one lean page in two renderings (package Markdown from build-llms.mjs, docs-site HTML plus the Markdown with examples inlined); the site serves its Markdown at the root in the package's llms/ layout (no /llms/ prefix) on https://design.azion.run, and the llms link tests fail an internal link that does not resolve. scope=ui: the standard about how the authoring/adoption bundle is shaped is DS-internal, even though the consumer skills it validates ship out."
+  },
+  {
+    id: 'review-reading',
+    kind: 'construction',
+    scope: 'ui',
+    enforce: [
+      { surface: 'ci', by: 'check-reading-list' },
+      { surface: 'review', by: 'required-approval' }
+    ],
+    note: 'contributing/skills/ui-craft/reading-list.json gives each kind of piece (component category, block group, example, demo, docs page) the 3 to 6 skills its ui-craft review reads and the questions it answers. check-reading-list fails a category or group without a row, a row that names a missing skill, a visual consumer skill no row reads, and a stale reading-list.md. The same script with --body (check:review-record) warns on a pull request whose text does not name what was read for the pieces it changes.'
   }
 ]
 

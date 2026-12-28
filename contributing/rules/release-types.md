@@ -5,6 +5,7 @@ paths:
   - 'CONTRIBUTING.md'
   - 'contributing/commands/pr-open.md'
   - 'contributing/commands/branch-create.md'
+  - 'release-notes/*.md'
 ---
 
 # Rule: release types — one single set of types across commitlint, release-please, CONTRIBUTING and commands
@@ -42,6 +43,22 @@ The list of accepted types and the type-to-release-effect mapping must be **iden
 - **`Release-As:` footer** overrides the computed version when an explicit version is required.
 - **The Release PR is the release.** Merging a `feat`/`fix` updates the pending Release PR; merging the Release PR bumps versions, tags, and triggers the `publish-*.yml` publish workflows via `release: published`.
 
+## A releasing change carries a release note
+
+A commit title is written for the changelog, not for the person who updates the package. So a `feat`,
+a `fix` or a breaking change that touches what a published package ships adds one file in
+[`release-notes/`](../../release-notes/README.md) with what changed, who it affects and what to do.
+`check:release-note` (the `release-note` gate, blocking on a pull request) asks for it and checks its
+format. At the release the notes are collected into `CHANGELOG.md`, the page `/product-ui/releases`
+and, on the next `pnpm sync:base`, the catalog the MCP reads.
+
+- **None needed:** when nobody who uses the package can notice the change, write
+  `Release-note: none, <reason>` in the commit message or in the pull request body. The reason is
+  required.
+- **Never for a breaking change:** it always has a note, and its `do:` says what to change.
+- **The version written ahead:** while a page in `apps/docs/content/releases/` has no date, an edit
+  to that page counts as the note.
+
 ## When adding, removing, or re-mapping a type
 
 Make the edits **in the same PR**:
@@ -56,6 +73,7 @@ Make the edits **in the same PR**:
 - Don't add a type to the commands or to commitlint without updating CONTRIBUTING and the other command in the same PR.
 - Don't document a bump release-please won't produce (the old `chore`/`docs`/`style`/`refactor`/`perf` → patch table died with semantic-release).
 - Don't title an API change `fix`: a new optional prop, event or slot is `feat`, a break of a GA part is `!` (`check:api-diff` fails it).
+- Don't write a note that repeats the commit title, or one that names files, issues or decisions: say what a person sees and does.
 - Don't re-add `hotfix` (or any alias of `fix`): a type whose name implies a release but never produces one is a trap; urgent fixes are `fix`.
 - Don't reference `.releaserc` files; they were deleted with #798.
 - Don't put a breaking change only in a commit footer of a multi-commit PR; put `!` in the PR title (squash merge).

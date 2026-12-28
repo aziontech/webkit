@@ -102,7 +102,7 @@ same on the issue (`gh issue comment`), and do nothing else.
 2. `return` → hand the findings to `spec-creator`, which revises the draft; spawn a **fresh**
    reviewer. Three returns on the same spec stop the run.
 3. `approve` → spawn `spec-validator` (`contributing/agents/spec-validator.md`, skill
-   `contributing/skills/spec-validate/SKILL.md`): schema, body, Constraints block,
+   `contributing/skills/spec-validate/SKILL.md`): schema, body, the link to `_constraints.md`,
    template-2 sections; it writes the checksum and flips `status: draft → approved`.
 4. Exit condition: `status: approved`, checksum matches, and
    `pnpm --filter @aziontech/ui run check:spec-template` passes.
@@ -163,13 +163,17 @@ here. A failure that also happens on the merge base goes in the PR as pre-existi
 
 ## Step 7 — `ui-craft` review (mandatory)
 
-1. Run `/ui-craft <file>` (`contributing/skills/ui-craft/SKILL.md`) on the component, each example, and
-   every block that imports it (`catalog.json#blocks[*].imports`). Output each child skill's
-   findings under its own heading.
-2. Fix every finding you can in the component and its examples (back to step 5, then step 6).
+1. Print the reading list of the changed files: `pnpm --filter @aziontech/ui check:reading-list --changed`. It
+   names, per kind of piece, the 3 to 6 skills to read and the questions to answer
+   (`contributing/skills/ui-craft/reading-list.json`). A new category needs its row there first.
+2. Run `/ui-craft <file>` (`contributing/skills/ui-craft/SKILL.md`) on the component, each example, and
+   every block that imports it (`catalog.json#blocks[*].imports`): read those skills, answer those
+   questions, and output each skill's findings under its own heading.
+3. Fix every finding you can in the component and its examples (back to step 5, then step 6).
    The blocks that import it are read-only: fix only a regression this change caused, and list
    every other finding with its reason. What stays open is listed with its reason.
-3. Exit condition: no open finding of severity "blocker"; the report is saved for the PR.
+4. Exit condition: every question is answered, no open finding of severity "blocker"; the report is
+   saved for the PR.
 
 ## Step 8 — Usage check
 
@@ -186,17 +190,20 @@ here. A failure that also happens on the merge base goes in the PR as pre-existi
 
 ## Step 9 — Pull request
 
-1. Commit by context (Conventional Commits, `feat(ui): <name>`), push, and open the PR with
+1. Write the release note, `release-notes/<name>.md` (`release-notes/README.md`): what changed, who
+   it affects and what to do. `check:release-note` fails a `feat`, `fix` or breaking change without it.
+2. Commit by context (Conventional Commits, `feat(ui): <name>`), push, and open the PR with
    `/pr-open` (`contributing/commands/pr-open.md`), body generated from `.github/pull_request_template.md`:
    - `Closes #<n>`, the spec path, the spec-reviewer checklist and verdict;
    - the gates table printed by `gates -- --profile branch`, the `check:change-scope` report and
      the results of the other step-6 commands;
    - "Pre-existing failures (not fixed here)": each gate that fails on the merge base too;
    - a `Budget-raise:` line when this component's own entry grows;
-   - the `ui-craft` report and the open findings;
+   - the `Read for <kind>: ...` lines (`pnpm --filter @aziontech/ui check:reading-list --changed --pr`), the
+     `ui-craft` report and the open findings;
    - the usage-check report;
    - the screenshot checklist (light, dark, RTL, mobile 320 px, wide 1920 px) with the images.
-2. The PR stays draft until the usage check passes. The head of design reviews; a rejection goes
+3. The PR stays draft until the usage check passes. The head of design reviews; a rejection goes
    back to step 3 or 5 with their comments, never to a human fix.
 
 ## Hands-off and other agents

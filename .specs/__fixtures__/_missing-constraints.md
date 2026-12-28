@@ -12,7 +12,7 @@ last_updated: 2026-05-22
 
 ## Purpose
 
-Fixture: the "Constraints — DO NOT" block is absent. spec-validator must reject.
+Fixture: the "Constraints — DO NOT" section, which links `_constraints.md`, is absent. spec-validator must reject.
 
 ## Props
 
@@ -47,7 +47,7 @@ Fixture: the "Constraints — DO NOT" block is absent. spec-validator must rejec
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus ring.
 

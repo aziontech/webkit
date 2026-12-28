@@ -6,7 +6,7 @@ review. A failure listed here does not block a PR on its own; a failure that is 
 
 Keep it current: add a row when a failure is seen twice and understood, remove the row in the
 commit that fixes it, and re-check every row before a release. The test environment (Vitest
-browser mode in real Chromium, unstyled DOM) is described in [`OVERVIEW_TESTS.md`](./OVERVIEW_TESTS.md)
+browser mode in real Chromium, unstyled DOM) is described in [`testing.md`](../rules/testing.md)
 and [`testing.md`](../rules/testing.md).
 
 All commands run from `packages/ui`:

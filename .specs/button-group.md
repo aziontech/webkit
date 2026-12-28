@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 15
 template: 2
-checksum: af64b4645fd1df8d390b7b66374da41934af7f643b430965727bd71ed73366bc
+checksum: ba632a73df3f391f998c212514d43a9ae11045613663c2c6d7174d73c68b007c
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # ButtonGroup — Component Spec
@@ -108,7 +108,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 | `visibleCount`  | `number`                              | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
 | `overflowLabel` | `string`                              | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
 
-`contained` is a public value of `variant` (decision F15-SP-6), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
+`contained` is a public value of `variant`.
 
 Item shapes: `{ id, label, icon, disabled?, disabledReason?, loading? }` (action, `type` omitted or `'icon-button'`), `{ type: 'toggle', id, label, icon, pressedIcon?, pressed?, disabled?, disabledReason? }`, `{ type: 'menu', id, label, icon, options: { id, label, disabled?, disabledReason? }[], disabled?, disabledReason? }`. `disabledReason` says why a disabled item or option is unavailable; it has no effect while the item is enabled.
 
@@ -151,7 +151,7 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - `role="toolbar"` with `aria-orientation="horizontal"` and a mandatory accessible name: `aria-label` (static or bound) or `aria-labelledby`. `azion-ui/require-accessible-name` flags a ButtonGroup with neither, and an empty name renders no `aria-label` attribute.
 - Keyboard map: one tab stop (the last focused item, else the first focusable); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; one of these keys pressed with `Alt`, `Ctrl` or `Meta` is left to the browser; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
@@ -200,32 +200,6 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 
 Justification: each example is the only one that shows its anatomy. Default is the `ghost` variant at `large`, WithOverflow is `outline` at `small`, so Contained is the only place `contained` appears: it changes the group's own frame (one box, dividers, no gap, no wrapping), which no button variant shows, and it is drawn at `medium`, so the three examples together cover the three variants and the three sizes. The overflow is a distinct anatomy the consumer must see.
 
-## Decisions and open questions
-
-- **Items as data, not slots.** The overflow menu re-renders hidden items as menu options, which needs their label, icon and state; a slot could not be moved into the menu.
-- **Explicit `visibleCount`, no automatic measuring.** Measuring widths would need a ResizeObserver loop and reflow on every resize; Cloudscape's group also keeps a fixed visible set. Open: automatic overflow by width.
-- **The consumer owns `pressed`.** Toggles emit the next state; the component stores none, so the source of truth stays in the page.
-- **Design source.** The toolbar of the console's function code editor: transparent icon buttons with tooltips in the panel header.
-
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

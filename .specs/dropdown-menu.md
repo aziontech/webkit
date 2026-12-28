@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 407e1d9c96f55bd24a034716ca5a5bae1855ccb4aa0d69721a6d5a3e5a891b96
+checksum: aee02e55ebf45c332accbf68f3abfcde1fd1d636792b90e307f20b143c4a3fb0
 created: 2026-06-26
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # DropdownMenu — Component Spec
@@ -319,7 +319,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 | ------------------------------- | ------------------- | ------------------------------------------------------------------- |
 | `--radius-md` (6px) | `var(--shape-card)` | The panel takes the card shape, like every overlay surface. |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: `focus-ring-inset` on every item; the trigger is the host control and keeps its own focus ring.
 - Keyboard map:
@@ -327,7 +327,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
   - On a sub-trigger: `ArrowRight` (`ArrowLeft` under rtl), `Enter` or `Space` opens the sub-menu and focuses its first enabled item.
   - Inside a sub-menu: `Down` / `Up` / `Home` / `End` move within it; `ArrowLeft` (`ArrowRight` under rtl) or `Esc` closes it and returns focus to its sub-trigger; `Enter` / `Space` activate; a printable character moves to the matching item (the same typeahead as the panel); `Tab` closes the whole menu and moves on to the control after the trigger (`Shift+Tab` leaves focus on the trigger). Every move scrolls the item it lands on into view. Tests: `dropdown-menu.test.ts` › sub-menus.
   - Inside the panel: `Down` / `Up` move between enabled options (wrap-around); `Home` / `End` jump to first/last enabled option; a printable character moves to the next enabled option whose label starts with it (typeahead: characters typed within 500 ms accumulate, a repeated character cycles); `Enter` / `Space` activate the focused option; `Esc` closes the panel and returns focus to the trigger; `Tab` closes the panel and lets focus proceed to the next focusable element after the trigger; `Shift+Tab` closes it and returns focus to the trigger. Tests: `dropdown-menu.test.ts` › keyboard map (spec).
-  - Header and footer regions (owner decision OD-1129-1): when the `header` slot holds a focusable control, the panel opens with focus on it instead of the first option (on a touch screen a text field there is skipped, since it would open the on-screen keyboard over the menu, A9-TCH-1). When the header, the list state or the `footer` holds focusable controls, `Tab` / `Shift+Tab` move between them and the list in panel order (header controls, the list, the list state's buttons, footer controls) and keep the panel open; entering the list focuses the active option, else the one last focused, else the first. `Tab` past the last region closes the panel and moves on past the trigger, `Shift+Tab` before the first closes it and returns focus to the trigger. In a text field of a region (a search input), `Down` / `Up` move the active option without moving focus: the option gets `data-highlighted` (the hover background) and the field's `aria-activedescendant` points at its `id`, like `Command`; `Enter` activates the active option; printable characters type into the field (no typeahead) and `Home` / `End` keep the caret. From a button in a region the arrows move focus into the list. `Esc` closes from any region and returns focus to the trigger. Tests: `dropdown-menu.test.ts` › header and footer regions (OD-1129-1).
+  - Header and footer regions: when the `header` slot holds a focusable control, the panel opens with focus on it instead of the first option (on a touch screen a text field there is skipped, since it would open the on-screen keyboard over the menu). When the header, the list state or the `footer` holds focusable controls, `Tab` / `Shift+Tab` move between them and the list in panel order (header controls, the list, the list state's buttons, footer controls) and keep the panel open; entering the list focuses the active option, else the one last focused, else the first. `Tab` past the last region closes the panel and moves on past the trigger, `Shift+Tab` before the first closes it and returns focus to the trigger. In a text field of a region (a search input), `Down` / `Up` move the active option without moving focus: the option gets `data-highlighted` (the hover background) and the field's `aria-activedescendant` points at its `id`, like `Command`; `Enter` activates the active option; printable characters type into the field (no typeahead) and `Home` / `End` keep the caret. From a button in a region the arrows move focus into the list. `Esc` closes from any region and returns focus to the trigger. Tests: `dropdown-menu.test.ts` › header and footer regions.
   - Nested overlays: the open panel joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` activating an option or pressing `Esc` closes only the menu; a pointer-down inside a higher layer (a `Select` list opened from the header slot) does not close the menu.
 - ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, with a single tab stop; the panel's `aria-labelledby` follows the control's `id`; the `role="menu"` element wraps only the groups and options, and the optional header and footer slots (search fields, footers with buttons) sit beside it inside the floating panel, because a `menu` may own only menu items, groups and separators (`aria-required-children`); each group uses `role="group"` + `aria-labelledby` pointing at its label id (when `label` is set); each option uses `role="menuitem"`, `aria-disabled` mirrors `disabled`; a selected option is `role="menuitemradio"` with `aria-checked="true"` and a visible check mark; `type="checkbox"` / `type="switch"` / `type="radio"` options are `menuitemcheckbox` / `menuitemcheckbox` / `menuitemradio` with `aria-checked` mirroring `selected` (the switch drawing is `aria-hidden`, never a second control); a sub-trigger is a `menuitem` with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`, and its sub-panel is a `role="menu"` labelled by it. The check and chevron glyphs are `aria-hidden`. Options are `tabindex="-1"` (roving focus through the arrows), so `Tab` leaves the menu, or moves to the header, list-state and footer controls when the panel has them; every option carries an `id` so a header search field can point `aria-activedescendant` at the active one. While closed, a menu attaches no `document` listener; the outside-`mousedown` listener lives only while the panel is open.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state (validated via `--text-disabled` token).
@@ -385,23 +385,4 @@ Labels come from the consumer (`label` props, `items` and slots); the one built-
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export and the root `package.json` main/module point at `index.ts`, `types` at `index.d.ts`. Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

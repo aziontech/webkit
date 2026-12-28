@@ -4,9 +4,9 @@ category: input
 structure: composition
 status: implemented
 spec_version: 19
-checksum: 55416ea5aa954a8a40f1b7d8b379d3fb258adda782b4316c8d8ccbb65edbe6ce
+checksum: 7bd5a9205d9e63408cd205902708fd6577abd1d6e0b9b1c43eb0a391e5691951
 created: 2026-11-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Field — Component Spec
@@ -134,7 +134,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
   - Props: `hint` (`string`, default `''`): short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Clicking the glyph never toggles or focuses the labelled control.
   - Events: _none_.
   - Slots: `default`: label text, or a horizontal `Field` for a choice card.
-- `field-description/field-description.vue`: guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`, in the same one-line box as the error icon, so it sits on the first line) → `disabled` (`--text-muted`, no glyph) → `invalid` (`--text-danger`, only when no `Field.Error` is mounted) → `helper` (`--text-muted`). The lock marks a value that can never be edited here (owner decision OD-1129-6): a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
+- `field-description/field-description.vue`: guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`, in the same one-line box as the error icon, so it sits on the first line) → `disabled` (`--text-muted`, no glyph) → `invalid` (`--text-danger`, only when no `Field.Error` is mounted) → `helper` (`--text-muted`). The lock marks a value that can never be edited here: a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
   - Props: _none_. Events: _none_. Slots: `default`.
 - `field-error/field-error.vue`: validation message in `--text-danger` led by an `az az-circle-alert` icon (`aria-hidden`, test id `${testId}__icon`) held in a box one line tall (`h-lh`), so the icon is centred on the first line of the message and stays there when it wraps, `--spacing-2xs` from the text, with `role="alert"`; registers its id with the Field, and while it is mounted the Field counts as invalid (the control gets `aria-invalid`) even when the `invalid` prop is not set.
   - Props: _none_. Events: _none_. Slots: `default`.
@@ -228,11 +228,11 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | -------------- | ------------------- | --------- |
 | —              | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the control keeps its own ring; a choice card shows `has-[:focus-visible]:ring-2 ring-(--ring-color) ring-offset-1 ring-offset-(--bg-canvas)` around the whole card.
 - Keyboard map: the Field adds no keys; `Tab` reaches the control, and clicking `Field.Label` focuses or toggles it.
-- ARIA: root `role="group"`; `Field.Label` `for`: control `id`; control `aria-describedby`: every mounted `Field.Description` and `Field.Error` id; control `aria-invalid` when the Field is `invalid` or a `Field.Error` is mounted; `required` / `aria-required` when it is `required`; `Field.Error` `role="alert"`; `Field.Set` is a native `fieldset` named by its `legend`; the `*` is `aria-hidden`; a control whose role cannot take `aria-required` (DatePicker, DateRangePicker, FileDropzone, TagEditor) adds `requiredTextId` to its `aria-describedby`, so a required Field with no `Field.Label` (a `Field.Title` or an outside label) points at no missing id (REQ-1, R4-BA-2).
+- ARIA: root `role="group"`; `Field.Label` `for`: control `id`; control `aria-describedby`: every mounted `Field.Description` and `Field.Error` id; control `aria-invalid` when the Field is `invalid` or a `Field.Error` is mounted; `required` / `aria-required` when it is `required`; `Field.Error` `role="alert"`; `Field.Set` is a native `fieldset` named by its `legend`; the `*` is `aria-hidden`; a control whose role cannot take `aria-required` (DatePicker, DateRangePicker, FileDropzone, TagEditor) adds `requiredTextId` to its `aria-describedby`, so a required Field with no `Field.Label` (a `Field.Title` or an outside label) points at no missing id.
 - Contrast ≥4.5:1 for label, description and error text in every tone, including disabled.
 - `motion-reduce:transition-none` on the choice card transition.
 - Touch target: the whole choice card is the target; a horizontal Field's label extends the control's target.
@@ -256,23 +256,4 @@ The field's examples live in `packages/ui/examples/field/` and render on the doc
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

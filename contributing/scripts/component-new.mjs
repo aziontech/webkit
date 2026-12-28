@@ -92,7 +92,7 @@ export function fixPrompt(runId, failures) {
   ].join('\n')
 }
 
-export function prBody(request, gates, usage) {
+export function prBody(request, gates, usage, read = '') {
   return [
     `Closes #${request.number}`,
     '',
@@ -104,6 +104,7 @@ export function prBody(request, gates, usage) {
     '| --- | --- |',
     ...gates.map((gate) => `| \`${gate.command}\` | ${gate.ok ? 'pass' : 'fail'} |`),
     '',
+    ...(read ? ['## `ui-craft` review', '', read, ''] : []),
     '## Usage check',
     '',
     usage,
@@ -208,7 +209,7 @@ function run(command, args, opts = {}) {
 
 const HANDOFF_FILE = 'handoff.json'
 const PATCH_FILE = 'change.patch'
-const PUBLISHABLE = ['.specs/', 'packages/ui/', 'apps/visual/baselines/']
+const PUBLISHABLE = ['.specs/', 'packages/ui/', 'apps/visual/baselines/', 'release-notes/']
 const NOT_PUBLISHABLE = ['packages/ui/scripts/', 'packages/ui/vitest', 'packages/ui/eslint']
 
 function writeHandOff(dir, record, patch) {
@@ -392,7 +393,9 @@ function publish(request, options, steps, logs, { gates, usagePrompt }) {
   }
   if (ids.includes('pr')) {
     const body = join(logs, `${options.runId}.pr.md`)
-    writeFileSync(body, prBody(request, gates, usage))
+    const list = ['packages/ui/scripts/check-reading-list.mjs', '--changed', '--pr']
+    const read = run('node', list, { env: checkEnv() })
+    writeFileSync(body, prBody(request, gates, usage, read.ok ? read.output.trim() : ''))
     const args = ['pr', 'create', '--draft', '--base', steps.base, '--title', title]
     if (!run('gh', [...args, '--body-file', body], { env: publishEnv() }).ok) {
       return stop(request, options, 'pr', 'gh pr failed')

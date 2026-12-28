@@ -45,7 +45,7 @@
     },
     "status": {
       "type": "string",
-      "enum": ["draft", "approved", "implemented", "locked"]
+      "enum": ["draft", "approved", "implemented"]
     },
     "spec_version": {
       "type": "integer",
@@ -112,7 +112,7 @@
   "allOf": [
     {
       "if": {
-        "properties": { "status": { "enum": ["approved", "implemented", "locked"] } },
+        "properties": { "status": { "enum": ["approved", "implemented"] } },
         "required": ["status"]
       },
       "then": {

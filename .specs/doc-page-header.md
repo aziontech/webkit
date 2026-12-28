@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 11
-checksum: 37b32f22634477943e47bce251f9d6bee9f3898fac0e2fe4c9bd64354547b7de
+checksum: 1df5876c6085b9d692fec3328ce86e3213d160e11d594764a1c1fd5db259f4ac
 created: 2026-08-22
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # DocPageHeader — Component Spec
@@ -135,7 +135,7 @@ A component page with previous / next arrows on the title's line: the title keep
 - The rules between entries render from `md` up only. Below that the line wraps per entry, and a rule at the end of a wrapped line has nothing after it.
 - Without the `actions` slot the title region is as before: the `h1` (or the `title` slot) takes the line and wraps. With `title-trailing` filled and no `actions`, the region is a wrapping row (`data-trailing`): the name, then the trailing content `--spacing-sm` after it, moving under the name when the line is too narrow.
 - `title-trailing` renders in its own wrapper (`${testId}__title-trailing`, `shrink-0`) outside the title scroller, so it is never scrolled, clipped or faded. With `actions` filled, the row holds the scroller, the trailing wrapper and the actions, in that order, `--spacing-sm` apart: the scroller sizes to its title (`flex-initial`) and only shrinks when the line is full, so on a wide screen the trailing content sits right after the name, and on a phone it stays pinned at the strip's end, before the actions, while the name scrolls under it. The actions sit at the line's end (`ms-auto`, plus `--spacing-2xs`), never shrink, and keep `--spacing-md` from the content before them.
-- With the `actions` slot filled, the title region and the actions share ONE line at every width, phone included (decision OD-1217-9). The actions sit at the line's end at their natural width and never shrink (`shrink-0`); the title region sits in a scroller (`data-slot="doc-page-header-title"`, `min-w-0 flex-initial`, `overflow-x-auto`, `whitespace-nowrap`, no visible scrollbar, `py-(--spacing-2xs)` with an equal negative block margin so the descenders of a line-height-1 heading are not clipped while the row keeps its height) that keeps the built-in `h1` or the `title` slot on one line and scrolls it sideways when it does not fit, passing under the actions' edge.
+- With the `actions` slot filled, the title region and the actions share ONE line at every width, phone included. The actions sit at the line's end at their natural width and never shrink (`shrink-0`); the title region sits in a scroller (`data-slot="doc-page-header-title"`, `min-w-0 flex-initial`, `overflow-x-auto`, `whitespace-nowrap`, no visible scrollbar, `py-(--spacing-2xs)` with an equal negative block margin so the descenders of a line-height-1 heading are not clipped while the row keeps its height) that keeps the built-in `h1` or the `title` slot on one line and scrolls it sideways when it does not fit, passing under the actions' edge.
 - The scroller is a private part (`parts/`, not exported) that the root renders only while the `actions` slot is filled. Its first child is the title content, sized to its text (`w-max`), so a longer or shorter title resizes it.
 - `data-overflow-end` on the scroller while text is hidden past its inline end edge; `data-overflow-start` while it is scrolled away from its inline start. Measured in script (`scrollWidth` against `clientWidth`, and the scroll position) through the shared `useScrollEdges` composable, called in the part's own setup: its `ResizeObserver` watches the scroller and the `w-max` title content, and is created when the part mounts and removed on scope dispose when it unmounts. A hidden run of 4 px or less counts as none, so a title that fits to the pixel never fades.
 - If the `actions` slot is filled only after the header mounted, the part mounts then and starts measuring; if the slot empties, the part unmounts, its observer is disconnected and the title wraps again.
@@ -171,7 +171,7 @@ _none_
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: inherited from `Breadcrumb`, `Button` and `Tooltip`; the title scroller, while it is focusable, draws `focus-ring-inset` (it sits flush with the line, so an outer ring would be clipped) and draws its mask only while it is not focused (`not-focus-visible:`), because the mask would fade the ring over the faded edges; the ring then marks the scroller's edges, and the fade returns on blur.
 - Keyboard map: `Tab` reaches the breadcrumb links, then the title scroller only while its title overflows (`tabindex="0"` then, no `tabindex` otherwise, so a title that fits is not a tab stop), then the `actions` controls, then each meta-line entry in reading order; on the focused scroller `ArrowLeft` / `ArrowRight` scroll the title natively, so a keyboard reader reaches the hidden end (WCAG 2.1.1, axe `scrollable-region-focusable`); there is no key handler, and `Home` / `End` are not part of the map (on a sideways-only scroller they scroll the page, not the title). The scroller has no role and no name of its own: it holds the `h1`, which names itself, and it is not a landmark. A `tip` opens on focus, not on hover alone, so a definition is never pointer-only. The separators are `aria-hidden`: three announced separators on the way to three controls is noise.
@@ -196,7 +196,7 @@ _none_
 - Container queries: none; the title's line holds one row at every width once `actions` is filled.
 - Narrow (≤ 640 px): the title and the actions stay on one line; a title too long for it scrolls sideways and fades at its edges instead of wrapping. The `title-trailing` content stays on that line too, pinned before the actions, so a status such as Preview is always in view. Without `actions` the title wraps as before. The meta line wraps per entry below `md`, as before.
 - Touch: the scroller pans with a finger; the hidden scrollbar is never the only way to reach the text, because the fade marks that more text is there. The `actions` controls keep their own 44 px coarse-pointer targets.
-- Reflow: no horizontal page scroll at 320 px and 200 % zoom (WCAG 1.4.10); the title's sideways scroll stays inside its own scroller. A one-line page title that scrolls sideways is the owner's decision OD-1217-9, not an exception WCAG grants; the reader still gets the whole title without scrolling it: the `h1` text is read whole by assistive technology, the page's document title carries it, and the breadcrumb's last crumb names the same page. Without the `actions` slot the title wraps, as before.
+- Reflow: no horizontal page scroll at 320 px and 200 % zoom (WCAG 1.4.10); the title's sideways scroll stays inside its own scroller. A one-line page title that scrolls sideways is a design choice, not an exception WCAG grants; the reader still gets the whole title without scrolling it: the `h1` text is read whole by assistive technology, the page's document title carries it, and the breadcrumb's last crumb names the same page. Without the `actions` slot the title wraps, as before.
 
 ## Performance
 
@@ -218,23 +218,4 @@ _none_
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

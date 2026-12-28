@@ -2,7 +2,7 @@
 name: ui-craft
 description: Contributor review gate for Azion UI itself — required on every new or changed component, example and block before its PR opens. Umbrella for UI taste and PRO UX on @aziontech/ui. Explains the 3 principles and the non-negotiable rules, then routes to the focused skills — mechanics (usage), structure (ux-heuristics, ui-states, form, create-surface, errors, tables, lists, navigation, microcopy), layout (the page container system), foundation (quick-cleanup), cross-cutting quality (theming-dark-mode, data-viz), polish (motion-polish, final-polish), verification (ui-verify), and adoption.
 status: active
-last_updated: 2026-12-19
+last_updated: 2026-12-28
 scope: ui
 enforced_by: [review]
 ---
@@ -20,7 +20,7 @@ that owns the detail.
 
 **Audience: people and agents developing Azion UI.** It lives in `contributing/skills/` and does not ship to
 consuming projects (they start from `azion-ui-usage`). Every new or changed component, example or block
-runs the full progression below before its PR opens; the findings go into the PR description. The
+runs the review below before its PR opens; the findings go into the PR description. The
 child skills are the consumer skills at the repository root: read them from `skills/azion-ui-<name>/SKILL.md` (the route `/azion-ui-states` is
 `skills/azion-ui-states/SKILL.md`). A changed component's review covers every block that imports
 it: find them with `grep -rl "@aziontech/ui/<name>" packages/ui/blocks`. On those blocks the review is read-only:
@@ -41,17 +41,27 @@ block (rule `azion-ui-sections`).
 
 - `/ui-craft`: apply the principles below to all UI work in this conversation and route to the
   right child skill for the task at hand.
-- `/ui-craft <file>`: run the progression as a review (mandatory for a new or changed component,
-  example or block): mechanics (`/azion-ui-usage`), then structure (`/azion-ui-ux-heuristics` →
-  `/azion-ui-states` → `/azion-ui-form` → `/azion-ui-create-surface` → `/azion-ui-errors` →
-  `/azion-ui-tables` → `/azion-ui-lists` → `/azion-ui-navigation` → `/azion-ui-layout` →
-  `/azion-ui-microcopy`), then
-  foundation (`/azion-ui-quick-cleanup`), then
-  cross-cutting quality (`/azion-ui-theming-dark-mode`, `/azion-ui-data-viz`), then polish
-  (`/azion-ui-motion-polish` → `/azion-ui-final-polish`), then verify (`/azion-ui-verify`). Output each
-  child skill's findings under its own heading. On a small component that draws no screen (an
-  inline atom, a tag), skip the "Start here" block search and every child skill that cannot apply,
-  with one line each saying why, and check numbers that sit in a column for `tabular-nums`.
+- `/ui-craft <file>`: run the review of one piece (mandatory for a new or changed component,
+  example or block):
+  1. Print what to read: `pnpm --filter @aziontech/ui check:reading-list --changed` for the files the branch
+     changed, or `node packages/ui/scripts/check-reading-list.mjs --kind component/chart` for one
+     kind. It comes from [`reading-list.json`](reading-list.json), shown as a page in
+     [`reading-list.md`](reading-list.md): 3 to 6 skills per kind of piece, and the questions the
+     review answers.
+  2. Read every skill of the row, and only those. The row is the least you read: when the piece
+     holds something another skill covers (a card with a chart), read that skill too.
+  3. Answer every question of the row, for the piece and each of its examples or variants.
+  4. Put the findings in the pull request under one heading per skill, in the order of the
+     progression below, with the `Read for <kind>: ...` line of each kind (the command prints it
+     with `--changed --pr`). `check:review-record` looks for that line.
+
+  On a component that draws no screen (an inline atom, a tag), skip the "Start here" block search.
+
+A skill outside the row is not a rule that stopped counting: the non-negotiable rules below, the
+questions every kind answers and the gates hold for every piece.
+[`reading-list.md`](reading-list.md#what-each-kind-does-not-read-and-why) says which kinds no
+longer read each skill and why. A new component category or block group needs its row in the same
+pull request ([`review-reading`](../../rules/review-reading.md)).
 
 ## The 3 principles
 
@@ -146,7 +156,9 @@ every block and demo, and each overlay and list component's browser test covers 
 
 ## The progression — route by phase
 
-Run roughly in this order; polish amplifies a sound structure, it can't rescue a broken one.
+Review in this order; polish amplifies a sound structure, it can't rescue a broken one. Read only
+the skills in the reading list of the piece's kind: this table gives their order and what each one
+is for.
 
 | Phase      | Goal                                                                                                                                      | Skill                         |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
@@ -178,7 +190,8 @@ Run roughly in this order; polish amplifies a sound structure, it can't rescue a
 
 ## Definition of Done
 
-- [ ] The right child skill ran for the task (structure before polish).
+- [ ] Every skill in the reading list of the piece's kind was read (structure before polish), every
+      question was answered, and the PR names what was read.
 - [ ] Every component is from `@aziontech/ui`; every visual value is a token.
 - [ ] Structure is sound (states, feedback, a11y) before any polish or delight was added.
 - [ ] Every filter sits above everything it changes and changes nothing above it (rule

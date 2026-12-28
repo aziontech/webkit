@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 12
 template: 2
-checksum: a6435d64e2c011163e5d616a5e27c77cbaca4ae542053c634b9e29a4f0d077e2
+checksum: 3c28729e977ab5295f6345bda0ebe414217b8103c338d2afe6c4683311e8f10b
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # CardList — Component Spec
@@ -101,7 +101,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states: precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is as tall as the two placeholder rows for `loadingFields`, and at least 15rem (`--card-list-state-height` on the root), and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). The states render through the shared `ListState` part at `size="medium"` (test id `__state`, so `__state__loading`, `__state__error`, `__state__retry`, `__state__empty`), the list state contract every Azion UI list follows: the placeholder cards sit in its `loading` slot, and it announces each state through the page announcer. Empty (no data) draws ListState's neutral block (`az-layout-grid`, `cardList.emptyTitle`, `cardList.emptyDescription`), or the `empty` slot through ListState's `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to ListState's danger block (`role="none"`, announced through the page announcer) with `cardList.errorTitle` as `errorTitle`, the `error` message and a secondary Try again button that emits `retry`, shown while the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states: precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is as tall as the two placeholder rows for `loadingFields`, and at least 15rem (`--card-list-state-height` on the root), and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails. The states render through the shared `ListState` part at `size="medium"` (test id `__state`, so `__state__loading`, `__state__error`, `__state__retry`, `__state__empty`), the list state contract every Azion UI list follows: the placeholder cards sit in its `loading` slot, and it announces each state through the page announcer. Empty (no data) draws ListState's neutral block (`az-layout-grid`, `cardList.emptyTitle`, `cardList.emptyDescription`), or the `empty` slot through ListState's `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to ListState's danger block (`role="none"`, announced through the page announcer) with `cardList.errorTitle` as `errorTitle`, the `error` message and a secondary Try again button that emits `retry`, shown while the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -129,7 +129,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 | -------------- | ------------------- | --------- |
 | —              | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: owned by the checkbox, the radio and the links in the header slot.
 - Keyboard map: `Tab` moves through the select-all, each card's control and its content; `Space` toggles a control. In single mode the radios are one group with one tab stop: arrow keys move the selection from card to card (the APG radio group).
@@ -181,23 +181,4 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

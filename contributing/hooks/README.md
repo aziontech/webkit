@@ -61,7 +61,9 @@ Blocks the **first** `Write` that creates a new `.vue` under `packages/ui/src/co
 PreToolUse hook on `Write` of any `packages/ui/src/components/<category>/<name>/<file>.vue`. Blocks when:
 
 - `.specs/<name>.md` is missing.
-- The spec's `status` is not `approved` or `implemented` (drafts cannot drive code generation; locked specs require a `spec_version` bump).
+- The spec's `status` is not `approved` or `implemented` (drafts cannot drive code generation).
+- The spec does not link `.specs/_constraints.md`, or carries a pasted copy of its list.
+- The spec carries decision history: a decision, open-question or review section, a decision or audit code, or a credit to who decided.
 - The body sha256 does not match the frontmatter `checksum` (tamper detection).
 - The spec is on `template: 2` (or was created on or after 2026-11-12) and one of `## Internationalization`, `## Right-to-left`, `## Responsive`, `## Performance` is missing, empty, `TBD` or still a template placeholder (`templateSectionErrors` in [`lib/spec.mjs`](./lib/spec.mjs); the CI twin is `pnpm --filter @aziontech/ui run check:spec-template`).
 

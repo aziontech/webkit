@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: ad7f540f73be22a38318e98b097392f5e27fffcf7c5b39024a3652de3b1e7e5b
+checksum: 548ebbd006ad205f84f8707802da12452c03b933a2f41fa56a0eb8caebbfc3b3
 created: 2026-12-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # CollectionControls — Component Spec
@@ -160,7 +160,7 @@ _none_ (the Refresh spinner is owned by `icon-button`, the dialog motion by `col
 | -------------- | ------------------- | --------- |
 | —              | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
 - Keyboard map: `Tab` moves through the leading control, the filter, Refresh, Download, the trailing controls and the preferences (or Columns, then View settings), in that order; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions, the preferences dialog, the Columns menu or the View settings popover (owned by them); the Columns menu moves with the arrow keys and toggles with `Enter`/`Space` (owned by `dropdown-menu`).
@@ -217,7 +217,7 @@ _none_ (the Refresh spinner is owned by `icon-button`, the dialog motion by `col
 
 ## Performance
 
-- Bundle budget: the `collection-controls` entry in `.size-limit.json` (`entryOnly`). The entry holds the filter, Refresh and Download; the preferences dialog (`collection-preferences`, with its dialog and drawer) and the two menus each load in their own lazy chunk, only for the `preferencesType` in use, behind a still trigger of the same size and name, so the row never shifts (decision F13-RF-INT-6).
+- Bundle budget: the `collection-controls` entry in `.size-limit.json` (`entryOnly`). The entry holds the filter, Refresh and Download; the preferences dialog (`collection-preferences`, with its dialog and drawer) and the two menus each load in their own lazy chunk, only for the `preferencesType` in use, behind a still trigger of the same size and name, so the row never shifts.
 - Runtime budget: none: the row renders four controls; the filtered property list is one `computed`.
 - Heavy parts: the preferences dialog, the Columns menu and View settings load lazily (`defineClientLazy`): the server and the first client render draw the still trigger, and the real one replaces it once its chunk arrives; the tooltip loads lazily.
 
@@ -232,23 +232,4 @@ _none_ (the Refresh spinner is owned by `icon-button`, the dialog motion by `col
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

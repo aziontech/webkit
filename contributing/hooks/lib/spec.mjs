@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { COMPONENT_CATEGORIES } from './component-categories.mjs'
 
 const STRUCTURES = ['monolithic', 'composition']
-const STATUSES = ['draft', 'approved', 'implemented', 'locked']
+const STATUSES = ['draft', 'approved', 'implemented']
 const KEBAB_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
 const TEMPLATE_VERSIONS = [1, 2]
 const STABILITIES = ['preview', 'ga']
@@ -91,7 +91,7 @@ export function validateFrontmatter(fm) {
     errors.push('spec_version: must be integer >= 1')
   if (!isIsoDate(fm.created)) errors.push('created: must be YYYY-MM-DD')
   if (!isIsoDate(fm.last_updated)) errors.push('last_updated: must be YYYY-MM-DD')
-  if (['approved', 'implemented', 'locked'].includes(fm.status)) {
+  if (['approved', 'implemented'].includes(fm.status)) {
     if (!/^[a-f0-9]{64}$/.test(fm.checksum ?? '')) {
       errors.push(`checksum: must be sha256 (64 hex) when status is ${fm.status}`)
     }
@@ -295,7 +295,13 @@ export function bodyChecksum(body) {
   return sha256(body.replace(/\r\n/g, '\n'))
 }
 
-// ---- Constraints block ----
+// ---- Constraints ----
+
+export const CONSTRAINTS_FILE = '_constraints.md'
+const CONSTRAINTS_HEADING = 'Constraints — DO NOT'
+export const CONSTRAINTS_PATH = fileURLToPath(
+  new URL(`../../../.specs/${CONSTRAINTS_FILE}`, import.meta.url)
+)
 
 const CANONICAL_CONSTRAINTS = [
   'Do not add props beyond the Props table',
@@ -307,21 +313,92 @@ const CANONICAL_CONSTRAINTS = [
   'class presets in JavaScript',
   'inherit artifacts as-is',
   'Figma references to examples',
+  'Do not add examples beyond',
   'TOKENS.md',
   'COMPONENT_REQUIREMENTS',
-  '`structure`',
+  '.github/workflows',
+  'Object.assign',
+  'Do not change `structure`',
   'Do not create files outside the paths declared by your task',
+  'Do not run `git` commands',
   'BLOCKED'
 ]
 
-export function constraintsBlockHasCanonicalBullets(body) {
-  const section = getSection(body, 'Constraints — DO NOT')
-  if (!section) return { ok: false, missing: ['section absent'] }
-  const missing = []
-  for (const phrase of CANONICAL_CONSTRAINTS) {
-    if (!section.includes(phrase)) missing.push(phrase)
-  }
-  return { ok: missing.length === 0, missing }
+/** Canonical rules absent from the text of .specs/_constraints.md, the one copy of the constraints. */
+export function missingCanonicalConstraints(text) {
+  return CANONICAL_CONSTRAINTS.filter((phrase) => !text.includes(phrase))
+}
+
+const bulletKeys = (text) =>
+  text
+    .split('\n')
+    .filter((line) => /^\s*[-*] /.test(line))
+    .map((line) => line.trim().slice(2, 24).toLowerCase())
+
+/**
+ * A spec points at .specs/_constraints.md from its Constraints section and never carries a copy of
+ * the list. Bullets of its own (a limit of that one component) are allowed. Returns error strings.
+ */
+export function constraintsReferenceErrors(body) {
+  const section = getSection(body, CONSTRAINTS_HEADING)
+  if (section === null) return [`## ${CONSTRAINTS_HEADING}: section missing`]
+  const text = stripComments(section)
+  const errors = []
+  if (!/\]\((?:\.\.\/)?_constraints\.md\)/.test(text))
+    errors.push(
+      `## ${CONSTRAINTS_HEADING}: must link [\`${CONSTRAINTS_FILE}\`](${CONSTRAINTS_FILE})`
+    )
+  const shared = existsSync(CONSTRAINTS_PATH)
+    ? new Set(bulletKeys(readFileSync(CONSTRAINTS_PATH, 'utf-8').split(/^## The list$/m)[1] ?? ''))
+    : new Set()
+  const pasted = bulletKeys(text).filter((key) => shared.has(key))
+  if (pasted.length)
+    errors.push(
+      `## ${CONSTRAINTS_HEADING}: ${pasted.length} bullet(s) copied from ${CONSTRAINTS_FILE} ("${pasted[0]}…"); keep only the link`
+    )
+  return errors
+}
+
+// ---- History: decisions, open questions and internal codes ----
+
+const HISTORY_HEADING =
+  /^#{2,4} (?:.*\b)?(?:Decisions?|Open (?:questions?|points?|items?)|Spec review|Change ?log|History)\b.*$/gim
+const INTERNAL_CODE =
+  /(?<![\w/.#-])(?!(?:UTF|UTC|ISO|SHA|AES|RSA|MD|RFC|HTTP|GPT|BCP|WCAG|ARIA|CVE|MPEG|EC|IPV)-)[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[A-Z]*\d+[a-z]?(?![\w-])/g
+const DECISION_CREDIT =
+  /\b(?:owner|lead)(?:'s)? (?:decision|direction|request|delegation|call|review)\b|\((?:decided|owner,? 20\d\d)|\bdecisions? [A-Z][A-Z-]*\d/gi
+const REGISTER_PATH = fileURLToPath(new URL('../../docs/DECISIONS.md', import.meta.url))
+
+let registerIds
+function decisionIds() {
+  if (registerIds) return registerIds
+  const text = existsSync(REGISTER_PATH) ? readFileSync(REGISTER_PATH, 'utf-8') : ''
+  registerIds = new Set(
+    [...text.matchAll(/^\| ([A-Z]{2,}\d{2,}) \|/gm)].map((m) => m[1]).filter((id) => id.length > 3)
+  )
+  return registerIds
+}
+
+/**
+ * A spec says what the component is; why it is so lives in contributing/docs/DECISIONS.md. Flags a
+ * decision, open-question or review section, a decision or audit code, and a credit to who decided.
+ * Code fences, inline code and comments are not read, so a literal such as `AB-12` goes in backticks.
+ */
+export function historyErrors(body) {
+  const text = stripComments(body).replace(/^```[\s\S]*?^```/gm, '')
+  const errors = (text.match(HISTORY_HEADING) ?? []).map(
+    (heading) => `history section "${heading}"`
+  )
+  const prose = text.replace(/`[^`\n]*`/g, '``')
+  const ids = decisionIds()
+  const codes = [
+    ...(prose.match(INTERNAL_CODE) ?? []),
+    ...(prose.match(/\b[A-Z]{2,}\d{2,}\b/g) ?? []).filter((word) => ids.has(word))
+  ]
+  for (const code of new Set(codes)) errors.push(`internal code ${code}`)
+  for (const credit of new Set(prose.match(DECISION_CREDIT) ?? []))
+    errors.push(`decision credit "${credit}"`)
+  return errors
 }
 
 // ---- Spec lookup from a .vue path ----

@@ -7,7 +7,7 @@ This document is the **map of the whole system**, in two parts:
 - **[Part 2 — Implementation](#part-2--implementation)**: how a product team _adopts and
   uses_ Azion UI — one `init`, then guided (MCP + docs) and enforced (lint + CI) usage.
 
-Both parts run on the same **rule system**: 28 standards, each one a rule document paired
+Both parts run on the same **rule system**: 29 standards, each one a rule document paired
 with a blocking gate. Rules are scoped **`general`** (they apply to any Vue codebase and
 ship to consumer projects) or **`ui`** (internal to authoring the design system). The
 [roadmap](#roadmap--the-standards-pack) is to extract the `general` set into a standalone
@@ -41,7 +41,7 @@ exists so the standard is applied _by construction_, not remembered by disciplin
 | # | Stage | Trigger | Output | Blocks when |
 | --- | --- | --- | --- | --- |
 | 1 | Specify | `/spec-create <name>` | `.specs/<name>.md` (`status: draft`) | — |
-| 2 | Approve | `spec-validate` | `status: approved` + body checksum | schema/Constraints invalid |
+| 2 | Approve | `spec-validate` | `status: approved` + body checksum | schema or constraints invalid |
 | 3 | Generate | `/component-create <name>` | `.vue` + exports + test + examples + Code Connect | spec missing/tampered, any phase fails |
 | 4 | Write-time gates | every `Write`/`Edit` | approved or `exit 2` | off-token, off-spec, phantom import, missing test |
 | 5 | PR + CI | `/branch-create` + `/pr-open` | PR to the base branch | any governance job fails |
@@ -71,18 +71,20 @@ validated against [`.specs/_schema.json`](../../.specs/_schema.json). It declare
   [event-payloads](../rules/event-payloads.md)).
 - **Tokens & Motion tables** — every visual decision mapped to a theme token (list_tokens in the Azion UI MCP) or a
   catalogued `animate-*` utility (each motion class paired with `motion-reduce:`).
-- **Constraints block** — verbatim from the template; altering it fails validation.
+- **Constraints**: one line that links [`.specs/_constraints.md`](../../.specs/_constraints.md), the single copy
+  every spec and every sub-agent prompt uses. A spec without the link, or with a pasted copy, fails.
+- **No history**: a spec says what the component is. Decision sections, open questions, review notes and
+  decision codes fail; the reason goes in [`DECISIONS.md`](DECISIONS.md).
 
 **Status lifecycle**
 
 ```
-draft ──spec-validate──▶ approved ──/component-create──▶ implemented ──(freeze)──▶ locked
+draft ──spec-validate──▶ approved ──/component-create──▶ implemented
 ```
 
 - `draft` — editable; cannot drive code generation.
 - `approved` — validated; `checksum = sha256(body)` written. Code may be generated.
 - `implemented` — the component exists; re-runs allowed for follow-up edits.
-- `locked` — changes require an explicit `spec_version` bump.
 
 **Figma is an input, not an authority** — per
 [migration](../rules/migration.md), Figma variables/regions/states are
@@ -93,7 +95,7 @@ is recorded as a theme gap, never inlined as a hex.
 
 ### Stage 2 — Approve
 
-The `spec-validator` sub-agent re-checks schema, body sections, and the Constraints block.
+The `spec-validator` sub-agent re-checks schema, body sections, the constraints link and the absence of history.
 On pass it computes the body checksum and flips `status: draft → approved`. Nothing is
 written to `src/` before this.
 
@@ -103,15 +105,13 @@ written to `src/` before this.
 - **Schema** — frontmatter fields, category enum, kebab name.
 - **Body rules** — required sections present (Purpose, Usage, Props, Events, Slots,
   Tokens, Motion, Examples, Sub-components when `structure: composition`).
-- **Constraints block** — must carry the canonical bullets verbatim
-  ([`lib/spec.mjs`](../hooks/lib/spec.mjs) →
-  `constraintsBlockHasCanonicalBullets`); this is the anti-drift seal against inherited
-  or hand-edited specs.
+- **Constraints and history**: `constraintsReferenceErrors` and `historyErrors` in
+  [`lib/spec.mjs`](../hooks/lib/spec.mjs), also run on every spec by `check:spec-integrity`.
 - **Checksum** — `sha256(body)` stored in frontmatter. Every later stage (the
   `enforce-spec-exists` hook, `/component-create` preflight) recomputes and compares:
   a spec edited after approval is **tamper-blocked** until re-validated.
 
-The validator never approves an already-`approved`/`implemented`/`locked` spec — it only
+The validator never approves an already-`approved`/`implemented` spec — it only
 moves `draft → approved`.
 
 </details>
@@ -129,8 +129,8 @@ usage check → PR) is [`/component-new`](../commands/component-new.md).
 
 | Step | Phase | Agent / skill | Writes? | Fails the run when |
 | --- | --- | --- | --- | --- |
-| 0 | Preflight | orchestrator | log only | spec absent, `locked`, or checksum mismatch (a `draft` goes to step 1) |
-| 1 | Spec validation | `spec-validator` | the spec: checksum and `approved` | any schema/body/Constraints failure |
+| 0 | Preflight | orchestrator | log only | spec absent, or checksum mismatch (a `draft` goes to step 1) |
+| 1 | Spec validation | `spec-validator` | the spec: checksum and `approved` | any schema, body, constraints or history failure |
 | 2 | Discovery (parallel) | `figma-extractor` → `token-mapper`, `reuse-auditor` | no | — (emit JSON artifacts) |
 | 3 | Reconciliation | orchestrator | no | spec tokens/regions don't reconcile with discovery |
 | 4 | Scaffold | `component-scaffolder` + `component-scaffold` skill | `.vue`(s), `index.ts`, exports | any hook blocks (surfaced, never worked around) |
@@ -376,8 +376,8 @@ husky pre-commit, and the agent files in `.agents/`. Idempotent; `--dry-run` pre
 4. **`.mcp.json`** — the `azion-ui` MCP server merged in.
 5. **husky `pre-commit`** — lint on commit.
 6. **Agent files in `.agents/`** — the `general`-scope rules rewritten for consumers
-   (`azion-ui-tokens`, `azion-ui-props`, `azion-ui-emits`, `azion-ui-styling`,
-   `azion-ui-prefer-over-custom`, …), an `azion-ui-usage` skill, and reviewer/expert/adopter
+   (`azion-ui-tokens`, `azion-ui-styling`, `azion-ui-construction-standards`, …; only the ones whose
+   `surfaces` match what the app builds), an `azion-ui-usage` skill, and reviewer/expert/adopter
    agents (sources at the repo root: [`skills/`](../../skills/), [`rules/`](../../rules/),
    [`agents/`](../../agents/); the package ships them through `prepack`). With Claude Code in the
    project (or `--claude`), short pointer files in `.claude/skills/` and `.claude/agents/` send it
@@ -419,7 +419,7 @@ installed [`catalog.json`](../../packages/ui/catalog.json), never from training 
 **Building your own components?** The `general` construction standards apply to any Vue
 code and ship in the `init` bundle — the one-page digest is
 [`GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md) Part A, the full detail is
-[`STYLEGUIDE.md`](../../packages/ui/docs/STYLEGUIDE.md).
+[`azion-ui-construction-standards.md`](../../rules/azion-ui-construction-standards.md).
 
 </details>
 
@@ -568,7 +568,7 @@ a non-azion-ui repo can adopt the pack with one command.
 
 | Concern | Where |
 | --- | --- |
-| Rule documents (28) | [`contributing/rules/`](../rules/) — index in its [README](../rules/README.md) |
+| Rule documents (29) | [`contributing/rules/`](../rules/) — index in its [README](../rules/README.md) |
 | Machine registry (scope + gates) | [`contributing/hooks/lib/standards.mjs`](../hooks/lib/standards.mjs) |
 | Write-time hooks | [`contributing/hooks/`](../hooks/) — [README](../hooks/README.md) |
 | Shared check engines | [`src/eslint-plugin/lib/*.js`](../../packages/ui/src/eslint-plugin/lib/) + [`contributing/hooks/lib/*.mjs`](../hooks/lib/) |
@@ -577,5 +577,5 @@ a non-azion-ui repo can adopt the pack with one command.
 | CI | [`.github/workflows/governance.yml`](../../.github/workflows/governance.yml) + [`scripts/check-authoring.mjs`](../../packages/ui/scripts/check-authoring.mjs) |
 | Invariant test | [`test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs) |
 | Consumer toolkit | [`src/cli/`](../../packages/ui/src/cli/) · [`src/catalog/`](../../packages/ui/src/catalog/) · [`packages/ui-mcp/`](../../packages/ui-mcp/) · [`src/eslint-plugin/`](../../packages/ui/src/eslint-plugin/) · [`catalog.json`](../../packages/ui/catalog.json) — docs in [`docs/toolkit/`](../../packages/ui/docs/toolkit/) |
-| Consumer pattern digest | [`GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md) (one page) → [`STYLEGUIDE.md`](../../packages/ui/docs/STYLEGUIDE.md) (full detail) |
-| Every lint in the stack | [`DOC_LINTS.md`](./DOC_LINTS.md) — wrong ❌ vs correct ✅ per check |
+| Consumer pattern digest | [`GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md) (one page) → [`azion-ui-construction-standards.md`](../../rules/azion-ui-construction-standards.md) (full detail) |
+| Every lint in the stack | [`lint-canaries/`](../../lint-canaries/README.md), one broken sample per rule; [`eslint.config.js`](../../eslint.config.js), [`.stylelintrc.json`](../../.stylelintrc.json), [`.oxfmtrc.json`](../../.oxfmtrc.json) |

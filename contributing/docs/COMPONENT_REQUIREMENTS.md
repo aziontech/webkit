@@ -5,7 +5,7 @@ The component pattern moved to the one guide, [Build a component or a block](./B
 checklist per kind of piece that links each rule in [`contributing/rules/`](../rules/README.md) with
 the gate that checks it. The rules are the source; nothing is copied here.
 
-This file keeps its name because the Constraints block of every spec cites it. Read the guide
+This file keeps its name because `.specs/_constraints.md` cites it. Read the guide
 instead, and edit the rules, not this file.
 
 | Looking for                                            | Where it is now                                                                                                                |

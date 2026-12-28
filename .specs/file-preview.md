@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 71a382eac564331ffc2601f332f14c23ab0c2512f77da57e55b260e530345298
+checksum: 82c51f4b99c618033a2384f67dfd16d5cb95a735e2b9d6cf02e078bb2fbc78cd
 created: 2026-11-16
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # FilePreview — Component Spec
@@ -103,7 +103,7 @@ The preview of one stored file in a storage or object browser, or of a document 
 - Server render: `navigator` and `URL.createObjectURL` exist only in the browser, so the server and the first client render show a PDF's body as the no-preview state, and an image or PDF given only as `base64` with no source yet. After mount the component makes the object URL from `base64` and swaps the PDF `object` in when a viewer exists and a source resolves.
 - An audio or video file keeps its `data-type` and glyph and shows the no-preview body; no player.
 - `base64` is plain base64 or a base64 data URL (`data:application/pdf;base64,…`, the prefix is dropped). Image bytes take their type from an `image/*` `mimeType`, else from the data URL's prefix, else `image/svg+xml` for a `.svg` name. Text is decoded as UTF-8. `base64` that does not decode draws nothing: an image falls back to the no-preview state, a PDF shows the no-preview body, text shows the empty-file line.
-- Held remote file: with `deferRemote`, an `src` that is http or https on another origin than the page draws no image or PDF; the body is a small `EmptyState` (shield glyph) that names the host (`This file loads from media.example.org`) with a Load preview button, and the file loads only when it is pressed. A relative, `blob:` or `data:` source, a same-origin URL and `base64` never wait. The page origin is read after mount, so the server and the first client render hold any absolute http(s) URL. A new `src` waits again. This keeps model or tool output from making the browser call an outside address on render (A7-204); a Content-Security-Policy is the second line: list the media hosts the page trusts in `img-src` and `object-src` (or `default-src`), and `'self'` plus `data:` and `blob:` for files the app holds.
+- Held remote file: with `deferRemote`, an `src` that is http or https on another origin than the page draws no image or PDF; the body is a small `EmptyState` (shield glyph) that names the host (`This file loads from media.example.org`) with a Load preview button, and the file loads only when it is pressed. A relative, `blob:` or `data:` source, a same-origin URL and `base64` never wait. The page origin is read after mount, so the server and the first client render hold any absolute http(s) URL. A new `src` waits again. This keeps model or tool output from making the browser call an outside address on render; a Content-Security-Policy is the second line: list the media hosts the page trusts in `img-src` and `object-src` (or `default-src`), and `'self'` plus `data:` and `blob:` for files the app holds.
 - `data-loading` mirrors `loading`; the body is a `Skeleton` in a `role="status"` region and `aria-busy` is set.
 - `error` set: the body is an `EmptyState` with the error text; Download stays available.
 - An image that fails to load, or has no source, falls back to the no-preview state.
@@ -136,7 +136,7 @@ _none_
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - The root is a `section` named by the file name (`aria-labelledby`).
 - The image's `alt` is the file name.
@@ -205,25 +205,4 @@ The component has no `variant` or `size`; its axis is the file type it is given,
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

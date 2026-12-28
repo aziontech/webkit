@@ -1,6 +1,6 @@
 # Rules — index
 
-The 28 construction standards, each a single `.md` in this folder. `scope: general` ships to
+The 29 construction standards, each a single `.md` in this folder. `scope: general` ships to
 consuming projects; `scope: ui` is internal to the design system. The **machine-readable
 source of truth** for rule-to-enforcement pairing is
 [`../hooks/lib/standards.mjs`](../hooks/lib/standards.mjs), whose pairing with the rule
@@ -25,14 +25,14 @@ rules whose `paths` match its change. Only this index and [git-workflow](./git-w
 | [styling](./styling.md)                 | general | Inline classes on the root; variants via `data-*`; never double a line | validate-tokens · ratchet · lints · visual                           |
 | [dependencies](./dependencies.md)       | ui      | No external positioning/animation libs                                 | references · type-check (CI)                                         |
 | [migration](./migration.md)             | ui      | Rewrite inherited artifacts, never copy as-is                          | output checks · ratchet · review                                     |
-| [release-types](./release-types.md)     | ui      | Commit type → bump identical across 4 sources                          | commitlint                                                           |
+| [release-types](./release-types.md)     | ui      | Commit type → bump identical across 4 sources                          | commitlint · release-note gate                                       |
 | [git-workflow](./git-workflow.md)       | ui      | Branch/PR via command, from the base branch; source only               | commitlint · branch-protection                                       |
 
-## Construction (18)
+## Construction (19)
 
 | Rule                                            | Scope   | Fixes                                                                                                       | Blocks via                                                                |
 | ----------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [component-structure](./component-structure.md) | general | Folder layout + `<script setup>` order                                                                      | spec-compliance · ratchet · review                                        |
+| [component-structure](./component-structure.md) | general | Folder layout + `<script setup>` order                                                                      | spec-compliance · script-order · ratchet · review                         |
 | [props](./props.md)                             | general | Typed `interface Props` + `withDefaults` + JSDoc                                                            | authoring · spec-compliance · tokens · ratchet                            |
 | [v-model](./v-model.md)                         | general | Two-way via `defineModel`                                                                                   | authoring · ratchet · lint                                                |
 | [emits](./emits.md)                             | general | Typed `defineEmits`; no echo events duplicating `update:*`                                                  | authoring · spec-compliance · ratchet                                     |
@@ -50,5 +50,6 @@ rules whose `paths` match its change. Only this index and [git-workflow](./git-w
 | [comments](./comments.md)                       | general | No prose comments; API JSDoc + directives only                                                              | authoring · ratchet · lint · review                                       |
 | [example-data](./example-data.md)               | general | `example.com` domains, Acme, fictional US data, no national formats                                         | check-authoring · review                                                  |
 | [authoring-docs](./authoring-docs.md)           | ui      | Skills/agents carry conforming frontmatter; no file-as-example; rendered docs use Do / Don't, no task lists | authoring-docs · check:authoring-docs · check:docs-markdown (CI) · visual |
+| [review-reading](./review-reading.md)           | ui      | Each kind of piece has its reading list for the `ui-craft` review                                           | reading-list gate · review                                                |
 
-**Split:** 17 `general` (ship to projects; see [`packages/ui/docs/GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md)) · 11 `ui` (internal). Nothing is advisory: every rule blocks the merge, automatically or by mandatory review. The full process map (creation to release, adoption to enforcement) is [`contributing/docs/PROCESS.md`](../docs/PROCESS.md).
+**Split:** 17 `general` (ship to projects; see [`packages/ui/docs/GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md)) · 12 `ui` (internal). Nothing is advisory: every rule blocks the merge, automatically or by mandatory review. The full process map (creation to release, adoption to enforcement) is [`contributing/docs/PROCESS.md`](../docs/PROCESS.md).

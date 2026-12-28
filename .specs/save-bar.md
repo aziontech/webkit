@@ -3,11 +3,11 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 0b264e3ef66ee878534920ae6f721b4bde7154bd4d0b992731cb74c2a8e41a2f
-spec_version: 13
+checksum: abc43ef532280d06b304fe1cb549c536047cbf568335dd777ced78cd22a90f9c
+spec_version: 14
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # SaveBar — Component Spec
@@ -118,9 +118,9 @@ Each `variant` is one placement plus one surface, named for what a reader sees:
 
 - Visual states: `default`
 - `data-variant` mirrors the `variant` prop on the root
-- `data-column` mirrors the `column` prop on the content row of a `floating`, `docked`, `plain` or `fade` bar (decision R1-G1-2: a single-column create form, OD-1129-7, passes `form-single` so the actions end at its column)
+- `data-column` mirrors the `column` prop on the content row of a `floating`, `docked`, `plain` or `fade` bar (a single-column create form, passes `form-single` so the actions end at its column)
 - Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. The check runs again whenever the content around the bar resizes (rows that load after the bar mounts, a table that grows), so content that only grows under the bar later still gets its room. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
-- Responsive: the root is the `@container/save-bar`. `floating` and `docked` put the message and the actions on one row from `@xl` of the bar; below it the actions stack full width under the message, Discard above Save, so the screen order is the focus order. `plain` stacks the same way below `@md`. `fade` keeps `leading` (Back) and the actions on one row at every width, the actions at the inline end. `centered` keeps the card centred and one row: the optional `leading` or `default` content first, then the actions; the card never grows wider than the bar and lets clicks through around it. Below `@md` of the bar (a phone) the card docks: the row becomes a full-width opaque strip with a top border (`var(--bg-canvas)`, `var(--border-default)`), the card drops its border, fill, radius and shadow, and the leading content starts and the actions end on the page inset, so the bar reads as the bottom of the screen instead of a card floating over the form (decision R1-N3-3, A7-263). The bar keeps `env(safe-area-inset-bottom)` clear on phones.
+- Responsive: the root is the `@container/save-bar`. `floating` and `docked` put the message and the actions on one row from `@xl` of the bar; below it the actions stack full width under the message, Discard above Save, so the screen order is the focus order. `plain` stacks the same way below `@md`. `fade` keeps `leading` (Back) and the actions on one row at every width, the actions at the inline end. `centered` keeps the card centred and one row: the optional `leading` or `default` content first, then the actions; the card never grows wider than the bar and lets clicks through around it. Below `@md` of the bar (a phone) the card docks: the row becomes a full-width opaque strip with a top border (`var(--bg-canvas)`, `var(--border-default)`), the card drops its border, fill, radius and shadow, and the leading content starts and the actions end on the page inset, so the bar reads as the bottom of the screen instead of a card floating over the form. The bar keeps `env(safe-area-inset-bottom)` clear on phones.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ S / Ctrl S does not emit `save`, the browser's own save is not prevented and the shortcut is not listed.
 
 ## Motion & Animations
@@ -144,10 +144,11 @@ _none_: the consumer wraps the bar in a `Transition` when it appears with the di
 
 _none_
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: owned by the action buttons.
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
+- Focus in sight: while the bar floats, its scroll region pads its scroll by the height of the bar, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus. When the bar unmounts, its last sentence leaves the live region (a `Saving changes…` that ended is never read again).
 - Contrast ≥4.5:1 for the status sentence.
 
@@ -191,22 +192,4 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

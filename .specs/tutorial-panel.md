@@ -3,11 +3,11 @@ name: tutorial-panel
 category: content
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: a259ef8bde9cb75ca2a1ce0ed20ca8ca79860fe26c75e8d4b03ce1986095b5f4
+checksum: f8ef78721b5e73ed982f04ba0de3644e3ac96a25f599141cb440aba8d2f6bee5
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # TutorialPanel — Component Spec
@@ -58,7 +58,8 @@ own and not attached to the compound.
 - One step is open on a page at a time. When a provider starts or moves a tutorial it takes the open step, and the step another provider had open closes (its marker stays and reopens it).
 - Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.
 - One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.
-- Place every `TutorialPanelHotspot` a tutorial names on the page that runs it. A step whose hotspot is missing still shows in the panel, and focus moves to it there.
+- Place every `TutorialPanelHotspot` a tutorial names on the page that holds its control. While the current step's hotspot is not on the page, the panel shows the step's instructions with Previous and Next (Finish on the last step), and focus moves to the step there.
+- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` is the signal, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
 - Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.
 - Bind `v-model:activeKey` and `v-model:step` and persist them when a tutorial must survive a navigation.
 
@@ -160,6 +161,7 @@ not hold it reports its step as dismissed, so its popover is closed and its mark
   - Touch: a 24 px marker with a `before:` pseudo-element that extends the hit area to 40 px, 44 px on a coarse pointer; the root reserves `--spacing-xs` on the marker's outer side (`--spacing-sm` on a coarse pointer, and as much between the marker and its control, so the two hit areas never overlap) so a hotspot flush with a narrow row does not scroll the page sideways.
 
 - `parts/tutorial-panel-tasks.vue`: internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it changes), the ordered task `<ol>` and an actions row. Provides the task registry (`TutorialPanelTasksInjectionKey`, built on the shared `useItemRegistry`, so tasks number in document order) to its tasks. `data-testid` fallback `tutorial-panel-tasks`; the panel passes `<testId>__tutorial`. `data-completed` mirrors its `completed` prop.
+- `parts/tutorial-panel-step-row.vue`: internal, not exported: one step in a task. An `<li data-slot="tutorial-step">` with the title; `active` gives it `aria-current="step"` and `tabindex="-1"`; `elsewhere` (the current step's hotspot is not on the page) adds the instructions, `This step is on another page.` and Previous (not on the first step) and Next (Finish on the last), which call the provider's `previous` and `next`. `data-testid` fallback `tutorial-panel-step-row`; the panel passes `<testId>__step`, with inner parts `__elsewhere`, `__previous` and `__next`.
 - `parts/tutorial-panel-task.vue`: internal, not exported: one task, a numbered marker, a title and its steps. An `<li>` that registers with the task list on mount (ordinal + `status`), `data-status` mirrors `status` (`pending` / `success`), the `active` task (boolean prop) carries `data-active` and `aria-current="step"`, and an `sr-only` status word (`Not started`, `Current task`, `Complete`). Throws outside the task list. `data-testid` fallback `tutorial-panel-task`.
 
 Exported types: `TutorialPanelTutorial` (`id`, `title`, `description?`, `completed?`, `tasks`), `TutorialPanelTaskData` (`title`, `steps`), `TutorialPanelStep` (`title`, `content`, `hotspotId`), `TutorialPanelHotspotSide`.
@@ -193,6 +195,7 @@ _No events on the panel: every action goes through the provider, which emits `st
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`. The current step's row carries `aria-current="step"`.
+- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.` and the moves. The moves leave the panel as soon as the hotspot is on the page.
 - `complete` shows a completion section (check icon, `Tutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
 
 ## Motion & Animations
@@ -233,10 +236,10 @@ _No events on the panel: every action goes through the provider, which emits `st
 
 _None._
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the composed `Button`s carry the standard ring; focus targets that are not controls (the list heading, the completion heading, the current step row) take `tabindex="-1"` and `outline-none` because they receive focus only programmatically.
-- Keyboard map: `Tab` moves through Start / Restart, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel; Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
+- Keyboard map: `Tab` moves through Start / Restart, Previous and Next of a step on another page, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel, where `Tab` reaches Previous and Next; when the step's hotspot reaches the page and focus is still on that row, focus moves on to the step's popover. A page that loads with a saved run never moves focus. Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
 - ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title. Each list item's Start button is described by its tutorial's heading (`aria-describedby`), so repeated buttons are distinct. The task progress line is plain text; its changes are spoken through the page announcer `useAnnouncer`. The current step row carries `aria-current="step"`.
 - Contrast ≥4.5:1 on muted ink over `--bg-surface` in both themes.
 - Touch target: the composed `Button`s (small) meet 24 px; the panel adds no other control.
@@ -261,6 +264,7 @@ _None._
 | `tutorialPanel.taskComplete`         | `Complete`                                                    | —             |
 | `tutorialPanel.taskCurrent`          | `Current task`                                                | —             |
 | `tutorialPanel.taskNotStarted`       | `Not started`                                                 | —             |
+| `tutorialPanel.stepElsewhere`        | `This step is on another page.`                               | —             |
 | `tutorialPanel.progress`             | `{complete} of {total} complete`                              | —             |
 | `tutorialPanel.hotspotLabel`         | `Tutorial step: {title}`                                      | —             |
 | `tutorialPanel.hotspotStepOf`        | `Step {current} of {total}`                                   | —             |
@@ -295,28 +299,8 @@ _None._
 - Default: the example page: the panel beside a page with hotspots (one with `side="start"`); nothing opens until the reader selects Start.
 - Completed: the completion screen with the `completion` slot. Justified because the completion view is a different state of the provider, not a prop change of the panel.
 - Loading: `loading` only.
-
-A step whose hotspot sits on another route: the panel shows it and focuses it, and the reader moves on from the panel, which has no Next of its own.
+- StepElsewhere: the current step's control is on another page; the panel holds the moves and the app opens the page from `v-model:step`. Justified because the state depends on what is on the page, not on a prop of the panel.
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

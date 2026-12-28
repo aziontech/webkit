@@ -1,6 +1,6 @@
 ---
 name: spec-validate
-description: Validate a `.specs/<name>.md` against the schema, the body section rules, and the Constraints block. Writes the checksum and flips status from draft to approved when valid.
+description: Validate a `.specs/<name>.md` against the schema, the body section rules, and the link to the shared constraints file. Writes the checksum and flips status from draft to approved when valid.
 status: active
 last_updated: 2026-11-23
 scope: ui
@@ -41,7 +41,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
    - A `var(--*)` that exists in TOKENS.md.
      No HEX, no RGB, no Tailwind palette, no external color utility.
 8. **Check the template version.** Run `templateSectionErrors(frontmatter, body)` from `contributing/hooks/lib/spec.mjs` (the same check as `pnpm --filter @aziontech/ui run check:spec-template` and the `enforce-spec-exists` hook). A spec with `template: 2` must have `## Internationalization`, `## Right-to-left`, `## Responsive` and `## Performance`, each filled (not empty, not `TBD`, no line left from the template's placeholders). A spec created on or after 2026-11-12 must declare `template: 2`. Specs without `template` (template 1, the specs that predate it) are exempt. Fail with `FAIL: <error>` per finding.
-9. **Check Constraints block.** The "## Constraints — DO NOT" section must be present and must contain at least the bullets from `.specs/_template.md` (verbatim text check on the canonical bullets).
+9. **Check the constraints and the history.** Run `constraintsReferenceErrors(body)` and `historyErrors(body)` from `contributing/hooks/lib/spec.mjs` (`check:spec-integrity` runs both). The "## Constraints — DO NOT" section must link [`_constraints.md`](../../../.specs/_constraints.md), the one copy of the constraints, and carry none of its bullets; a limit of this component alone may follow the link. The body must hold no decision, open-question or review section, no decision or audit code and no credit to who decided: the reason goes in `contributing/docs/DECISIONS.md`. Fail with `FAIL: <error>` per finding.
 10. **Write checksum.** If all checks pass and the input had `status: draft`, compute the checksum with `bodyChecksum(body)` from `contributing/hooks/lib/spec.mjs` (sha256 of everything after the closing `---` of the frontmatter, normalized to LF; the hooks compare against the same function), write it to the `checksum` field, and flip `status: approved`. Refresh `last_updated`.
 11. **Emit verdict.** Print `OK` or a list of failures (one per line, with the failing line number).
 
@@ -53,7 +53,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 ## Rules
 
 - **Do not** alter the spec body. Only frontmatter (`status`, `checksum`, `last_updated`) may change, and only when all checks pass.
-- **Do not** approve a spec whose status is already `approved`, `implemented`, or `locked`; leave it alone, return `OK` (or `FAIL` if body diverges from checksum). An implemented spec is changed in place, not re-approved: see Changing an implemented spec below.
+- **Do not** approve a spec whose status is already `approved` or `implemented`; leave it alone, return `OK` (or `FAIL` if body diverges from checksum). An implemented spec is changed in place, not re-approved: see Changing an implemented spec below.
 - **Do not** echo TOKENS.md back to the user; just verify references.
 
 ## Changing an implemented spec
@@ -61,7 +61,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 A change to an existing component never sends its spec back through `draft → approved`. The
 author follows the "Change" section of `CONTRIBUTING.md` (owner decision RP-7): keep
 `status: implemented`, edit only the sections the change touches (each to today's template), bump
-`spec_version` by one, set `last_updated`, recompute the `checksum` with `bodyChecksum`, and run
+`spec_version` by one, write the `checksum` and `last_updated` with `pnpm --filter @aziontech/ui check:spec-integrity --write <name>`, and run
 `spec-reviewer` in change mode. Older gaps in untouched sections are listed in the PR under
 "Pre-existing gaps (not fixed here)", not fixed.
 
@@ -82,6 +82,7 @@ command recomputes it.
 - [ ] Every body section is present and non-`TBD`.
 - [ ] Every Tokens entry resolves in TOKENS.md.
 - [ ] Template 2 specs fill the four template-2 sections; specs created on or after 2026-11-12 are on template 2.
-- [ ] Constraints block contains the canonical bullets.
+- [ ] The Constraints section links `_constraints.md` and copies nothing from it.
+- [ ] No decision section, internal code or decision credit in the body.
 - [ ] On success: `status: approved` with a valid checksum.
 - [ ] On failure: nothing written; reasons printed; exit non-zero.

@@ -7,8 +7,8 @@ stability: preview
 spec_version: 10
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-27
-checksum: 0d8c3c7383692101508aabe32ed8a9bd10ea9ff5a403d713392959dd884e1b33
+last_updated: 2026-12-28
+checksum: dfad66f008fbf4e9fbf80f5143c50738d9e4e7915862315f63db858f3de8709e
 ---
 
 # ArtifactCanvas — Component Spec
@@ -137,7 +137,7 @@ Extension points: the root `section` carries `data-slot="artifact-canvas"` and t
 
 - `data-type` on the root (`code`, `table`, `document`); `data-streaming` while a version is generated.
 - Icon: `type` gives the icon of its kind (`code` → `az az-code`, `table` → `az az-table`, `document` → `az az-file`), and a known file extension at the end of `title` names the format more precisely, so the icon matches what the artifact is: `.sql` → `az az-sql`, `.json` → `az az-json`, `.md`, `.mdx` and `.markdown` → `az az-markdown`, `.html` and `.htm` → `az az-html`, `.sh` → `az az-terminal`, `.csv` and `.tsv` → `az az-table`, `.xlsx` → `az az-file-excel`, `.pdf` → `az az-file-pdf`, `.doc` and `.docx` → `az az-file-word`, and `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg` → `az az-image`. The map lives in the component's `lib/`; a title with no known extension keeps the icon of its `type`.
-- One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close (A7-100).
+- One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close.
 - `streaming`: the pager is disabled, the body has `aria-busy="true"`, the type icon pulses (`data-streaming`, `animate-status-pulse`) so sighted users see the version is on its way, and the status reads `Generating a new version`.
 - No `copyValue` / `downloadHref`: that control is not drawn.
 - Not applicable: `empty`, `error`, `disabled`, `readonly` and `invalid`. The canvas is filled by the owner's slot and holds no value, data or validation; `streaming` is its loading state, and a failed generation is the owner's to show in the slot or beside the canvas. Nothing in it opens or closes (the owner's pane or `Drawer` does), so it has no open or closed attribute.
@@ -164,7 +164,7 @@ Extension points: the root `section` carries `data-slot="artifact-canvas"` and t
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - The root is a `section` named by its title (`aria-labelledby`), so it is a region landmark (`top-orders.sql`). The title is an `h2` with `tabindex="-1"`, the target of `focus()`.
 - Close is an `IconButton` named `Close <title>`; Copy `Copy <title>`; Download `Download <title>`. The pager is `ResponseBranches` (`Artifact versions`, `Previous version`, `Next version`, a polite `2 of 3`).
@@ -215,23 +215,4 @@ Extension points: the root `section` carries `data-slot="artifact-canvas"` and t
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

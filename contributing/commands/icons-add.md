@@ -1,5 +1,5 @@
 ---
-description: Add one or more icons to `@aziontech/icons` — decides monochrome (font) vs colored (`az-color az-<name>`), picks its group and category, normalizes names, places the SVGs, documents each in `src/icons.json`, rebuilds, and verifies they surface in the catalog, CSS, gallery, and docs site.
+description: Add one or more icons to `@aziontech/icons` — decides monochrome (font) vs colored (`az-color az-<name>`), picks its group and category, normalizes names, places the SVGs, documents each in `src/icons.json`, rebuilds, and verifies they surface in the catalog, CSS and docs site.
 argument-hint: [svg file(s) / pasted svg / names]
 ---
 
@@ -14,7 +14,7 @@ You are running `/icons-add`. Bring new icon SVGs into the `@aziontech/icons` pa
 - Package + workflow: [`packages/icons/README.md`](../../packages/icons/README.md) (§ How the icons are organised) and [`packages/icons/CONTRIBUTING.md`](../../packages/icons/CONTRIBUTING.md) (adding an icon).
 - Icon list (one documented entry per icon, checked by the build): [`packages/icons/src/icons.json`](../../packages/icons/src/icons.json); the grouped reference generated from it is [`packages/icons/docs/ICONS.md`](../../packages/icons/docs/ICONS.md).
 - Build orchestrator: [`packages/icons/scripts/build-icons.mjs`](../../packages/icons/scripts/build-icons.mjs). Font config: [`packages/icons/fantasticon.config.mjs`](../../packages/icons/fantasticon.config.mjs).
-- Consumers: [`apps/icons-gallery`](../../apps/icons-gallery) (catalog + `color-catalog`) and the docs site (`apps/docs`), which loads `@aziontech/icons` for every example.
+- Consumer: the docs site (`apps/docs`), whose Icons page lists, copies and downloads every icon and which loads `@aziontech/icons` for every example.
 
 ## The one decision that drives everything: monochrome vs colored
 
@@ -41,7 +41,7 @@ Detect colored automatically: the SVG has `<linearGradient>`/`<radialGradient>`,
 7. **Verify** (state results plainly — counts, not vibes):
    - **Monochrome:** the name is in `dist/catalog.json` as `{ icon: "az az-<name>", group, category, means, … }`; it is **not** in `color-catalog.json`.
    - **Colored:** the name is in `dist/color-catalog.json` (well-formed `<svg>`; `currentColor` only for ink parts, which the build emits per theme) **and** has a `.az-color.az-<name>` rule in `dist/azionicons-color.css` whose data-URI decodes to the colored SVG; it is **not** in `catalog.json` and **not** in the woff2 font.
-   - **Apps:** rebuild the gallery (`apps/icons-gallery`) and confirm the icon appears in the grid; run `pnpm dev:docs` to see it in an example if one uses it. For colored, confirm `<i class="az-color az-<name>">` paints the logo (the `azionicons-color.css` class is bundled via the `index.css` barrel).
+   - **Apps:** run `pnpm dev:docs` and confirm the icon appears on `/foundations/icons` and downloads as SVG and PNG. For colored, confirm `<i class="az-color az-<name>">` paints the logo (the `azionicons-color.css` class is bundled via the `index.css` barrel).
 8. **Report** what you added (names, kind), how to use each (`<i class="az az-<name>">` or `<i class="az-color az-<name>">`), and the verification outcome.
 
 ## Rules (hard)

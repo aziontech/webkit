@@ -26,6 +26,16 @@ The contributor bundle in `contributing/` that steers the AI, the **skills** and
 
 A file inside a skill folder that is not `SKILL.md` (a `references/*.md`) is not governed; nor is `_README.md`; nor are the `contributing/rules/*.md` docs (those are governed by [`standards.mjs`](../hooks/lib/standards.mjs) and the invariant test).
 
+## A consumer rule names the surfaces it serves
+
+Every `rules/azion-ui-*.md` starts with `surfaces: [app, site, docs]`, the kinds of app it serves:
+`app` (a console or another product), `site` (a marketing site), `docs` (a documentation site), in
+that order. `init` and `sync` copy a rule only to an app of one of its kinds, so when in doubt list
+all three. What an app needs only to write its own component goes in
+`rules/azion-ui-construction-standards.md`, not in a rule of its own.
+`test/standards/rule-surfaces.test.mjs` fails a rule with no valid list and a kind the CLI page does
+not describe.
+
 ## The frontmatter contract
 
 **Every skill (`SKILL.md`) and every agent (`*.md`):**
@@ -106,6 +116,15 @@ The site serves its Markdown at the root, in the same layout as the package's `l
 
 - **No link 404s** (decision LEAN-7). Every internal link in the package `llms/` tree, and in the built site's `.md` and `.txt` pages, resolves to a page that exists; the link tests fail otherwise.
 - **Every page fits its character budget** (decision LEAN-8): [`bundle-budget.md`](./bundle-budget.md) § Markdown page budget. A block page never inlines code; its files live on `<id>/code.md` (decision LEAN-9).
+
+## A review ends in its owner
+
+A review, a proposal or a measurement is working paper: it lives in `packages/ui/docs/reviews/` or
+`contributing/docs/reviews/` only while something reads it (a script, a gate, a guide, a page or an
+open `ROADMAP.md` row that names its path). When the work ends, move what is still true to the rule
+or doc that owns it and delete the file; git keeps it. A `DECISIONS.md` row is history, not a
+reader. [`review-docs-readers.test.mjs`](../../packages/ui/test/standards/review-docs-readers.test.mjs)
+fails a review file with no reader.
 
 ## Hard prohibitions
 

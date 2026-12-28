@@ -26,7 +26,9 @@ import {
   parseTable,
   defaultCellIsStringUndefined,
   bodyChecksum,
-  constraintsBlockHasCanonicalBullets,
+  CONSTRAINTS_PATH,
+  constraintsReferenceErrors,
+  missingCanonicalConstraints,
   parseVueSfc,
   extractAnimationClasses,
   hasMotionReduceEscape,
@@ -36,7 +38,7 @@ import {
   TEMPLATE_2_SECTIONS
 } from '../lib/spec.mjs'
 import { collectSpecViolations } from '../lib/spec-compliance-checks.mjs'
-import { checkAllSpecs, checkSpecFile } from '../lib/spec-integrity.mjs'
+import { checkAllSpecs, checkSpecFile, refreshChecksums } from '../lib/spec-integrity.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -257,16 +259,18 @@ group('lib: checksum', () => {
   })
 })
 
-group('lib: constraints block', () => {
-  test('template constraints block passes canonical check', () => {
+group('lib: constraints reference', () => {
+  test('.specs/_constraints.md holds every canonical constraint', () => {
+    assertEqual(missingCanonicalConstraints(readFileSync(CONSTRAINTS_PATH, 'utf-8')), [])
+    assertEqual(missingCanonicalConstraints('').length > 0, true)
+  })
+  test('the template points at the shared file', () => {
     const { body } = parseSpecFile(resolve(ROOT, '.specs/_template.md'))
-    const r = constraintsBlockHasCanonicalBullets(body)
-    assertEqual(r, { ok: true, missing: [] })
+    assertEqual(constraintsReferenceErrors(body), [])
   })
   test('fixture _missing-constraints.md fails', () => {
     const { body } = parseSpecFile(resolve(ROOT, '.specs/__fixtures__/_missing-constraints.md'))
-    const r = constraintsBlockHasCanonicalBullets(body)
-    assertEqual(r.ok, false)
+    assertEqual(constraintsReferenceErrors(body).length, 1)
   })
 })
 
@@ -809,7 +813,9 @@ group('hook: validate-references.mjs', () => {
 })
 
 const INTEGRITY_ROOT = realpathSync(mkdtempSync(join(tmpdir(), 'azion-ui-integrity-')))
-const INTEGRITY_BODY = '\n# Gadget\n\n## Purpose\n\nA gadget.\n'
+const CONSTRAINTS_REF =
+  '## Constraints — DO NOT\n\nEvery constraint in [`_constraints.md`](_constraints.md) applies.\n'
+const INTEGRITY_BODY = `\n# Gadget\n\n## Purpose\n\nA gadget.\n\n${CONSTRAINTS_REF}`
 const integritySpec = (
   status,
   { checksum = bodyChecksum(INTEGRITY_BODY), body = INTEGRITY_BODY } = {}
@@ -855,26 +861,84 @@ group('lib: spec-integrity (shared by enforce-spec-exists and check-spec-integri
     )
     assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT)), ['checksum'])
   })
-  test('a locked spec passes in CI but blocks a component Write', () => {
-    const path = writeIntegritySpec(integritySpec('locked'))
-    assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT)), [])
-    assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT, { forWrite: true, shipped: false })), [
-      'locked'
+  test('locked is not a status', () => {
+    assertEqual(
+      kindsOf(checkSpecFile(writeIntegritySpec(integritySpec('locked')), INTEGRITY_ROOT)),
+      ['frontmatter']
+    )
+  })
+  const sealed = (body) => integritySpec('implemented', { body, checksum: bodyChecksum(body) })
+  const kindsOfBody = (body) =>
+    kindsOf(checkSpecFile(writeIntegritySpec(sealed(body)), INTEGRITY_ROOT))
+  test('a spec with no link to _constraints.md, or with a pasted constraint, fails', () => {
+    assertEqual(kindsOfBody(INTEGRITY_BODY.replace(CONSTRAINTS_REF, '')), ['constraints'])
+    assertEqual(kindsOfBody(INTEGRITY_BODY.replace('(_constraints.md)', '(README.md)')), [
+      'constraints'
     ])
+    assertEqual(
+      kindsOfBody(`${INTEGRITY_BODY}\n- Do not invent imports. Every path must exist.\n`),
+      ['constraints']
+    )
+  })
+  test('a limit of the component alone may follow the link', () => {
+    assertEqual(kindsOfBody(`${INTEGRITY_BODY}\n- Never render two gadgets in one row.\n`), [])
+  })
+  test('a decision section, an internal code or a decision credit fails', () => {
+    for (const text of [
+      '## Decisions and open questions\n\n- **Blue.** It reads better.',
+      '## Spec review\n\nApproved.',
+      '### Open questions\n\n- Which blue?',
+      'The gadget is blue (RV-T2-1).',
+      'The gadget is blue (RV-D2c).',
+      'Its hit area is 44 px (TT01).',
+      'The gadget is blue (owner decision).',
+      'The gadget is blue (owner 2026-11-18).'
+    ])
+      assertEqual(kindsOfBody(`\n${text}\n${INTEGRITY_BODY}`), ['history'])
+  })
+  test('standard names, literals in backticks, code and the owner of a value pass', () => {
+    assertEqual(
+      kindsOfBody(
+        `\nUTF-8 text, a UTC-5 zone, the \`AB-12\` plate, F2 and Amazon S3. The owner decides.\n\n\`\`\`vue\n<A id="AB-12" />\n\`\`\`\n${INTEGRITY_BODY}`
+      ),
+      []
+    )
+  })
+  test('refreshChecksums seals an edited spec and leaves the rest alone', () => {
+    const path = writeIntegritySpec(
+      integritySpec('implemented', { body: `${INTEGRITY_BODY}\nEdited.\n` })
+    )
+    const run = () => refreshChecksums(INTEGRITY_ROOT, { today: '2026-12-28' })
+    assertEqual(run(), { written: ['.specs/gadget.md'], refused: [] })
+    assertEqual(checkSpecFile(path, INTEGRITY_ROOT), [])
+    assertEqual(parseSpecFile(path).frontmatter.last_updated, '2026-12-28')
+    assertEqual(parseSpecFile(path).body, `${INTEGRITY_BODY}\nEdited.\n`)
+    assertEqual(run(), { written: [], refused: [] })
+  })
+  test('refreshChecksums refuses a spec that breaks another rule, and an unknown name', () => {
+    writeIntegritySpec(
+      integritySpec('implemented', { body: `${INTEGRITY_BODY}\n## Decisions\n\n- Blue.\n` })
+    )
+    assertEqual(refreshChecksums(INTEGRITY_ROOT, { today: '2026-12-28' }), {
+      written: [],
+      refused: [{ file: '.specs/gadget.md', kinds: ['history'] }]
+    })
+    assertEqual(refreshChecksums(INTEGRITY_ROOT, { names: ['nope'], today: '2026-12-28' }), {
+      written: [],
+      refused: [{ file: '.specs/nope.md', kinds: ['missing'] }]
+    })
   })
   test('an approved spec passes until its component ships, then must be implemented', () => {
     const path = writeIntegritySpec(integritySpec('approved'))
     assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT)), [])
     mkdirSync(resolve(INTEGRITY_ROOT, dirname(GADGET_VUE)), { recursive: true })
     assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT)), ['shipped-status'])
-    assertEqual(
-      kindsOf(checkSpecFile(path, INTEGRITY_ROOT, { forWrite: true, shipped: false })),
-      []
-    )
+    assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT, { shipped: false })), [])
   })
-  test('checkAllSpecs skips _template.md and README.md', () => {
+  test('checkAllSpecs skips _template.md, _constraints.md and README.md', () => {
     writeFileSync(resolve(INTEGRITY_ROOT, '.specs/_template.md'), 'status: draft\n')
     writeFileSync(resolve(INTEGRITY_ROOT, '.specs/README.md'), '# Specs\n')
+    writeFileSync(resolve(INTEGRITY_ROOT, '.specs/_constraints.md'), '# Constraints\n')
     writeIntegritySpec(integritySpec('implemented'))
     assertEqual(checkAllSpecs(INTEGRITY_ROOT), [])
   })
@@ -887,16 +951,6 @@ group('lib: spec-integrity (shared by enforce-spec-exists and check-spec-integri
     )
     assertEqual(r.code, 2)
     assertTrue(r.stderr.includes('Spec status is "draft"'), 'stderr names the status')
-  })
-  test('the hook blocks a Write when the spec is locked (exit 2)', () => {
-    writeIntegritySpec(integritySpec('locked'))
-    const r = runHook(
-      'contributing/hooks/enforce-spec-exists.mjs',
-      { tool_name: 'Write', tool_input: { file_path: resolve(INTEGRITY_ROOT, GADGET_VUE) } },
-      INTEGRITY_ROOT
-    )
-    assertEqual(r.code, 2)
-    assertTrue(r.stderr.includes('Spec is locked'), 'stderr names the lock')
   })
 })
 

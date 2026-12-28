@@ -19,12 +19,11 @@ You are the orchestrator for `/component-create`. **You do not write component c
    - Absent → tell the user `Run /spec-create <name> first.` Exit 1.
    - `status: draft` → proceed to Step 1, which approves it or stops the run. It has no `checksum` yet, so skip item 4.
    - `status ∈ {approved, implemented}` → proceed (implemented re-runs are allowed for follow-up edits).
-   - `status: locked` → block unless the user explicitly bumps `spec_version`. Exit 1.
 4. For `approved` and `implemented`, recompute `sha256(body)` and compare to the frontmatter `checksum`. Mismatch → `BLOCKED: spec tampered after approval`. Exit 1.
 
 ### Step 1 — Spec validation (blocking)
 
-Spawn the `spec-validator` sub-agent (`contributing/agents/spec-validator.md`, skill `contributing/skills/spec-validate/SKILL.md`) with the universal envelope (see `contributing/agents/_README.md`). It re-runs the schema, body, and Constraints checks. A valid draft leaves this step `approved` with its `checksum`; an `approved` or `implemented` spec is only checked. On `FAIL`, surface every failure and exit 1. No other writes happen until this passes.
+Spawn the `spec-validator` sub-agent (`contributing/agents/spec-validator.md`, skill `contributing/skills/spec-validate/SKILL.md`) with the universal envelope (see `contributing/agents/_README.md`). It re-runs the schema, body, constraints and history checks. A valid draft leaves this step `approved` with its `checksum`; an `approved` or `implemented` spec is only checked. On `FAIL`, surface every failure and exit 1. No other writes happen until this passes.
 
 ### Step 2 — Parallel discovery (read-only, safe to parallelize)
 
@@ -43,7 +42,7 @@ If `--dry-run`, print the planned writes here and exit 0.
 
 ### Step 4 — Scaffold (writes)
 
-Spawn the `component-scaffolder` sub-agent (`contributing/agents/component-scaffolder.md`). Envelope: the spec verbatim, its Constraints block, the `component-scaffold` skill (`contributing/skills/component-scaffold/SKILL.md`), and the paths in the `component-scaffolder` row of `contributing/agents/_README.md` (the one list of its rules and docs) + the reference components to inspect (`button`, `pricing-card`, found through the MCP `get_component`). Task tells it exactly which files to write: the `.vue` files, the starter `<name>.test.ts`, and the flat `package.json#exports` entries.
+Spawn the `component-scaffolder` sub-agent (`contributing/agents/component-scaffolder.md`). Envelope: the spec verbatim, `.specs/_constraints.md` in full, the `component-scaffold` skill (`contributing/skills/component-scaffold/SKILL.md`), and the paths in the `component-scaffolder` row of `contributing/agents/_README.md` (the one list of its rules and docs) + the reference components to inspect (`button`, `pricing-card`, found through the MCP `get_component`). Task tells it exactly which files to write: the `.vue` files, the starter `<name>.test.ts`, and the flat `package.json#exports` entries.
 
 The scaffolder writes the root `.vue` first and its starter test right after (`validate-references` blocks a test whose import does not exist yet; `enforce-test-exists` reports the `.vue` until the test is there). It runs `pnpm --filter @aziontech/ui build:exports` itself; when it did not, run it so the new entries take the typed `{ types, default }` shape and `typesVersions` follows (`exports` gate). A component with built-in strings also gets its keys, from the spec's `## Internationalization`, in `packages/ui/src/locales/en/<component>.ts` (one module per namespace, which `en.ts` imports, re-exports and adds to its catalog object), `pt-BR.ts` and `es.ts` (camelCase component namespace; `test/standards/i18n-catalogs.test.mjs`). A native control or ARIA widget role it renders gets its owner entry in `packages/ui/src/eslint-plugin/owners.json`.
 
@@ -72,7 +71,7 @@ Spawn a sub-agent with the `component-validate` skill (`contributing/skills/comp
 ### Step 9 — Finalize
 
 - Flip `.specs/<name>.md` `status: approved → implemented` (or stay at `implemented` for re-runs).
-- Refresh `checksum` and `last_updated`.
+- Refresh `checksum` and `last_updated` with `pnpm --filter @aziontech/ui check:spec-integrity --write <name>`.
 - You may run `pnpm --filter @aziontech/ui build:catalog` to check the catalog reads the new spec, but do not commit `catalog.json`, `catalog/` or `llms/`: they are derived files, settled on the base by `pnpm sync:base` after merge. Restore them before the PR (`git checkout -- packages/ui/catalog.json packages/ui/catalog packages/ui/llms`).
 - Close `contributing/logs/<run-id>.jsonl` with a summary line.
 - Emit the final Markdown report (from `echo-reporter`) to the user.

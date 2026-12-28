@@ -3,11 +3,11 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: dc1b13ffd49a241230104d9213306561dbdcf384fdade18c79d32abfa735e8a8
+checksum: 4712535b6637949104a3d96144192274fb6f3d2153acf6deb9c8f11c953b89c1
 spec_version: 15
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # SettingsGroup — Component Spec
@@ -117,7 +117,7 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 - Only a collapsible band folds along the `0fr`/`1fr` grid track (`data-collapsible` on the body); a band that is not collapsible lays its body out in normal flow, so it has no track that can resolve to zero height.
 - Responsive: the body is the `@container/settings-group`, so rows and fields inside lay out for the section, not the window.
 - Gutter copy-link: a 24px button whose hit area is the button itself, so it hangs exactly into the 24px start gutter and never crosses the page edge (under `dir="rtl"` that edge is the right one)
-- Hover-free devices: the copy-link button is hidden where the pointer cannot hover (`@media (hover: none)`), because it can only be revealed by hovering the heading and, drawn inline, it read as a stray icon beside the Hint (decision R1-N3-1). The heading keeps its id, so a hash link still lands on it. On a hybrid device that can hover, the button carries its own invisible 44px hit area on a coarse pointer (`data-slot="touch-target"`). Tests: `src/test/touch-targets.test.ts`.
+- Hover-free devices: the copy-link button is hidden where the pointer cannot hover (`@media (hover: none)`), because it can only be revealed by hovering the heading and, drawn inline, it read as a stray icon beside the Hint. The heading keeps its id, so a hash link still lands on it. On a hybrid device that can hover, the button carries its own invisible 44px hit area on a coarse pointer (`data-slot="touch-target"`). Tests: `src/test/touch-targets.test.ts`.
 
 ## Motion & Animations
 
@@ -145,12 +145,12 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 
 _none_
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: `focus-ring` on the copy-link and `focus-ring-offset` on the disclosure button.
 - Keyboard map: `Tab` reaches the copy-link, the disclosure, the `hint` glyph, the `info` slot's controls and then the body; `Enter`/`Space` toggles the disclosure.
 - ARIA: the `info` slot sits outside the h2, so its button's name never joins the heading's name or the disclosure's; name it after the topic (`Help: Advanced`).
-- ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy section link" and described by its heading (`aria-describedby` on the h2 id), so its name never repeats the band label: on a collapsible band named "Advanced" the disclosure is the one control whose name holds "Advanced", and a voice command or a test that asks for that name finds one control (F12-PV-7, console review V2.1); after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
+- ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy section link" and described by its heading (`aria-describedby` on the h2 id), so its name never repeats the band label: on a collapsible band named "Advanced" the disclosure is the one control whose name holds "Advanced", and a voice command or a test that asks for that name finds one control; after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
 - Contrast ≥4.5:1 for the title.
 - `motion-reduce:transition-none` on every transition.
 
@@ -192,22 +192,4 @@ _none_
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

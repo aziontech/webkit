@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 6d4bab6bd4cb40fb3a67f4a7640a2ba030866c5f3495b0131cf15e4d0079b431
+checksum: 40e80c234bdf827df508195094fd04a4d876e5c436ff091561e9bac10ea82ea0
 created: 2026-08-22
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # DocFrame — Component Spec
@@ -92,7 +92,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view. `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a still that is the page's largest paint.
 - `width` and `height` land as the `width` and `height` attributes of the still and the clip (not the full-screen copy, which fits the viewport); the media keeps `width: 100%` and `height: auto`, so the browser reserves the box at the file's aspect ratio before it loads (no layout shift). Unset (0), the box grows when the media arrives.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"`, the attribute that arms the FLIP transition only after the starting transform has committed.
-- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The prop path renders no native `autoplay` attribute, so the server markup never plays the clip before hydration. A hand-written clip keeps its `autoplay` in the server markup; under `prefers-reduced-motion: reduce` the frame hides it (`visibility: hidden`, its box kept) until the adoption removes the attribute, and the adoption pauses a clip the browser already started when the frame is not playing (R2-E3-4). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits inside the media's bottom end corner, `var(--spacing-xs)` in from both of its edges (the frame padding plus that inset), so it never straddles the media edge.
+- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The prop path renders no native `autoplay` attribute, so the server markup never plays the clip before hydration. A hand-written clip keeps its `autoplay` in the server markup; under `prefers-reduced-motion: reduce` the frame hides it (`visibility: hidden`, its box kept) until the adoption removes the attribute, and the adoption pauses a clip the browser already started when the frame is not playing. The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits inside the media's bottom end corner, `var(--spacing-xs)` in from both of its edges (the frame padding plus that inset), so it never straddles the media edge.
 - Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`; a start interrupted by a new `src` is not a refusal, and the new clip plays. When the clip has a text (`alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot) the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
 - `data-doc-block` is the `DocProse` contract (the frame takes the block rung of the prose ladder).
 
@@ -133,7 +133,7 @@ The FLIP transform itself is an inline style because it is a measurement (the re
 | -------------- | ------------------- | --------- |
 | _none_ | — | — |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the zoom trigger is a real button with `focus-visible:outline-2 focus-visible:outline-(--ring-color)`; the close control carries the same ring. The full-screen badge fades in on keyboard focus as well as hover, so the zoom affordance is never pointer-only.
 - Keyboard map: `Tab` reaches the zoom trigger of a still; `Enter` / `Space` opens the lightbox. On an autoplaying clip `Tab` reaches the pause control; `Enter` / `Space` pauses or plays the clip. While open, focus moves to the close control, `Tab` / `Shift+Tab` are trapped inside the dialog, and `Escape` closes it. Opened inside a `Dialog` or `Drawer`, the lightbox is the top layer: it holds the focus and the first `Escape` closes only the lightbox. On close (by any path) focus returns to the thumbnail trigger.
@@ -155,23 +155,4 @@ The FLIP transform itself is an inline style because it is a measurement (the re
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

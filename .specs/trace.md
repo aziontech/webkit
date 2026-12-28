@@ -3,11 +3,11 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 18
+spec_version: 19
 template: 2
-checksum: 395ff894f58f23a2be2501ab10a8f21cbfd1984b3cde0ec88a081539c51caa27
+checksum: f3f12ec12152c359ef02887e65f7df19ccf844e89fa87903a43e44d70d5bd675
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Trace — Component Spec
@@ -129,9 +129,9 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 ## States
 
-- Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); a failed bar opens with the alert icon and the slowest one (with `highlightSlowest`) with the clock icon, the two icons of the other views, and their `title` adds Failed or Slowest; a failed bar too narrow for the icon (under 20px) carries a dashed line along its inline start instead, so neither depends on colour (decision A9-TRC-1); the first lane of each nesting level below the root starts with a divider (`data-level-start`), and its bars keep the height of every other bar below it. While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
+- Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); a failed bar opens with the alert icon and the slowest one (with `highlightSlowest`) with the clock icon, the two icons of the other views, and their `title` adds Failed or Slowest; a failed bar too narrow for the icon (under 20px) carries a dashed line along its inline start instead, so neither depends on colour; the first lane of each nesting level below the root starts with a divider (`data-level-start`), and its bars keep the height of every other bar below it. While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
 - Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in the `ListState` loading slot, `aria-busy` on the root, search disabled, no details), `empty` (the `ListState` empty state: no spans), `no-match` (the `ListState` no-match state with a Clear search action), `error` (failed load).
-- Load states: the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states (R2-E3-1). The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace, `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Could not load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
+- Load states: the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states. The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace, `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Could not load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
 - Event markers run the full height of the bar; a label inside the bar (the duration, or the name and duration in the timeline) sits above them on the bar's own fill, so a marker never cuts the text (only on a bar the search dims does the marker stay in front).
 - The grid lines show with the spans or the placeholder rows, never behind the empty, no-match or failed state.
 - Bar colour on `data-status` (`success`, `error`, `running`) plus `data-root` on a successful root span: root (info), `success`, `error` (danger), `running` (warning).
@@ -173,7 +173,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 | -------------- | ------------------- | --------- |
 | —              | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: a 2 px inset ring on the focused row.
 - View switch: a `ToggleGroup` named View (a `radiogroup` of Waterfall, Timeline and Tree) with its own arrow-key model; switching keeps the selection and the search.
@@ -181,6 +181,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 - Keyboard map (waterfall and tree): one row is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows; `Home`/`End` go to the first and last row; `ArrowRight` expands a collapsed parent, or moves into its first child; `ArrowLeft` collapses an expanded parent, or moves to the parent; `Enter` or `Space` selects the row (again: deselects). Close in the details returns focus to the row (in the timeline, to the bar). Clear search in the no-match state moves focus to the search field.
 - ARIA: the waterfall is a named `treegrid` of `row`s with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (parents only) and `aria-selected`; each row is named with its span, service, start, duration and outcome; the details band is a named `region` that describes the grid. The axis, the bars' duration labels and the expand glyph are decorative (`aria-hidden`).
 - Minimap: the two window edges are `role="slider"` thumbs named Zoom start and Zoom end, with `aria-valuemin` / `aria-valuemax` / `aria-valuenow` in milliseconds and the formatted time as `aria-valuetext`. `ArrowRight`/`ArrowUp` move an edge by 1% of the run, `ArrowLeft`/`ArrowDown` back, `PageUp`/`PageDown` by 10%, `Home`/`End` to its limits, `Escape` resets the zoom. Reset zoom is a button. The span lines drawn in the minimap are decorative.
+- Each window edge is a 24 px wide target that reaches out from the window, so the two never overlap (WCAG 2.5.8); 44 px on `pointer: coarse`.
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
@@ -262,23 +263,4 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

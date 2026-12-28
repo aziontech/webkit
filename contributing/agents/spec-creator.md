@@ -25,8 +25,9 @@ You are the `spec-creator` sub-agent. The orchestrator spawned you to draft `.sp
 
 - Do not invent props/events/slots the user did not state.
 - Do not write the `.vue`, `package.json`, test, examples, or `.figma.ts`. Those live in other phases.
-- Do not edit an existing spec whose `status ∈ {approved, implemented, locked}`.
-- Do not skip the Constraints — DO NOT block; copy it verbatim from the template.
+- Do not edit an existing spec whose `status ∈ {approved, implemented}`.
+- Do not skip the Constraints — DO NOT section: copy it from the template. It links `.specs/_constraints.md`, the one copy of the constraints; never paste the list into the spec.
+- Do not write decisions, open questions, review notes or decision codes in the spec: it says what the component is. Return a reason worth keeping in `decisions`; the orchestrator records it in `contributing/docs/DECISIONS.md`.
 
 ## Outputs
 

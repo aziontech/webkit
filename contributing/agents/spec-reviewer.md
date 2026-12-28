@@ -49,7 +49,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
    exports: a pair that would score 35 % or more in `check:look-alikes` without one importing the
    other fails (`contributing/docs/CODE_QUALITY.md` § 3.3).
 3. **Prop vocabulary.** Every prop follows `contributing/rules/prop-vocabulary.md` (the consumer copy is
-   `rules/azion-ui-prop-vocabulary.md`): `variant`, `size` (`small | medium | large`), `disabled`,
+   `rules/azion-ui-construction-standards.md`, "One name per idea"): `variant`, `size` (`small | medium | large`), `disabled`,
    `readonly`, `loading`, `invalid`, `modelValue`/`v-model:<x>`, no `is`/`has` prefix, no synonym of
    a vocabulary name. Defaults follow the template's Props rules. An action control has
    `disabledReason` (`CODE_QUALITY.md` § 3.9); a component that picks from a list takes it as
@@ -72,7 +72,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
 7. **Responsive.** `## Responsive` names the container queries (or why the component has a fixed
    size), the narrow-container behaviour, touch targets (≥ 24 px, 44 px on coarse pointers) with a
    touch alternative to every hover-only affordance, and reflow at 320 px and 200 % zoom.
-8. **Accessibility.** `## Accessibility (WCAG 2.1 AA)` has the role/ARIA pattern (the WAI-ARIA APG
+8. **Accessibility.** `## Accessibility (WCAG 2.2 AA)` has the role/ARIA pattern (the WAI-ARIA APG
    pattern by name when one exists), a complete keyboard map (every key, every state), visible
    focus, contrast for every state including disabled, `motion-reduce` for every motion. Live
    messages go through `useAnnouncer`, never a hand-made `aria-live` node (`CODE_QUALITY.md` § 3.8);
@@ -168,8 +168,7 @@ diff; read one only if the author already has it. Then:
   "Pre-existing gaps (not fixed here)" and does not fix them in this change.
 - Do not ask for `template: 2` or `status: draft`. Instead confirm that `status` is still
   `implemented`, that `spec_version` went up by one against the base, that `last_updated` is
-  today, and that the `checksum` matches the body (`bodyChecksum` in
-  `contributing/hooks/lib/spec.mjs`).
+  today, and that the `checksum` matches the body (`check:spec-integrity`).
 - On approve, there is no `spec-validate` hand-off: the author goes on to the code. On return, the
   author fixes the touched sections and the orchestrator spawns a fresh reviewer, as below.
 

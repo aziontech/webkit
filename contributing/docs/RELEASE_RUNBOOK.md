@@ -79,13 +79,13 @@ only here; never paste a value into an issue, a pull request or a chat.
 
 1. Repository secrets:
    - `AZION_PERSONAL_TOKEN`: a personal token of the Azion account that owns the docs workload
-     (`azion-design-docs`). `deploy-docs.yml` and `deploy-icons-gallery.yml` use it on every push
+     (`azion-design-docs`). `deploy-docs.yml` uses it on every push
      to `main`. Check: the `Deploy docs` run on `main` is green.
    - `ANTHROPIC_API_KEY`: for the manual `usage-check.yml` (the AI build test),
-     `component-new.yml` and `release-notes.yml`, which writes the release notes of each
-     version on Product UI › Releases (OD-1217-11). Not needed to merge or publish; without it
-     the release-notes run after each release fails and the page shows no notes. Needed for the
-     check in step 12. Check: after a release, the `Release notes` run is green and opened a
+     `component-new.yml`, and `release-notes.yml` when a release has no note file. Not needed to
+     merge or publish. The notes of 6.0 are already in
+     `apps/docs/content/releases/6.0.0.md`: the run after the release adds the date, copies them
+     to `CHANGELOG.md` and deletes the files in `release-notes/`, with no key. Check: after a release, the `Release notes` run is green and opened a
      pull request titled `docs(ui): release notes for <version>`. That pull request is opened
      with the workflow token, so GitHub starts no checks on it: close and reopen it (or push an
      edit) to run them, read the notes, and merge.
@@ -128,9 +128,9 @@ server; listed in `apps/docs/README.md` and `apps/demos/README.md`).
 
 **Done:** the docs workload sends the three static headers below on every response, the demos under
 `/demos/` included, from the `Security Headers` response rule of `apps/docs/azion.config.cjs`.
-**Left:** the same three on the icons gallery workload, the per-page `script-src`, and `/.vite/`.
+**Left:** the per-page `script-src`, and `/.vite/`.
 
-On every response of the docs site, the demos and the icons gallery:
+On every response of the docs site and the demos:
 
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
@@ -147,7 +147,7 @@ The hosts must not serve `/.vite/`.
 
 Check, for each host:
 `curl -sI https://design.azion.run/ | grep -i -E 'content-security|nosniff|referrer'`, then the
-same for `/demos/` and the icons gallery, and `curl -sI https://design.azion.run/.vite/` answers
+same for `/demos/`, and `curl -sI https://design.azion.run/.vite/` answers
 `404`.
 
 ## 5. Single sign-on for the team-only templates (2.23)
@@ -170,14 +170,12 @@ a signed-in Azion account sees the page.
 
 ## 6. Preview components and blocks: promote or keep
 
-Who: the owner, with a design review. When: before the merge (step 9).
+Who: Gabriel Lisboa, with a design review. When: before the merge (step 9).
 
-Every component and block marked `stability: preview` gets a decision: promote it to GA with its
-own `feat(ui): promote <Name> to GA` pull request, or keep it as preview in 6.0 (its API may still
-change in a minor release). The four preview blocks of F12-OC-1 (`view/view-revocation-lists`,
-`detail/detail-environment`, `view/view-connectors`, `view/view-custom-pages`) are in this list.
-Check: `grep -rl 'stability: preview' .specs packages/ui/blocks` lists only the parts the owner
-chose to keep as preview.
+6.0 does not launch with a preview part (A10-GA-1). Every component and block marked
+`stability: preview` is reviewed and promoted with its own `feat(ui): promote <Name> to GA` pull
+request; a part that is not ready is fixed first or left out of 6.0.
+Check: `grep -rlE '"?stability"?: "?preview' .specs packages/ui/blocks` lists nothing.
 
 ## 7. Bring the branch up to date with `main`, CI green (L.3)
 
@@ -267,8 +265,7 @@ Who: CI deploys; the owner points the domain. Where: `deploy-docs.yml`, Azion Co
 
 1. The push to `main` runs `deploy-docs.yml` (needs `AZION_PERSONAL_TOKEN`, step 2, and
    `DEPLOY_BRANCH` set to `main`, step 7). The demos ship
-   inside the docs workload at `/demos/`; the icons gallery deploys from
-   `deploy-icons-gallery.yml`.
+   inside the docs workload at `/demos/`.
 2. `https://design.azion.run` is the canonical host (decision LEAN-6): the package Markdown, the
    MCP server and `llms.txt` link it from one constant (`SITE_URL` in
    `packages/ui/scripts/build-llms.mjs` and the MCP server). If the owner later points

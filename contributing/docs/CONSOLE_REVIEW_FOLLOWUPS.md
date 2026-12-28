@@ -381,7 +381,7 @@ Not done here: the axe `region` row is lane `fase12/kit-fixes` (the Sidebar root
 ## Status after lane NP (2026-12-10)
 
 Done (decisions F12-NP-1 to F12-NP-6 in `DECISIONS.md`, contract and review in
-`packages/ui/docs/reviews/new-parts-np.md`): the two P2 rows "A reference shows its name" and "One
+`packages/ui/docs/reviews/new-parts-np.md`, in git at 855e584364): the two P2 rows "A reference shows its name" and "One
 status chip per row; a category is quiet" ship as parts. `useReferenceLabels`
 (`@aziontech/ui/use-reference-labels`) batches the lookup of the ids on screen and tells a missing
 id (`Unknown <noun> (ID n)`) from a failed lookup (`Name unavailable (ID n)`); no
@@ -470,7 +470,7 @@ resolved app source (`src/`, the Nuxt `srcDir`, `app/` or the root) and an earli
 there; the Vite plugin's default sources file is `<src>/azion-ui.sources.css` of the project, so
 Nuxt takes `azionUi()`; `init` edits a plain `nuxt.config` (with a dry-run diff) and refuses any
 other shape with the lines to merge; `require-authoring-standards` stays in the consumer presets
-and accepts a tagged file header; `apps/icons-gallery` passes its own lint.
+and accepts a tagged file header.
 
 ## Status after the a11y-sweep lane (2026-12-10)
 
@@ -572,7 +572,7 @@ Done (decisions F12-BS2-1 to F12-BS2-5 in `DECISIONS.md`):
 ## Status after the console-calls lane (2026-12-10)
 
 Decided by the best recommendation and built (decisions F12-CC-1 to F12-CC-7 in `DECISIONS.md`);
-`contributing/docs/reviews/console-calls-memo.md` gives one paragraph per call (what, why, how to
+`contributing/docs/reviews/console-calls-memo.md` (in git at 855e584364) gives one paragraph per call (what, why, how to
 revert) for the owner to confirm. These are the rows of "Left" in the P1 and P2 lane status, and
 the matching rows of "P1: decisions for maintainers":
 

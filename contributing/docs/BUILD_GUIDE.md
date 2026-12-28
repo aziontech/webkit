@@ -8,7 +8,7 @@ repeating them. A demo flow in `apps/demos` runs the same request-to-PR flow wit
 see [Demo flow](#demo-flow).
 
 The guide copies no rule. Each step and each checklist item names the rule that holds it and the
-gate that checks it, so a rule change never leaves the guide behind. The rules are the 28
+gate that checks it, so a rule change never leaves the guide behind. The rules are the 29
 construction standards in [`contributing/rules/`](../rules/README.md), registered with what
 enforces them in [`standards.mjs`](../hooks/lib/standards.mjs), and the consumer rules in
 `rules/` (`azion-ui-*`) that ship to apps. The gates are `GATES` in
@@ -101,8 +101,8 @@ reformat a spec after its checksum (running Oxfmt on `.specs/` by hand realigns 
 `format` gate nor the commit hook touches the folder): any byte of the body changed fails
 `spec-integrity`. A change to an approved
 spec (a review finding, a measured budget) bumps `spec_version`, goes back to a fresh reviewer when it
-changes the API, and gets a new checksum from `bodyChecksum` in
-[`spec.mjs`](../hooks/lib/spec.mjs), the function the hooks compare against. The
+changes the API, and gets a new checksum with
+`pnpm --filter @aziontech/ui check:spec-integrity --write <name>`. The
 third `return` on the same spec or brief stops the run; an `approve` on the third review passes.
 A change to an implemented spec skips this draft and approve round: the reviewer runs in change
 mode on the touched sections only (see [Change an existing component](#change-an-existing-component)).
@@ -110,7 +110,8 @@ mode on the touched sections only (see [Change an existing component](#change-an
 - **Do:** spawn a fresh reviewer after each revision.
 - **Don't:** approve your own spec, or edit it after approval without bumping `spec_version`.
 
-**Checked by:** the `spec-integrity` gate (status and checksum) and the reviewer's verdict in the
+**Checked by:** the `spec-integrity` gate (status, checksum, the link to
+[`_constraints.md`](../../.specs/_constraints.md) and no decision history in the spec) and the reviewer's verdict in the
 pull request.
 
 ### 5. Build
@@ -266,16 +267,35 @@ full gates on the base after merge.
 ### 9. `ui-craft` review
 
 Run [`ui-craft`](../skills/ui-craft/SKILL.md) on the component, each example and every block that
-imports it (on a block: the page SFC and every variant). It routes through the consumer skills in
-`skills/` at the repo root (not `contributing/skills/`), from structure and states to polish and
-verify, and each skill's findings go under its own heading.
+imports it (on a block: the page SFC and every variant).
+
+You do not read every skill. What to read depends on the kind of piece: a chart needs the chart
+skill, a menu needs the navigation skill. One table holds that:
+[`reading-list.json`](../skills/ui-craft/reading-list.json), shown as a page in
+[`reading-list.md`](../skills/ui-craft/reading-list.md). Each component category, each block group,
+examples, demos and docs pages have a row with the 3 to 6 skills to read (consumer skills in
+`skills/` at the repo root) and the questions the review answers. The steps:
+
+1. `pnpm --filter @aziontech/ui check:reading-list --changed` prints the row of every kind of piece your branch
+   changed. For one kind, before you start, run
+   `node packages/ui/scripts/check-reading-list.mjs --kind block/view`.
+2. Read those skills, then answer each question on the piece, its examples and its variants.
+3. Put the findings in the pull request, one heading per skill, and paste the lines that
+   `pnpm --filter @aziontech/ui check:reading-list --changed --pr` prints (`Read for block/view: ...`).
+
+The skills a kind does not read are listed with the reason in the same page. Their rules still hold:
+the gates check them, and the questions every kind answers cover themes, keyboard, names, direction,
+widths, motion and strings. A new category or block group gets its row in the same pull request, or
+the `reading-list` gate fails ([`review-reading`](../rules/review-reading.md)).
 
 - **Do:** fix every finding you can in the piece and its examples, then run steps 5 to 8 again.
   The blocks that import a changed component are read-only here: fix only a regression this
   change caused, and list the other findings with their reason.
 - **Don't:** open the pull request with an open blocker, or drop a finding without its reason.
 
-**Checked by:** review: the report is a required section of the pull request template.
+**Checked by:** the `reading-list` gate (every kind has a row, every skill in it exists, every visual
+skill has a reader), `check:review-record` on the pull request text (it warns when a line is
+missing), and review: the report is a required section of the pull request template.
 
 ### 10. Usage check
 
@@ -293,7 +313,9 @@ built by role and name (`azion-ui page`), and pass `azion-ui doctor`:
 ### 11. Pull request
 
 Commit by context ([`git-workflow`](../rules/git-workflow.md), [`release-types`](../rules/release-types.md)),
-then open the pull request against the base branch (`node packages/ui/scripts/lib/base-ref.mjs`
+write the release note of a `feat`, a `fix` or a breaking change
+([`release-notes/`](../../release-notes/README.md): one small file with what changed, who it affects
+and what to do), then open the pull request against the base branch (`node packages/ui/scripts/lib/base-ref.mjs`
 prints it; today `feat/webkit-ai-ready`, `main` after 6.0) with [`/pr-open`](../commands/pr-open.md) from
 `.github/pull_request_template.md`: `Closes #<n>`, the spec, the reviewer verdict, the gate table,
 the `ui-craft` report, the usage report, the pre-existing failures and the screenshots (light,
@@ -305,7 +327,7 @@ and [`deprecation`](../rules/deprecation.md).
 - **Do:** title the pull request as the commit release-please reads (`feat(ui): <name>`).
 - **Don't:** mark a breaking change without `!` and its migration.
 
-**Checked by:** commitlint on the title, the `api-diff` and `migrations` gates, and the head of
+**Checked by:** commitlint on the title, the `api-diff`, `migrations` and `release-note` gates, and the head of
 design's approval.
 
 ## Change an existing component
@@ -372,8 +394,8 @@ request to the pull request like a block; only the build differs. The app itself
    `visual` job runs the agent tasks (`apps/visual/tests/agent-tasks.spec.ts`), crawls every demo
    link (`demo-links.spec.ts`) and screenshots every route (`demos.spec.ts`); new routes need their
    baselines from [`/baselines-regenerate`](../commands/baselines-regenerate.md).
-8. **`ui-craft` review.** Run [`ui-craft`](../skills/ui-craft/SKILL.md) on every new page, as in
-   step 9 above.
+8. **`ui-craft` review.** Run [`ui-craft`](../skills/ui-craft/SKILL.md) on every new page with the
+   `demo` row of the reading list, as in step 9 above.
 9. **Pull request.** As in step 11 above, with `Closes #<n>`, the gate table, the `ui-craft` report
    and the agent task's result.
 
@@ -414,7 +436,7 @@ block is a block.
 - Classes inline on the root, variants on `data-*`, never a doubled line, two filled rows never
   touch, one orange, a container query never on its own container
   ([`styling`](../rules/styling.md); `validate-tokens`, `stylelint`, visual suite).
-- Accessibility: WCAG 2.1 AA and APCA together, the accepted exceptions in `a11y-accepted.json`,
+- Accessibility: WCAG 2.2 AA and APCA together, the accepted exceptions in `a11y-accepted.json`,
   visible focus, touch targets on a coarse pointer, `aria-*` attributes written kebab, no zoom on a
   phone input, required on the label and invalid only after a failed submit
   ([`accessibility`](../rules/accessibility.md), [`azion-ui-accessibility`](../../rules/azion-ui-accessibility.md);

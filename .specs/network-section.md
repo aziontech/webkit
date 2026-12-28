@@ -6,15 +6,15 @@ template: 2
 status: implemented
 spec_version: 10
 created: 2026-11-04
-last_updated: 2026-12-27
-checksum: df04913693d714cf9f0d6f5c783bfe06920ccc3c6e1e349c556176212206e1ad
+last_updated: 2026-12-28
+checksum: dbfd88bfab96efc972b70b9d609d25b37af4f3e7eec24baf10005d3798c54702
 ---
 
 # NetworkSection — Component Spec
 
 ## Purpose
 
-The infrastructure band of a marketing page: a tall framed panel with the world network map drawn behind a small start-aligned title, a claims eyebrow and a row of claim chips, closed by a floor of client outcomes (a quote with its highlights and, when given, the client's mark), benefits (a topic each) or stats (headline figures). It is a page section: the site places it from a `{ _id: 'network-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `network-map`, `module-header`, `card-grid`, `quote`, `feature-item` and `stats`. `variant` picks the floor: `outcomes` renders the quotes on one column per entry, two at least, four at most; `benefits` renders the topics on up to three columns, balanced so every row is full; `stats` renders the figures as a `stats` row. The band above is the same for those three. `globe` is the reach layout instead: a large centered title with its `description` over a stage where a dotted globe turns, only its top showing, with the `benefits` shown one at a time over it, each in its own spot on the stage; when `outcomes` are given, they close the band under the stage as the same floor of client quotes and marks the `outcomes` layout draws. The whole `globe` layout (stage, cards, pause control and the globe) is one private part, loaded in its own chunk only when `variant` is `globe`, so the other three layouts carry none of it. The globe is a canvas private to this section, with its land rows, network nodes and hub cities in the section's `lib/`. It is not `assets/spinning-globe`: that globe draws `network-map`'s data center tiers and eases to a stop as a scene, while this one is the reach art the site's design defines (an unbroken turn under a tilted, rolled axis, only its top on the stage, pulsing hub cities over a finer node field), and the design owner asked for it to live in this section alone. Its node and hub lists are the art's, not the network's figures, which the claims and the copy state.
+The infrastructure band of a marketing page: a tall framed panel with the world network map drawn behind a small start-aligned title, a claims eyebrow and a row of claim chips, closed by a floor of client outcomes (a quote with its highlights and, when given, the client's mark), benefits (a topic each) or stats (headline figures). It is a page section: the site places it from a `{ _id: 'network-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `network-map`, `module-header`, `card-grid`, `quote`, `feature-item` and `stats`. `variant` picks the floor: `outcomes` renders the quotes on one column per entry, two at least, four at most; `benefits` renders the topics on up to three columns, balanced so every row is full; `stats` renders the figures as a `stats` row. The band above is the same for those three. `globe` is the reach layout instead: a large centered title with its `description` over a stage where a dotted globe turns, only its top showing, with the `benefits` shown one at a time over it, each in its own spot on the stage; when `outcomes` are given, they close the band under the stage as the same floor of client quotes and marks the `outcomes` layout draws. The whole `globe` layout (stage, cards, pause control and the globe) is one private part, loaded in its own chunk only when `variant` is `globe`, so the other three layouts carry none of it. The globe is a canvas private to this section, with its land rows, network nodes and hub cities in the section's `lib/`. It is not `assets/spinning-globe`: that globe draws `network-map`'s data center tiers and eases to a stop as a scene, while this one is the reach art the site's design defines (an unbroken turn under a tilted, rolled axis, only its top on the stage, pulsing hub cities over a finer node field), and it lives in this section alone. Its node and hub lists are the art's, not the network's figures, which the claims and the copy state.
 
 ## When to use
 
@@ -172,7 +172,7 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 | -------------- | ------------------- | --------- |
 | _none_ | — | — |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: nothing in the outcomes, benefits and stats layouts is interactive; on the `globe` layout the pause control carries `icon-button`'s focus ring.
 - Keyboard map: none on the outcomes, benefits and stats layouts; on the `globe` layout `Tab` reaches the pause control and `Enter` / `Space` toggles it.
@@ -223,23 +223,4 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

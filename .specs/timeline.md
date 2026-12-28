@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 9
 template: 2
-checksum: fa549bf118838330cde02ed00e186dc9dc7482c18d4fe5c0b6d7e354fde8eb58
+checksum: b5b058f8034c2b3948300e06b29a50225a767881cba930f485530f15bfc9c4d7
 created: 2026-11-23
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Timeline — Component Spec
@@ -171,7 +171,7 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-state`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states: every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Could not load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, shown while the app listens to it) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel` (decision OD-1129-3), which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states: every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Could not load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, shown while the app listens to it) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails; a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel`, which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 
@@ -210,12 +210,12 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 | ---------------------------------------------------------- | ------------------- | --------- |
 | — (no Figma frame; every region maps to a TOKENS.md token) | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the timeline adds no focusable element; the `Timestamp` buttons and slotted controls keep their own focus ring.
 - Keyboard map: `Tab` moves through each item's `Timestamp` and any interactive slotted content, in reading order. No roving focus and no arrow keys: it is a list, not a widget.
 - ARIA: the root is an `<ol>` named by `aria-label` (default `Activity`), so a screen reader announces "list, N items". Each Group is an `<li>` with a nested `<ol aria-labelledby>` pointing at its label. Markers and the connector are `aria-hidden="true"`; the severity is carried by the title text, never by colour alone (WCAG 1.4.1). While `loading`, the root has `aria-busy="true"` and `ListState` announces the loading label; the failed, empty and loaded counts are announced the same way, through the one page announcer.
-- Contrast: text uses `--text-default` / `--text-muted` on the canvas or surface; markers use the documented `-mark` tokens (OI-02) and `--text-muted`, which meet 3:1 for graphics and APCA Lc 30 for marks; the connector is a border (`--border-default`, Lc 15) and carries no meaning.
+- Contrast: text uses `--text-default` / `--text-muted` on the canvas or surface; markers use the documented `-mark` tokens and `--text-muted`, which meet 3:1 for graphics and APCA Lc 30 for marks; the connector is a border (`--border-default`, Lc 15) and carries no meaning.
 - Motion: none of its own; `Skeleton` honours `motion-reduce`.
 - Touch target: no target of its own; `Timestamp` owns its 44 px coarse-pointer hit area.
 
@@ -266,20 +266,4 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Constraints — DO NOT
 
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: b426f5d8efdaf823bb06444539e7bdb1eda5ffa13e66b820178567838ac9dea6
+checksum: 5a5ba8a670db8e338d4777633e3e2d1d9a142d48ed9e87a313b5eb31e79c9ac8
 created: 2026-12-12
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # PaymentCardForm — Component Spec
@@ -125,7 +125,7 @@ The three functions exist because the checks run on a submit the parent owns and
 
 ## States
 
-- Layout, in the order a card is read (Stripe Payment Element, Shopify Checkout, Adyen Card): card number; expiration date and security code side by side; name on card; country or region (unless `showCountry` is `false`). Each field is a `Field` with its label, its description slot and the lone `*` of a required field (REQ-1); country is optional and has no `*`.
+- Layout, in the order a card is read (Stripe Payment Element, Shopify Checkout, Adyen Card): card number; expiration date and security code side by side; name on card; country or region (unless `showCountry` is `false`). Each field is a `Field` with its label, its description slot and the lone `*` of a required field; country is optional and has no `*`.
 - Root: `fieldset` with `data-slot="payment-card-form"`, `data-size`, `data-disabled` mirroring `disabled`, `data-brand` (the detected network id, `unknown` while none), and `data-complete` when every shown field passes.
 - Fields: `data-field` `number`, `expiry`, `code`, `holder`, `country` on each `Field` (each `Field` keeps its own `data-slot="field"`); `data-invalid` on a field whose message shows.
 - Number: digits only (pasted spaces, dashes and dots are dropped); grouped as the brand groups it (4-4-4-4, up to 19 digits; American Express 4-6-5, 15 digits; Diners Club 4-6-4, 14 digits); the caret keeps its place among the digits while the grouping changes, `Backspace` just after a group space deletes the digit before it and `Delete` just before one deletes the digit after it (the helpers `PhoneInput` uses, imported from `phone-input/lib/phone-mask.ts`). The number field is an `InputGroup` of the `Input` and an `InputGroup.Addon` at its inline end; the addon holds the brand mark (`PaymentBrand`, `size="small"`, decorative) without the plate's own border and fill, so the addon is the only box around it; it shows the generic card glyph until a known prefix appears (Visa, Mastercard, American Express, Diners Club, Discover, JCB, UnionPay, Elo, Hipercard; ranges in `lib/card-brand.ts`).
@@ -156,7 +156,7 @@ _none_: motion is owned by `Input` (colour transitions) and `Select` (the list o
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Pattern: a native `fieldset` named by a visually hidden `legend` (`legend`, else `paymentCardForm.legend`), holding native text inputs labelled by their `Field` labels; the country field is the `Select` (APG select-only combobox with a search field).
 - Visible focus: each `Input` and the `Select` trigger draw their own `focus-ring`.
@@ -226,20 +226,4 @@ _none_: motion is owned by `Input` (colour transitions) and `Select` (the list o
 
 ## Constraints — DO NOT
 
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

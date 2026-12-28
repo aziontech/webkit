@@ -3,12 +3,12 @@ name: agent-setup-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: caef34495106464c4ab7ea5059ef2ba6a49b03bb6a039c00857d063e11fa74bd
+checksum: a466dd7d4df0dac10956601251cc9b23b19d9ebecd47a3e81f49fdaf552ce8b2
 stability: preview
 spec_version: 7
 template: 2
 created: 2026-12-09
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # AgentSetupCard — Component Spec
@@ -125,7 +125,7 @@ _No slots._ A closed card; the strings come from the catalog.
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - A `<section>` named by its `h2` title (`aria-labelledby`); each step is an `h3`.
 - The agent picker is a `radiogroup` named by its step heading; arrow keys move the pick.
@@ -134,7 +134,7 @@ _No slots._ A closed card; the strings come from the catalog.
 - The setup snippet's copy button is named for the agent (`Copy the Cursor setup`).
 - Visible focus: the agent cards, the token link, the copy buttons and Dismiss show the focus ring of their own components (the theme `focus-ring` utilities); nothing on the card hides it.
 - Keyboard map: `Tab` order follows the DOM: Dismiss (when `closable`), the agent picker (one stop), the create-token link (without `token`), the snippet's tabs and its copy button, Copy first prompt. In the picker, arrow keys move the pick and `Space` selects; `Enter` or `Space` activates the link and the buttons; `Enter` or `Space` on Dismiss closes the card, and focus is not moved (the card is removed). No focus trap, no initial focus.
-- Contrast from the theme's documented pairs only: `var(--text-default)` and `var(--text-muted)` on `var(--bg-surface)`, `var(--text-muted)` on `var(--bg-surface-raised)` in the status row (the dark-theme pair is the owner-accepted exception listed in `rules/azion-ui-tokens.md`), `var(--border-default)` and `var(--border-muted)` as frames; the connection state is text, never color alone.
+- Contrast from the theme's documented pairs only: `var(--text-default)` and `var(--text-muted)` on `var(--bg-surface)`, `var(--text-muted)` on `var(--bg-surface-raised)` in the status row (the dark-theme pair is the accepted exception listed in `rules/azion-ui-tokens.md`), `var(--border-default)` and `var(--border-muted)` as frames; the connection state is text, never color alone.
 - Reduced motion: the body's height transition carries `motion-reduce:transition-none`; the height snaps.
 - Extension points: `data-slot="agent-setup-card"` on the root; a consumer `class` and attributes land on the root, and `data-testid` overrides the fallback `agent-setup-card` (inner parts follow it as `__body`, `__agents`, `__token`, `__command`, `__prompt`, `__status`, `__dismiss`); `AgentSetupCardProps`, `AgentSetupCardConnection`, `AgentSetupCardStatus` and `AgentSetupCardAgentId` are exported from the `.vue`.
 
@@ -180,29 +180,6 @@ Agent names, commands, file paths and the first-task prompt are not translated: 
 - Dismissible: waiting for the first call, with a way back after Dismiss. Justified: shows the `v-model:open` persistence contract.
 - Connected: Cursor picked and connected, not closable. Justified: the `connection` state.
 
-## Decisions and open questions
-
-- **`closable` defaults to `true`** (owner, 2026-12-19, F15-SP-8 item 11): a setup card is a one-time prompt a reader can put away, so it shows Dismiss unless the page passes `:closable="false"` (a card that must stay, such as the Connected state). `agent-setup-card` is listed with `dialog` and `drawer` in the `closable` house default (`CLOSABLE` in `contributing/hooks/lib/prop-vocabulary.mjs`, `contributing/rules/prop-vocabulary.md`).
-
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

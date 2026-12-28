@@ -621,8 +621,7 @@ the level goes into the name only where it has to.
 
 > Docusaurus prefixes its doc-page parts with `Doc` because one theme serves the docs and the
 > blog; Fumadocs (`DocsPage`) and VitePress (`VPDoc`) do the same. Tailwind Plus splits Marketing
-> into Elements and Page Sections, the same split as `marketing/` and `section/`. The review is
-> `packages/ui/docs/reviews/website-components-naming.md`.
+> into Elements and Page Sections, the same split as `marketing/` and `section/`.
 
 ## 25. Group words — in the name once, the full name in every list
 
@@ -661,8 +660,7 @@ menu label, the page heading, the import and the id are one string. One rule, th
 
 > shadcn, Primer, MUI, Carbon, Supabase, Mantine and Chakra all list the exact component name in
 > their navigation, so the label a reader clicks is the name they import. shadcn names its blocks
-> group first (`dashboard-01`, `sidebar-07`, `login-03`) and files them under a group tab. The
-> analysis is in `packages/ui/docs/reviews/website-components-naming.md` § Group-first naming.
+> group first (`dashboard-01`, `sidebar-07`, `login-03`) and files them under a group tab.
 
 ## How it is checked
 

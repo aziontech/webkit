@@ -64,7 +64,7 @@ packages/ui/src/components/<category>/<name>/
 ## Inputs
 
 - The full text of `.specs/<name>.md` (verbatim).
-- The Constraints block (verbatim).
+- The full text of `.specs/_constraints.md` (the shared constraints), plus any bullet the spec adds under its own Constraints section.
 - The rules and docs in the `component-scaffolder` row of [`contributing/agents/_README.md`](../../agents/_README.md) (the one list), [`contributing/docs/CODE_QUALITY.md`](../../docs/CODE_QUALITY.md) § 3 and [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md).
 - The reference components for cross-reference (read-only): `button`, `icon-button` and `pricing-card`. Find them through the Azion UI MCP (`get_component` for the contract, `get_import` for the source its `target` points at); never hardcode a source path, because a component can move between category folders.
 

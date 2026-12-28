@@ -3,10 +3,10 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: dd126f559c5976f8465c9a886e24e43d37734ad77377d72d31d65050b66b4b4d
+checksum: cb817973cf14baa2596c6e54b47f65b6583369114057af5d8ae3779361d9bbfd
 spec_version: 6
 created: 2026-11-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Slider — Component Spec
@@ -126,8 +126,8 @@ Range control `Slider`: one thumb that picks a number between `min` and `max` in
 - `data-readonly` mirrors the `readonly` prop. A native range input ignores the HTML `readonly` attribute, so the component owns the behaviour: the input stays focusable, `aria-readonly="true"` is set, the navigation keys (arrows, `PageUp`/`PageDown`, `Home`/`End`) are prevented, a pointer press focuses the nearest thumb without moving it, and any native `input` that still slips through writes the current value back to the element without emitting. Visual: fill and thumb border switch to the muted token and the cursor is `default`.
 - `data-invalid` mirrors the `invalid` prop: the fill and the thumb border switch to the danger tokens and the track draws a danger outline; `aria-invalid="true"` is set on every input.
 - Anatomy: a control element (the hit area, which owns the pointer) holds the track, the fill inside the track, and one thumb per value. Each thumb holds a native `<input type="range">` that fills the thumb box, is transparent (`opacity-0`) and takes no pointer events: it carries the role, the value, the label, the form `name` and the keyboard focus. The fill and the thumbs are placed with inline styles on logical sides (`inset-inline-start` / `inset-inline-end`, or `bottom` / `top` when vertical), at the thumb-centre position `thumb/2 + (100% - thumb) × fraction`. One value fills from the track start to the thumb; a range fills between the thumbs. A consumer `style` lands on the root with `class`, never on an input.
-- Pointer: a press on the track moves the nearest thumb there (snapped to `step`) and keeps dragging it with pointer capture; a press on a thumb drags it from where it was grabbed. When the two thumbs share a value, the first drag direction picks the thumb. The pressed thumb gets keyboard focus without the focus ring (`focusVisible: false`).
-- Geometry: the control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`--height-touch`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
+- Pointer: a press on the track moves the nearest thumb there (snapped to `step`) and keeps dragging it with pointer capture; a press on a thumb drags it from where it was grabbed. When the two thumbs share a value, the first drag direction picks the thumb. The pressed thumb gets keyboard focus without the focus ring (`focusVisible: false`, honoured by Chromium and Firefox; Safari may still draw it).
+- Geometry: one size, no `size` prop. The control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`--height-touch`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
 - Ticks (`ticks`) and reference marks (`referenceValues`) render in an `aria-hidden` row under the track, or a column beside it (on the end side) when vertical. Each mark sits at the thumb-centre position of its value, passed per mark through an inline custom property. Every reference value also draws a tick. Reference labels read `{value}{unit}`, the value formatted for the active locale (`Intl.NumberFormat`); horizontally the first label is start-aligned, the last end-aligned and the rest centred; vertically every label is centred on its mark.
 - Attribute routing (as in `number-input`): consumer `class` and `style` land on the root; every other attribute (`name`, `aria-describedby`, …) is forwarded to the native input(s). `id` goes to the first input (so a `Field.Label` focuses it) and `{id}-end` to the second; `aria-labelledby` names a single slider, and is the base name of each thumb of a range.
 - `data-testid`: root fallback `slider`; `${testId}__control`, `${testId}__track`, `${testId}__fill`, one `${testId}__thumb` and one `${testId}__input` per value, `${testId}__tick`, `${testId}__reference`.
@@ -171,7 +171,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 | -------------- | ------------------- | --------- |
 | _none_ | — | — |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the ring is drawn on the thumb that holds the focused input, `has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-(--bg-canvas)`; the hover and drag halo yields to it.
 - Keyboard map, per thumb (handled by the component, so every browser agrees): `Tab` moves to each thumb in order; `ArrowUp` and the inline-next arrow (`ArrowRight` in LTR) +`step`; `ArrowDown` and the inline-previous arrow (`ArrowLeft` in LTR) −`step`; `PageUp`/`PageDown`, and `Shift` with an arrow, ten steps; `Home` goes to the lowest value the thumb can take, `End` to the highest (the last whole step, 90 for `step` 30 over 0 to 100; a drag stops there too). Under `dir="rtl"` `ArrowLeft` adds `step` and `ArrowRight` subtracts it, in both orientations (the inline arrows follow the reading direction, as the shared pattern check requires; `ArrowUp`/`ArrowDown` never flip). In a range the start thumb stops at the end value and the end thumb at the start value (WAI-ARIA multi-thumb slider), so `End` on the start thumb goes to the end value, its `aria-valuemax`. When `readonly`, `Tab` still focuses and every value key is inert. When `disabled`, the thumbs are skipped by `Tab`.
@@ -205,31 +205,6 @@ The fill and the thumb position are not animated: they track the pointer every f
 - WithTooltip: justified: the value bubble over the thumb is a common request that needs no prop; the example composes it from the thumb-centre formula (`thumb/2 + (100% - thumb) × fraction`) on a logical `start-` offset, shows it on hover, drag and focus with an opacity transition, and hides it from assistive technology (the value is already announced).
 - RangeWithTooltip: justified: the value bubble composed over both thumbs of a range, so the WithTooltip formula is shown working with two thumbs.
 
-## Decisions
-
-- Pointer focus passes `focusVisible: false`, which is honoured by Chromium and Firefox; Safari may still draw the ring after a pointer press.
-- `unit` spacing is consumer-controlled (`'%'` vs `' GB'`); a formatter function prop was avoided to keep the props data-only. The number itself is formatted for the active locale.
-- No `size` prop: one size (24 px hit area, 44 px on a coarse pointer, 4 px track, 16 px thumb).
-
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

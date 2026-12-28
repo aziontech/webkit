@@ -59,7 +59,8 @@ You **delete** the inherited doc. Specs live in `.specs/`, and only specs in our
 - Do not inherit naming choices that conflict with ours.
 - Do not inherit animation choices that conflict with our catalog.
 - Do not inherit dependencies that conflict with [`dependencies.md`](./dependencies.md).
-- Do not write a spec whose Constraints block diverges from `.specs/_template.md`. The block is verbatim by design.
+- Do not paste the constraints into a spec. Every spec links `.specs/_constraints.md`, the one copy.
+- Do not write decisions, open questions, review notes, decision codes or who asked for it in a spec. The spec says what the component is; the reason goes in [`DECISIONS.md`](../docs/DECISIONS.md). `check:spec-integrity` blocks it (`historyErrors`).
 - Do not write a `.vue` whose prop, event, slot, or animation set diverges from its spec. `validate-spec-compliance.mjs` blocks.
 
 ## When the rule and an external source conflict
@@ -68,7 +69,7 @@ The rule wins. If the spec is harder to write because the external source uses d
 
 ## Enforcement
 
-- `spec-validator` rejects specs whose Constraints block has been altered or shortened (see [`lib/spec.mjs`](../hooks/lib/spec.mjs) → `constraintsBlockHasCanonicalBullets`).
+- `spec-validator` and `check:spec-integrity` reject a spec that does not link `.specs/_constraints.md` or that carries a copy (see [`lib/spec.mjs`](../hooks/lib/spec.mjs) → `constraintsReferenceErrors`).
 - `validate-tokens.mjs` rejects HEX/Tailwind palette inherited from another design system.
 - `validate-references.mjs` rejects imports of any external positioning/animation lib (it's never installed).
 - Sub-agent prompts name [`no-invention.md`](./no-invention.md) and this file. Any deviation from our patterns surfaces as `BLOCKED:` and stops the run.

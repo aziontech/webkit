@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: a1c5078705793fe0b385b45c8fd3a1b47c661f1fca5d6a0eef7d24a84842c1a2
+checksum: 8ceadd73bb77b8be143a71cae1a506a3518fdf058293d0e2bb2b51cd95627988
 spec_version: 19
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Tree — Component Spec
@@ -148,7 +148,7 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 - List state contract (CODE_QUALITY § 3.7): the list states render through `ListState` (`size="medium"`, `data-testid="<testId>__state"`), placed after the `role="tree"` element, never inside it. It gets `count` = the visible nodes and `filtered` = `noMatch` is non-empty, and announces each state through the page's one live region (the tree has no `aria-live` of its own).
 - Precedence: `loading` → Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` → the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty: the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
 - No match: the tree has no search of its own, so the app that filters `items` says so by setting `noMatch`; an empty `items` with `noMatch` empty is no data.
-- Load states: `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it (R2-E3-1). Not enough data: one node is still data, so there is no separate not-enough-data state.
+- Load states: `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it. Not enough data: one node is still data, so there is no separate not-enough-data state.
 - `data-slot="tree"` on the root.
 - `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
@@ -209,7 +209,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 | -------------- | ------------------- | --------- |
 | _none_         | —                   | —         |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Structure (WAI-ARIA tree pattern): the tree is a `<ul role="tree">` named by `ariaLabel` (or `tree.label` when it is empty), inside the root wrapper that carries `data-testid` and `$attrs`. Each node is an `<li role="none">` whose row is the `role="treeitem"`, with `aria-level` (1-based), `aria-setsize` and `aria-posinset` (among its siblings), and `aria-labelledby` pointing at its label region (ids from `useId()`), so the name excludes the children and the actions. A parent carries `aria-expanded="true|false"` and, when expanded, renders its children in a `<ul role="group">` after its row inside its `<li>`, which the treeitem owns through `aria-owns` (the APG navigation treeview structure), so the treeitem's visible text is its own label (WCAG 2.5.3). Leaves carry no `aria-expanded`. A tree of more than 300 nodes renders its visible nodes as one flat list of treeitems instead (no `role="group"`; the indent guides are `role="none"` wrappers inside each row), mounted in chunks as they near the viewport: every rendered treeitem keeps `aria-level`, `aria-setsize` and `aria-posinset`, so a screen reader still hears the full tree, as the WAI-ARIA tree pattern requires when not every node is in the DOM.
 - Selection: while `selectable`, every treeitem carries `aria-selected="true|false"`; otherwise none does. With `selectable="multiple"` the tree carries `aria-multiselectable="true"`.
@@ -224,7 +224,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
   - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only): move focus and add the node reached to the selection.
   - `Ctrl+A` / `Cmd+A` (multiple only): select every visible, enabled node.
   - `F2` (`editable` only): open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate); leaving the field submits. Tree keys are not handled inside the field.
-  - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last clicked node (adding to the selection with `Ctrl`/`Cmd`).
+  - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last node clicked, toggled or activated with `Enter` (`Shift+Arrow` extends the selection without moving that anchor), adding to the selection with `Ctrl`/`Cmd`.
   - `Tab` / `Shift+Tab`: leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead: a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.
   - `*` (expand siblings) is not part of v1.
@@ -267,19 +267,6 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 - Load More: top-level Load more (`moreRows` / `loadingMore`) with a failed page and Try again; justified because the list state contract adds the load-more state and the `load-more` and `retry` events.
 - Multi Select: `selectable="multiple"` with `v-model:selected-keys` and the count beside the tree; justified because multi-selection changes the ARIA, the keyboard map and the model.
 
-## Decisions
-
-1. **Row click on a parent.** In a tree without selection a click or tap on a parent row also opens or closes it (the file-explorer behavior), and `item-click` still fires; in a `selectable` tree a row click selects and only the chevron and ArrowRight / ArrowLeft expand. Enter and Space never toggle.
-2. **No children reveal animation.** The group appears instantly.
-3. **Indent guide lines are on**, as a `var(--border-muted)` hairline per nested group.
-4. **Row actions use the `treegrid` pattern**: with the `actions` slot the tree is a treegrid, the controls are reached with the arrow keys inside the row, and they stay always visible (no hover reveal, so touch users see them).
-5. **Disabled parents still expand and collapse**, so enabled descendants stay reachable.
-6. **Lazy children (load on expand)**: `TreeItem.lazy` + `TreeItem.loading`; the app owns the fetch and patches `items` from `update:openKeys`.
-7. **Multi-select range anchor** is the last node clicked, toggled or Enter-activated; `Shift+Arrow` extends without moving it.
-8. **Rename commits on blur**, as file explorers in code editors do; `Esc` cancels.
-9. **`emptyTitle`** is empty by default and takes the locale catalog (`tree.emptyTitle`, `No items`).
-10. **`item` slot scope** is `{ item, level, expanded }`.
-
 ## Internationalization
 
 - Strings come from the locale catalog: `tree.emptyTitle` (`No items`), `tree.loadingChildren` (`Loading`), `tree.renameLabel` (`Rename {label}`), in `en`, `pt-BR` and `es`; the failed, no-match and load-more texts are `list-state`'s (`listState.*`). Node labels and descriptions are the consumer's data.
@@ -300,23 +287,4 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

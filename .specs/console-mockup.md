@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 14
 template: 2
-checksum: da0633864d6bcc7a5d08140834a4c11dd1c68ab7c7ed25a14338edd34d895a00
+checksum: d39deb50db5f7cc9c441c26dcbfba13b1c313a92b0e96c2c8110bf0f6a7b39da
 created: 2026-10-23
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # ConsoleMockup — Component Spec
@@ -113,7 +113,7 @@ _No slots: a widget is a closed drawing selected by `name`._
 - `cursor` off: no collaborator cursor or name tag is drawn; the fragment's controls still open, highlight and settle on their beat.
 - Each widget owns its entrance (a `ConsoleMockupShell` replay when `active` turns on) and, for fragments, its beat while `hovered` is set. The root drives `hovered`: under `motion="play"` (the default) it pulses on and off (about 4.8 s on, 1.6 s off) while the root is in view and `active`, so every fragment, the looping list fragments included, plays on any device; under `motion="hover"` it passes the host's `hovered` through on a device that can hover and pulses on one that cannot; under `motion="still"` it holds `hovered` on with every move instant, which draws the last beat. A fragment beat stops on its last frame within five seconds of `hovered` turning on. Under reduced motion every widget is drawn in its settled state, the same picture as `still`; the root carries `data-motion` (`play`, `hover` or `still`) and turns off CSS animations and transitions inside while still.
 
-- The `window` shell root carries `data-opaque`: its own ground hides the band texture, so content drawn inside the window does not make a band texture hide (RV-T2-1).
+- The `window` shell root carries `data-opaque`: its own ground hides the band texture, so content drawn inside the window does not make a band texture hide.
 
 ## Motion & Animations
 
@@ -143,7 +143,7 @@ The root's own tokens are the padding and fade color of the window it draws arou
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | — (no Figma source): the rim light on the three code panels (`function-code`, `application-function`, `kv-store-function`), the CLI terminal block and the `functions-start` transcript surfaces | the `--illustration-rim*` tokens with a fallback that draws the same ramp from `var(--border-default)` on `var(--bg-surface)` at `var(--border-width-2)` | `TODO: drop the fallbacks once the illustration theme foundation lands on main` |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: none in an inert widget, where nothing takes focus; the pause control of the looping widgets (`workload-deploy-logs`, `workload-create-template`, `cli-terminal-start`, `cli-terminal-deploy`, `cli-terminal-staging`, and `functions-start` on its `agents` and `cli` tabs) keeps the icon button's focus ring. In `function-code` the code block's file tabs and copy button keep their own focus rings, and the coding-agent switch of `functions-start` keeps the segmented button's.
 - Keyboard map: none in an inert widget. On the looping widgets (`workload-deploy-logs`, `workload-create-template`, `cli-terminal-start`, `cli-terminal-deploy`, `cli-terminal-staging`, and `functions-start` on its `agents` and `cli` tabs), `Tab` reaches the pause control; `Enter` / `Space` pauses or plays the scene. In `function-code`, `Tab` reaches the code block's file tabs and copy button, which keep their own keyboard behaviour. In `functions-start` on its `agents` tab, `Tab` reaches the coding-agent switch, which keeps the segmented button's arrow-key behaviour.
@@ -197,23 +197,4 @@ There is no `Sizes` example (no `size` prop) and no `Loading` / `Disabled` examp
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

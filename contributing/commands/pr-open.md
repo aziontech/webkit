@@ -71,6 +71,14 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
 - **Never** add a `Co-Authored-By` trailer or any "Generated with Claude" / attribution footer.
 - Let the hooks run — `commit-msg` runs commitlint and the header must pass. **Do not** use `--no-verify` to skip commitlint. If `pre-commit` (lint-staged) fails for an environmental reason, report it and ask the user before retrying.
 
+### 4b. Release note
+
+- A `feat`, a `fix` or a breaking change that touches what a published package ships adds one file,
+  `release-notes/<short-name>.md` ([format](../../release-notes/README.md)): what changed, who it
+  affects and what to do, in words for a person who uses the package.
+- When nobody can notice the change, write `Release-note: none, <reason>` in the commit message or in the PR body instead. A breaking change always has a note.
+- `pnpm --filter @aziontech/ui check:release-note` checks it (the `release-note` gate, also in the pull request run).
+
 ### 5. Show the plan and confirm
 
 - Show the planned commit header(s), the implied version bump (minor/patch/major/none), and the target base (`$BASE`). Before pushing, `pnpm --filter @aziontech/ui gates -- --profile branch` passes (the pre-push hook runs it; derived gates there only warn, and it also runs the browser tests of the components and blocks the branch touched), `pnpm --filter @aziontech/ui check:change-scope` reports no derived file and no spread over other components, and the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`) passes for a component or block change. Confirm with the user before pushing. A `major` here must already have been confirmed in step 1b — if it was not, go back and ask.
@@ -91,6 +99,9 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
 
   ## Notes
   - <breaking change (what + migration), new dependency, related issue, `Budget-raise:` line for this component's own entry — `None` when there is nothing>
+
+  ## Release note
+  - <the file added in `release-notes/`, or `Release-note: none, <reason>`; `None` for a docs, test, ci or chore PR>
 
   ## Pre-existing failures (not fixed here)
   - <each gate or test that fails on the merge base too, with the command; `None` when there is nothing>

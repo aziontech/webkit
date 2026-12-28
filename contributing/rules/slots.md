@@ -52,8 +52,7 @@ set a CSS variable or the style on the element from a `watchEffect` or a listene
 template ref. Bound in the template (`:style="highlightStyle"`), each change re-renders the
 component, runs its slot again and re-renders every child the slot holds. `NavigationMenu.List`
 bound its sliding highlight that way, and hovering one of 200 links re-rendered 601 components;
-writing the style from a `watchEffect` brought it to 0 (decision F12-PF-1,
-[`render-patterns-f12.md`](../../packages/ui/docs/reviews/render-patterns-f12.md)).
+writing the style from a `watchEffect` brought it to 0 (decision F12-PF-1).
 
 ## Hard prohibitions
 

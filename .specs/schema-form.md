@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 16
 template: 2
-checksum: 42e269e3f7c17e39aead91a393cc7d3135fe94f5ee0a88895c9ef48f0a5b2061
+checksum: 2837f1f9a9647e55d429011d4f994c6058afa42d44720f9c1fbadcd63777daa5
 created: 2026-11-11
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # SchemaForm — Component Spec
@@ -177,13 +177,15 @@ Dynamic slot `field:<path>` (scope `SchemaFormFieldSlotProps`): Replaces the con
 
 ## States
 
-- Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock (OD-1129-6).
+- Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock.
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
 - Validation timing: a field shows its own message after `validate()` (the default, `validate-on="submit"`), or also after the user leaves it (`validate-on="blur"`), and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
 - Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON." A decimal comma counts as the point (`1,5` is 1.5), in a number field and in a list; `1,234` is taken only where the locale's decimal separator is a comma, because elsewhere it reads as thousands.
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
 - Loading options: the `Combobox` shows its spinner and loading row; a rejected loader shows "Could not load the options." in the list with a Try again button, which calls the loader again with the same text. The `MultiSelect` of an array field shows the same loading, failed and Try again rows.
+- A `MultiSelect` built from `ui[path].options` does not search: the loader runs once, with an empty query.
+- An array of objects stays a JSON field until `ui[path].widget` is `repeat`; a string map opens as key and value rows, and `widget: 'json'` brings the JSON field back.
 - Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`. Removing an item moves what belongs to the items after it (server messages, typed drafts, open sections, loaded options) to their new index and drops its own.
 - Map: a duplicate key marks its row invalid at once and fails `validate()` on the map's path.
 - Sections: `data-widget="section"`; a collapsed section also carries `data-state="open|closed"` and opens when `validate()` focuses a field inside it.
@@ -214,7 +216,7 @@ The rest of the form has no motion of its own; the composed controls bring their
 | -------------- | ------------------- | --------- |
 | _none_ | — | — |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`. A repeat, a map, a nested object and a section render a `Field.Set` instead; its `<fieldset>` takes `aria-describedby` pointing at its description and its message (the `minItems` / `maxItems` text), so both are announced when focus enters the group.
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
@@ -302,40 +304,6 @@ The rest of the form has no motion of its own; the composed controls bring their
 
 Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows the submit timing and the server `errors` path, which the Default form cannot show at rest; CustomField shows the slot and `ui`, the two escape hatches. DynamicFields shows the `ui` behaviours that change the form as the value changes, and RequestSchema the OpenAPI keywords a run-time schema may carry, neither of which the other examples can show. CollapsedSection shows the collapsed section's disclosure and its summary of the values in effect on a plain form.
 
-## Decisions and open questions
-
-- **Numbers use `Input`, not `NumberInput`.** Numbers are typed in a text field with a numeric keyboard, because `NumberInput` turns an empty value into `min ?? 0`, which would hide a missing required number. Spinners are left out on purpose.
-- **Lists are one value per line in a `Textarea`**, not chips: they paste well and read like the JSON they become.
-- **The message replaces the description** while a field is invalid.
-- **No JSON view toggle.** The sample's Fields / JSON switch belongs to the page (pair SchemaForm with `code-editor`), not to the form.
-- **Unsupported keywords are ignored silently**, listed above and in the guidance; a dev warning was left out to keep the runtime small.
-- **`if`/`then`/`else` is not read.** `ui[path].when` covers the same need with a predicate the app controls; mapping the keyword would need a second, partial validator.
-- **Repeat is opt-in, maps are not.** An array of objects stays a JSON field unless `ui[path].widget` is `repeat`, so forms that relied on the JSON text keep it; a string map was an ignored keyword before, so it now opens as key/value rows (`widget: 'json'` brings the text back).
-- **Hidden values leave the value.** Stripping them as they hide (and restoring them when shown) keeps `v-model` equal to what a submit sends, so the app needs no separate "submitted value".
-- **A multiple `options` field does not search.** `MultiSelect` has no search box; it loads once with an empty query. A searchable multiple picker waits for one in `multi-select`.
-- **Choices carry labels, JSON is edited as code** (F12-P0-2). `x-enum-labels`, `ui[path].labels` and a `oneOf` of consts give each value its text, and a JSON field is a `CodeEditor`, loaded only when a form has one. Numbers and dates keep the decisions above.
-- **Rows are opt-in and stack when narrow** (F12-SL-1). `ui[path].rows` lists the keys to place side by side, so a form without it renders as before; the width comes from the form (a container query), not the viewport, since the same form sits in a page and in a drawer. A label beside its control (a settings row) is not a row, and SchemaForm does not draw it.
-- **Dates are typed, not picked.** `format: date` is a text field checked as `YYYY-MM-DD`; a `DatePicker` popover would add a heavy dependency to every form.
-
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

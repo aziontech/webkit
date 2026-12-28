@@ -15,8 +15,8 @@ How a component is built from its spec, step by step: [`contributing/docs/BUILD_
 | `_template.md` | The template: copy it to start a new spec. It holds the frontmatter and every body section; a new spec follows `template: 2`. |
 | `_schema.json` | JSON Schema (Draft 2020-12) for the frontmatter. Checked by `contributing/hooks/lib/spec-integrity.mjs`, which `spec-validate`, `enforce-spec-exists.mjs` and `check:spec-integrity` share. |
 | `__fixtures__/` | Intentionally invalid specs. The tests prove each one is caught (see its README). |
-| `<name>.md` | One per component (e.g. `button.md`, `dialog.md`). Created by `/spec-create`. |
-| `_examples/` | Historical: an early draft, read by no tool. To see a finished spec, read [`tag.md`](tag.md) (monolithic) or [`dialog.md`](dialog.md) (composition). |
+| `_constraints.md` | The constraints every component obeys, in one copy. Each spec links it from `## Constraints — DO NOT`; always use it, never paste it. |
+| `<name>.md` | One per component. Created by `/spec-create`. To see a finished spec, read [`tag.md`](tag.md) (monolithic) or [`dialog.md`](dialog.md) (composition). |
 
 ## Lifecycle
 
@@ -27,7 +27,8 @@ draft  ──/spec-create──▶  approved  ──/component-create──▶  
 - **`draft`**: being authored. `/component-create` refuses to run.
 - **`approved`**: passed `spec-validator`; the body's sha256 is written to `checksum`. `/component-create` may now run.
 - **`implemented`**: files have been written. `checksum` is refreshed; the spec stays editable for follow-up PRs.
-- **`locked`**: accepted by the schema and refused by `/component-create`, but no spec uses it: a shipped component stays `implemented`.
+
+A shipped component stays `implemented`.
 
 ## How to write a spec
 
@@ -46,8 +47,8 @@ Review the draft. Edit anything that's wrong. Then run the `spec-validate` skill
 
 | Mechanism | Where it runs | What it blocks |
 |---|---|---|
-| `spec-validator` sub-agent | Step 1 of `/component-create` | Schema violations, missing JSDoc, kebab-case violations, unknown tokens, missing Constraints block. |
-| `enforce-spec-exists.mjs` | PreToolUse hook on `Write` of any `<name>.vue` | Spec missing, `status ∉ {approved, implemented}`, body sha256 ≠ frontmatter checksum. |
+| `spec-validator` sub-agent | Step 1 of `/component-create` | Schema violations, missing JSDoc, kebab-case violations, unknown tokens, no link to `_constraints.md`. |
+| `enforce-spec-exists.mjs` | PreToolUse hook on `Write` of any `<name>.vue` | Spec missing, `status ∉ {approved, implemented}`, no link to `_constraints.md`, decision history in the body, body sha256 ≠ frontmatter checksum. `check:spec-integrity` runs the same checks on every spec in CI. |
 | `validate-spec-compliance.mjs` | PostToolUse hook on `Write|Edit|MultiEdit` | `.vue` props/events/slots that don't match the spec table 1-to-1. |
 | `echo-reporter` sub-agent | Step 7 of `/component-create` | Independent parser cross-check. A mismatch with the hook's parser marks the run as degraded. |
 
@@ -62,6 +63,7 @@ PRs.
 ## Editing rules (DO NOT)
 
 - **Do not** delete `_template.md` or `_schema.json`.
-- **Do not** edit a spec whose `status` is `locked`. Bump `spec_version` and create a new draft instead.
+- **Do not** paste a constraint from `_constraints.md` into a spec, or drop the link to it. A limit of one component alone is a bullet under that link.
+- **Do not** write decisions, open questions, review notes, decision codes or who asked for it in a spec. The spec says what the component is; the reason goes in a row of [`DECISIONS.md`](../contributing/docs/DECISIONS.md) and open work in [`ROADMAP.md`](../ROADMAP.md).
 - **Do not** edit TOKENS.md or COMPONENT_REQUIREMENTS.md to "match a spec": the spec is wrong, fix the spec.
 - **Do not** commit a spec with `status: draft` to `main`. Drafts are local working state.

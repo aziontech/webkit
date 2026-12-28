@@ -49,7 +49,7 @@ enforce-spec-exists must block.
 | Figma variable | Temporary primitive | Follow-up |
 | -------------- | ------------------- | --------- |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus ring.
 
@@ -61,11 +61,4 @@ enforce-spec-exists must block.
 
 ## Constraints — DO NOT
 
-- Do not add props beyond the Props table above.
-- Do not add events beyond the Events table above.
-- Do not invent imports.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names, raw typography classes, `any`, `@ts-ignore`, or `class` in defineProps.
-- Do not edit TOKENS.md or COMPONENT_REQUIREMENTS.md.
-- Do not change `structure` after `status: approved`.
-- Do not create files outside the paths declared by your task.
-- If anything is ambiguous, emit `BLOCKED:` and write nothing.
+Every constraint in [`_constraints.md`](../_constraints.md) applies to this component. Read that file before you write or change any of its code.

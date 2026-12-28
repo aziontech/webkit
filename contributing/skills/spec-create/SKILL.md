@@ -31,7 +31,7 @@ Confirm the mode with the user before drafting. If it's ambiguous which one they
 
 ## Workflow — shared steps
 
-1. **Argument parsing & name resolution.** Parse the flags. A passed `<name>` must be kebab-case (reject otherwise) and always **wins** (explicit override). If `<name>` is absent: in **Mode B** reject (no frame to derive from); in **Mode A** defer, since the name is resolved from the frame in **Name resolution** below, _before_ any file path is computed. Only once the name is known: reject if `.specs/<name>.md` already exists with `status ∈ {approved, implemented, locked}` and ask for a different name. If the user meant to change that component, this skill is the wrong tool: an implemented spec is edited in place, as the "Change" section of `CONTRIBUTING.md` lists (status stays `implemented`, only the touched sections meet today's template, bump `spec_version`, recompute the `checksum`, `spec-reviewer` in change mode; no new draft).
+1. **Argument parsing & name resolution.** Parse the flags. A passed `<name>` must be kebab-case (reject otherwise) and always **wins** (explicit override). If `<name>` is absent: in **Mode B** reject (no frame to derive from); in **Mode A** defer, since the name is resolved from the frame in **Name resolution** below, _before_ any file path is computed. Only once the name is known: reject if `.specs/<name>.md` already exists with `status ∈ {approved, implemented}` and ask for a different name. If the user meant to change that component, this skill is the wrong tool: an implemented spec is edited in place, as the "Change" section of `CONTRIBUTING.md` lists (status stays `implemented`, only the touched sections meet today's template, bump `spec_version`, recompute the `checksum`, `spec-reviewer` in change mode; no new draft).
 2. **Category.** Use the taxonomy in `.specs/_template.md` frontmatter. State the inferred/received category and **ask the user to confirm** (mandatory in Mode B, never assume).
 3. **Structure decision.** Call `structure-decide` with the regions/answers. Default to `monolithic` when in doubt.
 4. **Write the spec.** Copy `.specs/_template.md` to `.specs/<name>.md`, fill every section, frontmatter `status: draft`, `stability: preview` (a new component ships as preview until the owner marks it GA), `template: 2`, `created`/`last_updated` = today, no `checksum`. Template 2 adds four required sections: `## Internationalization` (every built-in string as a message key with its English source and override prop; `Intl` for dates, numbers, plurals), `## Right-to-left` (logical utilities, mirrored icons, arrow keys, `<bdi>` around user data), `## Responsive` (container queries, narrow-container behaviour, touch targets, 320 px reflow) and `## Performance` (gzip budget, runtime budget, lazy parts). No template placeholder line may survive (`check:spec-template` and `enforce-spec-exists` reject it). Every spec created on or after 2026-11-12 must be on template 2; never add `template: 2` to an older spec without filling the four sections.
@@ -73,7 +73,7 @@ There is no ground truth, so **ask for everything and infer nothing.**
 
 - Do **not** invent props/events/slots/tokens that the user (Mode B) or the frame (Mode A) did not state.
 - Do **not** mark `status: approved` from this skill; that is `spec-validator`'s job and requires a real checksum.
-- Never edit a spec with `status ∈ {approved, implemented, locked}`.
+- Never edit a spec with `status ∈ {approved, implemented}`.
 - **`TBD` is Mode-A only.** In Mode A, a section the frame cannot express may stay `TBD` + `status: draft`. In **Mode B there is no `TBD`**: an unanswered mandatory section means `BLOCKED:` and no write.
 
 ## Fallbacks
@@ -87,6 +87,7 @@ There is no ground truth, so **ask for everything and infer nothing.**
 - [ ] Frontmatter passes `_schema.json`.
 - [ ] Every body section is present (some may be `TBD`, never the four template-2 sections).
 - [ ] Frontmatter has `template: 2`; `## Internationalization`, `## Right-to-left`, `## Responsive` and `## Performance` are filled.
-- [ ] The Constraints — DO NOT block is copied verbatim from the template.
+- [ ] The Constraints — DO NOT section links `_constraints.md`, as in the template, with no copy of the list.
+- [ ] The spec holds no decisions, open questions, review notes or decision codes; reasons go to `contributing/docs/DECISIONS.md`.
 - [ ] `## When to use` and `## When NOT to use` are filled; `## Examples` starts with Default.
 - [ ] The user has been told the next step (`/component-create <name>`, or step 4 of `/component-new`).

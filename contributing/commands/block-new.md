@@ -127,8 +127,11 @@ happens on the merge base is listed in the PR as pre-existing, not fixed.
 
 ## Step 7 — `ui-craft` review (mandatory)
 
-`/ui-craft <file>` (`contributing/skills/ui-craft/SKILL.md`) on the primary SFC and on every variant. Fix or list each finding; no open
-blocker.
+Print the reading list of the changed files with `pnpm --filter @aziontech/ui check:reading-list --changed`: the 3 to 6
+skills and the questions of the block's group (a new group needs its row in
+`contributing/skills/ui-craft/reading-list.json` first). Then run `/ui-craft <file>`
+(`contributing/skills/ui-craft/SKILL.md`) on the primary SFC and on every variant: read those skills,
+answer those questions. Fix or list each finding; no open blocker.
 
 ## Step 8 — Usage check
 
@@ -140,7 +143,7 @@ the screen by its job, never by the block id. Pass: the generated `src/**/*.vue`
 
 ## Step 9 — Pull request
 
-As `/component-new` step 9 (`/pr-open`, `contributing/commands/pr-open.md`), with the block folder in place of the spec path and screenshots of every
+As `/component-new` step 9 (the release note, then `/pr-open`, `contributing/commands/pr-open.md`), with the block folder in place of the spec path and screenshots of every
 variant (light, dark, RTL, mobile 320 px, wide 1920 px).
 
 ## Acknowledge before doing anything

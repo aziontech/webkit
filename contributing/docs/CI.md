@@ -173,12 +173,14 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 | Id | Passes when | Tool | When | Today |
 | --- | --- | --- | --- | --- |
 | A11Y1 | axe finds no violation in any component test, example or block, in light, dark, with overlays open; `a11y-known.json` is empty. | `axe-core` in Vitest browser | PR | have |
-| A11Y2 | Every colour pair meets WCAG 2.1 AA and its APCA target, or is in the owner's exceptions table. | `apca-contrast.test.mjs` | PR | have |
+| A11Y2 | Every colour pair meets WCAG 2.2 AA and its APCA target, or is in the owner's exceptions table. | `apca-contrast.test.mjs` | PR | have |
 | A11Y3 | The full recommended set of the Vue accessibility lint is on at `error`. | `eslint-plugin-vuejs-accessibility` in `lint:quality`, no baseline | PR | have |
 | A11Y4 | Every route of the built docs site loads with no console error, and axe in light and dark finds no violation: on the main pages and every eighth route on a pull request, on every route each night (`SMOKE_AXE_EVERY`). The demos are not covered yet. | `test:docs:smoke` (`apps/docs/scripts/test-smoke.mjs`, `axe-core` in Playwright), `site` job | PR | have (docs site) |
 | A11Y5 | Forced colours, 400% reflow, right-to-left, reduced motion and the screen-reader snapshots pass. | existing suites in `src/test` | PR | have |
 | A11Y6 | Every interactive element in every example is at least 40 by 40 px or has a 40 px hit area. | `touch-targets.test.ts`, the `tap-target` rules of the audit probe | PR | have |
 | A11Y7 | The Lighthouse accessibility score is 100 on the docs home, one component page and one demo; a failing node counts only when no `a11y-accepted.json` entry (rule, theme, selector) covers it. | `check:lighthouse` (`apps/docs/scripts/check-lighthouse.mjs`, Lighthouse 12.8.2), `site` job | PR | have |
+| A11Y8 | No sticky or fixed bar hides the focused control of a block, on a phone at every pull request and on a desktop too at night (WCAG 2.4.11). | `focus-not-obscured.test.ts` | PR, night | have |
+| A11Y9 | Every drag has a single-click way to do the same or is a listed gap, sign-in takes a password manager and a paste, and a page set keeps help in one place (WCAG 2.5.7, 3.2.6, 3.3.7, 3.3.8). | `wcag-22.test.mjs` | PR | have |
 
 ### 3.6 Performance
 
@@ -215,7 +217,7 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 | COMP1 | The browser suite passes on Chromium. | Vitest + Playwright | PR | have |
 | COMP2 | The browser suite passes on Firefox and WebKit, and on phone and tablet profiles with touch. | Vitest + Playwright (roadmap 1.8) | PR | have (`cross-browser.yml`) |
 | COMP3 | The suite passes on real devices. | BrowserStack Automate (1.8, phase B) | night, release | new (1.8) |
-| COMP4 | The consumer build passes with the lowest supported and the latest version of Vue, TypeScript and Tailwind. | `test:support-matrix` (`support-matrix.yml`) | night, release | tighten: Vue 3.5.29 and newest, TypeScript 5.8.3 and newest 6.x run; Tailwind runs on the newest only. TypeScript 7 waits for `vue-tsc`, which does not start on it |
+| COMP4 | The consumer build passes with the lowest supported and the latest version of Vue, TypeScript and Tailwind. | `test:support-matrix` (`support-matrix.yml`) | night, release | tighten: the lowest and the newest version the `vue` and `typescript` peer ranges of `@aziontech/ui` admit run (Vue 3.5.29, TypeScript 6.0.2 today); Tailwind runs on the newest only. TypeScript 7 waits for `vue-tsc`, which does not start on it, and for `@vue/compiler-sfc`, which cannot read types with it |
 | COMP5 | The CLI, the MCP server and server rendering pass on every supported Node version; `engines` declares them. | `test:support-matrix` on Node 22, 24 and 26 | night, release | tighten: the CLI (`init`, `doctor`) and server rendering run; the MCP server and `engines` do not yet |
 | COMP6 | The supported browsers are a committed `browserslist`; changing it is a breaking entry (API3). | `browserslist`, API2 | PR | new |
 | COMP7 | A create-vite, a create-nuxt and a create-vue app go through `init`, `add`, `doctor`, `check`, lint, the pre-commit hook, `build` and `check --url` with the packed packages. | `test:starter-e2e` (roadmap 116) | night | have (`starter-e2e.yml`) |
@@ -229,6 +231,8 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 | DOC3 | The docs site and demos build, and every internal link resolves. | `build:docs`, `check:docs:links` | PR | have |
 | DOC4 | Every external link in the built docs resolves; only npm, Reddit and Instagram, which block automated clients, may answer 403 or 429. | `check:external-links` (`lychee` 0.24.2, `apps/docs/lychee.toml`, `lychee-bot-blocked.toml`), `site` job | PR | have |
 | DOC5 | Skills, rules and blocks cite only exports that exist; blocks have intents and pass the consumer lint. | `check:cited-names`, `check:blocks`, `check:examples-lint` | PR | have |
+| DOC8 | Every kind of piece has its review reading list, and every visual skill has a reader. The pull request text names what was read (warns only). | `check:reading-list`, `check:review-record` | PR | have |
+| REL9 | A `feat`, a `fix` or a breaking change of a published package carries a release note, or says why it needs none. | `check:release-note` | PR | have |
 | DOC6 | The MCP server answers its tests over stdio. | `@aziontech/ui-mcp` tests | PR | have |
 | DOC7 | A fresh agent picks a sample of 10 components and blocks through the MCP and passes `azion-ui doctor`. | `check-usage.mjs` (needs the API key) | night | tighten |
 
@@ -294,6 +298,55 @@ None of the fifteen has a check for look-alike families or hidden copies in its 
 | `support-matrix.yml` | called by `nightly.yml`, by hand | COMP4, COMP5: one fresh app per cell, on the lowest and newest versions and with npm, pnpm, yarn and bun |
 | `visual-baselines.yml` | called by `nightly.yml`; by hand to record images | the whole styled visual suite against the committed images |
 | `starter-e2e.yml` | called by `nightly.yml`, by hand | COMP7: the starter apps on Vite, Nuxt and create-vue; the log and the apps as an artifact on failure |
+
+### 4.1 A run that stalls
+
+The `StallWatchdog` reporter (`packages/ui/src/test/stall-watchdog.ts`) ends any Vitest run after
+five minutes with no test starting or finishing (`VITEST_STALL_MINUTES`) and names the file. Each
+cross-browser shard runs once: a lost page or a stall fails the job.
+
+### 4.2 The starter apps, end to end (`starter-e2e.yml`)
+
+`pnpm --filter @aziontech/ui test:starter-e2e` proves the toolkit works the way an app uses it,
+outside the monorepo. It builds the theme, the icons and the catalog, packs `@aziontech/ui`,
+`@aziontech/theme` and `@aziontech/icons` with `pnpm pack`, and in a temporary folder runs three
+apps from their own scaffolders, installing the tarballs and every other package from the npm
+registry:
+
+| Scenario | Scaffolder | What it adds |
+| --- | --- | --- |
+| `vite` | `create-vite@9.3.4 --template vue-ts` | `init` adds ESLint 10 and the Stylelint the running Node takes (18 on Node 24.15 or later); `vue-tsc -b` with the template's options |
+| `nuxt` | `create-nuxt@4.1.1 --template minimal` | `init` edits `nuxt.config`; blocks land in `app/views`; the pages render on the server |
+| `eslint9` | `create-vue@3.22.3 --typescript --router --eslint`, ESLint 9 | `init` keeps ESLint 9 and prints the merge snippet; `noUncheckedIndexedAccess` type-checks |
+
+In each app it runs `init --yes`, the install, `add` for `view/view-table`,
+`detail/detail-resource` and `create/create-drawer`, `diff`, then wires the routes the way the
+`add` output says (a router in a Vite app, a page under `app/pages/` that imports the block in
+Nuxt), `ConfigProvider` and `ToastPlugin`. Then, each step failing the run on a non-zero exit:
+
+1. `doctor` (no `FAIL`) and `check`. In the `eslint9` app, `doctor` runs once before `add` too
+   and must fail `blocks file`, since its routed starter pages came from no block.
+2. `eslint .` and the pre-commit hook's Stylelint command, then a commit through the hook
+   `init` installed, and a second commit with a raw hex colour that the hook must reject.
+3. `npm run build`.
+4. The render: `vite preview`, or the Nuxt server (`node .output/server/index.mjs`), whose HTML
+   must hold `data-block="<id>"` and `<html lang="en">` for each route; then
+   `check --url` over the three routes, which opens them in Chromium through the app's own
+   Playwright.
+
+```bash
+pnpm --filter @aziontech/ui test:starter-e2e                 # all three
+pnpm --filter @aziontech/ui test:starter-e2e --only nuxt     # one, or a comma list
+pnpm --filter @aziontech/ui test:starter-e2e --skip-build --keep --workdir /tmp/e2e
+```
+
+`--skip-build` reuses the built theme, icons and catalog; `--keep` keeps the apps (a failed run
+always keeps them) and `--workdir` puts them in a folder of your choice. It needs Node 24, git,
+network access to the npm registry, and Chromium for Playwright (downloaded on the first run).
+A run takes about ten minutes. The scaffolders are pinned in `SCAFFOLDERS` in the script: raise
+a pin when its template changes, and fix what the new template breaks.
+
+### 4.3 Required checks
 
 The two required check names, "Governance Gate" and "OSSF Scorecard", do not change.
 

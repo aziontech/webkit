@@ -59,11 +59,27 @@ A component in this package is accessible **by construction**, not by the consum
 
 - Every motion-bearing class pairs with **`motion-reduce:`** (`motion-reduce:transition-none` / `motion-reduce:animate-none`). No animation is exempt (see [`styling.md`](./styling.md) and the animation catalog in [`tokens.md`](../docs/TOKENS.md)).
 
-### Contrast — WCAG 2.1 AA and APCA, both
+### WCAG 2.2: focus in sight, dragging, help and sign-in
 
-Since 2026-11-14 every colour pair in the theme passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 large text, icons and UI marks) **and** APCA 0.0.98G-4g at these `|Lc|` targets: **Lc 75** body text, **Lc 60** other text, **Lc 45** icons, **Lc 30** solid marks (dots, bars, chart series, the focus ring), **Lc 15** borders and dividers. A component picks its colours from token pairs that already pass, never a pair the theme does not document.
+The target is **WCAG 2.2 level AA**. It keeps every criterion of 2.1 AA except 4.1.1, which it removed, and adds six at A and AA. Each one is held like this:
 
-The accepted exceptions are recorded once, with their reasons, in [`rules/azion-ui-tokens.md`](../../rules/azion-ui-tokens.md) § "Contrast: APCA and WCAG 2": the black label on the primary orange button (Lc 46.6, to match the logo), the brand text set in the logo orange in light (about 3:1 on white, decision EB-2), the dark dividers `--border-default` `#2B2B2B` / `--border-muted` `#242424` (the original look; since 2026-12-22 a field outline is the same `--border-default`, decision A9-BRD-1, and an empty checkbox, radio or switch keeps `--border-mark` `#535353`), and three pairs a hair under their target that the owner kept as is on 2026-11-16 (light `--border-muted` on `--bg-canvas` Lc 13.3, dark `--text-muted` on `--bg-surface-raised` Lc 59.9, dark `--border-mark` on `--bg-surface-raised` Lc 14.6). Do not "fix" them, and do not add one without the design owner's decision.
+| Criterion | What it asks here | Held by |
+| --- | --- | --- |
+| 2.4.11 Focus Not Obscured (Minimum) | A pinned bar never hides the whole of the focused control. | `focus-not-obscured.test.ts` focuses every control of every block at 390 × 844 on a pull request, and at 1280 × 720 as well at night. `useScrollClearance` pads the scroll region under a sticky bar; `useScrollEdges` scrolls focus clear of frozen columns. |
+| 2.5.7 Dragging Movements | Whatever a drag does, a single click or tap does too. Keys alone do not count. | `wcag-22.test.mjs` finds every drag in the source and asks for its alternative. The open gaps are listed below. |
+| 2.5.8 Target Size (Minimum) | Every hit area is at least 24 × 24 px. | axe `target-size` in the styled harness, `touch-targets.test.ts` and the `tap-target` rules of the audit probe. |
+| 3.2.6 Consistent Help | Help sits in the same place on every page of a set. | One shared layout per set (`ConsoleLayout`, the site header and footer, the docs layout); `wcag-22.test.mjs` checks that the site and docs demos use it. Console pages in review. |
+| 3.3.7 Redundant Entry | A step takes what an earlier step already asked. A repeated new password is allowed. | `wcag-22.test.mjs` for the reset email and the billing address. Other flows in review. |
+| 3.3.8 Accessible Authentication (Minimum) | Sign-in takes a password manager and a paste, and asks no puzzle. | `wcag-22.test.mjs`: the `autocomplete` tokens, no blocked paste, no captcha. |
+
+- **A component that pins itself over a scroll region calls `useScrollClearance`** with the element it draws. Two floating panels are outside the test: a toast and the upload transfers panel, because a person can fold or close them.
+- **Open gaps of 2.5.7** (a single click does not do it; keys do, except for DataTable column width and the folder deploy): ChartCard move and resize, DataTable row order, DataTable column width, DataGrid column width, Resizable panel size, AppLayout split panel size, Sidebar width, BrowserFrame preview size, FlowDiagram node position, Trace time window, Folder deploy on the build page. Do not add one; closing one removes it here and in `wcag-22.test.mjs`.
+
+### Contrast — WCAG 2.2 AA and APCA, both
+
+Since 2026-11-14 every colour pair in the theme passes **both** WCAG 2.2 AA (4.5:1 text, 3:1 large text, icons and UI marks) **and** APCA 0.0.98G-4g at these `|Lc|` targets: **Lc 75** body text, **Lc 60** other text, **Lc 45** icons, **Lc 30** solid marks (dots, bars, chart series, the focus ring), **Lc 15** borders and dividers. A component picks its colours from token pairs that already pass, never a pair the theme does not document.
+
+The accepted exceptions are recorded once, with their reasons, in [`rules/azion-ui-tokens.md`](../../rules/azion-ui-tokens.md) § "Contrast: APCA and WCAG 2": the black label on the primary orange button (Lc 46.6, to match the logo), the brand text set in the logo orange in light (about 3:1 on white, decision EB-2), the dark dividers `--border-default` `#2B2B2B` / `--border-muted` `#242424` (the original look; since 2026-12-22 a field outline is the same `--border-default`, decision A9-BRD-1, and an empty checkbox, radio or switch keeps `--border-mark` `#535353`), and three pairs a hair under their target that the owner kept as is on 2026-11-16 (light `--border-muted` on `--bg-canvas` Lc 13.3, dark `--text-muted` on `--bg-surface-raised` Lc 59.9, dark `--border-mark` on `--bg-surface-raised` Lc 14.6), and the dark code colours `--code-syntax-function` (Lc 43.5) and `--code-syntax-comment` (Lc 46.5), which pass WCAG. Do not "fix" them, and do not add one without the design owner's decision.
 
 An owner-accepted exception that the automated axe checks would flag is listed once more, as data, in [`packages/ui/src/test/a11y-accepted.json`](../../packages/ui/src/test/a11y-accepted.json): one axe rule, the themes it applies to, and the selector of the one part that carries the colour. The list holds the brand text set in the logo orange, in light (owner decision EB-2, 2026-12-10, which reverses the 2026-11-22 bars, underlines and fills): the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem` (hover is not checked by axe). The a11y harness and the docs smoke test drop only listed nodes; every other finding fails. An entry there needs its row in the exceptions table and an owner decision; findings that are defects go to `a11y-known.json`, which stays empty.
 
@@ -86,10 +102,12 @@ checks it, and the `keyboard` check of the styled visual suite drives it over ev
 - Do not add `role`/ARIA to fake an interactive element when a native one fits.
 - Do not put `@click` on a non-interactive element without a keyboard handler.
 - Do not hand-roll ids: use `useId()`.
+- Do not add a drag without a button, a menu or a click that does the same.
+- Do not pin a bar over a scroll region without `useScrollClearance`.
 - Do not use a raw color for the focus ring: use the ring token.
 - Do not open an overlay without trapping focus and restoring it to the trigger on close.
 - Do not ship a motion class without its `motion-reduce:` fallback.
-- Do not introduce a colour pair that misses its APCA target or WCAG 2.1 AA, unless the design owner accepted it and it is in the exceptions table (a brand exception the axe checks flag also gets its narrow entry in `a11y-accepted.json`).
+- Do not introduce a colour pair that misses its APCA target or WCAG 2.2 AA, unless the design owner accepted it and it is in the exceptions table (a brand exception the axe checks flag also gets its narrow entry in `a11y-accepted.json`).
 - Do not name the accessible-name prop `aria-label`: use `ariaLabel` (see [`prop-vocabulary.md`](./prop-vocabulary.md)).
 - Do not declare `ariaLabel` required, and do not teach the camelCase `ariaLabel=` attribute or a `vueCompilerOptions.htmlAttributes` override; consumers write `aria-label="…"`.
 

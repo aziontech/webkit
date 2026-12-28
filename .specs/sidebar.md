@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: cbde0a59e458e0a2deb1bd4e8a3dde3e3d16c76461180d4337ceb404d5950fa6
+checksum: bf347bb38e24f726fa8ab449832ad1ec774b72c8c0a4bd257d75f077c2ffa9a4
 created: 2026-05-22
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Sidebar — Component Spec
@@ -336,21 +336,20 @@ restructuring this component does not take on.
 | expand affordance rides the sliver in                                                          | `translate` `calc(-1 * --size-10)` ↔ 0, `opacity` 0 ↔ 1                                                                                                                                                              | pure CSS `group-hover:` / `group-focus-within:` — no JS                                                                                                                                                                                               | `motion-reduce:transition-none motion-reduce:translate-none`                       |
 | rail trailing-edge line on hover / focus / drag / preview                                      | `transition-opacity`                                                                                                                                                                                                 | Tailwind default (see note)                                                                                                                                                                                                                           | `motion-reduce:transition-none`                                                    |
 
-An off-canvas rail's own `width` and `min-width` never transition (R1-F9-1): an animated width
+An off-canvas rail's own `width` and `min-width` never transition: an animated width
 lays the page out again on every frame. The width takes its target in one step, timed so the page
 column reflows once: at the start of an expand, and at the end of a collapse, after the panel has
 slid out inside the held width. On release after a drag the panel's `translate` and `opacity`
 finish from wherever the pull left them, and the rail takes its final width at once.
 
-Icon mode (`collapsible="icon"`) is the exception (SB-CS-2, which replaces the icon-mode clause of
-R1-F9-1): its column is a one-track `grid` whose `grid-template-columns` transitions between the
+Icon mode (`collapsible="icon"`) is the exception: its column is a one-track `grid` whose `grid-template-columns` transitions between the
 sized width and the rail width, so the page beside it follows the column instead of jumping
 200px while the navigation is still on screen. The panel never reflows during it: it keeps the
 sized width until the column has finished narrowing, fades out as the column closes over it, and
 only then switches to the rail layout, which fades in. An expand runs the other way: the rail
 layout leaves at once and the full layout fades in while the column opens.
 
-Column mode (`collapsible="column"`, SB-CS-6) reuses that track with a collapsed width of zero and
+Column mode (`collapsible="column"`) reuses that track with a collapsed width of zero and
 no rail layout. Its drag differs from the off-canvas one on purpose: the panel is not carried by
 the closing edge (`translate`), it stays anchored to the bar beside it and the edge closes over it,
 the same picture as the collapse it previews. The model flips at the threshold while the pointer is
@@ -447,9 +446,9 @@ canvas the tokens fall back to.
 | -------------- | ------------------- | --------- |
 | _none_ | — | — |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
-- Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`); header, scrolling navigation, footer and resize handle all sit inside it, so axe's `region` rule finds nothing outside (F12-KF-3). The scroll region (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the `inert` rail leaves the tree).
+- Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`); header, scrolling navigation, footer and resize handle all sit inside it, so axe's `region` rule finds nothing outside. The scroll region (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the `inert` rail leaves the tree).
 - Visible focus: the resize handle draws `focus-ring-inset`; the composed controls keep their own focus ring.
 - Keyboard map: `Tab` moves through the header, the rows, the footer and the drag handle; `Enter` / `Space` activates the focused control.
   The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): it holds
@@ -554,22 +553,4 @@ Every example composes `SidebarMenu` for its rows and groups.
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

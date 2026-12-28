@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 9766b65134b5885aef3235334e4a3ced7433d5e71ffba47fe1c6aa953428c610
+checksum: ff72e2ac67bac200194d58c2bbdf6f56046ba52f37449bda7ce4bb2a7ae5327d
 spec_version: 13
 created: 2026-11-10
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # FileDropzone — Component Spec
@@ -168,6 +168,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 - **Disabled inline:** `dragover` still calls `preventDefault()` but sets `dropEffect = 'none'` (the not-allowed cursor, and the browser does not open the file), the state never becomes `active`, and no event is emitted.
 - **`accept` matching:** split on commas, trimmed, lower-cased, empty tokens ignored. A token starting with `.` matches the end of the file name (`.png`). A token ending in `/*` matches a `file.type` with that prefix (`image/*`). Any other token must equal `file.type` (`application/pdf`). A file with an empty `type` can only match by extension. An empty `accept` accepts every file.
 - **`multiple="false"`:** the first file that passes `accept`, in `dataTransfer.files` order, is accepted. Every later file, matching or not, goes to `reject`.
+- **What the consumer checks:** `reject` carries `File[]` with no reason, so a consumer that must tell a wrong type from too many files checks the files itself. File size and count limits are the consumer's too: there is no `maxSize` or `maxFiles`.
 - **Folders (`directories`):** the drop reads `dataTransfer.items[i].webkitGetAsEntry()` synchronously, then walks each entry (a folder's reader is read until it returns an empty batch) and turns each file entry into a `File` whose `webkitRelativePath` is the entry's path without the leading slash (`site/css/main.css`; a loose file keeps its name). `accept` and `multiple` then filter the walked files and `drop` / `reject` fire once, after the walk, with the original event. A file the browser cannot read (a `NotReadableError`, a file deleted during the walk) or a folder that cannot be listed is skipped, and the files read are kept. Without entry support, or when the walk reads no file at all, the drop falls back to `dataTransfer.files`, copied while the `drop` handler runs (afterwards the browser empties the drag data). Off by default, a dropped folder is not walked (browsers hand an empty or zero-byte entry). The picker side is the consumer's: a Browse folder button that calls `useFilePicker({ directory: true })`, whose files already carry `webkitRelativePath`.
 - **Touch screens:** a phone cannot drag files, so on a coarse pointer (`(pointer: coarse)`, read after mount) an inline region with no `title` leads with `Choose files to upload` and the slotted Browse button is the way in.
 - **SSR:** `useEventListener` binds nothing when `window` is undefined, so the component renders on the server in its idle state.
@@ -211,7 +212,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | (no Figma frame) overlay stacking layer inside its container | `z-(--z-control)` (1): enough to paint above a Button's `z-1` label when the overlay is the container's last child. | `TODO: tokenize` a semantic in-container overlay layer in `z-index.js` + TOKENS.md (the theme has only `z-control` / `z-control-overlay`, none documented in TOKENS.md) |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the dropzone root is **not focusable** and has no focus ring. Focus belongs to the controls in the default slot, which carry their own `focus-visible` ring (e.g. `Button`).
 - Keyboard map: none on the dropzone. Drag and drop from the OS is a pointer gesture with no keyboard equivalent on the target. The keyboard path is the consumer's Browse button, which opens a native file input and reaches the same outcome. `Escape` during a drag hides the overlay (window `keydown` fallback; browsers also cancel the drag natively).
@@ -237,36 +238,6 @@ There is no `size` prop, so there is no Sizes example. Each variant has its own 
 - Disabled: `disabled: true` on the Default composition, with the slotted Button also disabled.
 - Invalid: a required certificate upload inside a `Field` with `invalid` and a `Field.Error` until a file arrives (the state example for `invalid`).
 
-## Decisions
-
-- **`multiple="false"` with several accepted files:** the first accepted file is delivered in `drop` and the rest go to `reject`.
-- **Reject payload:** `reject` carries `File[]` with no reason. A consumer that must tell a wrong type from too many files checks the files itself.
-- **Folder drops** are walked only with `directories`; without it a dropped folder is not opened.
-- **Overlay inset:** the overlay covers its positioned ancestor exactly (`inset-0`). The consumer sets the inset by choosing which container is positioned.
-- **Stacking:** see Theme gaps. Paint order depends on the container when it has z-indexed children of its own.
-- **Default title** comes from the locale catalog (`fileDropzone.title`, and `fileDropzone.touchTitle` for the inline variant on touch).
-- **`invalid`** lets a form paint the dropzone from its own validation (an enclosing `Field`'s error) while `reject` still reports the dropped files.
-- **File size and count limits** are the consumer's: the dropzone has no `maxSize` or `maxFiles`.
-
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

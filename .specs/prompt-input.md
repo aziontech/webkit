@@ -6,8 +6,8 @@ status: implemented
 spec_version: 21
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-27
-checksum: e5dc6f9b4a51ad05ab9e9d9ac87841a36d94917722f9bbb595e232de64187e3f
+last_updated: 2026-12-28
+checksum: 29afc425834d206c8587b1a2388c925bd82384d54457284520d077d00ff1a98f
 ---
 
 # PromptInput — Component Spec
@@ -146,7 +146,7 @@ renders; their standalone paths are static.
   tools follow the control as removable `Chip`s (their icon before the label) in a list named
   `Enabled tools`, and while one shows the box stacks (the root's `setChips`), so the text keeps the
   full width. Until the part has loaded the control is the plain attach `IconButton`.
-  - Props: `ariaLabel?: string` (default `''`: empty uses `Attach files`); `icon?: string` (default `''`: empty uses `az az-plus`); `tools?: PromptInputMenuOption[]` (default `[]`: given, the control opens the "+" menu). It takes no `disabledReason`: it is disabled only with the whole composer, whose `fieldset` disables every control natively, so the composer's `disabledReason` says why (R1-W2-AI-3, R4-AS-1).
+  - Props: `ariaLabel?: string` (default `''`: empty uses `Attach files`); `icon?: string` (default `''`: empty uses `az az-plus`); `tools?: PromptInputMenuOption[]` (default `[]`: given, the control opens the "+" menu). It takes no `disabledReason`: it is disabled only with the whole composer, whose `fieldset` disables every control natively, so the composer's `disabledReason` says why.
   - v-model: `v-model` `string[]` (default `[]`; emits `update:modelValue`): the turned-on tools, in `tools` order.
   - Events: _none_ (picked files go through the root: `update:files` / `reject`).
   - Slots: _none_.
@@ -350,7 +350,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 - None.
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the container shows `focus-within:ring-2 focus-within:ring-(--ring-color)`.
 - Keyboard map: `Enter` submits on a fine pointer (while a response runs only with `queueable`) and adds a line on a coarse pointer (a phone keyboard), where Submit sends; `Shift+Enter` new line; IME composition (`isComposing`, or between `compositionstart` and `compositionend`) never submits. `Tab` order: attachments, toolbar start, toolbar end, Submit / Stop / voice, then the footer row (the focused control scrolls into view).
@@ -428,140 +428,6 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - Runtime budget: one layout read per input event (auto-size). The text area sizes itself with `field-sizing: content` between `--prompt-input-min-rows` and `--prompt-input-max-rows` lines, and the script only reads its height to decide `data-multiline`; where the browser has no `field-sizing` (or the stylesheet is missing) the script sets the height itself, as before; a drag over the box reads `dataTransfer.types` only.
 - Heavy parts: the files part and the references list load on first use (`defineAsyncComponent`); the pickers pull `DropdownMenu` or `Popover` only when the app imports them; dictation uses the browser's speech recognition, no library.
 
-## Decisions and open questions
-
-Benchmarks read 2026-11-17: ChatGPT composer (the reference: `+` attach, model and effort picker
-`GPT-6.1 Sol Medium`, microphone, voice button that becomes Send, and a row under it with Choose
-project, Files, Plugins, Open desktop app), Claude.ai composer (`+` menu for files and tools, model
-picker with extended thinking, project, voice), Gemini (`+` upload, Tools, model and mode picker,
-microphone), AI SDK Elements `PromptInput` (attachments with `accept` / `maxFiles` / `maxFileSize`
-and an error code `accept` / `max_files` / `max_file_size`, drop on the form, model `Select`,
-action menu, Web Speech API speech button, submit status `submitted` / `streaming` / `error`),
-shadcn AI prompt-input pattern (attach button with a hidden input, paste and drop added by hand,
-model and effort `DropdownMenu`s, send that becomes stop, IME-safe Enter).
-
-| Feature                                  | Before (v5) | Now (v6) | ChatGPT | Claude.ai | Gemini | AI Elements | shadcn AI |
-| ---------------------------------------- | ----------- | -------- | ------- | --------- | ------ | ----------- | --------- |
-| Autosize, Enter / Shift+Enter, IME-safe  | yes         | yes      | yes     | yes       | yes    | yes         | yes       |
-| Send becomes Stop while streaming        | yes         | yes      | yes     | yes       | yes    | yes         | yes       |
-| Character limit and counter              | yes         | yes      | no      | no        | no     | no          | no        |
-| `/` and `@` shortcut menus, references   | yes         | yes      | partial | partial   | `@`    | command     | no        |
-| Attach button (file picker)              | slot only   | yes      | yes     | yes       | yes    | yes         | yes       |
-| Drop files on the box                    | no          | yes      | yes     | yes       | yes    | yes         | by hand   |
-| Paste files                              | no          | yes      | yes     | yes       | yes    | no          | by hand   |
-| Accept, count and size limits, rejection | no          | yes      | yes     | yes       | yes    | yes         | no        |
-| File tokens with upload state            | slot only   | yes      | yes     | yes       | yes    | yes         | yes       |
-| Model and mode picker                    | slot only   | yes      | yes     | yes       | yes    | model only  | yes       |
-| Dictation (speech to text)               | no          | yes      | yes     | yes       | yes    | yes         | no        |
-| Voice conversation in place of Send      | no          | yes      | yes     | yes       | yes    | no          | no        |
-| Context or project picker                | no          | yes      | yes     | yes       | no     | no          | no        |
-| Tools menu with enabled-tool chips       | no          | yes      | yes     | yes       | yes    | action menu | no        |
-| Secondary row under the box              | no          | yes      | yes     | no        | no     | no          | no        |
-
-- **Composition, not config.** Every control is a part the app places; the root only draws what
-  every composer has (text, Submit / Stop / voice, files). The pickers take their options as data
-  (`models`, `modes`, `options`, `tools`) because they are lists of records, not UI.
-- **Files are accepted only with an `AttachButton`.** Drop and paste follow the affordance: a
-  composer that shows no attach control would otherwise take files the product cannot send.
-- **`v-model:files` holds `FileTokenGroupItem`s**, so the owner shows upload progress and errors on
-  the same records it receives, and Submit waits for them. No upload is done here.
-- **Voice is a prop and an event, not a part**: it occupies Submit's place, which only the root
-  draws. The app owns the audio session (no WebRTC, no audio code here).
-- **Dictation falls back to the app.** `transcriber="app"` lets a product use its own speech
-  service; the browser path needs no library and stays hidden where unsupported.
-- **The `+` menu of Claude.ai and ChatGPT** (files and tools behind one button) is `AttachButton`
-  with `tools` (see the 2026-11-22 entry below); without `tools` the button opens the picker directly.
-- **Left out:** screenshot capture (AI Elements `AddScreenshot`, needs a browser permission flow
-  the app owns), a token count (the app knows its tokenizer; `maxLength` stays
-  characters).
-- **Non-breaking.** Every v5 prop, event and slot keeps its meaning, and the new `files` key in the
-  `submit` payload is additive. `./prompt-input` (and its `typesVersions` entry) now resolves to
-  `index.ts` / `index.d.ts`, whose default export is the same component with its parts attached and
-  which re-exports every v5 type; `./prompt-input-root` points at the root `.vue`, and each part has
-  its own export.
-- **Queueing is opt-in (`queueable`, spec_version 7).** TanStack AI `useChat` queues a message sent
-  while a run streams (`queue`, `cancelQueued`); ChatGPT and Claude.ai let the reader type and
-  send the next message the same way. The composer only lets the submit through while busy; the
-  owner holds the queue and draws it with `PromptQueue`. Off by default, so every v6 composer keeps
-  blocking a submit while busy. The name is the capability adjective of `prop-vocabulary.md`.
-- **A reason for the whole composer (`disabledReason`, spec_version 14, R4-AS-1).** Cloudscape's
-  `disabledReason` keeps an action focusable with `aria-disabled` and shows the reason in a tooltip
-  on focus and hover; ChatGPT, when a conversation cannot continue (usage limit, offline), keeps the
-  box and shows a visible line about it. The composer takes both halves: the text area stays
-  focusable and is described by the reason, and the reason is a visible line under the box, not a
-  tooltip, so touch readers see it without focusing. Only the text area stays focusable: one stop
-  explains the whole composer, and the slot controls keep their native `fieldset` disabling, so the
-  attach control still takes no reason of its own and the dictate button's reason stays for a voice
-  conversation. The reason is app text, so it adds no catalog key. This departs from CODE_QUALITY
-  § 3.9's `title` on purpose: the text area is not an action control, and a `title` tooltip on an
-  input does not reach touch users; the action controls keep § 3.9 unchanged.
-- **The files part is its own part, not `FileTokenGroup`** (reuse audit, spec_version 18).
-  `FileTokenGroup` draws stacked or wrapping cards (a glyph, name over size, a `Progress` bar, a
-  message line, `Show more`), `w-full`, in rows. The composer needs the opposite: one 32 px
-  line above the text that scrolls sideways with faded edges and never grows the box, a 24 px
-  thumbnail (an image preview, a type glyph or a `Spinner`), the name and size inline, a tooltip
-  with the full name, and a failed token that shrinks to its glyph and keeps its place. That is
-  different markup and state, not a layout of the same token, so wrapping `FileTokenGroup` would
-  mean overriding its tokens from outside. The part shares what is shared: the item type
-  (`FileTokenGroupItem`), the `fileTokenGroup` messages, the entry names (`relativePathOf`) and
-  `formatFileSize`. Thumbnails are drawn here because the token is small and the preview tells
-  files apart; `FileTokenGroup` stays the list for forms.
-- **Names.** `ModelPicker` and `ContextPicker`, not `…Select`: neither opens the `select` listbox
-  (the model picker opens a `Popover`, the context picker a `DropdownMenu`), and `ContextMenu` is
-  already the right-click menu's name.
-- **`Ctrl+D` / `Cmd+D` on a model row** stars it (spec_version 18). It is the browser's bookmark
-  key, so it is taken only while a model row has focus, and not at all when keyboard shortcuts are
-  off. The star button stays the pointer and touch way.
-
-- "+" menu (2026-11-22, chat look round 2): ChatGPT's "+" opens a bottom sheet on a phone and a
-  menu on desktop with Camera, Photos, Files and then the tools, and a chosen tool rides in the bar as
-  a removable chip. `AttachButton` takes `tools` and a `v-model` of the turned-on tools instead of a
-  second control, so the composer keeps one "+" at its start. The menu is a `DropdownMenu` above the
-  control at every width: `Drawer` has no bottom side, and a menu above a composer at the foot of a
-  phone screen already sits where the sheet would. The part loads after mount so the attach entry
-  stays small; until then the control is the plain attach button. The voice control
-  draws `az az-audio-lines`.
-
-- Model favorites and the panel footer (2026-11-25, owner request): rows star into
-  `v-model:favoriteKeys` and the rail's first star filters to them; pressing the active rail button
-  again shows every model. The star sits beside the row's button (a button cannot hold one). The
-  bar under the columns is a `footer` slot, since speed and Ultracode are product choices.
-- Model picker on phones (2026-11-25, owner request with screenshots of a mobile agent app's
-  model sheet and a mobile chat composer): icon-only trigger and a bottom sheet with provider
-  sections, since the popover's side rail does not fit a phone; it reuses `Dialog`.
-- Access picker (2026-11-25, same request): the access mode is its own part, not a `ContextPicker`,
-  because a context can be cleared and an access mode always has one value. Its modes are an
-  icon-only `ToggleGroup`, so arrow keys move the choice and the description under it follows the
-  choice on every input, touch included, instead of a hover preview.
-- Narrow composer (2026-11-27, R1-L8-1): in a box under 32 rem the closed model
-  picker is its icon and chevron, as on a phone, instead of "Azion Auto Medium". The full
-  trigger needs about 250 px beside the 160 px text minimum, more than the 420 px a medium
-  drawer gives, so the controls fell onto a second row. A shorter label ("Auto") only fits the
-  sample's shortest model; a longer name would wrap again. The panel it opens is unchanged.
-
-## Spec review
-
-Second-agent review (`spec-reviewer` checklist), 2026-11-17. Verdict on the first draft: return,
-with nine findings, all folded into this version: frontmatter and review section; the export and
-`typesVersions` move stated; the Usage handler no longer shadows `files` and defines its voice
-handler; `ModelSelect` / `ContextSelect` renamed to `ModelPicker` / `ContextPicker`; Purpose names
-the `end` slot; the empty and unmatched states of the pickers, the absence of `loading` / `readonly`,
-and the other dictation errors stated; focus moves to the text area when the focused Submit / Stop /
-voice control swaps; dictation uses a changing name, not `aria-pressed`; gzip budgets declared;
-the wrapping rows explained. Tokens, right-to-left, internationalization and reuse passed.
-
-spec_version 7 (`queueable`), second-agent review 2026-11-19: returned with two findings, both
-folded in: the Focus bullet now covers Stop and Submit side by side, and Responsive keeps the pair
-together at the inline end. Naming, reuse, states, internationalization, right-to-left, tokens and
-performance passed.
-
-spec_version 14 (`disabledReason`), second-agent review 2026-12-05: returned with seven findings,
-all folded in: the `disabled` row says the text area stays focusable with a reason, the States
-line speaks of a `readonly` prop, the ARIA bullet lists the reason first among the descriptions,
-the Tokens table has the reason line, the decision says why it departs from CODE_QUALITY § 3.9,
-and Usage points to the prop. Naming, focus, internationalization, right-to-left and examples
-passed.
-
 ## Examples
 
 _Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Character limit, Attachments and actions (`attachments-and-actions.vue`: files on one line: idle, image, failed, uploading, and `reject`), Model picker (`PromptInput.ModelPicker` with its `footer` slot holding `PromptInput.AccessPicker` and a `title`, `minRows`, `maxRows`, `placeholder`, `ariaLabel` and `PromptInput.ContextPicker` in the composer's `footer`), Disabled (with `disabledReason`), Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
@@ -586,23 +452,4 @@ Default does not set:
 
 ## Constraints — DO NOT
 
-<!-- This block is injected VERBATIM into every sub-agent prompt.
-     spec-validator rejects the spec if this block is missing or shorter than the template. -->
-
-- Do not add props beyond the Props table above. If you need a prop that is not listed, emit `BLOCKED: missing prop <name>` and stop — do not invent.
-- Do not add events beyond the Events table above. Same rule for slots and sub-components.
-- Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
-- Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
-- Do not create class presets in JavaScript (`const variantClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
-- Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
-- Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
-- Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not edit the root `package.json` or `.github/workflows/*`.
-- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
-- Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
-- Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
-- Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.
-- If anything in the spec is ambiguous or contradicts the rules, emit `BLOCKED: <one-sentence reason>` and write nothing.
+Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.

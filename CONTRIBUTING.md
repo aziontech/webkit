@@ -49,8 +49,8 @@ Development material and the material Azion UI ships to apps never mix:
 - **Ships to apps** (in the npm package): `packages/*`, plus the AI bundle at the root — `skills/`,
   `rules/` (`scope: general`), `agents/` (the app agents) and `fragments/` (the `AGENTS.md` block).
 - **For Azion UI development only**: `contributing/` (agents, commands, hooks, contributor rules and skills
-  such as the mandatory `ui-craft` review, and the process docs `PROCESS.md`, `DOC_LINTS.md`,
-  `OVERVIEW_LINT.md`, `OVERVIEW_TESTS.md`, `GOVERNANCE_IMPLEMENTATION.md`), `.specs/`,
+  such as the mandatory `ui-craft` review, and the process docs `PROCESS.md`,
+  `CI.md` and `CODE_QUALITY.md`), `.specs/`,
   `apps/docs/` (docs site), `apps/demos/`, `apps/visual/` (styled visual suite), `lint-canaries/`
   and `.github/`.
 
@@ -144,14 +144,14 @@ Edit an implemented spec in this order; there is no draft and approve round trip
 changes no spec section (a code-only bug fix, the spec already describes the right behavior)
 leaves the spec untouched: no `spec_version` bump, no new checksum. Go to step 6.
 
-1. Keep `status: implemented`. Never set it back to `draft` or `approved` (a `locked` spec is the
-   one exception, below).
+1. Keep `status: implemented`. Never set it back to `draft` or `approved`.
 2. Edit only the sections the change touches (Props, Events, States, Examples…), and write each
    of them to today's template.
-3. Bump `spec_version` by one (it is an integer) and set `last_updated` to today.
-4. Recompute the `checksum` and write it into the frontmatter:
+3. Bump `spec_version` by one (it is an integer).
+4. Write the `checksum` and today's `last_updated` into the frontmatter (with no name, every spec
+   whose body changed):
    ```bash
-   node -e "import('./contributing/hooks/lib/spec.mjs').then((m) => console.log(m.bodyChecksum(m.parseSpecFile('.specs/<name>.md').body)))"
+   pnpm --filter @aziontech/ui check:spec-integrity --write <name>
    ```
 5. Run the [`spec-reviewer`](./contributing/agents/spec-reviewer.md) in change mode on the
    touched sections. It also flags anything the change makes wrong elsewhere in the spec, and
@@ -224,8 +224,7 @@ Two more gates hold the Change and Remove stages to their rules:
   migration (see [Preview and GA](#preview-and-ga)); GA → preview fails. Run it locally with
   `PR_TITLE='feat(ui)!: …' pnpm --filter @aziontech/ui run check:api-diff`.
 - The PR title must pass commitlint; CI checks it.
-- A `locked` spec passes CI but blocks edits to its component: bump `spec_version`, set it back
-  to `approved`, re-validate, then edit. A shipped component's spec never goes back to `draft`.
+- A shipped component's spec never goes back to `draft`.
 - The bundle budget only goes down. A PR that raises its own component's limit in `.size-limit.json`
   needs a `Budget-raise: <entry> <old> → <new> (measured <n>): <reason>` line in its body; it never
   raises another entry, and the integrator copies the line into
@@ -376,8 +375,10 @@ only resolves the target and prints the plan.
 
 Every component starts as a spec at `.specs/<name>.md` from [`.specs/_template.md`](./.specs/_template.md);
 the `.vue`, examples and exports follow from it. `/spec-create`, `/component-create` and
-`/component-verify` are the commands steps 3 to 5 of the guide call. The Constraints block of the
-template is verbatim by design: do not edit it.
+`/component-verify` are the commands steps 3 to 5 of the guide call. The constraints
+every component obeys are one file, [`.specs/_constraints.md`](./.specs/_constraints.md): each spec links it, none copies it.
+A spec says what the component is; the reason for a choice goes in
+[`DECISIONS.md`](./contributing/docs/DECISIONS.md), and `check:spec-integrity` fails a spec with a decision section or code.
 
 ### Editing an existing component
 
@@ -786,7 +787,13 @@ Each of them calls one shared workflow, [`release-package.yml`](./.github/workfl
 
 ### Release notes
 
-Every published version of `@aziontech/ui` gets release notes on the docs site, at [Product UI › Releases](https://design.azion.run/product-ui/releases). After release-please cuts a release, it dispatches [`release-notes.yml`](./.github/workflows/release-notes.yml), which runs [`scripts/release-notes.mjs`](./scripts/release-notes.mjs): it reads the pull requests merged since the previous tag, keeps the ones that touch a component, a block, a demo or a pattern, and asks Claude to write notes for the people who build with Azion UI, grouped Breaking, New, Improved and Fixed. Tooling, CI, tests, the docs site, tokens and dependencies are left out unless they change one of those four. The file lands in `apps/docs/content/releases/<version>.md` through a pull request titled `docs(ui): release notes for <version>`; review it, edit a wrong line, and merge. To write the notes of one version by hand, run the workflow with its `version` input, or `ANTHROPIC_API_KEY=… pnpm release:notes v6.1.0` locally (install the SDK first with `npm ci --prefix .github/tools/release-notes`). The workflow needs the `ANTHROPIC_API_KEY` repository secret.
+People who use Azion UI read notes written for them, not commit titles.
+
+1. **With the change.** A pull request that ships a `feat`, a `fix` or a breaking change of a published package adds one small file in [`release-notes/`](./release-notes/README.md): what changed, who it affects and what to do. `check:release-note` fails without it. When nobody can notice the change, write `Release-note: none, <reason>` in the commit message or in the pull request body; a breaking change always has a note.
+2. **Until the release.** The notes show on [Product UI › Releases](https://design.azion.run/product-ui/releases) as not released yet, and `pnpm sync:base` puts them in the catalog, so the published package carries them for agents (the MCP tool `list_releases`, and `llms/product-ui/releases.md`).
+3. **At the release.** release-please cuts the version and dispatches [`release-notes.yml`](./.github/workflows/release-notes.yml), which runs [`scripts/release-notes.mjs`](./scripts/release-notes.mjs): it writes the notes that were at the tag to `apps/docs/content/releases/<version>.md` and to the entry of that version in `CHANGELOG.md` ("What changed for you"), deletes their files, and opens a pull request titled `docs(ui): release notes for <version>`. Read it and merge.
+
+A release with no note file falls back to notes Claude writes from the merged pull requests that touch a component, a block, a demo or a pattern; only that path needs the `ANTHROPIC_API_KEY` secret. To run it for one version by hand, use the workflow's `version` input. The notes of 6.0 are written ahead, in [`6.0.0.md`](./apps/docs/content/releases/6.0.0.md): it has no date until the release gives it one, and until then an edit to it counts as a note.
 
 The 6.0 launch is the exception: its one-time settings, approvals and first publish are listed in order in [`contributing/docs/RELEASE_RUNBOOK.md`](./contributing/docs/RELEASE_RUNBOOK.md). Otherwise there is no manual release step. If you need a merge that does not produce a release, use `chore:` or `docs:` (no version bump).
 
