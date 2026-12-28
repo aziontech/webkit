@@ -24,7 +24,6 @@ export interface UseComparedPeriodReturn {
   blocked: ComputedRef<boolean>
 }
 
-/** The copy, the periods, the selected one and whether there is nothing to act on yet, for a page with a Period Select. */
 export function useComparedPeriod(
   props: Readonly<ComparedPeriodProps>,
   period: Ref<string>
