@@ -55,10 +55,10 @@ describe('useScrollClearance', () => {
     const view = render(Page, { props: { bars: [{ pin: TOP }] } })
     const scroller = view.getByTestId('scroller')
     await expect.poll(() => scroller.style.scrollPaddingTop).toBe('40px')
-    scroller.scrollTop = 72
+    scroller.scrollTop = 102
     const covered = view.getByText('Row 2')
     covered.focus()
     const bar = scroller.getBoundingClientRect().top + 40
-    expect(covered.getBoundingClientRect().top).toBeGreaterThanOrEqual(bar - 1)
+    await expect.poll(() => covered.getBoundingClientRect().top).toBeGreaterThanOrEqual(bar - 1)
   })
 })

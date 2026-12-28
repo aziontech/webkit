@@ -9215,3 +9215,19 @@ Budget-raise: hover-card-root 8.4 KB → 8.45 KB (measured 8.41 KB): it draws fl
 Budget-raise: popover 15.55 KB → 15.65 KB (measured 15.58 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
 Budget-raise: popover-root 9.2 KB → 9.3 KB (measured 9.24 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
 Budget-raise: selection-bar 6 KB → 6.25 KB (measured 6.20 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: doc-layout 97.35 KB → 97.6 KB (measured 97.53 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: data-table 76.1 KB → 76.35 KB (measured 76.32 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: doc-code-group 35.25 KB → 35.45 KB (measured 35.42 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: console-application-scene 140 KB → 140.25 KB (measured 140.18 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: plan-comparison-section 49.55 KB → 49.85 KB (measured 49.83 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: listing-index-section 58.4 KB → 58.7 KB (measured 58.65 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: cli-terminal-section 48.4 KB → 48.85 KB (measured 48.81 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: feature-tabs-section 59.6 KB → 60.05 KB (measured 60.00 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: listing-table-section 33.35 KB → 33.6 KB (measured 33.54 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: save-bar 6.2 KB → 6.45 KB (measured 6.41 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: page-tabs 19.55 KB → 19.85 KB (measured 19.80 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: code-block 34.8 KB → 35 KB (measured 34.96 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: agent-setup-card 55.95 KB → 56.1 KB (measured 56.08 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: table 14.5 KB → 14.75 KB (measured 14.71 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: table-header 1.35 KB → 1.65 KB (measured 1.59 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: selection-bar 6.25 KB → 6.5 KB (measured 6.47 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).

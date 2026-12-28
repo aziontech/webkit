@@ -65,7 +65,7 @@ The target is **WCAG 2.2 level AA**. It keeps every criterion of 2.1 AA except 4
 
 | Criterion | What it asks here | Held by |
 | --- | --- | --- |
-| 2.4.11 Focus Not Obscured (Minimum) | A pinned bar never hides the whole of the focused control. | `focus-not-obscured.test.ts` focuses every control of every block at 390 × 844 on a pull request, and at 1280 × 720 as well at night. `useScrollClearance` pads the scroll region under a sticky bar; `useScrollEdges` scrolls focus clear of frozen columns. |
+| 2.4.11 Focus Not Obscured (Minimum) | A pinned bar never hides the whole of the focused control. | `focus-not-obscured.test.ts` focuses every control of every block at 390 × 844 on a pull request, and at 1280 × 720 as well at night. `useScrollClearance` pads the scroll region under a sticky bar; `revealFocus` on `focusin` scrolls a control out from under it where the browser does not (Firefox, Safari); `useScrollEdges` scrolls focus clear of frozen columns. |
 | 2.5.7 Dragging Movements | Whatever a drag does, a single click or tap does too. Keys alone do not count. | `wcag-22.test.mjs` finds every drag in the source and asks for its alternative. The open gaps are listed below. |
 | 2.5.8 Target Size (Minimum) | Every hit area is at least 24 × 24 px. | axe `target-size` in the styled harness, `touch-targets.test.ts` and the `tap-target` rules of the audit probe. |
 | 3.2.6 Consistent Help | Help sits in the same place on every page of a set. | One shared layout per set (`ConsoleLayout`, the site header and footer, the docs layout); `wcag-22.test.mjs` checks that the site and docs demos use it. Console pages in review. |

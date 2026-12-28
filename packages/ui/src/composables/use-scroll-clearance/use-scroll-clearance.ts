@@ -1,5 +1,7 @@
 import { onScopeDispose, type Ref, watch } from 'vue'
 
+import { revealFocus } from '../../utils/reveal-focus'
+
 type Edge = 'top' | 'bottom'
 type Reach = { edge: Edge; size: number }
 
@@ -43,11 +45,14 @@ export function useScrollClearance(element: Ref<HTMLElement | null | undefined>)
   let observer: ResizeObserver | undefined
   let scroller: HTMLElement | null = null
 
+  const reveal = (event: FocusEvent): void => revealFocus(event, 'nearest')
+
   const release = (): void => {
     const held = scroller && reaches.get(scroller)
     const reach = held?.get(key)
     if (!scroller || !held || !reach) return
     held.delete(key)
+    scroller.removeEventListener('focusin', reveal)
     apply(scroller, reach.edge)
   }
 
@@ -60,6 +65,7 @@ export function useScrollClearance(element: Ref<HTMLElement | null | undefined>)
     if (!scroller || !reach) return
     if (!reaches.has(scroller)) reaches.set(scroller, new Map())
     reaches.get(scroller)?.set(key, reach)
+    scroller.addEventListener('focusin', reveal)
     apply(scroller, reach.edge)
   }
 

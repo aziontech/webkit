@@ -4,6 +4,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
+  import { revealFocus } from '../../../utils/reveal-focus'
   import CopyButton from '../../action/copy-button/copy-button.vue'
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import { useCodeBlockLines } from './composables/use-code-block-lines'
@@ -255,6 +256,7 @@
     :data-fill="fill || null"
     :data-testid="testId"
     data-slot="code-block"
+    @focusin="revealFocus($event)"
   >
     <div
       v-if="showLabelBar"

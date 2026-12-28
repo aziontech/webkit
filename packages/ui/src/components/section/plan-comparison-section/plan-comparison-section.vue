@@ -3,6 +3,7 @@
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { revealFocus } from '../../../utils/reveal-focus'
   import Button from '../../action/button/button.vue'
   import Eyebrow from '../../content/eyebrow/eyebrow.vue'
   import Tag from '../../content/tag/tag.vue'
@@ -216,6 +217,7 @@
   >
     <table
       class="h-px w-full table-auto border-separate border-spacing-0 text-start lg:table-fixed"
+      @focusin="revealFocus($event)"
     >
       <caption
         v-if="caption"
