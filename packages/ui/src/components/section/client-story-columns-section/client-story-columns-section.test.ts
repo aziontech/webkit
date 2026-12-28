@@ -7,6 +7,7 @@ import RevealHover from '../../../../examples/client-story-columns-section/revea
 import { CLIENT_BRANDS } from '../../../assets/logos/clients/brands'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import ClientStoryColumnsSection from './client-story-columns-section.vue'
 
@@ -284,6 +285,7 @@ describe('ClientStoryColumnsSection', () => {
     })
 
     it('opens the card under focus and closes it when focus leaves', async () => {
+      await parkPointerForTest()
       const { getAllByRole } = render(RevealHover)
       const items = getAllByRole('listitem')
       await userEvent.tab()
@@ -294,6 +296,7 @@ describe('ClientStoryColumnsSection', () => {
     })
 
     it('returns to the card with keyboard focus when the pointer leaves the list', async () => {
+      await parkPointerForTest()
       const { getByRole, getAllByRole } = render(RevealHover)
       const items = getAllByRole('listitem')
       await userEvent.tab()
@@ -307,6 +310,7 @@ describe('ClientStoryColumnsSection', () => {
     })
 
     it('opens the card under the pointer', async () => {
+      await parkPointerForTest()
       const { getAllByRole } = render(RevealHover)
       const items = getAllByRole('listitem')
       await fireEvent.mouseEnter(within(items[2]).getByRole('link'))
