@@ -34,7 +34,7 @@ export default {
     type: 'problem',
     docs: {
       description:
-        'A composable that registers a listener, timer, animation frame or observer must tear it down in onScopeDispose (see the azion-ui-construction-standards rule shipped by `npx @aziontech/ui init`).'
+        'A composable that registers a listener, timer, animation frame or observer must tear it down in onScopeDispose (see the azion-ui-construction-standards rule that `init` ships).'
     },
     schema: [],
     messages: {

@@ -95,6 +95,20 @@ const revealFocus = (event: FocusEvent): void => {
   target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
+const watchColumnFocus = (): { on: (el: HTMLElement) => void; off: () => void } => {
+  let listened: HTMLElement | null = null
+  return {
+    on: (el) => {
+      listened = el
+      el.addEventListener('focusin', revealFocus)
+    },
+    off: () => {
+      listened?.removeEventListener('focusin', revealFocus)
+      listened = null
+    }
+  }
+}
+
 export function useScrollEdges(
   scroller: MaybeRefOrGetter<HTMLElement | null | undefined>,
   options: UseScrollEdgesOptions = {}
@@ -105,7 +119,7 @@ export function useScrollEdges(
   const startInset = ref<number>(0)
   let observer: ResizeObserver | null = null
   let frame = 0
-  let listened: HTMLElement | null = null
+  const columnFocus = watchColumnFocus()
 
   const measureColumns = (): void => {
     frame = 0
@@ -139,10 +153,7 @@ export function useScrollEdges(
     void nextTick(() => {
       measureAll()
       const el = toValue(scroller)
-      if (el && options.columns) {
-        listened = el
-        el.addEventListener('focusin', revealFocus)
-      }
+      if (el && options.columns) columnFocus.on(el)
       if (!el || typeof ResizeObserver === 'undefined') return
       observer = new ResizeObserver(measureAll)
       observer.observe(el)
@@ -151,11 +162,8 @@ export function useScrollEdges(
   })
   onScopeDispose(() => {
     observer?.disconnect()
-    observer = null
-    listened?.removeEventListener('focusin', revealFocus)
-    listened = null
+    columnFocus.off()
     if (frame) cancelAnimationFrame(frame)
-    frame = 0
   })
 
   return {

@@ -357,6 +357,12 @@
           "summary": "How a label built from data keeps its case, who owns the built-in strings, and where edge stays."
         },
         {
+          "slug": "permission-labels",
+          "file": "references/permission-labels.md",
+          "title": "Permission labels",
+          "summary": "The verb and the name in each permission of a role, a team or a token, and how both are written."
+        },
+        {
           "slug": "navigation-copy",
           "file": "references/navigation-copy.md",
           "title": "Navigation names and narrow copy",

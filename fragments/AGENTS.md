@@ -86,7 +86,7 @@ polish.
    `az az-<name>`; theme tokens only.
 5. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the
    app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and
-   `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed.
+   `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed. Run all three even when the request names only some.
 
 ### Compose the app layout once, then every screen is a page body
 
@@ -268,7 +268,7 @@ ESLint (`@aziontech/ui/eslint-plugin` + `vuejs-accessibility`, wired by `init`) 
 category-prefixed, deep-internal and barrel imports · hardcoded color · restyling an Azion UI
 component · a physical left or right utility (`ml-`, `pr-`, `left-`, `text-right`…) · a custom element
 where an Azion UI component exists · a hand-rolled `modelValue` + `update` instead of `defineModel` · a
-deprecated component · a whole-icon-set import · an app header without `SearchTrigger` or a hand-rolled
+deprecated component · a whole-icon-set import · a prose comment in the code · an app header without `SearchTrigger` or a hand-rolled
 ⌘K field · missing the tree-shakeable root · and the static a11y set (alt-text, aria-props, aria-role,
 click-without-key, label-has-for, no-autofocus). Rule `azion-ui-lint` lists every rule, what it
 catches and where the reason is written. The rules that read intent from names, comments or the

@@ -11,6 +11,8 @@
     },
     "packages/ui": {
       "entry": [
+        "evals/graders/*.mjs",
+        "evals/run.mjs",
         "scripts/check-deprecated-usage.mjs",
         "src/**/*.figma.ts",
         "src/assets/asset-modules.ts",
@@ -46,5 +48,5 @@
       "entry": ["scripts/*.mjs", "playwright.engines.config.ts"]
     }
   },
-  "ignoreBinaries": ["gh", "azion", "actionlint", "zizmor", "typos"]
+  "ignoreBinaries": ["gh", "actionlint", "zizmor", "typos"]
 }

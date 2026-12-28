@@ -24,7 +24,7 @@ export function parseSurfaces(text) {
   return inOrder(names)
 }
 
-export const SURFACE_ERROR = `--surface takes ${SURFACES.join(', ')}, several separated by commas, or all`
+const SURFACE_ERROR = `--surface takes ${SURFACES.join(', ')}, several separated by commas, or all`
 
 export function surfacesFlag(parsed) {
   if (parsed.surface === undefined) return { surfaces: undefined }

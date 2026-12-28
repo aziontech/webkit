@@ -9179,3 +9179,39 @@ Budget-raise: console-application-scene 139.15 KB → 139.3 KB (measured 139.28 
 Budget-raise: generative-view 12.75 KB → 12.8 KB (measured 12.75 KB): its list of lazy chunks names one more shared chunk.
 Budget-raise: console-layout-root 114.5 KB → 114.55 KB (measured 114.50 KB): the measure sits on the limit, so the CI machine rounds it over while this one passes.
 Budget-raise: prompt-input-context-picker 25.65 KB → 25.7 KB (measured 25.65 KB): the measure sits on the limit, so the CI machine rounds it over while this one passes.
+Budget-raise: doc-layout 96.75 KB → 97.35 KB (measured 97.29 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: doc-markdown 46.7 KB → 46.9 KB (measured 46.84 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: table-root 6.55 KB → 6.7 KB (measured 6.67 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: data-table 75.25 KB → 76.1 KB (measured 76.04 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: data-grid 16.15 KB → 16.3 KB (measured 16.24 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: doc-page-header 45.95 KB → 46.05 KB (measured 46.01 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: console-application-scene 139.3 KB → 140 KB (measured 139.93 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: article-index-section 51.3 KB → 51.45 KB (measured 51.40 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: listing-index-section 57.6 KB → 58.4 KB (measured 58.37 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: listing-table-section 32.45 KB → 33.35 KB (measured 33.28 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: timeline 25.95 KB → 26 KB (measured 25.95 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: timeline-item 22.35 KB → 22.4 KB (measured 22.37 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: timestamp 21.4 KB → 21.45 KB (measured 21.42 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: tutorial-panel 12.35 KB → 12.9 KB (measured 12.87 KB): Next and Previous for a step on another page (A10-TUT-1).
+Budget-raise: tutorial-panel-root 11.5 KB → 12.05 KB (measured 12.00 KB): Next and Previous for a step on another page (A10-TUT-1).
+Budget-raise: tutorial-panel-provider 1.2 KB → 1.25 KB (measured 1.20 KB): Next and Previous for a step on another page (A10-TUT-1).
+Budget-raise: tutorial-panel-hotspot 19.3 KB → 19.45 KB (measured 19.40 KB): Next and Previous for a step on another page (A10-TUT-1).
+Budget-raise: message-thread 38.4 KB → 38.45 KB (measured 38.43 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: save-bar 5.65 KB → 6.2 KB (measured 6.16 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: page-tabs 18.95 KB → 19.55 KB (measured 19.51 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: citation 14.15 KB → 14.2 KB (measured 14.17 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: prompt-input-root 14.35 KB → 14.4 KB (measured 14.35 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: prompt-input-access-picker 31.25 KB → 31.35 KB (measured 31.30 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: streaming-response 38.9 KB → 39.1 KB (measured 39.06 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: overflow-count 20.65 KB → 20.7 KB (measured 20.67 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: table-cell-link 25.4 KB → 25.45 KB (measured 25.41 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: table-cell-tags 21.85 KB → 21.9 KB (measured 21.85 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: filter-menu-root 40.05 KB → 40.15 KB (measured 40.09 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: table 13.6 KB → 14.5 KB (measured 14.43 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: table-header 0.56 KB → 1.35 KB (measured 1.30 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).
+Budget-raise: hint 15.15 KB → 15.2 KB (measured 15.15 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: hover-card 10.1 KB → 10.2 KB (measured 10.13 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: hover-card-root 8.4 KB → 8.45 KB (measured 8.41 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: popover 15.55 KB → 15.65 KB (measured 15.58 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: popover-root 9.2 KB → 9.3 KB (measured 9.24 KB): it draws floating panels and small controls, which share one new helper and 24 px targets (A10-WCAG-1, A10-ORD-1).
+Budget-raise: selection-bar 6 KB → 6.25 KB (measured 6.20 KB): a bar pinned over a scroll region keeps the focused control in sight, and a frozen column scrolls it clear (A10-WCAG-1).

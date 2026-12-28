@@ -7,7 +7,7 @@ import { GATES, measureContracts, SECTIONS } from './code-quality.mjs'
 const PKG_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const BASELINE = join(PKG_DIR, 'scripts/code-quality-baseline.json')
 
-export function readBaseline(path = BASELINE) {
+function readBaseline(path = BASELINE) {
   if (!existsSync(path)) return { known: {}, accepted: {} }
   const data = JSON.parse(readFileSync(path, 'utf8'))
   return { known: data.known ?? {}, accepted: data.accepted ?? {} }

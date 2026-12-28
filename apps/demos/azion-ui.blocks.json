@@ -6853,16 +6853,6 @@
       "version": "5.13.0",
       "files": [
         {
-          "path": "src/blocks/settings-form-general-group-card.vue",
-          "source": "blocks/settings/settings-form/parts/general-group-card.vue",
-          "variant": "Data",
-          "imports": {
-            "../composables/use-card-save": "./settings-form.use-card-save",
-            "../form-copy": "./settings-form.form-copy"
-          },
-          "checksum": "sha256:77e61258772e550b5ba1b0cb82c69179581c7f020d9d8e70af10d15b3921eab1"
-        },
-        {
           "path": "src/blocks/settings-form.countries.ts",
           "source": "blocks/settings/settings-form/countries.ts",
           "variant": "Data",
@@ -6907,12 +6897,6 @@
             "./profile-account": "./settings-form.profile-account"
           },
           "checksum": "sha256:d02885eb20f8c391dff28dbc049b6645ea20568d159957da36b34317f57449c4"
-        },
-        {
-          "path": "src/blocks/settings-form.use-card-save.ts",
-          "source": "blocks/settings/settings-form/composables/use-card-save.ts",
-          "variant": "Data",
-          "checksum": "sha256:f853fef9fa03ed25621a6ef2e1793df2548cbbdc9a4e1961490d67dee60ca42c"
         },
         {
           "path": "src/blocks/settings-form.use-form-copy.ts",
@@ -7415,16 +7399,6 @@
             "./async-submit-copy": "./state-async-submit.async-submit-copy"
           },
           "checksum": "sha256:4998db17498d6698bc63b3dba75e76cfc1b4f58b75e73cf188c18753b04d188c"
-        },
-        {
-          "path": "src/blocks/state-async-submit.async-submit-run.ts",
-          "source": "blocks/state/state-async-submit/async-submit-run.ts",
-          "variant": "Data",
-          "imports": {
-            "./async-submit-copy": "./state-async-submit.async-submit-copy",
-            "./use-state-async-submit": "./state-async-submit.use-state-async-submit"
-          },
-          "checksum": "sha256:a94813333454a810ae3d337c89994c98fc82adc73837a6347f3a3d19fbf74708"
         },
         {
           "path": "src/blocks/state-async-submit.sample.ts",
@@ -8962,15 +8936,6 @@
             "../types": "./view-query-editor.types"
           },
           "checksum": "sha256:e6a4a31f88e65e35cc7b461c54417bcfff1674d4a87049f34ffbd5cf68d9ebcf"
-        },
-        {
-          "path": "src/blocks/view-query-editor.use-query-editor-history.ts",
-          "source": "blocks/view/view-query-editor/composables/use-query-editor-history.ts",
-          "variant": "Data",
-          "imports": {
-            "../types": "./view-query-editor.types"
-          },
-          "checksum": "sha256:3b224bf6c059b7a6f7abac5c1ad5ba4e63d97354660aab7ef714e4f3a4d6cbc7"
         },
         {
           "path": "src/blocks/view-query-editor.use-query-editor-tables.ts",

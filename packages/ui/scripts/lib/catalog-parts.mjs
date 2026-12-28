@@ -19,6 +19,7 @@ const CACHE = resolve(REPO_ROOT, 'node_modules/.cache/base-api.json')
 const MAX_BUFFER = 512 * 1024 * 1024
 const CATALOG_SOURCES = [
   '.specs',
+  'apps/docs/content/releases',
   'contributing/hooks',
   'packages/icons',
   'packages/theme',
@@ -26,7 +27,8 @@ const CATALOG_SOURCES = [
   'packages/ui/examples',
   'packages/ui/package.json',
   'packages/ui/scripts',
-  'packages/ui/src'
+  'packages/ui/src',
+  'scripts/lib'
 ]
 const API_FIELDS = [
   'kind',
@@ -57,7 +59,13 @@ function readBaseCatalog(base) {
 }
 
 export function extractSources(commit, dir) {
-  const tar = execFileSync('git', ['archive', commit, ...CATALOG_SOURCES], {
+  const present = CATALOG_SOURCES.filter((path) =>
+    execFileSync('git', ['ls-tree', '--name-only', commit, '--', path], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8'
+    }).trim()
+  )
+  const tar = execFileSync('git', ['archive', commit, ...present], {
     cwd: REPO_ROOT,
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: MAX_BUFFER

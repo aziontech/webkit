@@ -217,7 +217,7 @@ test('the question suggests the layouts the app imports and asks again after a w
       "<script setup>\n  import DocLayout from '@aziontech/ui/doc-layout'\n  import ConsoleLayout from '@aziontech/ui/console-layout'\n</script>\n"
     )
     assert.deepEqual(suggestedSurfaces(dir), ['app', 'docs'])
-    const answers = ['consol', 'site']
+    const answers = ['shop', 'site']
     const asked = []
     const question = async (text) => {
       asked.push(text)

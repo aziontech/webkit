@@ -17,6 +17,8 @@
     "^packages/ui/test/standards/test-engines\\.test\\.mjs$",
     "^scripts/release-notes\\.mjs$",
     "^apps\\/docs\\/content\\/releases\\/",
+    "^packages/ui/catalog/whats-new\\.json$",
+    "^packages/ui/llms/product-ui/releases\\.md$",
     "^packages/ui/test/standards/release-notes\\.test\\.mjs$"
   ],
   "patterns": [

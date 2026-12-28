@@ -45,7 +45,7 @@ component for the moment; don't re-derive the principle.
 
 | Moment | Use | Don't |
 | --- | --- | --- |
-| Loading (content vs. inline) | `@aziontech/ui/skeleton` for content shape; the control's own loading / `@aziontech/ui/spinner` for inline busy | a bare full-page spinner for content that has a shape |
+| Loading (content vs. inline) | `@aziontech/ui/skeleton` for content shape (size it with its `width` and `height` props, never a class); the control's own loading / `@aziontech/ui/spinner` for inline busy | a bare full-page spinner for content that has a shape |
 | Destructive / irreversible action | `@aziontech/ui/dialog` (confirm) | a silent immediate action |
 | Field validation error | `@aziontech/ui/field` + `@aziontech/ui/alert` **next to the field** | a global toast for a field error |
 | Page / section status | `@aziontech/ui/alert`, `@aziontech/ui/status-indicator` | inventing a banner |

@@ -31,8 +31,8 @@ test('the font build tools are dev dependencies', () => {
   assert.ok('fantasticon' in (pkg.devDependencies ?? {}))
 })
 
-test('the tarball holds only the built files, the license and the readme', () => {
-  const allowed = new Set(['package.json', 'LICENSE', 'README.md'])
+test('the tarball holds only the built files, the license, the notices and the readme', () => {
+  const allowed = new Set(['package.json', 'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md'])
   const files = packed()
   assert.ok(files.includes('package.json'))
   for (const file of files) {

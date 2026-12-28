@@ -1686,6 +1686,9 @@ const BLOCK_API_STEPS = [
   ['## Files'],
   ['## Variants'],
   ['## Asked as'],
+  ['## Data'],
+  ['## Version states'],
+  ['## Settings that deploy'],
   ['## Data']
 ]
 const BLOCK_PAGE_SECTIONS = new Set(['## Files', '## Variants', '## Asked as'])

@@ -1,6 +1,6 @@
 import { babelParse, parse } from 'vue/compiler-sfc'
 
-export const SECTIONS = [
+const SECTIONS = [
   'imports',
   'defineOptions',
   'types',
@@ -39,7 +39,7 @@ function macroOf(node) {
   return null
 }
 
-export function sectionOf(node) {
+function sectionOf(node) {
   if (node.type === 'ImportDeclaration') return 'imports'
   if (TYPE_NODES.has(node.type)) return 'types'
   if (node.type === 'ExportNamedDeclaration') {
@@ -51,7 +51,7 @@ export function sectionOf(node) {
 
 const setupBlock = (source) => parse(source, { sourceMap: false }).descriptor.scriptSetup
 
-export function scriptSections(source) {
+function scriptSections(source) {
   const setup = setupBlock(source)
   if (!setup) return []
   const ast = babelParse(setup.content, {
@@ -69,7 +69,7 @@ export function scriptSections(source) {
 const exportsType = ({ section, node }) =>
   section === 'types' && node.type === 'ExportNamedDeclaration'
 
-export function sectionsFor(source) {
+function sectionsFor(source) {
   const generic = Boolean(setupBlock(source)?.attrs.generic)
   return generic && scriptSections(source).some(exportsType) ? GENERIC_SECTIONS : SECTIONS
 }

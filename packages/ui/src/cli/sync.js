@@ -260,6 +260,9 @@ const isFragmentDrift = (state) => state === 'legacy' || state === 'stale' || st
 const DRIFT_STATES = new Set(['missing', 'stale', 'orphan', 'retired', 'unused'])
 const isEntryDrift = (e) => DRIFT_STATES.has(e.state)
 
+const hasDrift = (entries, fences) =>
+  entries.some(isEntryDrift) || fences.some((fence) => fence && isFragmentDrift(fence.state))
+
 export function planSync(
   projectDir,
   {
@@ -287,9 +290,6 @@ export function planSync(
     fragment.action,
     claudeFragment?.action
   ].filter(Boolean)
-  const drift =
-    entries.some(isEntryDrift) ||
-    isFragmentDrift(fragment.state) ||
-    Boolean(claudeFragment && isFragmentDrift(claudeFragment.state))
+  const drift = hasDrift(entries, [fragment, claudeFragment])
   return { entries, fragment, claudeFragment, claude, surfaces, actions, drift }
 }
