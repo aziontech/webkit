@@ -4,6 +4,20 @@
 
 - [Inputs] normalize z-index across all inputs (ENG-46735) ([#783](https://github.com/aziontech/webkit/issues/783)) ([25d201d](https://github.com/aziontech/webkit/commit/25d201d5ae0e6054b9189bc81c76b7d9fc8c5055))
 
+## [5.14.0](https://github.com/aziontech/webkit/compare/@aziontech/webkit@5.13.1...@aziontech/webkit@5.14.0) (2026-12-08)
+
+
+### Features
+
+* **webkit:** add a stats-band header, use-cases item links, a sticky hero-form and large buttons ([#1218](https://github.com/aziontech/webkit/issues/1218)) ([9bfe685](https://github.com/aziontech/webkit/commit/9bfe685cd5e3a0e6d0525a6197732f753e3a47c2))
+* **webkit:** add the connectors-band page section ([#1217](https://github.com/aziontech/webkit/issues/1217)) ([a88de4b](https://github.com/aziontech/webkit/commit/a88de4b5dc8211431b9230ab5518c03ebb2d5726))
+* **webkit:** add the step-grid page section ([#1216](https://github.com/aziontech/webkit/issues/1216)) ([790ca17](https://github.com/aziontech/webkit/commit/790ca1745be079f320f174487f1b4c1acbae1a32))
+
+
+### Bug Fixes
+
+* **webkit:** [ENG-51150] keep the open FAQ question's hover from cutting at the text ([#1237](https://github.com/aziontech/webkit/issues/1237)) ([30b0c17](https://github.com/aziontech/webkit/commit/30b0c176be920fdbb9dbfc28972fe6b958c598f1))
+
 ## [5.13.1](https://github.com/aziontech/webkit/compare/@aziontech/webkit@5.13.0...@aziontech/webkit@5.13.1) (2026-11-26)
 
 
