@@ -3575,6 +3575,16 @@
           "checksum": "sha256:26603816e8cd7831b93443ea23ccf8fa8a77ae7e6fd82c8d4a93053b5b32a275"
         },
         {
+          "path": "src/blocks/dashboard-analytics.use-compared-period.ts",
+          "source": "blocks/dashboard/dashboard-analytics/use-compared-period.ts",
+          "variant": "Data",
+          "imports": {
+            "./analytics-copy": "./dashboard-analytics.analytics-copy",
+            "./analytics-report": "./dashboard-analytics.analytics-report"
+          },
+          "checksum": "sha256:f71720fc9314e5af8b5781c51a30784564cbcca885d61333a8df27db935b6015"
+        },
+        {
           "path": "src/blocks/dashboard-analytics.vue",
           "source": "blocks/dashboard/dashboard-analytics/dashboard-analytics.vue",
           "variant": "Default",
@@ -3587,9 +3597,10 @@
             "./parts/metric-card.vue": "./dashboard-analytics-metric-card.vue",
             "./parts/period-header.vue": "./dashboard-analytics-period-header.vue",
             "./parts/search-table.vue": "./dashboard-analytics-search-table.vue",
-            "./parts/series-chart.vue": "./dashboard-analytics-series-chart.vue"
+            "./parts/series-chart.vue": "./dashboard-analytics-series-chart.vue",
+            "./use-compared-period": "./dashboard-analytics.use-compared-period"
           },
-          "checksum": "sha256:b5c6b3d5a466d0524748195236ce1629c137119fd5c2f266a7fb80bd702d869f"
+          "checksum": "sha256:88db301c018044d6872a80e7f3e2be112c28a22aa37384a7c940e3a8ef5a75b3"
         }
       ]
     },

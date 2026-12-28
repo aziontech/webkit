@@ -17,11 +17,9 @@
     trafficFigures,
     trafficQuery
   } from './dashboard-analytics.analytics-cards'
-  import { ANALYTICS_COPY, type AnalyticsCopy } from './dashboard-analytics.analytics-copy'
+  import type { AnalyticsCopy } from './dashboard-analytics.analytics-copy'
   import {
     chartForms,
-    comparedPeriod,
-    comparedPeriods,
     fixedFormatter,
     hiddenForStatusForm,
     periodRange,
@@ -30,6 +28,7 @@
     seriesRows,
     statusForms
   } from './dashboard-analytics.analytics-report'
+  import { useComparedPeriod } from './dashboard-analytics.use-compared-period'
   import ExpandedDialog from './dashboard-analytics-expanded-dialog.vue'
   import ExpandedTable from './dashboard-analytics-expanded-table.vue'
   import MetricCard from './dashboard-analytics-metric-card.vue'
@@ -153,8 +152,7 @@
 
   const period = defineModel<string>('period', { default: '24h' })
 
-  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
-  const periods = computed(() => comparedPeriods(copy.value))
+  const { copy, periods, current: currentPeriod, blocked: blank } = useComparedPeriod(props, period)
   const cards = computed(() => trafficCards(copy.value))
   const hostTableColumns = computed(() => hostColumns(copy.value))
   const forms = computed(() => ({
@@ -162,10 +160,7 @@
     'status-codes': statusForms(copy.value)
   }))
 
-  const currentPeriod = computed(() => comparedPeriod(periods.value, period.value))
-
   const failed = computed(() => props.error !== '')
-  const blank = computed(() => props.loading || failed.value)
   const figures = computed(() =>
     trafficFigures(copy.value).map((definition) => ({
       ...definition,

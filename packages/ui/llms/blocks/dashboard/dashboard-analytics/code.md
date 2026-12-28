@@ -18,3 +18,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/dashboard/dashboard-analytics/parts/search-table.vue`
 - `blocks/dashboard/dashboard-analytics/parts/series-chart.vue`
 - `blocks/dashboard/dashboard-analytics/usage-figures.ts`
+- `blocks/dashboard/dashboard-analytics/use-compared-period.ts`

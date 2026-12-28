@@ -4120,7 +4120,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
   - `service-unavailable`, a 503: a warning with Try again.
   - `timeout`, no response: the 500 notice in warning, with Try again.
   - `rate-limited`, a 429: a warning with Try again, credentials kept.
-  - Locked (`locked`): a danger notice that says how to unlock the account, no Try again, credentials kept.
+- Locked: `error="locked"`: a danger notice that says how to unlock the account, no Try again, credentials kept.
 - In flight (no variant): `loading` on any step, the in-flight lock above.
 - MfaSetup: three numbered steps: a `QrCode` of the `otpauth://` URI from `account` and `setupKey` (issuer, account, secret), the setup key with its `CopyButton`, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; after `loading`, the `error` cases of MfaCode. On `verified` the app passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so MfaCode's recovery path always has codes. The card decides nothing on its own.
 - MfaCode: the challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`); Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with anot…
@@ -7742,7 +7742,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 - ResourceOverview: a CLI-made resource's Overview (`resource`, `tab` is `overview`): the summary card then Get started; any other `tab` shows the Open link to its child route.
 - Loading: `loading`, no `resource` yet: the resource page wire (tab bands over a heading and a card of rows) in one busy `role="status"` region; with a `resource`, `loading` changes nothing.
 - Error: `error` set, the state-error-page look in the body: 401 or 403 You don't have access, with the request ID to quote; 404 Could not find, with View resources; else Could not load with Try again, which emits `retr…
-- NoDeployment (`deploymentId: ''`; FirstDeploy shows the card before and during the first deploy): Not deployed yet in place of the address, None, None and Not deployed as muted values, no Visit.
+- NoDeployment: `deploymentId: ''` (FirstDeploy shows the card before and during the first deploy): Not deployed yet in place of the address, None, None and Not deployed as muted values, no Visit.
 - FirstDeploy: the summary cards before and during the first deploy: Not deployed yet for the address, None, Not deployed and Not yet as muted values, no Visit, Connect Git repository and Project upload under Source; a…
 - ResourceVersions: a small Versions heading with New version over the controls row (`PropertyFilter`, Refresh, Download CSV, Columns) and the versions table.
 - ResourceBuild: with no repository, the Git repository, Build configuration and Deployment bands, a save bar once a command changes.
@@ -40852,7 +40852,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (237 files)
+- Install: `npx @aziontech/ui add flow/observe` (238 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -40920,7 +40920,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 237 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 238 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

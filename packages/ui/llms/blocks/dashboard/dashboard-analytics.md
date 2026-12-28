@@ -189,3 +189,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/dashboard/dashboard-analytics/parts/search-table.vue`
 - `blocks/dashboard/dashboard-analytics/parts/series-chart.vue`
 - `blocks/dashboard/dashboard-analytics/usage-figures.ts`
+- `blocks/dashboard/dashboard-analytics/use-compared-period.ts`
