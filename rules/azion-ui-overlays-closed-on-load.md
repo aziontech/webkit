@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: floating overlays open on the reader's action, never on load
 
 A floating overlay sits above the page: a popover, a tooltip, a dropdown menu, a context menu, a

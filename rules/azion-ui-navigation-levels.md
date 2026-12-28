@@ -1,3 +1,7 @@
+---
+surfaces: [app, docs]
+---
+
 # Rule: navigation levels — the rail navigates, the page has only tabs
 
 A console screen navigates in two places: the rail, which holds up to two levels, and the

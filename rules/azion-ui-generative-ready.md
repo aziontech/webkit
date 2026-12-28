@@ -1,3 +1,7 @@
+---
+surfaces: [app, docs]
+---
+
 # Rule: generative ready — a component a model draws holds up to anything the model sends
 
 A component in the `chat` channel is drawn from a tree a model writes while it streams

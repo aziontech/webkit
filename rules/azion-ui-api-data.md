@@ -1,3 +1,7 @@
+---
+surfaces: [app]
+---
+
 # Rule: API data — show what the API means, never what it stores
 
 A console screen shows records that come from an API: resources that point at other resources, codes

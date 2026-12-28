@@ -147,7 +147,7 @@ tab the form lives in, read from the same `isDirty` that shows the bar.
 ```vue build-tab.vue
 <div>
   <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
-    <Subheader title="Build" size="small" />
+    <Subheader title="Build" />
     <form>…</form>
   </div>
   <Transition …>

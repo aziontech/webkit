@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: example data — reserved domains, one sample company, no national formats
 
 Seed data, placeholders, mocks, fixtures and screenshots are **sample data**. Write it in one house format, the one shadcn, Stripe and Cloudscape use, so a mock never collides with a real customer, company or person, and a screen reads the same in any market.

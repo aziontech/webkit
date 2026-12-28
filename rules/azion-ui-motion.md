@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: motion uses theme animation tokens only — never hardcoded timing or a lib
 
 Animation in UI built on `@aziontech/ui` is constrained to the design system's motion

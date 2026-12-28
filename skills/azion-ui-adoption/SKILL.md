@@ -4,7 +4,7 @@ description: Migrating an existing app onto @aziontech/ui is a sequence of small
 status: active
 last_updated: 2026-12-27
 scope: general
-enforced_by: [azion-ui-prefer-over-custom, azion-ui-prop-vocabulary, azion-ui-style-override, review]
+enforced_by: [azion-ui-prefer-over-custom, azion-ui-construction-standards, azion-ui-style-override, review]
 ---
 
 # Skill: azion-ui-adoption

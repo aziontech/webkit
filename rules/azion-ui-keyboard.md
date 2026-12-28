@@ -1,3 +1,7 @@
+---
+surfaces: [app, docs]
+---
+
 # Rule: keyboard — one set of keys on every console screen
 
 A console screen answers the keyboard the same way everywhere: the same key opens, closes, submits,

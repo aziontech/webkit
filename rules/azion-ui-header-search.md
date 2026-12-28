@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: every app header has a SearchTrigger
 
 Every header that navigates: the console and demo top bar, the docs header, the site header:

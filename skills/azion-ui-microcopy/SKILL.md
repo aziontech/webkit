@@ -48,6 +48,7 @@ them.
 | --- | --- |
 | Label a create, add, save, build or deploy button, or the title of what it opens | [Action labels](references/action-labels.md) |
 | Name an object, write its case from data, or meet the word `edge` | [Object names, built-in strings and the edge prefix](references/object-names.md) |
+| Label a permission of a role, a team or a token | [Permission labels](references/permission-labels.md) |
 | Name a page, a nav item, a tab or an accordion, or check copy at a phone width | [Navigation names and narrow copy](references/navigation-copy.md) |
 
 ## 1. Mechanics: the hard bans
@@ -97,8 +98,12 @@ Four exceptions, and only four:
 3. **Tags** start every word with a capital letter: `Last Used`, `Rate Limited`, `Shared by 3 Services`.
    A tag is a name for a state or a category, not a phrase. Joining words (`by`, `of`, `in`, `to`,
    `the`) stay lowercase inside it. A raw value (`app`, `read_only`) is never a tag: write its name
-   (`App`, `Read-only`) or show it as code.
+   (`App`, `Read-only`) or show it as code. A permission in a tag keeps the case of its label.
 4. **Acronyms** are uppercase: `API`, `DNS`, `TLS`, `WAF`, `HTTP`, `URL`, `JSON`, `TTL`, `CNAME`.
+
+A **permission label** follows the same rule: `Edit billing`, but `Edit Domains` and
+`View Object Storage`, because a product and a resource are names
+([Permission labels](references/permission-labels.md)).
 
 ```
 ❌ Review And Deploy        ❌ include Dependencies      ❌ Deploy to azion

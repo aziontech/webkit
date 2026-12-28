@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: never restyle an Azion UI component with class/style
 
 The design system owns each component's appearance. Putting `class`, `:class`, `style`, or

@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: content channels — one component, three content channels
 
 A content component (a diagram, a table, a callout, a card, stats, a quote, logos, code, a chart) is

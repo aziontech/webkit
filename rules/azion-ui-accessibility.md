@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: accessibility — role, keyboard, focus, and motion are built in, never bolted on
 
 Azion UI components are accessible by construction: drop in a `Dialog` or `Table` and its
@@ -57,6 +61,13 @@ accessible name on every icon-only `IconButton`.
   interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
 - Give in-page link targets a scroll offset (`scroll-mt-(--spacing-2xl)`) so a sticky header never
   covers the heading the link jumps to.
+- Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as
+  tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do
+  it themselves.
+- Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not
+  count.
+- Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked
+  (3.3.7), and let sign-in take a password manager and a paste (3.3.8).
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does
   not rewrite them.
 
@@ -75,7 +86,7 @@ accessible name on every icon-only `IconButton`.
   the Azion UI types already accept it.
 - Never disable browser zoom (`user-scalable=no`, `maximum-scale=1`).
 - Never rely on color alone for a status: pair it with a label or an icon with a name.
-- Never pick a colour pair by eye. Every pair passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 icons
+- Never pick a colour pair by eye. Every pair passes **both** WCAG 2.2 AA (4.5:1 text, 3:1 icons
   and marks) and APCA: Lc 75 body text, Lc 60 other text, Lc 45 icons, Lc 30 solid marks, Lc 15
   borders. Use the theme's token pairs (they pass); the few accepted exceptions are listed in
   `azion-ui-tokens.md` § "Contrast: APCA and WCAG 2".

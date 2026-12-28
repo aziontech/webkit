@@ -74,6 +74,25 @@ Rules:
 - **`:disabled` is not `:loading`.** Only the trigger takes `:loading` (spinner); the fields take
   `:disabled`. Don't put a spinner on every input.
 
+## A deleted row waits for the server
+
+A confirmed delete is a request like any other. The row stays in the list until the server says it is
+gone, and the dialog that asked reports the outcome:
+
+- While the request runs, the dialog stays open and its confirm button is `:loading`.
+- When it fails, a danger `Alert` in the same dialog says why, the row is still there, and the same
+  button tries again.
+- When it succeeds, the page takes the record out of its data, the dialog closes and the row leaves.
+
+Every list block takes this as two props, `deleting` and `deleteError`, and emits the delete; the page
+owns the records (`view/view-connectors`, `view/view-card`, `account/account-users`).
+
+- ✅ **Do:** `await deleteToken(id)`, then refresh the list, then `toast.success('Token deleted.')`.
+- ❌ **Don't:** filter the row out of the list on confirm and bring it back when the request fails.
+
+The one exception is a small removal that offers Undo in a toast instead of asking first (a draft, a
+saved query): there the row leaves at once, because Undo is the way back.
+
 ## Report request/API errors via toast
 
 A request-level failure (network down, 4xx/5xx not tied to one field, "Deploy failed") is a
@@ -163,7 +182,8 @@ and on failure: the page that started it may not be mounted when the answer arri
   `@aziontech/ui/use-async-run` (`startRun({ id, kind: 'deploy', label, href }, work)`), with the
   app's router given once to `installAsyncRuns(router)` so **Edit** opens `href`. Leaving the page
   never cancels the run, loses its outcome or dismisses its toast. Never hand-roll the store, its
-  toasts or a `toast.dismiss` on unmount.
+  toasts or a `toast.dismiss` on unmount. The block's page reads the run with `getRun(id)` and takes
+  `:show-toasts="false"`, so a list page and this page can start the same run.
 - **On the page that started it:** the run status as a `Tag` in the page heading (`Idle` `neutral`,
   `Deploying` `info`, `Failed` `danger`, `Deployed` `success`); an `EmptyState` while idle; the logs
   while it runs; when it ends, the outcome `Alert`: danger with the reason over the stopped logs, or

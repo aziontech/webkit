@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: render every component state through data-\* and Azion UI's state components
 
 Every interactive component has a **state surface**: the set of conditions it must visibly

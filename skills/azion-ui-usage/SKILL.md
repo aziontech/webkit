@@ -40,7 +40,8 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init`,
      and go on as above.
 2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a
-   console, `azion-ui-navigation` first) and the rules in `.agents/rules/`.
+   console, `azion-ui-navigation` first) and the rules the index in `AGENTS.md` names for it
+   (`.agents/rules/`, or `node_modules/@aziontech/ui/rules/` for one that is not there).
 3. **Import correctly** (Must, below): in `src/main.ts`, keep what `create` or `init` already
    wired, and add only what is missing.
 4. **For every screen, in this order:**
@@ -58,7 +59,9 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    change the sample in a block copy.
 
 5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made
-   control, no guessed component, prop or import path.
+   control, no guessed component, prop or import path. When the person then asks for a component of
+   the app's own, read rule `azion-ui-construction-standards` before writing it: files, props,
+   events, slots, composables and a complete example on one page.
 6. **Done** only when every check in Done, below, passes.
 
 ## Read next
@@ -133,6 +136,7 @@ The working steps are skills you run, not pages to read. Structure and states fi
   'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the
   form by role and accessible name and prints the accessibility tree
 - **Adopting Azion UI in an existing app:** `/azion-ui-adoption`
+- **A component of the app's own, when nothing fits:** rule `azion-ui-construction-standards`
 
 ## Pick the component for the job
 

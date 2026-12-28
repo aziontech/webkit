@@ -15,7 +15,7 @@ A console app on Azion UI (a dashboard, a storage browser, an events explorer) c
 
 ## The API version
 
-Build against the API v6 REST paths (`/v6/workspace/…`); the GraphQL metrics keep their own path (`/v4/metrics/graphql`, `dashboard/dashboard-analytics`). Each block's guidelines carry a "Live on API v6" section: the endpoint behind each prop and event, the field mapping, and what the block renders when v6 has no such field (a hidden column, a placeholder, an explicit "not available" state). A block keeps the screen its pattern needs; an API gap never removes good UI. The allowlist below is an example: list the exact paths your app calls.
+Build against the API v6 REST paths (`/v6/workspace/…`); the GraphQL metrics keep their own path (`/v4/metrics/graphql`, `dashboard/dashboard-analytics`). A block names no endpoint: its guidelines document the props it takes, the events it emits and what to pass when a value is missing (a hidden column, a placeholder, an explicit "not available" state), and an adapter in your app maps the API onto those props. A block keeps the screen its pattern needs; an API gap never removes good UI. The allowlist below is an example: list the exact paths your app calls.
 
 ## Why a direct call fails
 

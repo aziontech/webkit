@@ -14,7 +14,9 @@ layers, and only the third is optional:
 3. **Skills (guidance per task)**: `.agents/skills/<name>/SKILL.md`. Read the one for the job before
    composing a screen.
 4. **Rules (the full standards)**: `.agents/rules/azion-ui-<name>.md`, the depth behind the
-   invariants. Both folders hold the same files as `node_modules/@aziontech/ui/skills/` and `rules/`.
+   invariants. The folder holds the rules for what this project builds (`app`, `site`, `docs`, kept in
+   `.agents/azion-ui.json`; `npx @aziontech/ui sync --surface <types>` changes it). A rule the index
+   names that is not there is in `node_modules/@aziontech/ui/rules/`: read it when the task needs it.
 
 ### Index: what to open for each task
 
@@ -50,10 +52,10 @@ Names leave out the `azion-ui-` prefix. A dash means the skill is enough.
 | Motion | `motion-polish` | `motion` |
 | Last pass before it ships | `final-polish` | — |
 | Prove a screen works: axe, themes, states, keys | `verify` | `accessibility`, `keyboard` |
-| Adopt Azion UI, migrate, report a gap | `adoption` | `prefer-over-custom`, `deprecation` |
+| Adopt Azion UI, migrate, report a gap | `adoption` | `prefer-over-custom`, `imports` |
 | A Nuxt app | — | `nuxt` |
 | A lint error you do not understand | — | `lint` |
-| A component of your own (when none exists) | — | `construction-standards` first, then the one for the part: `component-structure`, `props`, `prop-vocabulary`, `emits`, `slots`, `v-model`, `composables`, `root-element`, `component-states`, `styling`, `naming`, `comments`, `testid`, `deprecation` |
+| A component of your own (when none exists) | — | `construction-standards` first (one page, with a complete example), then `styling`, `component-states`, `accessibility` |
 
 A block is the copyable screen that follows a skill: read the skill (the same text as its
 `/patterns/<name>` docs page), then start from its block. Get structure and states right before any

@@ -1,3 +1,7 @@
+---
+surfaces: [site]
+---
+
 # Rule: marketing page sections
 
 A marketing band (hero, features, pricing, FAQ, newsletter, footer) is a **page section**: a

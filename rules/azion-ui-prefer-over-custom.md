@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: use the Azion UI component before building your own
 
 Before you write UI, check whether the design system already has it. It almost always does, and its version is themed, accessible, and consistent with the rest of the product.

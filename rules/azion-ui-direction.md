@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: direction — logical sides only, so every screen mirrors under `dir="rtl"`
 
 UI built on `@aziontech/ui` works in right-to-left languages (Arabic, Hebrew, Persian, Urdu)

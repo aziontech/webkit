@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: import Azion UI for the smallest bundle
 
 Every component is importable in a way that ships only what you render. Choose the narrow path.

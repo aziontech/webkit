@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: the lint rules, what each one means and where it is explained
 
 `npx @aziontech/ui init` wires the Azion UI ESLint plugin (`@aziontech/ui/eslint-plugin`, preset
@@ -10,7 +14,8 @@ or skill that gives the reason. Open it when a finding is not clear; the full te
   the line: fix it when the guess is right, and disable the rule on that line with the reason when it
   is not.
 
-"Rule" below is a file in `.agents/rules/`, "skill" a folder in `.agents/skills/`.
+"Rule" below is a file in `.agents/rules/`, "skill" a folder in `.agents/skills/`. A rule that is not
+there is for another kind of app: read it in `node_modules/@aziontech/ui/rules/`.
 
 ## Imports and bundle
 
@@ -21,8 +26,8 @@ or skill that gives the reason. Open it when a finding is not clear; the full te
 | `no-barrel-import` | error | one flat path per component, never the bare package | rule `azion-ui-imports` |
 | `prefer-tree-shakeable-root` | error | `<name>-root` when only the root is rendered | rule `azion-ui-performance` |
 | `no-whole-icon-set-import` | error | the icon class or the icon's own subpath | rule `azion-ui-performance` |
-| `no-deprecated-component` | error | the replacement the message names | rule `azion-ui-deprecation` |
-| `no-deprecated-name` | error | the 6.0 name; `npx @aziontech/ui migrate v6` rewrites it | rule `azion-ui-prop-vocabulary` |
+| `no-deprecated-component` | error | the replacement the message names | rule `azion-ui-imports` |
+| `no-deprecated-name` | error | the 6.0 name; `npx @aziontech/ui migrate v6` rewrites it | rule `azion-ui-imports` |
 | `no-root-relative-asset` | error | an import from `@aziontech/ui/assets/<file>`, or an image the app serves | rule `azion-ui-sections` |
 
 ## Use the component
@@ -81,11 +86,11 @@ or skill that gives the reason. Open it when a finding is not clear; the full te
 | Lint rule | Level | Write this instead | Explained in |
 | --- | --- | --- | --- |
 | `require-authoring-standards` | error | typed props, emits and slots, no prose comments | rule `azion-ui-construction-standards` |
-| `prefer-define-model` | error | `defineModel()` | rule `azion-ui-v-model` |
-| `no-polymorphic-as-prop` | error | `href` to switch anchor and button, never `as` | rule `azion-ui-root-element` |
-| `require-readonly-composable-return` | error | `readonly()` refs and an explicit return type | rule `azion-ui-composables` |
-| `require-composable-scope-cleanup` | error | `onScopeDispose` for every listener, timer and observer | rule `azion-ui-composables` |
-| `require-stable-slot-forwarding` | error | the slot always forwarded, with a boolean prop beside it | rule `azion-ui-slots` |
+| `prefer-define-model` | error | `defineModel()` | rule `azion-ui-construction-standards` |
+| `no-polymorphic-as-prop` | error | `href` to switch anchor and button, never `as` | rule `azion-ui-construction-standards` |
+| `require-readonly-composable-return` | error | `readonly()` refs and an explicit return type | rule `azion-ui-construction-standards` |
+| `require-composable-scope-cleanup` | error | `onScopeDispose` for every listener, timer and observer | rule `azion-ui-construction-standards` |
+| `require-stable-slot-forwarding` | error | the slot always forwarded, with a boolean prop beside it | rule `azion-ui-construction-standards` |
 
 ## Do
 

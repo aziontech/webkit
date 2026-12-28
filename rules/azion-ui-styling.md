@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: styles live on the root element's class — never as JS presets or local CSS
 
 When authoring your own components alongside @aziontech/ui, styles go on the

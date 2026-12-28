@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: code samples in docs
 
 A code sample in a docs page is `DocCodeGroup` (one sample, or the same thing in several languages

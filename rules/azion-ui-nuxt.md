@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: Azion UI in a Nuxt app
 
 The `AGENTS.md` block and the skills describe a Vite single-page app: `src/main.ts`, `src/App.vue`,

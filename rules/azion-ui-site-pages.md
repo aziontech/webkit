@@ -1,3 +1,7 @@
+---
+surfaces: [site]
+---
+
 # Rule: site pages — the Web Design Guide (SD-01 to SD-25)
 
 The design rules for every Azion web page: the marketing site, campaign landing pages and any

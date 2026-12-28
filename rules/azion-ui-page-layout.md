@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: page layout — one container type per band, two rhythm steps
 
 A page never picks its own `max-w-*`. Each band of the page carries one of the container types

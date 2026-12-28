@@ -1,3 +1,7 @@
+---
+surfaces: [app, site, docs]
+---
+
 # Rule: strings — never re-type a string an Azion UI component already ships
 
 Azion UI components carry their own interface text: close buttons, pagination, empty states,
