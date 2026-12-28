@@ -21,7 +21,8 @@ import {
   searchComponents,
   searchDemos,
   suggestComponent,
-  validateUsage
+  validateUsage,
+  whatsNew
 } from '@aziontech/ui/catalog-queries'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
@@ -424,6 +425,29 @@ async function main() {
       }
     },
     async ({ query, area }) => json(searchDemos(catalog, query, { area }))
+  )
+
+  tool(
+    'list_releases',
+    {
+      title: 'What is new in Azion UI',
+      description:
+        'The release notes of Azion UI, newest version first: each item has its type (breaking, new, ' +
+        'improved, fixed), the names it touches, what changed, `who` it affects and what `todo`. ' +
+        'Call it before you update the package or when code that worked stops working. A version ' +
+        'with released: false has no release date yet.',
+      inputSchema: {
+        name: z
+          .string()
+          .optional()
+          .describe('Only the notes that name this component, block or package, e.g. "Button".'),
+        since: z
+          .string()
+          .optional()
+          .describe('Only versions newer than this one, e.g. the version the app has: "6.0.0".')
+      }
+    },
+    async ({ name, since }) => json(whatsNew(catalog, { name, since }))
   )
 
   tool(

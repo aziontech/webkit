@@ -97,6 +97,7 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
     'search_demos',
     'suggest_component',
     'validate_usage',
+    'list_releases',
     'get_generative_catalog',
     'validate_generative_tree',
     'render_ui'
