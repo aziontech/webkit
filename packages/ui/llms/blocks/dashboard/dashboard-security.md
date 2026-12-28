@@ -127,9 +127,9 @@ Event: `retry`.
 
 **By actor (`parts/actor-page.vue`).** The ByActor variant is a separate page with its own props; the record types are exported from `security-actors.ts`. A list left out shows its empty state and a figure left out reads as a dash.
 
-Prop / model: `figures`, `intervals`, `outcomes`, `actors`, `categories`, `destinations`, `rows`, `labels`, `v-model:period`.
+Prop / model: `figures`, `intervals`, `outcomes`, `actors`, `categories`, `destinations`, `rows`, `loading`, `error`, `labels`, `v-model:period`.
 
-It emits `refresh (event)` from the page heading.
+It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
 The page never imports `sample.ts`, so you may delete it once your data is in place.
 

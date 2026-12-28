@@ -39,10 +39,12 @@ Every region empty (`[]` lists and no series) is the no-rule-set state: one `Emp
 | `categories` | `BarListItem[]` | Requests per category; the names are also the values of the Category filter. |
 | `destinations` | `BarListItem[]` | Requests per destination. |
 | `rows` | `ActorActivityRow[]` | The request log, each row with the rule that decided it. The filters run on it in the browser. |
+| `loading` | `boolean` | The first load of the period; every card holds a skeleton. |
+| `error` | `string` | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
 | `labels` | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:period` | `SecurityPeriod` | The selected period; refetch when it changes. Defaults to `24h`. |
 
-It emits `refresh (event)` from the page heading.
+It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

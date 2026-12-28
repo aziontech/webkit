@@ -138,7 +138,7 @@ In full on the API page: [auth-sign-in/api.md](auth-sign-in/api.md#copy).
   - `service-unavailable`, a 503: a warning with Try again.
   - `timeout`, no response: the 500 notice in warning, with Try again.
   - `rate-limited`, a 429: a warning with Try again, credentials kept.
-  - `locked`: a danger notice that says how to unlock the account, no Try again, credentials kept.
+  - Locked (`locked`): a danger notice that says how to unlock the account, no Try again, credentials kept.
 - In flight (no variant): `loading` on any step, the in-flight lock above.
 - MfaSetup: three numbered steps: a `QrCode` of the `otpauth://` URI from `account` and `setupKey` (issuer, account, secret), the setup key with its `CopyButton`, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; after `loading`, the `error` cases of MfaCode. On `verified` the app passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so MfaCode's recovery path always has codes. The card decides nothing on its own.
 - MfaCode: the challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`); Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with another account (`otherAccountHref`). A full code emits `verify` `(event, { code, type })` (`type` is `app` or `recovery`); after `loading`, `error` (`rejected` on the field, cleared and focused; `unreachable` a warning notice with Try again; a message a danger notice with Try again) or `verified`, which shows Signed in and locks the card. `account` names the address in the code help.
@@ -170,7 +170,7 @@ In full on the API page: [auth-sign-in/api.md](auth-sign-in/api.md#copy).
 
 ## Variants
 
-`Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `CheckInbox` · `IncorrectCredentials` · `ServerError` · `LinkExpired` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `Invite` · `InviteExpired`. What each one shows: [auth-sign-in/api.md](auth-sign-in/api.md#variants).
+`Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `CheckInbox` · `IncorrectCredentials` · `ServerError` · `Locked` · `LinkExpired` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `Invite` · `InviteExpired`. What each one shows: [auth-sign-in/api.md](auth-sign-in/api.md#variants).
 
 ## Files
 

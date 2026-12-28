@@ -3786,7 +3786,7 @@
             "../health-score-copy": "./dashboard-health-score.health-score-copy",
             "../real-user-vitals": "./dashboard-health-score.real-user-vitals"
           },
-          "checksum": "sha256:2f5f4d5ba562e13b82a553ba2e7cd0aaef6a32a37d7a49aedc6287a399b721b4"
+          "checksum": "sha256:6ed955deda17270e71bc7f93a1fbb5f73f37098c3d21ea55bdc3b7f2a01b601f"
         },
         {
           "path": "src/blocks/dashboard-health-score-real-user.vue",

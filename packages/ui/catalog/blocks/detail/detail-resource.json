@@ -51,6 +51,11 @@
    "file": "blocks/detail/detail-resource/variants/application-build.vue"
   },
   {
+   "name": "NoDeployment",
+   "summary": "Not deployed yet in place of the address, and no Visit. Use it when the resource exists and was never deployed.",
+   "file": "blocks/detail/detail-resource/variants/no-deployment.vue"
+  },
+  {
    "name": "Loading",
    "summary": "The first load of the page. Use it while the request for the resource runs.",
    "file": "blocks/detail/detail-resource/variants/loading.vue"

@@ -31,6 +31,11 @@
    "file": "blocks/auth/auth-sign-in/variants/server-error.vue"
   },
   {
+   "name": "Locked",
+   "summary": "A notice with the two ways to unlock the account and no Try again. Use it when too many failed sign-ins locked the account.",
+   "file": "blocks/auth/auth-sign-in/variants/locked.vue"
+  },
+  {
    "name": "LinkExpired",
    "summary": "The reset step with a warning that asks for the email again. Use it when a password reset link expired or was already used.",
    "file": "blocks/auth/auth-sign-in/variants/link-expired.vue"

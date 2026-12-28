@@ -340,6 +340,7 @@ To go live, render the block from the route that owns the session and pass what 
 - `CheckInbox` — Says where the verification link went and offers to send another. Use it for /signup/verify.
 - `IncorrectCredentials` — The error on the password field, cleared and focused. Use it when the server refuses the email and password (401).
 - `ServerError` — A notice in the card with Try again. Use it when a request fails for a reason no field can fix; `error` picks the text for a 503, 500, timeout, 429 or locked account.
+- `Locked` — A notice with the two ways to unlock the account and no Try again. Use it when too many failed sign-ins locked the account.
 - `LinkExpired` — The reset step with a warning that asks for the email again. Use it when a password reset link expired or was already used.
 - `MfaSetup` — The QR code, the setup key and a code field, then the recovery codes to save. Use it when a person turns on multi-factor authentication.
 - `MfaCode` — Asks for the 6-digit code or a recovery code. Use it after the password when the account has multi-factor authentication.

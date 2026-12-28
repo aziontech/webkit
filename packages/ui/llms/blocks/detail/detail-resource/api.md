@@ -189,6 +189,7 @@ Addresses: the block builds the tab addresses from `name` by default; a v6 page 
 - `Application` — A whole application page with a topology on its Overview. Use it when an application binds a firewall or functions.
 - `FirstDeploy` — The summary cards before and during the first deploy. Use it when the resource or its services serve nothing yet.
 - `ApplicationBuild` — A whole application page whose Build tab edits a connected repository, with a drop target. Use it when pushes or dropped files deploy the application.
+- `NoDeployment` — Not deployed yet in place of the address, and no Visit. Use it when the resource exists and was never deployed.
 - `Loading` — The first load of the page. Use it while the request for the resource runs.
 - `Error` — A resource that failed to load, with Try again. Use it when the request fails or is not allowed.
 - `NotFound` — A link to no resource. Use it when the resource was deleted or its link is wrong.

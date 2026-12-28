@@ -10180,6 +10180,9 @@
      "name": "ServerError"
     },
     {
+     "name": "Locked"
+    },
+    {
      "name": "LinkExpired"
     },
     {
@@ -11230,6 +11233,9 @@
     {
      "name": "ApplicationBuild",
      "products": ["Applications"]
+    },
+    {
+     "name": "NoDeployment"
     },
     {
      "name": "Loading"

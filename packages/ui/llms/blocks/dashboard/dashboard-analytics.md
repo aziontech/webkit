@@ -68,13 +68,13 @@ Prop / model: `products`, `periods`, `data`, `filterProperties`, `customRange`, 
 
 Event: `view-events`, `retry`.
 
-**Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)`.
+**Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
-Prop / model: `data`, `periods`, `refetching`, `labels`, `v-model:period`.
+Prop / model: `data`, `periods`, `refetching`, `loading`, `error`, `labels`, `v-model:period`.
 
-**Usage (`parts/usage-page.vue`).** The record types are exported from `usage-figures.ts`. Anything left out reads as a dash or shows its empty state.
+**Usage (`parts/usage-page.vue`).** The record types are exported from `usage-figures.ts`. Anything left out reads as a dash or shows its empty state. It emits `retry (event)` from the error alert.
 
-Prop / model: `figures`, `comparison`, `ranking`, `projects`, `range`, `labels`, `v-model:period`.
+Prop / model: `figures`, `comparison`, `ranking`, `projects`, `range`, `loading`, `error`, `labels`, `v-model:period`.
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Hint from '@aziontech/ui/hint'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
@@ -13,14 +14,25 @@
   export interface RealUserPageProps {
     /** The values of each figure over the period, one per interval. A figure left out reads as a dash. */
     trends?: RealUserTrends
+    /** The first load of the period; every card holds a skeleton. */
+    loading?: boolean
+    /** Why the period could not load, shown in an alert with Try again; the figures read as dashes. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HealthScoreCopy>
   }
 
   const props = withDefaults(defineProps<RealUserPageProps>(), {
     trends: () => ({}),
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** Try again was pressed in the error alert. */
+    retry: [event: MouseEvent]
+  }>()
 
   const period = defineModel<string>('period', { default: '24h' })
 
@@ -80,7 +92,7 @@
   const rating = (
     vital: RealUserVital & { value: number | null }
   ): { label: string; severity: TagSeverity } | null => {
-    if (!vital.thresholds || vital.value === null) return null
+    if (props.loading || props.error || !vital.thresholds || vital.value === null) return null
     const [good, poor] = vital.thresholds
     if (vital.value <= good) return { label: copy.value.ratingGood, severity: 'success' }
     if (vital.value <= poor)
@@ -114,6 +126,14 @@
           </Select>
         </template>
       </PageHeader>
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
+        data-testid="real-user-page__error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
 
       <section
         :aria-label="copy.realUserTimings(windowLabel)"
@@ -133,6 +153,8 @@
               :value="vital.value"
               :unit="vital.unit"
               :format-value="formatFixed(vital.decimals)"
+              :loading="loading"
+              :error="error"
             >
               <template #aside>
                 <Tag
@@ -160,6 +182,8 @@
               :unit="panel.unit"
               :format-value="formatLatest"
               :trend="panel.values"
+              :loading="loading"
+              :error="error"
             >
               <template #aside>
                 <span class="shrink-0 text-label-sm text-(--text-muted)">{{
