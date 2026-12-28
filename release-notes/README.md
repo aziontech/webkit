@@ -9,7 +9,8 @@ a note says what it means for the person who uses it.
 
 A pull request titled `feat`, `fix` or with `!` (a breaking change) that changes a file shipped in
 `@aziontech/ui`, `@aziontech/theme`, `@aziontech/icons` or `@aziontech/ui-mcp` needs one. The
-`release-note` gate asks for it. Tests, docs, tooling and derived files do not count.
+`release-note` gate asks for it. Tests, docs, tooling and derived files do not count. CI reads the pull request title; on
+your machine the gate reads the commits you have not pushed.
 
 When nobody who uses the package would notice, say so in a commit message or in the pull request
 body, on its own line, with the reason:

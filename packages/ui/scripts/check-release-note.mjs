@@ -17,7 +17,7 @@ export function main(env = process.env) {
   if (changes) {
     const problem = releaseNoteProblem({
       ...changes,
-      title: env.PR_TITLE && env.PR_TITLE !== SIX_ZERO_TITLE ? env.PR_TITLE : '',
+      title: env.CI && env.PR_TITLE !== SIX_ZERO_TITLE ? (env.PR_TITLE ?? '') : '',
       body: env.PR_BODY ?? '',
       isDraftPage: (path) => drafts.includes(path)
     })
