@@ -19,7 +19,6 @@ const CACHE = resolve(REPO_ROOT, 'node_modules/.cache/base-api.json')
 const MAX_BUFFER = 512 * 1024 * 1024
 const CATALOG_SOURCES = [
   '.specs',
-  'apps/docs/content/releases',
   'contributing/hooks',
   'packages/icons',
   'packages/theme',

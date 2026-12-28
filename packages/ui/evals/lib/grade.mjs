@@ -45,7 +45,7 @@ function changedSources(app) {
     .filter((file) => /\.(vue|ts)$/.test(file) && existsSync(join(app, file)))
 }
 
-export function gradeCode(app, task) {
+function gradeCode(app, task) {
   const typeCheck = command(app, 'npm', ['run', 'type-check'])
   const build = command(app, 'npm', ['run', 'build'])
   const strict = command(app, 'npx', ['--no-install', 'azion-ui', 'check', '--strict', '--json'])

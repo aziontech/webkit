@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
@@ -93,8 +93,9 @@ test('a session reads no user settings, no MCP server and no network tool', () =
   assert.equal(env.HOME, '/h')
 })
 
-test('each arm gets only its own docs', () => {
+test('each arm gets only its own docs', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'evals-arms-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
   const app = join(root, 'app')
   const installed = join(app, 'node_modules/@aziontech/ui')
   put(app, 'AGENTS.md', 'old')

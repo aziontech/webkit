@@ -1,7 +1,7 @@
 const sum = (values) => values.reduce((total, value) => total + value, 0)
 const mean = (values) => (values.length ? sum(values) / values.length : 0)
 
-export const allTokens = ({ input, cacheWrite, cacheRead, output }) =>
+const allTokens = ({ input, cacheWrite, cacheRead, output }) =>
   input + cacheWrite + cacheRead + output
 
 export function wilson(passed, total, z = 1.96) {

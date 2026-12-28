@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import { NODE_MEMORY } from './apps.mjs'
 
-export const TOOLS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash', 'Skill']
+const TOOLS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash', 'Skill']
 
 const ALLOWED = [
   'Read',

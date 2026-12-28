@@ -11,7 +11,7 @@ const STARTER_LEFTOVERS = ['src/components', 'src/assets', 'README.md', '.vscode
 export const NODE_MEMORY = '--max-old-space-size=3072'
 const COPY = ['-a', '--reflink=auto']
 
-export function sh(cmd, args, cwd, env = {}) {
+function sh(cmd, args, cwd, env = {}) {
   return execFileSync(cmd, args, {
     cwd,
     encoding: 'utf8',

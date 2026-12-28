@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 export const ARMS = ['before', 'now', 'none']
 
-export const DOC_FOLDERS = ['skills', 'rules', 'agents', 'fragments']
+const DOC_FOLDERS = ['skills', 'rules', 'agents', 'fragments']
 const PACKAGE_DOCS = [
   ...DOC_FOLDERS,
   'llms',
