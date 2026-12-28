@@ -35,7 +35,8 @@
   "files": [
     "dist/",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "style": "./dist/index.css",
   "main": "./dist/index.css",

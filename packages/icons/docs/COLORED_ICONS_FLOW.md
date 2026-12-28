@@ -112,7 +112,7 @@ flowchart TD
 - `dist/azionicons-color.css` — as percent-encoded `background-image` data-URIs
 - `dist/color-catalog.json` — as raw inline `<svg>` strings
 
-A consumer that pulls **both** (the icons-gallery does — CSS for the `<i>` grid, catalog for search/preview) ships the colored vector data **twice**. It gzips well and each mode is usually used alone, so the practical cost is small — but the bytes are genuinely duplicated.
+A consumer that pulls **both** (CSS for an `<i>` grid, catalog for search and preview) ships the colored vector data **twice**. It gzips well and each mode is usually used alone, so the practical cost is small — but the bytes are genuinely duplicated.
 
 **✅ Duplicated: the source _read_ (at build time).** `build-color-css.mjs` and `build-color-catalog.mjs` each read the colour entries of `src/icons.json` and do a per-file `readFileSync`. Because both follow the same list, **the two outputs cannot drift** — they're always the same icon set. Cost is negligible.
 
@@ -260,7 +260,7 @@ This keeps gradients, `clipPath`, and multiple fills as inspectable nodes — wh
 | `./catalog`          | `catalog.json`         | mono list (name + class, no SVG)        |
 | `./color-catalog`    | `color-catalog.json`   | colored list (name + inline SVG)        |
 
-**Consumers**: `apps/icons-gallery` (`colored-icon.vue`, `app.vue`) read the catalogs; any app importing `@aziontech/icons/azionicons-color` gets the `<i class="az-color az-<name>">` classes.
+**Consumers**: any app importing `@aziontech/icons/azionicons-color` gets the `<i class="az-color az-<name>">` classes.
 
 ---
 

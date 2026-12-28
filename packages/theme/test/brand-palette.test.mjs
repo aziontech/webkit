@@ -81,7 +81,7 @@ test('no brand-only color is a product theme value', () => {
   }
 })
 
-test('every text pairing of a combination meets WCAG 2.1 AA for its size', () => {
+test('every text pairing of a combination meets WCAG 2.2 AA for its size', () => {
   for (const combination of brandCombinations) {
     const background = byId.get(combination.background)
     assert.ok(background, `unknown background ${combination.background}`)

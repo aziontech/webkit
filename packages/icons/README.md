@@ -102,7 +102,7 @@ Until Azion UI 6 the classes were `ai ai-<name>`, `ai-cor ai-<name>` and the Pri
 
 ## Icon reference
 
-See [`docs/ICONS.md`](docs/ICONS.md) for every icon by group and category, with what it shows and what it stands for. To browse the drawings, open the docs site's Icons page or run the icons gallery (`apps/icons-gallery`).
+See [`docs/ICONS.md`](docs/ICONS.md) for every icon by group and category, with what it shows and what it stands for. To browse the drawings, open the docs site's [Icons page](https://design.azion.run/foundations/icons), which also downloads each one as SVG or PNG.
 
 ---
 
@@ -244,16 +244,4 @@ Drawing rules, the build and the release are in [`CONTRIBUTING.md`](CONTRIBUTING
 
 ### Third-party marks
 
-Brand glyphs are trademarks of their owners and are included only to refer to their products. Where each one comes from, and under which terms, is recorded in `packages/ui/src/assets/logos/SOURCES.md` in the Azion UI repository.
-
-- `az az-nitro` is drawn from the Nitro icon (https://github.com/nitrojs/nitro), MIT License:
-
-  > Copyright (c) Pooya Parsa <pooya@pi0.io> and Nitro contributors
-  >
-  > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-  >
-  > The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-  >
-  > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-- `az az-stencil` is the Stencil logo from Ionicons (https://github.com/ionic-team/ionicons), MIT License, Copyright (c) 2015-present Ionic (http://ionic.io/), under the same permission notice and disclaimer as above.
+Brand glyphs are trademarks of their owners and are included only to refer to their products. [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) lists the marks with their owner, source and license.

@@ -257,6 +257,10 @@ Only useful if you can't precompile and import `globals.css` — production usag
 
 `buildTokenExport()` in `tokens/token-export.js` lists every semantic token (the colour families, spacing, layout, z-index, code, the shape aliases and the typography classes) with its light and dark value (colours), or its base value and breakpoints (lengths and type classes), its group, the token it aliases, and its purpose from `tokens/token-purpose.js`. `test/token-export.test.mjs` fails when a semantic token has no purpose, a purpose names a token that is gone, or a value disagrees with the compiled theme; `check:catalog` fails when `catalog.json` was not rebuilt after a token change.
 
+### The Design Tokens files
+
+`scripts/lib/design-tokens.mjs` writes the token export and the primitive scales in the Design Tokens format (DTCG 2025.10) to `dist/tokens/`: `base`, `light` and `dark` `.tokens.json` and `azion.resolver.json`. It adds no value of its own, so change a token in its source file and rebuild. `test/design-tokens-format.test.mjs` fails when a file is stale, breaks a rule of the format, misses a token or disagrees with the compiled theme.
+
 ### Add a new responsive semantic token
 
 1. Add an entry to the family file in `tokens/semantic/` (`spacing.js`, `typography.js`):

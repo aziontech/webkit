@@ -5,6 +5,7 @@ export const CONTRAST_SURFACES = ['--bg-canvas', '--bg-surface', '--bg-surface-r
 const FILLS = ['primary', 'secondary', 'accent', 'success', 'warning', 'danger', 'info']
 const STATUS = ['success', 'warning', 'danger', 'info']
 const MASKED = ['success', 'warning', 'danger']
+const CODE_SURFACES = ['--bg-canvas', '--bg-surface']
 
 export const CONTRAST_PAIRS = [
   ...CONTRAST_SURFACES.map((bg) => ['body', '--text-default', bg]),
@@ -16,6 +17,12 @@ export const CONTRAST_PAIRS = [
   ['text', '--text-contrast', '--bg-contrast'],
   ['text', '--chart-tooltip-text', '--chart-tooltip-bg'],
   ['text', '--chart-tooltip-muted', '--chart-tooltip-bg'],
+  ...['identifier', 'keyword', 'string', 'type', 'punctuation'].flatMap((name) =>
+    CODE_SURFACES.map((bg) => ['text', `--code-syntax-${name}`, bg])
+  ),
+  ...['function', 'comment'].flatMap((name) =>
+    CONTRAST_SURFACES.map((bg) => ['text', `--code-syntax-${name}`, bg])
+  ),
   ...MASKED.map((s) => ['body', '--text-default', `--${s}-mask`]),
   ...STATUS.flatMap((s) => CONTRAST_SURFACES.map((bg) => ['icon', `--${s}-foreground`, bg])),
   ...STATUS.flatMap((s) => CONTRAST_SURFACES.map((bg) => ['icon', `--${s}-mark`, bg])),

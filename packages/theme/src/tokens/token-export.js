@@ -6,10 +6,10 @@ import { chart } from './semantic/chart.js'
 import { code } from './semantic/code.js'
 import { codeSyntax } from './semantic/code-syntax.js'
 import { danger } from './semantic/danger.js'
+import { height } from './semantic/height.js'
 import { illustration } from './semantic/illustration.js'
 import { info } from './semantic/info.js'
 import { interactionUtilities } from './semantic/interaction.js'
-import { height } from './semantic/height.js'
 import { layout } from './semantic/layout.js'
 import { primary } from './semantic/primary.js'
 import { ring } from './semantic/ring.js'
@@ -23,6 +23,7 @@ import { warning } from './semantic/warning.js'
 import { zIndex } from './semantic/z-index.js'
 import { compileThemeCssVars, compileThemeVars } from './theme-colors.js'
 import { tokenPurpose } from './token-purpose.js'
+import { isTokenRef } from './token-ref.js'
 
 const TOKEN_EXPORT_VERSION = 1
 
@@ -68,6 +69,24 @@ const aliasName = (value) => {
   const m = /^var\((--[a-z0-9-]+)\)$/.exec(String(value))
   return m ? m[1] : null
 }
+
+const referenceName = (ref) => {
+  const [root, group, ...steps] = ref.split('.')
+  if (root === 'theme') return `--${ref.split('.').pop()}`
+  if (root === 'brand' && group !== 'absolute') return `--color-brand-${steps.join('-')}`
+  return `--color-${[group, ...steps].join('-')}`
+}
+
+const referencesOf = (theme) =>
+  Object.values(COLOR_GROUPS)
+    .flatMap((source) => Object.entries(source[theme]))
+    .filter(([, value]) => isTokenRef(value))
+    .map(([key, value]) => [`--${key}`, referenceName(value.__ref)])
+
+export const colorReferences = () => ({
+  light: Object.fromEntries(referencesOf('light')),
+  dark: Object.fromEntries(referencesOf('dark'))
+})
 
 const colorTokens = () => {
   const resolved = compileThemeVars()

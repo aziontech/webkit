@@ -1,6 +1,6 @@
 # @aziontech/theme
 
-Azion's design-token system, compiled into a single **Tailwind CSS v4** stylesheet: primitive palettes, brand colors, light/dark semantic tokens, the full text-style scale, motion utilities and `@keyframes`, and the `@font-face` set — plus the raw token data as importable JavaScript.
+Azion's design-token system, compiled into a single **Tailwind CSS v4** stylesheet: primitive palettes, brand colors, light/dark semantic tokens, the full text-style scale, motion utilities and `@keyframes`, and the `@font-face` set — plus the raw token data as importable JavaScript and as Design Tokens files for other tools.
 
 The package ships one prebuilt artifact (`dist/globals.css`) and four small JS entry points. There is no Tailwind preset, plugin, or `tailwind.config.js` step — v4 reads the `@theme` / `@utility` definitions directly from the imported CSS.
 
@@ -113,6 +113,7 @@ The entire public surface, from `package.json#exports`:
 | `@aziontech/theme/theme-colors`   | semantic compiler: `compileThemeVars`, `compileThemeCss`, `injectThemeCss`                              |
 | `@aziontech/theme/contrast-pairs` | the documented colour pairs and their APCA targets: `CONTRAST_PAIRS`, `CONTRAST_TARGETS`, `previewPair` |
 | `@aziontech/theme/token-purpose`  | `tokenPurpose` — one sentence per semantic token on what it is for                                      |
+| `@aziontech/theme/tokens/*`       | the tokens in the Design Tokens format, for Figma, Style Dictionary and other tools                     |
 | `@aziontech/theme/package.json`   | the package manifest, so a tool can find the package root                                               |
 
 ## JavaScript token access
@@ -186,6 +187,33 @@ injectThemeCss() // appends a <style data-azion-theme> element to <head>
 
 Only useful when you can't precompile — production usage should prefer the static stylesheet.
 
+## Design Tokens files
+
+The theme also ships its tokens in the [Design Tokens format](https://www.designtokens.org/tr/2025.10/format/)
+(DTCG, version 2025.10), so a design tool, a native app or a token pipeline reads the same values as
+the stylesheet. An app that uses the components needs only the stylesheet.
+
+| File                                          | What it holds                                                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@aziontech/theme/tokens/base.tokens.json`    | what light and dark share: palettes, spacing, sizes, corners, type, layers and motion                                                             |
+| `@aziontech/theme/tokens/light.tokens.json`   | the light colors and shadows                                                                                                                      |
+| `@aziontech/theme/tokens/dark.tokens.json`    | the dark colors and shadows, under the same names                                                                                                 |
+| `@aziontech/theme/tokens/azion.resolver.json` | how the files combine per theme, window width and pointer, in the format's [resolver](https://www.designtokens.org/tr/2025.10/resolver/) document |
+
+- **With a tool that reads resolvers:** give it `azion.resolver.json` and pick `theme` (`light` or
+  `dark`), `viewport` (`base`, `sm`, `md`, `lg`, `xl`, `2xl`) and `pointer` (`fine` or `coarse`). Each
+  one has a default, so no input is required.
+- **With any other tool:** load `base.tokens.json`, then `light.tokens.json` or `dark.tokens.json` over
+  it. The theme colors point at the palette in the base file.
+
+A token is named after its CSS variable or text class: `{background.bg-canvas}` is `--bg-canvas` and
+`{typography.text-body-md}` is the class `text-body-md`. The files leave out what the format cannot
+express: the animations with keyframes, the utility classes, `--aspect-video`, `--tracking-tighter`,
+and the two text styles that take their size from the text around them (`text-link`,
+`text-big-number-unit`). Letter spacing set in `em` is written in `rem` for the style's own size.
+
+The files are generated from the same source as the stylesheet. Never edit them.
+
 ## CSS variables
 
 The semantic layer flips automatically between modes:
@@ -218,7 +246,7 @@ Utility equivalents are generated in the same stylesheet (e.g. `@utility text-de
 
 ### Contrast
 
-Every documented colour pair passes WCAG 2.1 AA and APCA (0.0.98G-4g): Lc 75 for body text, Lc 60
+Every documented colour pair passes WCAG 2.2 AA and APCA (0.0.98G-4g): Lc 75 for body text, Lc 60
 for other text, Lc 45 for icons, Lc 30 for solid marks and Lc 15 for borders. `test/apca-contrast.test.mjs`
 checks the pairs in both themes; the accepted exceptions and their reasons are listed in the consumer
 rule `rules/azion-ui-tokens.md` (§ "Contrast: APCA and WCAG 2").
@@ -339,12 +367,12 @@ compileThemeVars()
 // Output: { light: { '--text-default': '#141414', … }, dark: { … } }
 ```
 
-The full reference — supported `tokenRef` prefixes, the build pipeline, how to add a token — lives in [`src/tokens/README.md`](./src/tokens/README.md).
+The full reference — supported `tokenRef` prefixes, the build pipeline, how to add a token — lives in `packages/theme/src/tokens/README.md` in the [repository](https://github.com/aziontech/webkit).
 
 ## Development
 
 ```bash
-pnpm build:tokens # node scripts/build-tokens.mjs → dist/globals.{css,scss}
+pnpm build:tokens # node scripts/build-tokens.mjs → dist/globals.{css,scss} and dist/tokens/
 pnpm build:types    # vue-tsc --declaration (emit .d.ts next to sources)
 pnpm format       # oxfmt over scripts/, src/ and test/
 pnpm pack:dry     # inspect the tarball contents
@@ -359,6 +387,7 @@ packages/theme/
 ├── scripts/
 │   ├── build-tokens.mjs         # main entrypoint: emits dist/
 │   └── lib/
+│       ├── design-tokens.mjs    # the Design Tokens files in dist/tokens/
 │       ├── primitives.mjs       # flattens the primitive scales into CSS variables
 │       └── zero-unit.mjs        # the zero-length assertion the build runs
 ├── src/

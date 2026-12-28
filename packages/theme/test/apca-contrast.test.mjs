@@ -87,6 +87,22 @@ const EXCEPTIONS = [
     bg: ['--bg-surface-raised'],
     reason:
       'dark mark outline on a raised surface, Lc 14.6 (target 15); kept as is, owner decision 2026-11-16'
+  },
+  {
+    status: 'accepted',
+    themes: ['dark'],
+    fg: '--code-syntax-function',
+    bg: SURFACES,
+    reason:
+      'function names in dark code keep the logo orange, Lc 43.5 to 44.3 (target 60); owner decision 2026-12-28'
+  },
+  {
+    status: 'accepted',
+    themes: ['dark'],
+    fg: '--code-syntax-comment',
+    bg: SURFACES,
+    reason:
+      'comments in dark code stay quieter than the code, Lc 46.5 to 47.2 (target 60); owner decision 2026-12-28'
   }
 ]
 

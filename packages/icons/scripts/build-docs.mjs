@@ -12,7 +12,7 @@ const lines = [
   '',
   '> Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.',
   '',
-  `${manifest.icons.length} icons in three groups. A monochrome icon is \`az az-<name>\` and takes the text colour; a colour logo is \`az-color az-<name>\` and keeps its own colours. Browse the drawings in the icons gallery (\`apps/icons-gallery\`).`,
+  `${manifest.icons.length} icons in three groups. A monochrome icon is \`az az-<name>\` and takes the text colour; a colour logo is \`az-color az-<name>\` and keeps its own colours. Browse and download the drawings on the [Icons page](https://design.azion.run/foundations/icons) of the docs site.`,
   '',
   '## How the icons are organised',
   ''

@@ -1,0 +1,982 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Azion theme: the light colors and shadows.",
+  "primary": {
+    "$type": "color",
+    "primary": {
+      "$value": "{palette.color-brand-primary-500}",
+      "$description": "The main action fill: the primary button, a checked checkbox, a progress fill."
+    },
+    "primary-mask": {
+      "$value": "{palette.color-alpha-orange-200}",
+      "$description": "A translucent primary tint behind brand-highlighted content."
+    },
+    "primary-selected": {
+      "$value": "{palette.color-alpha-orange-200}",
+      "$description": "The translucent primary tint of a selected brand card."
+    },
+    "primary-foreground": {
+      "$value": "{palette.color-base-black}",
+      "$description": "Text and icons on a --primary fill."
+    }
+  },
+  "secondary": {
+    "$type": "color",
+    "secondary": {
+      "$value": "{palette.color-gray-950}",
+      "$description": "The second action fill: the secondary button and the icon button."
+    },
+    "secondary-mask": {
+      "$value": "{palette.color-alpha-black-50}",
+      "$description": "The sliding indicator under the selected tab."
+    },
+    "secondary-selected": {
+      "$value": "{palette.color-gray-950}",
+      "$description": "The selected day of a date picker, drawn in the secondary fill."
+    },
+    "secondary-foreground": {
+      "$value": "{palette.color-base-white}",
+      "$description": "Text and icons on a --secondary fill."
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "accent": {
+      "$value": "{palette.color-blue-600}",
+      "$description": "A live state or a connection, never an action: a switch on, a slider fill, diagram edges."
+    },
+    "accent-mask": {
+      "$value": "{palette.color-alpha-blue-100}",
+      "$description": "The fill of a disabled switch or menu switch that is on."
+    },
+    "accent-selected": {
+      "$value": "{palette.color-blue-600}",
+      "$description": "A selected accent mark; defined, not used by any component yet."
+    },
+    "accent-foreground": {
+      "$value": "{palette.color-base-white}",
+      "$description": "Text and icons on an --accent fill."
+    },
+    "brand-blue": {
+      "$value": "{palette.color-blue-500}",
+      "$description": "The azion.com blue for brand marks only, such as the eyebrow cursor."
+    },
+    "brand-blue-foreground": {
+      "$value": "{palette.color-base-white}",
+      "$description": "Text on a --brand-blue fill."
+    }
+  },
+  "background": {
+    "$type": "color",
+    "bg-canvas": {
+      "$value": "{palette.color-gray-100}",
+      "$description": "The page background behind every surface."
+    },
+    "bg-surface": {
+      "$value": "{palette.color-base-white}",
+      "$description": "Cards, panels and table bodies that sit on the canvas."
+    },
+    "bg-surface-raised": {
+      "$value": "{palette.color-base-white}",
+      "$description": "Menus, popovers and the chart tooltip that float above a surface."
+    },
+    "bg-mask": {
+      "$value": "{palette.color-alpha-black-50}",
+      "$description": "The hover layer on outline and ghost buttons."
+    },
+    "bg-surface-overlay": {
+      "$value": "{palette.color-gray-50}",
+      "$description": "A striped table row in light and a small neutral badge; text on it is --text-default."
+    },
+    "bg-placeholder": {
+      "$value": "{palette.color-alpha-black-100}",
+      "$description": "The translucent fill a loading placeholder reserves the space with."
+    },
+    "bg-placeholder-highlight": {
+      "$value": "{palette.color-alpha-white-600}",
+      "$description": "The sweep that passes over a loading placeholder."
+    },
+    "bg-hover": {
+      "$value": "{palette.color-alpha-black-100}",
+      "$description": "The hover fill of an interactive row, item or control."
+    },
+    "bg-active": {
+      "$value": "{palette.color-alpha-black-50}",
+      "$description": "The pressed fill of an interactive row, item or control."
+    },
+    "bg-backdrop": {
+      "$value": "{palette.color-alpha-black-800}",
+      "$description": "The dimmed layer behind a dialog or drawer."
+    },
+    "bg-selected": {
+      "$value": "{palette.color-gray-200}",
+      "$description": "The fill of a selected row, option or toggle."
+    },
+    "bg-contrast": {
+      "$value": "{palette.color-gray-900}",
+      "$description": "The inverted surface of a tooltip or a contrast tag."
+    },
+    "bg-disabled": {
+      "$value": "{palette.color-gray-200}",
+      "$description": "The fill of a disabled control."
+    }
+  },
+  "border": {
+    "$type": "color",
+    "border-default": {
+      "$value": "{palette.color-gray-275}",
+      "$description": "Dividers and the edge of cards, tables and panels."
+    },
+    "border-muted": {
+      "$value": "{palette.color-gray-250}",
+      "$description": "Quieter dividers inside a framed surface."
+    },
+    "border-input": {
+      "$value": "{palette.color-gray-275}",
+      "$description": "The resting and disabled outline of a field or select: the same colour as --border-default."
+    },
+    "border-mark": {
+      "$value": "{palette.color-gray-275}",
+      "$description": "The outline of a small mark with nothing written in it: an empty checkbox, radio or switch, and a diagram line."
+    },
+    "border-strong": {
+      "$value": "{palette.color-base-black}",
+      "$description": "A full-strength outline that must read before every other line."
+    },
+    "border-selected": {
+      "$value": "{primary.primary}",
+      "$description": "The outline of a selected card, chip or option."
+    }
+  },
+  "text": {
+    "$type": "color",
+    "text-default": {
+      "$value": "{palette.color-gray-900}",
+      "$description": "Body text and headings on any surface."
+    },
+    "text-muted": {
+      "$value": "{palette.color-gray-650}",
+      "$description": "Secondary text: descriptions, captions, metadata."
+    },
+    "text-disabled": {
+      "$value": "{palette.color-gray-400}",
+      "$description": "Text of a disabled control."
+    },
+    "text-link": {
+      "$value": "{palette.color-blue-600}",
+      "$description": "Links in text and the link button."
+    },
+    "text-link-hover": {
+      "$value": "{palette.color-blue-700}",
+      "$description": "A link under the pointer."
+    },
+    "text-danger": {
+      "$value": "{palette.color-red-600}",
+      "$description": "Error text on the page, such as the FieldError message."
+    },
+    "text-contrast": {
+      "$value": "{palette.color-gray-50}",
+      "$description": "Text on the inverted --bg-contrast surface."
+    }
+  },
+  "ring": {
+    "$type": "color",
+    "ring-color": {
+      "$value": "{palette.color-gray-600}",
+      "$description": "The keyboard focus ring."
+    }
+  },
+  "code-syntax": {
+    "$type": "color",
+    "code-syntax-identifier": {
+      "$value": "{palette.color-gray-900}",
+      "$description": "Identifiers and plain code text."
+    },
+    "code-syntax-line-number": {
+      "$value": "{palette.color-gray-650}",
+      "$description": "Line numbers in the code gutter."
+    },
+    "code-syntax-keyword": {
+      "$value": "{palette.color-blue-700}",
+      "$description": "Language keywords."
+    },
+    "code-syntax-punctuation": {
+      "$value": "{palette.color-gray-650}",
+      "$description": "Brackets, operators and punctuation."
+    },
+    "code-syntax-comment": {
+      "$value": "{palette.color-gray-650}",
+      "$description": "Code comments."
+    },
+    "code-syntax-function": {
+      "$value": "{palette.color-brand-primary-700}",
+      "$description": "Function and method names."
+    },
+    "code-syntax-type": {
+      "$value": "{palette.color-yellow-800}",
+      "$description": "Type names and annotations."
+    },
+    "code-syntax-string": {
+      "$value": "{palette.color-blue-700}",
+      "$description": "String literals."
+    }
+  },
+  "success": {
+    "$type": "color",
+    "success": {
+      "$value": "{palette.color-green-300}",
+      "$description": "The box of a success message, tag or badge."
+    },
+    "success-border": {
+      "$value": "{palette.color-alpha-green-400}",
+      "$description": "The edge of a success box."
+    },
+    "success-mask": {
+      "$value": "{palette.color-alpha-green-100}",
+      "$description": "The soft tint behind a success alert; text on it stays --text-default, the icon --success-mark."
+    },
+    "success-foreground": {
+      "$value": "{palette.color-green-900}",
+      "$description": "Text and icons on --success; on a surface, --success-mark."
+    },
+    "success-mark": {
+      "$value": "{palette.color-green-700}",
+      "$description": "A success mark standing on the page: the status dot, the outcome disc."
+    }
+  },
+  "warning": {
+    "$type": "color",
+    "warning": {
+      "$value": "{palette.color-yellow-300}",
+      "$description": "The box of a warning message, tag or badge."
+    },
+    "warning-border": {
+      "$value": "{palette.color-alpha-yellow-500}",
+      "$description": "The edge of a warning box."
+    },
+    "warning-mask": {
+      "$value": "{palette.color-alpha-yellow-200}",
+      "$description": "The soft tint behind a warning alert; text on it stays --text-default, the icon --warning-mark."
+    },
+    "warning-foreground": {
+      "$value": "{palette.color-yellow-900}",
+      "$description": "Text and icons on --warning; on a surface, --warning-mark."
+    },
+    "warning-mark": {
+      "$value": "{palette.color-yellow-700}",
+      "$description": "A warning mark standing on the page: the status dot, the outcome disc."
+    }
+  },
+  "danger": {
+    "$type": "color",
+    "danger": {
+      "$value": "{palette.color-red-200}",
+      "$description": "The box of an error message, tag or badge, and the danger button."
+    },
+    "danger-border": {
+      "$value": "{palette.color-red-400}",
+      "$description": "The edge of a danger box and the outline of an invalid field."
+    },
+    "danger-mask": {
+      "$value": "{palette.color-alpha-red-100}",
+      "$description": "The soft tint behind an error alert; text on it stays --text-default, the icon --danger-mark."
+    },
+    "danger-foreground": {
+      "$value": "{palette.color-red-900}",
+      "$description": "Text and icons on --danger; on a surface, --danger-mark."
+    },
+    "danger-mark": {
+      "$value": "{palette.color-red-500}",
+      "$description": "An error mark standing on the page: the status dot, the outcome disc."
+    }
+  },
+  "info": {
+    "$type": "color",
+    "info": {
+      "$value": "{palette.color-blue-200}",
+      "$description": "The box of an informational message, tag or badge."
+    },
+    "info-border": {
+      "$value": "{palette.color-alpha-blue-400}",
+      "$description": "The edge of an info box."
+    },
+    "info-foreground": {
+      "$value": "{palette.color-blue-800}",
+      "$description": "Text and icons on --info; on a surface, --info-mark."
+    },
+    "info-mark": {
+      "$value": "{palette.color-blue-500}",
+      "$description": "An info mark standing on the page: the status dot, the outcome disc."
+    }
+  },
+  "illustration": {
+    "$type": "color",
+    "illustration-ground": {
+      "$value": "{background.bg-canvas}",
+      "$description": "The ground an illustration scene stands on."
+    },
+    "illustration-surface": {
+      "$value": "{background.bg-surface}",
+      "$description": "Panels drawn inside an illustration."
+    },
+    "illustration-surface-raised": {
+      "$value": "{background.bg-surface-raised}",
+      "$description": "Raised panels drawn inside an illustration."
+    },
+    "illustration-block": {
+      "$value": "{background.bg-selected}",
+      "$description": "Filled blocks and placeholder bars in an illustration."
+    },
+    "illustration-line": {
+      "$value": "{border.border-default}",
+      "$description": "Outlines in an illustration."
+    },
+    "illustration-line-muted": {
+      "$value": "{border.border-muted}",
+      "$description": "Quiet outlines and dividers in an illustration."
+    },
+    "illustration-line-strong": {
+      "$value": "{text.text-disabled}",
+      "$description": "Emphasised outlines in an illustration."
+    },
+    "illustration-highlight": {
+      "$value": "{border.border-strong}",
+      "$description": "The one strongest line of an illustration."
+    },
+    "illustration-ink": {
+      "$value": "{text.text-default}",
+      "$description": "Text and glyphs drawn in an illustration."
+    },
+    "illustration-ink-muted": {
+      "$value": "{text.text-muted}",
+      "$description": "Secondary text drawn in an illustration."
+    },
+    "illustration-primary": {
+      "$value": "{primary.primary}",
+      "$description": "The brand orange in an illustration."
+    },
+    "illustration-accent": {
+      "$value": "{accent.accent}",
+      "$description": "Connections and live states in an illustration."
+    },
+    "illustration-code-punctuation": {
+      "$value": "{code-syntax.code-syntax-punctuation}",
+      "$description": "Code punctuation drawn in an illustration."
+    },
+    "illustration-code-keyword": {
+      "$value": "{code-syntax.code-syntax-keyword}",
+      "$description": "Code keywords drawn in an illustration."
+    },
+    "illustration-success": {
+      "$value": "{success.success-foreground}",
+      "$description": "A success mark in an illustration."
+    },
+    "illustration-success-surface": {
+      "$value": "{success.success}",
+      "$description": "A success box in an illustration."
+    },
+    "illustration-danger": {
+      "$value": "{danger.danger-foreground}",
+      "$description": "An error mark in an illustration."
+    },
+    "illustration-danger-surface": {
+      "$value": "{danger.danger}",
+      "$description": "An error box in an illustration."
+    },
+    "illustration-warning": {
+      "$value": "{warning.warning-foreground}",
+      "$description": "A warning mark in an illustration."
+    },
+    "illustration-warning-surface": {
+      "$value": "{warning.warning}",
+      "$description": "A warning box in an illustration."
+    },
+    "illustration-info": {
+      "$value": "{info.info-foreground}",
+      "$description": "An info mark in an illustration."
+    },
+    "illustration-info-surface": {
+      "$value": "{info.info}",
+      "$description": "An info box in an illustration."
+    }
+  },
+  "chart": {
+    "$type": "color",
+    "chart-series-other": {
+      "$value": "{palette.color-gray-500}",
+      "$description": "The grey a ninth and later series fold into."
+    },
+    "chart-axis": {
+      "$value": "{border.border-default}",
+      "$description": "The axis baseline and ticks of a chart."
+    },
+    "chart-label": {
+      "$value": "{text.text-muted}",
+      "$description": "Axis labels and legend text of a chart."
+    },
+    "chart-crosshair": {
+      "$value": "{text.text-muted}",
+      "$description": "The crosshair that follows the pointer over a chart."
+    },
+    "chart-tooltip-bg": {
+      "$value": "{background.bg-surface-raised}",
+      "$description": "The chart tooltip surface."
+    },
+    "chart-tooltip-text": {
+      "$value": "{text.text-default}",
+      "$description": "The values in a chart tooltip."
+    },
+    "chart-tooltip-muted": {
+      "$value": "{text.text-muted}",
+      "$description": "Labels and secondary text in a chart tooltip."
+    },
+    "chart-tooltip-border": {
+      "$value": "{border.border-default}",
+      "$description": "The edge of the chart tooltip."
+    },
+    "chart-grid": {
+      "$value": "{palette.color-gray-200}",
+      "$description": "Gridlines behind chart marks, half the contrast of a border."
+    },
+    "chart-series-1": {
+      "$value": "{palette.color-blue-500}",
+      "$description": "The first categorical series of a chart (blue)."
+    },
+    "chart-series-2": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.05098,
+          0.58039,
+          0.53333
+        ],
+        "hex": "#0d9488"
+      },
+      "$description": "The second categorical series of a chart (teal)."
+    },
+    "chart-series-3": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.42745,
+          0.15686,
+          0.85098
+        ],
+        "hex": "#6d28d9"
+      },
+      "$description": "The third categorical series of a chart (violet)."
+    },
+    "chart-series-4": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098,
+          0.34902,
+          0.04706
+        ],
+        "hex": "#e8590c"
+      },
+      "$description": "The fourth categorical series of a chart (orange)."
+    },
+    "chart-series-5": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.03137,
+          0.56863,
+          0.69804
+        ],
+        "hex": "#0891b2"
+      },
+      "$description": "The fifth categorical series of a chart (cyan)."
+    },
+    "chart-series-6": {
+      "$value": "{palette.color-indigo-700}",
+      "$description": "The sixth categorical series of a chart (indigo)."
+    },
+    "chart-series-7": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.30196,
+          0.48627,
+          0.05882
+        ],
+        "hex": "#4d7c0f"
+      },
+      "$description": "The seventh categorical series of a chart (lime)."
+    },
+    "chart-series-8": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.75294,
+          0.14902,
+          0.82745
+        ],
+        "hex": "#c026d3"
+      },
+      "$description": "The eighth and last categorical series of a chart (fuchsia)."
+    },
+    "chart-status-success": {
+      "$value": "{palette.color-green-700}",
+      "$description": "A chart series whose colour means success, such as served requests."
+    },
+    "chart-status-warning": {
+      "$value": "{palette.color-yellow-700}",
+      "$description": "A chart series whose colour means a warning."
+    },
+    "chart-status-danger": {
+      "$value": "{palette.color-red-500}",
+      "$description": "A chart series whose colour means an error, such as blocked requests."
+    },
+    "chart-status-info": {
+      "$value": "{palette.color-blue-500}",
+      "$description": "A chart series whose colour means information."
+    },
+    "chart-sequential-1": {
+      "$value": "{palette.color-indigo-100}",
+      "$description": "The lowest step of a sequential magnitude scale."
+    },
+    "chart-sequential-2": {
+      "$value": "{palette.color-indigo-200}",
+      "$description": "Step 2 of 7 of a sequential magnitude scale."
+    },
+    "chart-sequential-3": {
+      "$value": "{palette.color-indigo-300}",
+      "$description": "Step 3 of 7 of a sequential magnitude scale."
+    },
+    "chart-sequential-4": {
+      "$value": "{palette.color-indigo-400}",
+      "$description": "Step 4 of 7 of a sequential magnitude scale."
+    },
+    "chart-sequential-5": {
+      "$value": "{palette.color-indigo-500}",
+      "$description": "Step 5 of 7 of a sequential magnitude scale."
+    },
+    "chart-sequential-6": {
+      "$value": "{palette.color-indigo-600}",
+      "$description": "Step 6 of 7 of a sequential magnitude scale."
+    },
+    "chart-sequential-7": {
+      "$value": "{palette.color-indigo-700}",
+      "$description": "The highest step of a sequential magnitude scale."
+    },
+    "chart-diverging-negative": {
+      "$value": "{palette.color-orange-600}",
+      "$description": "The negative end of a diverging scale (orange)."
+    },
+    "chart-diverging-negative-2": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.78824,
+          0.40392,
+          0.27451
+        ],
+        "hex": "#c96746"
+      },
+      "$description": "The second negative step of a seven-step diverging scale."
+    },
+    "chart-diverging-negative-3": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7098,
+          0.4902,
+          0.41569
+        ],
+        "hex": "#b57d6a"
+      },
+      "$description": "The negative step next to the neutral in a seven-step diverging scale."
+    },
+    "chart-diverging-neutral": {
+      "$value": "{palette.color-gray-150}",
+      "$description": "The midpoint of a diverging scale."
+    },
+    "chart-diverging-positive-3": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43137,
+          0.54902,
+          0.72157
+        ],
+        "hex": "#6e8cb8"
+      },
+      "$description": "The positive step next to the neutral in a seven-step diverging scale."
+    },
+    "chart-diverging-positive-2": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.26275,
+          0.46667,
+          0.76471
+        ],
+        "hex": "#4377c3"
+      },
+      "$description": "The second positive step of a seven-step diverging scale."
+    },
+    "chart-diverging-positive": {
+      "$value": "{palette.color-blue-600}",
+      "$description": "The positive end of a diverging scale (blue)."
+    }
+  },
+  "severity": {
+    "$type": "color",
+    "severity-critical": {
+      "$value": "{palette.color-red-600}",
+      "$description": "The critical bar of a severity tag."
+    },
+    "severity-high": {
+      "$value": "{palette.color-orange-600}",
+      "$description": "The high bar of a severity tag."
+    },
+    "severity-medium": {
+      "$value": "{palette.color-yellow-700}",
+      "$description": "The medium bar of a severity tag."
+    },
+    "severity-low": {
+      "$value": "{palette.color-blue-600}",
+      "$description": "The low bar of a severity tag."
+    },
+    "severity-info": {
+      "$value": "{palette.color-gray-500}",
+      "$description": "An informational severity; defined, not used by any component yet."
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "shadow-2xs": {
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.05,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "shadow-xs": {
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.05,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "shadow-sm": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 3,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    "shadow-md": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 6,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 4,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -2,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    "shadow-lg": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 10,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 15,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -3,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 6,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    "shadow-xl": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 20,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 25,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -5,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.1,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 8,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 10,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -6,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    "shadow-2xl": {
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.25,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 25,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 50,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -12,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

@@ -83,9 +83,9 @@ export const useWhen = {
   'spin-settle':
     'One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton. Ends on its start frame. Not for loading (Spinner).',
   'spin-slow':
-    'Owned by CopyPromptButton: its colour glow, one turn every 8s for as long as the button is on screen (owner decision CPB-3, an exception to the 5-second stop of WCAG 2.2.2). Still under reduced motion. Not for any other decoration (spin-settle) or loading (Spinner).',
+    'Owned by CopyPromptButton: its colour glow, one turn every 8s for as long as the button is on screen, an accepted exception to the 5-second stop of WCAG 2.2.2. Still under reduced motion. Not for any other decoration (spin-settle) or loading (Spinner).',
   'ring-pulse':
-    'A soft ring breathing out from the mark of the item the reader is on, one slow pulse every 2.4s for as long as it stays active, in --primary at low alpha: the active dot of Stepper (owner decision CR-NAV-6). Needs a round element that does not clip its own shadow. Not for a status that lasts (status-pulse) or a ring radiating outward (ping-settle).',
+    'A soft ring breathing out from the mark of the item the reader is on, one slow pulse every 2.4s for as long as it stays active, in --primary at low alpha: the active dot of Stepper. Needs a round element that does not clip its own shadow. Not for a status that lasts (status-pulse) or a ring radiating outward (ping-settle).',
   'ping-settle':
     'Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2), as in the TutorialPanel hotspot. Remount the element to replay it. Not for a status that lasts (status-pulse).',
   'fade-in':
