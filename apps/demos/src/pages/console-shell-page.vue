@@ -140,6 +140,13 @@
     copilotChats.value = next
   }
 
+  const onChatRemove = (_event: MouseEvent, chat: ConversationHistoryItem) =>
+    onChatsChange(copilotChats.value.filter((entry) => entry.id !== chat.id))
+
+  const onProjectRemove = (_event: MouseEvent, entry: ConversationHistoryProject) => {
+    copilotProjects.value = copilotProjects.value.filter((item) => item.id !== entry.id)
+  }
+
   const onChatCreate = (_event: MouseEvent, project?: ConversationHistoryProject) => {
     newChatProject.value = project?.id ?? ''
     router.push('/console/assistant')
@@ -282,6 +289,8 @@
             closeNavigation()
           }
         "
+        @remove="onChatRemove"
+        @project-remove="onProjectRemove"
         @item-share="onChatShare"
         @project-create="openProject(null)"
         @project-settings-open="(_event, entry) => openProject(entry)"

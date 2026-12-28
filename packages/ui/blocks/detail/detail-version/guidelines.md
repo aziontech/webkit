@@ -212,47 +212,27 @@ The draft's settings register with the app-wide leave guard (`useLeaveGuard` fro
 
 The open list drawers guard their fields the same way: `parts/record-drawer.vue` takes the edited fields as `draft` and the values it opened with as the baseline; while they differ, Cancel, the close button, Escape and any route change ask Keep editing or Discard changes. A successful submit closes it without asking; a read-only drawer never asks.
 
-## Live on API v6
+## Version states
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+`azion-version.ts` maps the states of an Azion version onto the block's four. The app passes the state
+names it knows (`AzionVersionStates`, one set per lifecycle):
 
-| Prop / event         | API v6 (per the review)                           | Method                                 |
-| -------------------- | ------------------------------------------------- | -------------------------------------- |
-| `versions`           | the resource's versions list, paged on the server | `GET`, path not pinned yet             |
-| `settings`           | the viewed version's settings                     | `GET`, path not pinned yet             |
-| `environments`       | the environments the resource deploys to          | `GET`, path not pinned yet             |
-| `save`               | the draft version, then its build or deploy       | write methods and paths not pinned yet |
-| `save-description`   | the version's description                         | not pinned yet                         |
-| `add-version`        | a new version copied from the viewed one          | `POST`, path not pinned yet            |
-| `redeploy`, `revert` | a deploy of the version                           | not pinned yet                         |
-| `revertDiff`         | No v6 source: v6 has no version diff              | see below                              |
-
-API v6 versions have ten states, none of them named `deployed`, under three lifecycle models.
-`azion-version.ts` maps them onto these block states:
-
-| Block state | v6 (per the review)                                                          | What the page shows                               |
+| Block state | When                                                                         | What the page shows                               |
 | ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------- |
 | `draft`     | a state the app lists in `states.editable`                                   | the editable page and the Save split button       |
 | `deployed`  | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy                               |
 | `ready`     | a built state the environment does not serve                                 | read-only, Revert                                 |
 | `unknown`   | any state the app has not listed                                             | read-only, a neutral Unknown state tag, no action |
 
-The ten state names and which lifecycle model a resource follows are not pinned yet, so the app
-passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a
-state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`).
-When the app cannot tell which version is live, it passes no `liveVersionId` and every built
-version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
+`deployed` is never read from a state name: it comes from the environment that serves the version
+(`VersionDetailEnvironment.serves`). When the app cannot tell which version is live, it passes no
+`liveVersionId` and every built version reads as `ready`; the page never calls a version deployed on a
+guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a
+version it cannot name.
 
-| Block field (`VersionDetailVersion`)     | v6 field                                                       | When v6 has no such field               |
-| ---------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
-| `id`                                     | `id`                                                           | always present                          |
-| `state`                                  | `state`, through the adapter                                   | `unknown`                               |
-| `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
-
-**No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and
-v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote`
-that says the changes cannot be listed; Revert still asks for confirmation.
+An empty `name`, `comment`, `author` or `createdAt` renders empty text, and the history shows no author.
+When the app cannot list the changes of a revert, pass a `revertDiff` with no settings and no rules and
+a `rulesNote` that says so; Revert still asks for confirmation.
 
 ## Do
 

@@ -5,13 +5,14 @@
 
   import StateProjectIntake, { type ProjectIntakeUpload } from '../blocks/state-project-intake.vue'
   import { projectNameOf, takePickedFiles } from '../lib/create'
-  import { deployRun } from '../lib/deploy-run'
+  import { useDeployRun } from '../lib/deploy-run'
   import { createResource, resources } from '../lib/store'
 
   const TICK_MS = 250
   const STEP = 20
 
   const router = useRouter()
+  const { deploy } = useDeployRun()
   const uploads = ref<ProjectIntakeUpload[]>()
   let tickTimer: ReturnType<typeof setTimeout> | undefined
   let interrupted = false
@@ -51,7 +52,7 @@
     const name = freeName(projectName)
     const resource = createResource({ name, domain: `${name}.example.com`, dnssec: false })
     toast.success(`${name} uploaded.`, { closable: true })
-    deployRun.start({ id: resource.id, name, domain: resource.domain, scope: 'acme' })
+    deploy({ id: resource.id, name, domain: resource.domain, scope: 'acme' })
     router.push(`/console/resources/${resource.id}/deploy`)
   }
 

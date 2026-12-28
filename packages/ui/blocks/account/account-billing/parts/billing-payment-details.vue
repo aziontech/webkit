@@ -34,7 +34,6 @@
     <Subheader
       :title="copy.paymentInformation"
       :description="copy.paymentInformationDescription"
-      size="small"
     >
       <template #actions>
         <Button

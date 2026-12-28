@@ -65,7 +65,10 @@ export function planInit(projectDir, opts = {}) {
     ...gitHookActions(projectDir, pkg, git, gitHooks),
     ...(ci ? [ciAction(projectDir, pkg, git)] : []),
     ...starterActions(projectDir, entry, { wireEntry, gitHooks }),
-    ...planSync(projectDir, opts.claude ? { claude: true } : {}).actions,
+    ...planSync(projectDir, {
+      surfaces: opts.surfaces,
+      ...(opts.claude ? { claude: true } : {})
+    }).actions,
     ...entryActions(projectDir, entry, { icons, wireEntry })
   ]
 }

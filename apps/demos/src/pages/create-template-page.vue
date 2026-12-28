@@ -21,7 +21,7 @@
     templateToDeploy
   } from '../lib/create'
   import { useDemoState } from '../lib/demo-state'
-  import { deployRun } from '../lib/deploy-run'
+  import { useDeployRun } from '../lib/deploy-run'
   import { useInAppLinks } from '../lib/in-app-links'
   import { useSettledLeave } from '../lib/leave'
   import { account, createResource } from '../lib/store'
@@ -31,6 +31,7 @@
   const router = useRouter()
   const { leave } = useSettledLeave()
   const { state } = useDemoState()
+  const { deploy } = useDeployRun()
   const connected = computed(() => githubAccounts.value.length > 0)
   const scope = computed(() => githubScope.value || 'jane-doe')
   const loading = computed(() => state.value === 'loading')
@@ -59,7 +60,7 @@
       domain: `${values.repoName}.example.com`,
       dnssec: false
     })
-    deployRun.start({
+    deploy({
       id: resource.id,
       name: resource.name,
       domain: resource.domain,

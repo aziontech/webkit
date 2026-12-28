@@ -5,13 +5,13 @@
   import { passwordManagerHints } from '../../../utils/autofill'
   import InputFrame from './parts/input-frame'
 
-  export type InputSize = 'small' | 'medium' | 'large'
-  export type InputType = 'text' | 'email' | 'url'
-
   defineOptions({
     name: 'Input',
     inheritAttrs: false
   })
+
+  export type InputSize = 'small' | 'medium' | 'large'
+  export type InputType = 'text' | 'email' | 'url'
 
   export interface InputProps {
     /** Placeholder shown when the field is empty. */
@@ -43,6 +43,7 @@
     /** Sets the value and placeholder in the monospace code face, for CLI commands, IDs, tokens and hashes. */
     monospace?: boolean
   }
+
   const props = withDefaults(defineProps<InputProps>(), {
     placeholder: '',
     size: 'medium',
@@ -96,11 +97,6 @@
     model.value = target.value
   }
 
-  defineExpose({
-    /** Moves focus to the native field. */
-    focus: (): void => inputEl.value?.focus()
-  })
-
   const ROOT_CLASS = 'group/input gap-(--spacing-xs) px-(--spacing-sm)'
 
   const INPUT_CLASS =
@@ -109,6 +105,11 @@
     'pointer-coarse:text-body-md pointer-coarse:group-data-[monospace]/input:text-label-code-lg ' +
     'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled) ' +
     'read-only:cursor-default read-only:text-ellipsis placeholder-shown:text-ellipsis'
+
+  defineExpose({
+    /** Moves focus to the native field. */
+    focus: (): void => inputEl.value?.focus()
+  })
 </script>
 
 <template>

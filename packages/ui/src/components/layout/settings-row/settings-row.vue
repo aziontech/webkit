@@ -7,15 +7,15 @@
   import ItemDescription from '../../content/item/item-description.vue'
   import ItemTitle from '../../content/item/item-title.vue'
 
-  /** Where the control sits: `field` in a right cell capped at the 3xs container, `compact` hard right at its natural width, `stacked` under the copy at the full measure. */
-  export type SettingsRowVariant = 'field' | 'compact' | 'stacked'
-  /** Indent depth of a child setting under the row that enables it. */
-  export type SettingsRowDepth = 0 | 1 | 2
-
   defineOptions({
     name: 'SettingsRow',
     inheritAttrs: false
   })
+
+  /** Where the control sits: `field` in a right cell capped at the 3xs container, `compact` hard right at its natural width, `stacked` under the copy at the full measure. */
+  export type SettingsRowVariant = 'field' | 'compact' | 'stacked'
+  /** Indent depth of a child setting under the row that enables it. */
+  export type SettingsRowDepth = 0 | 1 | 2
 
   export interface SettingsRowProps {
     /** The setting name; the control takes the same text as its aria-label. */

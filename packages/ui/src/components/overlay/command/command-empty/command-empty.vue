@@ -8,11 +8,11 @@
     inheritAttrs: false
   })
 
-  const CommandNoMatch = defineAsyncComponent(() => import('../parts/command-no-match.vue'))
-
   defineSlots<{
     default(): unknown
   }>()
+
+  const CommandNoMatch = defineAsyncComponent(() => import('../parts/command-no-match.vue'))
 
   const attrs = useAttrs()
   const ctx = useCommandContext()

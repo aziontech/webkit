@@ -38,6 +38,11 @@
     variant?: QuoteVariant
   }
 
+  interface QuoteSegment {
+    text: string
+    highlight: boolean
+  }
+
   const props = withDefaults(defineProps<QuoteProps>(), {
     name: '',
     jobTitle: '',
@@ -64,11 +69,6 @@
   const hasMark = () => Boolean(slots.mark) || props.logo.length > 0
 
   const hasAttribution = computed<boolean>(() => props.name.length > 0 || props.jobTitle.length > 0)
-
-  interface QuoteSegment {
-    text: string
-    highlight: boolean
-  }
 
   const phrases = computed<string[]>(() =>
     [...new Set(props.highlights.filter((phrase) => phrase.length > 0))].sort(

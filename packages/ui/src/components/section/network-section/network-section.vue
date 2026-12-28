@@ -18,10 +18,6 @@
     inheritAttrs: false
   })
 
-  const NetworkSectionGlobeStage = defineAsyncComponent(
-    () => import('./parts/network-section-globe-stage.vue')
-  )
-
   export type { ThirdPartyLogoTreatment }
 
   /** Which layout the band takes. */
@@ -124,6 +120,10 @@
     stats: () => [],
     autoplayInterval: 4500
   })
+
+  const NetworkSectionGlobeStage = defineAsyncComponent(
+    () => import('./parts/network-section-globe-stage.vue')
+  )
 
   const attrs = useAttrs()
 

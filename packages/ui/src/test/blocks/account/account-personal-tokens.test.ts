@@ -6,6 +6,7 @@ import Tokens from '../../../../blocks/account/account-personal-tokens/account-p
 import { sampleNow, sampleTokens } from '../../../../blocks/account/account-personal-tokens/sample'
 import Scoped from '../../../../blocks/account/account-personal-tokens/variants/scoped-credentials.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -302,6 +303,10 @@ describe('account/tokens', () => {
       key(row, { key: 'Delete' })
       await waitFor(() => expect(dialog()?.textContent).toContain('Delete token'))
       await fireEvent.click(buttonByText('Delete token', dialog()!))
+      expect(bodyRows()).toHaveLength(4)
+      await view.rerender({
+        tokens: sampleTokens.filter((token) => token.name !== 'Nightly export')
+      })
       await waitFor(() => expect(dialog()).toBeNull())
       await waitFor(() => {
         expect(document.activeElement?.hasAttribute('data-focus-row')).toBe(true)
@@ -309,6 +314,21 @@ describe('account/tokens', () => {
       })
       expect(bodyRows()).toHaveLength(3)
       expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
+    })
+
+    it('keeps the row until the server confirms the delete, and shows why it was refused', async () => {
+      const view = renderPage()
+      await waitFor(() => expect(bodyRows().length).toBe(4))
+      await expectDeleteWaits({
+        view,
+        ask: async () => {
+          rowOf('Nightly export').focus()
+          key(rowOf('Nightly export'), { key: 'Delete' })
+        },
+        confirm: 'Delete token',
+        listed: () => view.container.textContent!.includes('Nightly export'),
+        removed: { tokens: sampleTokens.filter((token) => token.name !== 'Nightly export') }
+      })
     })
   })
 

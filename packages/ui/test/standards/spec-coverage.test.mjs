@@ -36,7 +36,7 @@ const SPEC = `
 
 - \`data-status\` mirrors \`status\`; \`data-invalid\` over the limit.
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Keyboard map: \`Enter\` submits, \`Shift+Enter\` adds a line, \`Escape\` closes.
 `

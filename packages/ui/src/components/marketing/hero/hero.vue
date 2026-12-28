@@ -7,8 +7,6 @@
     type TextureVariant
   } from '../../content/texture/texture.vue'
 
-  const Marquee = defineAsyncComponent(() => import('../marquee/marquee.vue'))
-
   defineOptions({
     name: 'Hero',
     inheritAttrs: false
@@ -98,6 +96,8 @@
     /** Asset window anchored to the band's bottom edge; clips its child. */
     bottom?(): unknown
   }>()
+
+  const Marquee = defineAsyncComponent(() => import('../marquee/marquee.vue'))
 
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'hero')

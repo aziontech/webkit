@@ -9,12 +9,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-    header(): unknown
-    footer(): unknown
-  }>()
-
   export interface DropdownMenuGroupProps {
     /** Section label rendered above the options. Omit for an unlabeled group. */
     label?: string
@@ -23,6 +17,12 @@
   const props = withDefaults(defineProps<DropdownMenuGroupProps>(), {
     label: ''
   })
+
+  defineSlots<{
+    default(): unknown
+    header(): unknown
+    footer(): unknown
+  }>()
 
   const attrs = useAttrs()
   const ctx = useDropdownMenuContext()

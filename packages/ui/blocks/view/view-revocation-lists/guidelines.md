@@ -102,21 +102,18 @@ The block takes its records through props and emits every action; it calls no AP
 
 The detail part takes `list`, `loading`, `error`, `now`, `saving`, `saveError`, `deleting`, `deleteError` and `defaultPem`, the models `replaceOpen` and `deleteOpen`, and emits `replace`, `delete`, `download` and `retry`. Parse a PEM in the app the same way with `parsePemRevocationList` from `@aziontech/ui/utils/pem`, which the drawer uses.
 
-## Live on API v6
+### When a value is missing
 
-Not pinned yet: the console review names no CRL path in the v6 contract, so no request here is tied to an endpoint. When one is pinned, map it like this and keep the page as it is:
+| Block field                                                               | When there is none                                                                                          |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | read them from the stored PEM with `parsePemRevocationList`; the columns stay                               |
+| `usedBy`                                                                  | compute it from the workloads whose mutual TLS names the list; the column and the consequence sentence stay |
 
-| Block                                                                     | API v6         | When the API has no such field                                                                               |
-| ------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| list, `fetch`                                                             | not pinned yet | Pass `revocationLists`; the page filters and pages in the browser.                                           |
-| `create`                                                                  | not pinned yet | Send `values.pem`; `issuer`, the dates and the count were read by the browser and need no upload.            |
-| `replace`                                                                 | not pinned yet | Send the new PEM for the list's ID.                                                                          |
-| `delete`                                                                  | not pinned yet | No change.                                                                                                   |
-| `row-action` Download, detail `download`                                  | not pinned yet | Build the file from the PEM the app keeps.                                                                   |
-| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | not pinned yet | Read them from the stored PEM with `parsePemRevocationList`; never drop the columns.                         |
-| `usedBy`                                                                  | not pinned yet | Compute it from the workloads whose mutual TLS names the list; keep the column and the consequence sentence. |
-
-The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. The API has no CRL path, no entries list and no reverse reference to workloads yet; the screen keeps every column and check.
+`create` and `replace` carry the PEM; the issuer, the dates and the count come from the file, so they need
+no upload. Build the file of `row-action` Download and of `download` from the PEM the app keeps. The
+drawer checks the name only against the rows it has loaded, and the issuer by its common name: the
+server must still refuse a duplicate name and verify the full issuer and signature. In server mode the
+Status filter is left out and the Status cell is computed from `nextUpdate` on each render.
 
 ## Do
 

@@ -38,7 +38,8 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
 
 - **`.mcp.json`**: the `azion-ui` MCP server, pinned to the major version you installed.
 - **The agent instructions**: an Azion UI block in `AGENTS.md`, which every agent reads, and the
-  skills, rules and agents in `.agents/`. When the project uses Claude Code (or with
+  skills, rules and agents in `.agents/`. The rules are the ones for what the project builds (an
+  app, a marketing site, a docs site, or several). When the project uses Claude Code (or with
   `init --claude`), it also adds short pointer files in `.claude/` and a `CLAUDE.md` that imports
   `AGENTS.md`, so Claude Code finds the same files.
 - **The lint**: an ESLint config with the Azion UI preset, a Stylelint config and a pre-commit

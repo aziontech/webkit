@@ -21,18 +21,6 @@
     testId: string
   }
 
-  defineProps<Props>()
-
-  const emit = defineEmits<{
-    format: [event: MouseEvent, format: MarkdownFormat]
-  }>()
-
-  const showFormatting = defineModel<boolean>('showFormatting', { required: true })
-
-  const { t } = useTranslate({ markdownEditor: en.markdownEditor, kbd: en.kbd })
-  const dir = useDirection()
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-
   type ToolKey =
     | 'bold'
     | 'italic'
@@ -50,6 +38,18 @@
     icon: string
     shortcut?: string
   }
+
+  defineProps<Props>()
+
+  const emit = defineEmits<{
+    format: [event: MouseEvent, format: MarkdownFormat]
+  }>()
+
+  const showFormatting = defineModel<boolean>('showFormatting', { required: true })
+
+  const { t } = useTranslate({ markdownEditor: en.markdownEditor, kbd: en.kbd })
+  const dir = useDirection()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const GROUPS: Tool[][] = [
     [

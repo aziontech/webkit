@@ -66,7 +66,7 @@ export function specRows(body) {
   )
   add(
     'key',
-    keysOf(getSection(body, 'Accessibility (WCAG 2.1 AA)') ?? getSection(body, 'Accessibility'))
+    keysOf(getSection(body, 'Accessibility (WCAG 2.2 AA)') ?? getSection(body, 'Accessibility'))
   )
   return rows
 }

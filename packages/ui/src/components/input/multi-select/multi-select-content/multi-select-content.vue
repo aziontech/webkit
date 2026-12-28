@@ -61,11 +61,6 @@
     action: [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const ctx = inject(MultiSelectInjectionKey)
-  if (!ctx) {
-    throw new Error('MultiSelectContent must be used inside MultiSelect.')
-  }
-
   const slots = defineSlots<{
     /** The options (MultiSelectItem); without it the root's options render. */
     default(): unknown
@@ -74,6 +69,11 @@
     /** Pinned below the list, above the action row, for content such as a hint. */
     footer(): unknown
   }>()
+
+  const ctx = inject(MultiSelectInjectionKey)
+  if (!ctx) {
+    throw new Error('MultiSelectContent must be used inside MultiSelect.')
+  }
 
   const attrs = useAttrs()
 

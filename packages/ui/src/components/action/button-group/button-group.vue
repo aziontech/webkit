@@ -13,6 +13,11 @@
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
   import IconButton from '../icon-button/icon-button.vue'
 
+  defineOptions({
+    name: 'ButtonGroup',
+    inheritAttrs: false
+  })
+
   /** A plain icon action. */
   export interface ButtonGroupActionItem {
     type?: 'icon-button'
@@ -71,11 +76,6 @@
   export type ButtonGroupVariant = 'ghost' | 'outline' | 'contained'
   /** Size token of every button in the group. */
   export type ButtonGroupSize = 'small' | 'medium' | 'large'
-
-  defineOptions({
-    name: 'ButtonGroup',
-    inheritAttrs: false
-  })
 
   export interface ButtonGroupProps {
     /** Actions, toggles and menus, in reading order. */

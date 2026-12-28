@@ -21,6 +21,7 @@
     /** The conversation the menu acts on. */
     item: ConversationHistoryItem
   }
+  type RowMenuToggle = 'pin' | 'unpin' | 'lock' | 'unlock' | 'archive' | 'unarchive'
 
   const props = defineProps<ConversationHistoryRowMenuProps>()
 
@@ -50,7 +51,6 @@
   const hasFirstGroup = computed<boolean>(
     () => movable.value || ACTIONS.some((action) => has(action))
   )
-  type RowMenuToggle = 'pin' | 'unpin' | 'lock' | 'unlock' | 'archive' | 'unarchive'
   const label = (on: boolean, yes: RowMenuToggle, no: RowMenuToggle): string =>
     ctx.t(`conversationHistory.${on ? yes : no}`)
 

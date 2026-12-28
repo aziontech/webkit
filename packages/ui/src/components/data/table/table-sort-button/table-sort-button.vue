@@ -6,17 +6,18 @@
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import { nextSortDirection, type TableSortDirection } from '../injection-key'
 
-  export type { TableSortDirection }
-
   defineOptions({
     name: 'TableSortButton',
     inheritAttrs: false
   })
 
+  export type { TableSortDirection }
+
   export interface TableSortButtonProps {
     /** Current sort direction shown by the glyph. */
     sortDirection?: TableSortDirection
   }
+
   const props = withDefaults(defineProps<TableSortButtonProps>(), {
     sortDirection: 'none'
   })

@@ -74,6 +74,8 @@
     ariaLabel?: string
   }
 
+  type MapChartItem = MapItem<MapChartRegion & { value: number }, MapChartPoint>
+
   const props = withDefaults(defineProps<MapChartProps>(), {
     regions: () => [],
     points: () => [],
@@ -146,8 +148,6 @@
   const shapes = computed(() => mapShapes(shaded.value, geometry.value, domain.value))
 
   const bubbles = computed(() => mapBubbles(props.points))
-
-  type MapChartItem = MapItem<MapChartRegion & { value: number }, MapChartPoint>
 
   const items = computed<MapChartItem[]>(() =>
     mapItems(shaded.value, props.points, geometry.value, regionName.value)

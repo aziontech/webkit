@@ -14,6 +14,8 @@
     ticks?: number
   }
 
+  type CategoryTick = { key: number; at: number; anchor: 'start' | 'middle' | 'end'; text: string }
+
   const props = withDefaults(defineProps<ChartAxisProps>(), {
     ticks: 6
   })
@@ -56,8 +58,6 @@
     if (count <= 1 || span <= 0) return 1
     return Math.max(1, Math.ceil(widest(texts) / (span / (count - 1))))
   }
-
-  type CategoryTick = { key: number; at: number; anchor: 'start' | 'middle' | 'end'; text: string }
 
   const atEdge = (tick: Omit<CategoryTick, 'anchor'>): CategoryTick => {
     const half = (tick.text.length * LABEL_CHAR_WIDTH) / 2

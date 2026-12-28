@@ -43,6 +43,11 @@
   import DateRangeFooter from './parts/date-range-footer.vue'
   import DateRangeRelative from './parts/date-range-relative.vue'
 
+  defineOptions({
+    name: 'DateRangePicker',
+    inheritAttrs: false
+  })
+
   export type {
     DateRangeDuration,
     DateRangeRefreshUnit,
@@ -53,11 +58,6 @@
 
   export type DateRangePickerSize = 'small' | 'medium' | 'large'
   type RangeSelectorMode = 'default' | 'relative-only' | 'absolute-only'
-
-  defineOptions({
-    name: 'DateRangePicker',
-    inheritAttrs: false
-  })
 
   export interface DateRangePickerProps {
     /** Quick ranges listed on the Relative tab. */
@@ -95,6 +95,7 @@
     /** Size token of the trigger and the panel controls. */
     size?: DateRangePickerSize
   }
+
   const props = withDefaults(defineProps<DateRangePickerProps>(), {
     relativeOptions: () => DEFAULT_RELATIVE_OPTIONS,
     timeZones: () => [],

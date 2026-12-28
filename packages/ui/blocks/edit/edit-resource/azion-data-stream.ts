@@ -1,18 +1,18 @@
 import { blankDataStream, type DataStreamRecord } from './use-data-stream'
 
-/** One input of an API v6 data stream: where its records come from. The names inside an entry are not pinned yet; the form's own names stand in. */
+/** One input of an Azion data stream: where its records come from, under the form's own names. */
 export type AzionDataStreamInput = Pick<
   DataStreamRecord,
   'source' | 'scope' | 'workloads' | 'sampling' | 'samplingRate'
 >
 
-/** One transform of an API v6 data stream: the template that shapes each record. */
+/** One transform of an Azion data stream: the template that shapes each record. */
 export type AzionDataStreamTransform = Pick<
   DataStreamRecord,
   'template' | 'templateName' | 'dataSet'
 >
 
-/** One output of an API v6 data stream, discriminated by its connector type. */
+/** One output of an Azion data stream, discriminated by its connector type. */
 export type AzionDataStreamOutput =
   | ({ type: 'standard' } & Pick<
       DataStreamRecord,
@@ -22,7 +22,7 @@ export type AzionDataStreamOutput =
   | ({ type: 's3' } & Pick<DataStreamRecord, 'bucket' | 'region' | 'accessKey' | 'secretKey'>)
   | ({ type: 'analytics' } & Pick<DataStreamRecord, 'analyticsUrl' | 'apiKey'>)
 
-/** An API v6 data stream: three lists instead of the form's one flat record. */
+/** An Azion data stream: three lists instead of the form's one flat record. */
 export interface AzionDataStream {
   /** Stream name. */
   name: string

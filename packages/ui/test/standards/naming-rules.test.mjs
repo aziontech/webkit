@@ -317,7 +317,7 @@ const FIXTURES = {
     pkg({ scripts: { 'build:theme': 'pnpm --filter @aziontech/theme build' } })
   ],
   'workflow-name': [
-    ['.github/workflows/App_Icons.yml', '.github/workflows/deploy-icons-gallery.yml'],
+    ['.github/workflows/App_Icons.yml', '.github/workflows/deploy-docs.yml'],
     'name: Auto Author Assign\njobs:\n  a:\n    name: Patterns (G1) — every story\n    steps:\n      - name: run it\n',
     'name: Assign PR author\njobs:\n  a:\n    name: Governance Gate\n    steps:\n      - name: Install Playwright Chromium\n        with:\n          name: visual-report\n'
   ],

@@ -754,6 +754,7 @@
     }
   },
   "removed": {
+    "docs/STYLEGUIDE.md": "read rules/azion-ui-construction-standards.md and docs/GUIDELINES.md in the package: the styleguide repeated them",
     "dialog-portal": "delete the <DialogPortal> wrapper (keep its children): DialogContent renders the portal and the overlay itself",
     "dialog-overlay": "delete the <DialogOverlay /> element: DialogContent renders the portal and the overlay itself",
     "drawer-portal": "delete the <DrawerPortal> wrapper (keep its children): DrawerContent renders the portal and the overlay itself",
@@ -1303,7 +1304,6 @@
     "SectionTitlePadding": "ModuleHeaderPadding",
     "SectionTitleSize": "ModuleHeaderSize",
     "SectionHeaderProps": "SubheaderProps",
-    "SectionHeaderSize": "SubheaderSize",
     "SectionStackProps": "SplitStackProps",
     "SectionStackContext": "SplitStackContext",
     "SettingsSectionProps": "SettingsGroupProps",

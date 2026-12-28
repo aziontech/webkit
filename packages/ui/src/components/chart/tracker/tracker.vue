@@ -45,13 +45,13 @@
     ariaLabel: ''
   })
 
-  /** Index of the active block, or null. Supports v-model:active-index to sync with a sibling chart. */
-  const activeIndex = defineModel<number | null>('activeIndex', { default: null })
-
   const emit = defineEmits<{
     /** The Try again action of the error banner was pressed. Listening to it shows the action. */
     retry: [event: MouseEvent]
   }>()
+
+  /** Index of the active block, or null. Supports v-model:active-index to sync with a sibling chart. */
+  const activeIndex = defineModel<number | null>('activeIndex', { default: null })
 
   defineSlots<{
     /** Replaces the inline error banner shown in place of the blocks while `error` is set. */

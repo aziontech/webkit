@@ -19,11 +19,6 @@
 
   const buttonEl = ref<HTMLButtonElement | null>(null)
 
-  defineExpose({
-    /** Move focus to the control. */
-    focus: () => buttonEl.value?.focus()
-  })
-
   const TRIGGER_CLASS =
     'relative inline-flex min-h-(--height-row-md) w-fit items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance ' +
@@ -32,6 +27,11 @@
   const CHEVRON_CLASS =
     'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
+
+  defineExpose({
+    /** Move focus to the control. */
+    focus: () => buttonEl.value?.focus()
+  })
 </script>
 
 <template>

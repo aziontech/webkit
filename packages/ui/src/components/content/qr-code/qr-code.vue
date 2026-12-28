@@ -5,13 +5,13 @@
   import * as en from '../../../locales/en'
   import { encodeQr, type QrCodeErrorCorrection } from './qr-encode'
 
-  export type { QrCodeErrorCorrection }
-  export type QrCodeSize = 'small' | 'medium' | 'large'
-
   defineOptions({
     name: 'QrCode',
     inheritAttrs: false
   })
+
+  export type { QrCodeErrorCorrection }
+  export type QrCodeSize = 'small' | 'medium' | 'large'
 
   export interface QrCodeProps {
     /** The text the code carries (a URI, a key), encoded as UTF-8 bytes. */

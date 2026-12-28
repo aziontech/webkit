@@ -1,14 +1,14 @@
 import type { VersionDetailState, VersionDetailVersion } from './detail-version.vue'
 
-/** The fields of an API v6 version the state mapping reads. */
+/** The fields of an Azion version the state mapping reads. */
 export interface AzionVersionState {
   /** Version id. */
   id: string
-  /** One of the API v6 version states; none of them is named deployed. */
+  /** The state of the version; none of them is named deployed. */
   state: string
 }
 
-/** How the app sorts the API v6 version states it knows into the block's states. */
+/** How the app sorts the version states it knows into the block's states. */
 export interface AzionVersionStates {
   /** States of a version that is still open for editing; they read as draft. */
   editable: readonly string[]

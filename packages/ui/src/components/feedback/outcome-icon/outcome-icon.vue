@@ -5,14 +5,14 @@
   import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
 
-  export type OutcomeIconSeverity = Exclude<Severity, 'info'>
-
-  export type OutcomeIconSize = 'small' | 'medium' | 'large'
-
   defineOptions({
     name: 'OutcomeIcon',
     inheritAttrs: false
   })
+
+  export type OutcomeIconSeverity = Exclude<Severity, 'info'>
+
+  export type OutcomeIconSize = 'small' | 'medium' | 'large'
 
   export interface OutcomeIconProps {
     /** The outcome the mark shows: a check, a cross, an exclamation or a dash. */

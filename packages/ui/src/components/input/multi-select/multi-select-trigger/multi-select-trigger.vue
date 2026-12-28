@@ -17,17 +17,17 @@
     inheritAttrs: false
   })
 
-  const ctx = inject(MultiSelectInjectionKey)
-  if (!ctx) {
-    throw new Error('MultiSelectTrigger must be used inside MultiSelect.')
-  }
-
   defineSlots<{
     /** Leading adornment before the value (an icon). */
     leading(): unknown
     /** Content of each selected-value chip in variant chips, such as an avatar before the label; receives the value and its label. */
     chip(props: { value: unknown; label: string }): unknown
   }>()
+
+  const ctx = inject(MultiSelectInjectionKey)
+  if (!ctx) {
+    throw new Error('MultiSelectTrigger must be used inside MultiSelect.')
+  }
 
   const attrs = useAttrs()
 

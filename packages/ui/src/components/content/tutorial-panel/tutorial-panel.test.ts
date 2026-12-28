@@ -6,6 +6,7 @@ import { defineComponent, nextTick, ref, toRef } from 'vue'
 import CompletedExample from '../../../../examples/tutorial-panel/completed.vue'
 import DefaultExample from '../../../../examples/tutorial-panel/default.vue'
 import LoadingExample from '../../../../examples/tutorial-panel/loading.vue'
+import StepElsewhereExample from '../../../../examples/tutorial-panel/step-elsewhere.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import HelpPanel from '../help-panel/help-panel.vue'
 import { useTutorialPanelTasksContext } from './composables/use-tutorial-panel-tasks-context'
@@ -344,6 +345,133 @@ describe('TutorialPanel', () => {
 
   it('throws a clear error outside a provider', () => {
     expect(() => render(TutorialPanel)).toThrow(/TutorialPanel.Provider/)
+  })
+
+  describe('a step on another page', () => {
+    const rowOf = (container: Element) =>
+      panelOf(container).querySelector(
+        '[aria-current="step"][data-slot="tutorial-step"]'
+      ) as HTMLElement
+    const elsewhereOf = (container: Element) =>
+      panelOf(container).querySelector<HTMLElement>(
+        '[data-testid="tutorial-panel__step__elsewhere"]'
+      )
+
+    it('shows no moves in the panel while the hotspot is on the page', async () => {
+      const { container, getByRole } = render(Page)
+      getByRole('button', { name: 'Start tutorial' }).click()
+      await tick()
+      expect(elsewhereOf(container)).toBeNull()
+    })
+
+    it('finishes from the panel with the keyboard, and passes the DOM event first', async () => {
+      const user = userEvent.setup()
+      const view = render(Page, { props: { withDeploy: false } })
+      view.getByRole('button', { name: 'Start tutorial' }).click()
+      await tick()
+      for (const expected of ['Name it', 'Deploy']) {
+        openStep()
+          ?.querySelector<HTMLElement>('[data-testid="tutorial-panel-hotspot__next"]')
+          ?.click()
+        await tick()
+        expect(rowOf(view.container).textContent).toContain(expected)
+      }
+      expect(elsewhereOf(view.container)?.textContent).toContain('Select Deploy.')
+      expect(elsewhereOf(view.container)?.textContent).toContain('This step is on another page.')
+      expect(document.activeElement).toBe(rowOf(view.container))
+      await user.tab()
+      expect(document.activeElement?.textContent?.trim()).toBe('Previous')
+      await user.tab()
+      expect(document.activeElement?.textContent?.trim()).toBe('Finish')
+      await user.keyboard('{Enter}')
+      await tick()
+      expect(view.getByTestId('state').textContent).toContain('complete:first-site')
+      expect(view.getByTestId('state').textContent).not.toContain('!')
+      expect(document.activeElement?.textContent).toContain('Tutorial complete')
+    })
+
+    it('goes back from the panel to a step on the page, and its popover takes focus', async () => {
+      const view = render(Page, { props: { withDeploy: false } })
+      view.getByRole('button', { name: 'Start tutorial' }).click()
+      await tick()
+      for (let move = 0; move < 2; move += 1) {
+        openStep()
+          ?.querySelector<HTMLElement>('[data-testid="tutorial-panel-hotspot__next"]')
+          ?.click()
+        await tick()
+      }
+      view.getByTestId('tutorial-panel__step__previous').click()
+      await tick()
+      expect(openStep()?.textContent).toContain('Name it')
+      expect(document.activeElement).toBe(openStep())
+      expect(elsewhereOf(view.container)).toBeNull()
+    })
+
+    it('hides Previous on the first step', async () => {
+      const list: TutorialPanelTutorial[] = [
+        {
+          id: 'away',
+          title: 'Away',
+          tasks: [
+            {
+              title: 'Go',
+              steps: [
+                { title: 'One', content: 'Do one.', hotspotId: 'missing' },
+                { title: 'Two', content: 'Do two.', hotspotId: 'create' }
+              ]
+            }
+          ]
+        }
+      ]
+      const view = render(Page, { props: { list } })
+      view.getByRole('button', { name: 'Start tutorial' }).click()
+      await tick()
+      expect(view.queryByTestId('tutorial-panel__step__previous')).toBeNull()
+      expect(view.getByTestId('tutorial-panel__step__next').textContent?.trim()).toBe('Next')
+    })
+
+    it('lets the app open the page of the step from v-model:step, and the step takes focus there', async () => {
+      const { container, getByRole, getByTestId } = render(StepElsewhereExample)
+      await tick()
+      expect(getByRole('heading', { level: 1 }).textContent).toContain('Services')
+      expect(document.activeElement).toBe(document.body)
+      expect(elsewhereOf(container)).toBeTruthy()
+      getByTestId('tutorial-panel__step__next').click()
+      await tick()
+      expect(getByRole('heading', { level: 1 }).textContent).toContain('Deployments')
+      expect(openStep()?.textContent).toContain('Read the log')
+      expect(document.activeElement).toBe(openStep())
+      expect(elsewhereOf(container)).toBeNull()
+    })
+
+    it('moves focus from the panel to the step when its page arrives later', async () => {
+      const view = render(Page, { props: { withDeploy: false } })
+      view.getByRole('button', { name: 'Start tutorial' }).click()
+      await tick()
+      for (let move = 0; move < 2; move += 1) {
+        openStep()
+          ?.querySelector<HTMLElement>('[data-testid="tutorial-panel-hotspot__next"]')
+          ?.click()
+        await tick()
+      }
+      expect(document.activeElement).toBe(rowOf(view.container))
+      await view.rerender({ withDeploy: true })
+      await tick()
+      expect(openStep()?.textContent).toContain('Select Deploy.')
+      expect(document.activeElement).toBe(openStep())
+    })
+
+    it('has no axe violations and follows the reading direction', async () => {
+      const { container, getByTestId } = render({
+        components: { StepElsewhereExample },
+        template: '<div dir="rtl"><StepElsewhereExample /></div>'
+      })
+      await tick()
+      const previous = getByTestId('tutorial-panel__step__previous').getBoundingClientRect()
+      const next = getByTestId('tutorial-panel__step__next').getBoundingClientRect()
+      expect(previous.left).toBeGreaterThan(next.left)
+      await expectNoA11yViolations(container)
+    })
   })
 
   it('has no axe violations in the list, running and RTL views', async () => {

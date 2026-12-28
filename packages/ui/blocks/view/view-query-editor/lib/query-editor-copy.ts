@@ -41,6 +41,7 @@ export const QUERY_EDITOR_COPY = {
   noQueriesMatch: (search: string) => `No queries match “${search}”`,
   actionsFor: (name: string) => `Actions for ${name}`,
   deleteQuery: 'Delete query',
+  deleteQueryDescription: "The query leaves the history. This can't be undone.",
 
   noTablesTitle: 'No tables yet',
   noTablesDescription: 'Create your first table to store your data.',

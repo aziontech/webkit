@@ -171,6 +171,8 @@ const en = {
     'Light and dark roles built from the primitives: surfaces, text, borders, status.',
   layerSemanticTitle: 'Semantic',
   layerSemanticText: 'Responsive bundles components use: type styles and the spacing rhythm.',
+  architectureFiles:
+    'The same values ship as Design Tokens JSON for design tools and native apps, in @aziontech/theme/tokens.',
   semanticColors: 'Semantic colors',
   primitivePalette: 'Primitive palette',
   primitivePaletteLead:
@@ -213,6 +215,24 @@ const en = {
   spacingScale: 'Numeric scale',
   iconsSearch: 'Search icons',
   iconsSize: 'Preview size',
+  iconsAction: 'On select',
+  iconsActions: {
+    class: 'Copy the class',
+    svg: 'Copy the SVG',
+    'download-svg': 'Download SVG',
+    'download-png': 'Download PNG (512px)'
+  },
+  iconsInk: 'Color of the interface and Azion icons',
+  iconsInks: {
+    text: 'Text color',
+    muted: 'Muted',
+    brand: 'Brand',
+    info: 'Info',
+    success: 'Success',
+    warning: 'Warning',
+    danger: 'Danger'
+  },
+  iconsFileFailed: 'Could not get the icon file. Try again.',
   iconsAzion: 'Azion',
   iconsAzionLead:
     "Azion's own products, the parts inside them, the platform, solutions and services.",
@@ -255,7 +275,6 @@ const en = {
   } as Record<string, string>,
   iconsEmpty: 'No icons match that search',
   iconsEmptyLead: 'Try another name or keyword.',
-  iconsCopy: 'Copy the class',
   assetsLead: 'The brand lockups, product illustrations and icons Azion UI ships.',
   brand: 'Brand',
   brandLead:
@@ -280,7 +299,7 @@ const en = {
   illustrationsLead:
     'Product scenes drawn as inline SVG and repainted from the theme. Pass the name to Illustration.',
   iconsLead:
-    'Every icon of @aziontech/icons, grouped as Azion products and platform, interface glyphs and third-party logos. Select one to copy it.',
+    'Every icon of @aziontech/icons, grouped as Azion products and platform, interface glyphs and third-party logos. Select one to copy its class, copy its SVG or download it as SVG or PNG.',
   brandOnDark: 'On dark',
   brandOnLight: 'On white',
   brandTreatments: 'One-color versions',
@@ -368,6 +387,8 @@ const en = {
     'Each version of Azion UI gets its notes here when it is published. Until then, the changelog on GitHub lists every change.',
   releasesChangelog: 'Read the changelog on GitHub',
   releasedOn: 'Released on {date}',
+  releasesPending: 'Not released yet',
+  releasesNext: 'Next version',
   demosOpen: 'Open the demo',
   demosCopyCommand: 'Copy the install command',
   demosConsole: 'Console',
@@ -498,8 +519,8 @@ const en = {
     },
     productUiReleases: {
       title: 'Releases',
-      summary: 'What changed in each version.',
-      lead: 'What changed in each version of Azion UI for the people who build with it: new, improved and fixed components, blocks, demos and patterns, newest first.'
+      summary: 'What is new in each version, who it affects and what to do.',
+      lead: 'What is new in each version of Azion UI, newest first. Each line says what changed, who it affects and what to do about it.'
     },
     templatesSlides: {
       title: 'Slide decks',

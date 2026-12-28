@@ -181,7 +181,7 @@ export default {
     docs: {
       description:
         'An exported composable returns read-only state: no reactive() object, no raw ref(), and ' +
-        'an explicit return type in TypeScript (see the azion-ui-composables rule shipped by `npx ' +
+        'an explicit return type in TypeScript (see the azion-ui-construction-standards rule shipped by `npx ' +
         '@aziontech/ui init`).'
     },
     schema: [],

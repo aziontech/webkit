@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_SPECS_DIR = resolve(SCRIPT_DIR, '../../../.specs')
-const EXEMPT = new Set(['_template.md'])
+const EXEMPT = new Set(['_template.md', '_constraints.md'])
 
 export function findDraftSpecs(specsDir = DEFAULT_SPECS_DIR) {
   return readdirSync(specsDir, { withFileTypes: true })

@@ -2,6 +2,9 @@ import { isInternal } from './lean-component-doc.mjs'
 
 const REPO_ONLY =
   /API_V6_GAPS|DECISIONS\.md|PATTERNS\.md|design sample|this repository|\bapps\/(?:demos|docs|visual)\b|\btest\/standards\b|\bdocs\/reviews\b/i
+const PENDING_BACKEND =
+  /\bAPI v6\b|\bpinned contract\b|\bnot (?:yet )?pinned\b|\bper the review\b|\bto confirm on\b/i
+const BACKEND_NOTE = new RegExp(`${PENDING_BACKEND.source}|\\bAPI v\\d+\\b|\\bv6\\b`, 'i')
 const RETIRED_LOOK =
   /\(transparent\)|\btransparent\b(?=[^.`]{0,30}`(?:Button|IconButton|CopyButton|Select)`)|\bkind `(?:primary|secondary|outlined?|transparent|text|ghost|danger|destructive)`/i
 const APP_SOURCE_PATH = /`src\/[\w./-]+`/g
@@ -65,6 +68,10 @@ export function checkGuidelineText(id, block, known) {
       errors.push(
         `${at}: names a decision id or a file that npm does not ship ("${text.slice(0, 80)}")`
       )
+    if (BACKEND_NOTE.test(text))
+      errors.push(
+        `${at}: names an API version or a backend that is still pending ("${excerpt(text, BACKEND_NOTE.exec(text).index)}"): document the block's own data, and keep the note in the contributor docs`
+      )
     const look = RETIRED_LOOK.exec(text)
     if (look) errors.push(`${at}: a look is a \`variant\` value: "${excerpt(text, look.index)}"`)
     if (section === 'Building blocks' && /^###\s/.test(text) && !BLOCK_HEADING.test(text))
@@ -106,10 +113,22 @@ export function checkBlockMetaText(id, block) {
   })
 }
 
+export function checkSourceText(id, block) {
+  const sources = Object.entries({ ...block.files, ...block.localSources })
+  return sources
+    .map(([file, text]) => [file, text, PENDING_BACKEND.exec(text)])
+    .filter(([, , note]) => note)
+    .map(
+      ([file, text, note]) =>
+        `blocks/${id}/${file}: names a backend that is still pending ("${excerpt(text, note.index)}")`
+    )
+}
+
 export function checkGuidelineTexts(blocks, exportKeys) {
   const known = knownNames(blocks, exportKeys)
   return Object.entries(blocks).flatMap(([id, block]) => [
     ...checkGuidelineText(id, block, known),
-    ...checkBlockMetaText(id, block)
+    ...checkBlockMetaText(id, block),
+    ...checkSourceText(id, block)
   ])
 }

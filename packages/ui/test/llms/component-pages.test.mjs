@@ -188,7 +188,7 @@ test('the lean filters keep a state or accessibility line the app must act on', 
     '- Visible focus: the `focus-ring-offset` theme utility.',
     '- Touch target: below 40 px; consumers should wrap it in a horizontal `Field`.'
   ].join('\n')
-  const keptA11y = leanSection['Accessibility (WCAG 2.1 AA)'](a11y)
+  const keptA11y = leanSection['Accessibility (WCAG 2.2 AA)'](a11y)
   assert.doesNotMatch(keptA11y, /Visible focus/)
   assert.match(keptA11y, /consumers should wrap/)
   assert.match(page('avatar-group'), /^- Overflow: when `max`/m)

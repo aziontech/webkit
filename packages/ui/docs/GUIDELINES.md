@@ -1,7 +1,7 @@
 # Guidelines — building and using `@aziontech/ui`
 
-> This is the short guide. The **complete styleguide** (every code standard in full
-> detail, with the gate that blocks each one) is [`STYLEGUIDE.md`](./STYLEGUIDE.md). The
+> This is the short guide. Every code standard in full detail is
+> `rules/azion-ui-construction-standards.md`, in the package. The
 > **end-to-end process map** (creation to release, adoption to enforcement) is
 > `contributing/docs/PROCESS.md` in the Azion UI repository.
 
@@ -13,7 +13,8 @@ One place to **see every pattern** you need, whether you are:
 
 Everything here is **enforced** (automatically, by lint / CI, or by mandatory review), so the
 pattern is the path of least resistance, not a checklist you have to remember. The full rules ship
-in `node_modules/@aziontech/ui/rules/`, and `npx @aziontech/ui init` copies them to `.agents/rules/`.
+in `node_modules/@aziontech/ui/rules/`, and `npx @aziontech/ui init` copies the ones for what your
+project builds to `.agents/rules/`.
 
 > **General vs. Azion UI.** The patterns in **Part A** are `scope: general`: they ship to your
 > project and apply to any Vue component. The rules that are `scope: ui` (spec-first
@@ -111,8 +112,8 @@ Each is a `scope: general` standard. Follow ✅, avoid ❌.
 | **data-testid**         | (none)                                                               | `:data-testid="testId"` → the component's own name                                                          |
 | **Deprecation**         | remove/rename silently                                               | `@deprecated` (name the replacement + version) → one major → remove                                         |
 
-Each pattern has its full rule in `node_modules/@aziontech/ui/rules/` (`azion-ui-v-model.md`,
-`azion-ui-props.md`, `azion-ui-composables.md`); `azion-ui-construction-standards.md` lists them all.
+The full text of all of them, with one complete component, is one rule:
+`node_modules/@aziontech/ui/rules/azion-ui-construction-standards.md`.
 
 ### Folder structure — one component, one folder
 

@@ -1,14 +1,26 @@
 <script setup lang="ts">
   import '@aziontech/icons/azionicons-color'
 
+  import ColorSwatchPicker from '@aziontech/ui/color-swatch-picker'
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item-root'
+  import Select from '@aziontech/ui/select'
   import Slider from '@aziontech/ui/slider'
+  import { toast } from '@aziontech/ui/toast'
   import assets from 'virtual:docs-assets'
+  import iconSvgs from 'virtual:docs-icon-svgs'
   import { computed, ref } from 'vue'
 
   import { format, messages } from '../lib/i18n'
+  import {
+    hexColor,
+    type IconAction,
+    PNG_SIZE,
+    pngFile,
+    saveFile,
+    standaloneSvg
+  } from '../lib/icon-files'
   import { copyValue } from '../lib/tokens'
   import type { IconAsset } from '../lib/types'
   import CategoryJump from './category-jump.vue'
@@ -17,6 +29,58 @@
   const t = messages
   const query = ref('')
   const size = ref(24)
+  const action = ref<IconAction>('class')
+  const ink = ref<keyof typeof t.iconsInks>('text')
+
+  const ACTIONS = (Object.keys(t.iconsActions) as IconAction[]).map((value) => ({
+    value,
+    label: t.iconsActions[value]
+  }))
+
+  const INKS = {
+    text: 'var(--text-default)',
+    muted: 'var(--text-muted)',
+    brand: 'var(--primary)',
+    info: 'var(--info-mark)',
+    success: 'var(--success-mark)',
+    warning: 'var(--warning-mark)',
+    danger: 'var(--danger-mark)'
+  }
+  const inkOptions = (Object.keys(INKS) as (keyof typeof INKS)[]).map((value) => ({
+    value,
+    label: t.iconsInks[value],
+    color: INKS[value]
+  }))
+
+  const actionIcon = computed(() =>
+    action.value.startsWith('download') ? 'az az-download' : 'az az-copy'
+  )
+
+  function prepare(icon: IconAsset) {
+    if (action.value !== 'class') iconSvgs[icon.category]?.().catch(() => {})
+  }
+
+  async function runAction(icon: IconAsset, event: MouseEvent) {
+    if (action.value === 'class') return copyValue(icon.class)
+    const glyph = (event.currentTarget as HTMLElement).querySelector('[data-docs-icon-glyph]')
+    const shown = glyph ? getComputedStyle(glyph).color : ''
+    try {
+      const source = (await iconSvgs[icon.category]?.())?.[icon.class]
+      if (!source) throw new Error(icon.class)
+      if (action.value === 'download-png') {
+        const svg = standaloneSvg(source, { size: PNG_SIZE, color: hexColor(shown) })
+        saveFile(`${icon.name}.png`, await pngFile(svg, PNG_SIZE))
+        return
+      }
+      const color = ink.value === 'text' ? '' : hexColor(shown)
+      const svg = standaloneSvg(source, { size: size.value, color })
+      if (action.value === 'download-svg')
+        saveFile(`${icon.name}.svg`, new Blob([svg], { type: 'image/svg+xml' }))
+      else await copyValue(svg, icon.name)
+    } catch {
+      toast.error(t.iconsFileFailed, { description: icon.name })
+    }
+  }
 
   const matches = (icon: IconAsset, q: string) =>
     !q || icon.name.includes(q) || icon.keywords.toLowerCase().includes(q)
@@ -100,7 +164,7 @@
         <Slider
           v-model="size"
           :min="12"
-          :max="64"
+          :max="96"
           :step="4"
           unit="px"
           :aria-label="t.iconsSize"
@@ -109,6 +173,21 @@
         <code class="w-12 shrink-0 text-end text-label-code-sm text-(--text-muted)"
           >{{ size }}px</code
         >
+      </div>
+      <ColorSwatchPicker
+        v-model="ink"
+        :options="inkOptions"
+        :aria-label="t.iconsInk"
+      />
+      <div class="w-full max-w-56">
+        <Select
+          v-model="action"
+          :options="ACTIONS"
+          :aria-label="t.iconsAction"
+        >
+          <Select.Trigger />
+          <Select.Content />
+        </Select>
       </div>
       <p
         class="text-body-sm text-(--text-muted)"
@@ -169,14 +248,16 @@
                   <Item
                     clickable
                     size="small"
-                    :title="`${icon.label} · ${format('{label}: {value}', { label: t.iconsCopy, value: icon.class })}`"
+                    :title="`${icon.label} · ${format('{label}: {value}', { label: t.iconsActions[action], value: icon.class })}`"
                     class="min-h-20 flex-col sm:min-h-24 justify-center gap-(--spacing-xs) rounded-none bg-(--bg-canvas) focus-visible:z-1 focus-visible:ring-inset focus-visible:ring-offset-0"
-                    @click="copyValue(icon.class)"
+                    @pointerenter="prepare(icon)"
+                    @focus="prepare(icon)"
+                    @click="runAction(icon, $event)"
                   >
                     <i
+                      data-docs-icon-glyph
                       :class="icon.class"
-                      class="text-(--text-default)"
-                      :style="{ fontSize: `${size}px` }"
+                      :style="{ fontSize: `${size}px`, color: INKS[ink] }"
                       aria-hidden="true"
                     />
                     <span
@@ -187,7 +268,8 @@
                     >
                     <span class="sr-only">{{ icon.class }}, {{ icon.label }}</span>
                     <i
-                      class="az az-copy absolute end-(--spacing-xs) top-(--spacing-xs) text-(--text-muted) opacity-0 transition-opacity duration-fast-02 group-hover/item:opacity-100 group-focus-visible/item:opacity-100 motion-reduce:transition-none"
+                      :class="actionIcon"
+                      class="absolute end-(--spacing-xs) top-(--spacing-xs) text-(--text-muted) opacity-0 transition-opacity duration-fast-02 group-hover/item:opacity-100 group-focus-visible/item:opacity-100 motion-reduce:transition-none"
                       aria-hidden="true"
                     />
                   </Item>

@@ -8,12 +8,12 @@
   import type { ChatMessageFeedbackValue } from '../injection-key'
   import { feedbackIcon } from '../lib/feedback-icon'
 
-  export type { ChatMessageFeedbackValue }
-
   defineOptions({
     name: 'ChatMessageFeedback',
     inheritAttrs: false
   })
+
+  export type { ChatMessageFeedbackValue }
 
   export interface ChatMessageFeedbackProps {
     /** The choice is being sent: the Feedback button shows a spinner and the page announcer says `Submitting feedback`. */

@@ -73,7 +73,7 @@ It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secr
 
 ### J. Confirmations and outcomes — `ConfirmDialog` (required)
 
-Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then marks the row revoked and emits `revoke`. Delete asks the same way, removes the row and emits `delete`. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then marks the row revoked and emits `revoke`. Delete asks the same way and emits `delete`. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -91,25 +91,28 @@ The block takes its tokens through props and emits every action; it fetches noth
 | `now`         | `Date`                         | The moment Status and the expiry hint count from; left out, the real time.                                                                                                                                                                                                            |
 | `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                                                                                                                                        |
 | `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                                       |
+| `deleting`    | `boolean`                      | The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes.                                                                                                                                                 |
+| `deleteError` | `string`                       | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
 | `labels`      | `PersonalTokensLabels`         | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key.                                                                                                                                                                                                     |
 
-| Event     | Payload                                                            | When                                                                     |
-| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `refresh` | `(event)`                                                          | Refresh.                                                                 |
-| `retry`   | `(event)`                                                          | Try again in the error alert.                                            |
-| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                          |
-| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row already reads Revoked.          |
-| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row is already gone from the table. |
+| Event     | Payload                                                            | When                                                                       |
+| --------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `refresh` | `(event)`                                                          | Refresh.                                                                   |
+| `retry`   | `(event)`                                                          | Try again in the error alert.                                              |
+| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                            |
+| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row already reads Revoked.            |
+| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row stays until your page removes it. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
-  import { createPersonalToken, usePersonalTokens } from '@/api'
+  import { createPersonalToken, deletePersonalToken, usePersonalTokens } from '@/api'
   import AccountPersonalTokens, {
     type PersonalTokensCreateValues,
-    type PersonalTokensSecret
+    type PersonalTokensSecret,
+    type PersonalTokensToken
   } from './account-personal-tokens.vue'
 
   const { data, pending, error, refresh } = usePersonalTokens()
@@ -123,6 +126,20 @@ To go live, render the block from a page that owns the requests and pass what th
     creating.value = false
     refresh()
   }
+
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, token: PersonalTokensToken) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await deletePersonalToken(token.id)
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete the token. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -135,7 +152,10 @@ To go live, render the block from a page that owns the requests and pass what th
     :now="new Date()"
     @refresh="refresh"
     @retry="refresh"
+    :deleting="deleting"
+    :delete-error="deleteError"
     @create="create"
+    @delete="onDelete"
   />
 </template>
 ```

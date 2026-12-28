@@ -37,17 +37,20 @@ import {
   DOCS_CONTENT,
   packageContent,
   readCatalog,
+  repoContent,
   RULES,
   SKILLS,
   THEME,
   walk
 } from './paths.ts'
-import { buildReleases, RELEASES_DIR } from './releases.ts'
+import { buildReleases, PENDING_NOTES_DIR, RELEASES_DIR } from './releases.ts'
 
 const INDEX = 'virtual:docs-index'
 const NAV = 'virtual:docs-nav'
 const TOKENS = 'virtual:docs-tokens'
 const ASSETS = 'virtual:docs-assets'
+const ICON_SVG_LOADERS = 'virtual:docs-icon-svgs'
+const ICON_SVGS = 'virtual:docs-icon-svgs:'
 const ASSET_LLMS = ['illustrations', 'brand-marks']
 const AREAS = 'virtual:docs-areas'
 const LOGOS = 'virtual:docs-logos'
@@ -87,25 +90,6 @@ const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
   { prefix: '/skills/', dir: SKILLS },
   { prefix: '/rules/', dir: RULES, only: RULE_FILE },
   { prefix: '/catalog/', dir: CATALOG_DIR, only: CATALOG_FILE }
-]
-
-const PROPOSALS: { route: string; file: string }[] = [
-  {
-    route: '/proposal/error-pages.html',
-    file: packageContent(AZION_UI, 'docs/reviews/error-page-alternatives.html')
-  },
-  {
-    route: '/proposal/date-picker.html',
-    file: packageContent(AZION_UI, 'docs/reviews/date-picker-proposal.html')
-  },
-  {
-    route: '/proposal/diagram.html',
-    file: packageContent(AZION_UI, 'docs/reviews/diagram-proposal.html')
-  },
-  {
-    route: '/proposal/date-picker-compact.html',
-    file: packageContent(AZION_UI, 'docs/reviews/date-picker-compact-proposal.html')
-  }
 ]
 
 const SITE_MARKDOWN = /^\/[a-z0-9][a-z0-9/._-]*\.(md|txt|json)$/
@@ -206,6 +190,18 @@ function examplesModule(dir: string): string {
   ].join('\n')
 }
 
+export function iconSvgs(category: string): Record<string, string> {
+  const drawings = repoContent('packages/icons/src/svg-raw/')
+  return Object.fromEntries(
+    buildAssets()
+      .icons.filter((icon) => icon.category === category)
+      .map(({ class: name, set, name: file }) => [
+        name,
+        readFileSync(join(drawings, set === 'color' ? 'az-color' : 'az', `${file}.svg`), 'utf8')
+      ])
+  )
+}
+
 const indexedBlocks = oncePerBuild(() => buildIndex().blocks)
 
 function blockStateFiles(dir: string): [name: string, file: string][] {
@@ -275,6 +271,7 @@ export function docsPlugin(): Plugin {
         id === NAV ||
         id === TOKENS ||
         id === ASSETS ||
+        id === ICON_SVG_LOADERS ||
         id === AREAS ||
         id === LOGOS ||
         id === LOADERS ||
@@ -283,6 +280,7 @@ export function docsPlugin(): Plugin {
         id === MARKDOWN_LOADERS ||
         id === LOGO_FILE_EXPORTS ||
         id === RELEASES ||
+        id.startsWith(ICON_SVGS) ||
         id.startsWith(COMPONENT) ||
         id.startsWith(EXAMPLES) ||
         id.startsWith(BLOCK) ||
@@ -330,6 +328,12 @@ export function docsPlugin(): Plugin {
         this.addWatchFile(packageContent(AZION_UI, 'catalog/assets/icons.json'))
         return `export default ${JSON.stringify(buildAssets())}`
       }
+      if (id === `\0${ICON_SVG_LOADERS}`) {
+        const categories = [...new Set(buildAssets().icons.map((icon) => icon.category))]
+        return `export default ${loaderMap(categories.map((name) => [name, importDefault(ICON_SVGS + name)]))}`
+      }
+      if (id.startsWith(`\0${ICON_SVGS}`))
+        return `export default ${JSON.stringify(iconSvgs(id.slice(ICON_SVGS.length + 1)))}`
       if (id === `\0${LOADERS}`) {
         this.addWatchFile(CATALOG)
         const { components } = buildIndex()
@@ -363,6 +367,7 @@ export function docsPlugin(): Plugin {
       if (id === `\0${LOGO_FILE_EXPORTS}`) return logoFileModule()
       if (id === `\0${RELEASES}`) {
         this.addWatchFile(RELEASES_DIR)
+        this.addWatchFile(PENDING_NOTES_DIR)
         return `export default ${JSON.stringify(await buildReleases())}`
       }
       if (id.startsWith(`\0${BLOCK_DOC}`)) {
@@ -391,12 +396,6 @@ export function docsPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = decodeURIComponent((req.url ?? '').split('?')[0])
-        const proposal = PROPOSALS.find((item) => item.route === url)
-        if (proposal && existsSync(proposal.file)) {
-          res.setHeader('Content-Type', contentType(proposal.file))
-          createReadStream(proposal.file).pipe(res)
-          return
-        }
         const text = SITE_MARKDOWN.test(url) ? siteMarkdown(url) : null
         if (text !== null) {
           res.setHeader('Content-Type', contentType(url))
@@ -442,10 +441,6 @@ export function docsPlugin(): Plugin {
       for (const [from, to, byHash] of redirectPages()) {
         mkdirSync(join(out, from), { recursive: true })
         writeFileSync(join(out, from, 'index.html'), redirectPage(to, byHash))
-      }
-      if (process.env.DOCS_PROPOSALS !== '1') return
-      for (const { route, file } of PROPOSALS) {
-        if (existsSync(file)) cpSync(file, join(out, route))
       }
     }
   }

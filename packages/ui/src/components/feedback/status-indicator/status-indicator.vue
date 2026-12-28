@@ -6,14 +6,14 @@
   import type { Severity } from '../../../utils/severity'
   import Spinner from '../../feedback/spinner/spinner.vue'
 
-  export type { Severity } from '../../../utils/severity'
-
-  export type StatusIndicatorSeverity = Severity
-
   defineOptions({
     name: 'StatusIndicator',
     inheritAttrs: false
   })
+
+  export type { Severity } from '../../../utils/severity'
+
+  export type StatusIndicatorSeverity = Severity
 
   export interface StatusIndicatorProps {
     /** Severity token driving the status dot color. */

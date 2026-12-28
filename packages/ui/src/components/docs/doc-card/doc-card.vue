@@ -39,11 +39,6 @@
     linkLabel: ''
   })
 
-  const attrs = useAttrs()
-  const { t } = useTranslate({ common: en.common })
-
-  const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-card')
-
   const slots = defineSlots<{
     /** Card copy. */
     default(): unknown
@@ -52,6 +47,11 @@
     /** Controls at the foot of the card, such as a CopyPromptButton. With them the card is a block and its title is the link, stretched over the rest of the card. */
     actions(): unknown
   }>()
+
+  const attrs = useAttrs()
+  const { t } = useTranslate({ common: en.common })
+
+  const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-card')
 
   const isLink = computed(() => safeHref(props.href) !== null)
 

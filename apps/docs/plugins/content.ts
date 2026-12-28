@@ -672,10 +672,11 @@ export function dropToolingSections(source: string): string {
 }
 
 export async function renderMarkdownFile(
-  file: string
+  file: string,
+  text = readFileSync(file, 'utf8')
 ): Promise<{ parts: DocPart[]; title: string; toc: DocHeading[] }> {
   const md = await markdown(file, { headingIds: true, linkNames: true })
-  const source = stripFrontMatter(readFileSync(file, 'utf8'))
+  const source = stripFrontMatter(text)
   const title = /^#\s+(.+)$/m.exec(source)?.[1]?.trim() ?? basename(file, '.md')
   const body = dropToolingSections(source.replace(/^#\s+.+\n/m, ''))
   const parts = markdownParts(md, body)

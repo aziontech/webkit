@@ -13,6 +13,7 @@ import CreateTeam from '../../../../blocks/account/account-team-permissions/vari
 import EditTeam from '../../../../blocks/account/account-team-permissions/variants/edit-team.vue'
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -139,9 +140,24 @@ describe('account-team-permissions', () => {
     })
     await fireEvent.click(buttonByText('Delete team', confirm))
     expect(view.emitted<unknown[]>('delete')![0][1]).toMatchObject({ id: 'team-5' })
+    await view.rerender({ teams: sampleTeams.filter((team) => team.id !== 'team-5') })
     await waitFor(() => expect(view.container.textContent).not.toContain('Contractors'))
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
+  })
+
+  it('keeps the row until the server confirms the delete, and shows why it was refused', async () => {
+    const view = renderPage()
+    await expectDeleteWaits({
+      view,
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name: /Actions for Contractors/ }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete' }))
+      },
+      confirm: 'Delete team',
+      listed: () => view.container.textContent!.includes('Contractors'),
+      removed: { teams: sampleTeams.filter((team) => team.id !== 'team-5') }
+    })
   })
 
   it('shows the error message with Try again in place of the table', async () => {
@@ -182,8 +198,8 @@ describe('account-team-permissions#CreateTeam', () => {
 
   it('makes Edit imply View and marks a partly checked group as mixed', async () => {
     const view = render(CreateTeam)
-    const editFirewall = view.getByRole('checkbox', { name: 'Edit firewall' })
-    const viewFirewall = view.getByRole('checkbox', { name: 'View firewall' })
+    const editFirewall = view.getByRole('checkbox', { name: 'Edit Firewall' })
+    const viewFirewall = view.getByRole('checkbox', { name: 'View Firewall' })
     await fireEvent.click(editFirewall)
     await waitFor(() => expect(viewFirewall).toBeChecked())
     await fireEvent.click(viewFirewall)
@@ -228,7 +244,7 @@ describe('account/account-team-permissions EditTeam', () => {
     expect((view.getByLabelText(/^Name\b/) as HTMLInputElement).value).toBe('Developers')
     expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
     expect(view.queryByRole('button', { name: 'Save' })).toBeNull()
-    expect(view.getByRole('checkbox', { name: 'Edit applications' })).toBeChecked()
+    expect(view.getByRole('checkbox', { name: 'Edit Applications' })).toBeChecked()
   })
 
   it('opens an API record with extra keys and any order as saved, and keeps a permission it does not know', async () => {

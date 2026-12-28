@@ -24,12 +24,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-    leading(): unknown
-    trailing(): unknown
-  }>()
-
   export interface CommandItemProps {
     /** Identifier emitted on the root `select` event when this item is activated. */
     value: CommandItemValue
@@ -55,6 +49,12 @@
     page: '',
     shortcut: ''
   })
+
+  defineSlots<{
+    default(): unknown
+    leading(): unknown
+    trailing(): unknown
+  }>()
 
   const attrs = useAttrs()
   const ctx = useCommandContext()

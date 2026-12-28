@@ -10,16 +10,16 @@
   import Tag from '../../../content/tag/tag.vue'
   import { useSidebarMenuTip } from '../composables/use-sidebar-menu-tip'
 
+  defineOptions({
+    name: 'SidebarMenuItem',
+    inheritAttrs: false
+  })
+
   /** Status colour of the trailing Tag. */
   export type SidebarMenuItemTagSeverity = Severity
 
   /** Brand look of the trailing Tag. */
   export type SidebarMenuItemTagVariant = 'primary' | 'accent'
-
-  defineOptions({
-    name: 'SidebarMenuItem',
-    inheritAttrs: false
-  })
 
   export interface SidebarMenuItemProps {
     /** Visible label of the row. */

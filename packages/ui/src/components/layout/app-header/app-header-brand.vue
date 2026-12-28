@@ -50,7 +50,7 @@
     'flex shrink-0 items-center ' +
     'data-[label]:gap-(--spacing-xs) ' +
     '[&_svg]:block [&_svg]:h-[18px] [&_svg]:w-auto [&_svg]:max-w-full ' +
-    'data-[link]:min-h-(--height-bar-sm) data-[link]:self-center data-[link]:rounded-(--shape-control) data-[link]:transition-opacity data-[link]:duration-fast-02 ' +
+    'data-[link]:min-h-(--height-bar-sm) data-[link]:min-w-6 data-[link]:self-center data-[link]:rounded-(--shape-control) data-[link]:transition-opacity data-[link]:duration-fast-02 ' +
     'data-[link]:ease-productive-entrance ' +
     'data-[link]:hover:opacity-80 data-[link]:focus-ring ' +
     'data-[link]:focus-visible:ring-offset-2 data-[link]:focus-visible:ring-offset-(--bg-surface) ' +

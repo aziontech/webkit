@@ -15,7 +15,7 @@ import {
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_SPECS_DIR = resolve(SCRIPT_DIR, '../../../.specs')
-const EXEMPT = new Set(['_template.md'])
+const EXEMPT = new Set(['_template.md', '_constraints.md'])
 
 export function checkSpecTemplates(specsDir = DEFAULT_SPECS_DIR) {
   const findings = []

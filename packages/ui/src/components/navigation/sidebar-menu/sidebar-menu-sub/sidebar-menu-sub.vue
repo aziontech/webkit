@@ -21,11 +21,12 @@
 
   /** Controlled open state. Use with v-model:open; while unbound the sub starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
-  const openBinding = computed<boolean | undefined>(() => openModel.value)
 
   defineSlots<{
     default(): unknown
   }>()
+
+  const openBinding = computed<boolean | undefined>(() => openModel.value)
 
   const ctx = useSidebarMenuContext()
   const parentSub = inject(SidebarMenuSubInjectionKey, null)

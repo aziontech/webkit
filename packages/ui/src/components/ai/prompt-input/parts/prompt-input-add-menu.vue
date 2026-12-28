@@ -42,12 +42,12 @@
 
   const props = defineProps<Props>()
 
-  const model = defineModel<string[]>({ required: true })
-
   const emit = defineEmits<{
     files: [event: Event, files: File[]]
     browse: [event: MouseEvent | KeyboardEvent]
   }>()
+
+  const model = defineModel<string[]>({ required: true })
 
   const { focus } = usePromptInputContext()
   const cameraEl = ref<HTMLInputElement | null>(null)

@@ -11,12 +11,12 @@
   import { artifactCanvasIcon } from './lib/artifact-canvas-icon'
   import ArtifactCanvasActions from './parts/artifact-canvas-actions.vue'
 
-  export type ArtifactCanvasType = 'code' | 'table' | 'document'
-
   defineOptions({
     name: 'ArtifactCanvas',
     inheritAttrs: false
   })
+
+  export type ArtifactCanvasType = 'code' | 'table' | 'document'
 
   export interface ArtifactCanvasProps {
     /** File name or title of the artifact (`top-orders.sql`); names the panel. */
@@ -44,14 +44,14 @@
     streaming: false
   })
 
-  const version = defineModel<number>('version', { default: 0 })
-
   const emit = defineEmits<{
     /** Close was pressed, or Escape inside the panel that no inner control handled. */
     close: [event: MouseEvent | KeyboardEvent]
     /** Copy put the text on the clipboard; the payload is the copied text. */
     copy: [event: MouseEvent, value: string]
   }>()
+
+  const version = defineModel<number>('version', { default: 0 })
 
   const slots = defineSlots<{
     /** The artifact of the version shown: a `CodeBlock`, a `DataTable`, prose. Scrolls inside. */

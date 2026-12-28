@@ -20,6 +20,7 @@ export {
   searchComponents,
   searchDemos,
   suggestComponent,
-  validateUsage
+  validateUsage,
+  whatsNew
 } from './queries.js'
 export { checkGenerativeTree, getGenerativeCatalog } from './queries/generative.js'

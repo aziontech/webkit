@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+
 import { chromium } from 'playwright'
 
 import { probeScript } from './lib/shell-probes.mjs'
@@ -298,6 +300,30 @@ await check('icon names break only at hyphens', DESKTOP, async (page, open) => {
   )
   if (bad.length) return `split mid-word: ${bad.slice(0, 3).join(', ')}`
 })
+
+await check(
+  'an icon downloads as an SVG in the chosen color and as a PNG',
+  DESKTOP,
+  async (page, open) => {
+    await open('/foundations/icons')
+    const save = async (action) => {
+      await page.getByRole('combobox', { name: 'On select' }).click()
+      await page.getByRole('option', { name: action }).click()
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.locator('main li button').first().click()
+      ])
+      return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) }
+    }
+    await page.getByRole('radio', { name: 'Brand' }).check({ force: true })
+    const svg = await save('Download SVG')
+    if (!svg.name.endsWith('.svg') || !/fill="#[0-9a-f]{6}"/.test(svg.bytes.toString()))
+      return `SVG ${svg.name}: ${svg.bytes.toString().slice(0, 120)}`
+    const png = await save('Download PNG')
+    if (!png.name.endsWith('.png') || png.bytes.readUInt32BE(16) !== 512)
+      return `PNG ${png.name}, ${png.bytes.length} bytes`
+  }
+)
 
 await check(
   'code in a phone table breaks only at hyphens',

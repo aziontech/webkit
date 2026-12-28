@@ -7,10 +7,6 @@
   import { safeHref } from '../../../utils/safe-href'
   import Tag, { type TagSeverity, type TagVariant } from '../tag/tag.vue'
 
-  const ThirdPartyLogo = defineAsyncComponent(
-    () => import('../third-party-logo/third-party-logo.vue')
-  )
-
   defineOptions({
     name: 'IntegrationCard',
     inheritAttrs: false
@@ -74,6 +70,10 @@
     /** One action at the end of the tile, above the stretched title target. */
     actions(): unknown
   }>()
+
+  const ThirdPartyLogo = defineAsyncComponent(
+    () => import('../third-party-logo/third-party-logo.vue')
+  )
 
   const attrs = useAttrs()
   const slots = useSlots()

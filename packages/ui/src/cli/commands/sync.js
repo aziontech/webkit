@@ -1,12 +1,16 @@
 import { applyPlan } from '../apply.js'
-import { ORPHAN_HINT, planSync, resolveBundleRoot } from '../sync.js'
+import { surfacesFlag, surfacesLine } from '../surfaces.js'
+import { leftoverHint, planSync, resolveBundleRoot } from '../sync.js'
 import { err, out } from './output.js'
 
 const SYNC_LABELS = {
   missing: 'COPY  ',
   stale: 'UPDATE',
   'unstamped-identical': 'STAMP ',
-  orphan: 'ORPHAN'
+  orphan: 'ORPHAN',
+  retired: 'DELETE',
+  unused: 'DELETE',
+  kept: 'KEEP  '
 }
 
 function syncLabel(state, forced) {
@@ -20,8 +24,10 @@ function printSyncTable(plan) {
     if (!entry.action) continue
     acted += 1
     const forced = entry.action.forced === true
-    const hint = entry.state === 'orphan' ? ` — ${ORPHAN_HINT}` : ''
-    out(`${syncLabel(entry.state, forced)} ${entry.path} (${entry.state})${hint}\n`)
+    const hint = leftoverHint(entry.state)
+    out(
+      `${syncLabel(entry.state, forced)} ${entry.path} (${entry.state})${hint ? ` — ${hint}` : ''}\n`
+    )
   }
   for (const [name, fragment] of [
     ['AGENTS.md', plan.fragment],
@@ -48,6 +54,7 @@ function printSourceRoot(bundleRoot, json) {
 function printSyncJson(plan) {
   const report = {
     drift: plan.drift,
+    surfaces: plan.surfaces,
     fragment: plan.fragment.state,
     entries: plan.entries.map((e) => ({
       rel: e.rel,
@@ -63,19 +70,19 @@ function printSyncText(plan, bundleRoot, applyNothing) {
   const owner =
     bundleRoot.kind === 'ancestor' ? ' (the repository root that owns the agent files)' : ''
   out(
-    `\n@aziontech/ui sync${applyNothing ? ' (no changes applied)' : ''}\nproject: ${bundleRoot.dir}${owner}\n\n`
+    `\n@aziontech/ui sync${applyNothing ? ' (no changes applied)' : ''}\nproject: ${bundleRoot.dir}${owner}\n${surfacesLine(plan.surfaces)}\n\n`
   )
   printSyncTable(plan)
 }
 
-function syncBundle(appDir, { check, dryRun, force, json, claude }) {
+function syncBundle(appDir, { check, dryRun, force, json, claude, surfaces }) {
   const applyNothing = check || dryRun
   const bundleRoot = resolveBundleRoot(appDir)
   if (bundleRoot.kind === 'source') {
     printSourceRoot(bundleRoot, json)
     return 0
   }
-  const plan = planSync(bundleRoot.dir, claude ? { force, claude } : { force })
+  const plan = planSync(bundleRoot.dir, claude ? { force, claude, surfaces } : { force, surfaces })
   if (json) printSyncJson(plan)
   else printSyncText(plan, bundleRoot, applyNothing)
   if (!applyNothing) applyPlan(bundleRoot.dir, plan.actions)
@@ -83,8 +90,13 @@ function syncBundle(appDir, { check, dryRun, force, json, claude }) {
 }
 
 export function runSync(appDir, options) {
+  const { surfaces, error: problem } = surfacesFlag(options)
+  if (problem) {
+    err(problem)
+    return 2
+  }
   try {
-    return syncBundle(appDir, options)
+    return syncBundle(appDir, { ...options, surfaces })
   } catch (error) {
     err(`${error?.message || error}\n`)
     return 2

@@ -60,6 +60,12 @@ describe('Tabs', () => {
   })
 
   describe('composition', () => {
+    it('marks the root with data-tabs-root only', () => {
+      const root = render(Tree).container.querySelector('[data-slot="tabs"]')
+      expect(root).toHaveAttribute('data-tabs-root')
+      expect(root).not.toHaveAttribute('data-tab-view-root')
+    })
+
     it('emits nothing when the active trigger of a controlled root unmounts', async () => {
       const onUpdate = vi.fn()
       const shown = ref(true)

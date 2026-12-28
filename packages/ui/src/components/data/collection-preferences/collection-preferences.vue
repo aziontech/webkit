@@ -27,6 +27,8 @@
   import { TableInjectionKey } from '../table/injection-key'
   import { applyToTable, moveColumn, seedColumns, tableColumns } from './lib/table-columns'
 
+  defineOptions({ name: 'CollectionPreferences', inheritAttrs: false })
+
   export type {
     CollectionColumnPreference,
     CollectionDensity,
@@ -48,8 +50,6 @@
     locked?: boolean
   }
 
-  defineOptions({ name: 'CollectionPreferences', inheritAttrs: false })
-
   /** Overlay the panel opens in. */
   export type CollectionPreferencesContainer = 'dialog' | 'drawer'
 
@@ -70,6 +70,8 @@
     defaultOpen?: boolean
   }
 
+  type SwitchSection = 'wrap-lines' | 'striped'
+
   const props = withDefaults(defineProps<CollectionPreferencesProps>(), {
     columns: () => [],
     pageSizeOptions: () => [],
@@ -80,23 +82,24 @@
     defaultOpen: false
   })
 
-  /** Whether the panel is open. Supports v-model:open; omit for uncontrolled, seeded by defaultOpen. */
-  const openModel = defineModel<boolean>('open', { default: undefined as never })
-  const { open } = useOpenState(openModel, { defaultOpen: props.defaultOpen, disabled: false })
-  /** The saved preferences. Supports v-model:preferences; changes apply on Confirm. */
-  const preferences = defineModel<CollectionPreferencesValue>('preferences', {
-    default: () => ({})
-  })
-
   const emit = defineEmits<{
     confirm: [event: MouseEvent, value: CollectionPreferencesValue]
     cancel: [event: MouseEvent]
   }>()
 
+  /** Whether the panel is open. Supports v-model:open; omit for uncontrolled, seeded by defaultOpen. */
+  const openModel = defineModel<boolean>('open', { default: undefined as never })
+  /** The saved preferences. Supports v-model:preferences; changes apply on Confirm. */
+  const preferences = defineModel<CollectionPreferencesValue>('preferences', {
+    default: () => ({})
+  })
+
   defineSlots<{
     /** Replaces the default trigger button; receives an open function. */
     trigger(props: { open: () => void }): unknown
   }>()
+
+  const { open } = useOpenState(openModel, { defaultOpen: props.defaultOpen, disabled: false })
 
   const attrs = useAttrs()
   const { t } = useTranslate({ collectionPreferences: en.collectionPreferences })
@@ -179,8 +182,6 @@
       ;(button ?? row?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)'))?.focus()
     })
   }
-
-  type SwitchSection = 'wrap-lines' | 'striped'
   const SWITCH_TEXT = {
     'wrap-lines': ['collectionPreferences.wrapLines', 'collectionPreferences.wrapLinesDescription'],
     striped: ['collectionPreferences.striped', 'collectionPreferences.stripedDescription']

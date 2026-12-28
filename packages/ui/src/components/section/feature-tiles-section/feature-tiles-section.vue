@@ -13,10 +13,6 @@
     inheritAttrs: false
   })
 
-  const ConsoleMockup = defineAsyncComponent(
-    () => import('../../content/console-mockup/console-mockup.vue')
-  )
-
   /** Layout of the grid. */
   export type FeatureTilesSectionVariant = 'artwork' | 'illustrated'
 
@@ -62,6 +58,10 @@
     description: '',
     tiles: () => []
   })
+
+  const ConsoleMockup = defineAsyncComponent(
+    () => import('../../content/console-mockup/console-mockup.vue')
+  )
 
   const attrs = useAttrs()
 

@@ -21,12 +21,13 @@ export const REPO_CONTENT = [
   'rules/',
   'contributing/docs/BUILD_GUIDE.md',
   'assets/fonts/proto-mono/',
+  'packages/icons/src/svg-raw/',
   'apps/demos/dist-docs/',
   'apps/demos/flows.json',
-  'apps/demos/src/pages/'
+  'apps/demos/src/pages/',
+  'release-notes/',
+  'scripts/lib/release-note-files.mjs'
 ] as const
-
-export const UNSHIPPED_PACKAGE_CONTENT = ['docs/reviews/'] as const
 
 export function repoContent(path: string): string {
   if (!REPO_CONTENT.some((entry) => path === entry || path.startsWith(entry)))
@@ -62,9 +63,7 @@ function shipped(root: string, path: string): boolean {
 }
 
 export function packageContent(root: string, path: string): string {
-  const unshipped =
-    root === AZION_UI && UNSHIPPED_PACKAGE_CONTENT.some((entry) => path.startsWith(entry))
-  if (!unshipped && !shipped(root, path))
+  if (!shipped(root, path))
     throw new Error(`${path} is not in the files ${root}/package.json ships`)
   return join(root, path)
 }

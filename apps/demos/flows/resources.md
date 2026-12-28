@@ -80,5 +80,5 @@ Rename the service, edit its domains or turn it off, then save. Delete asks you 
 
 - Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.
 - `src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.
-- `src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.
+- `src/lib/deploy-run.ts` waits six seconds and always succeeds. Replace `requestDeploy` with your deploy request; it must reject when the deploy fails.
 - The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and `src/lib/services.ts` holds the three services with their domains, bindings and settings.

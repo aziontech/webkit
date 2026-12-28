@@ -10,14 +10,14 @@
   import PaginationDescription from './pagination-description/pagination-description.vue'
   import PaginationPageSize from './pagination-page-size/pagination-page-size.vue'
 
-  type PageFit = 'both' | 'wide' | 'narrow'
-  type PageItem = { type: 'page' | 'more'; value: number; key: string; fit: PageFit }
-  type PageWindow = { pages: number[]; moreStart: boolean; moreEnd: boolean }
-
   defineOptions({
     name: 'Pagination',
     inheritAttrs: false
   })
+
+  type PageFit = 'both' | 'wide' | 'narrow'
+  type PageItem = { type: 'page' | 'more'; value: number; key: string; fit: PageFit }
+  type PageWindow = { pages: number[]; moreStart: boolean; moreEnd: boolean }
 
   export interface PaginationProps {
     /** Total item count. When set, the Pagination runs in data-driven mode and renders its own controls. */

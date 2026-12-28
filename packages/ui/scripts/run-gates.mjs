@@ -112,13 +112,23 @@ export const GATES = [
     steps: [['node', 'scripts/check-cited-names.mjs']]
   },
   {
+    id: 'reading-list',
+    label: 'Every kind of piece says what its ui-craft review reads',
+    steps: [['node', 'scripts/check-reading-list.mjs']]
+  },
+  {
+    id: 'release-note',
+    label: 'A feat, a fix or a breaking change of a package carries its release note',
+    steps: [['node', 'scripts/check-release-note.mjs']]
+  },
+  {
     id: 'spec-status',
     label: 'No draft spec',
     steps: [['node', 'scripts/check-spec-status.mjs']]
   },
   {
     id: 'spec-integrity',
-    label: 'Spec integrity (status, checksum)',
+    label: 'Spec integrity (status, constraints link, no history, checksum)',
     steps: [['node', 'scripts/check-spec-integrity.mjs']]
   },
   {
@@ -196,6 +206,11 @@ export const GATES = [
     label:
       'Extension points (CODE_QUALITY.md 3.5): data-slot, exported props types and context; the baseline only shrinks',
     steps: [['node', 'scripts/check-extension.mjs']]
+  },
+  {
+    id: 'script-order',
+    label: '<script setup> sections in the order of component-structure.md (no baseline)',
+    steps: [['node', 'scripts/check-script-order.mjs']]
   },
   {
     id: 'slot-reading',

@@ -5,12 +5,12 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
 
-  export type OtpInputMode = 'numeric' | 'alphanumeric'
-
   defineOptions({
     name: 'OtpInput',
     inheritAttrs: false
   })
+
+  export type OtpInputMode = 'numeric' | 'alphanumeric'
 
   export interface OtpInputProps {
     /** How many characters the code has; one box each. */
@@ -28,6 +28,7 @@
     /** Focus the field on mount, for a screen whose only task is the code. */
     autofocus?: boolean
   }
+
   const props = withDefaults(defineProps<OtpInputProps>(), {
     length: 6,
     mode: 'numeric',
@@ -162,10 +163,6 @@
     if (props.autofocus && !isDisabled.value) inputEl.value?.focus()
   })
 
-  defineExpose({
-    focus: () => inputEl.value?.focus()
-  })
-
   const BOX_CLASS =
     'pointer-events-none flex h-(--height-control-lg) w-(--height-control-lg) min-w-6 shrink grow items-center justify-center rounded-(--shape-control) border border-(--border-input) ' +
     'bg-(--bg-surface) text-label-lg ' +
@@ -178,6 +175,10 @@
   const INPUT_CLASS =
     'absolute inset-0 z-(--z-control) h-full w-full cursor-text appearance-none border-0 bg-transparent p-0 text-transparent caret-transparent ' +
     'pointer-coarse:text-body-md outline-none selection:bg-transparent disabled:cursor-not-allowed'
+
+  defineExpose({
+    focus: () => inputEl.value?.focus()
+  })
 </script>
 
 <template>

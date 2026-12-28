@@ -118,6 +118,13 @@ function renameProp(attrs, oldProp, rule, onManual) {
   return out
 }
 
+const ATTRIBUTE = /\s+([^\s=/>"']+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g
+
+function dropProp(attrs, prop) {
+  const names = new Set([prop, kebab(prop)].flatMap((name) => [name, `:${name}`, `v-bind:${name}`]))
+  return attrs.replace(ATTRIBUTE, (all, name) => (names.has(name) ? '' : all))
+}
+
 export function renameAttributes(attrs, rules, onManual = () => {}) {
   let out = attrs
   for (const [oldProp, ruleSpec] of Object.entries(rules)) {
@@ -127,7 +134,8 @@ export function renameAttributes(attrs, rules, onManual = () => {}) {
       continue
     }
     const rule = typeof ruleSpec === 'string' ? { to: ruleSpec } : ruleSpec
-    if (!rule.removed) out = renameProp(out, oldProp, rule, onManual)
+    if (rule.drop) out = dropProp(out, oldProp)
+    else if (!rule.removed) out = renameProp(out, oldProp, rule, onManual)
   }
   return out
 }

@@ -36,7 +36,7 @@ An outlined medium Delete `Button` with the trash icon beside the filter acts on
 
 ### D. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The `edit/edit-delete-dialog` pattern adapted to a selection: a medium `ConfirmDialog` whose trigger is the Delete (n) button, titled with the count (`Delete 3 applications`, `Delete application` for one). The body stacks the warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence that lists the selected names, and the typed confirmation from `ConfirmDialog` `confirmation-phrase`: one application asks for its name, several ask for `delete` (a list of names cannot be retyped, so the confirmation is the verb), matched exactly and case-sensitive. The actions are Cancel and a danger `Delete applications` that enables only once the text matches; confirming removes the selected items and clears the selection. The typed word resets each time the dialog opens.
+The `edit/edit-delete-dialog` pattern adapted to a selection: a medium `ConfirmDialog` whose trigger is the Delete (n) button, titled with the count (`Delete 3 applications`, `Delete application` for one). The body stacks the warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence that lists the selected names, and the typed confirmation from `ConfirmDialog` `confirmation-phrase`: one application asks for its name, several ask for `delete` (a list of names cannot be retyped, so the confirmation is the verb), matched exactly and case-sensitive. The actions are Cancel and a danger `Delete applications` that enables only once the text matches; confirming emits `delete` and the cards stay. The dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or your page takes the applications out of its data, and shows `deleteError` in a danger `Alert` so the person can try again. Closing after a delete clears the selection. The typed word resets each time the dialog opens.
 
 ### E. Columns and View settings — `CollectionControls` `preferences-type="menus"` (required)
 
@@ -75,6 +75,8 @@ The block takes its records through props and emits every action; it fetches not
 | `error`           | `string`                  | Why the load failed, shown in the danger `Alert` with Try again that replaces the cards.                                                     |
 | `defaultText`     | `string`                  | Search text the filter starts with, shown as a free-text token.                                                                              |
 | `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it.                                            |
+| `deleting`        | `boolean`                 | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.              |
+| `deleteError`     | `string`                  | Why the delete was refused, shown in the dialog, which stays open for another try.                                                           |
 | `labels`          | `CardViewLabels`          | Copy that replaces the English defaults, key by key.                                                                                         |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
@@ -83,17 +85,31 @@ Each `CardViewApplication` may carry `framework`, the preset it builds with (`ne
 | -------- | ----------------------- | --------------------------------------------------------------------------------- |
 | `create` | `(event)`               | Create application, in the heading, or in the empty card while the list is empty. |
 | `retry`  | `(event)`               | Try again in the error alert.                                                     |
-| `delete` | `(event, applications)` | The delete dialog was confirmed; the selected cards are already gone from view.   |
+| `delete` | `(event, applications)` | The delete dialog was confirmed; the cards stay until your page removes them.     |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
-  import { useApplications } from '@/api'
-  import ViewCard from './view-card.vue'
+  import { ref } from 'vue'
+  import { deleteApplications, useApplications } from '@/api'
+  import ViewCard, { type CardViewApplication } from './view-card.vue'
 
   const { data, pending, error, refresh } = useApplications()
   const loadError = "Could not load the applications. Check your connection and retry."
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, applications: CardViewApplication[]) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await deleteApplications(applications.map((item) => item.id))
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete the applications. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -101,7 +117,10 @@ To go live, render the block from a page that owns the request and pass what it 
     :applications="data ?? []"
     :loading="pending"
     :error="error ? loadError : ''"
+    :deleting="deleting"
+    :delete-error="deleteError"
     @retry="refresh"
+    @delete="onDelete"
   />
 </template>
 ```

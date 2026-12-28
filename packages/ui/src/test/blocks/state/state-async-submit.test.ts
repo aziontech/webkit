@@ -1,17 +1,18 @@
 import '../../reflow.css'
 
 import { cleanup, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
+import { computed, defineComponent, h, nextTick } from 'vue'
 
 import {
-  asyncSubmitServiceLabels,
-  createAsyncSubmitRun
-} from '../../../../blocks/state/state-async-submit/async-submit-run'
+  asyncSubmitRunMessages,
+  type AsyncSubmitRunMessagesOptions
+} from '../../../../blocks/state/state-async-submit/async-submit-messages'
 import AsyncSubmit from '../../../../blocks/state/state-async-submit/state-async-submit.vue'
 import AsyncSubmitFailed from '../../../../blocks/state/state-async-submit/variants/error.vue'
 import AsyncSubmitSucceeded from '../../../../blocks/state/state-async-submit/variants/success.vue'
-import { toastStore } from '../../../components/feedback/toast'
+import { toast, toastStore } from '../../../components/feedback/toast'
 import { useAsyncRun } from '../../../composables/use-async-run'
 import { useToastRegion } from '../../toast-region'
 
@@ -105,93 +106,154 @@ describe('state/state-async-submit with no service', () => {
 })
 
 describe('state/state-async-submit run', () => {
-  const service = {
-    id: 'svc-1',
-    name: 'storefront',
-    scope: 'acme',
-    domain: 'storefront.example.com'
-  }
-  const runToast = () => toastStore.toasts.find((entry) => entry.id === 'async-submit-run')
-  const answer = (outcome: 'success' | 'error') => () =>
-    new Promise<'success' | 'error'>((resolve) => setTimeout(() => resolve(outcome), 6000))
+  let sequence = 0
+  let id = ''
+  const service = { name: 'storefront', scope: 'acme', domain: 'storefront.example.com' }
+  const toastOf = (toastId: string) => toastStore.toasts.find((entry) => entry.id === toastId)
+  const answer = (error?: string) => () =>
+    new Promise<void>((resolve, reject) =>
+      setTimeout(() => (error ? reject(new Error(error)) : resolve()), 6000)
+    )
+
+  const deploy = (
+    work: () => Promise<unknown>,
+    onEdit = vi.fn(),
+    options: Partial<AsyncSubmitRunMessagesOptions> = {}
+  ) =>
+    useAsyncRun().startRun(
+      {
+        id,
+        kind: 'deploy',
+        label: service.name,
+        ...asyncSubmitRunMessages(service, { domain: service.domain, ...options }),
+        onEdit
+      },
+      work
+    )
+
+  const BoundPage = defineComponent({
+    setup() {
+      const { getRun } = useAsyncRun()
+      const run = computed(() => getRun(id))
+      return () =>
+        h(AsyncSubmit, {
+          showToasts: false,
+          service,
+          loading: run.value?.status === 'running',
+          error: run.value?.status === 'failed' ? run.value.error : '',
+          deployment:
+            run.value?.status === 'succeeded'
+              ? { domain: service.domain, attempts: run.value.attempt }
+              : undefined
+        })
+    }
+  })
+
+  beforeEach(() => {
+    sequence += 1
+    id = `deploy-svc-${sequence}`
+  })
 
   afterEach(() => {
     vi.useRealTimers()
+    toast.dismiss(id)
+    toast.dismiss('async-submit-run')
   })
 
   it('reports progress, then the live outcome with Edit and Redeploy', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    const onLive = vi.fn()
-    const onEdit = vi.fn()
-    const deploy = createAsyncSubmitRun({ outcome: answer('success'), onLive, onEdit })
+    const { getRun } = useAsyncRun()
+    const onEdit = vi.fn(() => expect(toastOf(id)).toBeUndefined())
+    const markLive = vi.fn(() => expect(toastOf(id)?.loading).toBe(true))
 
-    deploy.start(service)
-    expect(deploy.run.status).toBe('running')
-    expect(deploy.statusOf('svc-1')).toBe('running')
-    expect(deploy.statusOf('svc-2')).toBe('idle')
-    expect(runToast()?.loading).toBe(true)
-    expect(runToast()?.message).toBe('Deploying storefront…')
-    expect(runToast()?.description).toBe('acme/storefront. It keeps running if you leave.')
+    deploy(async () => {
+      await answer()()
+      markLive()
+    }, onEdit)
+    expect(getRun(id)?.status).toBe('running')
+    expect(getRun('deploy-another')).toBeUndefined()
+    expect(toastOf(id)?.loading).toBe(true)
+    expect(toastOf(id)?.message).toBe('Deploying storefront…')
+    expect(toastOf(id)?.description).toBe('acme/storefront. It keeps running if you leave.')
 
     await vi.advanceTimersByTimeAsync(6000)
-    expect(deploy.run.status).toBe('success')
-    expect(onLive).toHaveBeenCalledWith(expect.objectContaining({ id: 'svc-1' }))
-    expect(runToast()?.severity).toBe('success')
-    expect(runToast()?.message).toBe('storefront is live.')
-    expect(runToast()?.description).toBe('It is available at storefront.example.com.')
-    expect(runToast()?.actions?.map((action) => action.label)).toEqual(['Edit', 'Redeploy'])
+    expect(getRun(id)?.status).toBe('succeeded')
+    expect(markLive).toHaveBeenCalledOnce()
+    expect(toastOf(id)?.severity).toBe('success')
+    expect(toastOf(id)?.message).toBe('storefront is live.')
+    expect(toastOf(id)?.description).toBe('It is available at storefront.example.com.')
+    expect(toastOf(id)?.actions?.map((action) => action.label)).toEqual(['Edit', 'Redeploy'])
 
-    runToast()?.actions?.[0]?.onClick(new MouseEvent('click'))
-    expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'svc-1' }))
-    expect(runToast()).toBeUndefined()
+    toastOf(id)?.actions?.[0]?.onClick(new MouseEvent('click'))
+    expect(onEdit).toHaveBeenCalledOnce()
   })
 
   it('keeps a failure toast until it is closed, and Redeploy starts over', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    const onLive = vi.fn()
-    const deploy = createAsyncSubmitRun({
-      outcome: answer('error'),
-      onLive,
-      errorSummary: 'The routing rules were refused.'
-    })
+    const { getRun } = useAsyncRun()
+    const markLive = vi.fn()
 
-    deploy.start(service)
+    deploy(
+      async () => {
+        await answer('409 Conflict')()
+        markLive()
+      },
+      vi.fn(),
+      { errorSummary: 'The routing rules were refused.' }
+    )
     await vi.advanceTimersByTimeAsync(6000)
-    expect(deploy.run.status).toBe('error')
-    expect(onLive).not.toHaveBeenCalled()
-    expect(runToast()?.severity).toBe('danger')
-    expect(runToast()?.message).toBe("storefront wasn't deployed.")
-    expect(runToast()?.description).toBe('The routing rules were refused.')
-    expect(runToast()?.duration).toBe(0)
-    expect(runToast()?.closable).toBe(true)
-    expect(runToast()?.actions?.map((action) => action.label)).toEqual(['Edit', 'Redeploy'])
+    expect(getRun(id)).toMatchObject({ status: 'failed', error: '409 Conflict', attempt: 1 })
+    expect(markLive).not.toHaveBeenCalled()
+    expect(toastOf(id)?.severity).toBe('danger')
+    expect(toastOf(id)?.message).toBe("storefront wasn't deployed.")
+    expect(toastOf(id)?.description).toBe('The routing rules were refused.')
+    expect(toastOf(id)?.duration).toBe(0)
+    expect(toastOf(id)?.closable).toBe(true)
+    expect(toastOf(id)?.actions?.map((action) => action.label)).toEqual(['Edit', 'Redeploy'])
 
-    runToast()?.actions?.[1]?.onClick(new MouseEvent('click'))
-    expect(deploy.run.status).toBe('running')
-    expect(runToast()?.loading).toBe(true)
+    toastOf(id)?.actions?.[1]?.onClick(new MouseEvent('click'))
+    expect(getRun(id)).toMatchObject({ status: 'running', attempt: 2 })
+    expect(toastOf(id)?.loading).toBe(true)
+  })
+
+  it('says the deploy failed when the app gives no summary', () => {
+    const messages = asyncSubmitRunMessages(service, { domain: service.domain })
+    expect(messages.failure?.(new Error('500'))).toEqual({
+      title: "storefront wasn't deployed.",
+      description: 'The deploy failed.'
+    })
   })
 
   it('reads its toasts from the copy catalog through labels', () => {
-    const deploy = createAsyncSubmitRun({
-      outcome: () => 'success',
-      labels: { toastRunning: (name: string) => `Implantando ${name}…` }
+    const { getRun } = useAsyncRun()
+    deploy(answer(), vi.fn(), {
+      labels: () => ({ toastRunning: (name: string) => `Implantando ${name}…` })
     })
-    deploy.start(service)
-    expect(runToast()?.message).toBe('Implantando storefront…')
-    deploy.dismiss()
-    expect(runToast()).toBeUndefined()
+    expect(toastOf(id)?.message).toBe('Implantando storefront…')
+    toast.dismiss(id)
+    expect(toastOf(id)).toBeUndefined()
+    expect(getRun(id)?.status).toBe('running')
   })
 
-  it('leaves the run toast up when a page that handed its toasts over unmounts', async () => {
+  it('carries a run a list started into the page, and keeps reporting after the page unmounts', async () => {
     setVisibility('visible')
-    const deploy = createAsyncSubmitRun({ outcome: answer('success') })
-    deploy.start(service)
-    const view = render(AsyncSubmit, {
-      props: { loading: true, showToasts: false, labels: asyncSubmitServiceLabels(service) }
-    })
-    await waitFor(() => expect(view.container.textContent).toContain('Deploy storefront'))
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const onEdit = vi.fn()
+    deploy(answer(), onEdit)
+    const view = render(BoundPage)
+    await nextTick()
+    expect(view.container.textContent).toContain('Deploy storefront')
+    expect(view.getByTestId('state-async-submit__status').textContent).toContain('Deploying')
+    expect(toastOf('async-submit-run')).toBeUndefined()
     view.unmount()
-    expect(runToast()?.message).toBe('Deploying storefront…')
+    expect(toastOf(id)?.message).toBe('Deploying storefront…')
+
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(toastOf(id)?.message).toBe('storefront is live.')
+    toastOf(id)?.actions?.[0]?.onClick(new MouseEvent('click'))
+    expect(onEdit).toHaveBeenCalledOnce()
+    const back = render(BoundPage)
+    expect(back.container.textContent).toContain('storefront is live at storefront.example.com')
   })
 
   it('shows the run on the page while in view, and keeps it in the shared store after unmount', async () => {
@@ -199,7 +261,7 @@ describe('state/state-async-submit run', () => {
     const { getRun } = useAsyncRun()
     const view = render(AsyncSubmit, { props: { loading: true } })
     await waitFor(() => expect(getRun('async-submit-run')?.status).toBe('running'))
-    expect(runToast()).toBeUndefined()
+    expect(toastOf('async-submit-run')).toBeUndefined()
     view.unmount()
     expect(getRun('async-submit-run')?.status).toBe('running')
   })

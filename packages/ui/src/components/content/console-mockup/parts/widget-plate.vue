@@ -8,8 +8,6 @@
 
   defineOptions({ name: 'WidgetPlate' })
 
-  const { t } = useTranslate({ consoleMockup })
-
   interface Props {
     /** Testid of the ConsoleMockup root the widget is drawn in. */
     testId: string
@@ -26,6 +24,8 @@
   }
 
   const props = withDefaults(defineProps<Props>(), { variant: null, plate: null })
+
+  const { t } = useTranslate({ consoleMockup })
 
   const FORWARDED = [
     'active',

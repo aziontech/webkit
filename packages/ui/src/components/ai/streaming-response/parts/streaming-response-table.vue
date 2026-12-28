@@ -19,11 +19,11 @@
     testId: string
   }
 
+  type TableRecord = Record<string, MarkdownInlineNode[] | string>
+
   const props = withDefaults(defineProps<StreamingResponseTableProps>(), {
     sources: () => []
   })
-
-  type TableRecord = Record<string, MarkdownInlineNode[] | string>
 
   const DataTable = defineAsyncComponent(() => import('../../../data/data-table/data-table.vue'))
 

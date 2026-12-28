@@ -1,6 +1,6 @@
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
-/** A rule as the API v6 request rules and response rules endpoints return it. */
+/** A rule of an Azion application or firewall. */
 export interface AzionRule {
   /** Rule id. */
   id: string | number
@@ -18,7 +18,7 @@ export interface AzionRule {
   last_modified?: string
 }
 
-/** The two API v6 rule lists of one application or firewall. */
+/** The two rule lists of one application or firewall. */
 export interface AzionRuleLists {
   /** The request rules. */
   request?: readonly AzionRule[]

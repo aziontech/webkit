@@ -535,6 +535,22 @@ jobs:
       - name: Cited names — skills, rules and blocks only cite exports that exist
         run: pnpm --filter @aziontech/ui run check:cited-names
 
+      - name: Reading list — every kind of piece says what its ui-craft review reads
+        run: pnpm --filter @aziontech/ui run check:reading-list
+
+      - name: Review record (advisory) — the pull request names what was read for the pieces it changes
+        if: github.head_ref != 'feat/webkit-ai-ready'
+        continue-on-error: true
+        run: pnpm --filter @aziontech/ui run check:review-record
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+
+      - name: Release note — a feat, a fix or a breaking change of a package says who it affects and what to do
+        run: pnpm --filter @aziontech/ui run check:release-note
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+
       - name: Naming — kebab-case English ids, block ids match folders, no synonyms or retired v6 names
         run: pnpm --filter @aziontech/ui run check:naming
 
@@ -613,6 +629,9 @@ jobs:
 
       - name: Extension points — data-slot, exported props types and context (ratcheted by a baseline)
         run: pnpm --filter @aziontech/ui run check:extension
+
+      - name: Component script setup sections in the fixed order (no baseline)
+        run: pnpm --filter @aziontech/ui run check:script-order
 
       - name: No component walks its slot vnodes (ratcheted by a baseline)
         run: pnpm --filter @aziontech/ui run check:slot-reading

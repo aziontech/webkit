@@ -9,8 +9,7 @@ and the gate that now catches it on every pull request.
   numbering `DECISIONS.md` already uses) and 304 from round 6 (`A6-001` … `A6-304`).
 - **Every finding is classified** into one of 22 classes and one of three answers to "could a
   machine have caught it": an existing gate, a new deterministic check, or judgment only. The
-  per-finding table is [`audit-in-ci/findings.json`](./audit-in-ci/findings.json)
-  (`[id, severity, class, machine, gate, status, title]`).
+  per-finding table is `packages/ui/docs/reviews/audit-in-ci/findings.json`, in git at 855e584364.
 - **43 % is machine-checkable** (363 of 847), 57 % is judgment (484).
 
 | Status                                                   | Findings | Share |

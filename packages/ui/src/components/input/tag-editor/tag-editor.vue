@@ -12,6 +12,11 @@
   } from '../attribute-editor/attribute-editor.vue'
   import Input from '../input/input.vue'
 
+  defineOptions({
+    name: 'TagEditor',
+    inheritAttrs: false
+  })
+
   export type TagEditorTag = {
     key: string
     value: string
@@ -20,11 +25,6 @@
   }
 
   export type TagEditorErrors = ({ key?: string; value?: string } | undefined)[]
-
-  defineOptions({
-    name: 'TagEditor',
-    inheritAttrs: false
-  })
 
   export interface TagEditorProps {
     /** Keys offered while typing a key, for example the keys already used in the account. */
@@ -46,6 +46,7 @@
     /** Accessible name of the list of tags. Empty uses the locale catalog. */
     ariaLabel?: string
   }
+
   const props = withDefaults(defineProps<TagEditorProps>(), {
     keySuggestions: () => [],
     valueSuggestions: () => ({}),

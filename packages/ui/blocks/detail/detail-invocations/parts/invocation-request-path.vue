@@ -61,7 +61,6 @@
     <Subheader
       :title="copy.pathTitle"
       :description="copy.pathDescription"
-      size="small"
     />
     <div class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)">
       <FlowDiagram

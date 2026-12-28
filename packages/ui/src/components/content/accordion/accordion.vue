@@ -13,12 +13,12 @@
   } from './injection-key'
   import AccordionItems from './parts/accordion-items.vue'
 
-  export type { AccordionValue } from './injection-key'
-
   defineOptions({
     name: 'Accordion',
     inheritAttrs: false
   })
+
+  export type { AccordionValue } from './injection-key'
 
   export interface AccordionProps {
     /** Whether one or multiple items can be open at the same time. */

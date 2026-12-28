@@ -94,7 +94,6 @@
       <Subheader
         :title="copy.build"
         :description="connected ? copy.buildDescription : copy.applicationBuildNoRepository"
-        size="small"
       />
 
       <form

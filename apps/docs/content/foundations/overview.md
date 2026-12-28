@@ -35,6 +35,8 @@ So a new dark value for `--bg-surface` reaches every card, table and copied scre
 
 Install the theme with the library, and `npx @aziontech/ui init` imports it in `src/azion-ui.css`. From then on, style with tokens: `bg-(--bg-surface)`, `p-(--spacing-md)`, `text-body-md`. Set the language and direction once on `ConfigProvider`, and every component follows. When the theme has no token for what you need, that is a gap in the design system: raise it instead of writing a hex value.
 
+For a design tool, a native app or another token pipeline, the theme also ships the same values as JSON in the [Design Tokens format](https://www.designtokens.org/tr/2025.10/format/): `@aziontech/theme/tokens/base.tokens.json`, with `light.tokens.json` or `dark.tokens.json` loaded over it. A tool that reads resolver documents takes `azion.resolver.json` instead. An app that uses the components needs only the stylesheet.
+
 ## How AI agents use them
 
 `npx @aziontech/ui init` writes the Azion UI block into the app's `AGENTS.md`, which points the agent to the shipped rules. The `azion-ui-tokens` rule tells it to use theme tokens and never a raw color or an off-scale number. The MCP server `@aziontech/ui-mcp` answers with `list_tokens`: every token with its light and dark value and a one-line purpose, by group (such as the background colors) or by one name such as `--bg-surface`. The foundations are also plain Markdown for agents, beside each foundation page, at `/foundations/<page>.md` (`tokens.md`, `color.md`, `spacing.md` and the rest).

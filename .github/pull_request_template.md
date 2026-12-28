@@ -10,6 +10,16 @@
 
 <!-- Breaking change (what + migration), new dependency, related issue. Write "None" when there is nothing. -->
 
+## Release note
+
+<!--
+  A `feat`, a `fix` or a breaking change of @aziontech/ui, theme, icons or ui-mcp adds one file in
+  release-notes/ (release-notes/README.md): what changed, who it affects, what to do. Name the file here.
+  When nobody who uses the package can notice the change, write this line instead, outside the comment:
+  Release-note: none, <reason>
+  Never for a breaking change. A docs, test, ci or chore PR writes "None".
+-->
+
 ## Pre-existing failures (not fixed here)
 
 <!-- Each gate or test that fails on the merge base too (`git merge-base HEAD origin/<base branch>`), with the command. Not fixed in this PR. Write "None" when there is nothing. -->
@@ -85,7 +95,12 @@
 
 ## `ui-craft` review
 
-<!-- One heading per child skill with its findings; then the findings left open, each with its reason. -->
+<!--
+  First the lines of `pnpm --filter @aziontech/ui check:reading-list --changed --pr`, one per kind of piece changed,
+  for example: Read for component/content: azion-ui-quick-cleanup, azion-ui-microcopy, azion-ui-theming-dark-mode, azion-ui-verify
+-->
+
+<!-- One heading per skill read, with its findings; then the findings left open, each with its reason. -->
 
 ## Usage check
 

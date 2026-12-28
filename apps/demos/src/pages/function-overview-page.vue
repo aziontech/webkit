@@ -64,10 +64,7 @@
       </FunctionSummaryCard>
 
       <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-        <Subheader
-          title="Last 24 hours"
-          size="small"
-        />
+        <Subheader title="Last 24 hours" />
         <StatTileGroup aria-label="Last 24 hours">
           <StatTile
             label="Invocations"

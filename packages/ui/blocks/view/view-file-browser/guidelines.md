@@ -54,7 +54,7 @@ Folders sort first with a link-coloured folder glyph; the folder name is a `Butt
 
 ### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The root's `select` event hands the option and the row to the page: Open enters the folder, Delete opens the `edit/edit-delete-dialog` dialog without a trigger of its own. A medium `ConfirmDialog` titled `Delete file` or `Delete folder`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence (a folder goes with all its files), and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive); the danger confirm repeats the title and enables only when the typed text matches the name. The typed text resets each time it opens.
+The root's `select` event hands the option and the row to the page: Open enters the folder, Delete opens the `edit/edit-delete-dialog` dialog without a trigger of its own. A medium `ConfirmDialog` titled `Delete file` or `Delete folder`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence (a folder goes with all its files), and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive); the danger confirm repeats the title and enables only when the typed text matches the name. The typed text resets each time it opens. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 ### I. Empty folder — `EmptyState`, `SplitButton` (required)
 
@@ -88,39 +88,41 @@ The block takes the open folder through props and emits every action; it fetches
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
-| Prop / model            | Type                    | What it does                                                                                                            |
-| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `storageName`           | `string`                | The storage name: the page heading, the first crumb and the default destination in the drawers.                         |
-| `v-model:path`          | `string`                | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder.       |
-| `entries`               | `FileBrowserEntry[]`    | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one. |
-| `loading`               | `boolean`               | The listing is loading: the table shows its loading rows and Refresh spins.                                             |
-| `error`                 | `string`                | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table.                      |
-| `destinations`          | `string[]`              | Every folder path the Move drawer offers; left out, the folders among `entries`.                                        |
-| `movable`               | `boolean`               | Files can be selected and moved.                                                                                        |
-| `v-model:selected-keys` | `string[]`              | The selected file names.                                                                                                |
-| `defaultMoveOpen`       | `boolean`               | Opens the Move drawer on mount for the selected files.                                                                  |
-| `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                         |
-| `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                      |
-| `defaultSearch`         | `string`                | The free-text filter token the table opens with.                                                                        |
-| `creatingFolder`        | `boolean`               | The create-folder request is in flight: the New folder drawer locks and Create folder spins.                            |
-| `folderError`           | `string`                | Why the folder was not created; shown under the name when the request ends, and the drawer stays open.                  |
-| `labels`                | `FileBrowserLabels`     | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key.                                      |
+| Prop / model            | Type                    | What it does                                                                                                                    |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `storageName`           | `string`                | The storage name: the page heading, the first crumb and the default destination in the drawers.                                 |
+| `v-model:path`          | `string`                | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder.               |
+| `entries`               | `FileBrowserEntry[]`    | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one.         |
+| `loading`               | `boolean`               | The listing is loading: the table shows its loading rows and Refresh spins.                                                     |
+| `error`                 | `string`                | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table.                              |
+| `destinations`          | `string[]`              | Every folder path the Move drawer offers; left out, the folders among `entries`.                                                |
+| `movable`               | `boolean`               | Files can be selected and moved.                                                                                                |
+| `v-model:selected-keys` | `string[]`              | The selected file names.                                                                                                        |
+| `defaultMoveOpen`       | `boolean`               | Opens the Move drawer on mount for the selected files.                                                                          |
+| `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                                 |
+| `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                              |
+| `defaultSearch`         | `string`                | The free-text filter token the table opens with.                                                                                |
+| `creatingFolder`        | `boolean`               | The create-folder request is in flight: the New folder drawer locks and Create folder spins.                                    |
+| `folderError`           | `string`                | Why the folder was not created; shown under the name when the request ends, and the drawer stays open.                          |
+| `deleting`              | `boolean`               | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError`           | `string`                | Why the delete was refused, shown in the dialog, which stays open for another try.                                              |
+| `labels`                | `FileBrowserLabels`     | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key.                                              |
 
-| Event             | Payload                             | When                                                                     |
-| ----------------- | ----------------------------------- | ------------------------------------------------------------------------ |
-| `open`            | `(event, entry)`                    | A folder is opened (after `path` changes) or a file row is clicked.      |
-| `download`        | `(event, entry)`                    | Download in a file's row menu.                                           |
-| `delete`          | `(event, entry)`                    | The delete dialog was confirmed; the row is already gone from the table. |
-| `upload`          | `(event, { files, path })`          | Upload in the upload drawer, or files dropped on the page.               |
-| `create-folder`   | `(event, { name, path })`           | Create folder in the New folder drawer, with a valid name.               |
-| `move`            | `(event, { entries, destination })` | Move in the Move drawer, with a valid destination.                       |
-| `refresh`         | `(event)`                           | Refresh.                                                                 |
-| `retry`           | `(event)`                           | Try again in the error alert.                                            |
-| `cancel-transfer` | `(event, id?)`                      | Cancel on one file, or on the whole card without an id.                  |
-| `retry-transfer`  | `(event, id?)`                      | Try again on one file, or on the whole card without an id.               |
-| `close-transfer`  | `(event)`                           | Close on the finished card; clear `transfers`.                           |
+| Event             | Payload                             | When                                                                       |
+| ----------------- | ----------------------------------- | -------------------------------------------------------------------------- |
+| `open`            | `(event, entry)`                    | A folder is opened (after `path` changes) or a file row is clicked.        |
+| `download`        | `(event, entry)`                    | Download in a file's row menu.                                             |
+| `delete`          | `(event, entry)`                    | The delete dialog was confirmed; the row stays until your page removes it. |
+| `upload`          | `(event, { files, path })`          | Upload in the upload drawer, or files dropped on the page.                 |
+| `create-folder`   | `(event, { name, path })`           | Create folder in the New folder drawer, with a valid name.                 |
+| `move`            | `(event, { entries, destination })` | Move in the Move drawer, with a valid destination.                         |
+| `refresh`         | `(event)`                           | Refresh.                                                                   |
+| `retry`           | `(event)`                           | Try again in the error alert.                                              |
+| `cancel-transfer` | `(event, id?)`                      | Cancel on one file, or on the whole card without an id.                    |
+| `retry-transfer`  | `(event, id?)`                      | Try again on one file, or on the whole card without an id.                 |
+| `close-transfer`  | `(event)`                           | Close on the finished card; clear `transfers`.                             |
 
-A file's object key is `path + entry.name`. To go live on Azion Object Storage, the page fetches `GET /v6/workspace/storage/buckets/{bucket_name}/objects` with its own client and passes the entries:
+A file's object key is `path + entry.name`. The page lists the objects of the bucket with its own client and passes the entries:
 
 ```vue
 <script setup lang="ts">
@@ -159,6 +161,20 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
   }
 
   watch(path, load, { immediate: true })
+
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, entry: FileBrowserEntry) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await api.deleteObject(bucket, path.value + entry.name)
+      await load()
+    } catch {
+      deleteError.value = 'Could not delete the file. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -169,33 +185,21 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
     :loading="loading"
     :error="error"
     @refresh="load"
+    :deleting="deleting"
+    :delete-error="deleteError"
     @retry="load"
+    @delete="onDelete"
   />
 </template>
 ```
 
-`api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
+`api.listObjects` and `api.deleteObject` stand for the app's own authenticated client (the list returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
 
-## Live on API v6
+### When a value is missing
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+`azion-storage.ts` maps one page of an Object Storage listing to entries:
 
-| Prop / event        | API v6 (per the review)                                        | Method                        |
-| ------------------- | -------------------------------------------------------------- | ----------------------------- |
-| `buckets` (Buckets) | `/v6/workspace/storage/buckets`                                | `GET`                         |
-| `entries`           | `/v6/workspace/storage/buckets/{bucket_name}/objects`          | `GET`, paged on the server    |
-| `refresh`, `retry`  | the same listing again                                         | `GET`                         |
-| `v-model:path`      | the same listing, narrowed to the folder's key prefix          | `GET`                         |
-| `download`          | the object under the listing path                              | `GET`, path not pinned yet    |
-| `delete`            | the object under the listing path                              | `DELETE`, path not pinned yet |
-| `upload`            | the object under the listing path                              | path not pinned yet           |
-| `move`              | no move operation is named; a copy then a delete per object    | not pinned yet                |
-| `create-folder`     | a folder is a key prefix; it exists once an object is under it | none until the first upload   |
-
-`azion-storage.ts` maps one listing to entries:
-
-| Block field (`FileBrowserEntry`) | v6 field (`AzionStorageObject`)              | When v6 has no such field          |
+| Block field (`FileBrowserEntry`) | Listing (`AzionStorageObject`)               | When it is missing                 |
 | -------------------------------- | -------------------------------------------- | ---------------------------------- |
 | `name`                           | `key`, less the open folder's prefix         | always present                     |
 | `kind`                           | a slash in the rest of `key`, or `is_folder` | a key with no slash is a file      |
@@ -203,11 +207,8 @@ against the API reference before you wire it. A path marked not pinned yet has n
 | `modifiedAt`                     | `last_modified`                              | the Last modified cell stays empty |
 | `editor`                         | none                                         | the time renders without an avatar |
 
-The names inside a listing page (`results`, `continuation_token`, `key`, `size`, `last_modified`,
-`is_folder`) and the query names of the example (`prefix`, `max_object_count`) are the ones the
-adapter already used; they are not pinned yet against v6, so check them when the contract lands.
-A folder's size and editor have no source: the folder row shows neither, never a sum the page
-did not get.
+A folder row shows no size and no editor, never a sum the page did not get. A folder is a key prefix,
+so `create-folder` needs no request until the first upload puts an object under it.
 
 ## Do
 

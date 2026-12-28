@@ -8,16 +8,16 @@
   import PopoverContent from '../../overlay/popover/popover-content/popover-content.vue'
   import PopoverTrigger from '../../overlay/popover/popover-trigger/popover-trigger.vue'
 
+  defineOptions({
+    name: 'Hint',
+    inheritAttrs: false
+  })
+
   /** Side of the glyph the note opens on; `start` and `end` follow the text direction. */
   export type HintSide = 'top' | 'bottom' | 'start' | 'end'
 
   /** Where the docs link opens. */
   export type HintTarget = '_blank' | '_self'
-
-  defineOptions({
-    name: 'Hint',
-    inheritAttrs: false
-  })
 
   export interface HintProps {
     /** The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description. */

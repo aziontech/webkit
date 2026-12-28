@@ -25,6 +25,7 @@ import ViewQueryEditor, {
 import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const viewQueryEditorProps = {
@@ -346,7 +347,7 @@ describe('view/view-query-editor data contract', () => {
     ).not.toBeNull()
   })
 
-  it('asks before it deletes a row, then emits delete-rows and drops it from the table', async () => {
+  it('asks before it deletes a row, then emits delete-rows', async () => {
     const view = render(ViewQueryEditor, { props: { tables: [ledger] } })
     await userEvent.click(view.getByRole('button', { name: 'Delete row 7' }))
     const confirm = await waitFor(() => {
@@ -365,8 +366,51 @@ describe('view/view-query-editor data contract', () => {
     expect(event).toBeInstanceOf(Event)
     expect(payload.table.id).toBe('tbl-ledger')
     expect(payload.rows.map((row) => row.__k)).toEqual(['l-1'])
-    await waitFor(() => expect(view.container.textContent).not.toContain('Acme invoice'))
     expect(ledger.rows).toHaveLength(2)
+  })
+
+  it('keeps the row until the server confirms the delete, and shows why it was refused', async () => {
+    const view = render(ViewQueryEditor, { props: { tables: [ledger] } })
+    await expectDeleteWaits({
+      view,
+      event: 'delete-rows',
+      ask: () => userEvent.click(view.getByRole('button', { name: 'Delete row 7' })),
+      confirm: 'Delete row',
+      listed: () => view.container.textContent!.includes('Acme invoice'),
+      removed: { tables: [{ ...ledger, rows: ledger.rows.slice(1) }] }
+    })
+  })
+
+  it('keeps the table until the server confirms the delete, and shows why it was refused', async () => {
+    const view = render(ViewQueryEditor, { props: { tables: [ledger] } })
+    await expectDeleteWaits({
+      view,
+      event: 'delete-table',
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name: 'Actions for ledger' }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete table' }))
+      },
+      confirm: 'Delete table',
+      phrase: 'ledger',
+      listed: () => view.queryByRole('button', { name: 'Actions for ledger' }) !== null,
+      removed: { tables: [] }
+    })
+  })
+
+  it('asks before it deletes a query, and keeps it until the server confirms', async () => {
+    const view = render(ViewQueryEditor, { props: { ...viewQueryEditorProps, tab: 'editor' } })
+    const name = `Actions for ${sampleHistory[0]!.sql.replace(/\s+/g, ' ')}`
+    await expectDeleteWaits({
+      view,
+      event: 'delete-query',
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete query' }))
+      },
+      confirm: 'Delete query',
+      listed: () => view.queryByRole('button', { name }) !== null,
+      removed: { history: sampleHistory.slice(1) }
+    })
   })
 
   it('keeps Sort in place and puts the bulk delete in a selection bar', async () => {

@@ -57,13 +57,13 @@
   )
   const scrollStyle = computed(() => ({ translate: `0 ${lift.value}px` }))
 
+  const COLUMN_CLASS =
+    'relative py-(--spacing-xs) transition-transform duration-slow-01 ease-productive-entrance motion-reduce:transition-none'
+
   defineExpose({
     /** Reads where each anchor sits, before the column is lifted to one. */
     measure
   })
-
-  const COLUMN_CLASS =
-    'relative py-(--spacing-xs) transition-transform duration-slow-01 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>

@@ -31,6 +31,9 @@
     size?: CountdownSize
   }
 
+  type CountdownState = 'remaining' | 'warning' | 'overdue' | 'paused'
+  type UnitDisplay = 'narrow' | 'long'
+
   const props = withDefaults(defineProps<CountdownProps>(), {
     deadline: undefined,
     warningThreshold: 3_600_000,
@@ -39,9 +42,6 @@
     paused: false,
     size: 'medium'
   })
-
-  type CountdownState = 'remaining' | 'warning' | 'overdue' | 'paused'
-  type UnitDisplay = 'narrow' | 'long'
 
   const ICONS: Record<CountdownState, string> = {
     remaining: 'az az-clock',

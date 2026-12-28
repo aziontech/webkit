@@ -4,16 +4,19 @@ import { dirname, join, sep } from 'node:path'
 import {
   AI_TEMPLATES,
   AZION_UI_VERSION,
+  bodyHash,
   classify,
   FRAGMENT_END,
   FRAGMENT_START,
   fragmentFile,
   LEGACY_MARKER,
   listBundle,
+  parseMarker,
   spliceFragment,
   stamp,
   templateFile
 } from './bundle.js'
+import { ruleSurfaces, storedSurfaces, surfacesAction } from './surfaces.js'
 
 function toPosix(path) {
   return sep === '/' ? path : path.split(sep).join('/')
@@ -196,35 +199,51 @@ function bundleEntries(projectDir, list, options) {
   })
 }
 
-const SYNC_MARKER = /^<!-- azion-ui-sync source=(\S+) version=(\S+) sha256=([0-9a-f]{16}) -->/m
-
 export const ORPHAN_HINT =
-  'Azion UI no longer ships it: delete the file, or remove its azion-ui-sync line to keep it as your own'
+  'Azion UI no longer ships it and you edited it: delete the file, or remove its azion-ui-sync line to keep it as your own'
 
-function orphanEntry(projectDir, base, rel) {
-  const path = toPosix(join(base, rel))
-  const content = readOrNull(join(projectDir, path))
-  if (content === null) return null
-  const marker = content.match(SYNC_MARKER)
-  if (!marker) return null
-  const action = {
-    type: 'report',
-    rel,
-    path,
-    state: 'orphan',
-    reportResult: 'skipped',
-    detail: `${path} carries an azion-ui-sync marker for "${marker[1]}", which no longer exists in the bundle — left in place. ${ORPHAN_HINT}`
-  }
-  return { rel, path, state: 'orphan', action }
+const LEFTOVERS = {
+  retired: 'Azion UI no longer ships it',
+  unused: 'it is a rule for another kind of app',
+  orphan: ORPHAN_HINT,
+  kept: 'a rule for another kind of app that you edited; left in place'
 }
 
-function orphanEntries(projectDir, bundleRelSet) {
+export const leftoverHint = (state) => (Object.hasOwn(LEFTOVERS, state) ? LEFTOVERS[state] : '')
+
+function leftoverAction(rel, path, state) {
+  const detail = `${path}: ${leftoverHint(state)}`
+  return state === 'retired' || state === 'unused'
+    ? { type: 'remove-stamped', path, state, detail }
+    : { type: 'report', rel, path, state, reportResult: 'skipped', detail }
+}
+
+function leftoverEntry(projectDir, base, rel, shipped) {
+  const path = toPosix(join(base, rel))
+  const content = readOrNull(join(projectDir, path)) ?? ''
+  const marker = parseMarker(content)
+  if (!marker) return null
+  const edited = bodyHash(content) !== marker.sha256
+  const state = shipped ? (edited ? 'kept' : 'unused') : edited ? 'orphan' : 'retired'
+  return { rel, path, state, action: leftoverAction(rel, path, state) }
+}
+
+function leftoverEntries(projectDir, shipped, wanted) {
   return [AGENTS_DIR, CLAUDE_DIR].flatMap((base) =>
     listBundleFiles(join(projectDir, base))
-      .filter((rel) => !bundleRelSet.has(rel) && isAzionUiBundleName(rel))
-      .map((rel) => orphanEntry(projectDir, base, rel))
+      .filter((rel) => !wanted.has(rel) && isAzionUiBundleName(rel))
+      .map((rel) => leftoverEntry(projectDir, base, rel, shipped.has(rel)))
       .filter(Boolean)
   )
+}
+
+function wantedRels(bundleRels, templatesDir, surfaces) {
+  if (!surfaces) return bundleRels
+  const serves = (rel) =>
+    ruleSurfaces(readOrNull(templateFile(templatesDir, rel)) ?? '').some((name) =>
+      surfaces.includes(name)
+    )
+  return bundleRels.filter((rel) => !rel.startsWith('rules/') || serves(rel))
 }
 
 function fenceFor(projectDir, path, fragmentBody) {
@@ -238,7 +257,8 @@ function fenceFor(projectDir, path, fragmentBody) {
 }
 
 const isFragmentDrift = (state) => state === 'legacy' || state === 'stale' || state === 'missing'
-const isEntryDrift = (e) => e.state === 'missing' || e.state === 'stale' || e.state === 'orphan'
+const DRIFT_STATES = new Set(['missing', 'stale', 'orphan', 'retired', 'unused'])
+const isEntryDrift = (e) => DRIFT_STATES.has(e.state)
 
 export function planSync(
   projectDir,
@@ -246,24 +266,30 @@ export function planSync(
     force = false,
     templatesDir = AI_TEMPLATES,
     version = AZION_UI_VERSION,
-    claude = usesClaudeCode(projectDir)
+    claude = usesClaudeCode(projectDir),
+    surfaces: chosen
   } = {}
 ) {
   const bundleRels = listBundle(templatesDir)
-  const list = targets(projectDir, bundleRels, { templatesDir, claude })
+  const surfaces = chosen ?? storedSurfaces(projectDir)
+  const wanted = wantedRels(bundleRels, templatesDir, surfaces)
+  const list = targets(projectDir, wanted, { templatesDir, claude })
   const entries = [
     ...bundleEntries(projectDir, list, { force, version }),
-    ...orphanEntries(projectDir, new Set(bundleRels))
+    ...leftoverEntries(projectDir, new Set(bundleRels), new Set(wanted))
   ]
   const fragmentBody = readOrNull(fragmentFile(templatesDir)) || ''
   const fragment = fenceFor(projectDir, 'AGENTS.md', fragmentBody)
   const claudeFragment = claude ? fenceFor(projectDir, 'CLAUDE.md', CLAUDE_FRAGMENT) : null
-  const actions = [...entries.map((e) => e.action), fragment.action, claudeFragment?.action].filter(
-    Boolean
-  )
+  const actions = [
+    surfacesAction(projectDir, chosen),
+    ...entries.map((e) => e.action),
+    fragment.action,
+    claudeFragment?.action
+  ].filter(Boolean)
   const drift =
     entries.some(isEntryDrift) ||
     isFragmentDrift(fragment.state) ||
     Boolean(claudeFragment && isFragmentDrift(claudeFragment.state))
-  return { entries, fragment, claudeFragment, claude, actions, drift }
+  return { entries, fragment, claudeFragment, claude, surfaces, actions, drift }
 }

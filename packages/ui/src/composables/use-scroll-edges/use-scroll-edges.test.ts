@@ -1,5 +1,5 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { useScrollEdges, type UseScrollEdgesReturn } from './index'
@@ -127,4 +127,55 @@ describe('useScrollEdges', () => {
       expect(sink.edges?.startInset.value).toBe(72)
     }
   )
+
+  it('scrolls a control reached by keyboard clear of the frozen end column', async () => {
+    const cell = (style: object, frozen?: string, child?: unknown) =>
+      h('th', { 'data-frozen': frozen, style: { padding: '0', flex: 'none', ...style } }, [
+        child as never
+      ])
+    const Host = defineComponent({
+      setup() {
+        const scroller = ref<HTMLElement | null>(null)
+        const { endInset } = useScrollEdges(scroller, { columns: 'th' })
+        return () =>
+          h(
+            'div',
+            {
+              ref: scroller,
+              'data-testid': 'scroller',
+              style: {
+                width: '200px',
+                overflowX: 'auto',
+                scrollPaddingInlineEnd: `${endInset.value}px`
+              }
+            },
+            [
+              h('table', { style: { display: 'block' } }, [
+                h('tr', { style: { display: 'flex', width: '400px' } }, [
+                  cell(
+                    { width: '360px', textAlign: 'start' },
+                    undefined,
+                    h('button', {
+                      'data-testid': 'covered',
+                      style: { width: '30px', marginInlineStart: '165px' }
+                    })
+                  ),
+                  cell({ width: '40px', position: 'sticky', insetInlineEnd: '0' }, 'end')
+                ])
+              ])
+            ]
+          )
+      }
+    })
+    const view = render(Host)
+    await settle()
+    const button = view.getByTestId('covered')
+    const reveal = vi.spyOn(button, 'scrollIntoView')
+    const visible: object = { focusVisible: true }
+    button.focus(visible)
+    await settle()
+    expect(reveal).toHaveBeenCalledOnce()
+    const edge = view.getByTestId('scroller').getBoundingClientRect().right - 40
+    expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 1)
+  })
 })

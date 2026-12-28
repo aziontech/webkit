@@ -22,8 +22,6 @@
 
   defineOptions({ name: 'FunctionsAgent' })
 
-  const { t } = useTranslate({ consoleMockup })
-
   interface Props {
     /** Whether this transcript is the one showing; it plays only while it is. */
     active?: boolean
@@ -38,6 +36,8 @@
     client: 'claude',
     paused: undefined
   })
+
+  const { t } = useTranslate({ consoleMockup })
 
   const rootEl = ref<HTMLElement | null>(null)
   const windowEl = ref<HTMLElement | null>(null)

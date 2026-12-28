@@ -17,6 +17,11 @@
   import DropdownMenuPanel from './parts/dropdown-menu-panel.vue'
   import DropdownMenuSections from './parts/dropdown-menu-sections.vue'
 
+  defineOptions({
+    name: 'DropdownMenu',
+    inheritAttrs: false
+  })
+
   export type {
     DropdownMenuAlign,
     DropdownMenuItemData,
@@ -25,19 +30,6 @@
     DropdownMenuItemValue,
     DropdownMenuSide
   } from './injection-key'
-
-  defineOptions({
-    name: 'DropdownMenu',
-    inheritAttrs: false
-  })
-
-  const ListState = defineAsyncComponent(() => import('../../feedback/list-state/list-state.vue'))
-
-  defineSlots<{
-    default(): unknown
-    header(): unknown
-    footer(): unknown
-  }>()
 
   export interface DropdownMenuProps {
     /** Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. */
@@ -95,6 +87,14 @@
 
   /** Controlled open state. Use with v-model:open; while unbound the menu is uncontrolled and starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
+
+  defineSlots<{
+    default(): unknown
+    header(): unknown
+    footer(): unknown
+  }>()
+
+  const ListState = defineAsyncComponent(() => import('../../feedback/list-state/list-state.vue'))
 
   const attrs = useAttrs()
   const uid = useId()

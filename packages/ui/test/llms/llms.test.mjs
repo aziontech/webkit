@@ -276,6 +276,7 @@ test('llms-full.txt and llms-full-site.txt hold every page between them, split b
   const splitPage = (f) =>
     !f.includes('/') ||
     f === 'product-ui/demos.md' ||
+    f === 'product-ui/releases.md' ||
     /^(?:components|foundations)\/[^/]+\/[^/]+\.md$/.test(f) ||
     /^blocks\/[^/]+\/[^/]+\/[^/]+\.md$/.test(f)
   for (const file of Object.keys(files).filter((f) => f.endsWith('.md') && !splitPage(f))) {
@@ -352,13 +353,8 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   )
 
   const settings = entry('blocks/edit/edit-resource.md')
-  for (const heading of ['## Copy', '## Live on API v6']) {
-    assert.match(
-      files['blocks/edit/edit-resource.md'],
-      new RegExp(`^${heading}\n\n(?!On the block page)\\S`, 'm')
-    )
-    assert.match(settings, new RegExp(`^${heading}\n\nOn the block page: \\[blocks/edit`, 'm'))
-  }
+  assert.match(files['blocks/edit/edit-resource.md'], /^## Copy\n\n(?!On the block page)\S/m)
+  assert.match(settings, /^## Copy\n\nOn the block page: \[blocks\/edit/m)
   assert.match(settings, /^## Related\n\n`shell\/shell-console`, `create\/create-page`/m)
   assert.ok(settings.match(/^## Asked as\n\n(.+)$/m)[1].split('; ').length <= 8)
 

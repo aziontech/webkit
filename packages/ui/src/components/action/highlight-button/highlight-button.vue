@@ -3,13 +3,13 @@
   import { directionalIconClass } from '../../../utils/directional-icons'
   import Spinner from '../../feedback/spinner/spinner.vue'
 
-  export type HighlightButtonSize = 'small' | 'medium' | 'large'
-  export type HighlightButtonTarget = '_blank' | '_self'
-
   defineOptions({
     name: 'HighlightButton',
     inheritAttrs: false
   })
+
+  export type HighlightButtonSize = 'small' | 'medium' | 'large'
+  export type HighlightButtonTarget = '_blank' | '_self'
 
   export interface HighlightButtonProps {
     /** Visible label text. Required — use IconButton for icon-only controls. */

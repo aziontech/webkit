@@ -15,15 +15,15 @@
   import PanelFooter from '../panel/panel-footer.vue'
   import PanelHeader from '../panel/panel-header.vue'
 
-  /** Kind of the confirm button: `danger` for a removal or a discard, `primary` for a commit. */
-  export type ConfirmDialogVariant = 'danger' | 'primary'
-  /** Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code. */
-  export type ConfirmDialogSize = 'small' | 'medium'
-
   defineOptions({
     name: 'ConfirmDialog',
     inheritAttrs: false
   })
+
+  /** Kind of the confirm button: `danger` for a removal or a discard, `primary` for a commit. */
+  export type ConfirmDialogVariant = 'danger' | 'primary'
+  /** Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code. */
+  export type ConfirmDialogSize = 'small' | 'medium'
 
   export interface ConfirmDialogProps {
     /** The question or the outcome, as the dialog title. */
@@ -60,13 +60,13 @@
     defaultOpen: false
   })
 
-  /** Controlled open state. Use with v-model:open; while unbound the dialog starts at defaultOpen. */
-  const open = defineModel<boolean>('open', { default: undefined as never })
-
   const emit = defineEmits<{
     confirm: [event: MouseEvent]
     cancel: [event: MouseEvent]
   }>()
+
+  /** Controlled open state. Use with v-model:open; while unbound the dialog starts at defaultOpen. */
+  const open = defineModel<boolean>('open', { default: undefined as never })
 
   const slots = defineSlots<{
     /** The control that opens the dialog. */

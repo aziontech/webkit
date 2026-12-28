@@ -5,16 +5,16 @@
   import { directionalIconClass } from '../../../utils/directional-icons'
   import Spinner from '../../feedback/spinner/spinner.vue'
 
-  export type IconButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
-  export type IconButtonSize = 'small' | 'medium' | 'large'
-  export type IconButtonTarget = '_blank' | '_self'
-  export type IconButtonType = 'button' | 'submit' | 'reset'
-
   defineOptions({
     name: 'IconButton',
     inheritAttrs: false,
     components: { Transition }
   })
+
+  export type IconButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
+  export type IconButtonSize = 'small' | 'medium' | 'large'
+  export type IconButtonTarget = '_blank' | '_self'
+  export type IconButtonType = 'button' | 'submit' | 'reset'
 
   export interface IconButtonProps {
     /** Azion icon class for the icon. */

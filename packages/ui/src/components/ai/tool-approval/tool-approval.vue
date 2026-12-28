@@ -14,13 +14,13 @@
   import AgentQuestionHeading from '../agent-question/parts/agent-question-heading.vue'
   import ReasoningTrigger from '../reasoning/parts/reasoning-trigger.vue'
 
-  export type ToolApprovalStatus = 'pending' | 'approved' | 'denied' | 'expired'
-  export type ToolApprovalVariant = 'primary' | 'danger'
-
   defineOptions({
     name: 'ToolApproval',
     inheritAttrs: false
   })
+
+  export type ToolApprovalStatus = 'pending' | 'approved' | 'denied' | 'expired'
+  export type ToolApprovalVariant = 'primary' | 'danger'
 
   export interface ToolApprovalProps {
     /** The question, naming the action: ``Allow `npm test`?``, `Approve deployment to production?`. Backticks render as code. */
@@ -153,8 +153,6 @@
     detailsOpen.value = !detailsOpen.value
   }
 
-  defineExpose({ focus })
-
   const ROOT_CLASS =
     'flex w-full min-w-0 flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +
     'data-[variant=danger]:data-[status=pending]:border-(--danger-border)'
@@ -162,6 +160,8 @@
   const ICON_BOX_CLASS =
     'flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) text-body-md text-(--text-muted) ' +
     'data-[variant=danger]:data-[status=pending]:text-(--danger-mark)'
+
+  defineExpose({ focus })
 </script>
 
 <template>

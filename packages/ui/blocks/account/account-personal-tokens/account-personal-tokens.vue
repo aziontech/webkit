@@ -20,6 +20,7 @@
   import { computed, onMounted, ref, watch } from 'vue'
 
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
+  import DeleteTokenDialog from './parts/delete-token-dialog.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
   import TokensTable, { type PersonalTokensRow } from './parts/tokens-table.vue'
   import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './personal-tokens-copy'
@@ -112,6 +113,10 @@
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: PersonalTokensLabels
   }
@@ -126,6 +131,8 @@
     revocable: true,
     now: undefined,
     defaultText: '',
+    deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -279,6 +286,7 @@
   const pending = ref<PersonalTokensToken | null>(null)
   const revokeOpen = ref(false)
   const deleteOpen = ref(false)
+  const pendingListed = computed(() => props.tokens.some((item) => item.id === pending.value?.id))
 
   const onAction = (value: DropdownMenuItemValue, row: PersonalTokensRow) => {
     pending.value = items.value.find((token) => token.id === row.id) ?? null
@@ -286,14 +294,9 @@
     if (value === 'delete') deleteOpen.value = true
   }
 
-  const deleteDescription = computed(() => {
-    const token = pending.value
-    if (!token) return ''
-    const ended = token.revoked || statusOf(token).severity === 'danger'
-    return ended
-      ? copy.value.deleteDescription(token.name)
-      : copy.value.deleteLiveDescription(token.name)
-  })
+  const pendingEnded = computed(
+    () => pending.value?.revoked || (pending.value && statusOf(pending.value).severity === 'danger')
+  )
 
   const revoke = (event: MouseEvent) => {
     const token = pending.value
@@ -307,9 +310,7 @@
 
   const remove = (event: MouseEvent) => {
     const token = pending.value
-    if (!token) return
-    items.value = items.value.filter((item) => item.id !== token.id)
-    deleteOpen.value = false
+    if (!token || props.deleting) return
     emit('delete', event, token)
   }
 </script>
@@ -459,12 +460,14 @@
         @confirm="revoke"
       />
 
-      <ConfirmDialog
+      <DeleteTokenDialog
         v-model:open="deleteOpen"
-        :title="copy.deleteTitle"
-        :description="deleteDescription"
-        :confirm-label="copy.deleteConfirm"
-        size="small"
+        :token="pending"
+        :listed="pendingListed"
+        :ended="Boolean(pendingEnded)"
+        :deleting="deleting"
+        :error="deleteError"
+        :labels="labels"
         @confirm="remove"
       />
     </div>

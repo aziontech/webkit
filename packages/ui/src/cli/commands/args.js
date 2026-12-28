@@ -32,6 +32,7 @@ const VALUE_FLAGS = new Set([
   '--timeout',
   '--allow-host',
   '--template',
+  '--surface',
   '--page'
 ])
 
@@ -96,6 +97,7 @@ export function parseArgs(argv) {
     timeout: values['--timeout'],
     allowHost: values['--allow-host'],
     template: values['--template'],
+    surface: values['--surface'],
     pages: values['--page'],
     strict: flags.has('--strict')
   }

@@ -1508,6 +1508,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-turn-status/use-ai-chat-turn-status.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-versions/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-versions/use-ai-chat-versions.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-anchored-root.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-measured-placement.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-top-layer-panel.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-viewport-follow.ts";
@@ -1667,6 +1668,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-route-focus/use-route-focus.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-router-links/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-router-links/use-router-links.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-scroll-clearance/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-scroll-clearance/use-scroll-clearance.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-scroll-edges/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-scroll-edges/use-scroll-edges.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-select-root/index.ts";

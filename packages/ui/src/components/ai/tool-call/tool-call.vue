@@ -8,6 +8,11 @@
   import StatusIndicator from '../../feedback/status-indicator/status-indicator.vue'
   import ToolCallHeading from './parts/tool-call-heading.vue'
 
+  defineOptions({
+    name: 'ToolCall',
+    inheritAttrs: false
+  })
+
   export type ToolCallStatus =
     | 'pending'
     | 'streaming'
@@ -16,11 +21,6 @@
     | 'error'
     | 'canceled'
     | 'denied'
-
-  defineOptions({
-    name: 'ToolCall',
-    inheritAttrs: false
-  })
 
   export interface ToolCallProps {
     /** The tool or command identifier, shown in code font (`list_workloads`). */

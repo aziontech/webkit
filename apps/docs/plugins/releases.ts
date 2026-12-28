@@ -1,11 +1,21 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 
+import {
+  NOTES_DIR,
+  pageBody,
+  readNotes,
+  withPending
+} from '../../../scripts/lib/release-note-files.mjs'
 import type { DocPart, ReleaseNotes } from '../src/lib/types.ts'
 import { renderMarkdownFile } from './content.ts'
-import { DOCS_CONTENT } from './paths.ts'
+import { DOCS_CONTENT, repoContent } from './paths.ts'
+
+type ReleasePage = { version: string; date: string | null; body: string }
+type ReleaseNote = ReturnType<typeof readNotes>[number]
 
 export const RELEASES_DIR = join(DOCS_CONTENT, 'releases')
+export const PENDING_NOTES_DIR = repoContent(`${NOTES_DIR}/`)
 
 const VERSION = /^(\d+)\.(\d+)\.(\d+)\.md$/
 
@@ -51,22 +61,24 @@ function scopeIds(part: DocPart, prefix: string): DocPart {
   }
 }
 
-export async function buildReleases(dir = RELEASES_DIR): Promise<ReleaseNotes[]> {
+export async function buildReleases(
+  dir = RELEASES_DIR,
+  notes: ReleaseNote[] = readNotes(dirname(PENDING_NOTES_DIR))
+): Promise<ReleaseNotes[]> {
+  const written = releaseFiles(dir).map((file) => {
+    const source = readFileSync(file, 'utf8')
+    const meta = frontMatter(source)
+    return {
+      version: meta.version ?? basename(file, '.md'),
+      date: meta.date ?? '',
+      body: pageBody(source)
+    }
+  })
   return Promise.all(
-    releaseFiles(dir).map(async (file) => {
-      const meta = frontMatter(readFileSync(file, 'utf8'))
-      const version =
-        meta.version ??
-        VERSION.exec(file.split('/').at(-1) ?? '')
-          ?.slice(1)
-          .join('.')
-      const { parts } = await renderMarkdownFile(file)
-      const prefix = releaseAnchor(String(version))
-      return {
-        version: String(version),
-        date: meta.date ?? '',
-        parts: parts.map((part) => scopeIds(part, prefix))
-      }
+    withPending(written, notes).map(async ({ version, date, body }: ReleasePage) => {
+      const { parts } = await renderMarkdownFile(join(dir, `${version}.md`), body)
+      const prefix = releaseAnchor(version)
+      return { version, date: date ?? '', parts: parts.map((part) => scopeIds(part, prefix)) }
     })
   )
 }

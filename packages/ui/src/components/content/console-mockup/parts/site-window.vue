@@ -5,8 +5,6 @@
 
   defineOptions({ name: 'SiteWindow' })
 
-  const { t } = useTranslate({ consoleMockup })
-
   interface Props {
     /** Address shown in the window's address bar. */
     address: string
@@ -18,6 +16,8 @@
     /** The page drawn in the window. */
     default(): unknown
   }>()
+
+  const { t } = useTranslate({ consoleMockup })
 
   const ROOT_CLASS =
     'flex min-w-0 flex-col overflow-clip rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm)'

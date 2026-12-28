@@ -45,6 +45,7 @@
   "files": [
     "sample.ts",
     "personal-tokens-copy.ts",
+    "parts/delete-token-dialog.vue",
     "parts/create-token-drawer.vue",
     "parts/secret-once.vue",
     "parts/token-secret-dialog.vue",

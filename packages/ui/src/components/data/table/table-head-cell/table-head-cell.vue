@@ -12,16 +12,16 @@
   import { LazyTableHeadCellGrip } from '../lib/lazy-head-cell-grip'
   import TableSortButton from '../table-sort-button/table-sort-button.vue'
 
+  defineOptions({
+    name: 'TableHeadCell',
+    inheritAttrs: false
+  })
+
   export type TableHeadCellType = 'default' | 'checkbox' | 'action' | 'slot'
   export type TableHeadCellAlign = 'start' | 'center' | 'end'
   export type TableHeadCellGrow = 1 | 2 | 3
   export type TableHeadCellFrozen = 'start' | 'end'
   export type { TableSortDirection }
-
-  defineOptions({
-    name: 'TableHeadCell',
-    inheritAttrs: false
-  })
 
   export interface TableHeadCellProps {
     /** checkbox = select-all column; action = 40px header matching an action body cell; slot = free-form. */
@@ -49,6 +49,7 @@
     /** Pointer handler (mousedown/touchstart) that starts the resize drag. */
     resizeHandler?: (event: MouseEvent | globalThis.TouchEvent) => void
   }
+
   const props = withDefaults(defineProps<TableHeadCellProps>(), {
     type: 'default',
     sortable: false,

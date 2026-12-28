@@ -21,6 +21,11 @@
     FlowDiagramNodePosition
   } from './types'
 
+  defineOptions({
+    name: 'FlowDiagram',
+    inheritAttrs: false
+  })
+
   export type {
     FlowDiagramAlign,
     FlowDiagramBindOption,
@@ -33,11 +38,6 @@
     FlowDiagramNodeType,
     FlowDiagramSeverity
   } from './types'
-
-  defineOptions({
-    name: 'FlowDiagram',
-    inheritAttrs: false
-  })
 
   /** How the diagram lays its steps out. */
   export type FlowDiagramOrientation = 'horizontal' | 'vertical' | 'responsive'

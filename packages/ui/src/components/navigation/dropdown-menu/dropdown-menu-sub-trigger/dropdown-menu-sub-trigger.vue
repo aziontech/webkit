@@ -9,11 +9,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-    leading(): unknown
-  }>()
-
   export interface DropdownMenuSubTriggerProps {
     /** Plain-text label; falls back to the default slot when omitted. */
     label?: string
@@ -25,6 +20,11 @@
     label: '',
     disabled: false
   })
+
+  defineSlots<{
+    default(): unknown
+    leading(): unknown
+  }>()
 
   const attrs = useAttrs()
   const sub = useDropdownMenuSubContext()

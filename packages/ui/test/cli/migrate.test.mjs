@@ -1157,3 +1157,50 @@ test('SpinningGlobe becomes NetworkMap with projection="globe", once', () => {
   assert.ok(first.warnings.some((w) => w.includes('prop tilt was removed')))
   assert.equal(migrateSource(first.source, loadMigration(6)).source, first.source)
 })
+
+test('migrate deletes the size prop of Subheader, static or bound, under both names', () => {
+  const sfc = (name, path, attrs) =>
+    [
+      '<script setup>',
+      `import ${name} from '@aziontech/ui/${path}'`,
+      '</script>',
+      '<template>',
+      `  <${name} ${attrs} />`,
+      '</template>'
+    ].join('\n')
+  const cases = [
+    ['title="Build" size="small"', 'title="Build"'],
+    [':size="wide ? \'medium\' : \'small\'" title="Build"', 'title="Build"'],
+    ['v-bind:size="size" title="Build"', 'title="Build"'],
+    [
+      "title=\"Pick a size 'small' or size=1\" size='medium'",
+      'title="Pick a size \'small\' or size=1"'
+    ],
+    ['title="Build"\n    size="small"\n    anchor="build"', 'title="Build"\n    anchor="build"']
+  ]
+  for (const [before, after] of cases) {
+    for (const [name, path] of [
+      ['Subheader', 'subheader'],
+      ['SectionHeader', 'section-header']
+    ]) {
+      const { source, warnings } = migrateSource(sfc(name, path, before), loadMigration(6))
+      assert.equal(source, sfc('Subheader', 'subheader', after))
+      assert.deepEqual(warnings, [])
+    }
+  }
+})
+
+test('migrate leaves the size of a component inside a Subheader slot alone', () => {
+  const sfc = [
+    '<script setup>',
+    "import Button from '@aziontech/ui/button'",
+    "import Subheader from '@aziontech/ui/subheader'",
+    '</script>',
+    '<template>',
+    '  <Subheader title="Build">',
+    '    <template #actions><Button label="Add" size="medium" /></template>',
+    '  </Subheader>',
+    '</template>'
+  ].join('\n')
+  assert.equal(migrateSource(sfc, loadMigration(6)).source, sfc)
+})

@@ -7,12 +7,12 @@
   import Progress from '../../feedback/progress/progress.vue'
   import Spinner from '../../feedback/spinner/spinner.vue'
 
-  export type ResponseLoadingVariant = 'inline' | 'bar'
-
   defineOptions({
     name: 'ResponseLoading',
     inheritAttrs: false
   })
+
+  export type ResponseLoadingVariant = 'inline' | 'bar'
 
   export interface ResponseLoadingProps {
     /** Visible loading text, `[Generating|Loading] <what>` with no end punctuation. Empty uses the locale catalog (`Generating a response`). */

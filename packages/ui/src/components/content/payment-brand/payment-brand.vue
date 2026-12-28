@@ -4,6 +4,11 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
 
+  defineOptions({
+    name: 'PaymentBrand',
+    inheritAttrs: false
+  })
+
   export type PaymentBrandId =
     | 'visa'
     | 'mastercard'
@@ -17,11 +22,6 @@
     | 'unknown'
 
   export type PaymentBrandSize = 'small' | 'medium'
-
-  defineOptions({
-    name: 'PaymentBrand',
-    inheritAttrs: false
-  })
 
   export interface PaymentBrandProps {
     /**

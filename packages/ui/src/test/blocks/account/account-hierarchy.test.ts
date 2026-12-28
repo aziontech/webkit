@@ -9,6 +9,7 @@ import {
   sampleRoleBindings
 } from '../../../../blocks/account/account-hierarchy/sample'
 import Selected from '../../../../blocks/account/account-hierarchy/variants/selected.vue'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -254,7 +255,21 @@ describe('account/account-hierarchy', () => {
     expect(removed.map((item) => item.id).sort()).toEqual(
       ['grp-2101', 'ws-30418', 'ws-30422', 'ws-30437'].sort()
     )
-    await waitFor(() => expect(rowNames()).not.toContain('grp-2101'))
+    expect(rowNames()).toContain('grp-2101')
+  })
+
+  it('keeps the branch until the server confirms the delete, and shows why it was refused', async () => {
+    const view = renderPage()
+    await userEvent.click(checkboxOf('grp-2101'))
+    const gone = ['grp-2101', 'ws-30418', 'ws-30422', 'ws-30437']
+    await expectDeleteWaits({
+      view,
+      ask: () => userEvent.click(view.getByRole('button', { name: 'Delete' })),
+      confirm: 'Delete',
+      listed: () => rowNames().includes('grp-2101'),
+      removed: { resources: sampleResources.filter((item) => !gone.includes(item.id)) }
+    })
+    expect(view.queryByRole('button', { name: 'Delete' })).toBeNull()
   })
 
   it('renders the resources it is given instead of the sample, and the empty card for none', async () => {

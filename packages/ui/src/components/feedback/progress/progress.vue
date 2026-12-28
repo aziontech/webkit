@@ -5,15 +5,15 @@
   import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
 
-  export type ProgressVariant = 'rounded' | 'flat'
-  export type ProgressSize = 'tiny' | 'small' | 'medium' | 'large'
-  /** Status colour of the fill: the shared severity scale. */
-  export type ProgressSeverity = Severity
-
   defineOptions({
     name: 'Progress',
     inheritAttrs: false
   })
+
+  export type ProgressVariant = 'rounded' | 'flat'
+  export type ProgressSize = 'tiny' | 'small' | 'medium' | 'large'
+  /** Status colour of the fill: the shared severity scale. */
+  export type ProgressSeverity = Severity
 
   export interface ProgressProps {
     /** Current progress, relative to `max`. */

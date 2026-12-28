@@ -1,5 +1,5 @@
 // Shared by the a11y-*.test.ts files: every copyable SFC (blocks and examples) is mounted with
-// the real theme and Tailwind build (reflow.css) and checked by axe against WCAG 2.1 A and AA,
+// the real theme and Tailwind build (reflow.css) and checked by axe against WCAG 2.2 A and AA,
 // colour contrast included, in the light and dark themes; a separate pass emulates
 // forced-colors and prefers-reduced-motion. Known findings live in a11y-known.json, keyed by
 // pass and file, and the list only shrinks. In the light and dark passes every animation and
@@ -27,6 +27,7 @@ import ACCEPTED from './a11y-accepted.json'
 import KNOWN from './a11y-known.json'
 import { withoutDescriptiveText } from './label-in-name'
 import { parkPointer } from './park-pointer'
+import { withoutScrolledUnder } from './scrolled-under'
 import { mountToastRegion } from './toast-region'
 
 export type A11yPass = 'light' | 'dark' | 'media'
@@ -44,7 +45,7 @@ const RECORD = import.meta.env['VITE_A11Y_RECORD'] === '1'
 
 const CASE_TIMEOUT = 60_000
 
-const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 const known = KNOWN as Record<A11yPass, Record<string, string[]>>
 
@@ -73,7 +74,7 @@ const SETTLED_MOTION =
 
 function axeOptions(pass: A11yPass): axe.RunOptions {
   return {
-    runOnly: { type: 'tag', values: WCAG_21_AA },
+    runOnly: { type: 'tag', values: WCAG_22_AA },
     rules: {
       'label-content-name-mismatch': { enabled: true },
       ...(pass === 'media' ? { 'color-contrast': { enabled: false } } : {})
@@ -164,7 +165,9 @@ export function runA11ySuite(scope: A11yScope, pass: A11yPass): void {
         await settle()
 
         const results = await axe.run(document.body, axeOptions(pass))
-        const violations = withoutDescriptiveText(withoutAccepted(results.violations, pass))
+        const violations = withoutScrolledUnder(
+          withoutDescriptiveText(withoutAccepted(results.violations, pass))
+        )
         const findings = new Set(violations.map((violation) => violation.id))
         const animations = pass === 'media' ? runningInfiniteAnimations(document.body) : []
         if (animations.length) findings.add('reduced-motion-infinite-animation')
@@ -318,7 +321,7 @@ export function runA11yOpenSuite(scope: A11yScope, theme: 'light' | 'dark'): voi
           if (!ctx.isOpen.value) continue
           opened += 1
           const results = await axe.run(document.body, axeOptions(theme))
-          results.violations = withoutAccepted(results.violations, theme)
+          results.violations = withoutScrolledUnder(withoutAccepted(results.violations, theme))
           if (RECORD && results.violations.length) {
             console.warn(
               `A11Y_OPEN ${JSON.stringify({ theme, file, overlay: label, rules: results.violations.map((v) => v.id) })}`

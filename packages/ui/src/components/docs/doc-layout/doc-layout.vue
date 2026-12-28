@@ -7,6 +7,7 @@
     useAppNavigation
   } from '../../../composables/use-app-navigation'
   import { useAppNavigationMenu } from '../../../composables/use-app-navigation-menu'
+  import { useScrollClearance } from '../../../composables/use-scroll-clearance'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
@@ -126,6 +127,7 @@
   const menuExpanded = ref<string[]>([])
   const menuPath = ref<string[]>([])
   const headerEl = ref<globalThis.HTMLElement | null>(null)
+  useScrollClearance(headerEl)
 
   const NAV_VALUE = 'doc-layout:nav:'
 

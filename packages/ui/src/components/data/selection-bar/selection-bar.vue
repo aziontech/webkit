@@ -3,6 +3,7 @@
 
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useBottomBarInset } from '../../../composables/use-bottom-bar-inset'
+  import { useScrollClearance } from '../../../composables/use-scroll-clearance'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -41,6 +42,7 @@
 
   const panelEl = ref<HTMLElement | null>(null)
   useBottomBarInset(panelEl)
+  useScrollClearance(panelEl)
 
   const testId = computed(() =>
     typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : 'selection-bar'

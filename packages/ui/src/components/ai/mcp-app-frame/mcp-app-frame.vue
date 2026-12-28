@@ -243,15 +243,15 @@
     iframeEl.value?.contentWindow?.postMessage(message, '*')
   }
 
-  defineExpose({
-    /** Sends a message to the current widget's window with the target origin star; dropped before the widget is ready, while blocked and after it navigated away. */
-    post
-  })
-
   const ROOT_CLASS =
     '@container/mcp-app-frame relative w-full overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +
     'focus-within:ring-2 focus-within:ring-(--ring-color) ' +
     'data-[error]:overflow-visible data-[error]:border-0 data-[error]:bg-transparent'
+
+  defineExpose({
+    /** Sends a message to the current widget's window with the target origin star; dropped before the widget is ready, while blocked and after it navigated away. */
+    post
+  })
 </script>
 
 <template>

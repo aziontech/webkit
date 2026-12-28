@@ -11,20 +11,16 @@
   import DropdownMenuPanel from '../dropdown-menu/parts/dropdown-menu-panel.vue'
   import { ContextMenuInjectionKey } from './injection-key'
 
-  export type {
-    DropdownMenuItemSeverity,
-    DropdownMenuItemType,
-    DropdownMenuItemValue
-  } from '../dropdown-menu/injection-key'
-
   defineOptions({
     name: 'ContextMenu',
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
+  export type {
+    DropdownMenuItemSeverity,
+    DropdownMenuItemType,
+    DropdownMenuItemValue
+  } from '../dropdown-menu/injection-key'
 
   export interface ContextMenuProps {
     /** Leaves the area to the browser's native context menu and never opens the panel. */
@@ -44,6 +40,10 @@
 
   /** Controlled open state. Use with v-model:open; while unbound the menu is uncontrolled and starts closed. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
   const uid = useId()

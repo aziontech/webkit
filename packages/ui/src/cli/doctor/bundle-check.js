@@ -1,5 +1,6 @@
 import { relative } from 'node:path'
 
+import { surfacesLine } from '../surfaces.js'
 import { ORPHAN_HINT, planSync, resolveBundleRoot } from '../sync.js'
 
 const byState =
@@ -20,7 +21,9 @@ function fragmentLines(sync, at) {
 
 function driftLines(sync, at) {
   return [
-    ...sync.entries.filter(byState('missing', 'stale')).map((e) => `${e.state}: ${at(e.path)}`),
+    ...sync.entries
+      .filter(byState('missing', 'stale', 'retired', 'unused'))
+      .map((e) => `${e.state}: ${at(e.path)}`),
     ...fragmentLines(sync, at)
   ]
 }
@@ -53,12 +56,10 @@ function bundleState(sync, where) {
         .join('\n')}`
     ]
   }
-  return [
-    'ok',
-    where
-      ? `every agent file and the AGENTS.md fragment in ${where} are current`
-      : 'every agent file and the AGENTS.md fragment are current'
-  ]
+  const current = where
+    ? `every agent file and the AGENTS.md fragment in ${where} are current`
+    : 'every agent file and the AGENTS.md fragment are current'
+  return ['ok', `${current} (${surfacesLine(sync.surfaces)})`]
 }
 
 export function bundleCheck({ projectDir, add }) {

@@ -1,11 +1,13 @@
 name: Release notes
 
-# Writes the release notes of one @aziontech/ui version with Claude (scripts/release-notes.mjs):
-# only the components, blocks, demos and patterns a user sees. The file lands in
-# apps/docs/content/releases/<version>.md through a pull request to main; deploy-docs.yml
-# publishes it on /product-ui/releases once that pull request merges. release-please.yml
-# dispatches this workflow after it cuts a release (its own release event does not reach
-# other workflows); a release published by hand fires it through `release: published`.
+# Writes the release notes of one version (scripts/release-notes.mjs). The notes people wrote with
+# each change (release-notes/*.md at the release tag) become apps/docs/content/releases/<version>.md
+# and a section of CHANGELOG.md, and their files are deleted, in one pull request to main;
+# deploy-docs.yml publishes the page on /product-ui/releases once that pull request merges. A
+# release with no note file falls back to Claude, which writes them from the merged pull requests
+# (components, blocks, demos and patterns only). release-please.yml dispatches this workflow after
+# it cuts a release (its own release event does not reach other workflows); a release published by
+# hand fires it through `release: published`.
 #
 # A run never replaces notes someone reviewed: it stops when the file is already on main or
 # an open pull request already holds it, unless it is dispatched with `force`. Even then it
@@ -80,7 +82,7 @@ jobs:
         run: |
           skip=false
           if [ "$FORCE" != "true" ]; then
-            if [ -f "apps/docs/content/releases/$VERSION.md" ]; then
+            if grep -qs '^date:' "apps/docs/content/releases/$VERSION.md"; then
               echo "::notice::The notes of $VERSION are already on main. Dispatch with force to write them again."
               skip=true
             elif [ -n "$(gh pr list --head "docs/release-notes-$VERSION" --base main --state open --json number --jq '.[].number')" ]; then
@@ -101,22 +103,25 @@ jobs:
         if: steps.existing.outputs.skip != 'true'
         run: npm ci --prefix .github/tools/release-notes --ignore-scripts --no-audit --no-fund
 
-      - name: Write the release notes with Claude
+      - name: Write the release notes
         if: steps.existing.outputs.skip != 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          test -n "$ANTHROPIC_API_KEY" || { echo "::error::ANTHROPIC_API_KEY secret is not set"; exit 1; }
-          node scripts/release-notes.mjs "$TAG" --force
+          node scripts/release-notes.mjs "$TAG" --force --removed=removed-notes.txt
+          touch removed-notes.txt
 
       - name: Hand the notes to the pull request job
         if: steps.existing.outputs.skip != 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: release-notes
-          path: apps/docs/content/releases/${{ steps.tag.outputs.version }}.md
+          path: |
+            apps/docs/content/releases/${{ steps.tag.outputs.version }}.md
+            CHANGELOG.md
+            removed-notes.txt
           if-no-files-found: error
           retention-days: 7
 
@@ -138,13 +143,13 @@ jobs:
 
       # The commit goes through the contents API, so GitHub signs it (the main ruleset requires
       # verified signatures); a git push from the runner would be unsigned. A branch with an
-      # open pull request is never reset: the new file is committed on top of it.
+      # open pull request is never reset: the new files are committed on top of it.
       - name: Commit the notes and open the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.write.outputs.version }}
-          NOTES: ${{ runner.temp }}/release-notes/${{ needs.write.outputs.version }}.md
+          NOTES: ${{ runner.temp }}/release-notes
         run: |
           file="apps/docs/content/releases/$VERSION.md"
           branch="docs/release-notes-$VERSION"
@@ -156,14 +161,24 @@ jobs:
               gh api -X PATCH "repos/$GH_REPO/git/refs/heads/$branch" -f sha="$base" -F force=true >/dev/null
             fi
           fi
-          sha="$(gh api "repos/$GH_REPO/contents/$file?ref=$branch" --jq .sha 2>/dev/null)" || sha=""
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || sha=""
-          content="$(base64 -w0 "$NOTES")"
-          if [ -n "$sha" ]; then
-            gh api -X PUT "repos/$GH_REPO/contents/$file" -f message="$title" -f content="$content" -f branch="$branch" -f sha="$sha" >/dev/null
-          else
-            gh api -X PUT "repos/$GH_REPO/contents/$file" -f message="$title" -f content="$content" -f branch="$branch" >/dev/null
-          fi
+          blob() {
+            local sha
+            sha="$(gh api "repos/$GH_REPO/contents/$1?ref=$branch" --jq .sha 2>/dev/null)" || sha=""
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || sha=""
+            printf '%s' "$sha"
+          }
+          for path in "$file" CHANGELOG.md; do
+            base64 -w0 "$NOTES/$path" > "$RUNNER_TEMP/content"
+            jq -n --rawfile content "$RUNNER_TEMP/content" --arg message "$title" --arg branch "$branch" --arg sha "$(blob "$path")" \
+              '{message: $message, content: $content, branch: $branch} + (if $sha == "" then {} else {sha: $sha} end)' |
+              gh api -X PUT "repos/$GH_REPO/contents/$path" --input - >/dev/null
+          done
+          while read -r path; do
+            [[ "$path" =~ ^release-notes/[A-Za-z0-9._-]+\.md$ ]] || continue
+            sha="$(blob "$path")"
+            [ -n "$sha" ] || continue
+            gh api -X DELETE "repos/$GH_REPO/contents/$path" -f message="$title" -f branch="$branch" -f sha="$sha" >/dev/null
+          done < "$NOTES/removed-notes.txt"
           if [ -z "$open" ]; then
-            gh pr create --base main --head "$branch" --title "$title" --body "The release notes of @aziontech/ui $VERSION, written by Claude from the pull requests merged since the previous release. They cover only the components, blocks, demos and patterns a user sees. Read them, edit the file if a line is wrong, and merge: the docs site publishes them on /product-ui/releases."
+            gh pr create --base main --head "$branch" --title "$title" --body "The release notes of @aziontech/ui $VERSION, collected from the notes each change carried (or written by Claude from the merged pull requests when none did). Read them, edit the file if a line is wrong, and merge: the docs site publishes them on /product-ui/releases."
           fi

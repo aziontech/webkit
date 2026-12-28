@@ -6,13 +6,13 @@
   import { directionalIconClass } from '../../../utils/directional-icons'
   import { safeHref } from '../../../utils/safe-href'
 
-  export type LinkSize = 'small' | 'medium' | 'large'
-  export type LinkTarget = '_self' | '_blank'
-
   defineOptions({
     name: 'Link',
     inheritAttrs: false
   })
+
+  export type LinkSize = 'small' | 'medium' | 'large'
+  export type LinkTarget = '_self' | '_blank'
 
   export interface LinkProps {
     /** Visible label, the default slot's fallback. Empty uses the locale catalog (`Learn more`). */

@@ -6,6 +6,7 @@ import { ALL_DEPS } from '../init/deps.js'
 import { packageDir } from '../package-dir.js'
 import {
   brokenVueTscIn,
+  rangeAdmits,
   TYPESCRIPT_RANGE,
   VUE_TSC_BROKEN,
   VUE_TSC_KNOWN_GOOD,
@@ -81,6 +82,15 @@ function reachableVersion(projectDir, dep) {
 export function typescriptCheck({ projectDir, add }) {
   if (!installedVersion(projectDir, '@aziontech/ui')) return
   const typescript = reachableVersion(projectDir, 'typescript')
+  const range = parsedPackage(packageDir(projectDir, '@aziontech/ui'))?.peerDependencies?.typescript
+  if (typescript && range && !rangeAdmits(range, typescript)) {
+    add(
+      'typescript',
+      'warn',
+      `typescript ${typescript} is installed, but Azion UI supports ${range}. Install it: \`npm i -D typescript@${TYPESCRIPT_RANGE}\`.`
+    )
+    return
+  }
   add(
     'typescript',
     typescript ? 'ok' : 'warn',

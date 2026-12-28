@@ -120,46 +120,32 @@ To go live, render the block from a page that owns the request:
 
 Then delete `sample.ts` and every import of it.
 
-## Live on API v6
+### The data stream record
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+Each settings variant reads one record and saves it back; the page that renders the block sends the
+requests and drives `loading` and `error`. The DataStream form edits one flat record
+(`DataStreamRecord`), while an Azion data stream is three lists. `azion-data-stream.ts` maps between
+the two:
 
-Each settings variant reads one record and saves it back; the page that renders the block sends
-the requests and drives `loading` and `error`.
-
-| Variant / event           | API v6 (per the review)                                      | Method                               |
-| ------------------------- | ------------------------------------------------------------ | ------------------------------------ |
-| every variant, the record | the resource's item endpoint                                 | `GET`, path not pinned yet           |
-| every variant, Save       | the same item                                                | write method and path not pinned yet |
-| DataStream, the record    | the data stream item: `inputs[]`, `transform[]`, `outputs[]` | `GET`, path not pinned yet           |
-| DataStream `submit`       | the same three lists, built by `toAzionDataStream`           | write method and path not pinned yet |
-| WafSettings               | No v6 source for WAF tuning                                  | see below                            |
-
-**DataStream.** API v6 holds a stream as three lists instead of the form's one flat record, and
-its outputs are discriminated by type. `azion-data-stream.ts` maps between the two:
-
-| Form field (`DataStreamRecord`)                            | v6 (`AzionDataStream`)                | Notes                                                                   |
+| Form field (`DataStreamRecord`)                            | Stream (`AzionDataStream`)            | Notes                                                                   |
 | ---------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
 | `name`, `active`                                           | the stream                            |                                                                         |
 | `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]`                           | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
 | `template`, `templateName`, `dataSet`                      | `transform[0]`                        | `templateName` and `dataSet` only for the custom template               |
-| `connector`                                                | `outputs[0].type`                     | the discriminator; its name is not pinned yet                           |
+| `connector`                                                | `outputs[0].type`                     | picks which fields the output has                                       |
 | `url`, `payloadFormat`, `lineSeparator`, `headers`         | `outputs[0]` with `type: 'standard'`  |                                                                         |
 | `bootstrapServers`, `topic`                                | `outputs[0]` with `type: 'kafka'`     |                                                                         |
 | `bucket`, `region`, `accessKey`, `secretKey`               | `outputs[0]` with `type: 's3'`        |                                                                         |
 | `analyticsUrl`, `apiKey`                                   | `outputs[0]` with `type: 'analytics'` |                                                                         |
 
-The names inside each entry are not pinned yet, so the adapter uses the form's own names; rename
-them in `azion-data-stream.ts` alone once the contract lands. A save sends only the fields of the
-chosen connector, scope and template, so a hidden row never ships a value. The form edits the
-first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of
-the saved stream as it was, so a stream with two outputs never loses one on Save.
+A save sends only the fields of the chosen connector, scope and template, so a hidden row never ships
+a value. The form edits the first input, transform and output; `toAzionDataStream(record, saved)` keeps
+every other entry of the saved stream as it was, so a stream with two outputs never loses one on Save.
 
-**No v6 source: WAF tuning.** The review finds no v6 source for tuning a WAF. WafSettings keeps
-its form, because the pattern needs it: while the app has no endpoint, render it with every field
-read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed
-here yet, never a form whose Save goes nowhere.
+### When a record cannot be saved
+
+Render the form with every field read-only and the SaveBar off, under an info `Alert` that says the
+settings cannot be changed here yet. Never show a form whose Save goes nowhere.
 
 ## Do
 

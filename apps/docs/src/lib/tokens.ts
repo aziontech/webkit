@@ -71,9 +71,9 @@ export function tailwindClass(name: string, kind: TokenKind): string {
   }
 }
 
-export async function copyValue(value: string): Promise<void> {
-  if (await copyText(value)) toast.success(messages.copiedValue, { description: value })
-  else toast.error(messages.copyFailed, { description: value })
+export async function copyValue(value: string, description = value): Promise<void> {
+  if (await copyText(value)) toast.success(messages.copiedValue, { description })
+  else toast.error(messages.copyFailed, { description })
 }
 
 export const BREAKPOINT_ORDER = ['_', 'sm', 'md', 'lg', 'xl', '2xl']

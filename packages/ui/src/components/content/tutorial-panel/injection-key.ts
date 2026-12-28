@@ -55,6 +55,8 @@ export interface TutorialPanelContext {
   dismissed: ComputedRef<boolean>
   /** Increments on every move the reader makes, so the step that opens can take focus. */
   focusRequest: ComputedRef<number>
+  /** True once after a move the reader made: the hotspot that opens the step takes focus with it. */
+  claimFocus: () => boolean
   /** Starts (or restarts) a tutorial from its first step. */
   start: (event: Event, id: string) => void
   /** Leaves the running tutorial. */

@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
-import { TYPESCRIPT_RANGE, VUE_TSC_KNOWN_GOOD } from '../src/cli/toolchain.js'
+import { VUE_TSC_KNOWN_GOOD } from '../src/cli/toolchain.js'
 import { allExportsModule, APP_VUE, CREATE_VITE, MAIN_TS } from './check-consumer-types.mjs'
 import { buildWorkspace, packWorkspace } from './lib/consumer-app.mjs'
 import { editJson, expect, step, StepFailure, versionOf } from './lib/starter-e2e.mjs'
@@ -15,8 +15,6 @@ import { editJson, expect, step, StepFailure, versionOf } from './lib/starter-e2
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = resolve(PKG, '..', '..')
 const PNPM = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).packageManager
-
-const LOWEST_TYPESCRIPT = '5.8.3'
 
 const MANAGERS = {
   npm: { package: null, bin: 'npm', overrides: 'overrides' },
@@ -47,10 +45,16 @@ function allComponentsModule(exportsMap) {
     .join('\n')}\n`
 }
 
-function lowestVue(peerRange) {
+export function lowestVersion(name, peerRange) {
   const lowest = /^\^(\d+\.\d+\.\d+)$/.exec(peerRange)?.[1]
-  if (!lowest) throw new Error(`the vue peer range is not a caret range: ${peerRange}`)
+  if (!lowest) throw new Error(`the ${name} peer range is not a caret range: ${peerRange}`)
   return lowest
+}
+
+function versionFor(name, wanted, peerRange) {
+  if (wanted === 'lowest') return lowestVersion(name, peerRange)
+  if (wanted === 'newest') return newest(name, peerRange)
+  return wanted
 }
 
 function newest(name, range) {
@@ -179,18 +183,10 @@ async function main() {
   const tarballs = values.tarballs
     ? tarballsIn(resolve(values.tarballs))
     : packWorkspace(ROOT, join(work, 'tarballs'))
-  const vue = {
-    lowest: () => lowestVue(peerDependencies.vue),
-    newest: () => newest('vue', peerDependencies.vue)
-  }
-  const typescript = {
-    lowest: () => LOWEST_TYPESCRIPT,
-    newest: () => newest('typescript', TYPESCRIPT_RANGE)
-  }
   const options = {
     manager: values.manager,
-    vue: vue[values.vue]?.() ?? values.vue,
-    typescript: typescript[values.typescript]?.() ?? values.typescript
+    vue: versionFor('vue', values.vue, peerDependencies.vue),
+    typescript: versionFor('typescript', values.typescript, peerDependencies.typescript)
   }
   const label = `Node ${process.versions.node}, Vue ${options.vue}, TypeScript ${options.typescript}, ${options.manager}`
   try {

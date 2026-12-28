@@ -292,7 +292,6 @@
           <Subheader
             :title="group.title"
             :description="group.description"
-            size="small"
           />
           <Card :padded="false">
             <template #default>

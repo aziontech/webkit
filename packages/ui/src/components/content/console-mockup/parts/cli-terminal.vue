@@ -11,8 +11,6 @@
 
   defineOptions({ name: 'CliTerminal' })
 
-  const { t } = useTranslate({ consoleMockup })
-
   interface TerminalLine {
     kind: 'command' | 'output' | 'gap'
     text: string
@@ -47,6 +45,8 @@
     copyable: true,
     paused: undefined
   })
+
+  const { t } = useTranslate({ consoleMockup })
 
   const LINE_HEIGHT = 20
   const CHROME = 72

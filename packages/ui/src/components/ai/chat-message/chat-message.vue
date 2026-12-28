@@ -20,12 +20,12 @@
   import { ChatMessageInjectionKey } from './injection-key'
   import { contentText } from './lib/content-text'
 
-  export type { ChatMessageFrom, ChatMessageStatus }
-
   defineOptions({
     name: 'ChatMessage',
     inheritAttrs: false
   })
+
+  export type { ChatMessageFrom, ChatMessageStatus }
 
   export interface ChatMessageProps {
     /** Who wrote the message: the person (`user`), the generative AI assistant, or the product (`system`). */

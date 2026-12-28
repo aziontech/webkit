@@ -42,12 +42,12 @@
   import ToastItem from './toast-item/toast-item.vue'
   import ToastTitle from './toast-title/toast-title.vue'
 
-  export type { ToastPosition }
-
   defineOptions({
     name: 'Toast',
     inheritAttrs: false
   })
+
+  export type { ToastPosition }
 
   export interface ToastProps {
     /** Default corner (or edge-center) toasts anchor to; `start` and `end` follow the reading direction, and a per-toast `position` overrides it. */

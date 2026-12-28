@@ -28,14 +28,15 @@
     /** `automatic` selects a tab as the arrow keys focus it; `manual` only moves focus, and Enter or Space selects. */
     activationMode?: TabsActivationMode
   }
+
   const props = withDefaults(defineProps<TabsProps>(), {
     defaultValue: null,
     activationMode: 'automatic'
   })
 
-  defineSlots<{ default(): unknown }>()
-
   const valueModel = defineModel<TabsValue | null | undefined>({ default: undefined })
+
+  defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tabs')
@@ -195,7 +196,6 @@
     "
     :data-testid="testId"
     data-tabs-root=""
-    data-tab-view-root=""
     data-orientation="horizontal"
   >
     <slot />

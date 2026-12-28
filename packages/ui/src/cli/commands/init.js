@@ -1,8 +1,15 @@
 import { applyPlan } from '../apply.js'
 import { planInit } from '../plan.js'
+import {
+  askSurfaces,
+  storedSurfaces,
+  suggestedSurfaces,
+  surfacesFlag,
+  surfacesLine
+} from '../surfaces.js'
 import { err, out } from './output.js'
 
-async function askOptionalPieces(opts) {
+async function askOptionalPieces(projectDir, opts) {
   const { createInterface } = await import('node:readline/promises')
   const rl = createInterface({ input: process.stdin, output: process.stdout })
   rl.on('SIGINT', () => {
@@ -20,23 +27,30 @@ async function askOptionalPieces(opts) {
         'Add the style imports to your app entry (src/main.*) automatically?'
       )
     }
+    if (!opts.surfaces && !storedSurfaces(projectDir)) {
+      opts.surfaces = await askSurfaces(
+        (question) => rl.question(question),
+        suggestedSurfaces(projectDir)
+      )
+    }
   } finally {
     rl.close()
   }
   return opts
 }
 
-async function resolveInitOptions(parsed) {
+async function resolveInitOptions(projectDir, parsed, surfaces) {
   const opts = {
     recommended: parsed.recommended,
     icons: !parsed.noIcons,
     wireEntry: !parsed.noEntry,
     ci: !parsed.noCi,
-    claude: parsed.claude
+    claude: parsed.claude,
+    surfaces
   }
   const interactive = process.stdin.isTTY && process.stdout.isTTY && !parsed.yes && !parsed.dryRun
   if (!interactive) return opts
-  return askOptionalPieces(opts)
+  return askOptionalPieces(projectDir, opts)
 }
 
 const RESULT_LABELS = {
@@ -45,6 +59,7 @@ const RESULT_LABELS = {
   appended: 'APPEND',
   skipped: 'SKIP  ',
   kept: 'KEEP  ',
+  removed: 'DELETE',
   advised: 'NOTE  ',
   error: 'ERROR '
 }
@@ -73,6 +88,7 @@ const PLAN_LINES = {
   advise: (action) => `\nPLAN   note: ${action.message}\n`,
   copy: (action) => `PLAN   copy ${action.to}\n`,
   'copy-stamped': (action) => `PLAN   copy (stamped) ${action.to}\n`,
+  'remove-stamped': (action) => `PLAN   delete ${action.detail}\n`,
   'patch-entry': (action) => `PLAN   patch ${action.path} (${action.imports.join(' · ')})\n`,
   'remove-starter': (action) =>
     `PLAN   remove the starter ${action.files.join(', ')} and its import in ${action.path}\n`,
@@ -101,12 +117,19 @@ function printPlan(plan) {
 
 export async function runInit(projectDir, parsed) {
   const { dryRun, recommended } = parsed
-  const plan = planInit(projectDir, await resolveInitOptions(parsed))
+  const { surfaces, error } = surfacesFlag(parsed)
+  if (error) {
+    err(error)
+    return 1
+  }
+  const options = await resolveInitOptions(projectDir, parsed, surfaces)
+  const plan = planInit(projectDir, options)
 
   out(
     `\n@aziontech/ui init — ${recommended ? 'recommended' : 'strict'} preset${dryRun ? ' (dry run)' : ''}\n`
   )
-  out(`project: ${projectDir}\n\n`)
+  out(`project: ${projectDir}\n`)
+  out(`${surfacesLine(options.surfaces ?? storedSurfaces(projectDir))}\n\n`)
 
   if (dryRun) {
     printPlan(plan)

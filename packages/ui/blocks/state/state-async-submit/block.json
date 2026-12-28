@@ -32,7 +32,7 @@
     "parts/deployment-logs-card.vue",
     "use-state-async-submit.ts",
     "async-submit-copy.ts",
-    "async-submit-run.ts"
+    "async-submit-messages.ts"
   ],
   "variants": [
     {

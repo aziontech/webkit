@@ -3,16 +3,16 @@
 
   import type { Severity } from '../../../utils/severity'
 
+  defineOptions({
+    name: 'EmptyState',
+    inheritAttrs: false
+  })
+
   export type EmptyStateSize = 'small' | 'medium'
   /** Tone of the block: neutral for no data, danger for a load that failed. */
   export type EmptyStateSeverity = Extract<Severity, 'neutral' | 'danger'>
   /** Heading level of the title, one below the section the empty state sits in. */
   export type EmptyStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
-
-  defineOptions({
-    name: 'EmptyState',
-    inheritAttrs: false
-  })
 
   export interface EmptyStateProps {
     /** Primary heading announcing the empty resource. */

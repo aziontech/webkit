@@ -68,10 +68,7 @@
     novalidate
     @submit.prevent="submit"
   >
-    <Subheader
-      :title="copy.notifications"
-      size="small"
-    />
+    <Subheader :title="copy.notifications" />
     <Card :padded="false">
       <template #default>
         <fieldset

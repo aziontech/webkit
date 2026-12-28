@@ -1,16 +1,16 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  defineOptions({
+    name: 'PageHeader',
+    inheritAttrs: false
+  })
+
   /** Heading scale of the page title: small for detail tabs and settings sub-pages, medium for first-level pages, large for a creation hub headline or the card of a sign-in screen. */
   export type PageHeaderSize = 'small' | 'medium' | 'large'
 
   /** Level of the title heading: 1 for the page's h1, 2 for a tab heading under the page's own h1. */
   export type PageHeaderHeadingLevel = 1 | 2
-
-  defineOptions({
-    name: 'PageHeader',
-    inheritAttrs: false
-  })
 
   export interface PageHeaderProps {
     /** The page title, rendered as the page h1. */

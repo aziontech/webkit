@@ -50,11 +50,6 @@
     action: [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const ctx = inject(SelectInjectionKey)
-  if (!ctx) {
-    throw new Error('SelectContent must be used inside <Select>.')
-  }
-
   const slots = defineSlots<{
     /** The options (SelectItem, SelectGroup); without it the root's options render. */
     default(): unknown
@@ -63,6 +58,11 @@
     /** Pinned below the list, above the action row, for content such as a hint. */
     footer(): unknown
   }>()
+
+  const ctx = inject(SelectInjectionKey)
+  if (!ctx) {
+    throw new Error('SelectContent must be used inside <Select>.')
+  }
 
   const attrs = useAttrs()
 

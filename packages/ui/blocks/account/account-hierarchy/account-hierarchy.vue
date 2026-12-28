@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
@@ -68,6 +69,10 @@
     loading?: boolean
     /** Why the resources could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: AccountHierarchyLabels
   }
@@ -80,6 +85,8 @@
     roleBindings: () => [],
     loading: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -89,8 +96,6 @@
     move: [event: Event, payload: { resources: Resource[]; destination: Resource }]
     labels: [event: Event, payload: { resources: Resource[]; add: string[]; remove: string[] }]
     delete: [event: MouseEvent, resources: Resource[]]
-    /** @deprecated The page raises the toast of a move or a delete and handles its Undo, so this event never fires. */
-    undo: [event: MouseEvent, payload: { action: 'move' | 'delete'; resources: Resource[] }]
   }>()
 
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
@@ -199,35 +204,51 @@
   }
 
   const deleteOpen = ref(false)
-  const deleting = ref<Resource[]>([])
+  const pendingDelete = ref<Resource[]>([])
+  const deleteFailure = ref('')
+  const pendingListed = computed(() => {
+    const ids = new Set(props.resources.map((item) => item.id))
+    return pendingDelete.value.some((item) => ids.has(item.id))
+  })
+  const closeDelete = () => {
+    if (!deleteOpen.value) return
+    deleteOpen.value = false
+    selectedKeys.value = []
+  }
+  watch(deleteOpen, (isOpen) => {
+    if (isOpen) deleteFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
+    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
+    if (wasBusy && !busy && !failure) closeDelete()
+  })
+  watch(pendingListed, (listed) => {
+    if (!listed) closeDelete()
+  })
   const deletingInside = computed(() => {
-    const ids = new Set(deleting.value.map((item) => item.id))
+    const ids = new Set(pendingDelete.value.map((item) => item.id))
     const inside = new Set<string>()
-    for (const item of deleting.value)
+    for (const item of pendingDelete.value)
       for (const child of descendantsOf(item.id)) if (!ids.has(child.id)) inside.add(child.id)
     return inside.size
   })
   const openDelete = (items: Resource[]) => {
-    deleting.value = items
+    pendingDelete.value = items
     deleteOpen.value = true
   }
   const confirmDelete = (event: MouseEvent) => {
-    const removed = items.value.filter((item) =>
-      deleting.value.some(
-        (target) =>
-          target.id === item.id || descendantsOf(target.id).some((child) => child.id === item.id)
-      )
-    )
+    if (props.deleting) return
     const ids = new Set(
-      deleting.value.flatMap((item) => [
+      pendingDelete.value.flatMap((item) => [
         item.id,
         ...descendantsOf(item.id).map((child) => child.id)
       ])
     )
-    items.value = items.value.filter((item) => !ids.has(item.id))
-    selectedKeys.value = []
-    deleteOpen.value = false
-    emit('delete', event, removed)
+    emit(
+      'delete',
+      event,
+      items.value.filter((item) => ids.has(item.id))
+    )
   }
 
   const labelsOpen = ref(false)
@@ -373,16 +394,27 @@
     <ConfirmDialog
       v-model:open="deleteOpen"
       :title="
-        deleting.length === 1
-          ? copy.deleteTitle(deleting[0]?.name ?? '')
-          : copy.deleteManyTitle(deleting.length)
+        pendingDelete.length === 1
+          ? copy.deleteTitle(pendingDelete[0]?.name ?? '')
+          : copy.deleteManyTitle(pendingDelete.length)
       "
       :description="
         deletingInside ? copy.deleteInsideDescription(deletingInside) : copy.deleteDescription
       "
       :confirm-label="copy.delete"
       size="small"
+      :loading="deleting"
       @confirm="confirmDelete"
-    />
+    >
+      <template
+        v-if="deleteFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="deleteFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

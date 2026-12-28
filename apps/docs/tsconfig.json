@@ -15,6 +15,7 @@
       "virtual:docs-nav": ["./src/lib/virtual/docs-nav.d.ts"],
       "virtual:docs-tokens": ["./src/lib/virtual/docs-tokens.d.ts"],
       "virtual:docs-assets": ["./src/lib/virtual/docs-assets.d.ts"],
+      "virtual:docs-icon-svgs": ["./src/lib/virtual/docs-icon-svgs.d.ts"],
       "virtual:docs-areas": ["./src/lib/virtual/docs-areas.d.ts"],
       "virtual:docs-logos": ["./src/lib/virtual/docs-logos.d.ts"],
       "virtual:docs-component-loaders": ["./src/lib/virtual/docs-component-loaders.d.ts"],

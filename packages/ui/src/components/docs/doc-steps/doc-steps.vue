@@ -4,9 +4,9 @@
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { type DocStepsHeadingLevel, DocStepsInjectionKey } from './injection-key'
 
-  export type { DocStepsHeadingLevel } from './injection-key'
-
   defineOptions({ name: 'DocSteps', inheritAttrs: false })
+
+  export type { DocStepsHeadingLevel } from './injection-key'
 
   export interface DocStepsProps {
     /** Heading level of every step title, one below the section the steps sit in. */

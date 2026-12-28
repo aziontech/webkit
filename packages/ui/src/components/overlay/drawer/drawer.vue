@@ -9,10 +9,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
-
   export interface DrawerProps {
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
@@ -47,6 +43,10 @@
 
   /** Controlled open state. Use with v-model:open; while unbound the drawer starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
 

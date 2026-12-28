@@ -31,16 +31,16 @@
     items?: FaqSectionItem[]
   }
 
+  type AnswerBlock = {
+    list: boolean
+    entries: FaqSectionAnswerRun[][]
+  }
+
   const props = withDefaults(defineProps<FaqSectionProps>(), {
     anchor: '',
     title: '',
     items: () => []
   })
-
-  type AnswerBlock = {
-    list: boolean
-    entries: FaqSectionAnswerRun[][]
-  }
 
   const INLINE_MARKDOWN =
     /\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?!\s)([^*]*[^*\s])\*\*|\*(?!\s)([^*]*[^*\s])\*/g

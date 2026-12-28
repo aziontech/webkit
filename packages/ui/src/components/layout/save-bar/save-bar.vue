@@ -1,10 +1,16 @@
 <script setup lang="ts">
   import { computed, nextTick, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
+  import { useScrollClearance } from '../../../composables/use-scroll-clearance'
   import { useShortcuts } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { useStatusAnnouncement } from './composables/use-status-announcement'
+
+  defineOptions({
+    name: 'SaveBar',
+    inheritAttrs: false
+  })
 
   /**
    * `floating` overlays the bottom of the scroll region without moving the content, `docked` takes
@@ -15,11 +21,6 @@
   export type SaveBarVariant = 'floating' | 'docked' | 'plain' | 'fade' | 'centered'
   /** Width the content of the bar keeps: the full region, or the page's form, focused or single-column form column. */
   export type SaveBarColumn = 'full' | 'form' | 'focused' | 'form-single'
-
-  defineOptions({
-    name: 'SaveBar',
-    inheritAttrs: false
-  })
 
   export interface SaveBarProps {
     /** How the bar sits at the bottom of its scroll region. */
@@ -56,6 +57,7 @@
   const rootEl = ref<HTMLElement | null>(null)
   const shellEl = ref<HTMLElement | null>(null)
   const reserved = ref(0)
+  useScrollClearance(shellEl)
   let observer: ResizeObserver | null = null
   let contentObserver: ResizeObserver | null = null
   let measured = -1

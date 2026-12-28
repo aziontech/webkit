@@ -23,6 +23,11 @@
     PromptInputStatus
   } from './types'
 
+  defineOptions({
+    name: 'PromptInput',
+    inheritAttrs: false
+  })
+
   export type {
     PromptInputFile,
     PromptInputMenu,
@@ -31,11 +36,6 @@
     PromptInputRejectReason,
     PromptInputStatus
   } from './types'
-
-  defineOptions({
-    name: 'PromptInput',
-    inheritAttrs: false
-  })
 
   export interface PromptInputProps {
     /** Hint shown while empty, a suggested question with no end punctuation. Empty uses the locale catalog (`Ask a question`). */
@@ -92,10 +92,6 @@
     queueable: false
   })
 
-  const model = defineModel<string>({ default: '' })
-  const references = defineModel<PromptInputReference[]>('references', { default: () => [] })
-  const files = defineModel<PromptInputFile[]>('files', { default: () => [] })
-
   const emit = defineEmits<{
     /** The reader submitted a prompt (Enter or the Submit control); the payload holds the trimmed text, the references it carries and the attached files. */
     submit: [
@@ -111,6 +107,10 @@
     /** Picked, dropped or pasted files were not attached, once per reason. */
     reject: [event: Event, payload: { files: File[]; reason: PromptInputRejectReason }]
   }>()
+
+  const model = defineModel<string>({ default: '' })
+  const references = defineModel<PromptInputReference[]>('references', { default: () => [] })
+  const files = defineModel<PromptInputFile[]>('files', { default: () => [] })
 
   const slots = defineSlots<{
     /** Attached context the app draws itself, above the text, before the file tokens and the references. */
@@ -241,11 +241,11 @@
     focus
   })
 
-  defineExpose({ focus })
-
   const CONTROL_CLASS =
     'ms-auto flex min-h-(--height-control-md) min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) ' +
     '@max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4'
+
+  defineExpose({ focus })
 </script>
 
 <template>

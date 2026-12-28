@@ -33,13 +33,13 @@
 
   defineProps<Props>()
 
-  /** The search query. */
-  const query = defineModel<string>('query', { default: '' })
-
   const emit = defineEmits<{
     /** A chip was removed; `key` is the filter it stood for. */
     remove: [event: MouseEvent, key: string]
   }>()
+
+  /** The search query. */
+  const query = defineModel<string>('query', { default: '' })
 
   defineSlots<{
     /** The selects of the filter panel. */

@@ -12,7 +12,6 @@ import {
   collectChanges,
   DEFAULT_TEXT_AREA,
   generateNotes,
-  main,
   MODEL,
   NOTHING_CHANGED,
   parseArgs,
@@ -22,13 +21,14 @@ import {
   readCommits,
   readSources,
   releaseFile,
-  RELEASES_DIR,
   SHARED_BEHAVIOUR_AREA,
   SYSTEM_PROMPT,
   userFacingArea,
   userFacingAreas,
-  writeRelease
+  writeRelease,
+  writer
 } from '../../../../scripts/release-notes.mjs'
+import { RELEASES_DIR } from '../../../../scripts/lib/release-note-files.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const sources = readSources(ROOT)
@@ -348,7 +348,8 @@ test('--claude-code writes the notes through the signed-in Claude Code CLI, with
 })
 
 test('without ANTHROPIC_API_KEY the script stops with a clear message', async () => {
-  await assert.rejects(main([], {}), /ANTHROPIC_API_KEY is not set/)
+  const write = await writer({}, {})
+  assert.throws(() => write({ system: '', prompt: '' }), /ANTHROPIC_API_KEY is not set/)
 })
 
 test('the workflow runs on a published release and by hand, and opens a pull request', () => {
@@ -361,6 +362,8 @@ test('the workflow runs on a published release and by hand, and opens a pull req
   assert.match(workflow, /docs\(ui\): release notes for/)
   assert.match(workflow, /force:\n\s+description:/)
   assert.match(workflow, /apps\/docs\/content\/releases\/\$VERSION\.md/)
+  assert.match(workflow, /for path in "\$file" CHANGELOG\.md; do/)
+  assert.match(workflow, /-X DELETE "repos\/\$GH_REPO\/contents\/\$path"/)
   const [write, pullRequest] = workflow.split(/^  pull-request:$/m)
   assert.ok(pullRequest, 'the pull request has its own job')
   assert.match(write, /contents: read\n\s+pull-requests: read/)

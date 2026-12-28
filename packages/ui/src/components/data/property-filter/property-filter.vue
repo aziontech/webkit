@@ -24,6 +24,8 @@
   import PropertyFilterTokens from './parts/property-filter-tokens.vue'
   import type { PropertyFilterQuerySuggestion, PropertyFilterSubmit } from './query-language'
 
+  defineOptions({ name: 'PropertyFilter', inheritAttrs: false })
+
   export type {
     FilteringProperty,
     PropertyFilterOperator,
@@ -33,8 +35,6 @@
     PropertyFilterTokenGroup
   } from '../../../composables/use-collection/lib/property-filter'
   export type { PropertyFilterQuerySuggestion, PropertyFilterSubmit } from './query-language'
-
-  defineOptions({ name: 'PropertyFilter', inheritAttrs: false })
 
   /** How the field edits the query. */
   export type PropertyFilterMode = 'tokens' | 'query'

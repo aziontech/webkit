@@ -6,8 +6,11 @@ import { fileURLToPath } from 'node:url'
 
 import { checkSpecFile, specFiles } from '../../../../contributing/hooks/lib/spec-integrity.mjs'
 import {
-  constraintsBlockHasCanonicalBullets,
+  CONSTRAINTS_PATH,
+  constraintsReferenceErrors,
   getSection,
+  historyErrors,
+  missingCanonicalConstraints,
   parseSpecFile,
   parseTable2
 } from '../../../../contributing/hooks/lib/spec.mjs'
@@ -61,7 +64,7 @@ function contractErrors(body) {
   }
   if (/\|\s*`#[0-9a-f]{3,8}`\s*\|/i.test(getSection(body, 'Tokens') ?? ''))
     errors.push('the Tokens table maps a region to a hex colour')
-  if (!constraintsBlockHasCanonicalBullets(body).ok) errors.push('the Constraints block is altered')
+  errors.push(...constraintsReferenceErrors(body))
   return errors
 }
 
@@ -75,22 +78,32 @@ test('no spec states a stale size, a wrong title, template filler or a retired e
   assert.deepEqual(found, [])
 })
 
-test('every spec has JSDoc on its props, kebab-case events, tokens and the Constraints block', () => {
+test('every spec has JSDoc on its props, kebab-case events, tokens and the link to the constraints', () => {
   const found = specFiles(SPECS).flatMap((file) =>
     contractErrors(read(file).body).map((e) => `${file}: ${e}`)
   )
   assert.deepEqual(found, [])
 })
 
-test('the template and the reference spec teach nothing the gates block', () => {
-  for (const file of ['_template.md', '_examples/tooltip.md']) {
-    const prose = withoutConstraints(withoutFences(read(file).body)).replace(/<!--[\s\S]*?-->/g, '')
-    assert.deepEqual(
-      PHRASES.filter(([, re]) => re.test(prose)).map(([label]) => label),
-      [],
-      file
-    )
-  }
+test('the template teaches nothing the gates block', () => {
+  const { body } = read('_template.md')
+  const prose = withoutConstraints(withoutFences(body)).replace(/<!--[\s\S]*?-->/g, '')
+  assert.deepEqual(
+    PHRASES.filter(([, re]) => re.test(prose)).map(([label]) => label),
+    []
+  )
+  assert.deepEqual([...constraintsReferenceErrors(body), ...historyErrors(body)], [])
+})
+
+test('no spec carries a decision section, an internal code or a decision credit', () => {
+  const found = specFiles(SPECS).flatMap((file) =>
+    historyErrors(read(file).body).map((e) => `${file}: ${e}`)
+  )
+  assert.deepEqual(found, [])
+})
+
+test('the constraints live in one file, which keeps every rule', () => {
+  assert.deepEqual(missingCanonicalConstraints(readFileSync(CONSTRAINTS_PATH, 'utf-8')), [])
 })
 
 test('each broken fixture is caught by its check', () => {
@@ -98,7 +111,7 @@ test('each broken fixture is caught by its check', () => {
   assert.match(errors('_missing-jsdoc.md'), /has no JSDoc/)
   assert.match(errors('_kebab-event.md'), /onClick is not kebab-case/)
   assert.match(errors('_hex-token.md'), /hex colour/)
-  assert.match(errors('_missing-constraints.md'), /Constraints block/)
+  assert.match(errors('_missing-constraints.md'), /section missing/)
   const checksum = checkSpecFile(
     resolve(SPECS, '__fixtures__/_bad-checksum.md'),
     resolve(SPECS, '..')

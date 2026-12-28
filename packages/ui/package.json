@@ -42,9 +42,9 @@
     "check:assertions": "node scripts/check-assertions.mjs",
     "check:change-scope": "node scripts/check-change-scope.mjs",
     "check:extension": "node scripts/check-extension.mjs",
+    "check:script-order": "node scripts/check-script-order.mjs",
     "check:slot-reading": "node scripts/check-slot-reading.mjs",
     "check:contracts": "node scripts/check-contracts.mjs",
-    "generate:code-quality-report": "node scripts/generate-code-quality-report.mjs",
     "check:sfc-type-coverage": "node scripts/check-sfc-type-coverage.mjs",
     "check:package-lint": "node scripts/check-package-lint.mjs",
     "test:toolkit": "node scripts/test-toolkit.mjs",
@@ -80,6 +80,9 @@
     "check:api-diff": "node scripts/check-api-diff.mjs",
     "test:hooks": "node ../../contributing/hooks/test/run.mjs",
     "check:cited-names": "node scripts/check-cited-names.mjs",
+    "check:reading-list": "node scripts/check-reading-list.mjs",
+    "check:review-record": "node scripts/check-reading-list.mjs --body",
+    "check:release-note": "node scripts/check-release-note.mjs",
     "check:generative": "node scripts/check-generative.mjs",
     "test:generative-live": "node scripts/test-generative-live.mjs",
     "test:consume": "node scripts/test-consume.mjs",
@@ -119,6 +122,7 @@
     "eslint": "^9.0.0 || ^10.0.0",
     "monaco-editor": ">=0.50",
     "stylelint": ">=16",
+    "typescript": "^6.0.2",
     "vue": "^3.5.29",
     "vue-eslint-parser": "^9.0.0 || ^10.0.0"
   },
@@ -133,6 +137,9 @@
       "optional": true
     },
     "stylelint": {
+      "optional": true
+    },
+    "typescript": {
       "optional": true
     },
     "vue-eslint-parser": {
@@ -176,6 +183,7 @@
     "!src/test/**",
     "!src/**/__snapshots__/**",
     "!src/**/*.figma.ts",
+    "!src/**/*.md",
     "skills",
     "rules",
     "agents",
@@ -190,6 +198,7 @@
     "llms",
     "package.json",
     "MIGRATION_V6.md",
+    "THIRD_PARTY_NOTICES.md",
     "starters"
   ],
   "sideEffects": [
@@ -209,7 +218,6 @@
       "default": "./src/cli/page.js"
     },
     "./package.json": "./package.json",
-    "./docs/STYLEGUIDE.md": "./docs/STYLEGUIDE.md",
     "./eslint-plugin": {
       "types": "./types/eslint-plugin/index.d.ts",
       "default": "./src/eslint-plugin/index.js"

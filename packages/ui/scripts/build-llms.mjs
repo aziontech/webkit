@@ -25,6 +25,7 @@ import {
 import { sentenceTitle } from './lib/sentence-title.mjs'
 import { findSection, sourceLinks } from './lib/source-links.mjs'
 import { expandType, typeLiterals } from './lib/type-literals.mjs'
+import { WHATS_NEW_LINE, WHATS_NEW_PAGE, whatsNewPage } from './lib/whats-new.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PKG_ROOT = resolve(SCRIPT_DIR, '..')
@@ -44,7 +45,7 @@ const SPEC_SECTIONS = [
   'Schema mapping',
   'ui options',
   'States',
-  'Accessibility (WCAG 2.1 AA)',
+  'Accessibility (WCAG 2.2 AA)',
   'Right-to-left',
   'Internationalization',
   'Responsive'
@@ -426,9 +427,7 @@ function compactGuidelines(md, more) {
     out = mapSection(out, heading, (body) => firstSentences(body, handsToApp))
   }
   out = mapSection(out, '## Related', bulletNames)
-  for (const heading of ['## Copy', '## Live on API v6']) {
-    out = mapSection(out, heading, () => more)
-  }
+  out = mapSection(out, '## Copy', () => more)
   return out
 }
 
@@ -442,7 +441,7 @@ function compactSpecSection(heading, text) {
         .join('\n'),
       handsToApp
     )
-  if (heading === 'Accessibility (WCAG 2.1 AA)') {
+  if (heading === 'Accessibility (WCAG 2.2 AA)') {
     return firstSentences(withoutBuiltInGuarantees(text), handsToApp)
   }
   return text
@@ -834,13 +833,13 @@ function exampleSection(api, name, { full, inline }) {
   return out
 }
 
-const LEAN_HEADINGS = { 'Accessibility (WCAG 2.1 AA)': 'Accessibility' }
+const LEAN_HEADINGS = { 'Accessibility (WCAG 2.2 AA)': 'Accessibility' }
 const LEAN_SPEC_ORDER = [
   'Schema mapping',
   'ui options',
   'v-model',
   'States',
-  'Accessibility (WCAG 2.1 AA)',
+  'Accessibility (WCAG 2.2 AA)',
   'Right-to-left',
   'Responsive',
   'Internationalization'
@@ -1682,7 +1681,6 @@ function splitFoundation(f) {
 }
 
 const BLOCK_API_STEPS = [
-  ['## Data', '## Live on API v6'],
   ['## Building blocks'],
   ['## Copy'],
   ['## Files'],
@@ -2109,7 +2107,6 @@ function skillPart(sources, title) {
 function foundations(catalog) {
   const t = catalog.tokens || { groups: {}, typography: [], animations: [], animationGuide: {} }
   const guidelines = readSource('packages/ui/docs/GUIDELINES.md')
-  const styleguide = readSource('packages/ui/docs/STYLEGUIDE.md')
   const layout = skillSources('azion-ui-layout')
   const usage = skillSources('azion-ui-usage')
   const section = (md, re) => demote(headingSection(md, re) ?? '', 0)
@@ -2121,7 +2118,7 @@ function foundations(catalog) {
       summary:
         'Every visual decision comes from a token: the token groups, what to use and what lint blocks.',
       body: [
-        withoutTitle(section(styleguide, /^## 1\. Foundations/)),
+        withoutTitle(section(guidelines, /^## Foundations/)),
         '## The rule',
         rule('azion-ui-tokens'),
         '## Token groups',
@@ -2242,7 +2239,7 @@ function foundations(catalog) {
       slug: 'accessibility',
       title: 'Accessibility',
       summary:
-        'WCAG 2.1 AA rules every component and screen follows: names, focus, keyboard, contrast, motion.',
+        'WCAG 2.2 AA rules every component and screen follows: names, focus, keyboard, contrast, motion.',
       body: [rule('azion-ui-accessibility')]
     },
     {
@@ -2564,11 +2561,13 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     if (file.startsWith('product-ui/demos/'))
       files['llms-full.txt'] += `\n---\n\n<!-- ${file} -->\n\n${page.replaceAll('](../../', '](')}`
   }
+  files[WHATS_NEW_PAGE] = whatsNewPage()
   Object.assign(files, resolveAnchors(files))
   const size = (file) => `${Math.round(Buffer.byteLength(files[file]) / 1024)} KB`
   index.push(
     '## Optional',
     '',
+    WHATS_NEW_LINE,
     `- [llms-full.txt](llms-full.txt): ${size('llms-full.txt')}. Every foundation, block, product (\`app\`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.`,
     `- [llms-full-site.txt](llms-full-site.txt): ${size('llms-full-site.txt')}. The same cut for the site and docs components (surface \`site\` and \`docs\`).`,
     '- [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).',

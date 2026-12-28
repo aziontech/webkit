@@ -4,19 +4,15 @@
   import { TOOLTIP_TRIGGER_CLASS } from './lib/trigger-class'
   import TooltipContent, { type TooltipContentState } from './parts/tooltip-content.vue'
 
-  /** Side of the trigger the tooltip opens on; `start` and `end` follow the text direction. */
-  export type TooltipSide = 'top' | 'bottom' | 'start' | 'end'
-  /** Alignment of the tooltip along the trigger edge. */
-  export type TooltipAlign = 'start' | 'center' | 'end'
-
   defineOptions({
     name: 'Tooltip',
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
+  /** Side of the trigger the tooltip opens on; `start` and `end` follow the text direction. */
+  export type TooltipSide = 'top' | 'bottom' | 'start' | 'end'
+  /** Alignment of the tooltip along the trigger edge. */
+  export type TooltipAlign = 'start' | 'center' | 'end'
 
   export interface TooltipProps {
     /** Plain text shown inside the tooltip. */
@@ -49,6 +45,10 @@
 
   /** Controlled open state. Use with v-model:open; while unbound the tooltip starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
   const triggerEl = ref<HTMLElement | null>(null)

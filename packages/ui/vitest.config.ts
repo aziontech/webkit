@@ -74,7 +74,10 @@ export default defineConfig({
       new StallWatchdog({ minutes: Number(process.env.VITEST_STALL_MINUTES) || 5 })
     ],
     sequence: { sequencer: DurationSequencer },
-    provide: { perfOnCi: Boolean(process.env.CI) },
+    provide: {
+      perfOnCi: Boolean(process.env.CI),
+      phoneOnly: Boolean(process.env.CI) && !process.env.BROWSER
+    },
     api: { host: '127.0.0.1', port: browserPort },
     browser: {
       enabled: true,

@@ -1,23 +1,19 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, provide, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, onBeforeUnmount, provide, ref, watch } from 'vue'
 
-  import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
+  import { useAnchoredPopover, useAnchoredRoot } from '../../../composables/use-anchored-popover'
   import { useControllable } from '../../../composables/use-controllable'
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
   import { triggerControl } from '../../../utils/trigger-control'
   import type { HoverCardAlign, HoverCardSide } from './injection-key'
   import { HOVER_CARD_FOCUSABLE, HoverCardInjectionKey } from './injection-key'
 
-  export type { HoverCardAlign, HoverCardSide } from './injection-key'
-
   defineOptions({
     name: 'HoverCard',
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
+  export type { HoverCardAlign, HoverCardSide } from './injection-key'
 
   export interface HoverCardProps {
     /**
@@ -53,8 +49,11 @@
   /** Controlled open state. Use with v-model:open; while unbound the card starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
 
-  const attrs = useAttrs()
-  const uid = useId()
+  defineSlots<{
+    default(): unknown
+  }>()
+
+  const { attrs, uid, testId } = useAnchoredRoot('hover-card')
 
   const triggerEl = ref<globalThis.HTMLElement | null>(null)
   const panelEl = ref<globalThis.HTMLElement | null>(null)
@@ -62,8 +61,6 @@
   let openTimer: ReturnType<typeof setTimeout> | undefined
   let closeTimer: ReturnType<typeof setTimeout> | undefined
   let returningFocus = false
-
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'hover-card')
 
   const openProp = computed<boolean | undefined>(() => openModel.value)
 

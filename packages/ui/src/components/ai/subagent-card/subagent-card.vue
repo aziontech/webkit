@@ -9,12 +9,12 @@
   import StatusIndicator from '../../feedback/status-indicator/status-indicator.vue'
   import ToolCallHeading from '../tool-call/parts/tool-call-heading.vue'
 
-  export type SubagentCardStatus = 'pending' | 'running' | 'success' | 'error' | 'canceled'
-
   defineOptions({
     name: 'SubagentCard',
     inheritAttrs: false
   })
+
+  export type SubagentCardStatus = 'pending' | 'running' | 'success' | 'error' | 'canceled'
 
   export interface SubagentCardProps {
     /** The helper agent's identifier, shown in code font (`researcher`). */

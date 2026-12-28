@@ -39,15 +39,15 @@
     label: ''
   })
 
-  const attrs = useAttrs()
-  const { t } = useTranslate({ common: en.common })
-
-  const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-item')
-
   defineSlots<{
     /** The row's copy: one or two sentences of inline prose. */
     default(): unknown
   }>()
+
+  const attrs = useAttrs()
+  const { t } = useTranslate({ common: en.common })
+
+  const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-item')
 
   const isLink = computed(() => safeHref(props.href) !== null)
 

@@ -5,16 +5,16 @@
   import BrandReduced from '../../../svg/azion/min/min.vue'
   import BrandExtended from '../../../svg/azion/technologies/technologies.vue'
 
+  defineOptions({
+    name: 'Brand',
+    inheritAttrs: false
+  })
+
   export type BrandVariant = 'default' | 'reduced' | 'extended' | 'tagline'
 
   export type BrandSize = 'small' | 'medium' | 'large'
 
   export type BrandTreatment = 'color' | 'monochrome' | 'knockout'
-
-  defineOptions({
-    name: 'Brand',
-    inheritAttrs: false
-  })
 
   export interface BrandProps {
     /** Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline). */

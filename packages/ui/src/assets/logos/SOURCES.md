@@ -2,7 +2,9 @@
 
 Where each third-party mark in Azion UI comes from, under which terms it ships, and the marks we
 asked for but did not add. One row per file. A new third-party mark lands with its row here: the
-source URL, the licence or usage line quoted from the owner, and the date it was fetched.
+source URL, the licence or usage line quoted from the owner, and the date it was fetched. This
+register stays in the repository: the npm packages ship the short form, `THIRD_PARTY_NOTICES.md` in
+`packages/ui` and `packages/icons`, and a mark under Shipped has a row there too.
 
 Files are taken as published. The only changes allowed are SVG optimization and, for a
 monochrome glyph in `@aziontech/icons`, `fill="currentColor"`. A colour logo in `@aziontech/icons`
@@ -94,7 +96,7 @@ padded canvas.
   any person obtaining a copy of this software … to use, copy, modify, merge, publish,
   distribute, sublicense, and/or sell copies of the Software … The above copyright notice and
   this permission notice shall be included in all copies or substantial portions of the
-  Software." The notice ships in the `@aziontech/icons` README.
+  Software." The notice ships in the `@aziontech/icons` `THIRD_PARTY_NOTICES.md`.
 - **Changes:** the glyph is the source's mark path, coordinates unchanged, filled with
   `currentColor`. The source's gradient, its blurred glow layer (a mask and a filter) and the
   clip rectangle are dropped, because a font glyph holds one solid colour. The circle and the

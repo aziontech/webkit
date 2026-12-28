@@ -24,10 +24,6 @@
     sources?: SourcesItem[]
   }
 
-  const props = withDefaults(defineProps<CitationProps>(), {
-    sources: () => []
-  })
-
   interface CitedSource {
     index: number
     item: SourcesItem
@@ -35,6 +31,10 @@
     external: boolean
     meta: string
   }
+
+  const props = withDefaults(defineProps<CitationProps>(), {
+    sources: () => []
+  })
 
   const attrs = useAttrs()
   const { t, locale } = useTranslate({ citation: en.citation })

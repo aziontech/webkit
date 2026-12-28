@@ -11,6 +11,8 @@
   import Progress from '../progress/progress.vue'
   import { useUploadFocus } from './composables/use-upload-focus'
 
+  defineOptions({ name: 'UploadProgress', inheritAttrs: false })
+
   export type UploadProgressOperation = 'upload' | 'move' | 'delete'
 
   export type UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'canceled'
@@ -23,8 +25,6 @@
     status: UploadProgressStatus
     error?: string
   }
-
-  defineOptions({ name: 'UploadProgress', inheritAttrs: false })
 
   export interface UploadProgressProps {
     /** The files in the transfer, in order, with their state and progress. */
@@ -47,9 +47,6 @@
     cancelable: true
   })
 
-  /** Shows the file list; false hides it. While unbound the card starts open. */
-  const open = defineModel<boolean>('open', { default: undefined as never })
-
   const emit = defineEmits<{
     /** Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer. */
     cancel: [event: MouseEvent, id?: string]
@@ -58,6 +55,9 @@
     /** Close was pressed; offered only once every file has finished. */
     close: [event: MouseEvent]
   }>()
+
+  /** Shows the file list; false hides it. While unbound the card starts open. */
+  const open = defineModel<boolean>('open', { default: undefined as never })
 
   defineSlots<{
     /** Buttons for the finished transfer beside Close (for example `Open folder`). Shown when done. */

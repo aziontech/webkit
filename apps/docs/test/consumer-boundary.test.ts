@@ -3,16 +3,7 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { test } from 'node:test'
 
-import {
-  APP,
-  AZION_UI,
-  packageContent,
-  REPO,
-  REPO_CONTENT,
-  THEME,
-  UNSHIPPED_PACKAGE_CONTENT,
-  walk
-} from '../plugins/paths.ts'
+import { APP, AZION_UI, packageContent, REPO, REPO_CONTENT, THEME, walk } from '../plugins/paths.ts'
 
 const PACKAGES = join(REPO, 'packages')
 const LIBRARIES = ['@aziontech/ui', '@aziontech/theme', '@aziontech/icons']
@@ -143,12 +134,14 @@ test('the repository reads are one short, named allowlist', () => {
       'rules/',
       'contributing/docs/BUILD_GUIDE.md',
       'assets/fonts/proto-mono/',
+      'packages/icons/src/svg-raw/',
       'apps/demos/dist-docs/',
       'apps/demos/flows.json',
-      'apps/demos/src/pages/'
+      'apps/demos/src/pages/',
+      'release-notes/',
+      'scripts/lib/release-note-files.mjs'
     ]
   )
-  assert.deepEqual([...UNSHIPPED_PACKAGE_CONTENT], ['docs/reviews/'])
 })
 
 test('in the workspace the package roots are the library folders, so the dev server watches the same files', () => {

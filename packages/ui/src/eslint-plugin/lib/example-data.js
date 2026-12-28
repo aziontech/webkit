@@ -112,8 +112,7 @@ export const EXAMPLE_DATA_MESSAGES = {
     'A link that goes nowhere (href="#", an empty href or javascript:, or "#" passed to a link ' +
     "prop such as action-href or home, or held in link data as { href: '#' }) in an example or block. " +
     'Point it at a real route (/resources, https://example.com/docs) or use a Button for an ' +
-    'action, so a copied screen has no dead control (audit classes dead-or-fake-control, ' +
-    'docs/reviews/audit-in-ci.md).',
+    'action, so a copied screen has no dead control.',
   'placeholder-copy':
     'Placeholder copy (lorem ipsum, TODO, TBD, FIXME, foo, asdf) in an example or block. Write ' +
     'the real words a person would read; examples are copied into apps as they are.',

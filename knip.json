@@ -12,7 +12,6 @@
     "packages/ui": {
       "entry": [
         "scripts/check-deprecated-usage.mjs",
-        "docs/reviews/*/*.mjs",
         "src/**/*.figma.ts",
         "src/assets/asset-modules.ts",
         "test/copyable/fixtures/*.vue",
@@ -45,9 +44,6 @@
     },
     "apps/visual": {
       "entry": ["scripts/*.mjs", "playwright.engines.config.ts"]
-    },
-    "apps/icons-gallery": {
-      "entry": ["azion.config.cjs"]
     }
   },
   "ignoreBinaries": ["gh", "azion", "actionlint", "zizmor", "typos"]

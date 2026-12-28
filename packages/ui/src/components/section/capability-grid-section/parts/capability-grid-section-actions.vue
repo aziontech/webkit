@@ -10,9 +10,9 @@
     actions: CapabilityGridSectionAction[]
   }
 
-  const newTabName = useNewTabName()
-
   defineProps<Props>()
+
+  const newTabName = useNewTabName()
 </script>
 
 <template>

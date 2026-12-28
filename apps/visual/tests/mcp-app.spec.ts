@@ -171,7 +171,7 @@ for (const mode of MODES) {
           }
         ).axe
         const result = await axe.run(document.body, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
         })
         return result.violations.map(
           (violation) =>

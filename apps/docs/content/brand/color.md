@@ -37,7 +37,7 @@ The same values, with the pairings below, are data in `@aziontech/theme/brand-pa
 
 ## Pairings that keep contrast
 
-Every text pairing below passes WCAG 2.1 AA: 4.5:1 for body text, 3:1 for large text (24 px, or 19 px bold, and up). Marks are shapes, icons and graphic details.
+Every text pairing below passes WCAG 2.2 AA: 4.5:1 for body text, 3:1 for large text (24 px, or 19 px bold, and up). Marks are shapes, icons and graphic details.
 
 | Background    | Text                                 | Marks                        | Note                                                 |
 | ------------- | ------------------------------------ | ---------------------------- | ---------------------------------------------------- |

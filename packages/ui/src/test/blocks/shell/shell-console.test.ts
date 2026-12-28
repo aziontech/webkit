@@ -26,6 +26,7 @@ import type { ConversationHistoryItem } from '../../../components/ai/conversatio
 import { toast } from '../../../components/feedback/toast'
 import { COLOR_MODE_STORAGE_KEY, setColorMode } from '../../../composables/use-color-mode'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -819,16 +820,37 @@ describe('shell/shell-console#AgentHistory', () => {
     const cancel = await waitFor(() => within(dialog() as HTMLElement).getByText('Cancel'))
     await fireEvent.click(cancel)
     await waitFor(() => expect(dialog()).toBeNull())
-    expect(view.emitted('update:items')).toBeUndefined()
+    expect(view.emitted('remove')).toBeUndefined()
 
     await askDelete()
     const confirm = await waitFor(() =>
       within(dialog() as HTMLElement).getByRole('button', { name: 'Delete' })
     )
     await fireEvent.click(confirm)
-    await waitFor(() => {
-      const calls = view.emitted('update:items') as [ConversationHistoryItem[]][]
-      expect(calls.at(-1)?.[0].some((item) => item.id === 'h2')).toBe(false)
+    const [[event, item]] = view.emitted('remove') as [[Event, ConversationHistoryItem]]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(item.id).toBe('h2')
+    expect(view.emitted('update:items')).toBeUndefined()
+  })
+
+  it('keeps the chat until the server confirms the delete, and shows why it was refused', async () => {
+    const view = render(AgentHistoryPart, { props: agentData() })
+    const name = 'More actions for Purge the cache on deploy'
+    await expectDeleteWaits({
+      view,
+      event: 'remove',
+      ask: async () => {
+        await waitFor(() =>
+          expect(view.getByRole('button', { name })).toHaveAttribute('aria-haspopup', 'menu')
+        )
+        await userEvent.click(view.getByRole('button', { name }))
+        await userEvent.click(
+          await within(document.body).findByRole('menuitem', { name: /^Delete/ })
+        )
+      },
+      confirm: 'Delete',
+      listed: () => view.queryByRole('button', { name }) !== null,
+      removed: { items: sampleAgentChats.filter((chat) => chat.id !== 'h2') }
     })
   })
 

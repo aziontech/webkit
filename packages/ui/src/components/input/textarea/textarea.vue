@@ -34,6 +34,7 @@
     /** Lines the field grows to before it scrolls while autoResize is on; 0 sets no limit. */
     maxRows?: number
   }
+
   const props = withDefaults(defineProps<TextareaProps>(), {
     placeholder: '',
     disabled: false,
@@ -101,11 +102,6 @@
     model.value = target.value
   }
 
-  defineExpose({
-    /** Moves focus to the native field. */
-    focus: (): void => textareaEl.value?.focus()
-  })
-
   const ROOT_CLASS =
     'relative block min-w-0 min-h-[80px] px-(--spacing-sm) py-(--spacing-sm) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) text-body-xs ' +
     'text-(--text-default) ' +
@@ -122,6 +118,11 @@
     'data-[resize=vertical]:resize-y data-[resize=horizontal]:resize-x data-[resize=both]:resize data-[resize=none]:resize-none ' +
     'data-[auto-resize]:field-sizing-content data-[auto-resize]:min-h-[calc(var(--textarea-min-rows)*1lh+var(--spacing-sm)*2+2px)] ' +
     'data-[max-rows]:max-h-[calc(var(--textarea-max-rows)*1lh+var(--spacing-sm)*2+2px)] data-[max-rows]:overflow-y-auto'
+
+  defineExpose({
+    /** Moves focus to the native field. */
+    focus: (): void => textareaEl.value?.focus()
+  })
 </script>
 
 <template>

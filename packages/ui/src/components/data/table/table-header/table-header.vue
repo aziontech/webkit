@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, provide, reactive, useAttrs } from 'vue'
+  import { computed, provide, reactive, ref, useAttrs } from 'vue'
 
+  import { useScrollClearance } from '../../../../composables/use-scroll-clearance'
   import { type TableDensity, TableRowGroupInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -20,6 +21,10 @@
     density: undefined
   })
 
+  defineSlots<{
+    default(): unknown
+  }>()
+
   provide(
     TableRowGroupInjectionKey,
     reactive({
@@ -28,11 +33,9 @@
     })
   )
 
-  defineSlots<{
-    default(): unknown
-  }>()
-
   const attrs = useAttrs()
+  const rootEl = ref<HTMLElement | null>(null)
+  useScrollClearance(computed(() => (props.frozen ? rootEl.value : null)))
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'table-header'
@@ -41,6 +44,7 @@
 
 <template>
   <thead
+    ref="rootEl"
     data-slot="table-header"
     v-bind="$attrs"
     :data-testid="testId"

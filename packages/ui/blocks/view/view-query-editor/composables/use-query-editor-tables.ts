@@ -1,23 +1,13 @@
-import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue, watch } from 'vue'
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 
 import type { QueryEditorTable } from '../types'
 
 export function useQueryEditorTables(
   source: MaybeRefOrGetter<QueryEditorTable[]>,
-  tableList: Ref<QueryEditorTable[]>,
   selectedTableId: MaybeRefOrGetter<string | null>
 ): ComputedRef<QueryEditorTable | null> {
-  watch(
-    () => toValue(source),
-    (next) => {
-      tableList.value = next.map((table) => ({ ...table, rows: [...table.rows] }))
-    },
-    { immediate: true }
-  )
-  return computed(
-    () =>
-      tableList.value.find((table) => table.id === toValue(selectedTableId)) ??
-      tableList.value[0] ??
-      null
-  )
+  return computed(() => {
+    const tables = toValue(source)
+    return tables.find((table) => table.id === toValue(selectedTableId)) ?? tables[0] ?? null
+  })
 }

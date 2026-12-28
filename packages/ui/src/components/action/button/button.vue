@@ -6,16 +6,16 @@
   import { directionalIconClass } from '../../../utils/directional-icons'
   import Spinner from '../../feedback/spinner/spinner.vue'
 
+  defineOptions({
+    name: 'Button',
+    inheritAttrs: false
+  })
+
   export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'link'
   export type ButtonSize = 'small' | 'medium' | 'large'
   export type ButtonTarget = '_blank' | '_self'
   export type ButtonIconPosition = 'leading' | 'trailing'
   export type ButtonType = 'button' | 'submit' | 'reset'
-
-  defineOptions({
-    name: 'Button',
-    inheritAttrs: false
-  })
 
   export interface ButtonProps {
     /** Visible label text, the fallback of the default slot. Use IconButton for icon-only controls. */
@@ -47,6 +47,7 @@
     /** What a screen reader hears when `loading` starts, such as Saving changes. Empty announces nothing. */
     loadingLabel?: string
   }
+
   const props = withDefaults(defineProps<ButtonProps>(), {
     label: '',
     variant: 'primary',

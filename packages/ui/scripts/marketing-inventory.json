@@ -135,7 +135,7 @@
     "doc-tab": "Tabs (Tabs.Trigger + Tabs.Content); DocMarkdown renders the MDX <Tab title> tag as one (RV-M1)",
     "doc-tabs": "Tabs; DocMarkdown renders the MDX <Tabs> tag as one (RV-M1)",
     "doc-tooltip": "HoverCard; DocMarkdown renders the MDX <Tooltip> tag as one (dup plan DO-1)",
-    "sample:shared/ui/banners/map-framing": "the deck slide crop; decks are product tooling and are not ported (m2.9-inventory section 6)",
+    "sample:shared/ui/banners/map-framing": "the deck slide crop; decks are product tooling and are not ported",
     "sample:shared/ui/line-figure/LineFigure": "removed from Azion UI in 6.0 (owner decision): no line figures and no replacement",
     "sample:shared/ui/line-figure/LineFigureBench": "a development bench for tuning figures; Azion UI no longer ships line figures (removed in 6.0)",
     "sample:shared/ui/line-figure/figures/ai-versioning": "removed from Azion UI in 6.0 (owner decision): no line figures and no replacement",

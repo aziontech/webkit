@@ -29,12 +29,12 @@
   import TraceTimeline from './parts/trace-timeline.vue'
   import type { TracePlaced, TraceRange, TraceRow, TraceSpan, TraceView } from './types'
 
-  export type { TraceRange, TraceSpan, TraceSpanEvent, TraceSpanStatus, TraceView } from './types'
-
   defineOptions({
     name: 'Trace',
     inheritAttrs: false
   })
+
+  export type { TraceRange, TraceSpan, TraceSpanEvent, TraceSpanStatus, TraceView } from './types'
 
   export interface TraceProps {
     /** Spans of the trace, each `{ id, parentId?, name, service?, icon?, start, duration, status?, message?, attributes? }` in milliseconds. */

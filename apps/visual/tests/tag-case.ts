@@ -17,7 +17,11 @@ export function findLowercaseTags(): string[] {
     !(at > 0 && UNIT.test(word) && /\d$/.test(words[at - 1]))
 
   const found = Array.from(document.body.querySelectorAll(TAGS))
-    .filter((tag) => tag.checkVisibility({ visibilityProperty: true }) && !tag.closest('code'))
+    .filter(
+      (tag) =>
+        tag.checkVisibility({ visibilityProperty: true }) &&
+        !tag.closest('code, [data-copy="permission"]')
+    )
     .map(label)
     .filter((text) => text.split(' ').some(lowercase))
   return [...new Set(found)]

@@ -19,6 +19,8 @@
   import CodeEditorPane from './parts/code-editor-pane.vue'
   import CodeEditorProblems from './parts/code-editor-problems.vue'
 
+  defineOptions({ name: 'CodeEditor', inheritAttrs: false })
+
   export type {
     CodeEditorMonaco,
     CodeEditorMonacoDiffEditor,
@@ -49,8 +51,6 @@
 
   /** Which editor is live: the plain editor, the plain editor while Monaco loads, or Monaco. */
   export type CodeEditorMode = 'plain' | 'loading' | 'monaco'
-
-  defineOptions({ name: 'CodeEditor', inheritAttrs: false })
 
   export interface CodeEditorProps {
     /** Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The plain editor ignores it. */
@@ -106,14 +106,14 @@
     ariaLabel: ''
   })
 
-  const model = defineModel<string>({ default: '' })
-
   const emit = defineEmits<{
     ready: [editor: unknown]
     'load-error': [error: unknown]
     'markers-change': [markers: CodeEditorMarker[]]
     submit: [event: KeyboardEvent]
   }>()
+
+  const model = defineModel<string>({ default: '' })
 
   defineSlots<{
     /** A bar above the editing area: a document switch, the file name, a Format or Run action. */
@@ -230,15 +230,6 @@
     paneEls['modified']?.reveal(marker.line, column)
   }
 
-  defineExpose({
-    /** Focuses the live editor. */
-    focus: () => (editor.value ? editor.value.focus() : paneEls['modified']?.focus()),
-    /** Moves the caret to a marker's position. */
-    goTo,
-    /** The Monaco editor once mounted, for actions such as formatting. */
-    editor
-  })
-
   const AREA_CLASS =
     'relative flex h-(--code-editor-height) min-h-0 min-w-0 flex-col data-[fill]:h-auto data-[fill]:flex-1 @lg/code-editor:flex-row ' +
     'data-[diff]:h-[calc(var(--code-editor-height)*2)] @lg/code-editor:data-[diff]:h-(--code-editor-height)'
@@ -252,6 +243,15 @@
     'data-[fill]:min-h-0 data-[fill]:flex-1 ' +
     'data-[invalid]:border-(--danger-border) ' +
     'motion-reduce:transition-none forced-colors:data-[bordered]:border-[CanvasText]'
+
+  defineExpose({
+    /** Focuses the live editor. */
+    focus: () => (editor.value ? editor.value.focus() : paneEls['modified']?.focus()),
+    /** Moves the caret to a marker's position. */
+    goTo,
+    /** The Monaco editor once mounted, for actions such as formatting. */
+    editor
+  })
 </script>
 
 <template>

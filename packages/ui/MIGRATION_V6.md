@@ -60,6 +60,7 @@ Search this file for the old name first; the section it sits in has the change.
   - [Navigation defaults](#navigation-defaults)
   - [Pagination ellipsis](#pagination-ellipsis)
   - [Account blocks](#account-blocks)
+  - [A delete in a block waits for the server](#a-delete-in-a-block-waits-for-the-server)
   - [Block ids](#block-ids)
   - [Block names start with their group](#block-names-start-with-their-group)
   - [Marketing section defaults](#marketing-section-defaults)
@@ -433,6 +434,9 @@ The page sections that type a prop with one of these keep the prop and take the 
 
 If you built on a 6.0 prerelease: `SectionHeader` is `Subheader`, `SectionStack` is `SplitStack`,
 and `SettingsSection` is `SettingsGroup`, whose heading prop and slot are `label` (were `title`).
+`Subheader` has no `size`: both values drew the same title, so the prop, its type (`SubheaderSize`,
+before that `SectionHeaderSize`) and the `data-size` attribute are gone. The codemod deletes `size`
+from the tag; delete an import of the type and a `data-size` selector by hand.
 
 ### Overlays: `side` and `align` replace `placement`
 
@@ -912,6 +916,7 @@ New standalone paths: `tabs-list`, `tabs-trigger`, `tabs-content`, `dialog-heade
 | `response-loading`                                                                                              | `data-visible`                                                                                                                                                                            | `data-state="open\|closed"`                                                                                                                                                                                                                                                                                                                    |
 | `toaster` region                                                                                                | `data-expanded`                                                                                                                                                                           | `data-state="open\|closed"`                                                                                                                                                                                                                                                                                                                    |
 | `toast-item`                                                                                                    | `data-severity="loading"`                                                                                                                                                                 | `data-loading` (+ `aria-busy`)                                                                                                                                                                                                                                                                                                                 |
+| `tabs` (was `tab-view`) root                                                                                    | `data-tab-view-root`                                                                                                                                                                      | `data-tabs-root`                                                                                                                                                                                                                                                                                                                               |
 | `tutorial-panel` step row                                                                                       | `data-tutorial-step`                                                                                                                                                                      | `data-slot="tutorial-step"`                                                                                                                                                                                                                                                                                                                    |
 | `breadcrumb-item`                                                                                               | `data-current`                                                                                                                                                                            | `data-active`                                                                                                                                                                                                                                                                                                                                  |
 | `sidebar-menu-item`                                                                                             | `data-selected`                                                                                                                                                                           | `data-active`                                                                                                                                                                                                                                                                                                                                  |
@@ -1182,6 +1187,12 @@ options never type-check it. `@aziontech/theme` and `@aziontech/icons` declare t
 the same way. Remove any local `declare module '@aziontech/ui/…'` or
 `declare module '@aziontech/icons'` shim you added as a workaround. Bundlers still load the `.vue`
 and `.ts` sources (`default`).
+
+TypeScript 6.0.2 or later on 6.x is the supported range, declared as an optional peer dependency.
+On an app with TypeScript 5.x, `npm install` stops with `ERESOLVE` and pnpm warns; upgrade TypeScript in the same
+install (`npm i -D typescript@^6.0.3`). TypeScript 6 turns `strict` on by default and deprecates
+some old compiler options, so run `vue-tsc -b` once after the upgrade. Do not move to TypeScript 7
+yet: `vue-tsc` does not start on it, and `vite build` stops in Vue's compiler.
 
 Keep `vue-tsc` off 3.3.12 to 3.3.14: in those releases a static attribute containing `//` on a
 component (`href="https://…"`) inside a `v-for` drops the loop variable from type-checking
@@ -1932,6 +1943,22 @@ that listened to its click had no effect before and can be removed.
 
 The card-brand plate in the account blocks is monochrome (theme tokens instead of a fixed hex). If
 you copied those blocks, copy them again or keep your version.
+
+### A delete in a block waits for the server
+
+A delete in a list block no longer takes the row out by itself. The dialog stays open while your page
+sets `deleting`, shows `deleteError` when the request is refused, and closes when the request succeeds
+or the record leaves the data you pass. This covers `account/account-hierarchy`,
+`account/account-personal-tokens`, `account/account-team-permissions`, `account/account-users`,
+`settings/settings-canned-responses`, `view/view-card`, `view/view-file-browser`,
+`view/view-query-editor` and the `AgentHistory` part of `shell/shell-console`. When you copy one of
+them again:
+
+- Remove the record from your data after the request succeeds: the block does not do it for you.
+- In `view/view-query-editor`, Delete query asks first in a dialog.
+- `AgentHistory` emits `remove` and `project-remove` instead of changing `items` and `projects`.
+- `account/account-hierarchy` has no `undo` event: it never fired. Put Undo in your page's toast and
+  pass the earlier `resources` back.
 
 ### Block ids
 

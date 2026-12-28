@@ -54,7 +54,7 @@ A stacked row with a five-row `Textarea` whose label, placeholder and guidance f
 
 ### I. Review — `Subheader`, `Alert`, `Card`, `Item`, `Tag`, `Button` (required)
 
-The last step, read-only: four bands under small `Subheader`s (Where it runs, General, List settings, What can reference it), one per step with one Edit back to it; see Review step below.
+The last step, read-only: four bands under `Subheader`s (Where it runs, General, List settings, What can reference it), one per step with one Edit back to it; see Review step below.
 
 ### J. Create and deploy — `Card`, `Field`, `Input`, `Item`, `RadioGroup` (CreateAndDeploy)
 

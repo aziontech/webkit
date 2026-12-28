@@ -10,9 +10,9 @@
     actions: SectionAction[]
   }
 
-  const newTabName = useNewTabName()
-
   defineProps<SectionActionsProps>()
+
+  const newTabName = useNewTabName()
 </script>
 
 <template>

@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  export type PaginationButtonType = 'previous' | 'next' | 'number' | 'more'
-
   defineOptions({
     name: 'PaginationButton',
     inheritAttrs: false
   })
+
+  export type PaginationButtonType = 'previous' | 'next' | 'number' | 'more'
 
   export interface PaginationButtonProps {
     /** Button role within the pagination. */

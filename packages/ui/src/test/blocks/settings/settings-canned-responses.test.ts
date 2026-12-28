@@ -15,6 +15,7 @@ import NoMatch from '../../../../blocks/settings/settings-canned-responses/varia
 import SaveError from '../../../../blocks/settings/settings-canned-responses/variants/save-error.vue'
 import Saving from '../../../../blocks/settings/settings-canned-responses/variants/saving.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
   render(SettingsCannedResponses, {
@@ -283,10 +284,24 @@ describe('settings/settings-canned-responses block', () => {
       /Agents can no longer insert “\u2068Refund confirmed\u2069”/
     )
     await fireEvent.click(buttonByText('Delete response', confirm))
-    await waitFor(() => expect(titles(view.container)).not.toContain('Refund confirmed'))
     const removed = view.emitted<unknown[]>('remove')![0]
     expect(removed[0]).toBeInstanceOf(MouseEvent)
     expect(removed[1]).toMatchObject({ id: 'cr-refund' })
+  })
+
+  it('keeps the row until the server confirms the delete, and shows why it was refused', async () => {
+    const view = renderPage()
+    await expectDeleteWaits({
+      view,
+      event: 'remove',
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name: /Actions for Refund confirmed/ }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete' }))
+      },
+      confirm: 'Delete response',
+      listed: () => titles(view.container).includes('Refund confirmed'),
+      removed: { responses: sampleResponses.filter((item) => item.id !== 'cr-refund') }
+    })
   })
 
   it('rewords its header, columns and cells through labels', async () => {

@@ -13,6 +13,15 @@
     inheritAttrs: false
   })
 
+  export interface TableCellTagsProps {
+    /** The tags. As many as fit show; the rest hide behind a `+N` chip. Empty renders a muted dash. */
+    items?: string[]
+    /** Azion icon class for a leading glyph that names the column. */
+    icon?: string
+    /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
+    noun?: OverflowCountNoun
+  }
+
   const props = withDefaults(defineProps<TableCellTagsProps>(), {
     items: () => [],
     icon: '',
@@ -95,15 +104,6 @@
       measure()
     }
   )
-
-  export interface TableCellTagsProps {
-    /** The tags. As many as fit show; the rest hide behind a `+N` chip. Empty renders a muted dash. */
-    items?: string[]
-    /** Azion icon class for a leading glyph that names the column. */
-    icon?: string
-    /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
-    noun?: OverflowCountNoun
-  }
 </script>
 
 <template>

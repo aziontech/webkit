@@ -149,24 +149,15 @@ To go live, render the block from a page that owns the request:
 </template>
 ```
 
-## After Create
-
-- **Land on the resource.** On success the page calls `router.replace` to the new resource's page (`/<product>/:id`, its first tab; a versioned resource opens its draft version, `/<product>/:id/versions/:versionId`), inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard` so the leave guard does not ask about a form that was just saved. `replace`, so the browser Back never returns to the filled create form. Never `router.back()`.
-- **Name it in the toast.** One success toast, `"<name> created."`, raised after the navigation. It carries no Open action: the user is already on the resource.
-- **Cancel** goes to the page the flow came from when the list passed it as `?from=` (only a same-origin path that starts with `/` and not `//`), otherwise to the product list; with typed work the leave guard asks first.
-- **A failed create stays.** The values stay in the form, the `Alert` names the failure and Try again submits again.
-
-## Live on API v6
-
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+### The other create forms
 
 Each form ends in one create request, sent by the page that renders the block when the form
 submits; the block validates and shows the pending and failed states. The variant parts
 (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same
 `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by
 `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and
-`cancel`; the variant files stand in for the request and its toast. `CreateZoneForm` takes `default-values`
+`cancel`; the variant files stand in for the request and its toast. `CreatePurgeValues` always
+carries `layer: 'cache'`, so the form has no Layer control. `CreateZoneForm` takes `default-values`
 (`CreateZoneValues`, the records included; left out, it starts blank) and
 `records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner`
 (`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is
@@ -174,24 +165,12 @@ hidden) and `taken-names`, the organizations the user already belongs to: one of
 submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the
 sample records, account and owner; no form reads it, the variants pass it as props.
 
-| Variant / event           | API v6 (per the review)                   | Method                      |
-| ------------------------- | ----------------------------------------- | --------------------------- |
-| CreatePurge submit        | the purge endpoint, one request per purge | `POST`, path not pinned yet |
-| CreateService submit      | the resource's create endpoint            | `POST`, path not pinned yet |
-| CreateZone submit         | the zone's create endpoint                | `POST`, path not pinned yet |
-| CreateOrganization submit | the organization's create endpoint        | `POST`, path not pinned yet |
-| Cancel, Back              | leave the route                           | none                        |
+## After Create
 
-CreatePurge maps its form onto the purge request:
-
-| Form field  | v6 field (per the review)                           | Notes                                                                                     |
-| ----------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `layer`     | the purge layer; its enum is `cache` only           | fixed to `cache`, so the form has no Layer control; a second layer brings the choice back |
-| `type`      | the purge type (Cache key, URL, Wildcard)           | value names not pinned yet                                                                |
-| `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet                                                                       |
-
-A create route with no create endpoint, or no form the API can fill, has no guideline or
-`state/*` block yet.
+- **Land on the resource.** On success the page calls `router.replace` to the new resource's page (`/<product>/:id`, its first tab; a versioned resource opens its draft version, `/<product>/:id/versions/:versionId`), inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard` so the leave guard does not ask about a form that was just saved. `replace`, so the browser Back never returns to the filled create form. Never `router.back()`.
+- **Name it in the toast.** One success toast, `"<name> created."`, raised after the navigation. It carries no Open action: the user is already on the resource.
+- **Cancel** goes to the page the flow came from when the list passed it as `?from=` (only a same-origin path that starts with `/` and not `//`), otherwise to the product list; with typed work the leave guard asks first.
+- **A failed create stays.** The values stay in the form, the `Alert` names the failure and Try again submits again.
 
 ## Do
 

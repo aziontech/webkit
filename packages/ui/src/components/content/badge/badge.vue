@@ -4,6 +4,11 @@
   import type { Severity } from '../../../utils/severity'
   import { labelDirection } from '../../../utils/text-direction'
 
+  defineOptions({
+    name: 'Badge',
+    inheritAttrs: false
+  })
+
   export type { Severity } from '../../../utils/severity'
 
   /** Brand look of the badge, used when no severity is set. */
@@ -13,11 +18,6 @@
   export type BadgeSeverity = Severity
 
   export type BadgeSize = 'small' | 'medium' | 'large'
-
-  defineOptions({
-    name: 'Badge',
-    inheritAttrs: false
-  })
 
   export interface BadgeProps {
     /** Fallback text when the default slot is empty. */

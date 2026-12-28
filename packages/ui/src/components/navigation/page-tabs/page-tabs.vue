@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, ref, useAttrs } from 'vue'
 
+  import { useScrollClearance } from '../../../composables/use-scroll-clearance'
   import type { TabsValue } from '../tabs/injection-key'
   import TabsRoot from '../tabs/tabs.vue'
   import TabsList, { type TabsListAlign } from '../tabs/tabs-list.vue'
@@ -35,6 +36,8 @@
   }>()
 
   const attrs = useAttrs()
+  const rootEl = ref<HTMLElement | null>(null)
+  useScrollClearance(rootEl)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'page-tabs')
 
@@ -45,6 +48,7 @@
 
 <template>
   <div
+    ref="rootEl"
     data-slot="page-tabs"
     v-bind="$attrs"
     :data-testid="testId"

@@ -19,12 +19,12 @@
   import { ConversationInjectionKey } from './injection-key'
   import { firstMessage, observeHistory } from './lib/conversation-dom'
 
-  export type { ConversationLayout }
-
   defineOptions({
     name: 'Conversation',
     inheritAttrs: false
   })
+
+  export type { ConversationLayout }
 
   export interface ConversationProps {
     /** Accessible name of the message log. Empty uses the locale catalog (`Conversation`). */
@@ -201,8 +201,6 @@
     viewportEl
   })
 
-  defineExpose({ scrollToBottom })
-
   const VIEWPORT_CLASS =
     'isolate min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] scroll-pt-[var(--conversation-scroll-top,var(--spacing-md))] ' +
     'focus-ring-inset'
@@ -220,6 +218,8 @@
   const COMPOSER_INNER_CLASS =
     'pointer-events-auto mx-auto flex w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col ' +
     'gap-(--spacing-xs) px-(--spacing-md) pb-[max(var(--spacing-md),env(safe-area-inset-bottom))]'
+
+  defineExpose({ scrollToBottom })
 </script>
 
 <template>

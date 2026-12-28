@@ -9,10 +9,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
-
   export interface DropdownMenuSubProps {
     /** Opens the sub-menu when its parent panel opens; the user can still close it. */
     defaultOpen?: boolean
@@ -21,6 +17,10 @@
   const props = withDefaults(defineProps<DropdownMenuSubProps>(), {
     defaultOpen: false
   })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
   const parent = useDropdownMenuContext()

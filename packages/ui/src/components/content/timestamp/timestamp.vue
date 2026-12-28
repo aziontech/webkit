@@ -34,6 +34,13 @@
     timeZone?: string
   }
 
+  interface Row {
+    id: string
+    label: string
+    value: string
+    note?: string
+  }
+
   const props = withDefaults(defineProps<TimestampProps>(), {
     value: undefined,
     format: 'local',
@@ -105,13 +112,6 @@
     if (props.format === 'time') return clock.value
     return local.value
   })
-
-  interface Row {
-    id: string
-    label: string
-    value: string
-    note?: string
-  }
 
   const rows = computed<Row[]>(() => {
     const moment = date.value

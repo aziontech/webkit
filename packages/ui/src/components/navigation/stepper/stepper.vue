@@ -20,12 +20,12 @@
     ariaLabel: ''
   })
 
+  const model = defineModel<string>({ default: '' })
+
   defineSlots<{
     /** The Stepper.Step children, in the order they are numbered. */
     default(): unknown
   }>()
-
-  const model = defineModel<string>({ default: '' })
 
   const attrs = useAttrs()
   const { t } = useTranslate({ stepper: en.stepper })

@@ -14,6 +14,16 @@
     ariaLabel?: string
   }
 
+  interface DragOrigin {
+    pointerId: number
+    x: number
+    y: number
+    span: number
+    height: number
+    previousHeight: number | undefined
+    columnWidth: number
+  }
+
   withDefaults(defineProps<ChartCardResizeHandleProps>(), {
     ariaLabel: ''
   })
@@ -24,16 +34,6 @@
   const handleEl = ref<globalThis.HTMLElement | null>(null)
 
   const HEIGHT_STEP = 24
-
-  interface DragOrigin {
-    pointerId: number
-    x: number
-    y: number
-    span: number
-    height: number
-    previousHeight: number | undefined
-    columnWidth: number
-  }
 
   let origin: DragOrigin | null = null
 

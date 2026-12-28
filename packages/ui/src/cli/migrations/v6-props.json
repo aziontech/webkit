@@ -2050,5 +2050,11 @@
         "horizontal": "split"
       }
     }
+  },
+  "subheader": {
+    "size": {
+      "removed": "delete it: every Subheader draws the same title.",
+      "drop": true
+    }
   }
 }

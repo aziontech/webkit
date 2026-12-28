@@ -9,10 +9,14 @@
   const props = withDefaults(
     defineProps<{
       pending: FileRow | null
+      /** The delete request is in flight: Delete spins and the dialog stays open. */
+      deleting?: boolean
+      /** Why the delete was refused, shown in place of the warning. */
+      error?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<FileBrowserCopy>
     }>(),
-    { labels: () => ({}) }
+    { deleting: false, error: '', labels: () => ({}) }
   )
 
   const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
@@ -29,11 +33,20 @@
     v-model:open="open"
     :title="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     :confirm-label="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
+    :loading="deleting"
     :confirmation-phrase="pending?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"
   >
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
+        v-if="error"
+        key="delete-error"
+        severity="danger"
+        :label="error"
+      />
+      <Alert
+        v-else
+        key="delete-warning"
         severity="warning"
         :label="copy.deleteWarning"
       />

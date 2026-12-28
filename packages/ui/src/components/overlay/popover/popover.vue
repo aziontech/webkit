@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { computed, nextTick, onBeforeUnmount, provide, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 
-  import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
+  import { useAnchoredPopover, useAnchoredRoot } from '../../../composables/use-anchored-popover'
   import { useOpenState } from '../../../composables/use-open-state'
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
   import { raisesKeyboard, takesTyping } from '../../../utils/on-screen-keyboard'
@@ -15,10 +15,6 @@
     name: 'Popover',
     inheritAttrs: false
   })
-
-  defineSlots<{
-    default(): unknown
-  }>()
 
   export interface PopoverProps {
     /**
@@ -58,15 +54,14 @@
   /** Controlled open state. Use with v-model:open; while unbound the popover is uncontrolled and starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
 
-  const attrs = useAttrs()
-  const uid = useId()
+  defineSlots<{
+    default(): unknown
+  }>()
+
+  const { attrs, uid, testId } = useAnchoredRoot('popover')
 
   const triggerEl = ref<globalThis.HTMLElement | null>(null)
   const panelEl = ref<globalThis.HTMLElement | null>(null)
-
-  const testId = computed(() =>
-    typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : 'popover'
-  )
 
   const triggerId = `${uid}-trigger`
   const contentId = `${uid}-content`

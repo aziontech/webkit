@@ -158,46 +158,32 @@ To go live, render the block from a page that owns the request and pass what it 
 
 Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neither. Delete `parts/deployments-page.vue`, `parts/deployments-table.vue` and `lib/deployments.ts` too when the app has no deployments list. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
-## Live on API v6
+### Paged on the server
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+When the server pages the list, bind the table through `useCollection` in server mode (`fetch`), which
+sends the filter, the sort and the page and renders the page it gets back. The block keeps its filter
+row, its sort and its pagination footer; only where they run moves.
 
-Every v6 list is paged on the server, so a live index binds the table through `useCollection` in
-server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets
-back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
+- **A column the server cannot filter or sort.** Pass `filterableKeys`: the filter offers only those
+  properties and a note under the controls names the rest; their columns stay. Set `sortable` only on the
+  columns the server orders, and free text only where it searches. Never filter one page in the browser
+  and call it a result.
+- **Download CSV.** Pass `exportAll`, which walks every page of the query. Without it, the button reads
+  Download this page as CSV and writes the loaded page only.
+- **A reference by ID with no name.** Resolve the names with `useReferenceLabels`: it batches the IDs on
+  the page into one lookup, shows the ID while it runs, and tells an ID that does not exist
+  (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for a
+  lookup that has not run. The Environment column is a `TableCellCategory`.
 
-| Prop / event | API v6 (per the review)                                        | Method                        |
-| ------------ | -------------------------------------------------------------- | ----------------------------- |
-| `resources`  | the resource's list endpoint, one page per request             | `GET`, path not pinned yet    |
-| `refresh`    | the same page again                                            | `GET`                         |
-| `retry`      | the same page again                                            | `GET`                         |
-| `delete`     | the resource's item endpoint                                   | `DELETE`, path not pinned yet |
-| `row-action` | Deploy and Clone: not pinned yet; View details opens the route | none for View details         |
-| `create`     | opens the create route                                         | none                          |
+### When a value is missing
 
-| Block field         | v6 field (per the review)                      | When v6 has no such field                                                    |
-| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `id`                | `id`                                           | always present                                                               |
-| `name`              | `name`                                         | always present                                                               |
-| `owner`             | `last_editor`, where the resource carries it   | the cell renders empty; the Last modified time still reads                   |
-| `modifiedAt`        | `last_modified`, where the resource carries it | drop the Last modified column from the copied `columns`                      |
-| `domain`, `domains` | no field on the application record             | drop the Domains column from the copied `columns`; never show a guessed host |
-| `status`            | not named by the review                        | drop the Status column and its filter property until the contract names one  |
-
-Reduced states the page handles:
-
-- **A column the list cannot filter or sort.** Search exists on 26 of 56 v6 lists and ordering on
-  21, with no OR between filters. Pass `filterableKeys`: the filter offers only those properties and a
-  note under the controls names the rest; their columns stay. Set `sortable` only where the
-  endpoint orders, and free text only where it has `search`. Never filter one page in the browser and call it a result.
-- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the query. Without
-  it, the button reads Download this page as CSV and writes the loaded page only.
-- **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
-  list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page
-  into one lookup, shows the id while it runs, and tells an id that does not exist
-  (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for
-  a lookup that has not run. The Environment column is a `TableCellCategory`.
+| Block field         | What to do                                                                   |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `id`, `name`        | always required                                                              |
+| `owner`             | leave it empty: the Last modified time still reads                           |
+| `modifiedAt`        | drop the Last modified column from the copied `columns`                      |
+| `domain`, `domains` | drop the Domains column from the copied `columns`; never show a guessed host |
+| `status`            | drop the Status column and its filter property                               |
 
 ## Do
 

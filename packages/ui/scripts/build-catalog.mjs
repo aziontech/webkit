@@ -30,6 +30,7 @@ import { CHANNELS, channelsOf } from './lib/content-channels.mjs'
 import { buildDemosIndex, DEMOS_FILE } from './lib/demos-index.mjs'
 import { buildGenerativeCatalog, GENERATIVE_FILE } from './lib/generative-catalog.mjs'
 import { SURFACES, surfaceFromTarget } from './lib/surfaces.mjs'
+import { buildWhatsNew, WHATS_NEW_FILE } from './lib/whats-new.mjs'
 import { sameVariant } from '../src/catalog/queries.js'
 import { entryKeywords } from '../../icons/scripts/lib/icon-keywords.mjs'
 import { classOf, loadManifest } from '../../icons/scripts/lib/icons-manifest.mjs'
@@ -1384,6 +1385,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   files[GENERATIVE_FILE] = generative.catalog
   files[DEMOS_FILE] = buildDemosIndex()
+  files[WHATS_NEW_FILE] = buildWhatsNew()
   const view = catalogView(catalog, (file) => JSON.parse(serialize(files[file], file)))
   const undocumented = undocumentedExports(view, buildLlms(view))
   if (undocumented.length) {

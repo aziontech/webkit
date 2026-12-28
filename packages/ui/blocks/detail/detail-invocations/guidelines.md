@@ -28,15 +28,15 @@ A medium `PageHeader` titled Invocation, singular because the page is one run, w
 
 ### C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 
-A small `Subheader`, then a horizontally scrolling surface holding a `FlowDiagram` with one unstyled `FlowDiagram.Node` per hop: service, resource, function and origin, the last one `terminal`. Each node card has an eyebrow with its glyph and a `StatusIndicator`, its name, and a short list of facts ending on the time spent there. The origin reads its state from the `origin` span, never from the run: Answered, Waiting while the span runs, Timed out when it failed, and a neutral Not reached with no trace button when the function never called it. A node measured by a span carries an outlined small `IconButton` named "Show <name> in the trace" that selects that span and scrolls the trace into view, honoring reduced motion.
+A `Subheader`, then a horizontally scrolling surface holding a `FlowDiagram` with one unstyled `FlowDiagram.Node` per hop: service, resource, function and origin, the last one `terminal`. Each node card has an eyebrow with its glyph and a `StatusIndicator`, its name, and a short list of facts ending on the time spent there. The origin reads its state from the `origin` span, never from the run: Answered, Waiting while the span runs, Timed out when it failed, and a neutral Not reached with no trace button when the function never called it. A node measured by a span carries an outlined small `IconButton` named "Show <name> in the trace" that selects that span and scrolls the trace into view, honoring reduced motion.
 
 ### D. Trace — `Trace` (required)
 
-A small `Subheader` over the `Trace` waterfall of the run, its spans nested by `parentId` with a service word and glyph, bound with `v-model:selected-key` so a node of the request path and a row of the waterfall are one selection. A failed span carries `status: 'error'` and its `message`; a span still going carries `status: 'running'`.
+A `Subheader` over the `Trace` waterfall of the run, its spans nested by `parentId` with a service word and glyph, bound with `v-model:selected-key` so a node of the request path and a row of the waterfall are one selection. A failed span carries `status: 'error'` and its `message`; a span still going carries `status: 'running'`.
 
 ### E. Logs — `Subheader`, `StatusIndicator`, `LogViewer`, `LogViewerContent` (required)
 
-A small `Subheader` over a copyable `LogViewer` whose lines are timed from the run's zero (+16 ms), the same clock as the trace. Warnings and errors use the warning line type and keep the level word in the message; the last line of a completed run is a success line. While the run is going the lines printed so far stay on screen and a loading `StatusIndicator` reading Streaming sits in the section header; the view shows its own loading state only while no line has arrived yet, and `LogViewerContent` holds the empty text.
+A `Subheader` over a copyable `LogViewer` whose lines are timed from the run's zero (+16 ms), the same clock as the trace. Warnings and errors use the warning line type and keep the level word in the message; the last line of a completed run is a success line. While the run is going the lines printed so far stay on screen and a loading `StatusIndicator` reading Streaming sits in the section header; the view shows its own loading state only while no line has arrived yet, and `LogViewerContent` holds the empty text.
 
 ### F. Load states — `Skeleton`, `Alert`, `EmptyState` (required)
 

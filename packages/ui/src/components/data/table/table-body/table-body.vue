@@ -9,11 +9,11 @@
     inheritAttrs: false
   })
 
-  provide(TableRowGroupInjectionKey, { hoverable: true })
-
   defineSlots<{
     default(): unknown
   }>()
+
+  provide(TableRowGroupInjectionKey, { hoverable: true })
 
   const attrs = useAttrs()
   const slots = useSlots()

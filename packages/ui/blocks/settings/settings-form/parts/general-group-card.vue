@@ -77,10 +77,7 @@
     novalidate
     @submit.prevent="submit"
   >
-    <Subheader
-      :title="copy.general"
-      size="small"
-    />
+    <Subheader :title="copy.general" />
     <Card :padded="false">
       <template #default>
         <fieldset

@@ -173,11 +173,11 @@
     'pointer-events-none absolute inset-y-0 start-[calc(var(--trace-window-start)*100%)] w-[calc(var(--trace-window-size)*100%)] rounded-(--shape-button) border ' +
     'border-(--border-selected) bg-(--bg-selected)/40'
   const THUMB_CLASS =
-    'pointer-events-auto absolute inset-y-0 w-3 cursor-ew-resize rounded-(--shape-button) ' +
-    'after:absolute after:inset-y-(--spacing-2xs) after:start-1/2 after:w-0.5 after:-ms-px after:rounded-full after:bg-(--border-selected) focus-ring ' +
-    'data-[edge=end]:-end-1.5 data-[edge=start]:-start-1.5 ' +
-    'pointer-coarse:w-6 pointer-coarse:data-[edge=end]:-end-3 pointer-coarse:data-[edge=start]:-start-3 ' +
-    "before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-[''] pointer-coarse:before:-inset-x-2.5 pointer-coarse:before:inset-y-[min(0rem,calc(50%-22px))]"
+    'pointer-events-auto absolute inset-y-0 w-6 cursor-ew-resize rounded-(--shape-button) ' +
+    'after:absolute after:inset-y-(--spacing-2xs) after:w-0.5 after:rounded-full after:bg-(--border-selected) focus-ring ' +
+    'data-[edge=end]:-end-5.5 data-[edge=end]:after:start-0.5 data-[edge=end]:after:-ms-px ' +
+    'data-[edge=start]:-start-5.5 data-[edge=start]:after:end-0.5 data-[edge=start]:after:-me-px ' +
+    "before:absolute before:-inset-x-2.5 before:hidden before:inset-y-[min(0rem,calc(50%-22px))] before:content-[''] pointer-coarse:before:block"
 </script>
 
 <template>

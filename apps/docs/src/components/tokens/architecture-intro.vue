@@ -62,5 +62,6 @@
         </span>
       </li>
     </ol>
+    <p class="text-body-sm text-(--text-muted)">{{ t.architectureFiles }}</p>
   </section>
 </template>

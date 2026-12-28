@@ -71,3 +71,22 @@ test('the G2 badges are recognitions, not brand marks, until their files ship', 
     assert.ok(!drawn.includes(name), name)
   }
 })
+
+test('every shipped mark of the register has its row in the notice of the package that ships it', () => {
+  const shipped = sources.slice(sources.indexOf('## Shipped'), sources.indexOf('## Not added'))
+  const notices = {
+    ui: read('THIRD_PARTY_NOTICES.md'),
+    icons: read('../icons/THIRD_PARTY_NOTICES.md')
+  }
+  const headings = [...shipped.matchAll(/^#{3,4} .+ — .+$/gm)].map(([heading]) => heading)
+  const files = headings.flatMap(
+    (heading) => heading.match(/`((marks|frameworks)\/[^`]+)`/)?.[1] ?? []
+  )
+  const icons = headings.flatMap(
+    (heading) => heading.match(/\(`(az(?:-color)? az-[^`]+)`\)/)?.[1] ?? []
+  )
+  assert.equal(files.length + icons.length, headings.filter((h) => /\.(svg|vue)/.test(h)).length)
+  for (const file of files) assert.ok(notices.ui.includes(`\`${file}\``), `no notice for ${file}`)
+  for (const icon of icons)
+    assert.ok(notices.icons.includes(`\`${icon}\``), `no notice for ${icon}`)
+})

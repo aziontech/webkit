@@ -50,7 +50,7 @@ Add labels (every label in use in the account) and Remove labels (only those on 
 
 ### G. Delete — `ConfirmDialog` (required)
 
-Title `Delete <name>` or `Delete 3 resources`. The description counts what is inside the selection and says it stays recoverable for 30 days. Confirming clears the selection.
+Title `Delete <name>` or `Delete 3 resources`. The description counts what is inside the selection and says it stays recoverable for 30 days. Confirming emits `delete` with everything removed. The rows stay until your page takes them out of `resources`: the dialog stays open while `deleting` is set, closes and clears the selection when `deleting` ends with no `deleteError` or the resources leave the data, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 ### H. Empty and failure — `EmptyState`, `Alert` (conditional)
 
@@ -58,7 +58,7 @@ No resource: a flush `EmptyState` with Create workspace replaces the table. Load
 
 ### Outcomes — through `toast`
 
-The rows change at once and the block only emits: your page toasts once each request resolves, so nothing claims success before the server does. Give Move and Delete an Undo that passes the earlier `resources` back. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+A move and a label change show at once; a delete waits for your page. The block only emits: your page toasts once each request resolves, so nothing claims success before the server does. Give Move and Delete an Undo that passes the earlier `resources` back. Hierarchy changes are not deploys, so no toast offers Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -72,6 +72,8 @@ The block takes its records through props and emits every action; it fetches not
 | `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings of that resource and its ancestors when it holds one id.                                                                                                                                |
 | `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.                                                                                                                                     |
 | `error`        | `ResourceErrorInput`                 | Why the load failed, shown in the danger `Alert` with Try again. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `deleting`     | `boolean`                            | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                                                                                              |
+| `deleteError`  | `string`                             | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                                                                                           |
 | `labels`       | `AccountHierarchyLabels`             | Copy that replaces the English defaults of `hierarchy-copy.ts`, key by key.                                                                                                                                                                  |
 
 | Event     | Payload                               | When                                                                                                                                  |
@@ -80,8 +82,7 @@ The block takes its records through props and emits every action; it fetches not
 | `retry`   | `(event)`                             | Try again in the error alert.                                                                                                         |
 | `move`    | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. A resource selected with its parent is not listed: it moves inside it. |
 | `labels`  | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels.                                                                      |
-| `delete`  | `(event, resources)`                  | Delete was confirmed; `resources` holds everything removed, what was inside included.                                                 |
-| `undo`    | `(event, { action, resources })`      | Deprecated, never fires: your page raises the toast of a move or a delete and handles its Undo.                                       |
+| `delete`  | `(event, resources)`                  | Delete was confirmed; `resources` holds everything to remove, what is inside included. The rows stay until your page removes them.    |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -95,12 +96,25 @@ To go live, render the block from a page that owns the request and pass what it 
     useResources,
     useRoleBindings
   } from '@/api'
-  import AccountHierarchy from './account-hierarchy.vue'
+  import AccountHierarchy, { type AccountHierarchyResource } from './account-hierarchy.vue'
 
   const { data, pending, error, refresh } = useResources()
   const selectedKeys = ref<string[]>([])
   const { data: bindings } = useRoleBindings(selectedKeys)
   const loadError = 'The resources could not be loaded. Nothing was changed; try again.'
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, resources: AccountHierarchyResource[]) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await deleteResources(resources)
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete the resources. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -114,7 +128,9 @@ To go live, render the block from a page that owns the request and pass what it 
     @refresh="refresh"
     @retry="refresh"
     @move="(_event, { resources, destination }) => moveResources(resources, destination)"
-    @delete="(_event, resources) => deleteResources(resources)"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @delete="onDelete"
   />
 </template>
 ```

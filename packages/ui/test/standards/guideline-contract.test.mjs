@@ -9,7 +9,8 @@ import { checkContract, checkGuidelineContracts } from '../../scripts/lib/guidel
 import {
   checkBlockMetaText,
   checkGuidelineText,
-  checkGuidelineTexts
+  checkGuidelineTexts,
+  checkSourceText
 } from '../../scripts/lib/guideline-text.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -111,4 +112,23 @@ test('every block guideline and block.json text names real components and shippe
     JSON.parse(readFileSync(resolve(PKG, 'package.json'), 'utf8')).exports
   )
   assert.deepEqual(checkGuidelineTexts(blocks, exportKeys), [])
+})
+
+test('a note about a pending backend fails, in the guidelines and in a file of the block', () => {
+  const notes = [
+    '## Live on API v6',
+    '| `rows` | `GET`, path not pinned yet |',
+    'Two lists, per the review.',
+    'When v6 has no such field, leave it out.'
+  ]
+  for (const note of notes) {
+    const [error, ...rest] = checkGuidelineText('view/view-x', { guidelines: note })
+    assert.deepEqual(rest, [], note)
+    assert.match(error, /guidelines\.md:1: names an API version or a backend/, note)
+  }
+  const files = { 'azion-x.ts': '/** The names are not pinned yet. */', 'sample.ts': 'vite v6.0.7' }
+  assert.equal(checkSourceText('view/view-x', { files }).length, 1)
+  const own = 'Leave `editor` out: the time renders without an avatar. An IPv6 address fits.'
+  assert.deepEqual(checkGuidelineText('view/view-x', { guidelines: own }), [])
+  assert.deepEqual(checkSourceText('view/view-x', { files: { 'azion-x.ts': own } }), [])
 })

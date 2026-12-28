@@ -7,13 +7,13 @@
   import { labelDirection } from '../../../utils/text-direction'
   import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
 
-  export type ChipVariant = 'filled' | 'outline' | 'dashed'
-  export type ChipSize = 'small' | 'medium'
-
   defineOptions({
     name: 'Chip',
     inheritAttrs: false
   })
+
+  export type ChipVariant = 'filled' | 'outline' | 'dashed'
+  export type ChipSize = 'small' | 'medium'
 
   export interface ChipProps {
     /** Fallback text when the default slot is empty. */
@@ -31,6 +31,7 @@
     /** Suppresses activation, toggling and removal. */
     disabled?: boolean
   }
+
   const props = withDefaults(defineProps<ChipProps>(), {
     label: '',
     variant: 'filled',

@@ -13,6 +13,11 @@
   import PopoverTrigger from '../../overlay/popover/popover-trigger/popover-trigger.vue'
   import Tag from '../tag/tag.vue'
 
+  defineOptions({
+    name: 'OverflowCount',
+    inheritAttrs: false
+  })
+
   export interface OverflowCountEntry {
     label: string
     href?: string
@@ -21,11 +26,6 @@
   export type OverflowCountItem = string | OverflowCountEntry
 
   export type OverflowCountNoun = string | { one: string; other: string }
-
-  defineOptions({
-    name: 'OverflowCount',
-    inheritAttrs: false
-  })
 
   export interface OverflowCountProps {
     /** The hidden items. The chip reads a plus sign and the count; an item with `href` opens in a new tab. */

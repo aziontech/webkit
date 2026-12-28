@@ -25,8 +25,6 @@
 
   defineOptions({ name: 'ConsoleMockupShell', inheritAttrs: false })
 
-  const { t } = useTranslate({ consoleMockupShell })
-
   /** How the mockup is plated: a bordered console window, or bare parts floating on the host's surface. */
   export type ConsoleMockupShellVariant = 'window' | 'bare'
   /** Console generation the shell draws: the current one, or the previous one with its top bar. */
@@ -90,6 +88,8 @@
     /** A layer over the whole frame, bar and rail included, such as a drawer. */
     overlay(): unknown
   }>()
+
+  const { t } = useTranslate({ consoleMockupShell })
 
   const attrs = useAttrs()
 

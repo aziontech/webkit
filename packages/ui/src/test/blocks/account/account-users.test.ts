@@ -12,6 +12,7 @@ import {
 import EditRole from '../../../../blocks/account/account-users/variants/edit-role.vue'
 import Invite from '../../../../blocks/account/account-users/variants/invite.vue'
 import Preview from '../../../../blocks/account/account-users/variants/preview.vue'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -335,6 +336,21 @@ describe('account/account-users', () => {
     render(EditRole)
     await waitFor(() => expect(dialog()?.textContent).toContain('Edit role'))
     expect(dialog()!.getAttribute('data-slot')).toBe('drawer-content')
+  })
+
+  it('keeps the person until the server confirms the removal, and shows why it was refused', async () => {
+    const view = renderPage()
+    await expectDeleteWaits({
+      view,
+      event: 'remove',
+      ask: async () => {
+        await userEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
+        await userEvent.click(await view.findByRole('menuitem', { name: 'Remove from account' }))
+      },
+      confirm: 'Remove user',
+      listed: () => view.container.textContent!.includes('Jordan Reyes'),
+      removed: { users: sampleUsers.filter((user) => user.id !== 'u-2') }
+    })
   })
 
   it('deactivates and reactivates a person from the row menu, and leaves the toast to the page', async () => {

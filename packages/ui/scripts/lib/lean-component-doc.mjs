@@ -239,7 +239,7 @@ export const leanSection = {
           (namesApi(b, names) &&
             (b.match(new RegExp(STYLING_DETAIL.source, 'g')) ?? []).length <= STYLING_TOLERANCE))
     ),
-  'Accessibility (WCAG 2.1 AA)': (md) =>
+  'Accessibility (WCAG 2.2 AA)': (md) =>
     keepBullets(md, (b) => !isTemplateLine(b) && (!BUILT_IN_LINE.test(b) || CONSUMER_DUTY.test(b))),
   'Right-to-left': (md) => keepBullets(md, (b) => !STOCK_LINE.test(b) && !isTemplateLine(b)),
   Responsive: (md) => keepBullets(md, (b) => !STOCK_LINE.test(b) && !isTemplateLine(b)),

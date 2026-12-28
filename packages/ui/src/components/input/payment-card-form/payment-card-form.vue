@@ -237,6 +237,8 @@
     announce(t('paymentCardForm.brandDetected', { brand: rule.value.name }))
   })
 
+  const DIGITS_CLASS = 'rtl:[&_input]:text-end'
+
   defineExpose({
     /** Checks every shown field, shows each message, focuses the first invalid field and returns whether the card is valid. */
     validate: (): boolean => {
@@ -252,8 +254,6 @@
     /** Moves focus to the card number field. */
     focus: (): void => numberEl.value?.focus()
   })
-
-  const DIGITS_CLASS = 'rtl:[&_input]:text-end'
 </script>
 
 <template>

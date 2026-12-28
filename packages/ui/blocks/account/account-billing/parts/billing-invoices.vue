@@ -152,7 +152,6 @@
     <Subheader
       :title="copy.invoicesTitle"
       :description="copy.invoicesDescription"
-      size="small"
     />
     <CollectionControls
       :property-filter-props="propertyFilterProps"

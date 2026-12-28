@@ -10,12 +10,12 @@
   import type { SourcesItem } from './types'
   import { sourceCited, sourceMeta } from './types'
 
-  export type { SourcesItem }
-
   defineOptions({
     name: 'Sources',
     inheritAttrs: false
   })
+
+  export type { SourcesItem }
 
   export interface SourcesProps {
     /** The sources behind the response, in citation order; item `n` is what `[n]` points at. */
@@ -25,15 +25,6 @@
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
   }
-
-  const props = withDefaults(defineProps<SourcesProps>(), {
-    items: () => [],
-    title: '',
-    defaultOpen: false
-  })
-
-  /** Controlled open state of the list. Use with `v-model:open`; while unbound it follows `defaultOpen` and toggles locally. */
-  const open = defineModel<boolean>('open', { default: undefined as never })
 
   interface SourcesRow {
     index: number
@@ -48,6 +39,15 @@
     label: string
     rows: SourcesRow[]
   }
+
+  const props = withDefaults(defineProps<SourcesProps>(), {
+    items: () => [],
+    title: '',
+    defaultOpen: false
+  })
+
+  /** Controlled open state of the list. Use with `v-model:open`; while unbound it follows `defaultOpen` and toggles locally. */
+  const open = defineModel<boolean>('open', { default: undefined as never })
 
   const attrs = useAttrs()
   const { t, locale } = useTranslate({ sources: en.sources })

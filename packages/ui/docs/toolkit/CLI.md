@@ -25,7 +25,7 @@ npx @aziontech/ui init
 
 The plan is computed by reading your project first, then applied without ever clobbering your files — each step either writes something absent, merges/appends behind a marker, patches once behind an idempotency check, or just advises.
 
-On a TTY (and without `--yes`), `init` first asks about the optional pieces — install the icon font? wire the entry imports automatically? — one Y/n question each. Piped/CI runs never prompt: they take the defaults (everything on) minus any `--no-*` flag.
+On a TTY (and without `--yes`), `init` first asks about the optional pieces — install the icon font? wire the entry imports automatically? — one Y/n question each, and what the project builds when that is not set yet. Piped/CI runs never prompt: they take the defaults (everything on) minus any `--no-*` flag.
 
 1. **Dependencies** recorded in `package.json` — `@aziontech/ui`, `@aziontech/theme`, `@aziontech/icons` (unless `--no-icons`), plus dev tooling peers (`eslint`, `stylelint`, `vue-eslint-parser`, `@typescript-eslint/parser`, `postcss-html`, `postcss-scss`, and `husky` in a git repository). A dependency you already declare (in `dependencies` or `devDependencies`) is compared by semver: one at a compatible or newer range (`eslint@^9` or `^10`, `tailwindcss@^4.9.0`, `workspace:*`) is kept and printed as `kept`; only one older than Azion UI needs (`tailwindcss@^3`) is raised, printed with the version it replaced. `init` never downgrades. The ESLint plugin and Stylelint config ship inside `@aziontech/ui` (subpaths); the MCP server is its own package, `@aziontech/ui-mcp`, which the `.mcp.json` entry runs through `npx`, so nothing else is added to `package.json`. It does not run an install — do that with your package manager.
 2. **`eslint.config.mjs`** (flat, ESM) wiring the Azion UI preset — or a merge snippet if an ESLint config already exists. It starts with a global `ignores` for build output (`node_modules/`, `dist/`, `dist-ssr/`, `coverage/`, `.vite/`, `.nuxt/`, `.output/`, `.next/`, `.svelte-kit/`, `storybook-static/`), so `eslint .` and `report` never lint the compiled bundle, and it turns `azion-ui/require-authoring-standards` off for root tool configs (`*.config.{js,cjs,mjs,ts,cts,mts}`): the comment and construction standards govern your app code, not the `vite.config.ts` a scaffolder wrote. A fresh project lints clean.
@@ -41,7 +41,7 @@ On a TTY (and without `--yes`), `init` first asks about the optional pieces — 
 
    `init` also lists any stylesheet under `src/` with raw colours (hex, `rgb()`, `hsl()` — a starter template's `style.css` usually has them): the hook's stylelint rejects them, so replace them with tokens or delete the starter stylesheet before the first commit.
 
-7. **Agent files in `.agents/`** — every `rules/*.md` and `agents/*.md` template and the whole folder of every skill (its `SKILL.md` and every Markdown file beside it, such as `references/<topic>.md`), derived from the templates directory itself so a new template or reference file ships automatically (a non-Markdown file in a skill folder is not shipped), copied via the same policy as `sync` (see below): on a fresh project every file is missing, so `init` copies all of them — each stamped with a provenance marker so a later `sync` can tell a pristine copy from one you have edited.
+7. **Agent files in `.agents/`** — the `rules/*.md` templates for what the project builds ([app type](#app-type-which-rules-are-copied)), every `agents/*.md` template and the whole folder of every skill (its `SKILL.md` and every Markdown file beside it, such as `references/<topic>.md`), derived from the templates directory itself so a new template or reference file ships automatically (a non-Markdown file in a skill folder is not shipped), copied via the same policy as `sync` (see below): on a fresh project every file is missing, so `init` copies each of them — each stamped with a provenance marker so a later `sync` can tell a pristine copy from one you have edited.
    `.agents/` is the one real copy, read by any coding agent (Codex, Cursor, Copilot, Gemini CLI, Claude Code). When the project uses Claude Code (it has `.claude/` or `CLAUDE.md`), or with `--claude`, `init` also writes the **Claude Code adapter**: a short pointer file in `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md` for each skill and agent (a skill's reference files stay in `.agents/` only; the skill names them by their path beside `SKILL.md`) (the same frontmatter, and a body that says to read the `.agents/` file), plus a fenced `@AGENTS.md` import in `CLAUDE.md`. Rules are not copied to `.claude/`; `AGENTS.md` points at `.agents/rules/`.
 8. **`AGENTS.md` block** — kept in a fenced block (`<!-- @aziontech/ui:start -->` … `<!-- @aziontech/ui:end -->`) that is replaced in place on every `init` run, so template updates reach a project that already ran `init` once. A pre-fence legacy marker (`<!-- @aziontech/ui -->`) from an older `init` is migrated into the fence automatically; a fragment duplicated at more than one position (however it got that way) is repaired down to a single fenced block.
 9. **CSS scan list** — `src/azion-ui.sources.css`, one `@source` per Azion UI file the app imports (the components plus what they import), so the app's stylesheet holds only their classes; `src/azion-ui.css` imports it. An existing `vite.config` gets `azionUi()` from `@aziontech/ui/vite-plugin`, which rewrites the list on every dev start, build and import change (a changed file is read again once it settles, so a half-written file never shrinks the list); with no Vite config, `init` says to run `npx @aziontech/ui css` after changing imports. An `index.html` whose `<html>` has no `lang`, or an empty one (create-vue writes `lang=""`), gets `lang="en"`, since `check --url` fails a page without it; a language the app set is kept.
@@ -70,19 +70,50 @@ names the template of each demo page.
 
 ## `init` options
 
-| Flag            | Effect                                                                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--dry-run`     | Print the plan; write nothing.                                                                                                                |
-| `--strict`      | Strict ESLint preset (default): every rule is an error except the heuristics, which warn.                                                     |
-| `--recommended` | Recommended preset: the same levels, without `no-unowned-element`.                                                                            |
-| `-y`, `--yes`   | Accept every default; never prompt (CI / scripted runs).                                                                                      |
-| `--no-icons`    | Skip `@aziontech/icons` (the icon font) and its entry import.                                                                                 |
-| `--no-entry`    | Do not edit `src/main.*`; print the imports to add instead.                                                                                   |
-| `--no-ci`       | Do not write `.github/workflows/azion-ui.yml`.                                                                                                |
-| `--claude`      | Also write the Claude Code adapter (`.claude/` pointers, `CLAUDE.md`). Written anyway when the project already has `.claude/` or `CLAUDE.md`. |
-| `-h`, `--help`  | Show the help.                                                                                                                                |
+| Flag                | Effect                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`         | Print the plan; write nothing.                                                                                                                |
+| `--strict`          | Strict ESLint preset (default): every rule is an error except the heuristics, which warn.                                                     |
+| `--recommended`     | Recommended preset: the same levels, without `no-unowned-element`.                                                                            |
+| `-y`, `--yes`       | Accept every default; never prompt (CI / scripted runs).                                                                                      |
+| `--no-icons`        | Skip `@aziontech/icons` (the icon font) and its entry import.                                                                                 |
+| `--no-entry`        | Do not edit `src/main.*`; print the imports to add instead.                                                                                   |
+| `--no-ci`           | Do not write `.github/workflows/azion-ui.yml`.                                                                                                |
+| `--claude`          | Also write the Claude Code adapter (`.claude/` pointers, `CLAUDE.md`). Written anyway when the project already has `.claude/` or `CLAUDE.md`. |
+| `--surface <types>` | What the project builds: `app`, `site`, `docs`, several with commas, or `all`. See [app type](#app-type-which-rules-are-copied).              |
+| `-h`, `--help`      | Show the help.                                                                                                                                |
 
 Unknown flags are rejected (so a typo'd `--dryrun` never becomes a real write run).
+
+### App type: which rules are copied
+
+Each rule names the kinds of app it serves in its frontmatter (`surfaces: [app, docs]`), with the words
+of `create --template` and the catalog's `surface`:
+
+| Type   | The project builds                                   | Rules it does not need                                                                              |
+| ------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `app`  | a console, a sign-in, any product with its own state | `azion-ui-sections`, `azion-ui-site-pages`                                                          |
+| `site` | a marketing site                                     | `azion-ui-api-data`, `azion-ui-generative-ready`, `azion-ui-keyboard`, `azion-ui-navigation-levels` |
+| `docs` | a documentation site                                 | `azion-ui-api-data`, `azion-ui-sections`, `azion-ui-site-pages`                                     |
+
+Every other rule serves all three. A project can be several: it gets the rules of each. Skills and
+agents are always copied whole. A rule that is not copied stays in
+`node_modules/@aziontech/ui/rules/`, and the `AGENTS.md` block says so.
+
+Where the type comes from, first match wins:
+
+1. `--surface` on `init` or `sync`; `create` sets it from `--template`.
+2. `.agents/azion-ui.json`, where the last choice is kept. Commit it with the other agent files.
+3. A question, when `init` runs in a terminal. It suggests the type of the layouts the app imports
+   (`ConsoleLayout`, `SiteLayout`, `DocLayout`).
+4. Otherwise every rule is copied, and `init`, `sync` and `doctor` say that no type is set.
+
+```bash
+npx @aziontech/ui sync --surface app,docs   # change the type later
+```
+
+Changing the type copies the rules it now needs and deletes the ones it no longer needs. A rule you
+edited is never deleted.
 
 ## `add`, `diff`, `remove`, `search`, `view` — start a screen from a block
 
@@ -368,14 +399,14 @@ The toolkit is fail-open by design (a missing catalog disables the lint rules ra
 - **toast setup** — only when the source imports `@aziontech/ui/toast`: a region must be wired (`.use(ToastPlugin)` in the entry, or a mounted Toaster), otherwise `WARN` with the exact fix;
 - **props type imports** — Nuxt only: `WARN` for a `.vue` whose `defineProps<T>()` takes a type imported through `~/`, `~~/`, `@/` or `@@/` (the SFC compiler cannot resolve the alias; import it by a relative path);
 - **dependency versions** — the resolved installed version of each toolkit dependency, with a `WARN` for any still pinned as `latest` (and the suggested `^x.y.z` pin);
-- **agent files** — every `.agents/` rule/skill/agent, the `AGENTS.md` block and, with the Claude Code adapter, the `.claude/` pointers and the `CLAUDE.md` import are current for this Azion UI version. `FAIL` when anything is `missing`/`stale`/`orphan` (drift — the same condition `sync --check` exits 1 on); `WARN` when the only issue is a file you edited locally (`modified`) — the detail line always names `npx @aziontech/ui sync` as the fix.
+- **agent files** — every `.agents/` rule/skill/agent, the `AGENTS.md` block and, with the Claude Code adapter, the `.claude/` pointers and the `CLAUDE.md` import are current for this Azion UI version. `FAIL` when anything is `missing`/`stale`/`retired`/`unused`/`orphan` (drift — the same condition `sync --check` exits 1 on); `WARN` when the only issue is a file you edited locally (`modified`) — the detail line always names `npx @aziontech/ui sync` as the fix, and an `OK` line names the [app type](#app-type-which-rules-are-copied) the rules are for.
 
 It writes nothing and exits non-zero if any check is `FAIL` — safe to run in CI as a setup gate.
 
 ## `sync` — reconcile the agent files and the `AGENTS.md` block
 
 ```bash
-npx @aziontech/ui sync [--check] [--dry-run] [--force] [--json] [--claude]
+npx @aziontech/ui sync [--check] [--dry-run] [--force] [--json] [--claude] [--surface <types>]
 ```
 
 `init` copies the agent files once, skip-if-exists — an upstream update to a rule/skill/agent never reaches a project that already ran `init`, and there is no way to tell a pristine copy from one you edited on purpose. `sync` fixes both: every file `init`/`sync` writes into `.agents/` (and each `.claude/` pointer) carries one inert HTML-comment **provenance marker** —
@@ -388,31 +419,35 @@ npx @aziontech/ui sync [--check] [--dry-run] [--force] [--json] [--claude]
 
 Comparing that hash to a freshly computed one is how `sync` classifies every bundle file, and the same policy decides what it does about each:
 
-| State                 | Meaning                                                                                                                                                              | Action (default)                                      | Action (`--force`)       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------ |
-| `missing`             | not present in the project yet                                                                                                                                       | **COPY** (write, stamped)                             | same                     |
-| `current`             | marker present, body unchanged since stamped, template unchanged since                                                                                               | nothing                                               | same                     |
-| `stale`               | marker present, body unchanged since stamped, but the **template** has since changed                                                                                 | **UPDATE** (rewrite, stamped)                         | same                     |
-| `modified`            | marker present, but the body no longer matches its own marker hash (you edited it)                                                                                   | **SKIP** (left alone, reported)                       | **STAMP** (overwritten)  |
-| `unstamped-identical` | no marker, but the body is byte-identical to the template (a pre-`sync` copy)                                                                                        | **STAMP** (marker added, content otherwise unchanged) | same                     |
-| `unstamped-different` | no marker, and the body differs from the template                                                                                                                    | **SKIP** (left alone, reported)                       | **STAMP** (overwritten)  |
-| `orphan`              | an `azion-ui-*`-named file under `.agents/{rules,skills,agents}` or `.claude/{skills,agents}` carries a marker whose `source` no longer exists in the current bundle | **ORPHAN** (reported only)                            | same — **never deleted** |
+| State                 | Meaning                                                                                               | Action (default)                                      | Action (`--force`)      |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------- |
+| `missing`             | not present in the project yet                                                                        | **COPY** (write, stamped)                             | same                    |
+| `current`             | marker present, body unchanged since stamped, template unchanged since                                | nothing                                               | same                    |
+| `stale`               | marker present, body unchanged since stamped, but the **template** has since changed                  | **UPDATE** (rewrite, stamped)                         | same                    |
+| `modified`            | marker present, but the body no longer matches its own marker hash (you edited it)                    | **SKIP** (left alone, reported)                       | **STAMP** (overwritten) |
+| `unstamped-identical` | no marker, but the body is byte-identical to the template (a pre-`sync` copy)                         | **STAMP** (marker added, content otherwise unchanged) | same                    |
+| `unstamped-different` | no marker, and the body differs from the template                                                     | **SKIP** (left alone, reported)                       | **STAMP** (overwritten) |
+| `retired`             | an `azion-ui-*` file with a marker, unedited, that Azion UI no longer ships                           | **DELETE**                                            | same                    |
+| `unused`              | an unedited rule for a kind of app this project is not ([app type](#app-type-which-rules-are-copied)) | **DELETE**                                            | same                    |
+| `orphan`              | an edited file that Azion UI no longer ships                                                          | **ORPHAN** (reported only)                            | same, **never deleted** |
+| `kept`                | an edited rule for a kind of app this project is not                                                  | **KEEP** (reported only)                              | same, **never deleted** |
 
 The `AGENTS.md` block (and, with the Claude Code adapter, the `CLAUDE.md` import) is tracked separately (it isn't one file among many; it's the one fenced block `init` already replaces wholesale — see above), with its own three drift states — `missing`, `legacy` (a pre-fence marker that needs migrating), `stale` (the fence exists but its body no longer matches the current template) — each printed as **FENCE**; `current` prints nothing.
 
-**`drift`** — the condition `--check`'s exit code reports — is true when anything is `missing`, `stale`, or `orphan`, or a fenced block is anything but `current`. A `modified` file is **not** drift: it is a deliberate local edit, reported so you know about it, never touched without `--force`.
+**`drift`** — the condition `--check`'s exit code reports — is true when anything is `missing`, `stale`, `retired`, `unused` or `orphan`, or a fenced block is anything but `current`. A `modified` or `kept` file is **not** drift: it is a deliberate local edit, reported so you know about it, never touched without `--force`.
 
 If a marker's `sha256` is hand-edited while the body stays pristine, the recomputed body hash no longer matches the (tampered) marker hash, so the file classifies as `modified` — indistinguishable from, and treated the same as, a genuine local edit. That's deliberate: there's no way to tell "the body changed" from "the marker changed" from content alone, and `modified` is the safe side to err on — sync never overwrites either without `--force`.
 
 ### Flags
 
-| Flag        | Effect                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| `--check`   | Apply nothing. Print the state table. **Exit 1 if `drift`, else exit 0.** The CI gate.      |
-| `--dry-run` | Apply nothing. Print what would happen. Always exits 0 (unless an internal error — exit 2). |
-| `--force`   | Also overwrite `modified` / `unstamped-different` files with the current stamped template.  |
-| `--json`    | Print `{ drift, fragment, entries: [{ rel, path, state, action }] }` instead of the table.  |
-| `--claude`  | Also write the Claude Code adapter (written anyway when `.claude/` or `CLAUDE.md` exists).  |
+| Flag                | Effect                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `--check`           | Apply nothing. Print the state table. **Exit 1 if `drift`, else exit 0.** The CI gate.               |
+| `--dry-run`         | Apply nothing. Print what would happen. Always exits 0 (unless an internal error — exit 2).          |
+| `--force`           | Also overwrite `modified` / `unstamped-different` files with the current stamped template.           |
+| `--surface <types>` | Change what the project builds, then reconcile. See [app type](#app-type-which-rules-are-copied).    |
+| `--json`            | Print `{ drift, surfaces, fragment, entries: [{ rel, path, state, action }] }` instead of the table. |
+| `--claude`          | Also write the Claude Code adapter (written anyway when `.claude/` or `CLAUDE.md` exists).           |
 
 Exit codes: **0** nothing to do / applied successfully; **1** only from `--check` when `drift` is true; **2** an internal error (e.g. a malformed file it could not read) — the state table is not to be trusted if you see this.
 
@@ -421,11 +456,12 @@ Sample output (default run, applying):
 ```
 @aziontech/ui sync
 project: /path/to/app
+rules for: app
 
-COPY   .agents/rules/azion-ui-comments.md (missing)
+COPY   .agents/rules/azion-ui-strings.md (missing)
 UPDATE .agents/rules/azion-ui-imports.md (stale)
 SKIP   .agents/rules/azion-ui-styling.md (modified)
-ORPHAN .agents/rules/azion-ui-retired-rule.md (orphan)
+DELETE .agents/rules/azion-ui-props.md (retired) — Azion UI no longer ships it
 FENCE  AGENTS.md (fragment stale)
 
 4 action(s), 40 current, fragment stale, drift: yes

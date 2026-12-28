@@ -109,6 +109,10 @@
     creatingFolder?: boolean
     /** Why the folder was not created; set when the request ends, shown under the name and the dialog stays open. */
     folderError?: string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: FileBrowserLabels
   }
@@ -126,6 +130,8 @@
     transferOperation: 'upload',
     creatingFolder: false,
     folderError: '',
+    deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -169,8 +175,8 @@
     openFolder,
     goUp,
     openCrumb,
-    pending,
     deleteOpen,
+    deleteDialogProps,
     requestDelete,
     confirmDelete,
     moving,
@@ -184,6 +190,8 @@
     sorting,
     path,
     selectedKeys,
+    deleting: () => props.deleting,
+    deleteError: () => props.deleteError,
     onDelete: (event, entry) => emit('delete', event, entry),
     onMove: (event, payload) => emit('move', event, payload),
     copy
@@ -204,10 +212,6 @@
   const onCrumb = (event: MouseEvent, href: string) => {
     event.preventDefault()
     openCrumb(href)
-  }
-
-  const refresh = (event: MouseEvent) => {
-    if (!props.loading) emit('refresh', event)
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, item: FileRow) => {
@@ -239,7 +243,6 @@
   }
 
   const { uploadOpen, uploadMode, folderOpen, openUpload, onAddItem } = useAddToFiles()
-  const onAddClick = () => openUpload()
 
   const startUpload = (event: MouseEvent, files: File[]) => {
     emit('upload', event, { files, path: path.value })
@@ -285,7 +288,7 @@
         :disabled="!!error"
         :labels="labels"
         @navigate="onCrumb"
-        @add="onAddClick"
+        @add="openUpload()"
         @add-item="onAddItem"
       />
 
@@ -303,7 +306,7 @@
             :show-clear="false"
             :download-scope="tableEl ? 'filtered' : 'none'"
             preferences-type="menus"
-            @refresh="refresh"
+            @refresh="(event: MouseEvent) => !loading && emit('refresh', event)"
             @download="tableEl?.exportCsv({ filename: 'files.csv' })"
           />
         </div>
@@ -394,7 +397,7 @@
                       :filtered="filtered"
                       :labels="labels"
                       @clear-filters="query = { tokens: [], operation: 'and' }"
-                      @add="onAddClick"
+                      @add="openUpload()"
                       @add-item="onAddItem"
                     />
                   </template>
@@ -425,7 +428,7 @@
     </div>
     <DeleteEntryDialog
       v-model:open="deleteOpen"
-      :pending="pending"
+      v-bind="deleteDialogProps"
       :labels="labels"
       @confirm="confirmDelete"
     />

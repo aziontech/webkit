@@ -130,6 +130,7 @@ function partReaders(imports, blocks, assets, baseDir) {
   const assetCache = new Map()
   let generative
   let demos
+  let whatsNew
   return {
     generative() {
       if (generative === undefined) generative = readPart(baseDir, 'catalog/generative.json')
@@ -138,6 +139,10 @@ function partReaders(imports, blocks, assets, baseDir) {
     demos() {
       if (demos === undefined) demos = readPart(baseDir, 'catalog/demos.json')
       return demos
+    },
+    whatsNew() {
+      if (whatsNew === undefined) whatsNew = readPart(baseDir, 'catalog/whats-new.json')
+      return whatsNew
     },
     assetItems(kind) {
       const meta = assets[kind]
@@ -241,6 +246,7 @@ function empty() {
     assetItems: () => [],
     generative: () => null,
     demos: () => null,
+    whatsNew: () => null,
     has: () => false,
     getEntry: () => null,
     getDetails: () => null,

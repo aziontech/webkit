@@ -357,6 +357,21 @@ test('doctor warns when @aziontech/ui is installed and TypeScript is not', () =>
       JSON.stringify({ name: 'typescript', version: '6.0.3' })
     )
     assert.equal(statusOf(planDoctor(dir), 'typescript'), 'ok')
+    writeFileSync(
+      join(ui, 'package.json'),
+      JSON.stringify({
+        name: '@aziontech/ui',
+        version: '6.0.0',
+        peerDependencies: { typescript: '^6.0.2' }
+      })
+    )
+    assert.equal(statusOf(planDoctor(dir), 'typescript'), 'ok')
+    for (const version of ['5.9.3', '7.1.2']) {
+      writeFileSync(join(ts, 'package.json'), JSON.stringify({ name: 'typescript', version }))
+      const outside = detailOf(planDoctor(dir), 'typescript')
+      assert.equal(outside.status, 'warn')
+      assert.match(outside.detail, /supports \^6\.0\.2/)
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

@@ -158,52 +158,30 @@ To go live, render the block from a page that owns the requests and pass what th
 
 Then you may delete `sample.ts` with the variants: the page imports neither.
 
-## Live on API v6
+### Rules from two lists
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+The block takes one `rules` list with a `phase` per rule. When the app holds the request rules and the
+response rules as two lists, `azion-rules.ts` merges them (`toRuleListRules`) and hands the saved order
+back per list: `toAzionRuleOrder(rules)` returns the rule IDs of each phase in run order. A save that
+reaches one list and fails on the other keeps the draft: pass `saveError` and the review dialog stays
+open on Save again.
 
-API v6 keeps the rules of an application in two lists, request rules and response rules, each
-rule with an `order` field and a `last_editor`; a firewall has request rules only. The block keeps
-its one page with a phase per list: `azion-rules.ts` merges the two lists into `rules` and hands
-the saved order back per list.
+### When a value is missing
 
-| Prop / event | API v6 (per the review)                                        | Method                               |
-| ------------ | -------------------------------------------------------------- | ------------------------------------ |
-| `rules`      | the request rules list and the response rules list, both paged | `GET` twice, paths not pinned yet    |
-| `retry`      | both lists again                                               | `GET`                                |
-| `save`       | each moved rule's `order` on the list it belongs to            | write method and path not pinned yet |
-| `edit`       | opens the rule's route                                         | none                                 |
-| `create`     | opens the create route for the phase                           | none                                 |
+| Block field (`RuleListRule`) | What the row shows      |
+| ---------------------------- | ----------------------- |
+| `description`                | the name alone          |
+| `modified`                   | an empty time cell      |
+| `active`                     | see No on and off below |
 
-| Block field (`RuleListRule`) | v6 field (`AzionRule`)                        | When v6 has no such field                                                             |
-| ---------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `id`, `name`                 | `id`, `name`                                  | always present                                                                        |
-| `phase`                      | which of the two lists the rule came from     | always known                                                                          |
-| run order                    | `order`, lower first, sorted per phase        | always present                                                                        |
-| `author`                     | `last_editor`                                 | always present                                                                        |
-| `description`                | `description`, when the response carries it   | empty; the row shows the name alone                                                   |
-| `modified`                   | `last_modified`, when the response carries it | empty; the time cell renders nothing                                                  |
-| `active`                     | `active`, when the response carries it        | the adapter reads the rule as running; the copied page drops the Status switch column |
-| `locked`                     | none                                          | `false`: no rule is pinned first, so every rule moves                                 |
-
-`toAzionRuleOrder(rules)` returns the rule ids of each phase in run order, so the page writes each
-rule's `order` back to the list it came from. A save that reaches one list and fails on the other
-keeps the draft: pass `saveError` and the review dialog stays open on Save again.
-
-Reduced states the page handles:
-
-- **No `active` on the response.** Without it the list cannot turn a rule off: pass
-  `show-status` as `false`, which drops the Status column and the switch, the sentence about
-  turning a rule off and every status line of the review, instead of showing switches that save
-  nothing (NoStatus). Pass the same `show-status` to the rule builder drawer, which then drops its
-  Status group.
-- **A locked rule.** v6 names no lock, so pass every rule with `locked: false`: nothing is pinned
-  first and every rule moves; the Default rule still leads the request phase because its `order`
-  is lowest (NoStatus).
-- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names
-  the version and what to do instead (Readonly). Which versions cannot change is the app's
-  call: the v6 version states have no single "locked" flag.
+- **No on and off.** When the app cannot turn a rule off, pass `show-status` as `false`: it drops the
+  Status column and the switch, the sentence about turning a rule off and every status line of the
+  review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to the
+  rule builder drawer, which then drops its Status group.
+- **No locked rule.** Pass every rule with `locked: false`: nothing is pinned first and every rule moves;
+  the Default rule still leads the request phase because it comes first in the list (NoStatus).
+- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names the
+  version and what to do instead (Readonly). Which versions cannot change is the app's call.
 
 ## Do
 

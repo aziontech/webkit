@@ -10,13 +10,13 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import { MESSAGE_DISMISS_MS } from './presets/transitions'
 
-  export type AlertSeverity = Exclude<Severity, 'neutral'>
-  export type AlertSize = 'small' | 'medium'
-
   defineOptions({
     name: 'Alert',
     inheritAttrs: false
   })
+
+  export type AlertSeverity = Exclude<Severity, 'neutral'>
+  export type AlertSize = 'small' | 'medium'
 
   export interface AlertProps {
     /** Visual severity variant. */
@@ -36,6 +36,8 @@
     /** Duration in milliseconds before auto-dismiss; `0` disables auto-dismiss. */
     life?: number
   }
+
+  type NormalizedSeverity = keyof typeof defaultIcons
 
   const props = withDefaults(defineProps<AlertProps>(), {
     severity: 'info',
@@ -72,8 +74,6 @@
   const { t } = useTranslate({ alert: en.alert })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'alert')
-
-  type NormalizedSeverity = keyof typeof defaultIcons
 
   const normalizedSeverity = computed<NormalizedSeverity>(() => {
     const severity = String(props.severity || 'info').toLowerCase()

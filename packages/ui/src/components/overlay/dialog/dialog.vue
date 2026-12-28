@@ -9,10 +9,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
-
   export interface DialogProps {
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
@@ -33,6 +29,10 @@
 
   /** Controlled open state. Use with v-model:open; while unbound the dialog starts at defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
 

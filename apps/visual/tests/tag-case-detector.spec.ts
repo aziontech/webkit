@@ -24,6 +24,11 @@ const cases: { name: string; body: string; found: string[] }[] = [
     name: 'text only a screen reader gets',
     body: tag('+1.8%<span class="sr-only">better</span>'),
     found: []
+  },
+  {
+    name: 'a permission keeps the case of its label',
+    body: `<div data-copy="permission">${tag('View logs')}</div>${tag('View logs')}`,
+    found: ['View logs']
   }
 ]
 

@@ -3,7 +3,6 @@ import { render, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 
 import Default from '../../../../examples/subheader/default.vue'
-import Sizes from '../../../../examples/subheader/sizes.vue'
 import WithActions from '../../../../examples/subheader/with-actions.vue'
 import WithInfo from '../../../../examples/subheader/with-info.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -51,14 +50,16 @@ describe('Subheader', () => {
     expect(button.querySelector('.az-copy')).toBeNull()
   })
 
-  it.each(['small', 'medium'] as const)('mirrors size=%s onto data-size', (size) => {
+  it('has one title size and declares no size prop', () => {
     const { getByTestId } = within(
-      render(Subheader, { props: { title: 'General', size } }).container as HTMLElement
+      render(Subheader, { props: { title: 'General' } }).container as HTMLElement
     )
 
-    expect(getByTestId('subheader__title').getAttribute('data-size')).toBe(size)
+    expect(Object.keys((Subheader as unknown as { props: object }).props)).not.toContain('size')
+    expect(getByTestId('subheader').hasAttribute('data-size')).toBe(false)
+    expect(getByTestId('subheader__title').hasAttribute('data-size')).toBe(false)
+    expect(getByTestId('subheader__title').className).toContain('text-title-sm')
     expect(getByTestId('subheader__title').className).toContain('text-(--text-default)')
-    expect(getByTestId('subheader__title').className).not.toContain('text-label')
   })
 
   it('copies the address of the moment, not the one the band mounted at', async () => {
@@ -124,14 +125,6 @@ describe('Subheader', () => {
     expect(
       within(render(Default).container as HTMLElement).getByRole('button', { name: 'Update' })
     ).toBeTruthy()
-    expect(
-      within(render(Sizes).container as HTMLElement).getAllByRole('heading', { level: 2 })
-    ).toHaveLength(2)
-    expect(
-      Array.from(render(Sizes).container.querySelectorAll('[data-testid="subheader"]'), (root) =>
-        root.getAttribute('data-size')
-      )
-    ).toEqual(['medium', 'small'])
     expect(
       within(render(WithActions).container as HTMLElement).getByRole('button', {
         name: 'Add payment method'

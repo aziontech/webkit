@@ -19,12 +19,12 @@
   import PanelHeader from '../../overlay/panel/panel-header.vue'
   import { imageFileName, type ImageGalleryItem, imageSource } from './lib/image-source'
 
-  export type { ImageGalleryItem } from './lib/image-source'
-
   defineOptions({
     name: 'ImageGallery',
     inheritAttrs: false
   })
+
+  export type { ImageGalleryItem } from './lib/image-source'
 
   export interface ImageGalleryProps {
     /** Images to show, each from a URL (`src`) or base64 `data` with its `mimeType`. */

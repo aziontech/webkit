@@ -311,7 +311,10 @@ export function createStarter(
   const manifest = starterManifest(source, files)
   if (manifest) write('azion-ui.blocks.json', `${JSON.stringify(manifest, null, 2)}\n`)
   const results = init
-    ? applyPlan(target, planInit(target, { icons: true, wireEntry: true, ci }))
+    ? applyPlan(
+        target,
+        planInit(target, { icons: true, wireEntry: true, ci, surfaces: [template] })
+      )
     : []
   return { name, template, files: written.sort(), results }
 }

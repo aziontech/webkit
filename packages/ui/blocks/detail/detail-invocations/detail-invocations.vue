@@ -262,7 +262,6 @@
             <Subheader
               :title="copy.traceTitle"
               :description="copy.traceDescription"
-              size="small"
             />
             <Trace
               :key="run.id"
@@ -279,7 +278,6 @@
             <Subheader
               :title="copy.logsTitle"
               :description="copy.logsDescription"
-              size="small"
             >
               <template
                 v-if="running"

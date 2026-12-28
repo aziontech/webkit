@@ -65,12 +65,12 @@
     state: [state: TooltipContentState]
   }>()
 
+  /** Controlled open state. Use with v-model:open; while unbound the tooltip starts at defaultOpen. */
+  const openModel = defineModel<boolean>('open', { default: undefined as never })
+
   const CLOSE_GRACE_MS = 100
   const LONG_PRESS_MS = 500
   const TOUCH_HIDE_MS = 1500
-
-  /** Controlled open state. Use with v-model:open; while unbound the tooltip starts at defaultOpen. */
-  const openModel = defineModel<boolean>('open', { default: undefined as never })
 
   const uid = useId()
   const triggerEl = computed<HTMLElement | null>(() => props.trigger())

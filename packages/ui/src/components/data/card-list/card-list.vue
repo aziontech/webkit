@@ -50,6 +50,8 @@
     retry: [event: MouseEvent]
   }>()
 
+  const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
+
   defineSlots<{
     /** Card title; names the card and its selection control. */
     header(props: CardListItemSlotProps<TItem>): unknown
@@ -72,8 +74,6 @@
 
   const keyOf = (item: TItem): string =>
     String((item as Record<string, unknown>)[props.itemKey] ?? '')
-
-  const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
   const selected = computed<string[]>(() => selectedKeys.value)
 
   const setSelected = (next: string[]): void => {

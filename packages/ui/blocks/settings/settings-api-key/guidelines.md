@@ -23,7 +23,7 @@ A `PageHeader` at `size="small"` opens the form column (`layout-column-form`) wi
 
 ### B. Provider sections — `Subheader`, `Card`, `Item` (required)
 
-One section per group, spaced by `--layout-section-gap`. A `Subheader` at `size="small"` (an `h2`) gives the group title and its sentence; each row carries its own status, so the section adds no count. Under it, a flush `Card :padded="false"` holds an `Item.List` named by the group title, inside an `@container` so each row lays out by the card's width, not the window's.
+One section per group, spaced by `--layout-section-gap`. A `Subheader` (an `h2`) gives the group title and its sentence; each row carries its own status, so the section adds no count. Under it, a flush `Card :padded="false"` holds an `Item.List` named by the group title, inside an `@container` so each row lays out by the card's width, not the window's.
 
 ### C. Provider row — `Item`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
 

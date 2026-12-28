@@ -25,6 +25,11 @@
     validateNode
   } from './schema'
 
+  defineOptions({
+    name: 'SchemaForm',
+    inheritAttrs: false
+  })
+
   export type {
     SchemaFormNode,
     SchemaFormOption,
@@ -52,11 +57,6 @@
     valid: boolean
     errors: SchemaFormErrors
   }
-
-  defineOptions({
-    name: 'SchemaForm',
-    inheritAttrs: false
-  })
 
   export interface SchemaFormProps {
     /** JSON schema of an object (draft-07 subset); each property becomes a Field. */

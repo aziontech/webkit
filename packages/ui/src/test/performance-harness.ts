@@ -139,6 +139,7 @@ export const typeInto = async (selector: string, value: string) => {
 declare module 'vitest' {
   export interface ProvidedContext {
     perfOnCi: boolean
+    phoneOnly: boolean
   }
 }
 

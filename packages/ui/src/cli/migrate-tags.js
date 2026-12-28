@@ -14,7 +14,7 @@ const hasProp = (attrs, prop) =>
 function removedPropWarnings(attrs, rules, { subpath, binding }) {
   const warnings = []
   for (const [prop, spec] of Object.entries(rules)) {
-    if (typeof spec === 'string' || !spec.removed) continue
+    if (typeof spec === 'string' || !spec.removed || spec.drop) continue
     if (hasProp(attrs, prop)) {
       warnings.push(
         `${PREFIX}${subpath}: <${binding}> prop ${prop} was removed in v6: ${spec.removed}`

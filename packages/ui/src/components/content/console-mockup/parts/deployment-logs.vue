@@ -32,8 +32,6 @@
 
   defineOptions({ name: 'DeploymentLogs' })
 
-  const { t } = useTranslate({ consoleMockup })
-
   interface Props {
     /** Steps of the deployment, each with its log lines; empty draws the default template deployment. */
     steps?: DeploymentStep[]
@@ -84,6 +82,8 @@
   }>()
 
   const view = defineModel<DeploymentLogView>('view', { default: 'phased' })
+
+  const { t } = useTranslate({ consoleMockup })
 
   const sourceSteps = computed(() => (props.steps.length ? props.steps : deploymentSteps(t)))
   const stepList = computed(() =>

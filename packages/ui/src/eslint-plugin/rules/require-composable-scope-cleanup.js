@@ -34,7 +34,7 @@ export default {
     type: 'problem',
     docs: {
       description:
-        'A composable that registers a listener, timer, animation frame or observer must tear it down in onScopeDispose (see the azion-ui-composables rule shipped by `npx @aziontech/ui init`).'
+        'A composable that registers a listener, timer, animation frame or observer must tear it down in onScopeDispose (see the azion-ui-construction-standards rule shipped by `npx @aziontech/ui init`).'
     },
     schema: [],
     messages: {
@@ -43,7 +43,7 @@ export default {
         '`onScopeDispose` (it also fires in a detached `effectScope()`; `onUnmounted` alone does ' +
         'not), or use the VueUse primitive that owns its cleanup (`useEventListener`, ' +
         '`useIntervalFn`, `useRafFn`, `useResizeObserver`, `useIntersectionObserver`, ' +
-        '`useMutationObserver`). See contributing/rules/azion-ui-composables.md (shipped by `npx ' +
+        '`useMutationObserver`). See .agents/rules/azion-ui-construction-standards.md (shipped by `npx ' +
         '@aziontech/ui init`).'
     }
   },

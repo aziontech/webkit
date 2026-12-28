@@ -26,6 +26,11 @@
   import ConversationHistoryProjects from './parts/conversation-history-projects.vue'
   import ConversationHistorySection from './parts/conversation-history-section.vue'
 
+  defineOptions({
+    name: 'ConversationHistory',
+    inheritAttrs: false
+  })
+
   export type {
     ConversationHistoryGroupBy,
     ConversationHistoryItem,
@@ -40,11 +45,6 @@
     ConversationHistorySection,
     ConversationHistoryStatus
   } from './lib/types'
-
-  defineOptions({
-    name: 'ConversationHistory',
-    inheritAttrs: false
-  })
 
   export interface ConversationHistoryProps {
     /** Conversations, any order; sorted newest first in their group or project. */

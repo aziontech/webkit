@@ -55,9 +55,9 @@ test('every .md under the templates dir is in the bundle (nothing is silently dr
   assert.deepEqual(actual, expected)
 })
 
-test('listBundle includes azion-ui-comments.md (the file the hand-maintained list dropped)', () => {
+test('listBundle includes azion-ui-construction-standards.md (the file the hand-maintained list dropped)', () => {
   const bundle = listBundle()
-  assert.ok(bundle.includes('rules/azion-ui-comments.md'))
+  assert.ok(bundle.includes('rules/azion-ui-construction-standards.md'))
 })
 
 test('listBundle includes every skill SKILL.md', () => {

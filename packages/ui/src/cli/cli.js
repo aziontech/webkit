@@ -122,6 +122,12 @@ Options (init):
                   every pull request. An existing file is never overwritten.
   --claude        Also write the Claude Code adapter (.claude/ pointers, CLAUDE.md). Written
                   anyway when the project already has .claude/ or CLAUDE.md.
+  --surface <app,site,docs|all>  What the project builds: a console or another product
+                  (app), a marketing site (site) or a documentation site (docs), several
+                  with commas. Only the rules for it are copied to .agents/rules/; the
+                  choice is kept in .agents/azion-ui.json. Not set: init asks in a
+                  terminal, and a run with no prompt copies every rule. create sets it
+                  from --template.
   -h, --help      Show this help.
 
 Options (add):
@@ -158,9 +164,12 @@ Options (sync):
   --force         Also overwrite files edited locally after they were stamped.
   --json          Print the report as JSON instead of the state table.
   --claude        Also write the Claude Code adapter (see init).
+  --surface <app,site,docs|all>  Change what the project builds (see init): rules it now
+                  needs are copied, rules it no longer needs are deleted. A file you
+                  edited is never deleted.
 
 Run interactively (a TTY, no --yes) and init asks about the optional pieces —
-icons, entry wiring — before writing anything.
+icons, entry wiring, what the project builds — before writing anything.
 `
 
 const HANDLERS = {
@@ -185,7 +194,8 @@ const HANDLERS = {
       dryRun: parsed.dryRun,
       force: parsed.force,
       json: parsed.json,
-      claude: parsed.claude
+      claude: parsed.claude,
+      surface: parsed.surface
     })
 }
 

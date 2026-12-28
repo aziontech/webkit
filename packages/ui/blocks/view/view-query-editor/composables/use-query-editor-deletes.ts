@@ -1,84 +1,110 @@
-import { computed, type Ref, ref, type WritableComputedRef } from 'vue'
+import { computed, type Ref, ref, watch, type WritableComputedRef } from 'vue'
 
-import type { QueryEditorRow, QueryEditorTable } from '../types'
+import type { QueryEditorHistoryEntry, QueryEditorRow, QueryEditorTable } from '../types'
 
-export interface QueryEditorDeleteEmits {
-  table: (event: MouseEvent, table: QueryEditorTable) => void
-  rows: (event: Event, table: QueryEditorTable, rows: QueryEditorRow[]) => void
+/** What the delete dialog asks about: a table, rows of a table or a past query. */
+export type QueryEditorDeletion =
+  | { type: 'table'; table: QueryEditorTable }
+  | { type: 'rows'; table: QueryEditorTable; rows: QueryEditorRow[] }
+  | { type: 'query'; entry: QueryEditorHistoryEntry }
+
+export interface UseQueryEditorDeletesOptions {
+  /** The tables the app passes. */
+  tables: () => QueryEditorTable[]
+  /** The past queries the app passes. */
+  history: () => QueryEditorHistoryEntry[]
+  /** The table on screen. */
+  selectedTable: Readonly<Ref<QueryEditorTable | null>>
+  /** The selected row keys; deleted rows leave them. */
+  selectedKeys: Ref<string[]>
+  /** The delete request is in flight. */
+  deleting: () => boolean
+  /** Why the delete was refused. */
+  deleteError: () => string
+  /** Sends a confirmed delete to the app. */
+  send: (event: Event, deletion: QueryEditorDeletion) => void
 }
 
 export interface UseQueryEditorDeletesReturn {
-  tablePendingDelete: Readonly<Ref<QueryEditorTable | null>>
-  tableDeleteOpen: WritableComputedRef<boolean>
-  rowsDeleteOpen: WritableComputedRef<boolean>
-  rowsDeleteCount: Readonly<Ref<number>>
+  /** What the dialog asks about. */
+  deletion: Readonly<Ref<QueryEditorDeletion | null>>
+  /** Whether the delete dialog is open. */
+  deleteOpen: WritableComputedRef<boolean>
+  /** Why the delete the open dialog sent was refused. */
+  deleteFailure: Readonly<Ref<string>>
+  /** Routes a table menu choice. */
   onTableAction: (event: Event, value: unknown, table: QueryEditorTable) => void
-  confirmTableDelete: (event: MouseEvent) => void
+  /** Asks about one row. */
   deleteRow: (event: MouseEvent, row: QueryEditorRow) => void
+  /** Asks about the selected rows. */
   deleteSelected: () => void
-  confirmRowsDelete: (event: MouseEvent) => void
+  /** Asks about a past query. */
+  deleteQuery: (entry: QueryEditorHistoryEntry) => void
+  /** Sends the delete; the dialog closes when it ends or the item leaves the data. */
+  confirmDelete: (event: Event) => void
 }
 
-const writable = (source: Ref<boolean>) =>
-  computed({
-    get: () => source.value,
-    set: (value: boolean) => {
-      source.value = value
-    }
+export function useQueryEditorDeletes(
+  options: UseQueryEditorDeletesOptions
+): UseQueryEditorDeletesReturn {
+  const deletion = ref<QueryEditorDeletion | null>(null)
+  const open = ref(false)
+  const failure = ref('')
+
+  const listed = computed(() => {
+    const target = deletion.value
+    if (!target) return false
+    if (target.type === 'query')
+      return options.history().some((entry) => entry.id === target.entry.id)
+    const table = options.tables().find((item) => item.id === target.table.id)
+    if (target.type === 'table' || !table) return Boolean(table)
+    const keys = new Set(table.rows.map((row) => row.__k))
+    return target.rows.some((row) => keys.has(row.__k))
   })
 
-export function useQueryEditorDeletes(
-  tableList: Ref<QueryEditorTable[]>,
-  selectedTable: Readonly<Ref<QueryEditorTable | null>>,
-  selectedKeys: Ref<string[]>,
-  emits: QueryEditorDeleteEmits
-): UseQueryEditorDeletesReturn {
-  const tablePendingDelete = ref<QueryEditorTable | null>(null)
-  const tableDeleteOpen = ref(false)
-  const onTableAction = (_event: Event, value: unknown, table: QueryEditorTable) => {
-    if (value !== 'delete') return
-    tablePendingDelete.value = table
-    tableDeleteOpen.value = true
+  const ask = (target: QueryEditorDeletion) => {
+    deletion.value = target
+    failure.value = ''
+    open.value = true
   }
-  const confirmTableDelete = (event: MouseEvent) => {
-    const table = tablePendingDelete.value
-    if (!table) return
-    tableDeleteOpen.value = false
-    emits.table(event, table)
+  const close = () => {
+    if (!open.value) return
+    open.value = false
+    if (deletion.value?.type !== 'rows') return
+    const keys = new Set(deletion.value.rows.map((row) => row.__k))
+    options.selectedKeys.value = options.selectedKeys.value.filter((key) => !keys.has(key))
   }
+  watch([options.deleting, options.deleteError], ([busy, error], [wasBusy]) => {
+    failure.value = busy || !open.value ? '' : error
+    if (wasBusy && !busy && !error) close()
+  })
+  watch(listed, (still) => {
+    if (!still) close()
+  })
 
-  const rowsPendingDelete = ref<string[]>([])
-  const rowsDeleteOpen = ref(false)
-  const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
-  const askDeleteRows = (keys: string[]) => {
-    if (!keys.length) return
-    rowsPendingDelete.value = keys
-    rowsDeleteOpen.value = true
-  }
-  const deleteRow = (_event: MouseEvent, row: QueryEditorRow) => askDeleteRows([row.__k])
-  const deleteSelected = () => askDeleteRows([...selectedKeys.value])
-  const confirmRowsDelete = (event: MouseEvent) => {
-    const table = tableList.value.find((item) => item.id === selectedTable.value?.id)
-    const keys = new Set(rowsPendingDelete.value)
-    rowsDeleteOpen.value = false
-    if (!table || !keys.size) return
-    const rows = table.rows.filter((row) => keys.has(row.__k))
-    if (rows.length) {
-      table.rows = table.rows.filter((row) => !keys.has(row.__k))
-      emits.rows(event, table, rows)
-    }
-    selectedKeys.value = selectedKeys.value.filter((key) => !keys.has(key))
+  const askRows = (keys: string[]) => {
+    const table = options.selectedTable.value
+    const rows = table?.rows.filter((row) => keys.includes(row.__k)) ?? []
+    if (table && rows.length) ask({ type: 'rows', table, rows })
   }
 
   return {
-    tablePendingDelete: computed(() => tablePendingDelete.value),
-    tableDeleteOpen: writable(tableDeleteOpen),
-    rowsDeleteOpen: writable(rowsDeleteOpen),
-    rowsDeleteCount,
-    onTableAction,
-    confirmTableDelete,
-    deleteRow,
-    deleteSelected,
-    confirmRowsDelete
+    deletion: computed(() => deletion.value),
+    deleteOpen: computed({
+      get: () => open.value,
+      set: (value: boolean) => {
+        open.value = value
+      }
+    }),
+    deleteFailure: computed(() => failure.value),
+    onTableAction: (_event, value, table) => {
+      if (value === 'delete') ask({ type: 'table', table })
+    },
+    deleteRow: (_event, row) => askRows([row.__k]),
+    deleteSelected: () => askRows(options.selectedKeys.value),
+    deleteQuery: (entry) => ask({ type: 'query', entry }),
+    confirmDelete: (event) => {
+      if (deletion.value && !options.deleting()) options.send(event, deletion.value)
+    }
   }
 }

@@ -4,6 +4,11 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
 
+  defineOptions({
+    name: 'SuggestionGroup',
+    inheritAttrs: false
+  })
+
   export type SuggestionGroupOrientation = 'horizontal' | 'vertical'
   export type SuggestionGroupVariant = 'outline' | 'ghost'
 
@@ -15,11 +20,6 @@
     /** Azion icon class drawn before the label; most prompts need none, so omit it unless the glyph tells prompts apart. */
     icon?: string
   }
-
-  defineOptions({
-    name: 'SuggestionGroup',
-    inheritAttrs: false
-  })
 
   export interface SuggestionGroupProps {
     /** Ideally up to three prompts, most likely first. */

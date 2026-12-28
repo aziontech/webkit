@@ -45,6 +45,7 @@
   const focusRequest = ref(0)
   const hotspots = ref<Record<string, number>>({})
   const ownerId = Symbol('TutorialPanelProvider')
+  let focusPending = false
 
   const tutorials = computed<TutorialPanelTutorial[]>(() => props.tutorials)
 
@@ -73,7 +74,14 @@
     claimOpenStep(ownerId)
     dismissed.value = false
     step.value = index
+    focusPending = true
     focusRequest.value += 1
+  }
+
+  const claimFocus = () => {
+    const pending = focusPending
+    focusPending = false
+    return pending
   }
 
   const start = (event: Event, id: string) => {
@@ -87,6 +95,7 @@
     activeKey.value = null
     step.value = 0
     dismissed.value = false
+    focusPending = false
     releaseOpenStep(ownerId)
     if (id) emit('exit', event, id)
   }
@@ -129,6 +138,7 @@
     finished,
     dismissed: computed(() => dismissed.value || openStepOwner.value !== ownerId),
     focusRequest: computed(() => focusRequest.value),
+    claimFocus,
     start,
     exit,
     goTo,

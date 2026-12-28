@@ -40,6 +40,7 @@
     /** Extra attributes of the list element, such as aria-multiselectable and aria-busy. */
     listAttrs?: Record<string, unknown>
   }
+
   const props = defineProps<SelectPanelProps>()
 
   defineSlots<{
@@ -104,6 +105,12 @@
 
   const portalLocale = usePortalLocale()
 
+  const ROOT_CLASS =
+    'group/select-panel fixed z-(--z-control-overlay) flex max-h-[20rem] flex-col overflow-hidden rounded-(--shape-control) border ' +
+    'border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs)'
+
+  const teleportReady = useTeleportReady()
+
   defineExpose({
     /** Moves focus among the visible options: ArrowDown, ArrowUp, Home or End. */
     navigate,
@@ -112,12 +119,6 @@
     /** The lazy option renderer. */
     lazy
   })
-
-  const ROOT_CLASS =
-    'group/select-panel fixed z-(--z-control-overlay) flex max-h-[20rem] flex-col overflow-hidden rounded-(--shape-control) border ' +
-    'border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs)'
-
-  const teleportReady = useTeleportReady()
 </script>
 
 <template>

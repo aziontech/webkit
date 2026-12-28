@@ -5,6 +5,11 @@
   import type { Severity } from '../../../utils/severity'
   import { labelDirection } from '../../../utils/text-direction'
 
+  defineOptions({
+    name: 'Tag',
+    inheritAttrs: false
+  })
+
   export type { Severity } from '../../../utils/severity'
 
   /** Brand look of the tag, used when no severity is set. */
@@ -14,11 +19,6 @@
   export type TagSeverity = Severity
 
   export type TagSize = 'small' | 'medium'
-
-  defineOptions({
-    name: 'Tag',
-    inheritAttrs: false
-  })
 
   export interface TagProps {
     /** Fallback text when the default slot is empty. */

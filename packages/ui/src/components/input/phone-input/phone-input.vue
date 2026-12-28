@@ -25,13 +25,13 @@
     stripToDigits
   } from './lib/phone-mask'
 
-  export type { PhoneInputValue } from './composables/use-phone-input-value'
-  export type { PhoneInputCountry } from './lib/country-data'
-
   defineOptions({
     name: 'PhoneInput',
     inheritAttrs: false
   })
+
+  export type { PhoneInputValue } from './composables/use-phone-input-value'
+  export type { PhoneInputCountry } from './lib/country-data'
 
   /** Size token; heights match the sibling field primitives. */
   export type PhoneInputSize = 'small' | 'medium' | 'large'
@@ -60,6 +60,7 @@
     /** Shown in the dial-code list, and announced, when no country matches the search. Empty uses the locale catalog (`No country found.`). */
     noMatch?: string
   }
+
   const props = withDefaults(defineProps<PhoneInputProps>(), {
     countries: () => defaultCountries,
     defaultCountry: 'US',

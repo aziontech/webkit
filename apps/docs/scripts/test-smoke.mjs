@@ -158,7 +158,10 @@ async function visit(route) {
             const listed = known[theme] ?? {}
             const check = () =>
               globalThis.axe.run(document, {
-                runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+                runOnly: {
+                  type: 'tag',
+                  values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+                }
               })
             let run = await check()
             if (run.violations.length) {

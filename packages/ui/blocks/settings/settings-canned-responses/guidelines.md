@@ -61,7 +61,7 @@ The reply is a `MarkdownEditor` (the text over its formatting toolbar, Markdown 
 
 ### K. Delete confirmation — `ConfirmDialog` (required)
 
-A danger `ConfirmDialog` that names the response and says what changes: agents can no longer insert it, replies already sent keep their text, it cannot be undone. Confirm removes the row and emits `remove`; the page that runs the request ends with a toast.
+A danger `ConfirmDialog` that names the response and says what changes: agents can no longer insert it, replies already sent keep their text, it cannot be undone. Confirm emits `remove`; the page that runs the request ends with a toast. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 ## Data
 
@@ -79,16 +79,18 @@ The block takes its responses through props and emits every action; it fetches n
 | `defaultQuery` | `PropertyFilterQuery`          | Filter tokens applied on mount, for a link that opens the list filtered by a folder.                                                                              |
 | `editorOpen`   | `boolean`                      | `v-model:editorOpen`: whether the drawer is open.                                                                                                                 |
 | `editingKey`   | `string \| null`               | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one.                                                                              |
+| `deleting`     | `boolean`                      | The delete request is in flight: the dialog stays open and Delete response spins; when it ends with no `deleteError`, the dialog closes.                          |
+| `deleteError`  | `string`                       | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                |
 | `labels`       | `CannedResponsesLabels`        | Copy that replaces the English defaults, key by key.                                                                                                              |
 
-| Event       | Payload                                                          | When                                                      |
-| ----------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| `create`    | `(event, { title, folder, visibility, body, status })`           | A new response passed validation; the page saves it.      |
-| `update`    | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation; the page saves it.  |
-| `duplicate` | `(event, response)`                                              | Duplicate in the row menu.                                |
-| `remove`    | `(event, response)`                                              | The delete dialog was confirmed; the row is already gone. |
-| `refresh`   | `(event)`                                                        | Refresh.                                                  |
-| `retry`     | `(event)`                                                        | Try again in the error alert.                             |
+| Event       | Payload                                                          | When                                                                       |
+| ----------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `create`    | `(event, { title, folder, visibility, body, status })`           | A new response passed validation; the page saves it.                       |
+| `update`    | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation; the page saves it.                   |
+| `duplicate` | `(event, response)`                                              | Duplicate in the row menu.                                                 |
+| `remove`    | `(event, response)`                                              | The delete dialog was confirmed; the row stays until your page removes it. |
+| `refresh`   | `(event)`                                                        | Refresh.                                                                   |
+| `retry`     | `(event)`                                                        | Try again in the error alert.                                              |
 
 A folder typed in the Combobox that is not in the list arrives as `values.folder`; the server creates it. To go live, render the block from a page that owns the requests:
 
@@ -112,6 +114,8 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
   const { data, pending, error, refresh } = useCannedResponses()
   const saving = ref(false)
   const saveError = ref('')
+  const deleting = ref(false)
+  const deleteError = ref('')
   const loadError = 'The canned responses could not be loaded. Nothing was changed; try again.'
   const updateError =
     "The response wasn't saved. Agents still insert the previous version; save again to apply your changes."
@@ -137,13 +141,16 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
   }
 
   const remove = async (_event: Event, response: CannedResponsesResponse) => {
+    deleting.value = true
+    deleteError.value = ''
     try {
       await deleteResponse(response.id)
+      await refresh()
       toast.success(`Response “${response.title}” deleted.`)
     } catch {
-      toast.error(`“${response.title}” wasn't deleted. It is back in the list.`)
+      deleteError.value = `“${response.title}” wasn't deleted. Try again.`
     }
-    refresh()
+    deleting.value = false
   }
 </script>
 
@@ -155,6 +162,8 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
     :error="error ? loadError : ''"
     :saving="saving"
     :save-error="saveError"
+    :deleting="deleting"
+    :delete-error="deleteError"
     @create="
       (_event, values: CannedResponsesValues) =>
         save(createResponse(values), values.title, createError)
@@ -171,7 +180,7 @@ A folder typed in the Combobox that is not in the list arrives as `values.folder
 </template>
 ```
 
-Delete removes the row at once; when the request fails, the page says so in a toast and refreshes, and the fresh `responses` array brings the row back. Then delete `sample.ts`; the page never imports it.
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -201,7 +210,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 - **First use:** `No canned responses yet`, then what they are and what they save. **No match:** `No matching responses`, `No canned response matches this search or these filters.`
 - **Errors:** load `The canned responses could not be loaded. Nothing was changed; try again.`; save after an edit `The response wasn't saved. Agents still insert the previous version; save again to apply your changes.`; save of a new response `The response wasn't saved. Save again to create it.`
 - **Delete:** a danger confirmation titled `Delete the “<title>” response?`; description `Agents can no longer insert “<title>”. Replies already sent keep their text. You cannot undo this.`; button `Delete response`.
-- **Toasts (sent by the page):** `Response “<title>” saved.` after a create or an update, `Copy of “<title>” created.` after Duplicate, `Response “<title>” deleted.` after Delete, and `“<title>” wasn't deleted. It is back in the list.` when a delete fails.
+- **Toasts (sent by the page):** `Response “<title>” saved.` after a create or an update, `Copy of “<title>” created.` after Duplicate, `Response “<title>” deleted.` after Delete. A failed delete says `“<title>” wasn't deleted. Try again.` in the open dialog.
 - **Placeholders:** the label says what is filled in (`Requester first name`); the token is code (`{{ticket.requester.first_name}}`) and is never translated.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 

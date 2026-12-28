@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { onScopeDispose, ref } from 'vue'
 
   import {
     sampleDatabaseName,
@@ -8,14 +8,51 @@
     sampleTables,
     sampleTemplates
   } from '../sample'
-  import ViewQueryEditor, { type QueryEditorTable } from '../view-query-editor.vue'
+  import ViewQueryEditor, {
+    type QueryEditorHistoryEntry,
+    type QueryEditorRow,
+    type QueryEditorTable
+  } from '../view-query-editor.vue'
 
   const tables = ref<QueryEditorTable[]>(sampleTables)
+  const history = ref<QueryEditorHistoryEntry[]>(sampleHistory)
   const sql = ref(sampleSql)
+  const deleting = ref(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
 
-  const onDeleteTable = (_event: Event, table: QueryEditorTable) => {
-    tables.value = tables.value.filter((item) => item.id !== table.id)
+  const answer = (apply: () => void) => {
+    deleting.value = true
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      apply()
+      deleting.value = false
+    }, 700)
   }
+
+  const onDeleteTable = (_event: Event, removed: QueryEditorTable) =>
+    answer(() => {
+      tables.value = tables.value.filter((table) => table.id !== removed.id)
+    })
+
+  const onDeleteRows = (
+    _event: Event,
+    removed: { table: QueryEditorTable; rows: QueryEditorRow[] }
+  ) =>
+    answer(() => {
+      const keys = new Set(removed.rows.map((row) => row.__k))
+      tables.value = tables.value.map((table) =>
+        table.id === removed.table.id
+          ? { ...table, rows: table.rows.filter((row) => !keys.has(row.__k)) }
+          : table
+      )
+    })
+
+  const onDeleteQuery = (_event: Event, removed: QueryEditorHistoryEntry) =>
+    answer(() => {
+      history.value = history.value.filter((entry) => entry.id !== removed.id)
+    })
+
+  onScopeDispose(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -23,8 +60,11 @@
     v-model:sql="sql"
     :name="sampleDatabaseName"
     :tables="tables"
-    :history="sampleHistory"
+    :history="history"
     :templates="sampleTemplates"
+    :deleting="deleting"
     @delete-table="onDeleteTable"
+    @delete-rows="onDeleteRows"
+    @delete-query="onDeleteQuery"
   />
 </template>

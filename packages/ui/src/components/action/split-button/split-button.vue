@@ -11,6 +11,11 @@
   import Button from '../button/button.vue'
   import IconButton from '../icon-button/icon-button.vue'
 
+  defineOptions({
+    name: 'SplitButton',
+    inheritAttrs: false
+  })
+
   export type SplitButtonVariant = 'primary' | 'secondary' | 'outline'
   export type SplitButtonSize = 'small' | 'medium' | 'large'
 
@@ -24,11 +29,6 @@
     /** Disables the action row. */
     disabled?: boolean
   }
-
-  defineOptions({
-    name: 'SplitButton',
-    inheritAttrs: false
-  })
 
   export interface SplitButtonProps {
     /** Visible label text on the primary command button. */

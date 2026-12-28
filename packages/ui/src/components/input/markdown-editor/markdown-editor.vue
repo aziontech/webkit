@@ -202,15 +202,6 @@
     })
   }
 
-  defineExpose({
-    /** Moves focus to the field, or to the rendered note when readonly. */
-    focus: (): void => {
-      void nextTick(() => (fieldEl() ?? previewEl.value)?.focus())
-    },
-    /** Inserts the text at the caret, or in place of the selection, as one undo step, and keeps focus after the text. */
-    insert
-  })
-
   const BOX_CLASS =
     'relative flex w-full min-w-0 flex-col rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
@@ -228,6 +219,15 @@
     'min-h-[calc(var(--markdown-editor-preview-rows)*1lh+var(--spacing-sm)*2)] w-full min-w-0 rounded-(--shape-control) outline-none ' +
     'px-(--spacing-sm) py-(--spacing-sm) text-body-xs pointer-coarse:text-body-md text-(--text-default) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'
+
+  defineExpose({
+    /** Moves focus to the field, or to the rendered note when readonly. */
+    focus: (): void => {
+      void nextTick(() => (fieldEl() ?? previewEl.value)?.focus())
+    },
+    /** Inserts the text at the caret, or in place of the selection, as one undo step, and keeps focus after the text. */
+    insert
+  })
 </script>
 
 <template>

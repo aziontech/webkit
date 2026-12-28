@@ -10,6 +10,7 @@ import CardViewEmpty from '../../../../blocks/view/view-card/variants/empty.vue'
 import CardViewFailed from '../../../../blocks/view/view-card/variants/error.vue'
 import CardViewLoading from '../../../../blocks/view/view-card/variants/loading.vue'
 import ViewCard from '../../../../blocks/view/view-card/view-card.vue'
+import { expectDeleteWaits } from '../../delete-waits'
 
 const viewCardProps = { applications: sampleApplications }
 
@@ -164,6 +165,20 @@ describe('view/view-card block', () => {
     expect(emitted).toHaveLength(1)
     expect(emitted[0][0]).toBeInstanceOf(Event)
     expect(emitted[0][1].map((item) => item.id)).toEqual(['app-01'])
+  })
+
+  it('keeps the applications until the server confirms the delete, then clears the selection', async () => {
+    const view = render(ViewCard, { props: viewCardProps })
+    await fireEvent.click(view.getByRole('checkbox', { name: 'Select row storefront' }))
+    await expectDeleteWaits({
+      view,
+      ask: () => fireEvent.click(view.getByRole('button', { name: 'Delete (1)' })),
+      confirm: 'Delete application',
+      phrase: 'storefront',
+      listed: () => view.queryByRole('checkbox', { name: 'Select row storefront' }) !== null,
+      removed: { applications: sampleApplications.filter((item) => item.id !== 'app-01') }
+    })
+    expect(view.queryByRole('button', { name: 'Delete (1)' })).toBeNull()
   })
 })
 

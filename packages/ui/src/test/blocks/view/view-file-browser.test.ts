@@ -19,6 +19,7 @@ import EmptyFolder from '../../../../blocks/view/view-file-browser/variants/empt
 import InsideAFolder from '../../../../blocks/view/view-file-browser/variants/inside-a-folder.vue'
 import Preview from '../../../../blocks/view/view-file-browser/variants/preview.vue'
 import ViewFileBrowser from '../../../../blocks/view/view-file-browser/view-file-browser.vue'
+import { expectDeleteWaits } from '../../delete-waits'
 
 const viewFileBrowserProps = {
   storageName: sampleStorageName,
@@ -184,8 +185,29 @@ describe('view/view-file-browser block', () => {
     const confirm = within(dialog).getByRole('button', { name: 'Delete file' })
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(confirm)
+    expect(view.getByTestId('selection-bar').textContent).toContain('1 selected')
+    await view.rerender({ entries: [{ name: '404.html', kind: 'file', bytes: 10 }] })
     expect(view.emitted('update:selectedKeys')?.at(-1)).toEqual([[]])
     await waitFor(() => expect(view.queryByTestId('selection-bar')).toBeNull())
+  })
+
+  it('keeps the row until the server confirms the delete, and shows why it was refused', async () => {
+    const entries = [
+      { name: 'index.html', kind: 'file' as const },
+      { name: '404.html', kind: 'file' as const }
+    ]
+    const view = render(ViewFileBrowser, { props: { entries } })
+    await expectDeleteWaits({
+      view,
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name: 'Actions for index.html' }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete' }))
+      },
+      confirm: 'Delete file',
+      phrase: 'index.html',
+      listed: () => firstCells(view.container as HTMLElement).includes('index.html'),
+      removed: { entries: entries.slice(1) }
+    })
   })
 
   it('counts only the selected files still listed after a refresh', async () => {

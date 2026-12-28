@@ -7,12 +7,12 @@
   import { useScrollFade } from './composables/use-scroll-fade'
   import { useScrollOverflow } from './composables/use-scroll-overflow'
 
-  export type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both'
-
   defineOptions({
     name: 'ScrollArea',
     inheritAttrs: false
   })
+
+  export type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both'
 
   export interface ScrollAreaProps {
     /** Scroll direction: `vertical` (lists, sidebars), `horizontal` (wide tables), `both` for two-axis overflow. */

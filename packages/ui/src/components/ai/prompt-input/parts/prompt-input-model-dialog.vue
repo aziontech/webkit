@@ -37,6 +37,13 @@
     testId: string
   }
 
+  interface Section {
+    key: string
+    label: string
+    icon: string
+    items: PromptInputMenuOption[]
+  }
+
   const props = defineProps<Props>()
 
   const open = defineModel<boolean>('open', { required: true })
@@ -48,13 +55,6 @@
   defineSlots<{
     footer(): unknown
   }>()
-
-  interface Section {
-    key: string
-    label: string
-    icon: string
-    items: PromptInputMenuOption[]
-  }
 
   const { t } = useTranslate({ promptInput: en.promptInput })
   const { isFavorite, favoriteName, toggleFavorite } = useModelPickerFavorites(

@@ -8,6 +8,8 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import Progress from '../../feedback/progress/progress.vue'
 
+  defineOptions({ name: 'FileTokenGroup', inheritAttrs: false })
+
   /** Layout axis of the tokens. */
   export type FileTokenGroupOrientation = 'vertical' | 'horizontal'
 
@@ -27,8 +29,6 @@
     warning?: string
   }
 
-  defineOptions({ name: 'FileTokenGroup', inheritAttrs: false })
-
   export interface FileTokenGroupProps {
     /** The files, in order; each with its optional upload state, error and warning. */
     items?: FileTokenGroupItem[]
@@ -45,6 +45,7 @@
     /** Accessible name of the list. Empty uses the locale catalog (`Files`). */
     ariaLabel?: string
   }
+
   const props = withDefaults(defineProps<FileTokenGroupProps>(), {
     items: () => [],
     orientation: 'vertical',

@@ -43,12 +43,7 @@ test('the Azion UI-development review gate stays out of the consumer bundle', ()
 
 test('development docs never ship in the npm package', () => {
   const shipped = readdirSync(join(REPO, 'packages/ui/docs'))
-  for (const dev of [
-    'DOC_LINTS.md',
-    'PROCESS.md',
-    'GOVERNANCE_IMPLEMENTATION.md',
-    'ESLINT_DEPENDENCIES_GUIDE.md'
-  ]) {
+  for (const dev of ['PROCESS.md', 'CI.md', 'CODE_QUALITY.md', 'DECISIONS.md']) {
     assert.equal(
       shipped.includes(dev),
       false,

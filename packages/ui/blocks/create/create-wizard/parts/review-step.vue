@@ -47,10 +47,7 @@
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-section-gap)">
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-      <Subheader
-        :title="copy.whereTitle"
-        size="small"
-      >
+      <Subheader :title="copy.whereTitle">
         <template #actions>
           <Button
             type="button"
@@ -89,7 +86,6 @@
       <Subheader
         :title="copy.generalTitle"
         :description="copy.reviewGeneralDescription"
-        size="small"
       >
         <template #actions>
           <Button
@@ -124,7 +120,6 @@
       <Subheader
         :title="copy.settingsTitle"
         :description="copy.reviewSettingsDescription"
-        size="small"
       >
         <template #actions>
           <Button
@@ -188,7 +183,6 @@
       <Subheader
         :title="copy.consumersTitle"
         :description="copy.consumersDescription"
-        size="small"
       />
       <Card :padded="false">
         <template #default>

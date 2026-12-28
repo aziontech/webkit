@@ -211,6 +211,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | components | `flow-diagram-parallel` | `flow-diagram-group` |
 | components | `flow-parallel` | `flow-diagram-group` |
 | components | `assets/spinning-globe` | `network-map` |
+| removed | `docs/STYLEGUIDE.md` | read rules/azion-ui-construction-standards.md and docs/GUIDELINES.md in the package: the styleguide repeated them |
 | removed | `dialog-portal` | delete the <DialogPortal> wrapper (keep its children): DialogContent renders the portal and the overlay itself |
 | removed | `dialog-overlay` | delete the <DialogOverlay /> element: DialogContent renders the portal and the overlay itself |
 | removed | `drawer-portal` | delete the <DrawerPortal> wrapper (keep its children): DrawerContent renders the portal and the overlay itself |
@@ -758,7 +759,6 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | types | `SectionTitlePadding` | `ModuleHeaderPadding` |
 | types | `SectionTitleSize` | `ModuleHeaderSize` |
 | types | `SectionHeaderProps` | `SubheaderProps` |
-| types | `SectionHeaderSize` | `SubheaderSize` |
 | types | `SectionStackProps` | `SplitStackProps` |
 | types | `SectionStackContext` | `SplitStackContext` |
 | types | `SettingsSectionProps` | `SettingsGroupProps` |
@@ -1007,7 +1007,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 702 entries.
+`v6-props.json`, 703 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1713,6 +1713,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | stats-section › kind › value | `centered` | `center` |
 | stats-section › kind › value | `left` | `start` |
 | stats-section › kind › value | `horizontal` | `split` |
+| subheader | `size` | (removed) |
 
 ## Block ids
 

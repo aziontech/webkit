@@ -14,6 +14,12 @@
       "file": "loading.vue"
     },
     {
+      "name": "StepElsewhere",
+      "group": "States",
+      "summary": "A step whose control is on another page: the panel shows the instructions with Previous and Next, or Finish on the last step. The app watches `v-model:step` and opens the page that holds the step, so the move and the page change together.",
+      "file": "step-elsewhere.vue"
+    },
+    {
       "name": "Completed",
       "group": "States",
       "summary": "The completion screen people see after the last step, with Restart and Back to tutorials; use the `completion` slot for a feedback link.",

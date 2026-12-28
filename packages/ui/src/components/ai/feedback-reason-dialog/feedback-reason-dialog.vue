@@ -25,6 +25,11 @@
   import PanelFooter from '../../overlay/panel/panel-footer.vue'
   import PanelHeader from '../../overlay/panel/panel-header.vue'
 
+  defineOptions({
+    name: 'FeedbackReasonDialog',
+    inheritAttrs: false
+  })
+
   export interface FeedbackReasonDialogReason {
     value: string
     label: string
@@ -34,11 +39,6 @@
     reason: string
     details: string
   }
-
-  defineOptions({
-    name: 'FeedbackReasonDialog',
-    inheritAttrs: false
-  })
 
   export interface FeedbackReasonDialogProps {
     /** Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. */
@@ -58,13 +58,14 @@
     defaultOpen: false
   })
 
-  /** Whether the dialog is open. Supports v-model:open; omit for uncontrolled, seeded by defaultOpen. */
-  const openModel = defineModel<boolean>('open', { default: undefined as never })
-  const { open } = useOpenState(openModel, { defaultOpen: props.defaultOpen, disabled: false })
-
   const emit = defineEmits<{
     submit: [event: SubmitEvent, payload: FeedbackReasonDialogPayload]
   }>()
+
+  /** Whether the dialog is open. Supports v-model:open; omit for uncontrolled, seeded by defaultOpen. */
+  const openModel = defineModel<boolean>('open', { default: undefined as never })
+
+  const { open } = useOpenState(openModel, { defaultOpen: props.defaultOpen, disabled: false })
 
   const attrs = useAttrs()
   const { t } = useTranslate({

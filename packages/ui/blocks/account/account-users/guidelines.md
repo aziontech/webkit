@@ -34,7 +34,7 @@ The Teams cell is a small `MultiSelect` named `Teams of <person>` whose value re
 
 ### E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person: they can no longer sign in and keep their role and teams; emits `deactivate` and confirms with a toast) or `Reactivate` (an inactive one; emits `reactivate`), and `Remove from account`. Both removals ask in a `ConfirmDialog` that says what the person loses and what stays.
+`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person: they can no longer sign in and keep their role and teams; emits `deactivate` and confirms with a toast) or `Reactivate` (an inactive one; emits `reactivate`), and `Remove from account`. Both removals ask in a `ConfirmDialog` that says what the person loses and what stays. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 ### F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
 
@@ -50,7 +50,7 @@ With only the owner, a small `EmptyState` under the table invites the first team
 
 ### Outcomes — through `toast`
 
-The rows change at once and the block only emits: your page toasts once each request resolves (with Undo on a role or team change), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+A role, team or access change shows at once; a removal waits for your page. The block only emits: your page toasts once each request resolves (with Undo on a role or team change), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -66,29 +66,45 @@ The block takes its records through props and emits every action; it fetches not
 | `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                                                                                                                                                                                     |
 | `defaultEditRoleId` | `string`              | Opens the Edit role drawer for the user with this id on mount.                                                                                                                                                                                                                        |
 | `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                                                                                                                                                                                      |
+| `deleting`          | `boolean`             | The delete request is in flight: the dialog stays open and the confirm button spins; when it ends with no `deleteError`, the dialog closes.                                                                                                                                           |
+| `deleteError`       | `string`              | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
 | `labels`            | `UsersLabels`         | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                  |
 
-| Event               | Payload                           | When                                                                                    |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
-| `invite`            | `(event, { email, role, teams })` | Send invitation passed validation; the person is already in the list as Invited.        |
-| `refresh`           | `(event)`                         | Refresh.                                                                                |
-| `retry`             | `(event)`                         | Try again in the error alert.                                                           |
-| `role-change`       | `(event, { user, role })`         | Save role, or Undo in its toast; the row already shows the new role.                    |
-| `teams-change`      | `({ user, teams })`               | A row's Teams picker closed with a different set of teams, or Undo in its toast.        |
-| `resend-invitation` | `(event, user)`                   | Resend invitation in the row menu.                                                      |
-| `deactivate`        | `(event, user)`                   | Deactivate in the row menu; the row already reads Inactive.                             |
-| `reactivate`        | `(event, user)`                   | Reactivate in the row menu; the row already reads Active.                               |
-| `remove`            | `(event, user)`                   | Remove user or Cancel invitation was confirmed; the row is already gone from the table. |
+| Event               | Payload                           | When                                                                                      |
+| ------------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `invite`            | `(event, { email, role, teams })` | Send invitation passed validation; the person is already in the list as Invited.          |
+| `refresh`           | `(event)`                         | Refresh.                                                                                  |
+| `retry`             | `(event)`                         | Try again in the error alert.                                                             |
+| `role-change`       | `(event, { user, role })`         | Save role, or Undo in its toast; the row already shows the new role.                      |
+| `teams-change`      | `({ user, teams })`               | A row's Teams picker closed with a different set of teams, or Undo in its toast.          |
+| `resend-invitation` | `(event, user)`                   | Resend invitation in the row menu.                                                        |
+| `deactivate`        | `(event, user)`                   | Deactivate in the row menu; the row already reads Inactive.                               |
+| `reactivate`        | `(event, user)`                   | Reactivate in the row menu; the row already reads Active.                                 |
+| `remove`            | `(event, user)`                   | Remove user or Cancel invitation was confirmed; the row stays until your page removes it. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
   import { useUsers } from '@/api'
-  import AccountUsers from './account-users.vue'
+  import AccountUsers, { type UsersUser } from './account-users.vue'
 
   const { data, teams, pending, error, refresh, invite, setRole, setTeams, remove } = useUsers()
   const loadError = 'The users could not be loaded. Nothing was changed; try again.'
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, user: UsersUser) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await remove(user.id)
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not remove the user. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -102,7 +118,9 @@ To go live, render the block from a page that owns the request and pass what it 
     @invite="(_event, values) => invite(values)"
     @role-change="(_event, { user, role }) => setRole(user.id, role)"
     @teams-change="({ user, teams }) => setTeams(user.id, teams)"
-    @remove="(_event, user) => remove(user.id)"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @remove="onDelete"
   />
 </template>
 ```

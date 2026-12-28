@@ -5,12 +5,13 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  rmdirSync,
   rmSync,
   writeFileSync
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { spliceFragment } from './bundle.js'
+import { bodyHash, parseMarker, spliceFragment } from './bundle.js'
 import { gitState, huskyBin } from './plan.js'
 
 function ensureDir(filePath) {
@@ -215,6 +216,28 @@ function applyCopyStamped(projectDir, action) {
   return { action, result: existed ? 'merged' : 'written', detail: action.to }
 }
 
+function dropEmptyFolders(projectDir, path) {
+  for (let dir = dirname(path); dir.split('/').length > 2; dir = dirname(dir)) {
+    try {
+      rmdirSync(join(projectDir, dir))
+    } catch {
+      return
+    }
+  }
+}
+
+function applyRemoveStamped(projectDir, action) {
+  const target = join(projectDir, action.path)
+  const content = existsSync(target) ? readFileSync(target, 'utf8') : ''
+  const marker = parseMarker(content)
+  if (!marker || marker.sha256 !== bodyHash(content)) {
+    return { action, result: 'skipped', detail: `${action.path} was edited: left in place` }
+  }
+  rmSync(target)
+  dropEmptyFolders(projectDir, action.path)
+  return { action, result: 'removed', detail: action.detail }
+}
+
 function applyActivateHooks(projectDir, action) {
   const bin = huskyBin(projectDir)
   if (!bin) {
@@ -248,6 +271,7 @@ const APPLIERS = {
   append: applyAppend,
   copy: applyCopy,
   'copy-stamped': applyCopyStamped,
+  'remove-stamped': applyRemoveStamped,
   'patch-entry': applyPatchEntry,
   'remove-starter': applyRemoveStarter,
   fence: applyFence,

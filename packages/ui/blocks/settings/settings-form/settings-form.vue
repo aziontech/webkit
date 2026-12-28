@@ -185,10 +185,7 @@
         <legend class="sr-only">{{ copy.profileSettings }}</legend>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
-          <Subheader
-            :title="copy.general"
-            size="small"
-          />
+          <Subheader :title="copy.general" />
           <Card :padded="false">
             <template #default>
               <Item.List>
@@ -239,10 +236,7 @@
         </section>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
-          <Subheader
-            :title="copy.preferences"
-            size="small"
-          />
+          <Subheader :title="copy.preferences" />
           <Card :padded="false">
             <template #default>
               <Item.List>
@@ -288,10 +282,7 @@
         </section>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
-          <Subheader
-            :title="copy.notifications"
-            size="small"
-          />
+          <Subheader :title="copy.notifications" />
           <Card :padded="false">
             <template #default>
               <Item.List>

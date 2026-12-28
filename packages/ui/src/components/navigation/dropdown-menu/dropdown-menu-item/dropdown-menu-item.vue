@@ -29,18 +29,12 @@
   } from '../injection-key'
   import { DropdownMenuGroupInjectionKey, DropdownMenuItemsInjectionKey } from '../injection-key'
 
-  export type { DropdownMenuItemTarget } from '../injection-key'
-
   defineOptions({
     name: 'DropdownMenuItem',
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-    leading(): unknown
-    trailing(): unknown
-  }>()
+  export type { DropdownMenuItemTarget } from '../injection-key'
 
   export interface DropdownMenuItemProps {
     /** Identifier emitted on the root select event when this option is activated. */
@@ -84,6 +78,12 @@
     type: 'default',
     severity: 'neutral'
   })
+
+  defineSlots<{
+    default(): unknown
+    leading(): unknown
+    trailing(): unknown
+  }>()
 
   const attrs = useAttrs()
   const slots = useSlots()

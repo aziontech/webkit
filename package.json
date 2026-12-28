@@ -15,11 +15,6 @@
   "scripts": {
     "clean:install": "rm -rf pnpm-lock.yaml node_modules/ && pnpm install",
     "prepare": "husky && (git config merge.keep.driver true || true)",
-    "dev:icons-gallery": "pnpm --filter @aziontech/icons-gallery run dev",
-    "build:icons-gallery": "pnpm --filter @aziontech/icons-gallery run build",
-    "build:icons-gallery:azion": "pnpm --filter @aziontech/icons-gallery run build:azion",
-    "preview:icons-gallery": "pnpm --filter @aziontech/icons-gallery run preview",
-    "deploy:icons-gallery": "pnpm --filter @aziontech/icons-gallery run deploy",
     "deploy:docs": "pnpm --filter @aziontech/ui-docs run deploy",
     "build:icons": "pnpm --filter @aziontech/icons run build",
     "check:icons": "pnpm --filter @aziontech/icons run check:svg && pnpm --filter @aziontech/icons run check:manifest",

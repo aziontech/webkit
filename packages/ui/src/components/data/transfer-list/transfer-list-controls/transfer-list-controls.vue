@@ -12,6 +12,15 @@
     inheritAttrs: false
   })
 
+  interface MoveControl {
+    key: string
+    icon: string
+    label: string
+    disabled: boolean
+    all: boolean
+    direction: TransferListMoveDirection
+  }
+
   const ctx = useTransferListContext()
 
   const attrs = useAttrs()
@@ -24,15 +33,6 @@
   const rootEl = ref<HTMLElement | null>(null)
 
   const locked = computed(() => ctx.disabled.value || ctx.anyLoading.value)
-
-  interface MoveControl {
-    key: string
-    icon: string
-    label: string
-    disabled: boolean
-    all: boolean
-    direction: TransferListMoveDirection
-  }
 
   const controls = computed<MoveControl[]>(() => [
     {

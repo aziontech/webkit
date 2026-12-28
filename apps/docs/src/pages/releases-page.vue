@@ -75,13 +75,14 @@
           :id="`${anchor(release.version)}-title`"
           class="text-heading-sm text-(--text-default)"
         >
-          {{ release.version }}
+          {{ release.version === 'next' ? t.releasesNext : release.version }}
         </h2>
-        <p
-          v-if="release.date"
-          class="text-body-sm text-(--text-muted)"
-        >
-          {{ format(t.releasedOn, { date: dateLabel(release.date) }) }}
+        <p class="text-body-sm text-(--text-muted)">
+          {{
+            release.date
+              ? format(t.releasedOn, { date: dateLabel(release.date) })
+              : t.releasesPending
+          }}
         </p>
         <MarkdownParts :parts="release.parts" />
       </section>

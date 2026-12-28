@@ -104,13 +104,6 @@
       scroller.scrollTop = Math.max(0, top - scroller.clientHeight / 2)
   }
 
-  defineExpose({
-    /** Focuses the text area. */
-    focus: () => textareaEl.value?.focus(),
-    /** Moves the caret to a line and column and scrolls it into view. */
-    reveal
-  })
-
   const GUTTER_CLASS =
     'sticky start-0 z-1 m-0 shrink-0 list-none border-e border-(--border-default) bg-(--bg-canvas) py-(--spacing-xs) ps-(--spacing-sm) pe-(--spacing-xs) text-end text-body-code-sm ' +
     'pointer-coarse:text-body-code-lg text-(--code-syntax-line-number) select-none'
@@ -125,6 +118,13 @@
     'm-0 block min-w-0 flex-1 resize-none overflow-hidden border-0 bg-transparent px-(--spacing-sm) py-(--spacing-xs) text-body-code-sm ' +
     'pointer-coarse:text-body-code-lg whitespace-pre [tab-size:2] text-(--code-syntax-identifier) caret-(--text-default) outline-none ' +
     'placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled)'
+
+  defineExpose({
+    /** Focuses the text area. */
+    focus: () => textareaEl.value?.focus(),
+    /** Moves the caret to a line and column and scrolls it into view. */
+    reveal
+  })
 </script>
 
 <template>

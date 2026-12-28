@@ -5,9 +5,6 @@
   import * as en from '../../../locales/en'
   import CopyButton from '../../action/copy-button/copy-button.vue'
 
-  /** Kept for compatibility: both sizes render the title at the console title step (CT-1). */
-  export type SubheaderSize = 'small' | 'medium'
-
   defineOptions({
     name: 'Subheader',
     inheritAttrs: false
@@ -18,15 +15,12 @@
     title: string
     /** One sentence under the title. */
     description?: string
-    /** Heading scale of the title. */
-    size?: SubheaderSize
     /** Id of the h2 that a hash link targets; when set, a copy-link button appears beside the title on hover or focus. */
     anchor?: string
   }
 
   const props = withDefaults(defineProps<SubheaderProps>(), {
     description: '',
-    size: 'medium',
     anchor: ''
   })
 
@@ -62,7 +56,6 @@
     data-slot="subheader"
     v-bind="$attrs"
     :data-testid="testId"
-    :data-size="size"
     class="group/heading @container/subheader flex flex-col"
   >
     <div class="flex flex-wrap items-start justify-between gap-(--spacing-md)">
@@ -71,7 +64,6 @@
           <h2
             :id="anchor || undefined"
             :data-testid="`${testId}__title`"
-            :data-size="size"
             class="scroll-mt-(--spacing-xl) text-balance text-(--text-default) text-title-sm"
           >
             {{ title }}

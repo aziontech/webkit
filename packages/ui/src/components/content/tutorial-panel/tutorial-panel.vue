@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, useAttrs, useId, watch } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -10,6 +10,7 @@
   import Tag from '../tag/tag.vue'
   import { useTutorialPanelContext } from './composables/use-tutorial-panel-context'
   import type { TutorialPanelTaskStatus, TutorialPanelTutorial } from './injection-key'
+  import TutorialPanelStepRow from './parts/tutorial-panel-step-row.vue'
   import TutorialPanelTask from './parts/tutorial-panel-task.vue'
   import TutorialPanelTasks from './parts/tutorial-panel-tasks.vue'
 
@@ -56,6 +57,7 @@
   const listHeadingEl = ref<globalThis.HTMLElement | null>(null)
   const doneHeadingEl = ref<globalThis.HTMLElement | null>(null)
   const rootEl = ref<globalThis.HTMLElement | null>(null)
+  const mounted = ref(false)
 
   const taskRanges = computed(() => {
     const ranges: { first: number; last: number }[] = []
@@ -65,6 +67,11 @@
       cursor += task.steps.length
     })
     return ranges
+  })
+
+  const elsewhere = computed<boolean>(() => {
+    const current = context.steps.value[context.step.value]
+    return mounted.value && current !== undefined && !context.hasHotspot(current.hotspotId)
   })
 
   const taskStatus = (taskIndex: number): TutorialPanelTaskStatus => {
@@ -88,6 +95,10 @@
       ?.querySelector<globalThis.HTMLElement>('[data-slot="tutorial-step"][aria-current="step"]')
       ?.focus({ preventScroll: true })
   }
+
+  onMounted(() => {
+    mounted.value = true
+  })
 
   watch(
     () => context.focusRequest.value,
@@ -261,18 +272,19 @@
             :active="taskActive(taskIndex)"
           >
             <ol class="flex w-full flex-col gap-(--spacing-2xs)">
-              <li
+              <TutorialPanelStepRow
                 v-for="(item, local) in task.steps"
                 :key="stepIndex(taskIndex, local)"
-                data-slot="tutorial-step"
-                :tabindex="stepIndex(taskIndex, local) === context.step.value ? -1 : undefined"
-                :aria-current="
-                  stepIndex(taskIndex, local) === context.step.value ? 'step' : undefined
-                "
-                class="text-body-sm text-(--text-muted) outline-none aria-[current=step]:text-label-md aria-[current=step]:text-(--text-default)"
-              >
-                {{ item.title }}
-              </li>
+                :title="item.title"
+                :content="item.content"
+                :active="stepIndex(taskIndex, local) === context.step.value"
+                :elsewhere="elsewhere && stepIndex(taskIndex, local) === context.step.value"
+                :first="stepIndex(taskIndex, local) === 0"
+                :last="stepIndex(taskIndex, local) === context.steps.value.length - 1"
+                :data-testid="`${testId}__step`"
+                @next="(event: Event) => context.next(event)"
+                @previous="context.previous()"
+              />
             </ol>
           </TutorialPanelTask>
           <template

@@ -17,12 +17,12 @@
     imageBlobType
   } from './lib/file-type'
 
-  export type { FilePreviewType } from './lib/file-type'
-
   defineOptions({
     name: 'FilePreview',
     inheritAttrs: false
   })
+
+  export type { FilePreviewType } from './lib/file-type'
 
   export interface FilePreviewProps {
     /** Name of the file, shown in the header and used as the image's alternative text. */

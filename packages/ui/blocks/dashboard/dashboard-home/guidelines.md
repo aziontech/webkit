@@ -175,40 +175,18 @@ Keep the `latest` guard: a slow answer for an earlier domain must not replace th
 
 The page never imports `sample.ts`, so you may delete it once your data is in place.
 
-## Live on API v6
+### When a value is missing
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+| Block field                     | What to pass                    | What the page shows                                                         |
+| ------------------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| `metrics[tile].value`, `.delta` | leave the tile out of `metrics` | a dash with its `Hint`, never a zero                                        |
+| `HomeDashboardResource.icon`    | leave it out                    | the panel's product icon                                                    |
+| `domains`                       | `null`                          | the panel is hidden and the grid closes up; `[]` would claim No domains yet |
 
-Home gathers several sources, and per the review only some of them are v6 REST resources: the
-usage figures come from GraphQL, and Domains is not a v6 resource.
-
-| Prop / event      | Source (per the review)                              | Method                            |
-| ----------------- | ---------------------------------------------------- | --------------------------------- |
-| `metrics`         | the GraphQL metrics API, one query for the period    | GraphQL query, not pinned yet     |
-| `workloads`       | the v6 workloads list, first page                    | `GET`, path not pinned yet        |
-| `applications`    | the v6 applications list, first page                 | `GET`, path not pinned yet        |
-| `domains`         | not a v6 resource                                    | none: pass `null`                 |
-| `recents`         | the app's own record of what the person opened       | local only                        |
-| `userName`        | the signed-in account; identity is not a v6 resource | the app's session, not pinned yet |
-| `check-domain`    | a domain availability check                          | not pinned yet                    |
-| `register-domain` | a domain registration                                | not pinned yet                    |
-| `retry`           | every request above again                            | as above                          |
-
-| Block field                          | Source                              | When there is no source                                                                  |
-| ------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `metrics[tile].value`, `.delta`      | GraphQL                             | leave the tile out of `metrics`: it reads as a dash, never a zero                        |
-| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row                                                          |
-| `icon`                               | the resource's product              | left out: the panel's product icon                                                       |
-| `typeLabel` (Recents)                | the app's own record                | local only                                                                               |
-| Domains panel                        | none in v6                          | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No domains yet |
-
-**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill
-stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show
-the unavailable band under the one Try again alert, and Recents stays on screen because it is local.
-
-First access reads only the lists that have a source: with `domains` passed as `null`, an account
-whose workloads, applications and recents are all empty opens the first-access screen.
+`recents` is the app's own record of what the person opened, so it stays on screen while the usage
+band and the remote panels show the unavailable band under the one Try again alert. With `domains`
+passed as `null`, an account whose workloads, applications and recents are all empty opens the
+first-access screen.
 
 ## Do
 

@@ -25,11 +25,11 @@ The view-table controls row (`view/view-table`): one `CollectionControls` bound 
 
 ### C. Team table — `Card`, `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `Avatar`, `useCollection` (required)
 
-`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All Permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
+`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
 
 ### D. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the team: Edit and Duplicate, then Delete in its own group. Edit and Duplicate emit `row-action` for the page to open the team or copy it. Delete asks in a `ConfirmDialog` that says how many members lose what the team grants, then removes the row and emits `delete`.
+`TableCellActions` named after the team: Edit and Duplicate, then Delete in its own group. Edit and Duplicate emit `row-action` for the page to open the team or copy it. Delete asks in a `ConfirmDialog` that says how many members lose what the team grants, then emits `delete`. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 ### E. No match and empty — `ListState`, `EmptyState` (required)
 
@@ -70,29 +70,45 @@ The list takes its teams through props and emits every action; it fetches nothin
 - CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
 - EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, the page says `Team not found` and links back to the list), `users` (`EditTeamUser[]`, the account users Add member lists; left out, there is nobody to add), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
-| Prop      | Type                    | What it does                                                                                                                                                                                                                                                                          |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `teams`   | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                          |
-| `loading` | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins.                                                                                                                                                              |
-| `error`   | `ResourceErrorInput`    | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `labels`  | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                                                                                |
+| Prop          | Type                    | What it does                                                                                                                                                                                                                                                                          |
+| ------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `teams`       | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                          |
+| `loading`     | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins.                                                                                                                                                              |
+| `error`       | `ResourceErrorInput`    | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `deleting`    | `boolean`               | The delete request is in flight: the dialog stays open and Delete team spins; when it ends with no `deleteError`, the dialog closes.                                                                                                                                                  |
+| `deleteError` | `string`                | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
+| `labels`      | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                                                                                |
 
-| Event        | Payload                    | When                                                                     |
-| ------------ | -------------------------- | ------------------------------------------------------------------------ |
-| `refresh`    | `(event)`                  | Refresh.                                                                 |
-| `retry`      | `(event)`                  | Try again in the error alert.                                            |
-| `row-action` | `(event, { value, team })` | Edit or Duplicate in the row menu.                                       |
-| `delete`     | `(event, team)`            | The delete dialog was confirmed; the row is already gone from the table. |
+| Event        | Payload                    | When                                                                       |
+| ------------ | -------------------------- | -------------------------------------------------------------------------- |
+| `refresh`    | `(event)`                  | Refresh.                                                                   |
+| `retry`      | `(event)`                  | Try again in the error alert.                                              |
+| `row-action` | `(event, { value, team })` | Edit or Duplicate in the row menu.                                         |
+| `delete`     | `(event, team)`            | The delete dialog was confirmed; the row stays until your page removes it. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
-  import { useTeams } from '@/api'
-  import AccountTeamPermissions from './account-team-permissions.vue'
+  import { ref } from 'vue'
+  import { deleteTeam, useTeams } from '@/api'
+  import AccountTeamPermissions, { type TeamPermissionsTeam } from './account-team-permissions.vue'
 
   const { data, pending, error, refresh } = useTeams()
   const loadError = 'The teams could not be loaded. Nothing was changed; try again.'
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, team: TeamPermissionsTeam) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await deleteTeam(team.id)
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete the team. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -102,6 +118,9 @@ To go live, render the block from a page that owns the request and pass what it 
     :error="error ? loadError : ''"
     @refresh="refresh"
     @retry="refresh"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @delete="onDelete"
   />
 </template>
 ```
@@ -126,7 +145,7 @@ Then delete `sample.ts`; the page never imports it.
 
 - **Translate or reword through `labels`:** every string lives in `lib/team-permissions-copy.ts`; pass `labels` with any key (`{ createTeam: 'Criar time' }`) to replace it. The create and edit pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) take the same `labels`.
 - **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
-- **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All Permissions`.
+- **Permissions:** `View <what>`, `Edit <what>`: a product or resource name keeps its capitals (`Edit Domains`, `View Object Storage`), an area is lowercase (`Edit billing`, `View logs`); the whole set reads `All permissions`. The table, the matrix and any toast use the same label (`skills/azion-ui-microcopy`, Permission labels).
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
 - **Errors:** `This field is required.` under Name; `Select at least one permission.` above the matrix.
 - **Edit:** the page title is `Edit team`, the save button `Save`; `Team "Developers" updated.` after saving.
@@ -137,7 +156,7 @@ Then delete `sample.ts`; the page never imports it.
 ## Accessibility
 
 - The matrix is a `Table` (role `table`) named by its `aria-label`, with column headers Resource, View and Edit and one row group per area whose first row holds the area's checkbox.
-- Each matrix checkbox is named `View <Resource>` or `Edit <Resource>`; the area checkbox is named by its label and reports mixed when partly checked.
+- Each matrix checkbox is named by the label of its permission (`Edit Domains`, `View logs`); the area checkbox is named by its label and reports mixed when partly checked.
 - After a failed save, focus moves to the name field or to the permissions filter.
 - Members are a list named `Members`; after Remove, focus moves to the next member's Remove button, or to Add member when the list is empty.
 - The filter is named Filter teams; Refresh and Download CSV carry an accessible name and a tooltip.

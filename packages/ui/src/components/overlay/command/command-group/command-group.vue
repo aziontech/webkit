@@ -9,10 +9,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
-
   export interface CommandGroupProps {
     /** Section label rendered above the items. Omit for an unlabeled group. */
     label?: string
@@ -21,6 +17,10 @@
   const props = withDefaults(defineProps<CommandGroupProps>(), {
     label: ''
   })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
   const ctx = useCommandContext()

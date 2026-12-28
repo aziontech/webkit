@@ -10,10 +10,6 @@
     inheritAttrs: false
   })
 
-  defineSlots<{
-    default(): unknown
-  }>()
-
   export interface PanelProps {
     /** Max width of the panel shell. */
     size?: PanelSize
@@ -25,6 +21,10 @@
     size: 'medium',
     sizeAtMd: false
   })
+
+  defineSlots<{
+    default(): unknown
+  }>()
 
   const attrs = useAttrs()
 

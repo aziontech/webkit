@@ -15,6 +15,16 @@
 
   defineOptions({ name: 'DataTableRows' })
 
+  type DataTableCell = ReturnType<DataTableRow['getVisibleCells']>[number]
+
+  interface RowEntry {
+    row: DataTableRow
+    canSelect: boolean
+    canExpand: boolean
+    expanded: boolean
+    cells: { id: string; column: DataTableCell['column']; value: unknown }[]
+  }
+
   const DATA_ROW_CLASS =
     'relative transition-opacity duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none after:pointer-events-none after:absolute after:inset-0 after:z-20 ' +
@@ -78,16 +88,6 @@
     onPointerup: onHandlePointerup,
     onPointercancel: onHandlePointercancel
   } = reorder
-
-  type DataTableCell = ReturnType<DataTableRow['getVisibleCells']>[number]
-
-  interface RowEntry {
-    row: DataTableRow
-    canSelect: boolean
-    canExpand: boolean
-    expanded: boolean
-    cells: { id: string; column: DataTableCell['column']; value: unknown }[]
-  }
 
   const rowEntries = computed<RowEntry[]>(() =>
     renderedRows.value.map((row) => ({

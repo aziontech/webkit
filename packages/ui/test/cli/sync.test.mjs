@@ -202,35 +202,34 @@ test('planSync: an unstamped byte-identical copy (docs-repo case) is stamped wit
   }
 })
 
-test('planSync: an orphaned bundle file (marker source no longer in the bundle) is reported, never deleted', () => {
+test('sync deletes a retired file nobody edited and keeps an edited one', () => {
   const project = makeProject()
   const templatesDir = makeTemplatesDir()
   try {
     applyPlan(project, planSync(project, { templatesDir, version: VERSION }).actions)
+    const retired = (name) => {
+      const path = join(project, `.agents/rules/azion-ui-${name}.md`)
+      writeFileSync(
+        path,
+        stamp('# Rule: retired\n\nNo longer shipped.\n', {
+          source: `rules/azion-ui-${name}.md`,
+          version: VERSION
+        })
+      )
+      return path
+    }
+    const pristine = retired('retired')
+    const edited = retired('edited')
+    writeFileSync(edited, `${readFileSync(edited, 'utf8')}\nOur own line.\n`)
 
-    const orphanPath = join(project, '.agents/rules/azion-ui-retired.md')
-    writeFileSync(
-      orphanPath,
-      stamp('# Rule: retired\n\nNo longer shipped.\n', {
-        source: 'rules/azion-ui-retired.md',
-        version: VERSION
-      })
-    )
-
-    const plan = planSync(project, { templatesDir, version: VERSION })
-    const orphan = plan.entries.find((e) => e.rel === 'rules/azion-ui-retired.md')
-    assert.ok(orphan, 'orphan file must be reported as an entry')
-    assert.equal(orphan.state, 'orphan')
-    assert.equal(orphan.action.type, 'report')
-    assert.equal(plan.drift, true, 'an orphan counts as drift')
+    const plan = planSync(project, { templatesDir, version: VERSION, force: true })
+    assert.equal(entryFor(plan, 'rules/azion-ui-retired.md').state, 'retired')
+    assert.equal(entryFor(plan, 'rules/azion-ui-edited.md').state, 'orphan')
+    assert.equal(plan.drift, true)
 
     applyPlan(project, plan.actions)
-    assert.ok(existsSync(orphanPath), 'sync must never delete an orphan file')
-    assert.equal(
-      readFileSync(orphanPath, 'utf8'),
-      readFileSync(orphanPath, 'utf8'),
-      'orphan content must be untouched'
-    )
+    assert.equal(existsSync(pristine), false)
+    assert.match(readFileSync(edited, 'utf8'), /Our own line/)
   } finally {
     rmSync(project, { recursive: true, force: true })
     rmSync(templatesDir, { recursive: true, force: true })
@@ -463,16 +462,16 @@ test('planSync reads the repo-root layout (agents/, fragments/AGENTS.md)', () =>
   }
 })
 
-test('doctor and sync say to delete a file Azion UI no longer ships, and doctor passes once it is gone', () => {
+test('doctor and sync say to delete an edited file Azion UI no longer ships, and doctor passes once it is gone', () => {
   const project = makeProject()
   const bundleOf = () => planDoctor(project).find((c) => c.check === 'agent files')
   try {
     applyPlan(project, planInit(project, {}))
     const orphanPath = join(project, '.agents/rules/azion-ui-retired.md')
-    const content = stamp('# Rule: retired\n', {
+    const content = `${stamp('# Rule: retired\n', {
       source: 'rules/azion-ui-retired.md',
       version: VERSION
-    })
+    })}\nOur own line.\n`
     writeFileSync(orphanPath, content)
 
     const orphaned = bundleOf()

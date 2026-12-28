@@ -9,6 +9,11 @@
   import type { LogViewerLine, LogViewerLineLevel } from './injection-key'
   import { lineLevel, LogViewerInjectionKey } from './injection-key'
 
+  defineOptions({
+    name: 'LogViewer',
+    inheritAttrs: false
+  })
+
   export type {
     LogViewerLine,
     LogViewerLineLevel,
@@ -17,11 +22,6 @@
     LogViewerStepStatus,
     LogViewerStepsView
   } from './injection-key'
-
-  defineOptions({
-    name: 'LogViewer',
-    inheritAttrs: false
-  })
 
   export interface LogViewerProps {
     /** Log entries (filtered in LogViewerContent by search and level). */

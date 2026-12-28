@@ -33,7 +33,7 @@ export async function expectNoAxeViolations(page: Page, scope: Locator) {
       }
     ).axe
     const result = await axe.run(element, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
     })
     return result.violations.map(
       (violation) =>

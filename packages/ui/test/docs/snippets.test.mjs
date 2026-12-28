@@ -51,7 +51,6 @@ export const DOC_FILES = [
   'packages/icons/README.md',
   'packages/ui/MIGRATION_V6.md',
   'packages/ui/docs/GUIDELINES.md',
-  'packages/ui/docs/STYLEGUIDE.md',
   'packages/ui/docs/toolkit',
   'skills',
   'rules',

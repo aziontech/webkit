@@ -7,14 +7,14 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import InputFrame from '../input/parts/input-frame'
 
-  export type PasswordInputAutocomplete = 'current-password' | 'new-password' | 'off'
-
-  export type PasswordInputSize = 'medium' | 'large'
-
   defineOptions({
     name: 'PasswordInput',
     inheritAttrs: false
   })
+
+  export type PasswordInputAutocomplete = 'current-password' | 'new-password' | 'off'
+
+  export type PasswordInputSize = 'medium' | 'large'
 
   export interface PasswordInputProps {
     /** Placeholder shown when the field is empty. */
@@ -38,6 +38,7 @@
     /** Size token; affects height only. Heights: medium=32px, large=40px. */
     size?: PasswordInputSize
   }
+
   const props = withDefaults(defineProps<PasswordInputProps>(), {
     placeholder: '',
     maxLength: undefined,
@@ -93,11 +94,6 @@
     visible.value = !visible.value
   }
 
-  defineExpose({
-    /** Moves focus to the native field. */
-    focus: (): void => inputEl.value?.focus()
-  })
-
   const ROOT_CLASS =
     'group gap-(--spacing-xs) ps-(--spacing-sm) pe-(--spacing-xs) [[data-slot=input-group]>&]:border-0'
 
@@ -109,6 +105,11 @@
     'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled) ' +
     'read-only:cursor-default placeholder-shown:text-ellipsis ' +
     'transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
+
+  defineExpose({
+    /** Moves focus to the native field. */
+    focus: (): void => inputEl.value?.focus()
+  })
 </script>
 
 <template>

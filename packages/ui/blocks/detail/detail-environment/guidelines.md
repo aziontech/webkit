@@ -156,20 +156,18 @@ Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 
 The settings draft registers with the shared leave guard: install it once with `installLeaveGuard(router)` and every route change asks while the settings hold edits. The page also exposes `confirmLeave()`, which asks with the same dialog and resolves `true` when the page may be left, for an app that runs its own guard: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
 
-## Live on API v6
+### When a value is missing
 
-Not pinned yet: the console review names no environment path in the v6 contract, so no request here is tied to an endpoint. When one is pinned, map it like this and keep the page as it is:
+| Block field              | What to pass                      | What the page shows                             |
+| ------------------------ | --------------------------------- | ----------------------------------------------- |
+| `environment`            | nothing, or set `notFound`        | the Not found state                             |
+| `deploymentSetting`      | `null`                            | the summary says None                           |
+| `deployments`, `domains` | only the rows of this environment | the rows as they are: the block filters nothing |
 
-| Block                                                               | API v6         | When the API has no such field                                                                                                                                     |
-| ------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `environment`                                                       | not pinned yet | Required; render `notFound` on a 404.                                                                                                                              |
-| `deploymentPolicy`, `robotsPolicy`, `ipAllowlist`, `branchTracking` | not pinned yet | Use the create-drawer's values (`single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`, `branch_starts_with`, `branch_ends_with`). |
-| `deploymentSetting`                                                 | not pinned yet | Pass `null` and the summary says None.                                                                                                                             |
-| `deployments`                                                       | not pinned yet | Query the deployments list filtered by environment; the block takes the result as is.                                                                              |
-| `domains`                                                           | not pinned yet | Query the domains filtered by environment, or by the workload's routes to it.                                                                                      |
-| `save`, `delete`                                                    | not pinned yet | Send `values` as one update; send the delete by ID.                                                                                                                |
-
-The API has no environment path and no environment filter on deployments and domains yet; the page keeps every band.
+`deploymentPolicy`, `robotsPolicy` and `branchTracking` take the values of the create drawer:
+`single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`,
+`branch_starts_with`, `branch_ends_with`. `save` carries every value of the form, so send them as one
+update.
 
 ## Do
 

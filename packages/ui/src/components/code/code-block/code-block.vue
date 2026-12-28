@@ -16,6 +16,11 @@
   import CodeBlockLines from './parts/code-block-lines.vue'
   import CodeBlockTabs from './parts/code-block-tabs.vue'
 
+  defineOptions({
+    name: 'CodeBlock',
+    inheritAttrs: false
+  })
+
   export type { CodeBlockLineChange }
 
   export type CodeBlockType = 'code' | 'output'
@@ -37,11 +42,6 @@
     lineChanges?: CodeBlockLineChange[]
     original?: string
   }
-
-  defineOptions({
-    name: 'CodeBlock',
-    inheritAttrs: false
-  })
 
   export interface CodeBlockProps {
     /** Tab definitions with label, value, code, and optional language, filename, diff, or highlight metadata. */

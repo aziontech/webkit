@@ -44,7 +44,7 @@ Definition shows a Columns heading with an Add column `Button`, over a flush `Ca
 
 ### F. Query history — `Sidebar`, `Input`, `DropdownMenu` (required)
 
-On Editor the start `Sidebar` is named Query history, with a Search queries `Input` and one row per past query showing the statement on one line. Each row has an `Actions for <query>` `DropdownMenu` with Run query and Delete query. A search that matches nothing shows a `ListState` no-match state with Clear search; No queries yet is only for an empty history. Below `md`, picking a query or running it from its menu closes the panel, so the statement and its results are in view.
+On Editor the start `Sidebar` is named Query history, with a Search queries `Input` and one row per past query showing the statement on one line. Each row has an `Actions for <query>` `DropdownMenu` with Run query and Delete query. Delete query asks first in a small `ConfirmDialog`, because the statement cannot be brought back; the entry stays until your page removes it from `history`. A search that matches nothing shows a `ListState` no-match state with Clear search; No queries yet is only for an empty history. Below `md`, picking a query or running it from its menu closes the panel, so the statement and its results are in view.
 
 ### G. Editor — `Button`, `CodeEditor` (required)
 
@@ -60,7 +60,7 @@ Templates opens a large right `Drawer` titled SQL quick templates with a one-lin
 
 ### J. Bulk row delete — `SelectionBar`, `Button`, `ConfirmDialog` (optional)
 
-On a narrow table (below `--container-sm`) the row Delete column is `narrow: false`: no frozen column covers half of a data column while the grid scrolls sideways, and a phone deletes rows through the selection bar. With rows selected, a `SelectionBar` docks at the bottom of the Data pane on the inverted surface: `2 selected`, Clear selection, and an outlined `Delete 2 rows` `Button` at its end. The toolbar never moves, so a second tap meant for Sort cannot land on Delete; Clear selection returns focus to the grid's header checkbox. TableData opens with two rows selected (`defaultSelectedKeys`). Delete N rows asks first in a small `ConfirmDialog` naming the count and the table; confirming removes the rows from the table and emits `delete-rows`; the page sends the request and raises the success toast `2 rows deleted from events.` whose action fits the rows, Undo, which puts them back. Deleting rows is not a deploy: never View deployments, Edit or Redeploy.
+On a narrow table (below `--container-sm`) the row Delete column is `narrow: false`: no frozen column covers half of a data column while the grid scrolls sideways, and a phone deletes rows through the selection bar. With rows selected, a `SelectionBar` docks at the bottom of the Data pane on the inverted surface: `2 selected`, Clear selection, and an outlined `Delete 2 rows` `Button` at its end. The toolbar never moves, so a second tap meant for Sort cannot land on Delete; Clear selection returns focus to the grid's header checkbox. TableData opens with two rows selected (`defaultSelectedKeys`). Delete N rows asks first in a small `ConfirmDialog` naming the count and the table; confirming emits `delete-rows` and the rows stay. The dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or your page takes the rows out of its data, and shows `deleteError` in a danger `Alert` so the person can try again. Every delete in the block works this way: a table, rows and a query. Once the server confirms, the page raises the success toast `2 rows deleted from events.` whose action fits the rows, Undo, which puts them back. Deleting rows is not a deploy: never View deployments, Edit or Redeploy.
 
 ### K. Create database page — `Input`, `Button` (optional)
 
@@ -107,6 +107,8 @@ The block takes its records through props and emits every action; it fetches not
 | `insertRowDisabledReason`   | `string`                    | Why inserting a row is unavailable; set, Insert and Insert row stay focusable, disabled, with this text as their reason.                             |
 | `importCsvDisabledReason`   | `string`                    | Why importing a CSV file is unavailable; set, Import data from CSV is disabled with this text as its reason and a dropped file is ignored.           |
 | `addColumnDisabledReason`   | `string`                    | Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason.                                         |
+| `deleting`                  | `boolean`                   | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                      |
+| `deleteError`               | `string`                    | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                   |
 | `labels`                    | `QueryEditorLabels`         | Copy that replaces the English defaults, key by key.                                                                                                 |
 
 | Event              | Payload                    | When                                                                                 |
@@ -120,20 +122,34 @@ The block takes its records through props and emits every action; it fetches not
 | `insert-row`       | `(event, table)`           | Insert, or Insert row on an empty table.                                             |
 | `import-csv`       | `(event, table)`           | Import data from CSV on an empty table.                                              |
 | `add-column`       | `(event, table)`           | Add column in the Definition view.                                                   |
-| `delete-rows`      | `(event, { table, rows })` | A confirmed Delete row or Delete N rows; the rows are already gone from the table.   |
-| `delete-query`     | `(event, entry)`           | Delete query in a history row's menu; the entry is already gone.                     |
+| `delete-rows`      | `(event, { table, rows })` | A confirmed Delete row or Delete N rows; the rows stay until your page removes them. |
+| `delete-query`     | `(event, entry)`           | A confirmed Delete query; the entry stays until your page removes it.                |
 | `download-results` | `(event, result)`          | Download results.                                                                    |
 
 To go live, render the block from a page that owns the database and the query runner:
 
 ```vue
 <script setup lang="ts">
-  import { useDatabaseTables, useQueryRunner } from '@/api'
+  import { ref } from 'vue'
+  import { deleteQuery, deleteRows, deleteTable, useDatabaseTables, useQueryRunner } from '@/api'
   import ViewQueryEditor from './view-query-editor.vue'
 
   const { tables, pending, error, refresh } = useDatabaseTables()
   const { history, run, running, result } = useQueryRunner()
   const loadError = "Could not load the tables. Check your connection and retry."
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (request: Promise<void>) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await request
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete it. Nothing was changed; try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -146,49 +162,30 @@ To go live, render the block from a page that owns the database and the query ru
     :error="error ? loadError : ''"
     @run="(_event, sql) => run(sql)"
     @refresh-tables="refresh"
+    :deleting="deleting"
+    :delete-error="deleteError"
     @retry="refresh"
+    @delete-table="(_event, table) => onDelete(deleteTable(table))"
+    @delete-rows="(_event, { table, rows }) => onDelete(deleteRows(table, rows))"
+    @delete-query="(_event, entry) => onDelete(deleteQuery(entry))"
   />
 </template>
 ```
 
 Then you may delete `sample.ts` with the variants: the page imports neither.
 
-## Live on API v6
+### When a value is missing
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one
-against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+| Block field                                           | When there is none                                |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| `QueryEditorColumn` (`type`, `primaryKey`, `notNull`) | the column shows its name with no type or key     |
+| `QueryEditorTable.rows`                               | the rows table shows its loading and error states |
+| `history` (`QueryEditorHistoryEntry`)                 | the app keeps it, per database and person         |
 
-API v6 has one operation for a database: `POST .../databases/{id}/query`, which runs a statement.
-It has no tables listing, so every table, column and row the block shows comes from a statement
-the page runs through that same endpoint.
-
-| Prop / event                                             | API v6 (per the review)                                                         | Method                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------- |
-| `run`                                                    | the statement in the editor                                                     | `POST .../databases/{id}/query` |
-| `result`                                                 | the answer of the last `run`                                                    | from `run`                      |
-| `tables`                                                 | a statement against the schema catalog the database exposes, then one per table | `POST .../databases/{id}/query` |
-| `refresh-tables`                                         | the schema statement again                                                      | `POST`                          |
-| `refresh`, `retry`                                       | the open table's rows statement again                                           | `POST`                          |
-| `delete-table`                                           | a `DROP TABLE` statement                                                        | `POST`                          |
-| `delete-rows`                                            | a `DELETE` statement with the rows' keys                                        | `POST`                          |
-| `insert-row`, `add-column`, `import-csv`, `create-table` | open their forms; the statement they build                                      | `POST`                          |
-| `history`                                                | none: the queries the person ran, kept by the app                               | local only                      |
-| `delete-query`                                           | removes the entry from the app's own history                                    | local only                      |
-| `download-results`                                       | writes the result the page already holds                                        | none                            |
-
-| Block field                                                   | Source                                      | When there is no source                                                   |
-| ------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
-| `QueryEditorTable.name`, `id`                                 | the schema catalog statement                | see "Database tables" below                                               |
-| `QueryEditorColumn` (`name`, `type`, `primaryKey`, `notNull`) | the schema catalog statement for the table  | a column the catalog does not describe shows its name with no type or key |
-| `QueryEditorTable.rows`                                       | a `SELECT` on the table, one page at a time | the rows table shows its loading and error states                         |
-| `QueryEditorHistoryEntry`                                     | none in v6                                  | local only: the app keeps it per database and person                      |
-
-**No v6 source: database tables.** v6 lists no tables. When the database answers the schema
-catalog statement, the side panel lists what it returns. When it does not, the Tables tab has no
-honest source: pass `tables-unavailable-reason` (TablesUnavailable) so the tab says the tables
-are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and
-its history work at once. Do not pass `[]` as if the database were empty, because No tables yet
-and Create table would claim a fact the page does not know.
+When the app cannot list the tables of the database, pass `tables-unavailable-reason`
+(TablesUnavailable) so the Tables tab says they are not available, and open the page on the Editor tab
+(`v-model:tab="editor"`) so the editor and its history work at once. Do not pass `[]` as if the
+database were empty: No tables yet and Create table would claim a fact the page does not know.
 
 ## Do
 

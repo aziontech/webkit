@@ -1763,6 +1763,7 @@ export const ptBR: Messages = {
     taskComplete: 'Concluída',
     taskCurrent: 'Tarefa atual',
     taskNotStarted: 'Não iniciada',
+    stepElsewhere: 'Esta etapa está em outra página.',
     progress: '{complete} de {total} concluídas',
     hotspotLabel: 'Etapa do tutorial: {title}',
     hotspotStepOf: 'Etapa {current} de {total}',

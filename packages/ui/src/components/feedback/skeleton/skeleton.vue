@@ -1,13 +1,13 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  /** Geometry of the placeholder. */
-  export type SkeletonVariant = 'rectangle' | 'circle'
-
   defineOptions({
     name: 'Skeleton',
     inheritAttrs: false
   })
+
+  /** Geometry of the placeholder. */
+  export type SkeletonVariant = 'rectangle' | 'circle'
 
   export interface SkeletonProps {
     /** Geometry: a rounded rectangular block (`rectangle`) or a circle. */

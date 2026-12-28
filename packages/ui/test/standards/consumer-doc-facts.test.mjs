@@ -79,9 +79,9 @@ test('a block the docs add with the CLI resolves, variant included', () => {
   assert.equal(unresolvedBlocks(`${add} --variant RepositoriesLoading`).length, 0)
 })
 
-test('the naming rule lists every block group', () => {
-  const rule = docs.find(({ file }) => file === 'rules/azion-ui-naming.md').text
-  const section = rule.slice(rule.indexOf('\n## Blocks'), rule.indexOf('\n## Naming your own'))
+test('the imports rule lists every block group', () => {
+  const rule = docs.find(({ file }) => file === 'rules/azion-ui-imports.md').text
+  const section = rule.slice(rule.indexOf('\n## Blocks'), rule.indexOf('\n## Old, deprecated'))
   const groups = readdirSync(join(PKG, 'blocks'), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)

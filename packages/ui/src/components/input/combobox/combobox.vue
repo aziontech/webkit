@@ -22,9 +22,9 @@
   import ComboboxSections from './parts/combobox-sections.vue'
   import type { ComboboxOption, ComboboxOptionRender, ComboboxSize } from './types'
 
-  export type { ComboboxOption, ComboboxSize } from './types'
-
   defineOptions({ name: 'Combobox', inheritAttrs: false })
+
+  export type { ComboboxOption, ComboboxSize } from './types'
 
   export interface ComboboxProps {
     /** Suggestions: `{ value, label?, description?, group?, disabled? }`. */
@@ -64,6 +64,7 @@
     /** Initial open state of the list when uncontrolled (v-model:open unbound). */
     defaultOpen?: boolean
   }
+
   const props = withDefaults(defineProps<ComboboxProps>(), {
     options: () => [],
     placeholder: '',
@@ -85,15 +86,15 @@
     defaultOpen: false
   })
 
-  const model = defineModel<string>({ default: '' })
-  /** Whether the list is open (v-model:open); omit for uncontrolled, seeded by defaultOpen. The list shows while open and it has rows or a list state to show. */
-  const openModel = defineModel<boolean>('open', { default: undefined as never })
-
   const emit = defineEmits<{
     search: [text: string]
     create: [event: MouseEvent | KeyboardEvent | FocusEvent, value: string]
     retry: [event: MouseEvent]
   }>()
+
+  const model = defineModel<string>({ default: '' })
+  /** Whether the list is open (v-model:open); omit for uncontrolled, seeded by defaultOpen. The list shows while open and it has rows or a list state to show. */
+  const openModel = defineModel<boolean>('open', { default: undefined as never })
 
   const slots = defineSlots<{
     /** Replaces the content of one option row. */

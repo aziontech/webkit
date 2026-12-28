@@ -199,8 +199,6 @@
     expandEl
   })
 
-  defineExpose({ measure })
-
   const isCollapsed = computed(() => collapsed.value && railEnabled.value && !resizing.value)
 
   const panelState = computed(() => {
@@ -230,6 +228,8 @@
     footerSlotClass,
     scrollClass
   } = useSidebarClasses({ mode, rail, resizable: () => props.resizable, attrs, slots })
+
+  defineExpose({ measure })
 </script>
 
 <template>

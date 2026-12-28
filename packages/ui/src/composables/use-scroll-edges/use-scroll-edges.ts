@@ -88,6 +88,13 @@ const frozenStartReach = (el: HTMLElement, columns: string): number => {
   return Math.round(reach)
 }
 
+const revealFocus = (event: FocusEvent): void => {
+  const target = event.target
+  if (!(target instanceof HTMLElement) || target === event.currentTarget) return
+  if (!target.matches(':focus-visible') || target.closest('[data-frozen]')) return
+  target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
 export function useScrollEdges(
   scroller: MaybeRefOrGetter<HTMLElement | null | undefined>,
   options: UseScrollEdgesOptions = {}
@@ -98,6 +105,7 @@ export function useScrollEdges(
   const startInset = ref<number>(0)
   let observer: ResizeObserver | null = null
   let frame = 0
+  let listened: HTMLElement | null = null
 
   const measureColumns = (): void => {
     frame = 0
@@ -131,6 +139,10 @@ export function useScrollEdges(
     void nextTick(() => {
       measureAll()
       const el = toValue(scroller)
+      if (el && options.columns) {
+        listened = el
+        el.addEventListener('focusin', revealFocus)
+      }
       if (!el || typeof ResizeObserver === 'undefined') return
       observer = new ResizeObserver(measureAll)
       observer.observe(el)
@@ -140,6 +152,8 @@ export function useScrollEdges(
   onScopeDispose(() => {
     observer?.disconnect()
     observer = null
+    listened?.removeEventListener('focusin', revealFocus)
+    listened = null
     if (frame) cancelAnimationFrame(frame)
     frame = 0
   })

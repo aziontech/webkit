@@ -24,12 +24,12 @@
     select: [event: MouseEvent | KeyboardEvent, option: PromptInputMenuOption]
   }>()
 
+  const activeIndex = defineModel<number>('activeIndex', { required: true })
+
   defineSlots<{
     /** Leading glyph of one option; falls back to its icon. */
     leading(props: { option: PromptInputMenuOption }): unknown
   }>()
-
-  const activeIndex = defineModel<number>('activeIndex', { required: true })
 
   const menuEl = ref<HTMLElement | null>(null)
   const side = ref<'top' | 'bottom'>('top')

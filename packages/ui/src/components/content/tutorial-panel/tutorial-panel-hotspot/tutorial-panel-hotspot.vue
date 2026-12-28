@@ -83,15 +83,27 @@
     bodyEl.value?.closest<globalThis.HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
   }
 
+  const focusIsParked = (): boolean => {
+    const focused = document.activeElement
+    return (
+      !focused ||
+      focused === document.body ||
+      focused.matches('[data-slot="tutorial-step"][aria-current="step"]')
+    )
+  }
+
   watch(
     () => context?.focusRequest.value,
     () => {
-      if (isOpen.value) reveal()
+      if (isOpen.value && context?.claimFocus()) reveal()
     },
     { flush: 'post' }
   )
 
-  onMounted(() => context?.registerHotspot(props.hotspotId))
+  onMounted(() => {
+    context?.registerHotspot(props.hotspotId)
+    if (isOpen.value && focusIsParked() && context?.claimFocus()) reveal()
+  })
   onBeforeUnmount(() => context?.unregisterHotspot(props.hotspotId))
 
   const ROOT_CLASS =

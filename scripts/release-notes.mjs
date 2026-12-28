@@ -1,14 +1,25 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import {
+  changelogWithNotes,
+  isNoteFile,
+  mergeNotes,
+  noteProblems,
+  NOTES_DIR,
+  pageBody,
+  pageDate,
+  parseNote,
+  RELEASES_DIR
+} from './lib/release-note-files.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-export const RELEASES_DIR = 'apps/docs/content/releases'
 export const MODEL = 'claude-opus-5-5'
 export const REPOSITORY = 'aziontech/webkit'
 export const NOTHING_CHANGED =
@@ -204,6 +215,8 @@ export function readCommits(previous, current, run = git) {
   return parseLog(log)
 }
 
+const NO_NOTE = /^[\s*-]*Release-note:[ \t]*none\b/im
+
 async function fetchPullRequest(number, token, repository) {
   const response = await fetch(`https://api.github.com/repos/${repository}/pulls/${number}`, {
     headers: {
@@ -233,6 +246,7 @@ export async function collectChanges(commits, sources, options = {}) {
         body = pr.body || body
       }
     }
+    if (NO_NOTE.test(commit.body) || NO_NOTE.test(body)) continue
     changes.push({
       type: parsed.type,
       breaking: parsed.breaking || /^BREAKING[ -]CHANGE:/m.test(body),
@@ -293,7 +307,8 @@ export const releasePath = (version, root = ROOT) => join(root, RELEASES_DIR, `$
 
 export function writeRelease({ version, date, notes }, root = ROOT, { force = false } = {}) {
   const file = releasePath(version, root)
-  if (existsSync(file) && !force) throw new Error(alreadyWritten(version))
+  if (existsSync(file) && !force && pageDate(readFileSync(file, 'utf8')))
+    throw new Error(alreadyWritten(version))
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, releaseFile({ version, date, notes }))
   return file
@@ -378,39 +393,98 @@ export async function generateNotes({ version, previous, changes }, write) {
   return write({ system: SYSTEM_PROMPT, prompt })
 }
 
+export function readNotesAt(tag, run = git) {
+  return run(['ls-tree', '-r', '--name-only', tag, '--', `${NOTES_DIR}/`])
+    .split('\n')
+    .filter(isNoteFile)
+    .map((file) => parseNote(run(['show', `${tag}:${file}`]), file))
+}
+
+function draftAt(tag, version, run = git) {
+  const path = `${RELEASES_DIR}/${version}.md`
+  return run(['ls-tree', '--name-only', tag, '--', path]).trim()
+    ? run(['show', `${tag}:${path}`])
+    : ''
+}
+
+export function releaseFromNotes({ version, date, notes, tagged = '' }, root = ROOT) {
+  const problems = notes.flatMap(noteProblems)
+  if (problems.length) throw new Error(`release-notes: ${problems.join('\n')}`)
+  const page = releasePath(version, root)
+  const current = existsSync(page) ? readFileSync(page, 'utf8') : ''
+  const draft = [current, tagged].find((source) => source && !pageDate(source))
+  const ahead = draft ? pageBody(draft) : ''
+  if (!notes.length && !ahead) return null
+  const body = mergeNotes(ahead, notes)
+  writeRelease({ version, date, notes: body }, root, { force: true })
+  const written = [`${RELEASES_DIR}/${version}.md`]
+  const changelog = join(root, 'CHANGELOG.md')
+  if (existsSync(changelog)) {
+    const before = readFileSync(changelog, 'utf8')
+    const after = changelogWithNotes(before, version, body)
+    if (after !== before) {
+      writeFileSync(changelog, after)
+      written.push('CHANGELOG.md')
+    }
+  }
+  for (const note of notes) rmSync(join(root, note.file), { force: true })
+  return { written, removed: notes.map((note) => note.file) }
+}
+
 export function parseArgs(argv) {
+  const removed = argv.find((arg) => arg.startsWith('--removed='))?.slice('--removed='.length)
   const positional = argv.filter((arg) => !arg.startsWith('--'))
   return {
     version: positional[0],
     previous: positional[1],
     force: argv.includes('--force'),
-    claudeCode: argv.includes('--claude-code')
+    claudeCode: argv.includes('--claude-code'),
+    ...(removed ? { removed } : {})
   }
+}
+
+const NO_KEY =
+  'release-notes: this release has no release-notes/ file, and ANTHROPIC_API_KEY is not set. Claude writes the notes from the pull requests then; set the key (a repository secret in CI), or run with --claude-code on a machine signed in to Claude Code.'
+
+export async function writer(args, env) {
+  if (args.claudeCode) return (request) => askClaudeCode(request)
+  if (!env.ANTHROPIC_API_KEY)
+    return () => {
+      throw new Error(NO_KEY)
+    }
+  const Anthropic = await loadAnthropic()
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
+  return (request) => askClaude(request, client)
 }
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
   const args = parseArgs(argv)
-  if (!env.ANTHROPIC_API_KEY && !args.claudeCode)
-    throw new Error(
-      'release-notes: ANTHROPIC_API_KEY is not set. The notes are written by Claude; set the key (a repository secret in CI), or run with --claude-code on a machine signed in to Claude Code.'
-    )
   const tags = git(['tag', '--list']).split('\n').filter(Boolean)
   const { current, previous } = pickRange(tags, args.version, args.previous)
   const version = current.replace(/^v/, '').replace(/^@aziontech\/(ui|webkit)@/, '')
-  if (existsSync(releasePath(version)) && !args.force) throw new Error(alreadyWritten(version))
+  const page = releasePath(version)
+  if (existsSync(page) && pageDate(readFileSync(page, 'utf8')) && !args.force)
+    throw new Error(alreadyWritten(version))
   const date = git(['log', '-1', '--format=%cs', current]).trim()
+  const collected = releaseFromNotes({
+    version,
+    date,
+    notes: readNotesAt(current),
+    tagged: draftAt(current, version)
+  })
+  if (collected) {
+    if (args.removed) writeFileSync(args.removed, collected.removed.map((f) => `${f}\n`).join(''))
+    console.log(
+      `release-notes: ${version}, wrote ${collected.written.join(' and ')} from ${collected.removed.length} note(s)`
+    )
+    return
+  }
   const commits = readCommits(previous, current)
   const changes = await collectChanges(commits, readSources(), {
     token: env.GITHUB_TOKEN,
     repository: env.GITHUB_REPOSITORY || REPOSITORY
   })
-  const write = args.claudeCode
-    ? (request) => askClaudeCode(request)
-    : await (async () => {
-        const Anthropic = await loadAnthropic()
-        const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
-        return (request) => askClaude(request, client)
-      })()
+  const write = await writer(args, env)
   const notes = await generateNotes({ version, previous, changes }, write)
   const file = writeRelease({ version, date, notes }, ROOT, { force: args.force })
   console.log(

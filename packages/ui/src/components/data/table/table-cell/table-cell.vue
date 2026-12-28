@@ -1,15 +1,15 @@
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-  export type TableCellType = 'default' | 'checkbox' | 'action'
-  export type TableCellAlign = 'start' | 'center' | 'end'
-  export type TableCellGrow = 1 | 2 | 3
-  export type TableCellFrozen = 'start' | 'end'
-
   defineOptions({
     name: 'TableCell',
     inheritAttrs: false
   })
+
+  export type TableCellType = 'default' | 'checkbox' | 'action'
+  export type TableCellAlign = 'start' | 'center' | 'end'
+  export type TableCellGrow = 1 | 2 | 3
+  export type TableCellFrozen = 'start' | 'end'
 
   export interface TableCellProps {
     /** checkbox holds the row checkbox; action holds the row menu trigger. */
