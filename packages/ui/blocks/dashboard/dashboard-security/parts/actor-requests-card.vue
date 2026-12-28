@@ -17,11 +17,19 @@
     rows: ActorActivityRow[]
     /** A filter or the destination search is set. */
     filtering: boolean
+    /** The period is loading. */
+    loading?: boolean
+    /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<SecurityCopy>
   }
 
-  const props = withDefaults(defineProps<ActorRequestsCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ActorRequestsCardProps>(), {
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{ clear: [event: MouseEvent] }>()
 
@@ -69,7 +77,7 @@
       </span>
       <ChartCard.Action>
         <Tag
-          v-if="rows.length"
+          v-if="rows.length && !loading && !error"
           :label="copy.requestsCount(rows.length)"
           severity="neutral"
           size="small"
@@ -77,14 +85,21 @@
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>
+      <div
+        v-if="error"
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
       <DataTable
-        v-if="rows.length"
+        v-else-if="loading || rows.length"
         :data="rows"
         :columns="columns"
         row-key="id"
         sortable
         density="compact"
         bordered
+        :loading="loading"
       >
         <template #cell-outcome="{ row }">
           <Tag

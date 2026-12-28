@@ -19,9 +19,13 @@
     emptyTitle: string
     /** Accessible name of the list. */
     listLabel: string
+    /** The period is loading. */
+    loading?: boolean
+    /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
+    error?: string
   }
 
-  withDefaults(defineProps<ActorBarCardProps>(), { color: 1 })
+  withDefaults(defineProps<ActorBarCardProps>(), { color: 1, loading: false, error: '' })
 </script>
 
 <template>
@@ -33,10 +37,18 @@
       </span>
     </ChartCard.Header>
     <ChartCard.Content>
+      <div
+        v-if="error"
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
       <BarList
+        v-else
         :items="items"
         :format-value="formatValue"
         :color="color"
+        :loading="loading"
         :empty-title="emptyTitle"
         :aria-label="listLabel"
       />

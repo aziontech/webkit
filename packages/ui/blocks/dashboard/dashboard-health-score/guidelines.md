@@ -132,11 +132,13 @@ The block takes its records through props and emits every action; it fetches not
 | ------- | --------- | ------------------------------------ |
 | `retry` | `(event)` | Try again in the page's error alert. |
 
-**Real-user monitoring (`parts/real-user-page.vue`).** The RealUser variant is a separate page with its own props; `RealUserTrends` is exported from `real-user-vitals.ts`.
+**Real-user monitoring (`parts/real-user-page.vue`).** The RealUser variant is a separate page with its own props; `RealUserTrends` is exported from `real-user-vitals.ts`. It emits `retry (event)` from the error alert.
 
 | Prop / model     | Type                         | What it does                                                                                                                                          |
 | ---------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `trends`         | `RealUserTrends`             | The hourly values of each vital in the period, by vital id. The tiles read their median (their sum for `sessions`). A vital left out reads as a dash. |
+| `loading`        | `boolean`                    | The first load of the period; every card holds a skeleton.                                                                                            |
+| `error`          | `string`                     | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it.                               |
 | `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                                  |
 | `v-model:period` | `string`                     | The selected period (`1h`, `24h`, `7d`, `30d`); refetch when it changes. Defaults to `24h`.                                                           |
 

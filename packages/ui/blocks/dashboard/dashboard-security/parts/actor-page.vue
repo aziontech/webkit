@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import type { BarListItem } from '@aziontech/ui/bar-list'
   import Button from '@aziontech/ui/button'
   import Chart, { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
@@ -41,6 +42,10 @@
     destinations?: BarListItem[]
     /** The Requests rows, newest first, filtered in the browser. Left out, the card shows its empty state. */
     rows?: ActorActivityRow[]
+    /** The first load of the period; every card holds a skeleton. */
+    loading?: boolean
+    /** Why the period could not load, shown in an alert with Try again; the figures read as dashes. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<SecurityCopy>
   }
@@ -53,10 +58,16 @@
     categories: () => [],
     destinations: () => [],
     rows: () => [],
+    loading: false,
+    error: '',
     labels: () => ({})
   })
 
-  const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    /** Try again was pressed in the error alert. */
+    retry: [event: MouseEvent]
+  }>()
 
   const period = defineModel<SecurityPeriod>('period', { default: '24h' })
 
@@ -200,6 +211,14 @@
           </Tooltip>
         </template>
       </PageHeader>
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
+        data-testid="actor-page__error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
 
       <section
         :aria-label="copy.filters"
@@ -227,6 +246,8 @@
           :delta="figure.delta"
           :delta-label="copy.activityComparison"
           :inverse="figure.inverse"
+          :loading="loading"
+          :error="error"
         >
           <template #aside>
             <Hint :content="figure.description" />
@@ -245,10 +266,18 @@
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
+            <div
+              v-if="error"
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <Chart
+              v-else
               v-model:active-index="activeIndex"
               :series="visibleOutcomes"
               :labels="intervals"
+              :loading="loading"
               :format-value="formatCount"
               :empty-title="emptyTitle"
               :empty-description="emptyDescription"
@@ -282,6 +311,8 @@
           :format-value="formatCount"
           :empty-title="emptyTitle"
           :list-label="copy.actorsList"
+          :loading="loading"
+          :error="error"
         />
         <ActorBarCard
           :title="copy.categories"
@@ -291,6 +322,8 @@
           :color="2"
           :empty-title="emptyTitle"
           :list-label="copy.categoriesList"
+          :loading="loading"
+          :error="error"
         />
         <ActorBarCard
           :title="copy.destinations"
@@ -300,11 +333,15 @@
           :color="3"
           :empty-title="emptyTitle"
           :list-label="copy.destinationsList"
+          :loading="loading"
+          :error="error"
         />
 
         <ActorRequestsCard
           :rows="filteredRows"
           :filtering="filtering"
+          :loading="loading"
+          :error="error"
           :labels="labels"
           @clear="clearFilters"
         />

@@ -176,6 +176,13 @@
       "products": ["Applications"]
     },
     {
+      "name": "NoDeployment",
+      "summary": "Not deployed yet in place of the address, and no Visit. Use it when the resource exists and was never deployed.",
+      "file": "variants/no-deployment.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
       "name": "Loading",
       "summary": "The first load of the page. Use it while the request for the resource runs.",
       "file": "variants/loading.vue",

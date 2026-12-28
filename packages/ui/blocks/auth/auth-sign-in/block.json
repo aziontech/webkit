@@ -196,6 +196,12 @@
       "visual": true
     },
     {
+      "name": "Locked",
+      "summary": "A notice with the two ways to unlock the account and no Try again. Use it when too many failed sign-ins locked the account.",
+      "file": "variants/locked.vue",
+      "visual": true
+    },
+    {
       "name": "LinkExpired",
       "summary": "The reset step with a warning that asks for the email again. Use it when a password reset link expired or was already used.",
       "file": "variants/link-expired.vue",

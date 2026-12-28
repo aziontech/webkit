@@ -166,19 +166,21 @@ Every region empty (`[]` lists and no series) is the no-rule-set state: one `Emp
 
 **By actor (`parts/actor-page.vue`).** The ByActor variant is a separate page with its own props; the record types are exported from `security-actors.ts`. A list left out shows its empty state and a figure left out reads as a dash.
 
-| Prop / model     | Type                      | What it does                                                                                   |
-| ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `figures`        | `ActorFigures`            | The value and change of each outcome tile, by tile id.                                         |
-| `intervals`      | `ChartLabel[]`            | One label per interval of the outcomes chart.                                                  |
-| `outcomes`       | `ChartSeries[]`           | The outcomes over time, one series per outcome.                                                |
-| `actors`         | `BarListItem[]`           | Requests per actor; the names are also the values of the Actor filter.                         |
-| `categories`     | `BarListItem[]`           | Requests per category; the names are also the values of the Category filter.                   |
-| `destinations`   | `BarListItem[]`           | Requests per destination.                                                                      |
-| `rows`           | `ActorActivityRow[]`      | The request log, each row with the rule that decided it. The filters run on it in the browser. |
-| `labels`         | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key.                                           |
-| `v-model:period` | `SecurityPeriod`          | The selected period; refetch when it changes. Defaults to `24h`.                               |
+| Prop / model     | Type                      | What it does                                                                                                            |
+| ---------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `figures`        | `ActorFigures`            | The value and change of each outcome tile, by tile id.                                                                  |
+| `intervals`      | `ChartLabel[]`            | One label per interval of the outcomes chart.                                                                           |
+| `outcomes`       | `ChartSeries[]`           | The outcomes over time, one series per outcome.                                                                         |
+| `actors`         | `BarListItem[]`           | Requests per actor; the names are also the values of the Actor filter.                                                  |
+| `categories`     | `BarListItem[]`           | Requests per category; the names are also the values of the Category filter.                                            |
+| `destinations`   | `BarListItem[]`           | Requests per destination.                                                                                               |
+| `rows`           | `ActorActivityRow[]`      | The request log, each row with the rule that decided it. The filters run on it in the browser.                          |
+| `loading`        | `boolean`                 | The first load of the period; every card holds a skeleton.                                                              |
+| `error`          | `string`                  | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels`         | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                    |
+| `v-model:period` | `SecurityPeriod`          | The selected period; refetch when it changes. Defaults to `24h`.                                                        |
 
-It emits `refresh (event)` from the page heading.
+It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

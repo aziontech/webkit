@@ -220,27 +220,31 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `view-events` | `(event, filters)` | View in Events; `filters` is a `MetricsEventsFilters` of the slice shown. |
 | `retry`       | `(event)`          | Try again in the page's error alert.                                      |
 
-**Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)`.
+**Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
-| Prop / model     | Type                       | What it does                                                                                                 |
-| ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `data`           | `OverviewPageData`         | The `labels`, `tiles` and `panels` of the period. A tile or card left out reads as a dash or an empty chart. |
-| `periods`        | `Period[]`                 | The Period `Select` entries. Left out, the four built-in periods.                                            |
-| `refetching`     | `boolean`                  | The period is reloading over figures already shown; the charts dim.                                          |
-| `labels`         | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key.                                                         |
-| `v-model:period` | `string`                   | The selected period; refetch when it changes. Defaults to `24h`.                                             |
+| Prop / model     | Type                       | What it does                                                                                                            |
+| ---------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `data`           | `OverviewPageData`         | The `labels`, `tiles` and `panels` of the period. A tile or card left out reads as a dash or an empty chart.            |
+| `periods`        | `Period[]`                 | The Period `Select` entries. Left out, the four built-in periods.                                                       |
+| `refetching`     | `boolean`                  | The period is reloading over figures already shown; the charts dim.                                                     |
+| `loading`        | `boolean`                  | The first load of the period; every card holds a skeleton.                                                              |
+| `error`          | `string`                   | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels`         | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                    |
+| `v-model:period` | `string`                   | The selected period; refetch when it changes. Defaults to `24h`.                                                        |
 
-**Usage (`parts/usage-page.vue`).** The record types are exported from `usage-figures.ts`. Anything left out reads as a dash or shows its empty state.
+**Usage (`parts/usage-page.vue`).** The record types are exported from `usage-figures.ts`. Anything left out reads as a dash or shows its empty state. It emits `retry (event)` from the error alert.
 
-| Prop / model     | Type                       | What it does                                                                                                |
-| ---------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `figures`        | `UsageFigures`             | The value, change and trend of each usage tile, by tile id.                                                 |
-| `comparison`     | `UsageComparison`          | This period against the previous one: `labels`, `series` and the `delta` of the card tag (`null` hides it). |
-| `ranking`        | `UsageSeries`              | The projects that used the most: `labels` and `series`.                                                     |
-| `projects`       | `UsageProject[]`           | The usage per project rows; searched, sorted and paged in the browser.                                      |
-| `range`          | `PeriodRange`              | The period's window, written into the copied queries. Left out, the selected period counted back from now.  |
-| `labels`         | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key.                                                        |
-| `v-model:period` | `string`                   | The selected period; refetch when it changes. Defaults to `24h`.                                            |
+| Prop / model     | Type                       | What it does                                                                                                            |
+| ---------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `figures`        | `UsageFigures`             | The value, change and trend of each usage tile, by tile id.                                                             |
+| `comparison`     | `UsageComparison`          | This period against the previous one: `labels`, `series` and the `delta` of the card tag (`null` hides it).             |
+| `ranking`        | `UsageSeries`              | The projects that used the most: `labels` and `series`.                                                                 |
+| `projects`       | `UsageProject[]`           | The usage per project rows; searched, sorted and paged in the browser.                                                  |
+| `range`          | `PeriodRange`              | The period's window, written into the copied queries. Left out, the selected period counted back from now.              |
+| `loading`        | `boolean`                  | The first load of the period; every card holds a skeleton.                                                              |
+| `error`          | `string`                   | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels`         | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                    |
+| `v-model:period` | `string`                   | The selected period; refetch when it changes. Defaults to `24h`.                                                        |
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API
 (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:

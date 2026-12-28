@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
@@ -33,6 +34,10 @@
     periods?: Period[]
     /** The figures are reloading after a Refresh; every chart holds its previous render at reduced opacity. */
     refetching?: boolean
+    /** The first load of the period; every card holds a skeleton. */
+    loading?: boolean
+    /** Why the period could not load, shown in an alert with Try again; the figures read as dashes. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
@@ -41,10 +46,16 @@
     data: () => ({ labels: [], tiles: {}, panels: {} }),
     periods: undefined,
     refetching: false,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
 
-  const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    /** Try again was pressed in the error alert. */
+    retry: [event: MouseEvent]
+  }>()
 
   const period = defineModel<string>('period', { default: '24h' })
 
@@ -54,6 +65,8 @@
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
   const periodList = computed(() => props.periods ?? metricPeriods(copy.value))
   const highlights = computed(() => overviewHighlights(copy.value))
+
+  const blocked = computed(() => props.loading || Boolean(props.error))
 
   const activeIndex = ref<number | null>(null)
   const forms = ref<Record<string, string>>(
@@ -141,6 +154,14 @@
         :labels="labels"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
       />
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
+        data-testid="overview-page__error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
 
       <section
         :aria-label="copy.overviewSection(currentPeriod.label)"
@@ -151,6 +172,8 @@
           :comparison="currentPeriod.comparison"
           :columns="6"
           variant="sans"
+          :loading="loading"
+          :error="error"
         />
 
         <div
@@ -165,7 +188,9 @@
             :hint="card.hint"
             :forms="formsOf(card.id)"
             fit="xl"
-            :export-disabled="card.series.length === 0"
+            :export-disabled="blocked || card.series.length === 0"
+            :blank="blocked"
+            :error="error"
             :footer-label="copy.openDashboard(card.product)"
             :footer-href="card.href"
             :labels="labels"
@@ -181,6 +206,7 @@
               :bar="forms[card.id] !== 'line'"
               :stacked="card.series.length > 1"
               :shape="card.form === 'area' ? 'area' : 'line'"
+              :loading="loading"
               :refetching="refetching"
               :empty-title="copy.emptyTitle"
               :empty-description="copy.overviewEmptyDescription"

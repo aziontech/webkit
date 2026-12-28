@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import type { TableColumn } from '@aziontech/ui/data-table'
   import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -46,6 +47,10 @@
     projects?: UsageProject[]
     /** The window of the period, written into the queries the card menus copy. Left out, the period counted back from now. */
     range?: AnalyticsDashboardRange
+    /** The first load of the period; every card holds a skeleton. */
+    loading?: boolean
+    /** Why the period could not load, shown in an alert with Try again; the figures read as dashes. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
@@ -56,8 +61,15 @@
     ranking: () => ({ labels: [], series: [] }),
     projects: () => [],
     range: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** Try again was pressed in the error alert. */
+    retry: [event: MouseEvent]
+  }>()
 
   const period = defineModel<string>('period', { default: '24h' })
 
@@ -80,6 +92,7 @@
       formatValue: definition.unit === 'bytes' ? formatUsageBytes : formatCount
     }))
   )
+  const blocked = computed(() => props.loading || Boolean(props.error))
   const empty = computed(() => ({
     emptyTitle: copy.value.noUsageTitle,
     emptyDescription: copy.value.noUsageDescription
@@ -87,7 +100,7 @@
 
   const variation = computed<MetricCardVariation | null>(() => {
     const { delta } = props.comparison
-    if (delta === null) return null
+    if (blocked.value || delta === null) return null
     const rise = delta > 0
     return {
       label: `${rise ? '+' : ''}${fixed(delta, 2)}%`,
@@ -193,11 +206,21 @@
         :options="periods"
         :labels="labels"
       />
+      <Alert
+        v-if="error"
+        severity="danger"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
+        data-testid="usage-page__error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
       <TileList
         :tiles="tiles"
         :comparison="current.comparison"
         :columns="3"
         variant="sans"
+        :loading="loading"
+        :error="error"
       />
 
       <div
@@ -208,7 +231,9 @@
           :span="12"
           :title="reports.comparison.label"
           :hint="reports.comparison.description"
-          :export-disabled="comparison.series.length === 0"
+          :export-disabled="blocked || comparison.series.length === 0"
+          :blank="blocked"
+          :error="error"
           :variation="variation"
           :forms="forms"
           wide
@@ -223,6 +248,7 @@
             :format-value="formatUsageBytes"
             :bar="form === 'bar'"
             stacked
+            :loading="loading"
             v-bind="empty"
           />
         </MetricCard>
@@ -231,7 +257,9 @@
           :span="6"
           :title="reports.projects.label"
           :hint="reports.projects.description"
-          :export-disabled="ranking.series.length === 0"
+          :export-disabled="blocked || ranking.series.length === 0"
+          :blank="blocked"
+          :error="error"
           :labels="labels"
           @expand="openExpanded('projects')"
           @select="(_event, value) => onCardOption('projects', value)"
@@ -242,6 +270,7 @@
             :categories="ranking.labels"
             :format-value="formatUsageBytes"
             :height="256"
+            :loading="loading"
             v-bind="empty"
           />
         </MetricCard>
@@ -250,7 +279,9 @@
           :span="6"
           :title="reports.usage.label"
           :hint="reports.usage.description"
-          :export-disabled="projects.length === 0"
+          :export-disabled="blocked || projects.length === 0"
+          :blank="blocked"
+          :error="error"
           :labels="labels"
           @expand="openExpanded('usage')"
           @select="(_event, value) => onCardOption('usage', value)"
@@ -263,6 +294,7 @@
             :labels="labels"
             :format-count="formatCount"
             :format-bytes="formatUsageBytes"
+            :loading="loading"
             v-bind="empty"
           />
         </MetricCard>
