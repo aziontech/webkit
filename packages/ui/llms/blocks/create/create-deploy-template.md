@@ -40,19 +40,63 @@ What each part takes: [create-deploy-template/api.md](create-deploy-template/api
 
 The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template, account, services and settings, and the imported repository, uploaded project and integration. The block never reads the sample: the variants import it and pass it as props. With no `template` the page shows an `EmptyState` that says there is nothing to deploy yet, with Browse templates, which emits `browse`; every step in `parts/` does the same. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot. A step takes its records through props; every list defaults to `[]`. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card, passed to the form's default slot so the header and the preview card stay (the column keeps the `content` measure).
 
-Prop: `template`, `account`, `accountSrc`, `providersHref`, `crumb`, `crumbHref`, `service`, `labels`, `homeHref`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `template` | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. Left out, there is nothing to deploy yet. |
+| `account` | `string` | The signed-in account, the avatar label. Empty, a neutral avatar. |
+| `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
+| `providersHref` | `string` | Where Manage connected providers leads. |
+| `crumb` | `string` | The way the page was reached, the first crumb; Start from a template by default. |
+| `crumbHref` | `string` | Where the first crumb leads: the page the reader came from. |
+| `service` | `string` | The service the project deploys to, named in the Connect a Git provider step. |
+| `labels` | `DeployTemplateLabels` | Copy that replaces the English defaults, key by key. |
+| `homeHref` | `string` | Where the Home breadcrumb links. |
 
-Slot: `default`, `details`.
+| Slot | What it holds |
+| --- | --- |
+| `default` | The step the flow is on; left empty, the Connect a Git provider step with Browse templates. |
+| `details` | The source line of the preview card; left empty, Cloning from the provider over the scope and path. A template with no `provider` shows none. |
 
-Event: `back`, `account`, `connect`, `skip-git`, `browse`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `back` | `(event)` | Back to Creation Center. |
+| `account` | `(event)` | The account button. |
+| `connect` | `(event)` | Continue with GitHub. |
+| `skip-git` | `(event)` | Continue without Git. |
+| `browse` | `(event)` | Browse templates. |
 
 The Deploy your project form (`parts/deploy-form.vue`) takes `template`, `scopes` (the Git accounts a repository can be created in; `default-scope` left out, the first one is chosen), `default-repo-name`, `settings` and `variables` (empty, their group is hidden), `show-preset` with `detected-preset`, `default-submitted`, `default-build-open` and `loading`, and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `account` `(event)` from the account button, `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates. When `settings`, `variables` or a starting value change after the form is set up (they were still loading), the form takes the new values, keeps what the person typed and drops the fields that are gone.
 
 The other steps follow the same contract. WhereItRuns with no `services` offers only Create service and Continue without a service, and takes no other header prop. The other two take `account`, `account-src`, `home-href` and `crumb-href` for the header and emit `back` (after the leave guard), `account` and `browse`. Upload with no `folder` takes the name of `template`:
 
-Part: WhereItRuns (`parts/where-it-runs-page.vue`), Upload (`parts/upload-page.vue`), InstallIntegration (`parts/install-integration-page.vue`).
+| Part | Props | Commit event |
+| --- | --- | --- |
+| WhereItRuns (`parts/where-it-runs-page.vue`) | `template`, `services`, `account` | none: a pick moves on to the Git step |
+| Upload (`parts/upload-page.vue`) | `template`, `files`, `folder`, `detected-preset` | `deploy` `(event, submission)`: `projectName`, `preset` and the `root` file |
+| InstallIntegration (`parts/install-integration-page.vue`) | `template`, `service`, `settings` | `install` `(event, values)`: each setting by name, once every required one is filled |
 
-Every prop, event and type, with the go-live code: [create-deploy-template/api.md](create-deploy-template/api.md#data).
+To go live, render the block from the page that loads the template and pass it:
+
+```vue
+<script setup lang="ts">
+  import { connectGitHub, useTemplatePage } from '@/api'
+  import CreateDeployTemplate from './create-deploy-template.vue'
+
+  const { template, account } = useTemplatePage()
+</script>
+
+<template>
+  <CreateDeployTemplate
+    :template="template"
+    :account="account.name"
+    :account-src="account.src"
+    providers-href="/account/git-providers"
+    @connect="connectGitHub"
+  />
+</template>
+```
+
+Then delete `sample.ts` and every import of it.
 
 ## Do
 
@@ -75,19 +119,7 @@ Every prop, event and type, with the go-live code: [create-deploy-template/api.m
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `deploy-template-copy.ts`; pass `labels` with any key (`{ connectTitle: 'Conecte um provedor Git' }`) to replace it.
-- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb.
-- **Breadcrumb:** the entry point, then the template name, e.g. "Start from a template" then "Nuxt E-commerce".
-- **Back control:** `aria-label` names the destination, e.g. "Back to Creation Center".
-- **Git step:** title states the task, e.g. "Connect a Git provider"; description one sentence saying what happens, e.g. "Nuxt E-commerce is cloned into a repository in your account, then deployed from it on every push."
-- **Provider buttons:** verb first, e.g. "Continue with GitHub"; the link names the place, e.g. "Manage connected providers".
-- **Form heading:** e.g. "Deploy your project"; settings labels 1 to 3 words with the constraint in the description, e.g. "You can find this token in the API credentials of your store."
-- **Groups:** "Build and output settings", "Environment variables"; rows "Key", "Value", "Secret"; the reveal control "Show value" or "Hide value".
-- **Errors:** "<label> is required.", e.g. "Root directory is required."
-- **Upload:** breadcrumb "Upload a project"; "Project files"; "Root (/)" with "Select a file".
-- **Import:** breadcrumb "Import from Git"; preview "Import and deploy the acme-web repository from GitHub."
-- **Commit:** "Deploy", the same verb on the button and in the run that follows.
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash in labels or `aria-label`s, no parentheses in labels.
+In full on the API page: [create-deploy-template/api.md](create-deploy-template/api.md#copy).
 
 ## Accessibility
 

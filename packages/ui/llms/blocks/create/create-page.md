@@ -10,7 +10,7 @@
 
 ## Asked as
 
-create page; create resource page; create zone; full page create form; top-level create page; new resource form; creation page; página de criação; criar recurso; formulário de criação; single page create; create purge; create service page; criação em uma página; sectioned form; single column form; form with sections; formulário em seções; formulário de uma coluna; import zone file; create dns zone; importar arquivo de zona; create organization; new organization form; organization mark; criar organização; one page create; create form page
+28 request phrases: [create-page/api.md](create-page/api.md#asked-as).
 
 The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to where the user came from. After Create the user lands on the new resource, never back on this page (see After Create).
 
@@ -59,6 +59,10 @@ Slot: `default`.
 
 The Create domain fields (`parts/create-domain-fields.vue`) are the default content of the page's default slot. Another first-level resource reuses the page by passing its own sections in that slot (`#default="{ disabled }"`, where `disabled` is true while `loading`), its reactive `values` for the leave guard, a `validate` that flags its fields, and the copy props; Save then emits `create` instead of `submit`, and the page still owns the header, the heading, the failed-request `Alert`, the leave guard, the shortcuts and the commit bar.
 
+### The other create forms
+
+Each form ends in one create request, sent by the page that renders the block when the form submits; the block validates and shows the pending and failed states. The variant parts (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and `cancel`; the variant files stand in for the request and its toast. `CreatePurgeValues` always carries `layer: 'cache'`, so the form has no Layer control. `CreateZoneForm` takes `default-values` (`CreateZoneValues`, the records included; left out, it starts blank) and `records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner` (`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is hidden) and `taken-names`, the organizations the user already belongs to: one of them is refused on submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the sample records, account and owner; no form reads it, the variants pass it as props.
+
 Every prop, event and type, with the go-live code: [create-page/api.md](create-page/api.md#data).
 
 ## After Create
@@ -67,10 +71,6 @@ Every prop, event and type, with the go-live code: [create-page/api.md](create-p
 - **Name it in the toast.** One success toast, `"<name> created."`, raised after the navigation. It carries no Open action: the user is already on the resource.
 - **Cancel** goes to the page the flow came from when the list passed it as `?from=` (only a same-origin path that starts with `/` and not `//`), otherwise to the product list; with typed work the leave guard asks first.
 - **A failed create stays.** The values stay in the form, the `Alert` names the failure and Try again submits again.
-
-## Live on API v6
-
-In full on the API page: [create-page/api.md](create-page/api.md#live-on-api-v6).
 
 ## Do
 
@@ -94,16 +94,7 @@ In full on the API page: [create-page/api.md](create-page/api.md#live-on-api-v6)
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
-- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb of every form, and `list-href` the module crumb of CreateZone (`/edge-dns`) and CreateService (`/services`); the block links nowhere else.
-- **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
-- **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
-- **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
-- **Row descriptions:** a full sentence with a period, saying what the value does, e.g. "Identifies the domain in this list. It is not the hostname."
-- **Submit:** one verb, e.g. "Save", "Purge", "Deploy". Cancel is always exactly "Cancel".
-- **Required message:** "This field is required."
-- **Invalid message:** what to enter, with an example, e.g. "Enter a valid domain name. Example: example.com."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no parentheses in labels, no "please".
+In full on the API page: [create-page/api.md](create-page/api.md#copy).
 
 ## Accessibility
 
@@ -137,20 +128,8 @@ In full on the API page: [create-page/api.md](create-page/api.md#live-on-api-v6)
 
 ## Variants
 
-- `Default` — primary (the files below)
-- `CreateZone` — Use when a file can fill the form: a zone file becomes a list of records to review before Save.
-- `CreateOrganization` — Use to create an organization: its name, its mark, its owner and its first workspace.
-- `CreatePurge` — Use for an action that takes a form and runs once: the submit names what it does.
-- `CreateService` — Use for a long form: five groups of rows under the same commit card.
-- `RequiredFields` — Use after Save is pressed with required fields empty: each says so until it is edited.
-
-Each variant is the same screen in another state: `get_block("create/create-page", { variant })`, or the file under `blocks/create/create-page/variants/`.
+`Default` (primary) · `CreateZone` · `CreateOrganization` · `CreatePurge` · `CreateService` · `RequiredFields`. What each one shows: [create-page/api.md](create-page/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-page`, or read every file on [create-page/code.md](create-page/code.md).
-
-- `blocks/create/create-page/create-page.vue` (`Default`)
-- `blocks/create/create-page/domain-validation.ts`
-- `blocks/create/create-page/lib/page-copy.ts`
-- `blocks/create/create-page/parts/create-domain-fields.vue`

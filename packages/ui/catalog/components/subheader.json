@@ -15,13 +15,6 @@
    "doc": "One sentence under the title."
   },
   {
-   "name": "size",
-   "type": "'small' | 'medium'",
-   "default": "'medium'",
-   "required": "false",
-   "doc": "Kept for compatibility: in the console type set both sizes render the title at 14px medium."
-  },
-  {
    "name": "anchor",
    "type": "string",
    "default": "''",

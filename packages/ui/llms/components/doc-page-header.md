@@ -175,7 +175,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Container queries: none; the title's line holds one row at every width once `actions` is filled.
 - Narrow (≤ 640 px): the title and the actions stay on one line; a title too long for it scrolls sideways and fades at its edges instead of wrapping. The `title-trailing` content stays on that line too, pinned before the actions, so a status such as Preview is always in view. Without `actions` the title wraps as before. The meta line wraps per entry below `md`, as before.
 - Touch: the scroller pans with a finger; the hidden scrollbar is never the only way to reach the text, because the fade marks that more text is there. The `actions` controls keep their own 44 px coarse-pointer targets.
-- Reflow: no horizontal page scroll at 320 px and 200 % zoom (WCAG 1.4.10); the title's sideways scroll stays inside its own scroller. the reader still gets the whole title without scrolling it: the `h1` text is read whole by assistive technology, the page's document title carries it, and the breadcrumb's last crumb names the same page. Without the `actions` slot the title wraps, as before.
+- Reflow: no horizontal page scroll at 320 px and 200 % zoom (WCAG 1.4.10); the title's sideways scroll stays inside its own scroller. A one-line page title that scrolls sideways is a design choice, not an exception WCAG grants; the reader still gets the whole title without scrolling it: the `h1` text is read whole by assistive technology, the page's document title carries it, and the breadcrumb's last crumb names the same page. Without the `actions` slot the title wraps, as before.
 
 ## Examples
 

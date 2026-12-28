@@ -2,7 +2,7 @@
 
 > Part of [Design tokens](../tokens.md).
 
-Every colour pair passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 large text, icons and UI marks) and APCA (0.0.98G-4g, the `|Lc|` value):
+Every colour pair passes **both** WCAG 2.2 AA (4.5:1 text, 3:1 large text, icons and UI marks) and APCA (0.0.98G-4g, the `|Lc|` value):
 
 | What sits on the colour | APCA target | Examples |
 | --- | --- | --- |
@@ -25,6 +25,8 @@ Exceptions (`accepted` means the design owner chose the look):
 | `--border-muted` on `--bg-canvas` | light | 13.3 | accepted | Light muted divider on the page canvas, target Lc 15: kept as is. |
 | `--text-muted` on `--bg-surface-raised` | dark | 59.9 | accepted | Dark muted text in menus and popovers, target Lc 60: kept as is. |
 | `--border-mark` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark mark outline inside a raised panel, target Lc 15: kept as is. |
+| `--code-syntax-function` on the surfaces | dark | 43.5 | accepted | Function names in code keep the logo orange `#F3652B`. WCAG 5.88:1 or more passes. |
+| `--code-syntax-comment` on the surfaces | dark | 46.5 | accepted | Comments in code stay quieter than the code. WCAG 6.47:1 or more passes. |
 | `--primary` as brand text | light | — | accepted | The logo orange `#F3652B` as text on the brand-text set listed under Do and nowhere else: WCAG about 2.9–3.1:1 in light, 6.3:1 in dark. |
 
 Do not "fix" an accepted pair; do not add a pair to this list without the design owner's decision.

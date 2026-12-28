@@ -51,19 +51,45 @@ What each part takes: [view-revocation-lists/api.md](view-revocation-lists/api.m
 
 The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the preview and the variants pass; the block never reads it. With `revocationLists` and `fetch` left out the page says No revocation lists yet, and the detail part with no `list`, nothing loading and no `error` says Revocation list not found. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
-Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `revocationLists` | `RevocationList[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
+| `loading` | `boolean` | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh. |
+| `error` | `string` | Why the load failed, in the danger `Alert` with Try again. |
+| `defaultText` | `string` | Search text the filter starts with. |
+| `now` | `Date` | The time statuses are computed against. Left out, the page reads the clock when it opens; pass it when the page renders on the server. |
+| `saving` | `boolean` | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`. |
+| `saveError` | `string` | Why the save failed, shown in the drawer with the values kept. |
+| `deleting` | `boolean` | The delete request is in flight; the dialog closes when it ends with no `deleteError`. |
+| `deleteError` | `string` | Why the delete was refused. |
+| `defaultPem` | `string` | The PEM the drawer opens with. |
+| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again. |
+| `labels` | `ViewRevocationListsLabels` | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop. |
 
-Model: `v-model:createOpen`, `v-model:replaceKey`.
+| Model | Type | What it holds |
+| --- | --- | --- |
+| `v-model:createOpen` | `boolean` | The create drawer is open. |
+| `v-model:replaceKey` | `string \| null` | The ID of the list the drawer replaces, or none. |
 
-Event: `create`, `replace`, `delete`, `refresh`, `retry`, `row-action`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event, values)` | The drawer was submitted in create mode; `values` holds the PEM and what was read. |
+| `replace` | `(event, { list, values })` | The drawer was submitted for a row. |
+| `delete` | `(event, list)` | The delete dialog was confirmed. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `row-action` | `(event, { value, list })` | View details or Download in a row menu, or Enter on a row (`value` is `view`). |
 
 The detail part takes `list`, `loading`, `error`, `now`, `saving`, `saveError`, `deleting`, `deleteError` and `defaultPem`, the models `replaceOpen` and `deleteOpen`, and emits `replace`, `delete`, `download` and `retry`. Parse a PEM in the app the same way with `parsePemRevocationList` from `@aziontech/ui/utils/pem`, which the drawer uses.
 
-Every prop, event and type, with the go-live code: [view-revocation-lists/api.md](view-revocation-lists/api.md#data).
+### When a value is missing
 
-## Live on API v6
+| Block field | When there is none |
+| --- | --- |
+| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | read them from the stored PEM with `parsePemRevocationList`; the columns stay |
+| `usedBy` | compute it from the workloads whose mutual TLS names the list; the column and the consequence sentence stay |
 
-In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/api.md#live-on-api-v6).
+`create` and `replace` carry the PEM; the issuer, the dates and the count come from the file, so they need no upload. Build the file of `row-action` Download and of `download` from the PEM the app keeps. The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the server must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render.
 
 ## Do
 
@@ -83,14 +109,7 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/revocation-lists-copy.ts`; pass `labels` with any key (`{ createRevocationList: 'Criar lista' }`) to replace it.
-- **Title:** "Certificate Revocation Lists", the product name. Description: "Lists of revoked client certificates that workloads reject during mutual TLS."
-- **Actions:** "Create revocation list", "Replace list", "Download", "Delete revocation list".
-- **Statuses:** "Current", "Expiring soon", "Expired"; on the detail page "Expires in 5 days", "Expired 3 days ago".
-- **Notices:** "Acme Devices CA publishes the next list on Nov 15, 2026. Replace this one when it does, or it expires."; "This list expired on Nov 15, 2026. Certificates Acme Devices CA revoked since then are still accepted. Replace it with the latest list."
-- **Field errors:** "Paste or upload the revocation list.", "This is not a certificate revocation list. A PEM list starts with -----BEGIN X509 CRL----- and ends with -----END X509 CRL-----.", "This list expired on Nov 1, 2026. Download the latest list from Acme Contractors CA and upload it.", "This list is issued by Acme Devices CA, not Acme Partners CA. Upload a list from Acme Partners CA, or create a new revocation list.", "This list is older than the one in use, published on Oct 25, 2026. Upload the latest list from Acme Partners CA."
-- **Empty:** "No revocation lists yet"; "No revoked certificates"; no match "No matching revocation lists".
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/api.md#copy).
 
 ## Accessibility
 

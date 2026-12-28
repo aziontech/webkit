@@ -1,8 +1,12 @@
 # ViewTable API (`view/view-table`)
 
-> The sections of [ViewTable](../view-table.md) this page holds in full: Building blocks, Data, Live on API v6.
+> The sections of [ViewTable](../view-table.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+list; list page; resource list; module list; index page; resources index; list with filters; workloads list; listagem; lista de recursos; página de listagem; resource table; data table; table; sortable table; paginated table; table with copy id; listing table; tabela de listagem; tabela; tabela de recursos; tabela paginada; list controls; filter bar; search and filter; table toolbar; filter chips; column visibility; filtros; barra de filtros; busca e filtro; table view; index table; visualização em tabela; property filter; filter tokens; collection preferences; columns menu; column groups; view settings; table preferences; saved preferences; filters in the url; shareable filters; use collection; filtro por propriedade; preferências da tabela; filtros na url; deployments list; deployment history; lista de deploys; histórico de deploys; server-side list; column cannot be filtered; filter not supported; export not available; download csv disabled; coluna sem filtro; exportação indisponível; columna sin filtro; exportación no disponible; lista paginada en el servidor; generic list page; first use; permission denied list; lista genérica
 
 ## Building blocks
 
@@ -141,32 +145,49 @@ To go live, render the block from a page that owns the request and pass what it 
 
 Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neither. Delete `parts/deployments-page.vue`, `parts/deployments-table.vue` and `lib/deployments.ts` too when the app has no deployments list. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
-## Live on API v6
+### Paged on the server
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+When the server pages the list, bind the table through `useCollection` in server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
 
-Every v6 list is paged on the server, so a live index binds the table through `useCollection` in server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
+- **A column the server cannot filter or sort.** Pass `filterableKeys`: the filter offers only those properties and a note under the controls names the rest; their columns stay. Set `sortable` only on the columns the server orders, and free text only where it searches. Never filter one page in the browser and call it a result.
+- **Download CSV.** Pass `exportAll`, which walks every page of the query. Without it, the button reads Download this page as CSV and writes the loaded page only.
+- **A reference by ID with no name.** Resolve the names with `useReferenceLabels`: it batches the IDs on the page into one lookup, shows the ID while it runs, and tells an ID that does not exist (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for a lookup that has not run. The Environment column is a `TableCellCategory`.
 
-| Prop / event | API v6 (per the review) | Method |
-| --- | --- | --- |
-| `resources` | the resource's list endpoint, one page per request | `GET`, path not pinned yet |
-| `refresh` | the same page again | `GET` |
-| `retry` | the same page again | `GET` |
-| `delete` | the resource's item endpoint | `DELETE`, path not pinned yet |
-| `row-action` | Deploy and Clone: not pinned yet; View details opens the route | none for View details |
-| `create` | opens the create route | none |
+### When a value is missing
 
-| Block field | v6 field (per the review) | When v6 has no such field |
-| --- | --- | --- |
-| `id` | `id` | always present |
-| `name` | `name` | always present |
-| `owner` | `last_editor`, where the resource carries it | the cell renders empty; the Last modified time still reads |
-| `modifiedAt` | `last_modified`, where the resource carries it | drop the Last modified column from the copied `columns` |
-| `domain`, `domains` | no field on the application record | drop the Domains column from the copied `columns`; never show a guessed host |
-| `status` | not named by the review | drop the Status column and its filter property until the contract names one |
+| Block field | What to do |
+| --- | --- |
+| `id`, `name` | always required |
+| `owner` | leave it empty: the Last modified time still reads |
+| `modifiedAt` | drop the Last modified column from the copied `columns` |
+| `domain`, `domains` | drop the Domains column from the copied `columns`; never show a guessed host |
+| `status` | drop the Status column and its filter property |
 
-Reduced states the page handles:
+## Copy
 
-- **A column the list cannot filter or sort.** Search exists on 26 of 56 v6 lists and ordering on 21, with no OR between filters. Pass `filterableKeys`: the filter offers only those properties and a note under the controls names the rest; their columns stay. Set `sortable` only where the endpoint orders, and free text only where it has `search`. Never filter one page in the browser and call it a result.
-- **Download CSV in server mode.** Pass `exportAll`, which walks every page of the query. Without it, the button reads Download this page as CSV and writes the loaded page only.
-- **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2 list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page into one lookup, shows the id while it runs, and tells an id that does not exist (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for a lookup that has not run. The Environment column is a `TableCellCategory`.
+- **Translate or reword through `labels`:** every string lives in `lib/table-copy.ts`; pass `labels` with any key to replace it; a string that holds the noun or a count is a function (`{ create: (noun) => `Criar ${noun.singular}` }`).
+- **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
+- **Create action:** `Create <object>` in sentence case, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
+- **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
+- **Properties:** the column header's words, e.g. "Name", "Author", "Status", "Domain".
+- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "View settings", "Row actions". The Columns menu is "Columns" and its groups "General", "Settings" and "Activity"; a list with one group reads "Toggle columns" (the catalog default of `CollectionControls`).
+- **Column headers:** one or two words without punctuation, e.g. "Name", "Status", "ID", "Domains", "Last modified".
+- **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
+- **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create your first resource to get started." When the rows carry domains it reads "Create your first resource to start serving traffic on your domains."
+- **Deployments:** the status names (Ready, Building, Failed, Queued, Canceled) and the reasons that disable Promote come from the same catalog, so `labels` replaces them too.
+- **Failed load:** the title names the list, e.g. "Could not load the resources"; the message says what to do, e.g. "Check your connection and try again." `ListState` draws "Try again" from the locale catalog.
+- **Copy buttons:** name what they copy, e.g. "Copy resource ID", "Copy domain name".
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Variants
+
+- `Default` — primary (the files of the block page)
+- `Loading` — Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.
+- `Empty` — Use when the account has no resources: pass `[]`. The list keeps its heading and offers the one Create.
+- `NoMatch` — Use to check a filter that hides every row: the filter stays and Clear filters brings the rows back.
+- `Error` — Use when the list could not load: pass the message in `error`, and answer `retry`.
+- `Forbidden` — Use when the API answers 401 or 403: pass the typed error, and the page says who can give access.
+- `Server` — Use for a list too large for the browser: pass `fetch`, and the server filters, sorts and pages.
+- `Deployments` — Use for the deployments of a project: the same list with run status, Redeploy and Promote to production.
+
+Each variant is the same screen in another state: `get_block("view/view-table", { variant })`, or the file under `blocks/view/view-table/variants/`.

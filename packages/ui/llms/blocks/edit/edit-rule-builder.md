@@ -29,53 +29,63 @@ A drawer where the user writes one rule of a rules engine: when it runs (the pha
 
 ## Building blocks
 
-### A. Drawer and trigger — `Drawer`, `DrawerTrigger`, `Button`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody` (required)
+- A. Drawer and trigger — `Drawer`, `DrawerTrigger`, `Button`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody` (required)
+- B. General — `SettingsGroup`, `Field`, `Input` (required)
+- C. Phase — `SettingsGroup`, `Card`, `RadioGroup`, `FieldDescription` (optional)
+- D. Criteria — `SettingsGroup`, `AttributeEditor` (grouped), `Combobox`, `Select`, `Input` (required)
+- E. Behaviors — `SettingsGroup`, `Card`, `AttributeEditor`, `Select`, `Input`, `FieldDescription` (required)
+- F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
+- G. Footer — `PanelFooter`, `Button`, `Alert` (required)
+- H. Leaving with changes — `ConfirmDialog`, `Button` (required)
+- I. Shortcut keycap — `Kbd` (optional)
 
-A right-side `Drawer` at `size="large"`. The `DrawerTrigger` wraps an outlined medium `Add rule` `Button` that fills the width on a phone; `:trigger="false"` drops it when a list opens the drawer through `v-model:open`. `DrawerContent` holds one `form` named like the title; `PanelHeader` carries the `DrawerTitle` and the drawer's own close button, and `PanelBody` scrolls the five sections. The form resets each time the drawer opens, so content stays in place while it closes. See `skills/azion-ui-create-surface`.
-
-### B. General — `SettingsGroup`, `Field`, `Input` (required)
-
-A `SettingsGroup` with a hint, holding two `Field`s with large `Input`s: Name, which shows "Name is required." only after Save is pressed with it empty, and an optional Description. Fields are disabled while saving.
-
-### C. Phase — `SettingsGroup`, `Card`, `RadioGroup`, `FieldDescription` (optional)
-
-The `phases` prop as choice cards (an application's Request and Response by default): a flush `Card` holding a `RadioGroup` with `variant="card"`, each option with a title and a one-line description. When editing, the phase is locked and a `FieldDescription` explains why. A product with one phase (a firewall) passes one, and the card states it as text instead of a choice.
-
-### D. Criteria — `SettingsGroup`, `AttributeEditor` (grouped), `Combobox`, `Select`, `Input` (required)
-
-An `AttributeEditor` in grouped mode (`v-model:groups`), large, named "Criteria": with `join-key="join"`, as the Azion Rules Engine builds criteria: the first condition reads "if", every condition after it joins the one before by its own `join` (`and` or `or`, `null` on the first condition of a group, the API's `conditional`), switched on its connector, groups are joined by "or", and the editor draws the labels, an And and an Or button under each group that add a condition with that join, Add OR group at the end, Remove condition per row, the limits (10 conditions per group, 5 groups), focus after add and remove, and the polite "Item n added" and "Item n removed" announcements. Its cells are replaced through `cell-<key>` slots: the variable is a `Combobox` of the variables of the chosen phase that also takes a typed one, the operator a `Select`, and the argument an `Input` that turns into a disabled "No argument" field for exists and does not exist, and into a network-list `Select` (from `sources.networkLists`) for is in network list and is not in network list. `min-items="1"` keeps one condition. A missing variable shows "Enter the variable to compare." under it, only after Save, through the editor's `errors`, and a network-list condition with no list picked shows "Select the network list to compare with.". Changing the operator keeps the argument between text comparisons and clears it when the kind of argument changes. `reorderable` lets conditions and whole OR groups move by their grip, with Move up and Move down, or with Alt+Arrow Up and Alt+Arrow Down inside a row; the editor announces each move. Conditions are evaluated in the order shown, so the cheapest or most selective one goes first.
-
-### E. Behaviors — `SettingsGroup`, `Card`, `AttributeEditor`, `Select`, `Input`, `FieldDescription` (required)
-
-A Then list run top to bottom, drawn by a second `AttributeEditor` in list mode (`v-model:items`, large, `reorderable`, `limit` 10, `min-items` 1) named "Behaviors" with Behavior and Argument columns. The `cell-type` slot is a behavior `Select` with its own search `Input`, listing only behaviors valid in the chosen phase; the `cell-argument` slot is the `Input`, `Select` or group of `Input`s that the behavior takes (a disabled "No argument" field when it takes none), with a `FieldDescription` where the argument needs one. The editor owns the grip, Move up and Move down, Alt+Arrow keys, Remove behavior, the limit text, focus and announcements; Add behavior is disabled while the last behavior ends the rule, and the `info` slot says so ("Deliver ends the rule. Nothing after it runs.").
-
-### F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
-
-A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with a `Switch`. The hint says an inactive rule keeps its place in the order and is skipped at runtime.
-
-### G. Footer — `PanelFooter`, `Button`, `Alert` (required)
-
-`PanelFooter` with, when editing, a ghost Delete rule `Button` at the start that emits `delete` (the page confirms with `edit/edit-delete-dialog` and owns the request), then an outlined medium Cancel `Button`, which closes the drawer (asking first when the form changed, see H) and is disabled while saving, then the primary medium Save `Button` at the end, which submits the form and shows its loading state. Save emits `submit` with the values. A save that fails (`error` set) keeps the drawer open with every field and a danger `Alert` at the top of `PanelBody` holding that message ("Rule not saved. You are offline; check your connection and save again."); Save retries.
-
-### H. Leaving with changes — `ConfirmDialog`, `Button` (required)
-
-The form registers with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, `enabled` while the drawer is open): Cancel, the close button, Escape, a click outside and any route change (once the app has called `installLeaveGuard(router)`) ask "Unsaved changes" with Keep editing and Discard changes while the form differs from what the drawer opened with. A clean form closes at once; a successful save closes without asking.
-
-### I. Shortcut keycap — `Kbd` (optional)
-
-A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
+What each part takes: [edit-rule-builder/api.md](edit-rule-builder/api.md#building-blocks).
 
 ## Data
 
 The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept.
 
-Prop: `rule`, `loading`, `error`, `defaultOpen`, `v-model:open`, `phases`, `sources`, `readonly`, `trigger`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `rule` | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule. |
+| `loading` | `boolean` | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes. |
+| `error` | `string` | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries. |
+| `defaultOpen` | `boolean` | The drawer starts open when `v-model:open` is not bound. |
+| `v-model:open` | `boolean` | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger. |
+| `phases` | `RuleBuilderPhase[]` | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. `value` is `request` or `response`: it picks the behaviors and variables the phase offers. Left out, Request and Response. |
+| `sources` | `RuleBuilderSources` | The option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. An account list left out is empty; the variables left out are the ones of the Rules Engine. |
+| `readonly` | `boolean` | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close. |
+| `trigger` | `boolean` | Renders the Add rule or Edit rule trigger (default `true`). |
+| `labels` | `RuleBuilderLabels` | Copy that replaces the English defaults, key by key. |
 
-Event: `submit`, `delete`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save passed validation; `values` is the whole rule, without internal ids. |
+| `delete` | `(event, rule)` | Delete rule on an edited rule; the page confirms, deletes and closes the drawer. |
+
+To go live, render the block from a page that owns the save request:
+
+```vue
+<script setup lang="ts">
+  import { useRule, useSaveRule } from '@/api'
+  import EditRuleBuilder, { type RuleBuilderRule } from './edit-rule-builder.vue'
+
+  const { rule } = useRule()
+  const { pending, error, run } = useSaveRule()
+  const save = (_event: Event, values: RuleBuilderRule) => run(values)
+</script>
+
+<template>
+  <EditRuleBuilder
+    :rule="rule"
+    :loading="pending"
+    :error="error ? 'Rule not saved. Check your connection and save again.' : ''"
+    @submit="save"
+  />
+</template>
+```
 
 With no `loading` set during the `submit` handler the block treats the save as done at once and closes the drawer.
-
-Every prop, event and type, with the go-live code: [edit-rule-builder/api.md](edit-rule-builder/api.md#data).
 
 ## Do
 

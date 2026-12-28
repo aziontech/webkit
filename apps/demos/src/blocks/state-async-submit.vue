@@ -9,8 +9,8 @@
   import { computed } from 'vue'
 
   import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './state-async-submit.async-submit-copy'
-  import type { AsyncSubmitService } from './state-async-submit.async-submit-run'
-  import { asyncSubmitNaming, useStateAsyncSubmit } from './state-async-submit.use-state-async-submit'
+  import { asyncSubmitNaming, type AsyncSubmitService } from './state-async-submit.async-submit-messages'
+  import { useStateAsyncSubmit } from './state-async-submit.use-state-async-submit'
   import DeploymentLogsCard from './state-async-submit-deployment-logs-card.vue'
 
   /** Where the run stands, read from the props. */
@@ -56,7 +56,7 @@
     steps?: AsyncSubmitStep[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: AsyncSubmitLabels
-    /** The page raises the run toasts; false leaves them to a run that outlives the page, such as createAsyncSubmitRun. */
+    /** The page raises the run toasts; false leaves them to the run the app starts with useAsyncRun, which outlives the page. */
     showToasts?: boolean
   }
 

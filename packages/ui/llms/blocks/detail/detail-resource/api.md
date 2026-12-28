@@ -1,8 +1,8 @@
 # DetailResource API (`detail/detail-resource`)
 
-> The sections of [DetailResource](../detail-resource.md) this page holds in full: Asked as, Building blocks, Data, Live on API v6, Copy, Variants.
+> The sections of [DetailResource](../detail-resource.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Copy](#copy) · [Variants](#variants)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
 
 ## Asked as
 
@@ -139,31 +139,19 @@ const routes = [
 
 Then delete `sample.ts` and `variants/`.
 
-## Live on API v6
+### When a value is missing
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+List each fact the app has no value for in `unavailable`: it reads Not available instead of a claim.
 
-| Prop / event | API v6 (per the review) | Method |
+| Block field (`ResourceDetailResource`) | In `unavailable` | What the card shows |
 | --- | --- | --- |
-| `resource` | the application item | `GET`, path not pinned yet |
-| `retry` | the same item again | `GET` |
-| `resource-action` | Copy URL copies; Settings opens its route | none |
-| `connect-repository` | opens the Build tab | none |
-| `v-model:tab` | the open child route | none |
+| `createdAt`, `createdBy` | `created` | Last modified, from `modifiedAt` and `modifiedBy` |
+| `domain` | `domains` | the subject reads Address not available; Visit is hidden |
+| `deploymentId`, `environment` | `deployment` | Deployment reads Not available, never None |
+| `status`, `statusSeverity` | `status` | Status reads Not available, never Not deployed |
+| `framework`, `frameworkIcon` | `framework` | the Framework fact is hidden |
 
-An application in v6 has `id`, `name`, `modules`, `debug`, `last_editor` and `last_modified`. The summary card keeps every fact the pattern needs; `azion-application.ts` fills what v6 supplies and lists the rest in `unavailable`, so each reads Not available instead of a claim:
-
-| Block field (`ResourceDetailResource`) | v6 field (`AzionApplication`) | When v6 has no such field |
-| --- | --- | --- |
-| `name` | `name` | always present |
-| `modifiedAt`, `modifiedBy` | `last_modified`, `last_editor` | always present; the card shows Last modified in place of Created |
-| `createdAt`, `createdBy` | none | `created` unavailable: the Last modified fact takes its place |
-| `domain` | none | the subject reads Address not available; Visit is hidden |
-| `deploymentId`, `environment` | none | Deployment reads Not available, never None |
-| `status`, `statusSeverity` | none | Status reads Not available, never Not deployed |
-| `framework`, `frameworkIcon` | none | the Framework fact is hidden |
-
-Addresses: the block builds the tab addresses from `name` by default; a v6 page passes `tabHref` to build them from the application `id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the version Settings tab (`detail/detail-version`), not to this summary.
+`azion-application.ts` turns an Azion application record into this shape. The block builds the tab addresses from `name` by default; pass `tabHref` to build them from an ID (`/resources/1774/build`), because a name can change.
 
 ## Copy
 

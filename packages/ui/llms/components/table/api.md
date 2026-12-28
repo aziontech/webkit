@@ -95,7 +95,7 @@ Import: `import TableRow from '@aziontech/ui/table-row'`
 Import: `import TableHeadCell from '@aziontech/ui/table-head-cell'`
 
 `th`, height 48px, the height of a body row, so the header and the rows read as one grid.
-- Props `type?: 'default' | 'checkbox' | 'action' | 'slot'` (`checkbox`/`action` are 40px fixed-width so the header aligns with the body's checkbox/action cells; draws a `var(--border-default)` line on the header's end edge, never on the last header of the row; `data-divided`).
+- Props `type?: 'default' | 'checkbox' | 'action' | 'slot'` (`checkbox`/`action` are 40px fixed-width so the header aligns with the body's checkbox/action cells; an `action` header with an empty slot names itself with a visually hidden `tableHeadCell.actions` (`Actions`), so the column header is never empty), `sortable?: boolean`, `sortDirection?: 'none' | 'ascending' | 'descending'`, `align?: 'start' | 'center' | 'end'`, `grow?: 1 | 2 | 3` (flex weight), `principal?: boolean` (defaults the weight to `grow: 2` when `grow` is unset: the principal/emphasized column), `frozen?: 'start' | 'end'`, `movable?: boolean`, `divided?: boolean` (default `false`; draws a `var(--border-default)` line on the header's end edge, never on the last header of the row; `data-divided`).
 - Emits `sort: [direction: 'none' | 'ascending' | 'descending']`, the next state of a three-step cycle: unsorted → ascending → descending → unsorted (`none` asks to clear the sort, so a sort is never one-way).
 - Renders `table-sort-button` when `sortable`; the header cell itself is not a tab stop (a pointer click anywhere on it still toggles the sort), and the button is named with the column through `aria-labelledby` (`tableHeadCell.sortBy` + the header text: `Sort by Name`), so the direction is read from the header's `aria-sort`.
 - The sort glyph of a sortable column is always shown (muted while unsorted), so a column that sorts reads as one before the pointer reaches it, and the whole header takes the hover fill and the default text colour under the pointer.
@@ -141,7 +141,7 @@ Import: `import TableCell from '@aziontech/ui/table-cell'`
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | Text alignment. |
 | `grow` | `1 \| 2 \| 3` | `undefined` | Flex weight; the principal column uses 2. |
 | `principal` | `boolean` | `false` | Marks the principal column — defaults its weight to `grow: 2` when `grow` is not set. |
-| `frozen` | `TableCellFrozen` | `undefined` | Pins the column to the start or end edge of the scroll container. |
+| `frozen` | `'start' \| 'end'` | `undefined` | Pins the column to the start or end edge of the scroll container. |
 | `clickable` | `boolean` | `false` | Underlines the cell text to signal it links somewhere. |
 | `divided` | `boolean` | `false` | Draws a line on the cell's end edge, for a table that rules its columns; the last cell of a row never draws one. |
 
@@ -157,7 +157,7 @@ status preset: the state of the row's resource (Active, Failed, Deploying, Paid)
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | `''` | The state text. Empty renders a muted dash. |
-| `severity` | `StatusIndicatorSeverity` | `'neutral'` | Semantic colour of the status dot; keep it from one shared helper per status set. |
+| `severity` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | Semantic colour of the status dot; keep it from one shared helper per status set. |
 | `loading` | `boolean` | `false` | Transitional status (Deploying): a spinner replaces the dot and the label gains an ellipsis. |
 
 ## TableCellCategory

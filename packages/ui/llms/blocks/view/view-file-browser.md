@@ -10,7 +10,7 @@
 
 ## Asked as
 
-file browser; file manager; storage browser; bucket browser; object storage; folders and files; upload files; navegador de arquivos; gerenciador de arquivos; arquivos do bucket; upload progress; move files; move objects; drag and drop upload; enviar arquivos; mover arquivos; file preview; preview a file; object preview; visualizar arquivo; bucket list; buckets; list buckets; lista de buckets; listar buckets; lista de buckets de almacenamiento
+26 request phrases: [view-file-browser/api.md](view-file-browser/api.md#asked-as).
 
 The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The page opens on the folder path with Add to files beside it, then the controls row every list uses, then the files. The bucket opens from the list of storages, a `view/view-table` page.
 
@@ -58,17 +58,21 @@ The block takes the open folder through props and emits every action; it fetches
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `labels`.
+Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `deleting`, `deleteError`, `labels`.
 
 Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
 
-`api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
+`api.listObjects` and `api.deleteObject` stand for the app's own authenticated client (the list returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
+
+### When a value is missing
+
+`azion-storage.ts` maps one page of an Object Storage listing to entries:
+
+Block field (`FileBrowserEntry`): `name`, `kind`, `bytes`, `modifiedAt`, `editor`.
+
+A folder row shows no size and no editor, never a sum the page did not get. A folder is a key prefix, so `create-folder` needs no request until the first upload puts an object under it.
 
 Every prop, event and type, with the go-live code: [view-file-browser/api.md](view-file-browser/api.md#data).
-
-## Live on API v6
-
-In full on the API page: [view-file-browser/api.md](view-file-browser/api.md#live-on-api-v6).
 
 ## Do
 
@@ -97,21 +101,7 @@ In full on the API page: [view-file-browser/api.md](view-file-browser/api.md#liv
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/file-browser-copy.ts`; pass `labels` with any key (`{ addToFiles: 'Adicionar arquivos' }`) to replace it.
-- **Storage name:** the resource name as created, e.g. "acme-assets"; never prefixed with the type.
-- **Filter:** placeholder and name "Filter files".
-- **Add action:** "Add to files", with options "Upload file" and "New folder".
-- **Row menu:** one verb per option, e.g. "Open", "Download", "Delete"; the trigger is named "Actions for <file>".
-- **Delete dialog:** title and confirm `Delete file` or `Delete folder`, consequence `The selected folder will be deleted, along with all its files.`, prompt `Type <name> to confirm.`
-- **Column headers:** short fragments, e.g. "Name", "Size", "Last modified"; the bucket list says "Name", "Size", "Region", "Created".
-- **Bucket list:** title `Object Storage`, primary `Create bucket`, empty `No buckets yet`, no match `No matching buckets`, delete title and confirm `Delete bucket`; every string lives in `lib/bucket-list-copy.ts`.
-- **Empty folder:** title states the fact, e.g. "This folder is empty"; description is one sentence, e.g. "Upload files or create a folder to get started."
-- **Upload drawer:** title `Upload files`, primary `Upload file` or `Upload 3 files`, refusal `Larger than 300 MB, the limit per file`.
-- **Drop overlay:** `Drop files to upload them to <folder>`, description `Up to 300 MB per file.`
-- **Move drawer:** title `Move <name>` or `Move 2 files`, field `Destination folder`, placeholder `/ (storage root)`, errors `Use letters, numbers, dots, hyphens and slashes only.`, `A destination cannot go up with "..". Type the full path.`, `The files are already in this folder. Pick another one.`
-- **New folder drawer:** title `New folder`, field `Folder name`, primary `Create folder`, errors `Enter a folder name.` and `A folder name can't contain a slash.`
-- **Toasts:** `5 files uploaded to acme-assets.` with Open folder; `1 of 5 files weren't uploaded.` with Try failed again; `2 files moved to logs/.` with Open folder.
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+In full on the API page: [view-file-browser/api.md](view-file-browser/api.md#copy).
 
 ## Accessibility
 
@@ -154,45 +144,8 @@ In full on the API page: [view-file-browser/api.md](view-file-browser/api.md#liv
 
 ## Variants
 
-- `Default` — primary (the files below)
-- `InsideAFolder` — Use to open the page on a folder: pass its `path` and its entries. A .. row leads back up.
-- `Uploading` — Use while files upload: pass them in `transfers`, and a floating card shows the progress of each one.
-- `Loading` — Use while the first listing loads: pass `loading` with no entries.
-- `Empty` — Use when the open folder holds nothing: pass `[]`. The empty state offers Add to files.
-- `NoMatch` — Use to check a filter that hides every file: Clear filters brings them back.
-- `Error` — Use when the folder could not load: pass the message in `error`, and answer `retry`.
-- `MoveObject` — Use when people can move files: set `movable`, and the selection bar and each file's menu offer Move.
-- `Buckets` — Use for the page above this one: the list of buckets, with Create bucket and Delete.
-
-Each variant is the same screen in another state: `get_block("view/view-file-browser", { variant })`, or the file under `blocks/view/view-file-browser/variants/`.
+`Default` (primary) · `InsideAFolder` · `Uploading` · `Loading` · `Empty` · `NoMatch` · `Error` · `MoveObject` · `Buckets`. What each one shows: [view-file-browser/api.md](view-file-browser/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-file-browser`, or read every file on [view-file-browser/code.md](view-file-browser/code.md).
-
-- `blocks/view/view-file-browser/view-file-browser.vue` (`Default`)
-- `blocks/view/view-file-browser/sample.ts`
-- `blocks/view/view-file-browser/azion-storage.ts`
-- `blocks/view/view-file-browser/lib/file-rows.ts`
-- `blocks/view/view-file-browser/lib/file-browser-copy.ts`
-- `blocks/view/view-file-browser/parts/delete-entry-dialog.vue`
-- `blocks/view/view-file-browser/parts/file-name-cell.vue`
-- `blocks/view/view-file-browser/parts/file-row-actions.vue`
-- `blocks/view/view-file-browser/parts/folder-empty.vue`
-- `blocks/view/view-file-browser/parts/move-drawer.vue`
-- `blocks/view/view-file-browser/parts/new-folder-drawer.vue`
-- `blocks/view/view-file-browser/parts/transfer-card.vue`
-- `blocks/view/view-file-browser/parts/upload-drawer.vue`
-- `blocks/view/view-file-browser/parts/file-leave-dialog.vue`
-- `blocks/view/view-file-browser/parts/page-drop-zone.vue`
-- `blocks/view/view-file-browser/use-transfer-space.ts`
-- `blocks/view/view-file-browser/use-view-file-browser.ts`
-- `blocks/view/view-file-browser/lib/buckets.ts`
-- `blocks/view/view-file-browser/lib/bucket-list-copy.ts`
-- `blocks/view/view-file-browser/parts/bucket-list.vue`
-- `blocks/view/view-file-browser/parts/bucket-table.vue`
-- `blocks/view/view-file-browser/parts/path-header.vue`
-- `blocks/view/view-file-browser/composables/use-add-to-files.ts`
-- `blocks/view/view-file-browser/composables/use-file-filter.ts`
-- `blocks/view/view-file-browser/composables/use-file-table-view.ts`
-- `blocks/view/view-file-browser/parts/move-selection-bar.vue`

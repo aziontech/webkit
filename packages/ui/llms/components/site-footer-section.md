@@ -86,7 +86,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `columns` | `SiteFooterSectionColumn[]` | `[]` | The link columns, in order; each is `{ title, links }` where every link is `{ label, href, target? }`; a `_blank` link opens in a new tab and closes on the external-link glyph. |
 | `socials` | `SiteFooterSectionSocial[]` | `[]` | The profile icon buttons, in order; each is `{ icon, label, href }` where `label` names the button for assistive tech. They open in a new tab, and each name ends with the `common.newTab` notice. |
 | `statusLabel` | `string` | `''` | Line of the system status indicator; the indicator is not rendered when empty. |
-| `statusSeverity` | `StatusIndicatorSeverity` | `undefined` | The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status. |
+| `statusSeverity` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `undefined` | The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status. |
 | `languages` | `string[]` | `[]` | BCP 47 tags of the languages offered (`EN`, `PT-BR`, `ES`); each shows its round flag and its name in its own language, and the first one is selected until `v-model:language` holds another. The language select is not rendered when empty. |
 | `languageAriaLabel` | `string` | `''` | Accessible name of the language select, also its placeholder. Empty uses the locale catalog (`Language`). |
 

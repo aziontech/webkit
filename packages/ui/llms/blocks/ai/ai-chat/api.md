@@ -1,8 +1,12 @@
 # AiChat API (`ai/ai-chat`)
 
-> The sections of [AiChat](../ai-chat.md) this page holds in full: Building blocks, Data, Copy.
+> The sections of [AiChat](../ai-chat.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 ## Building blocks
 
@@ -320,3 +324,17 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Follow `skills/azion-ui-microcopy`: sentence case, "select" not "click", "response" not "answer", no "please".
 - **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
 - **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Try again; `The structured answer failed`.
+
+## Variants
+
+- `Empty` — primary (the files of the block page)
+- `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop and the actions wait for the end.
+- `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
+- `LongThread` — Use to check a thread longer than the screen: it opens on the newest answer and a button leads back to it.
+- `Artifact` — Use when an answer produces a file: it opens beside the thread with its versions, and as a drawer on a phone.
+- `Media` — Use for answers with charts, images, files or audio, and for prompts with attachments.
+- `Agent` — Use when the assistant works in steps: what it did, the work it handed over and the question it waits on.
+- `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
+- `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
+
+Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.

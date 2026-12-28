@@ -1,6 +1,12 @@
 # CreateDeployDrawer API (`create/create-deploy-drawer`)
 
-> The sections of [CreateDeployDrawer](../create-deploy-drawer.md) this page holds in full: Building blocks, Data, Copy.
+> The sections of [CreateDeployDrawer](../create-deploy-drawer.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+deploy drawer; deploy panel; deploy service; choose versions to deploy; dependencies before deploy; release drawer; gaveta de deploy; implantar serviço; escolher versão
 
 ## Building blocks
 
@@ -169,3 +175,19 @@ When the page already has its own Deploy button (a version page header, a save b
 - **Run toast:** "Deploying web-app…" with "<version> to <environments>. It keeps running if you leave."; the outcome "web-app is live in Production." or "web-app wasn't deployed." with what failed and that nothing changed; actions "Edit" and "Redeploy".
 - **Locks and reach:** "<settings> is Strict, so <service> stays bound to <environment>."; "Also deploys"; "<settings> is shared, so it deploys at one version."
 - Follow `skills/azion-ui-microcopy`: Deploy, never publish or activate; sentence case; no em dash.
+
+## Variants
+
+- `Service` — primary (the files of the block page)
+- `Building` — Use when no version is pinned: pass `build` and the drawer waits until the new version is ready.
+- `ServiceProjectFirst` — Use when the person selects the project before the environment.
+- `Project` — Use to deploy a project: every resource it serves, and a warning when its settings also deploy elsewhere.
+- `Environment` — Use when the environment changes what the deploy reaches: locked, also deploying, or replacing another service.
+- `Dependencies` — Use when the service references other resources: each has its version, and one that is not ready blocks Deploy.
+- `Loading` — Use while the deploy targets load: pass `loading`.
+- `LoadError` — Use when the deploy targets fail to load: pass `error` and answer `retry`.
+- `NoEnvironment` — Use when the project has no environment yet: Add environment stands in for the choice.
+- `ResourceDeployments` — Use for a resource that deployments reference, such as a function: pass them as `environments` with `target-label`.
+- `ProgressHandoff` — Use when an environment goes live through several Deployment Settings: pass `targets` and answer `handoff`.
+
+Each variant is the same screen in another state: `get_block("create/create-deploy-drawer", { variant })`, or the file under `blocks/create/create-deploy-drawer/variants/`.

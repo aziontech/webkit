@@ -1,4 +1,4 @@
-import type { AsyncSubmitService } from './state-async-submit.async-submit-run'
+import type { AsyncSubmitService } from './state-async-submit.async-submit-messages'
 import type { AsyncSubmitDeployment, AsyncSubmitStep } from './state-async-submit.vue'
 
 const tokenStep: AsyncSubmitStep = {

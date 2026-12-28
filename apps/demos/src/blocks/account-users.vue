@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -91,6 +92,10 @@
     defaultEditRoleId?: string
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
+    /** The delete request is in flight: the dialog stays open and the confirm button spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: UsersLabels
   }
@@ -100,6 +105,8 @@
     teams: () => [],
     loading: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     inviteTeams: () => [],
     defaultInviteOpen: false,
     defaultEditRoleId: '',
@@ -179,6 +186,18 @@
 
   const pending = ref<UsersUser | null>(null)
   const removeOpen = ref(false)
+  const deleteFailure = ref('')
+  const pendingListed = computed(() => props.users.some((item) => item.id === pending.value?.id))
+  watch(removeOpen, (isOpen) => {
+    if (isOpen) deleteFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
+    deleteFailure.value = busy || !removeOpen.value ? '' : failure
+    if (wasBusy && !busy && !failure) removeOpen.value = false
+  })
+  watch(pendingListed, (listed) => {
+    if (!listed) removeOpen.value = false
+  })
   const profileOpen = ref(false)
   const roleOpen = ref(false)
   const nextRole = ref<UsersRole>('Developer')
@@ -243,9 +262,7 @@
   }
   const remove = (event: Event) => {
     const user = pending.value
-    if (!user) return
-    items.value = items.value.filter((item) => item.id !== user.id)
-    removeOpen.value = false
+    if (!user || props.deleting) return
     emit('remove', event, user)
   }
 
@@ -383,7 +400,18 @@
       "
       :confirm-label="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       size="small"
+      :loading="deleting"
       @confirm="remove"
-    />
+    >
+      <template
+        v-if="deleteFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="deleteFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

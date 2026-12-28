@@ -1,6 +1,12 @@
 # AiChatDrawer API (`ai/ai-chat-drawer`)
 
-> The sections of [AiChatDrawer](../ai-chat-drawer.md) this page holds in full: Building blocks, Data.
+> The sections of [AiChatDrawer](../ai-chat-drawer.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 ## Building blocks
 
@@ -226,3 +232,26 @@ export async function POST(request: Request) {
 ```
 
 A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
+- **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
+- **Drawer title:** `AI assistant`, with the Preview tag while in preview.
+- **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
+- **Placeholder:** "Ask about <resource>".
+- **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
+- Errors, loading and feedback strings follow `ai/ai-chat` and `skills/azion-ui-microcopy`.
+- **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
+- **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Try again; `The structured answer failed`.
+
+## Variants
+
+- `Empty` — primary (the files of the block page)
+- `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.
+- `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
+- `LongThread` — Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.
+- `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
+- `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
+
+Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer", { variant })`, or the file under `blocks/ai/ai-chat-drawer/variants/`.

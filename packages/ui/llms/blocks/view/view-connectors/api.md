@@ -1,71 +1,49 @@
 # ViewConnectors API (`view/view-connectors`)
 
-> The sections of [ViewConnectors](../view-connectors.md) this page holds in full: Data, Live on API v6.
+> The sections of [ViewConnectors](../view-connectors.md) this page holds in full: Building blocks.
 
-## Data
+## Building blocks
 
-The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; the page and the form never read it. With `connectors` left out the list is empty; the form in edit mode with no `connector` and nothing loading opens blank, so check that the connector exists before you render it. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
+### A. Page heading — `PageHeader`, `Button` (required)
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `connectors` | `ViewConnectorsRecord[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
-| `loading` | `boolean` | A request is in flight: with no rows the first load, with rows a refresh. |
-| `error` | `string` | Why the load failed; the danger `Alert` with Try again replaces the table. |
-| `defaultText` | `string` | Search text the filter starts with. |
-| `deleting` | `boolean` | The delete is in flight; the dialog stays open and Delete spins. |
-| `deleteError` | `string` | Why the delete was refused; the dialog stays open and the row stays. |
-| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `connectors`: the server filters, sorts and pages; Refresh calls it again. |
-| `labels` | `ViewConnectorsLabels` | Copy that replaces the English defaults, key by key. |
+Medium `PageHeader` with the definition's plural noun (Connectors) and description, the outlined medium Documentation (opens in a new tab) and the primary medium Create connector at the same height. While the list is empty the heading hides its own Create; the empty card holds the only one.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `create` | `(event)` | Create connector, in the heading or the empty card. |
-| `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Try again in the error alert. |
-| `row-action` | `(event, { value, connector })` | Edit or Clone in the row menu, or Enter on a focused row. |
-| `delete` | `(event, connector)` | The delete dialog was confirmed. |
+### B. Controls row — `CollectionControls` (required)
 
-The form, `parts/connector-form.vue`, takes:
+`CollectionControls`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter connectors over Name, Type, Status and Target (Type and Status suggest their values by label: HTTP, Object Storage, Live Ingest; Active, Inactive), then Refresh, Download CSV and `CollectionPreferences`, every control medium.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `mode` | `'create' \| 'edit'` | The create page or the settings page. |
-| `connector` | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form. |
-| `connectorId` | `string` | The ID shown beside the title. |
-| `buckets` | `string[]` | The account's buckets, for an Object Storage connector. |
-| `loading` | `boolean` | The connector is loading: skeleton bands. |
-| `error` | `string` | Why it could not load: a danger `Alert` with Try again. |
-| `saving` | `boolean` | The save is in flight: the fields lock and the primary action spins. |
-| `saveError` | `string` | Why the save failed, under the title with Try again. |
+### C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
 
-The form emits `submit(event, values)` only once the values pass `connectorErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
+A flush `Card` around a borderless `DataTable` bound to `useCollection` (`url: true`, page sizes 10, 25 and 50, preferences saved under `connectors-table`). The columns come from the definition: Name (the principal column, never hidden), Type, Status, ID (hidden by default), Target and Last modified.
 
-## Live on API v6
+### D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTime` (required)
 
-The review of the console against API v6 names no path for Connectors, so every path below is not pinned yet. Take each one from the API reference before the screen goes live.
+Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's label, never the API code (`live_ingest` reads Live Ingest). Status is a `TableCellStatus` whose label and severity come from the definition. Target is a `TableCellLink` with the type's glyph: a bucket links to Object Storage; HTTP addresses show the first, copy it, and list the rest behind `+N`. Last modified is `TableCellTime` with the last editor. Type, Status and Last modified take a measured `minWidth` and Target grows (`connectorColumnSizes` in `lib/connector-resource.ts`), so at tablet width the host a person scans for keeps room beside its `+N` and copy button.
 
-| Block surface | Request | Path |
-| --- | --- | --- |
-| List (`connectors`, `fetch`) | List connectors, paged on the server | not pinned yet |
-| Delete (`delete`) | Delete one connector | not pinned yet |
-| Settings (`connector`) | Read one connector | not pinned yet |
-| Create (`submit`, `create`) | Create a connector | not pinned yet |
-| Settings (`submit`, `edit`) | Update a connector | not pinned yet |
-| Buckets (`buckets`) | List the account's Object Storage buckets | not pinned yet |
+### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
 
-The record and the form keep their own shape; an adapter beside the page maps the API onto it. The field names in the second column are the workspace API's names before v6 and must be checked against the pinned contract.
+`parts/connector-row-actions.vue` draws the definition's `rowActions` (Edit and Clone, then Delete alone in the last group, in danger). Delete opens a `ConfirmDialog` with the warning `Alert`, the definition's sentence of consequence and the connector name as the confirmation phrase; while `deleting` the dialog stays open, and a `deleteError` replaces the warning.
 
-| Block field | API field (to confirm on v6) | When the API has no such field |
-| --- | --- | --- |
-| `id`, `name`, `active` → `status` | `id`, `name`, `active` | Required; without them there is no row. |
-| `type` | `type` (`http`, `storage`, `live_ingest`) | An unknown code prints its definition label or, if there is none, the code; add it to `codes`. |
-| `addresses[]` | `attributes.addresses[]` | Required for HTTP. |
-| `addresses[].role`, `addresses[].weight` | the address's server role and weight | Keep the column; record the gap. The block does not drop a column to match the API. |
-| `loadBalancer`, `balanceMethod`, `maxRetries` | `attributes.modules.load_balancer` | Keep the band; record the gap. |
-| `transport`, `hostHeader`, `pathPrefix`, `followRedirects`, timeouts | `attributes.connection_options` | Send nothing for a field the API lacks; the default is what the API applies. |
-| `bucket`, `prefix` | `attributes.bucket`, `attributes.prefix` | Required for Object Storage. |
-| `endpoint` | the Live Ingest endpoint | Required for Live Ingest. |
-| `target`, `targets` | derived: the addresses, the bucket or the endpoint | Derived in the adapter, never typed by the API. |
-| `lastEditor`, `modifiedAt` | `last_editor`, `last_modified` | Show the muted dash of `TableCellTime`; do not hide the column. |
+### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-The screen keeps its full standard when the API lacks a field; it does not degrade to mirror the gap.
+Loading keeps the heading and shows skeleton rows with the controls disabled. A failed load swaps the table for a danger `Alert` with Try again. No match fills the table's empty slot with a no-match `ListState` (No matching connectors) and Clear filters. No connectors at all shows a flush `Card` with one medium `EmptyState` (the connectors glyph) and Create connector.
+
+### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
+
+`parts/connector-form.vue`, one page body in two modes. Create: a small `PageHeader` Create connector, and a persistent centred `SaveBar` with Cancel and Create connector; Escape cancels. Settings: the small `PageHeader` carries the connector's name, its type in the description and its status `StatusIndicator` and ID in the meta slot; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard` and its `ConfirmDialog` (Keep editing, Discard changes): Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
+
+### H. General band — `Input`, `RadioGroup`, `Switch` (required)
+
+Name, the type as three card radios (HTTP, Object Storage, Live Ingest) and Active. On the settings page the type cannot change, so it is plain text at full contrast (its label and what it does) under a sentence that says why, never a set of disabled cards.
+
+### I. Origin band — `AttributeEditor`, `NumberInput`, `Select`, `Input`, `Switch` (required)
+
+By type. HTTP: an `AttributeEditor` of addresses (address, port, Primary or Backup role, weight from 1 to 10; at least one row), then the Load balancer switch, which unfolds Method (Round robin, Least connections, IP hash) and Retries one level deeper. Object Storage: the bucket `Select` of the account's buckets and the prefix. Live Ingest: the endpoint.
+
+### J. Connection band — `SettingsGroup collapsible`, `RadioGroup`, `Input`, `NumberInput`, `Switch` (optional)
+
+The Advanced band, closed on load: transport policy (Preserve, HTTPS only, HTTP only), host header, path prefix, connection and read timeouts (1 to 300 seconds) and Follow redirects. Its defaults are what the API applies when the fields are left out. A save press that finds an error in it unfolds it.
+
+### K. Validation and save failure — `FieldError`, `Alert` (required)
+
+Fields turn invalid only after a save press: a `FieldError` under each, the address cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The connector was not created, or Your changes were not saved) with Try again, and keeps every value.

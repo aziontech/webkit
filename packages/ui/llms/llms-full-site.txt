@@ -1594,6 +1594,7 @@ Use a list of linked rows to send the reader to the next page, in the documented
 - Landmarks: the header is `AppHeader` (`<header>` named by the catalog `Documentation sections` on its section links); the rail is the `Sidebar` `<nav>` named by `ariaLabel`; the article is inside the single `<main>`; the end rail is an `<aside>` holding the `DocTableOfContents` navigation landmarks. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the header and the rail.
 - Keyboard map: `Tab` runs skip link: header: rail: article: end rail: footer; the rail's resize handle is a focusable `separator` (`Resize navigation`) moved with `ArrowLeft` / `ArrowRight`, its collapse button (`Colla…
+- Focus in sight: the page pads its scroll by the height of the sticky header, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - Names: the mark link (`Azion Docs home`), the compact menu button (`Open documentation navigation`) and the search (`Search docs`) come from the locale catalog.
 
 ## Examples
@@ -6347,7 +6348,7 @@ Use the band to open a blog with its four newest posts: the first is featured ov
 - Option search (`facets`): a dropdown whose `options` number more than seven renders a search field above its options; shorter lists render none
 - Paged: with `moreLabel` set, the first `pageSize` matches render and the load-more button, shown while more remain, adds the next `pageSize` and moves keyboard focus to the link of the first revealed item, so focus ne…
 - Leading: until a filter applies, the first `leading` entries are skipped
-- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon), at the site's own scale instead of `ListState`, renders `empt…
+- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon), at the site's own scale instead of `ListState`, renders `emptyTitle` and `emptyDe…
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
 - Row height: the cover fills its cell (`object-cover`) and never sizes the row, so every row of the index takes the height of its copy whatever the image ratio.
@@ -6815,7 +6816,7 @@ Use the band to show a command-line flow, as the Functions page does: the two-co
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link, the shared `linkedCell`: a `var(--bg-hover)` wash over its fill on hover and keyboard focus, and the inset ring; the `primary…
+- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link, the shared `linkedCell`: a `var(--bg-hover)` wash over its fill on hover and keyboard focus, and the inset ring; the `primary` tile dark…
 - `data-cell` (`story` or `logo`), `data-span` and `data-rows` on every grid cell; `data-fill` on every cell face drives its fill; every mark is a `ThirdPartyLogo` with `data-treatment` and `data-variant` for its ink an…
 - Empty: when `cells`, `stories` and `logos` are all empty the band renders nothing
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
@@ -7832,7 +7833,7 @@ Use it to show the marketplaces where the product is sold: three cloud marketpla
 - The first tab is selected on render, and again when the selected one leaves `tabs`.
 - `--console-mockup-fade-start` / `--console-mockup-fade-end` are set for a `ConsoleMockup` scene when cropped.
 
-- Only the `console` panel paints the texture: `variant="diagram"` draws its scene on the plain canvas and keeps its bottom padding at every width, so a chart, diagram or any page-JSON content scene never sits…
+- Only the `console` panel paints the texture: `variant="diagram"` draws its scene on the plain canvas and keeps its bottom padding at every width, so a chart, diagram or any page-JSON content scene never sits on the do…
 
 ## Accessibility
 
@@ -9051,8 +9052,8 @@ Use it for a page whose job is a form, such as the Contact page. Submit with a r
 
 - Use `title-band` with `size="large"` for a product page and `size="medium"` for a page whose bands start right under the headline.
 - Give `illustration` and `illustrationAriaLabel` only to the `copy-beside-art` layout; the other layouts ignore them.
-- A headline holds one or two lines at 1280 and 1440 px, never three (Web Design Guide SD-07). Leave `titleLength` at `short` for a headline of up to 45 characters: the `center`, `title-band` and `center-band` layouts set it on a measure derived from its length, so "Contact us" stays on one line while "Certifications and Compliance" and "Close the gap between unknown, found and fixed" both break over two balanced lines. Use `long` for 46 to 55 characters, set on the whole column in two lines. `title-band` holds up to 65 characters in two lines with either length, `copy-on-top-art` up to 45 and `copy-beside-art`, whose column shares the row with the art, up to 28. Rewrite a longer headline; count the string as rendered (the highlight, a space and the title), in each locale.
-- Keep the description to two lines (SD-24): up to 160 characters on a `--container-2xl` copy column, 190 on `--container-3xl` (`titleLength: 'long'`), 220 in `title-band` and 110 in `copy-beside-art`.
+- A headline holds one or two lines at 1280 and 1440 px, never three (Web Design Guide). Leave `titleLength` at `short` for a headline of up to 45 characters: the `center`, `title-band` and `center-band` layouts set it on a measure derived from its length, so "Contact us" stays on one line while "Certifications and Compliance" and "Close the gap between unknown, found and fixed" both break over two balanced lines. Use `long` for 46 to 55 characters, set on the whole column in two lines. `title-band` holds up to 65 characters in two lines with either length, `copy-on-top-art` up to 45 and `copy-beside-art`, whose column shares the row with the art, up to 28. Rewrite a longer headline; count the string as rendered (the highlight, a space and the title), in each locale.
+- Keep the description to two lines: up to 160 characters on a `--container-2xl` copy column, 190 on `--container-3xl` (`titleLength: 'long'`), 220 in `title-band` and 110 in `copy-beside-art`.
 - Leave `headerOffset` at its default under `SiteHeaderSection`: it takes the bar's `--layout-header-height` out of a band that fills a screen, so the band fills exactly the first screen with it. Set it empty only on a page with no header above the band; never a literal length.
 
 ## When not to use

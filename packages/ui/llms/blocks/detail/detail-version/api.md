@@ -1,8 +1,8 @@
 # DetailVersion API (`detail/detail-version`)
 
-> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Live on API v6, Copy, Variants.
+> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Copy](#copy) · [Variants](#variants)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
 
 ## Asked as
 
@@ -181,40 +181,6 @@ To go live, render the block from the version route and pass what the API return
 `saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
 Then delete `sample.ts` and `variants/`.
-
-## Live on API v6
-
-The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
-
-| Prop / event | API v6 (per the review) | Method |
-| --- | --- | --- |
-| `versions` | the resource's versions list, paged on the server | `GET`, path not pinned yet |
-| `settings` | the viewed version's settings | `GET`, path not pinned yet |
-| `environments` | the environments the resource deploys to | `GET`, path not pinned yet |
-| `save` | the draft version, then its build or deploy | write methods and paths not pinned yet |
-| `save-description` | the version's description | not pinned yet |
-| `add-version` | a new version copied from the viewed one | `POST`, path not pinned yet |
-| `redeploy`, `revert` | a deploy of the version | not pinned yet |
-| `revertDiff` | No v6 source: v6 has no version diff | see below |
-
-API v6 versions have ten states, none of them named `deployed`, under three lifecycle models. `azion-version.ts` maps them onto these block states:
-
-| Block state | v6 (per the review) | What the page shows |
-| --- | --- | --- |
-| `draft` | a state the app lists in `states.editable` | the editable page and the Save split button |
-| `deployed` | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy |
-| `ready` | a built state the environment does not serve | read-only, Revert |
-| `unknown` | any state the app has not listed | read-only, a neutral Unknown state tag, no action |
-
-The ten state names and which lifecycle model a resource follows are not pinned yet, so the app passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`). When the app cannot tell which version is live, it passes no `liveVersionId` and every built version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
-
-| Block field (`VersionDetailVersion`) | v6 field | When v6 has no such field |
-| --- | --- | --- |
-| `id` | `id` | always present |
-| `state` | `state`, through the adapter | `unknown` |
-| `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
-
-**No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote` that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Copy
 

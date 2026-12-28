@@ -153,7 +153,7 @@ Props, events and slots, with their types and defaults: [tree/api.md](tree/api.m
   - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only): move focus and add the node reached to the selection.
   - `Ctrl+A` / `Cmd+A` (multiple only): select every visible, enabled node.
   - `F2` (`editable` only): open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate); leaving the field submits. Tree keys are not handled inside the field.
-  - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last clicked node (adding to the selection with `Ctrl`/`Cmd`).
+  - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last node clicked, toggled or activated with `Enter` (`Shift+Arrow` extends the selection without moving that anchor), adding to the selection with `Ctrl`/`Cmd`.
   - `Tab` / `Shift+Tab`: leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead: a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix.
   - `*` (expand siblings) is not part of v1.

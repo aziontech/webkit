@@ -1,6 +1,6 @@
 # SettingsForm API (`settings/settings-form`)
 
-> The sections of [SettingsForm](../settings-form.md) this page holds in full: Building blocks, Data.
+> The sections of [SettingsForm](../settings-form.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -10,7 +10,7 @@ A `PageHeader` at `size="small"` opens the form column (`layout-column-form`) wi
 
 ### B. Setting sections — `Subheader`, `Card`, `Item` (required)
 
-Each topic is a section with a `Subheader` at `size="small"` (so every topic is an `h2` under the page `h1`) over a flush `Card :padded="false"` whose content is an `Item.List`. Sections stack at the section step; the heading and its card sit at the group gap. In SaveAll the sections share one `fieldset` with a visually hidden `legend`; in SavePerGroup and SavePerCard each card holds its own `fieldset`.
+Each topic is a section with a `Subheader` (so every topic is an `h2` under the page `h1`) over a flush `Card :padded="false"` whose content is an `Item.List`. Sections stack at the section step; the heading and its card sit at the group gap. In SaveAll the sections share one `fieldset` with a visually hidden `legend`; in SavePerGroup and SavePerCard each card holds its own `fieldset`.
 
 ### C. Setting rows — `SettingsRow`, `Field`, `Input`, `Select`, `LanguageSelect`, `Switch` (required)
 
@@ -29,58 +29,3 @@ The Profile variant stacks one `SettingsGroup` per group (General, Company infor
 ### F. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`. The keycap sits in a `pointer-coarse:hidden` wrapper: a touch phone has no key to press, so the full-width button shows only its label there.
-
-## Data
-
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the values the preview and the variants pass, and the page never imports it: with no `profile` the form opens blank, and the Profile page hides Client ID and disables Delete account until an account is there. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Try again emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices, and its optional `sourceControls` (`ProfileSourceControl[]` from `lib/profile-account.ts`) lists the providers with their connections; left out, GitHub, GitLab and Bitbucket show as not connected. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `profile` | `SettingsFormProfile` | The saved values the form opens on and compares against; the save bar mounts only once the draft differs. Left out, the form opens blank. |
-| `defaultDraft` | `Partial<SettingsFormProfile>` | Unsaved edits the form opens with on top of `profile`, so it starts dirty (a draft restored from storage). |
-| `loading` | `boolean` | The save is in flight: the fieldset and Discard disable and Save spins. When it turns off with no `error`, the draft becomes the saved baseline and the `Profile saved.` toast shows. |
-| `error` | `string` | Why the save failed, shown after `The profile wasn't saved.` in the save bar beside Save, which retries; the draft stays dirty. |
-| `labels` | `SettingsFormLabels` | Copy that replaces the English defaults, key by key. |
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `submit` | `(event, values)` | Save (also the retry after a failed save) with a valid draft; `values` is the whole profile. |
-| `discard` | `(event)` | Discard; the draft is already back to `profile`. |
-
-To go live, render the form from a page that owns the request and pass what it returns:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import { useProfile } from '@/api'
-  import SettingsForm, { type SettingsFormProfile } from './settings-form.vue'
-
-  const { data: profile, update } = useProfile()
-  const saving = ref(false)
-  const saveError = ref('')
-
-  const save = async (_event: Event, values: SettingsFormProfile) => {
-    saving.value = true
-    saveError.value = ''
-    try {
-      await update(values)
-    } catch {
-      saveError.value = "The request didn't reach the server. Your changes are kept."
-    } finally {
-      saving.value = false
-    }
-  }
-</script>
-
-<template>
-  <SettingsForm
-    v-if="profile"
-    :profile="profile"
-    :loading="saving"
-    :error="saveError"
-    @submit="save"
-  />
-</template>
-```
-
-Then delete `sample.ts`; the page never imports it.

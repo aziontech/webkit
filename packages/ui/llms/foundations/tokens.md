@@ -2,11 +2,11 @@
 
 > Every visual decision comes from a token: the token groups, what to use and what lint blocks.
 
-## 1. Foundations — design tokens
+## Foundations — the tokens everything is built from
 
-**Every visual decision comes from a token.** Raw values are blocked; the token is always the answer, and using it is what makes light/dark theming work for free.
+Every visual decision comes from a token. Raw values (hex, Tailwind palette names, raw typography) are **blocked** by lint and hooks; the token is always the answer.
 
-On its own page: [tokens/foundations-design-tokens.md](tokens/foundations-design-tokens.md).
+On its own page: [tokens/foundations-the-tokens-everything-is-built-from.md](tokens/foundations-the-tokens-everything-is-built-from.md).
 
 ## The rule
 

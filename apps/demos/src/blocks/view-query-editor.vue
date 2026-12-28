@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import CodeEditor, { type CodeEditorMarker } from '@aziontech/ui/code-editor'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import ToggleGroup from '@aziontech/ui/toggle-group'
@@ -20,12 +19,12 @@
     QueryEditorTemplate
   } from './view-query-editor.types'
   import { useQueryEditorDeletes } from './view-query-editor.use-query-editor-deletes'
-  import { useQueryEditorHistory } from './view-query-editor.use-query-editor-history'
   import { useQueryEditorTables } from './view-query-editor.use-query-editor-tables'
   import { useSidePanel } from './view-query-editor.use-side-panel'
   import EditorToolbar from './view-query-editor-editor-toolbar.vue'
   import HistorySidebar from './view-query-editor-history-sidebar.vue'
   import NoTablesState from './view-query-editor-no-tables-state.vue'
+  import QueryDeleteDialog from './view-query-editor-query-delete-dialog.vue'
   import QueryResults from './view-query-editor-query-results.vue'
   import TableDataView from './view-query-editor-table-data-view.vue'
   import TableDefinition from './view-query-editor-table-definition.vue'
@@ -84,6 +83,10 @@
     importCsvDisabledReason?: string
     /** Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason. */
     addColumnDisabledReason?: string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: QueryEditorLabels
   }
@@ -107,6 +110,8 @@
     insertRowDisabledReason: '',
     importCsvDisabledReason: '',
     addColumnDisabledReason: '',
+    deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -141,12 +146,11 @@
   )
 
   const tablesUnavailable = computed(() => props.tablesUnavailableReason !== '')
-  const tableList = ref<QueryEditorTable[]>([])
-  const selectedTable = useQueryEditorTables(
-    () => (tablesUnavailable.value ? [] : (props.tables ?? [])),
-    tableList,
-    selectedTableId
+  const tableList = computed<QueryEditorTable[]>(() =>
+    tablesUnavailable.value ? [] : (props.tables ?? [])
   )
+  const historyList = computed<QueryEditorHistoryEntry[]>(() => props.history ?? [])
+  const selectedTable = useQueryEditorTables(tableList, selectedTableId)
   const leftWidth = ref(288)
   const leftOpen = ref(true)
   const { closeOverlay } = useSidePanel(leftOpen)
@@ -171,21 +175,28 @@
       : []
   )
   const {
-    tablePendingDelete,
-    tableDeleteOpen,
-    rowsDeleteOpen,
-    rowsDeleteCount,
+    deletion,
+    deleteOpen,
+    deleteFailure,
     onTableAction,
-    confirmTableDelete,
     deleteRow,
     deleteSelected,
-    confirmRowsDelete
-  } = useQueryEditorDeletes(tableList, selectedTable, selectedKeys, {
-    table: (event, table) => emit('delete-table', event, table),
-    rows: (event, table, rows) => emit('delete-rows', event, { table, rows })
+    deleteQuery,
+    confirmDelete
+  } = useQueryEditorDeletes({
+    tables: () => tableList.value,
+    history: () => historyList.value,
+    selectedTable,
+    selectedKeys,
+    deleting: () => props.deleting,
+    deleteError: () => props.deleteError,
+    send: (event, target) => {
+      if (target.type === 'table') emit('delete-table', event, target.table)
+      else if (target.type === 'query') emit('delete-query', event, target.entry)
+      else emit('delete-rows', event, { table: target.table, rows: target.rows })
+    }
   })
 
-  const { historyList, removeHistory } = useQueryEditorHistory(() => props.history ?? [])
   const running = computed(() => props.running)
   const templatesOpen = ref(props.defaultTemplatesOpen)
   const results = computed<QueryEditorResult | null>(() =>
@@ -224,8 +235,7 @@
       runQuery(event)
       return
     }
-    removeHistory(item.id)
-    emit('delete-query', event, item)
+    deleteQuery(item)
   }
   const downloadResults = (event: MouseEvent) => {
     if (results.value) emit('download-results', event, results.value)
@@ -421,21 +431,13 @@
       @choose="chooseTemplate"
     />
 
-    <ConfirmDialog
-      v-model:open="rowsDeleteOpen"
-      :title="copy.deleteRowsTitle(rowsDeleteCount)"
-      :description="copy.deleteRowsDescription(rowsDeleteCount, selectedTable?.name)"
-      :confirm-label="copy.deleteRowsConfirm(rowsDeleteCount)"
-      @confirm="confirmRowsDelete"
-    />
-
-    <ConfirmDialog
-      v-model:open="tableDeleteOpen"
-      :title="copy.deleteTable"
-      :description="copy.deleteTableDescription(tablePendingDelete)"
-      :confirm-label="copy.deleteTable"
-      :confirmation-phrase="tablePendingDelete?.name ?? ''"
-      @confirm="confirmTableDelete"
+    <QueryDeleteDialog
+      v-model:open="deleteOpen"
+      :deletion="deletion"
+      :deleting="deleting"
+      :error="deleteFailure"
+      :labels="labels"
+      @confirm="confirmDelete"
     />
   </div>
 </template>

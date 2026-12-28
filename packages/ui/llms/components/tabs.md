@@ -162,7 +162,7 @@ Public sub-component `tabs-content` (`@aziontech/ui/tabs-content`), attached as 
 
 - Visual states: `default`, `hover`, `focus-visible`, selected (`data-state="active"`) and `disabled` on each tab
 - `data-state` values on panels: `active` | `inactive`
-- Root: `data-tabs-root` (and the legacy `data-tab-view-root`, kept for selectors written against the v5 name).
+- Root: `data-tabs-root`.
 - Panel motion: the incoming panel's inner element plays `content-enter` once on a tab switch, while it carries `data-entering` (set on the switch, cleared on `animationend`).
 - Inactive panels stay in the page: every `Tabs.Content` renders its content, and an inactive panel carries `hidden="until-found"`, so the browser's find in page searches it. A match fires `beforematch` on the panel, which selects its tab (the same `setValue` as a click, emitting `update:modelValue`) with no enter motion, so the browser scrolls to the match at its final position. The panel of a disabled tab is plain `hidden`, out of find in page; a browser without `until-found` reads it as plain `hidden` too.
 - Dirty: `data-dirty` on a `Tabs.Trigger` with `dirty`; the dot is not the only cue for assistive tech (a hidden "Unsaved changes" joins the tab's name).

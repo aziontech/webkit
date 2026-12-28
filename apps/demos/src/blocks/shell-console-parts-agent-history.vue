@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConversationHistory, {
     type ConversationHistoryItem,
@@ -6,7 +7,7 @@
     type ConversationHistoryProjectSort
   } from '@aziontech/ui/conversation-history'
   import { useConsoleLayout } from '@aziontech/ui/use-console-layout'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
 
@@ -14,15 +15,23 @@
     defineProps<{
       /** The instant the history's relative times count from, as an ISO 8601 string. Empty uses the nearest ConfigProvider now, then the current time. */
       now?: string
+      /** The delete request is in flight: the dialog stays open and its confirm button spins; when it ends with no `deleteError`, the dialog closes. */
+      deleting?: boolean
+      /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+      deleteError?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ConsoleCopy>
     }>(),
-    { now: '', labels: () => ({}) }
+    { now: '', deleting: false, deleteError: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     create: [event: MouseEvent, project?: ConversationHistoryProject]
     'project-create': [event: MouseEvent]
+    /** Delete was confirmed for a chat; it stays listed until the app removes it from `items`. */
+    remove: [event: MouseEvent, item: ConversationHistoryItem]
+    /** Delete project was confirmed; it stays listed until the app removes it from `projects`. */
+    'project-remove': [event: MouseEvent, project: ConversationHistoryProject]
     'item-share': [event: MouseEvent | KeyboardEvent, item: ConversationHistoryItem]
     'project-settings-open': [
       event: MouseEvent | KeyboardEvent,
@@ -49,18 +58,10 @@
     items.value = items.value.map((item) => (item.id === id ? { ...item, ...patch } : item))
   }
 
-  const removeChat = (id: string) => {
-    items.value = items.value.filter((item) => item.id !== id)
-  }
-
   const pinProject = (id: string) => {
     projects.value = projects.value.map((entry) =>
       entry.id === id ? { ...entry, pinned: !entry.pinned } : entry
     )
-  }
-
-  const removeProject = (id: string) => {
-    projects.value = projects.value.filter((entry) => entry.id !== id)
   }
 
   const removal = ref<{ type: 'chat' | 'project'; id: string; title: string }>({
@@ -69,9 +70,22 @@
     title: ''
   })
   const removalOpen = ref(false)
+  const removalFailure = ref('')
+  const removalListed = computed(() => {
+    const list = removal.value.type === 'project' ? projects.value : items.value
+    return list.some((entry) => entry.id === removal.value.id)
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
+    removalFailure.value = busy || !removalOpen.value ? '' : message
+    if (wasBusy && !busy && !message) removalOpen.value = false
+  })
+  watch(removalListed, (listed) => {
+    if (!listed) removalOpen.value = false
+  })
 
   const askRemoval = (type: 'chat' | 'project', id: string, title: string) => {
     removal.value = { type, id, title }
+    removalFailure.value = ''
     removalOpen.value = true
   }
 
@@ -92,10 +106,16 @@
         }
   )
 
-  const confirmRemoval = () => {
-    removalOpen.value = false
-    if (removal.value.type === 'project') removeProject(removal.value.id)
-    else removeChat(removal.value.id)
+  const confirmRemoval = (event: MouseEvent) => {
+    if (props.deleting) return
+    const { type, id } = removal.value
+    if (type === 'project') {
+      const project = projects.value.find((entry) => entry.id === id)
+      if (project) emit('project-remove', event, project)
+      return
+    }
+    const item = items.value.find((entry) => entry.id === id)
+    if (item) emit('remove', event, item)
   }
 </script>
 
@@ -137,6 +157,17 @@
     :title="removalCopy.title"
     :description="removalCopy.description"
     :confirm-label="removalCopy.confirm"
+    :loading="deleting"
     @confirm="confirmRemoval"
-  />
+  >
+    <template
+      v-if="removalFailure"
+      #default
+    >
+      <Alert
+        severity="danger"
+        :label="removalFailure"
+      />
+    </template>
+  </ConfirmDialog>
 </template>

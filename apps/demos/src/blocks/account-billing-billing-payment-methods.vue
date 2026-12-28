@@ -55,7 +55,6 @@
     <Subheader
       :title="copy.tabPaymentMethods"
       :description="copy.paymentMethodsDescription"
-      size="small"
     >
       <template #actions>
         <Button

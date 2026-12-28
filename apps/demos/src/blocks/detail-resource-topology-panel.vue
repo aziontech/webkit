@@ -69,7 +69,6 @@
     <Subheader
       :title="copy.topologyTitle"
       :description="description"
-      size="small"
     />
     <div class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)">
       <FlowDiagram

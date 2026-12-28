@@ -1,6 +1,6 @@
 # ViewMarketplace API (`view/view-marketplace`)
 
-> The sections of [ViewMarketplace](../view-marketplace.md) this page holds in full: Building blocks, Data.
+> The sections of [ViewMarketplace](../view-marketplace.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -71,78 +71,3 @@ When `loadError` is set, a danger `Alert` with the reason and Try again (emits `
 ### Outcomes — through `toast`
 
 Raised through `toast` with one id for the install, so progress turns into the outcome in place, and only while the drawer is closed: with it open, the header and the inline `Alert` carry the run, so no toast covers them; closing the drawer raises the toast for the run (an outcome once). Progress is `toast.loading` ("Installing Rate Guard on storefront…", "It keeps running while you work elsewhere."). Success is `toast.success`, closable, with Configure (reopens the drawer) and Open application (emits `open-application` with the integration and the application, for the app to navigate). Failure is `toast.error` with `duration: 0`, closable, with Edit (reopens the drawer) and Reinstall. Leaving the block dismisses it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
-
-## Data
-
-The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the catalog and the applications the preview and the variants pass. With `integrations` left out the page says No integrations yet; with `applications` left out the drawer offers no Install.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `integrations` | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser. |
-| `applications` | `string[]` | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled. |
-| `loading` | `boolean` | The catalog is loading: the search disables and six skeleton tiles hold the grid. |
-| `loadError` | `string` | Why the catalog could not load: a danger `Alert` with Try again replaces the catalog. Pass `[]` for none at all. |
-| `installing` | `boolean` | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
-| `error` | `string` | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast. |
-| `installedApplication` | `string` | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast. |
-| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
-| `activeKey` | `string` (`v-model`) | Id of the integration whose drawer is open; empty closes it. Bind it to the route to give each its URL. |
-| `defaultApplication` | `string` | Application a run already in flight, failed or finished was started on. |
-| `detailsHref` | `(integration) => string` | The page of an integration; the drawer header links it as View details. Left out or empty, no link shows. |
-| `labels` | `MarketplaceLabels` | Copy that replaces the English defaults, key by key. |
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `select` | `(event, integration)` | A tile, or its Install or Configure button, opens the drawer. |
-| `update:activeKey` | `string` | The drawer opens on an integration, or closes. |
-| `install` | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall. |
-| `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates. |
-| `retry` | `(event)` | Try again in the catalog load-error `Alert`. |
-
-| Slot | Props | What it does |
-| --- | --- | --- |
-| `header` |  | The catalog's page header; left out, the block's own title, description and Documentation link. |
-
-To go live, render the block from a page that owns the requests and pass what they return:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import { installIntegration, reasonOf, useApplications, useIntegrations } from '@/api'
-  import ViewMarketplace, { type MarketplaceInstall } from './view-marketplace.vue'
-
-  const { data, pending } = useIntegrations()
-  const { data: applications } = useApplications()
-  const installing = ref(false)
-  const installError = ref('')
-  const installedOn = ref('')
-
-  const install = async (_event: Event, { integration, application }: MarketplaceInstall) => {
-    installing.value = true
-    installError.value = ''
-    installedOn.value = ''
-    try {
-      await installIntegration(integration.id, application)
-      installedOn.value = application
-    } catch (failure) {
-      installError.value = reasonOf(failure)
-    } finally {
-      installing.value = false
-    }
-  }
-</script>
-
-<template>
-  <ViewMarketplace
-    :integrations="data ?? []"
-    :applications="applications ?? []"
-    :loading="pending"
-    :installing="installing"
-    :error="installError"
-    :installed-application="installedOn"
-    @install="install"
-  />
-</template>
-```
-
-Then you may delete `sample.ts` with the variants: the page imports neither.

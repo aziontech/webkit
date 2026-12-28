@@ -1,6 +1,12 @@
 # DashboardAnalytics API (`dashboard/dashboard-analytics`)
 
-> The sections of [DashboardAnalytics](../dashboard-analytics.md) this page holds in full: Building blocks, Data.
+> The sections of [DashboardAnalytics](../dashboard-analytics.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+metrics; metric panel; kpi tiles; sparkline; real-time metrics; analytics dashboard; painel de métricas; indicadores; analytics; traffic analytics; requests over time; period comparison; painel analítico; análise de tráfego; real-time metrics per product; product metrics; metrics by product; period filter; métricas por produto; métricas en tiempo real; expand chart; chart dialog; export csv; copy query; metrics overview; metrics landing; sub-dashboards; status class filter; visão geral de métricas; data dashboard; metrics dashboard; kpi dashboard; stat tiles; data transferred; usage dashboard; usage per project; consumption; breakdown charts; métricas; painel de dados; painel de uso; traffic and usage dashboard
 
 ## Building blocks
 
@@ -202,3 +208,33 @@ Copy query and Download CSV run in the browser on the figures the block holds. T
 ```
 
 The page never imports `sample.ts`, so you may delete it once your data is in place.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `analytics-copy.ts`; pass `labels` with any key (`{ requestsOverTime: 'Requisições ao longo do tempo' }`) to replace it.
+- **Title:** `Analytics`. **Description:** `Requests, data transferred and errors your services handled in the period.`
+- **Card titles:** noun phrase, sentence case. `Requests over time`, `Status codes`, `Top hosts`.
+- **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
+- **Hint:** one sentence ending with a period. `Requests that ended in a server error. A rise is a regression.`
+- **Menu items:** verb first. `Copy query`, `Download CSV`.
+- **Overview:** footer links read `Open <Product> dashboard`; breakdown filters name what they match (`Filter addresses, networks or countries`).
+- **Toasts:** `Query copied.` / `Paste it into any GraphQL client that sends your token.`; `The query could not be copied.`; `CSV exported.` with the file name.
+- **Metrics:** title `Real-time metrics`; tab labels are product names; the aggregation names the math in muted text (`Sum`, `Median`, `Percentile`).
+- **Usage:** title `Data usage`, description `What your projects consumed in the period, against the previous period.`; card titles say what is compared (`Data transferred, this period vs previous`); series `This period`, `Previous period`.
+- **Empty state:** `No traffic yet` / `Metrics appear here once a service serves requests.`
+- **No-match state:** `No matching rows` / `Change or clear the filters.`
+
+## Variants
+
+- `Default` — primary (the files of the block page)
+- `Loading` — Use while the first response loads: pass `loading`. Every tile, chart and the table hold a Skeleton.
+- `Refetching` — Use when the period reloads over figures already shown: pass `refetching`. The data stays and the charts dim.
+- `Empty` — Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.
+- `HostsNoMatch` — Use to check a Top hosts filter that matches nothing: the other cards keep their figures.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
+- `Metrics` — Use for real-time metrics per product: product tabs, a custom range, a filter bar and View in Events.
+- `Expanded` — Use to open a card at full size from a link: pass its id in `default-expanded`.
+- `MetricsOverview` — Use as the landing page before the product metrics: tiles across products and a card linking to each one.
+- `Usage` — Use for what the projects consumed: this period over the previous one, a ranking and a table per project.
+
+Each variant is the same screen in another state: `get_block("dashboard/dashboard-analytics", { variant })`, or the file under `blocks/dashboard/dashboard-analytics/variants/`.

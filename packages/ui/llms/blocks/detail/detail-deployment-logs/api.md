@@ -1,6 +1,6 @@
 # DetailDeploymentLogs API (`detail/detail-deployment-logs`)
 
-> The sections of [DetailDeploymentLogs](../detail-deployment-logs.md) this page holds in full: Building blocks, Data, Copy.
+> The sections of [DetailDeploymentLogs](../detail-deployment-logs.md) this page holds in full: Building blocks, Copy, Variants.
 
 ## Building blocks
 
@@ -16,44 +16,6 @@ The `header` slot starts the toolbar row with a level-2 "Deployment logs" headin
 
 While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Try again `Button` that emits `retry`. With no steps and neither state, the row sits over an empty `LogViewer` that says No log lines yet.
 
-## Data
-
-The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the variants pass; neither the block nor its parts read it. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
-
-| Prop / model | Type | What it does |
-| --- | --- | --- |
-| `steps` | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. Left out or empty, the log says No log lines yet. |
-| `duration` | `string` | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time. |
-| `v-model:view` | `DeploymentLogsView` | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`. |
-| `v-model:open-step` | `string` | Key of the open step. Unbound, the running step opens, else the failed one, else the last. |
-| `loading` | `boolean` | The steps are loading: the heading over skeleton lines. |
-| `error` | `string` | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`. |
-| `labels` | `DeploymentLogsLabels` | Copy that replaces the English defaults, key by key. |
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `retry` | `(event)` | Try again in the alert of a failed load. |
-
-To go live, pass the steps the deployment API streams and refresh them as lines arrive:
-
-```vue
-<script setup lang="ts">
-  import { deploymentId, useDeploymentRun } from '@/api'
-  import DetailDeploymentLogs from './detail-deployment-logs.vue'
-
-  const { data } = useDeploymentRun(deploymentId)
-</script>
-
-<template>
-  <DetailDeploymentLogs
-    :steps="data?.steps ?? []"
-    :duration="data?.duration ?? ''"
-  />
-</template>
-```
-
-Then delete `sample.ts` and `variants/`.
-
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `deployment-logs-copy.ts`; pass `labels` with any key (`{ title: 'Logs da implantação' }`) to replace it.
@@ -66,3 +28,19 @@ Then delete `sample.ts` and `variants/`.
 - **Shared deployment setting:** the Tag counts the workloads in words, e.g. "Shared by 3 Workloads", never a typed dot; the Alert names the others, e.g. "This setting is shared, so a deploy with it also goes to acme-store and image-optimizer."
 - **Splash line:** names source and destination in fragments, e.g. "Cloning acme/web-app to acme".
 - Follow `skills/azion-ui-microcopy` and `skills/azion-ui-errors`: say what failed and why, no "please", no exclamation in console copy.
+
+## Variants
+
+- `Running` — primary (the files of the block page)
+- `Success` — A run that went live. Use it when every step has finished.
+- `Error` — A run that failed, open on the failed step. Use it when a step has an error, so the user reads why.
+- `ContinuousLog` — The Complete view: every line as one log. Use it when the user reads or copies the whole output, of a finished or a failed run.
+- `InCreateFlow` — The create flow card on its cloning splash. Use it from the moment Deploy is pressed.
+- `InCreateFlowError` — The create flow card after a failure, with Edit and Redeploy. Use it when the run of a create flow fails.
+- `DeploymentDetail` — The page of a deployment that serves traffic. Use it when the user opens a finished deployment.
+- `DeploymentError` — The page of a deployment that failed, with Redeploy. Use it when nothing was deployed.
+- `DeploymentQueued` — The page of a deployment that waits for a runner. Use it before the first step starts.
+- `Loading` — The steps on their first load. Use it while the request for the run is in flight.
+- `LoadError` — The steps could not load. Use it when the request fails and the user can try again.
+
+Each variant is the same screen in another state: `get_block("detail/detail-deployment-logs", { variant })`, or the file under `blocks/detail/detail-deployment-logs/variants/`.

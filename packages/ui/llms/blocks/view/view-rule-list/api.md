@@ -1,8 +1,12 @@
 # ViewRuleList API (`view/view-rule-list`)
 
-> The sections of [ViewRuleList](../view-rule-list.md) this page holds in full: Building blocks, Data, Live on API v6.
+> The sections of [ViewRuleList](../view-rule-list.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+rules list; rules engine list; reorder rules; rule order; drag and drop reorder; firewall rules; request and response phases; review changes; enable disable rule; lista de regras; ordem das regras; reordenar regras; regras do firewall; fases de requisição e resposta; lista de reglas; reordenar reglas; read-only rules; locked version rules; regras somente leitura
 
 ## Building blocks
 
@@ -146,35 +150,48 @@ To go live, render the block from a page that owns the requests and pass what th
 
 Then you may delete `sample.ts` with the variants: the page imports neither.
 
-## Live on API v6
+### Rules from two lists
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+The block takes one `rules` list with a `phase` per rule. When the app holds the request rules and the response rules as two lists, `azion-rules.ts` merges them (`toRuleListRules`) and hands the saved order back per list: `toAzionRuleOrder(rules)` returns the rule IDs of each phase in run order. A save that reaches one list and fails on the other keeps the draft: pass `saveError` and the review dialog stays open on Save again.
 
-API v6 keeps the rules of an application in two lists, request rules and response rules, each rule with an `order` field and a `last_editor`; a firewall has request rules only. The block keeps its one page with a phase per list: `azion-rules.ts` merges the two lists into `rules` and hands the saved order back per list.
+### When a value is missing
 
-| Prop / event | API v6 (per the review) | Method |
-| --- | --- | --- |
-| `rules` | the request rules list and the response rules list, both paged | `GET` twice, paths not pinned yet |
-| `retry` | both lists again | `GET` |
-| `save` | each moved rule's `order` on the list it belongs to | write method and path not pinned yet |
-| `edit` | opens the rule's route | none |
-| `create` | opens the create route for the phase | none |
+| Block field (`RuleListRule`) | What the row shows |
+| --- | --- |
+| `description` | the name alone |
+| `modified` | an empty time cell |
+| `active` | see No on and off below |
 
-| Block field (`RuleListRule`) | v6 field (`AzionRule`) | When v6 has no such field |
-| --- | --- | --- |
-| `id`, `name` | `id`, `name` | always present |
-| `phase` | which of the two lists the rule came from | always known |
-| run order | `order`, lower first, sorted per phase | always present |
-| `author` | `last_editor` | always present |
-| `description` | `description`, when the response carries it | empty; the row shows the name alone |
-| `modified` | `last_modified`, when the response carries it | empty; the time cell renders nothing |
-| `active` | `active`, when the response carries it | the adapter reads the rule as running; the copied page drops the Status switch column |
-| `locked` | none | `false`: no rule is pinned first, so every rule moves |
+- **No on and off.** When the app cannot turn a rule off, pass `show-status` as `false`: it drops the Status column and the switch, the sentence about turning a rule off and every status line of the review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to the rule builder drawer, which then drops its Status group.
+- **No locked rule.** Pass every rule with `locked: false`: nothing is pinned first and every rule moves; the Default rule still leads the request phase because it comes first in the list (NoStatus).
+- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names the version and what to do instead (Readonly). Which versions cannot change is the app's call.
 
-`toAzionRuleOrder(rules)` returns the rule ids of each phase in run order, so the page writes each rule's `order` back to the list it came from. A save that reaches one list and fails on the other keeps the draft: pass `saveError` and the review dialog stays open on Save again.
+## Copy
 
-Reduced states the page handles:
+- **Phase triggers:** "Request phase", "Response phase", with "5 rules" or "2 of 5" beside.
+- **Order control names:** "Reorder Docs rewrite, position 5 of 5" (the table's grip, described by its drag-or-arrow hint), "Position of Docs rewrite in the Request phase. Type a number from 2 to 5 to move it.", "Move Docs rewrite up", and when disabled "Move Default rule down. The default rule runs first and stays first."
+- **Disabled reasons:** "The default rule runs first and stays first.", "Clear the filters to change the order rules run in.", "There is no other rule in this phase to move it past.", "Wait for the save to finish." (only while saving), "This list is read-only."
+- **Read-only:** the description is "Rules run top to bottom within each phase, so their order is their behavior." (a firewall: "Rules run top to bottom on every request this firewall sees, until one of them refuses it."); without a `readonlyReason` the notice says "This version is read-only. Its rules keep this order and status, and none can be added or edited."; an empty phase says "No request rules in this version" with "This version runs no rule on a request, and it can't change."
+- **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Deliver moved to position 1 of 2.", "Changes discarded. The rules are back in their saved order."
+- **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
+- **Translate or reword through `labels`:** every string lives in `lib/rule-list-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
+- **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
+- **Failure:** "The new order wasn't saved. The rules still run in the saved order; save again to apply it."
+- **Success toast:** "Rule order saved." with "The application runs its rules in the new order."
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
-- **No `active` on the response.** Without it the list cannot turn a rule off: pass `show-status` as `false`, which drops the Status column and the switch, the sentence about turning a rule off and every status line of the review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to the rule builder drawer, which then drops its Status group.
-- **A locked rule.** v6 names no lock, so pass every rule with `locked: false`: nothing is pinned first and every rule moves; the Default rule still leads the request phase because its `order` is lowest (NoStatus).
-- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names the version and what to do instead (Readonly). Which versions cannot change is the app's call: the v6 version states have no single "locked" flag.
+## Variants
+
+- `Application` — primary (the files of the block page)
+- `Firewall` — Use for a firewall: set `subject="firewall"`. One phase, and no locked rule.
+- `ReviewChanges` — Use to check what saving asks: the dialog lists every rule that moves and every one turned on or off.
+- `SaveError` — Use when the save failed: pass the reason in `saveError`. The dialog stays open and Save reads Save again.
+- `NoMatch` — Use to check a filter that hides every rule. Reordering is off while a filter is set, and an alert says so.
+- `Empty` — Use when there are no rules: pass `[]`. Each phase offers Add rule.
+- `Loading` — Use while the rules load: pass `loading`.
+- `LoadError` — Use when the rules could not load: pass the message in `error`, and answer `retry`.
+- `EditRule` — Use to add and edit rules in place: the list with the rule builder drawer.
+- `Readonly` — Use for a version that cannot change: set `readonly` and say why in `readonlyReason`.
+- `NoStatus` — Use when the API has no active field: set `showStatus` to false, and only the order can change.
+
+Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.

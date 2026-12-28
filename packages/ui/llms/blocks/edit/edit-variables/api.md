@@ -1,6 +1,6 @@
 # EditVariables API (`edit/edit-variables`)
 
-> The sections of [EditVariables](../edit-variables.md) this page holds in full: Building blocks, Data.
+> The sections of [EditVariables](../edit-variables.md) this page holds in full: Building blocks, Copy.
 
 ## Building blocks
 
@@ -62,68 +62,17 @@ In the NetworkList state the same drawer recipe creates a network list for firew
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
-## Data
+## Copy
 
-The block takes its variables through props and emits every action; it fetches nothing and saves nothing. `VariablesVariable`, `VariablesDraft`, `VariablesSavePayload` and `VariablesProps` are exported from `edit-variables.vue`, and `sample.ts` holds the variables and the clock the variants pass. With `variables` left out the list is empty, never a sample.
-
-The block is a folder. `edit-variables.vue` is the wiring: the props, the list rows, the row actions and the save. `parts/` holds its regions: `variables-list.vue` (the controls row and the table, on `useCollection`), `variables-drawer-form.vue` (the drawer form with its header, alert, fieldset and Save), `variables-entries.vue` (the Variables section: rows, JSON view and import tools), `variables-leave-dialog.vue` (the Keep editing or Discard changes dialog), `paste-panel.vue` with `env-paste-panel.vue` (the inline paste panel), and `network-list-fields.vue` (the network list sections). `composables/use-variables-form.ts` owns the drawer form state and validation and provides it to the parts, `composables/use-variables-request.ts` waits for a save or delete to land, `composables/use-network-list-form.ts` does the same for the network list, and `lib/` holds the pure helpers (the copy catalog, the `.env` and JSON parsing, the row type, the network list rules). The PasteEnv and NetworkList variants render the same parts with their own sample text from `sample.ts`. `azion-ui add` copies every file listed in `block.json` `files`.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `variables` | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Empty or left out, the first-use empty state. |
-| `loading` | `boolean` | The list is loading or refreshing: Refresh spins; the table shows its loading state only while it has no rows, and keeps them on screen during a refresh. |
-| `error` | `string` | Why the list could not load; a danger `Alert` with Try again takes the table's place. |
-| `saving` | `boolean` | The save is in flight: the drawer locks and Save spins. When it turns off with no `saveError`, the drawer closes. |
-| `saveError` | `string` | Why the save failed, in the danger `Alert` at the top of the drawer; every pair is kept so Save retries. |
-| `deleting` | `boolean` | The delete is in flight: Delete variable spins. When it turns off with no `deleteError`, the dialog closes. |
-| `deleteError` | `string` | Why the delete failed, in a danger `Alert` in the dialog; Delete variable runs again. |
-| `title` | `string` | The page title; empty reads `pageTitle` from the catalog (Variables). |
-| `description` | `string` | The sentence under the title; empty reads `pageDescription` from the catalog. |
-| `docsHref` | `string` | Where Documentation opens, in the heading and the first-use state; empty hides the button. |
-| `labels` | `VariablesLabels` | Copy that replaces the English defaults of `lib/variables-copy.ts`, key by key. |
-| `defaultOpen` | `boolean` | The create drawer starts open. |
-| `now` | `Date` | A fixed clock the Last modified times read, for a test or a server render. Leave it out in the app to read the real clock. |
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Try again in the load error `Alert`. |
-| `save` | `(event, { variable, values })` | Save passed validation; `variable` is the row being edited, or `null` when creating `values`. |
-| `clone` | `(event, variable)` | Clone in the row menu; the app creates the copy and passes the new list. |
-| `delete` | `(event, variable)` | The delete dialog was confirmed; set `deleting` while it runs, then pass the list without it. |
-
-To go live, render the block from a page that owns the requests and pass what they return:
-
-```vue
-<script setup lang="ts">
-  import { useDeleteVariable, useSaveVariables, useVariables } from '@/api'
-  import EditVariables, {
-    type VariablesSavePayload,
-    type VariablesVariable
-  } from './edit-variables.vue'
-
-  const { data, pending, error: loadError, refresh } = useVariables()
-  const { saving, error, run } = useSaveVariables()
-  const { deleting, error: deleteError, remove } = useDeleteVariable()
-  const save = (_event: Event, payload: VariablesSavePayload) => run(payload).then(refresh)
-  const drop = (_event: Event, variable: VariablesVariable) => remove(variable.id).then(refresh)
-</script>
-
-<template>
-  <EditVariables
-    :variables="data ?? []"
-    :loading="pending"
-    :error="loadError ? 'Variables did not load. Check your connection and try again.' : ''"
-    :saving="saving"
-    :save-error="error ? 'Variables not saved. Check your connection and save again.' : ''"
-    :deleting="deleting"
-    :delete-error="deleteError ? 'Variable not deleted. Try again.' : ''"
-    @refresh="refresh"
-    @retry="refresh"
-    @save="save"
-    @delete="drop"
-  />
-</template>
-```
-
-Then delete the sample variables from `sample.ts` and their import. With no `saving` (or `deleting`) set during the `save` (or `delete`) handler the block treats the request as done at once, which is how the variants run.
+- **Translate or reword through `labels`:** every string lives in `lib/variables-copy.ts`; pass `labels` with any key (`{ createVariable: 'Criar variável' }`) to replace it.
+- **Title and create action:** "Variables" and "Create variable"; the drawer title repeats "Create variable", or reads "Edit variable" from a row.
+- **Empty states:** "No variables yet" / "Create a variable to store a value your services read at runtime."; "No matching variables" / "No variable matches these filters."
+- **Delete dialog:** title and danger button "Delete variable"; the prompt reads "Type API_BASE_URL to confirm."
+- **Field placeholders:** none on the key and value; the example (the key API_URL with the value https://api.example.com) sits in the description under the rows, so an empty field never reads as filled.
+- **Toasts:** "API_KEY created.", "3 variables created.", "API_KEY updated.", "API_KEY deleted."; save failure "Variables not saved. You are offline; check your connection and save again."
+- **Errors:** short and specific, e.g. "Key is required.", "Use only uppercase letters, numbers, and underscores."
+- **Secret control:** "Mark as secret" and "Unmark as secret"; the hint states the rule, e.g. "Secret values are hidden and write-only after saving."
+- **Network list:** title "Create network list"; types "IP/CIDR", "ASN", "Countries"; panel label "Paste one address per line"; report "7 entries found. Text after # is kept as the comment.", "Lines 4 and 8 are not an IPv4 or IPv6 address, or a CIDR range; they are added with an error to fix.", "Line 7 is already in the list and will be skipped."; row error "198.51.100.300 is not an IPv4 or IPv6 address, or a CIDR range."; toast "Office and partners created."
+- **Paste panel:** label "Paste .env contents"; report "3 variables found. Lines starting with # are ignored.", "Line 5 is not KEY=value with an uppercase key and will be skipped.", "CACHE_TTL is already in the list; its value will be replaced."; buttons "Paste .env", "Add 3 variables", "Cancel".
+- **Buttons:** verb first, three words or fewer, e.g. "Upload", "Add variable", "Save".
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.

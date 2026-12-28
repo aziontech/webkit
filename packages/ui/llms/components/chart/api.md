@@ -126,7 +126,7 @@ hairline gridlines at the value ticks in `var(--chart-grid)`.
 Import: `import ChartLegend from '@aziontech/ui/chart-legend'`
 
 one toggle button per series (`aria-pressed`), a square key in the series color (the same key for every mark type; a dashed series gets a dashed stroke key, so solid and dashed lines of one color stay apart), the name, and the series total. Hover and focus emphasize the series; the other keys dim with their marks. Renders nothing for a single series.
-- Props: `total?: boolean` (default `false`: show each series total beside its name, the same name as `Chart.Tooltip`'s `total`). The legend buttons draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since wrapped rows would overlap a hit area (TT01).
+- Props: `total?: boolean` (default `false`: show each series total beside its name, the same name as `Chart.Tooltip`'s `total`). The legend buttons draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since wrapped rows would overlap a hit area.
 - Events: _none_ (toggles flow through the root's `legend-toggle` and `v-model:hiddenSeries`).
 - Slots: _none_.
 

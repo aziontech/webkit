@@ -69,10 +69,7 @@
     :data-empty="empty || undefined"
     class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap) data-[empty]:flex-1"
   >
-    <Subheader
-      :title="copy.versions"
-      size="small"
-    >
+    <Subheader :title="copy.versions">
       <template #actions>
         <Button
           :label="copy.newVersion"

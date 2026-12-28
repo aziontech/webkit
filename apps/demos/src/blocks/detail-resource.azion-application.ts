@@ -1,6 +1,6 @@
 import type { ResourceDetailFact, ResourceDetailResource } from './detail-resource.vue'
 
-/** An application as API v6 returns it: the fields the summary card can show. */
+/** An Azion application record: the fields the summary card can show. */
 export interface AzionApplication {
   /** Application id; the page builds its routes from it. */
   id: string | number

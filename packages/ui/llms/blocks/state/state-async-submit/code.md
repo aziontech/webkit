@@ -11,4 +11,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/state/state-async-submit/parts/deployment-logs-card.vue`
 - `blocks/state/state-async-submit/use-state-async-submit.ts`
 - `blocks/state/state-async-submit/async-submit-copy.ts`
-- `blocks/state/state-async-submit/async-submit-run.ts`
+- `blocks/state/state-async-submit/async-submit-messages.ts`

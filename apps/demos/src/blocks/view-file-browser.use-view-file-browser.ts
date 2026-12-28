@@ -5,7 +5,7 @@ import {
   type Ref,
   ref,
   toValue,
-  watchEffect,
+  watch,
   type WritableComputedRef
 } from 'vue'
 
@@ -48,6 +48,10 @@ export interface UseViewFileBrowserOptions {
   path: Ref<string>
   /** The selected row keys; opening a folder clears them. */
   selectedKeys: Ref<string[]>
+  /** The delete request is in flight. */
+  deleting: () => boolean
+  /** Why the delete was refused. */
+  deleteError: () => string
   /** Sends a confirmed delete. */
   onDelete: (event: Event, entry: FileBrowserEntry) => void
   /** Sends a confirmed move. */
@@ -75,13 +79,13 @@ export interface UseViewFileBrowserReturn {
   goUp: () => void
   /** Opens the folder at the depth a crumb names. */
   openCrumb: (href: string) => void
-  /** The row the delete dialog asks about. */
-  pending: ComputedRef<FileRow | null>
   /** Whether the delete dialog is open. */
   deleteOpen: WritableComputedRef<boolean>
+  /** The row the delete dialog asks about, whether its request runs and why it was refused. */
+  deleteDialogProps: ComputedRef<{ pending: FileRow | null; deleting: boolean; error: string }>
   /** Opens the delete dialog on a row. */
   requestDelete: (item: FileRow) => void
-  /** Drops the pending entry from the list and the selection and sends the delete. */
+  /** Sends the delete; the dialog closes when it ends or the entry leaves the list. */
   confirmDelete: (event: Event) => void
   /** The files the Move dialog moves. */
   moving: ComputedRef<FileRow[]>
@@ -95,8 +99,8 @@ export interface UseViewFileBrowserReturn {
 
 type EntryDialogs = Pick<
   UseViewFileBrowserReturn,
-  | 'pending'
   | 'deleteOpen'
+  | 'deleteDialogProps'
   | 'requestDelete'
   | 'confirmDelete'
   | 'moving'
@@ -108,23 +112,38 @@ type EntryDialogs = Pick<
 const writable = (state: Ref<boolean>) =>
   computed({ get: () => state.value, set: (next: boolean) => (state.value = next) })
 
+const withoutKey = (keys: string[], key?: string) => keys.filter((item) => item !== key)
+
 const entryDialogs = (
   options: UseViewFileBrowserOptions,
-  removeEntry: (entry: FileBrowserEntry) => void
+  entries: () => FileBrowserEntry[]
 ): EntryDialogs => {
   const pending = ref<FileRow | null>(null)
   const deleteOpen = ref(false)
+  const deleteFailure = ref('')
+  const pendingListed = computed(() =>
+    entries().some((entry) => entry.name === pending.value?.entry?.name)
+  )
   const requestDelete = (item: FileRow) => {
     pending.value = item
+    deleteFailure.value = ''
     deleteOpen.value = true
   }
-  const confirmDelete = (event: Event) => {
-    const row = pending.value
-    if (!row?.entry) return
-    const { id, entry } = row
-    removeEntry(entry)
-    options.selectedKeys.value = options.selectedKeys.value.filter((key) => key !== id)
+  const closeDelete = () => {
+    if (!deleteOpen.value) return
+    options.selectedKeys.value = withoutKey(options.selectedKeys.value, pending.value?.id)
     deleteOpen.value = false
+  }
+  watch([options.deleting, options.deleteError], ([busy, failure], [wasBusy]) => {
+    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
+    if (wasBusy && !busy && !failure) closeDelete()
+  })
+  watch(pendingListed, (listed) => {
+    if (!listed) closeDelete()
+  })
+  const confirmDelete = (event: Event) => {
+    const entry = pending.value?.entry
+    if (!entry || options.deleting()) return
     options.onDelete(event, entry)
   }
 
@@ -143,8 +162,12 @@ const entryDialogs = (
   }
 
   return {
-    pending: computed(() => pending.value),
     deleteOpen: writable(deleteOpen),
+    deleteDialogProps: computed(() => ({
+      pending: pending.value,
+      deleting: options.deleting(),
+      error: deleteFailure.value
+    })),
     requestDelete,
     confirmDelete,
     moving: computed(() => moving.value),
@@ -161,12 +184,8 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
   const folderPath = computed(() => path.value.match(/[^/]+\//g) ?? [])
 
   const source = computed<FileBrowserEntry[]>(() => toValue(options.entries) ?? [])
-  const items = ref<FileBrowserEntry[]>([])
-  watchEffect(() => {
-    items.value = [...source.value]
-  })
 
-  const rows = computed<FileRow[]>(() => listRows(items.value, folderPath.value.length > 0))
+  const rows = computed<FileRow[]>(() => listRows(source.value, folderPath.value.length > 0))
   const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, toValue(options.sorting)[0]))
 
   const openFolder = (target: string) => {
@@ -187,10 +206,7 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
     if (Number.isFinite(depth)) openFolder(folderPath.value.slice(0, depth).join(''))
   }
 
-  const removeEntry = (entry: FileBrowserEntry) => {
-    items.value = items.value.filter((item) => item !== entry)
-  }
-  const dialogs = entryDialogs(options, removeEntry)
+  const dialogs = entryDialogs(options, () => source.value)
 
   const destinationOptions = computed(() =>
     destinationOptionsOf(

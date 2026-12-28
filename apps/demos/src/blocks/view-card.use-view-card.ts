@@ -4,7 +4,7 @@ import {
   useCollection,
   type UseCollectionReturn
 } from '@aziontech/ui/use-collection'
-import { computed, type ComputedRef, ref, watch } from 'vue'
+import { computed, type ComputedRef } from 'vue'
 
 import type { CardCopy } from './view-card.card-copy'
 import type { CardViewApplication, CardViewProps } from './view-card.vue'
@@ -85,23 +85,13 @@ export interface UseViewCardReturn {
   shownFields: ComputedRef<CardViewField[]>
   /** The saved layout: a list, or cards. */
   view: ComputedRef<CollectionView>
-  /** Drops the selected applications from the list and returns them. */
-  removeSelected: () => CardViewApplication[]
 }
 
 export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): UseViewCardReturn {
   const fields = computed(() => fieldsOf(copy()))
   const properties = computed(() => propertiesOf(copy()))
   const columns = computed(() => columnsOf(copy()))
-  const applications = computed<CardViewApplication[]>(() => source().applications ?? [])
-  const items = ref<CardViewApplication[]>([])
-  watch(
-    applications,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  const items = computed<CardViewApplication[]>(() => source().applications ?? [])
 
   const blocked = computed(
     () => (!!source().loading && items.value.length === 0) || !!source().error
@@ -135,15 +125,7 @@ export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): 
       .filter((field): field is CardViewField => field !== undefined)
   )
 
-  const removeSelected = () => {
-    const deleted = [...collection.selectedItems.value]
-    const doomed = new Set(deleted.map((item) => item.id))
-    items.value = items.value.filter((item) => !doomed.has(item.id))
-    collection.clearSelection()
-    return deleted
-  }
-
   const view = computed<CollectionView>(() => collection.preferences.value.view)
 
-  return { collection, blocked, shownFields, view, removeSelected }
+  return { collection, blocked, shownFields, view }
 }

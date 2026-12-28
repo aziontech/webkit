@@ -59,10 +59,7 @@
     :data-empty="empty || undefined"
     class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap) data-[empty]:flex-1"
   >
-    <Subheader
-      :title="copy.deployments"
-      size="small"
-    />
+    <Subheader :title="copy.deployments" />
     <Card
       :padded="false"
       class="flex-1"

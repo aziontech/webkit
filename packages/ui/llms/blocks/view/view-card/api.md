@@ -1,6 +1,6 @@
 # ViewCard API (`view/view-card`)
 
-> The sections of [ViewCard](../view-card.md) this page holds in full: Building blocks, Data.
+> The sections of [ViewCard](../view-card.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -18,7 +18,7 @@ An outlined medium Delete `Button` with the trash icon beside the filter acts on
 
 ### D. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The `edit/edit-delete-dialog` pattern adapted to a selection: a medium `ConfirmDialog` whose trigger is the Delete (n) button, titled with the count (`Delete 3 applications`, `Delete application` for one). The body stacks the warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence that lists the selected names, and the typed confirmation from `ConfirmDialog` `confirmation-phrase`: one application asks for its name, several ask for `delete` (a list of names cannot be retyped, so the confirmation is the verb), matched exactly and case-sensitive. The actions are Cancel and a danger `Delete applications` that enables only once the text matches; confirming removes the selected items and clears the selection. The typed word resets each time the dialog opens.
+The `edit/edit-delete-dialog` pattern adapted to a selection: a medium `ConfirmDialog` whose trigger is the Delete (n) button, titled with the count (`Delete 3 applications`, `Delete application` for one). The body stacks the warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence that lists the selected names, and the typed confirmation from `ConfirmDialog` `confirmation-phrase`: one application asks for its name, several ask for `delete` (a list of names cannot be retyped, so the confirmation is the verb), matched exactly and case-sensitive. The actions are Cancel and a danger `Delete applications` that enables only once the text matches; confirming emits `delete` and the cards stay. The dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or your page takes the applications out of its data, and shows `deleteError` in a danger `Alert` so the person can try again. Closing after a delete clears the selection. The typed word resets each time the dialog opens.
 
 ### E. Columns and View settings — `CollectionControls` `preferences-type="menus"` (required)
 
@@ -45,47 +45,3 @@ When `status` is `no-match`, the `#empty` slot of the `DataTable` or the `CardLi
 ### J. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
 
 When `error` is set, a danger `Alert` with that message and Try again (which emits `retry`) takes the cards' place. When `status` is `empty`, the cards and the pagination give way to a flush `Card :padded="false"` holding a medium `EmptyState`, as view-table does, with the module glyph, one sentence, and the primary medium `Create <object>` with the heading's label. The heading and the controls row stay; the heading hides its own Create while the list is empty, so the empty state owns the only call to action.
-
-## Data
-
-The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `applications` | `CardViewApplication[]` | The cards; the filter, the selection and the pages run on them in the browser. Pass `[]` for an account with none. |
-| `loading` | `boolean` | A request is in flight. With no cards it is the first load (the controls disable, `CardList` shows placeholder cards); with cards a refresh. |
-| `error` | `string` | Why the load failed, shown in the danger `Alert` with Try again that replaces the cards. |
-| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
-| `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it. |
-| `labels` | `CardViewLabels` | Copy that replaces the English defaults, key by key. |
-
-Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `create` | `(event)` | Create application, in the heading, or in the empty card while the list is empty. |
-| `retry` | `(event)` | Try again in the error alert. |
-| `delete` | `(event, applications)` | The delete dialog was confirmed; the selected cards are already gone from view. |
-
-To go live, render the block from a page that owns the request and pass what it returns:
-
-```vue
-<script setup lang="ts">
-  import { useApplications } from '@/api'
-  import ViewCard from './view-card.vue'
-
-  const { data, pending, error, refresh } = useApplications()
-  const loadError = "Could not load the applications. Check your connection and retry."
-</script>
-
-<template>
-  <ViewCard
-    :applications="data ?? []"
-    :loading="pending"
-    :error="error ? loadError : ''"
-    @retry="refresh"
-  />
-</template>
-```
-
-Then you may delete `sample.ts` with the variants: the page imports neither.

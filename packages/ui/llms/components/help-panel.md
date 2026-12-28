@@ -173,7 +173,7 @@ The root, while `loading`: the default slot is not rendered; in its place the ro
 ## Accessibility
 
 - Keyboard map: `Tab` moves through the composed links and action buttons in reading order. The panel adds no key handling of its own: no roving tabindex, no arrow navigation. `Esc` and focus trap / restore are owned by the host (`Drawer`), not by the panel.
-- ARIA: the root is an `<aside>` (complementary landmark) named by `aria-label` from `ariaLabel`; `aria-busy="true"` while `loading`. Headings form an outline (`HelpPanel.Header` is `<h2>`, `Group` / `Footer` titles are `<h3>`) and each `<section>` is `aria-labelledby` its heading via `useId()`.
+- ARIA: the root is an `<aside>` (complementary landmark) named by `aria-label` from `ariaLabel`; `aria-busy="true"` while `loading`. Headings form an outline (`HelpPanel.Header` is `<h2>`, `Group` / `Footer` titles are `<h3>`; the levels are fixed, with no heading-level prop) and each `<section>` is `aria-labelledby` its heading via `useId()`.
 
 ## Examples
 

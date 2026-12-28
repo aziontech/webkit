@@ -26,22 +26,20 @@ These pages describe `@aziontech/ui` 5.13.0. When they disagree with what you re
 
 > Every visual decision comes from a token: the token groups, what to use and what lint blocks.
 
-## 1. Foundations — design tokens
+## Foundations — the tokens everything is built from
 
-**Every visual decision comes from a token.** Raw values are blocked; the token is always the answer, and using it is what makes light/dark theming work for free.
+Every visual decision comes from a token. Raw values (hex, Tailwind palette names, raw typography) are **blocked** by lint and hooks; the token is always the answer.
 
-| Foundation | ✅ Use | ❌ Never |
+| Foundation | Use | Never |
 | --- | --- | --- |
-| Color | `var(--primary)` · `var(--bg-surface)` · `var(--text-default)` · `var(--border-default)` · feedback `--success/--warning/--danger/--info` (+ `-foreground`/`-border`) | `#f3652b` · `rgb(…)` · `hsl(…)` · Tailwind palette (`text-blue-600`, `bg-gray-500`) |
-| Typography | generated classes — `text-heading-md`, `text-body-sm`, `text-button-lg`, `text-label-md`, `text-overline-md` (font + size + line-height + tracking bundled) | `text-sm` · `leading-*` · `tracking-*` · `font-family` · `text-[length:…]` |
-| Spacing | the semantic scale `var(--spacing-2xs…2xl)` — `p-(--spacing-md)`, `gap-(--spacing-sm)` | the primitive numeric scale (`--spacing-1…-96`) · `p-4` when a token applies · `p-[13px]` |
-| Shape | `rounded-(--shape-button)` · `--shape-card` · `--shape-control` · `rounded-[inherit]` for pseudo-elements | `rounded-lg` · numeric radii |
-| Shadow | `shadow-(--shadow-md)` | bare `shadow-md` · hex/rgb elevation · legacy `--card-shadow` |
-| Motion | catalogued `animate-*` utilities + `transition-*` with token durations; **every** motion class pairs with `motion-reduce:` | local `@keyframes` · `animate-[…]` / `duration-[…]` arbitrary values · animation libraries |
+| **Color** | `var(--primary)` · `var(--bg-surface)` · `var(--text-default)` · `var(--border-default)` · feedback `--success/--warning/--danger/--info` | `#f3652b` · `text-blue-600` · `rgb(…)` |
+| **Typography** | the generated classes — `text-heading-md`, `text-body-sm`, `text-button-lg`, `text-label-md` (font + size + line-height + tracking bundled) | `text-sm` · `leading-*` · `tracking-*` · `font-family` |
+| **Spacing** | the semantic scale — `p-(--spacing-md)` · `gap-(--spacing-sm)` (`2xs…2xl`) | primitive `--spacing-1…-96` · `p-4` when a token applies |
+| **Shape** | `rounded-(--shape-button)` · `--shape-card` · `--shape-control` | `rounded-lg` · numeric radii |
+| **Shadow** | `shadow-(--shadow-md)` | bare `shadow-md` · hex/rgb elevation |
+| **Motion** | catalogued `animate-*` utilities + `transition-*` with token durations; **every** motion class pairs with `motion-reduce:` | local `@keyframes` · `duration-[…]` · animation libraries |
 
-If a design needs a color/size that has no token, that is a **theme gap**: record it and propose the token, never inline the raw value "until the theme catches up".
-
-**Enforced by:** `validate-tokens` (write-time + the CI ratchet) · `azion-ui/no-hardcoded-color` + the stylelint config (consumer lint).
+Tokens are light/dark aware: using them is what makes a component theme correctly for free. The full catalog lives in the theme package (`@aziontech/theme`) and renders on the docs site's [Foundations](https://design.azion.run/foundations) pages.
 
 ---
 
@@ -117,7 +115,7 @@ Defined but not used by any component yet: `--accent-selected`, `--severity-info
 
 ## Contrast: APCA and WCAG 2
 
-Every colour pair passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 large text, icons and UI marks) and APCA (0.0.98G-4g, the `|Lc|` value):
+Every colour pair passes **both** WCAG 2.2 AA (4.5:1 text, 3:1 large text, icons and UI marks) and APCA (0.0.98G-4g, the `|Lc|` value):
 
 | What sits on the colour | APCA target | Examples |
 | --- | --- | --- |
@@ -140,6 +138,8 @@ Exceptions (`accepted` means the design owner chose the look):
 | `--border-muted` on `--bg-canvas` | light | 13.3 | accepted | Light muted divider on the page canvas, target Lc 15: kept as is. |
 | `--text-muted` on `--bg-surface-raised` | dark | 59.9 | accepted | Dark muted text in menus and popovers, target Lc 60: kept as is. |
 | `--border-mark` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark mark outline inside a raised panel, target Lc 15: kept as is. |
+| `--code-syntax-function` on the surfaces | dark | 43.5 | accepted | Function names in code keep the logo orange `#F3652B`. WCAG 5.88:1 or more passes. |
+| `--code-syntax-comment` on the surfaces | dark | 46.5 | accepted | Comments in code stay quieter than the code. WCAG 6.47:1 or more passes. |
 | `--primary` as brand text | light | — | accepted | The logo orange `#F3652B` as text on the brand-text set listed under Do and nowhere else: WCAG about 2.9–3.1:1 in light, 6.3:1 in dark. |
 
 Do not "fix" an accepted pair; do not add a pair to this list without the design owner's decision.
@@ -1132,7 +1132,7 @@ The lint is a heuristic over class and style strings; one shape is known to slip
 | `animate-slide-out-start` | `slideOutStart 240ms cubic-bezier(0.95, 0.05, 0.8, 0.04)` | The exit of slide-in-start (leave-active-class). |
 | `animate-spin` | `spin 1s linear infinite` | Owned by the Spinner component: render <Spinner /> (or the loading prop of Button, IconButton and StatusIndicator), never the class on an icon. For a wait whose length is unknown. Not for a live status (status-pulse) or decoration (spin-settle). |
 | `animate-spin-settle` | `spin 4200ms cubic-bezier(0.4, 0, 0.2, 1)` | One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton. Ends on its start frame. Not for loading (Spinner). |
-| `animate-spin-slow` | `spin 8000ms linear infinite` | Owned by CopyPromptButton: its colour glow, one turn every 8s for as long as the button is on screen (an exception to the 5-second stop of WCAG 2.2.2). Still under reduced motion. Not for any other decoration (spin-settle) or loading (Spinner). |
+| `animate-spin-slow` | `spin 8000ms linear infinite` | Owned by CopyPromptButton: its colour glow, one turn every 8s for as long as the button is on screen, an accepted exception to the 5-second stop of WCAG 2.2.2. Still under reduced motion. Not for any other decoration (spin-settle) or loading (Spinner). |
 | `animate-status-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (ping-settle). |
 | `animate-texture-wave-a` | `textureWaveA 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | Owned by the Texture component: one of the two crossing bands of a pixelate texture, drifting and easing to a stop (4.8s, WCAG 2.2.2). Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers. |
 | `animate-texture-wave-b` | `textureWaveB 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | Owned by the Texture component: the counter-drifting band of that pair (same --texture-wave-shift contract, opposite direction). |
@@ -1362,7 +1362,7 @@ Reflow (WCAG 1.4.10): the page works at 320 px with no horizontal page scroll. O
 
 # Accessibility
 
-> WCAG 2.1 AA rules every component and screen follows: names, focus, keyboard, contrast, motion.
+> WCAG 2.2 AA rules every component and screen follows: names, focus, keyboard, contrast, motion.
 
 Azion UI components are accessible by construction: drop in a `Dialog` or `Table` and its role, keyboard model, focus management, and reduced-motion fallback come with it. Anything you build around them (custom components, views, composed overlays) must hold the same contract. In this project accessibility is **convention + code review**; two parts are mechanically enforced. Raw colors (including focus rings) are blocked by the stylelint config and the `azion-ui/no-hardcoded-color` ESLint rule, and `azion-ui/require-accessible-name` requires an accessible name on every icon-only `IconButton`.
 
@@ -1381,6 +1381,9 @@ Azion UI components are accessible by construction: drop in a `Dialog` or `Table
 - Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at **44 × 44 px or more** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller. The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with `min-h-(--height-row-md)` when a span would be clipped or overlap a neighbour. A link inside a sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
 - Give in-page link targets a scroll offset (`scroll-mt-(--spacing-2xl)`) so a sticky header never covers the heading the link jumps to.
+- Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do it themselves.
+- Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not count.
+- Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked (3.3.7), and let sign-in take a password manager and a paste (3.3.8).
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does not rewrite them.
 
 ## Don't
@@ -1396,7 +1399,7 @@ Azion UI components are accessible by construction: drop in a `Dialog` or `Table
 - Never add `vueCompilerOptions.htmlAttributes` to a tsconfig to make `aria-label` type-check; the Azion UI types already accept it.
 - Never disable browser zoom (`user-scalable=no`, `maximum-scale=1`).
 - Never rely on color alone for a status: pair it with a label or an icon with a name.
-- Never pick a colour pair by eye. Every pair passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 icons and marks) and APCA: Lc 75 body text, Lc 60 other text, Lc 45 icons, Lc 30 solid marks, Lc 15 borders. Use the theme's token pairs (they pass); the few accepted exceptions are listed in `azion-ui-tokens.md` § "Contrast: APCA and WCAG 2".
+- Never pick a colour pair by eye. Every pair passes **both** WCAG 2.2 AA (4.5:1 text, 3:1 icons and marks) and APCA: Lc 75 body text, Lc 60 other text, Lc 45 icons, Lc 30 solid marks, Lc 15 borders. Use the theme's token pairs (they pass); the few accepted exceptions are listed in `azion-ui-tokens.md` § "Contrast: APCA and WCAG 2".
 - Never strip the underline from a link inside a sentence (`no-underline` on a `Link inline`): the link blue is only 1.1–1.3:1 against muted body text and 3:1 against default text, so color alone fails WCAG 1.4.1. `Link inline` renders the `text-link` style, which keeps a quiet underline at rest and strengthens it on hover. A standalone `Link` (not in a sentence) underlines on hover only.
 
 ## Example
@@ -1548,7 +1551,7 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    - The whole console as the demos show it: `npx @aziontech/ui create <name> --template app` (`--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
    - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
    - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
-2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a console, `azion-ui-navigation` first) and the rules in `.agents/rules/`.
+2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a console, `azion-ui-navigation` first) and the rules the index in `AGENTS.md` names for it (`.agents/rules/`, or `node_modules/@aziontech/ui/rules/` for one that is not there).
 3. **Import correctly** (Must, below), keep what `create` or `init` already wired, and add only what is missing.
 4. **For every screen, in this order:**
    - the demo flow that does it: `search_demos` (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>`;
@@ -1559,7 +1562,7 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
 
    Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue with your data, and pass it to the blocks through their props. Never change the sample in a block copy.
 
-5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made control, no guessed component, prop or import path.
+5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made control, no guessed component, prop or import path. When the person then asks for a component of the app's own, read rule `azion-ui-construction-standards` before writing it: files, props, events, slots, composables and a complete example on one page.
 6. **Done** only when every check in Done, below, passes.
 
 ## Read next
@@ -1617,6 +1620,7 @@ The working steps are skills you run, not pages to read. Structure and states fi
 - **Polish:** `/azion-ui-motion-polish`, then `/azion-ui-final-polish`
 - **Verify:** `/azion-ui-verify` (real browser, both themes, several widths, axe), and use the page you built the way a person does: `npx @aziontech/ui page <url> 'type textbox "Name" "x"' 'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the form by role and accessible name and prints the accessibility tree
 - **Adopting Azion UI in an existing app:** `/azion-ui-adoption`
+- **A component of the app's own, when nothing fits:** rule `azion-ui-construction-standards`
 
 ## Pick the component for the job
 
@@ -2690,9 +2694,9 @@ What each part takes: [blocks/account/account-hierarchy.md](blocks/account/accou
 
 The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the hierarchy the preview passes. The page never imports it: with no `resources` it shows its empty state. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `resources`, `currentId`, `roleBindings`, `selectedKeys`, `loading`, `error`, `labels`.
+Prop: `resources`, `currentId`, `roleBindings`, `selectedKeys`, `loading`, `error`, `deleting`, `deleteError`, `labels`.
 
-Event: `refresh`, `retry`, `move`, `labels`, `delete`, `undo`.
+Event: `refresh`, `retry`, `move`, `labels`, `delete`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-hierarchy.md](blocks/account/account-hierarchy.md).
 
@@ -3081,7 +3085,7 @@ What each part takes: [blocks/account/account-personal-tokens.md](blocks/account
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the tokens and the clock the preview passes. With `tokens` left out the page says there is no token yet, never a sample.
 
-Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `labels`.
+Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `deleting`, `deleteError`, `labels`.
 
 Event: `refresh`, `retry`, `create`, `revoke`, `delete`.
 
@@ -3189,7 +3193,7 @@ The list takes its teams through props and emits every action; it fetches nothin
 - CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
 - EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, the page says `Team not found` and links back to the list), `users` (`EditTeamUser[]`, the account users Add member lists; left out, there is nobody to add), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
-Prop: `teams`, `loading`, `error`, `labels`.
+Prop: `teams`, `loading`, `error`, `deleting`, `deleteError`, `labels`.
 
 Event: `refresh`, `retry`, `row-action`, `delete`.
 
@@ -3216,7 +3220,7 @@ On the block page: [blocks/account/account-team-permissions.md](blocks/account/a
 ## Accessibility
 
 - The matrix is a `Table` (role `table`) named by its `aria-label`, with column headers Resource, View and Edit and one row group per area whose first row holds the area's checkbox.
-- Each matrix checkbox is named `View <Resource>` or `Edit <Resource>`; the area checkbox is named by its label and reports mixed when partly checked.
+- Each matrix checkbox is named by the label of its permission (`Edit Domains`, `View logs`); the area checkbox is named by its label and reports mixed when partly checked.
 - After a failed save, focus moves to the name field or to the permissions filter.
 - Members are a list named `Members`; after Remove, focus moves to the next member's Remove button, or to Add member when the list is empty.
 - The filter is named Filter teams; Refresh and Download CSV carry an accessible name and a tooltip.
@@ -3489,7 +3493,7 @@ What each part takes: [blocks/account/account-users.md](blocks/account/account-u
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the preview passes. The page never imports it: with no `users` the table shows No users yet. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `users`, `teams`, `loading`, `error`, `inviteTeams`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`, `labels`.
+Prop: `users`, `teams`, `loading`, `error`, `inviteTeams`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`, `deleting`, `deleteError`, `labels`.
 
 Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `deactivate`, `reactivate`, `remove`.
 
@@ -4938,6 +4942,10 @@ Slot: `default`.
 
 The Create domain fields (`parts/create-domain-fields.vue`) are the default content of the page's default slot. Another first-level resource reuses the page by passing its own sections in that slot (`#default="{ disabled }"`, where `disabled` is true while `loading`), its reactive `values` for the leave guard, a `validate` that flags its fields, and the copy props; Save then emits `create` instead of `submit`, and the page still owns the header, the heading, the failed-request `Alert`, the leave guard, the shortcuts and the commit bar.
 
+### The other create forms
+
+Each form ends in one create request, sent by the page that renders the block when the form submits; the block validates and shows the pending and failed states. The variant parts (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and `cancel`; the variant files stand in for the request and its toast. `CreatePurgeValues` always carries `layer: 'cache'`, so the form has no Layer control. `CreateZoneForm` takes `default-values` (`CreateZoneValues`, the records included; left out, it starts blank) and `records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner` (`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is hidden) and `taken-names`, the organizations the user already belongs to: one of them is refused on submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the sample records, account and owner; no form reads it, the variants pass it as props.
+
 What each prop and event does, and the go-live code: [blocks/create/create-page.md](blocks/create/create-page.md).
 
 ## After Create
@@ -4946,10 +4954,6 @@ What each prop and event does, and the go-live code: [blocks/create/create-page.
 - **Name it in the toast.** One success toast, `"<name> created."`, raised after the navigation. It carries no Open action: the user is already on the resource.
 - **Cancel** goes to the page the flow came from when the list passed it as `?from=` (only a same-origin path that starts with `/` and not `//`), otherwise to the product list; with typed work the leave guard asks first.
 - **A failed create stays.** The values stay in the form, the `Alert` names the failure and Try again submits again.
-
-## Live on API v6
-
-On the block page: [blocks/create/create-page.md](blocks/create/create-page.md).
 
 ## Do
 
@@ -6212,11 +6216,13 @@ Keep the `latest` guard: a slow answer for an earlier domain must not replace th
 
 The page never imports `sample.ts`, so you may delete it once your data is in place.
 
+### When a value is missing
+
+Block field: `metrics[tile].value`, `.delta`, `HomeDashboardResource.icon`, `domains`.
+
+`recents` is the app's own record of what the person opened, so it stays on screen while the usage band and the remote panels show the unavailable band under the one Try again alert. With `domains` passed as `null`, an account whose workloads, applications and recents are all empty opens the first-access screen.
+
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md).
-
-## Live on API v6
-
-On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md).
 
 ## Do
 
@@ -7258,11 +7264,13 @@ Event: `save`, `delete`, `retry`, `deploy`, `add-domain`, `deployment-click`.
 
 The settings draft registers with the shared leave guard: install it once with `installLeaveGuard(router)` and every route change asks while the settings hold edits. The page also exposes `confirmLeave()`, which asks with the same dialog and resolves `true` when the page may be left, for an app that runs its own guard: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
 
+### When a value is missing
+
+Block field: `environment`, `deploymentSetting`, `deployments`, `domains`.
+
+`deploymentPolicy`, `robotsPolicy` and `branchTracking` take the values of the create drawer: `single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`, `branch_starts_with`, `branch_ends_with`. `save` carries every value of the form, so send them as one update.
+
 What each prop and event does, and the go-live code: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
-
-## Live on API v6
-
-On the block page: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
 
 ## Do
 
@@ -7695,11 +7703,15 @@ Event: `disconnect`.
 
 The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
 
+### When a value is missing
+
+List each fact the app has no value for in `unavailable`: it reads Not available instead of a claim.
+
+Block field (`ResourceDetailResource`): `createdAt`, `createdBy`, `domain`, `deploymentId`, `environment`, `status`, `statusSeverity`, `framework`, `frameworkIcon`.
+
+`azion-application.ts` turns an Azion application record into this shape. The block builds the tab addresses from `name` by default; pass `tabHref` to build them from an ID (`/resources/1774/build`), because a name can change.
+
 What each prop and event does, and the go-live code: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md).
-
-## Live on API v6
-
-On the block page: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md).
 
 ## Do
 
@@ -8062,9 +8074,20 @@ The draft's settings register with the app-wide leave guard (`useLeaveGuard` fro
 
 The open list drawers guard their fields the same way: `parts/record-drawer.vue` takes the edited fields as `draft` and the values it opened with as the baseline; while they differ, Cancel, the close button, Escape and any route change ask Keep editing or Discard changes. A successful submit closes it without asking; a read-only drawer never asks.
 
-## Live on API v6
+## Version states
 
-On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
+`azion-version.ts` maps the states of an Azion version onto the block's four. The app passes the state names it knows (`AzionVersionStates`, one set per lifecycle):
+
+| Block state | When | What the page shows |
+| --- | --- | --- |
+| `draft` | a state the app lists in `states.editable` | the editable page and the Save split button |
+| `deployed` | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy |
+| `ready` | a built state the environment does not serve | read-only, Revert |
+| `unknown` | any state the app has not listed | read-only, a neutral Unknown state tag, no action |
+
+`deployed` is never read from a state name: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`). When the app cannot tell which version is live, it passes no `liveVersionId` and every built version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
+
+An empty `name`, `comment`, `author` or `createdAt` renders empty text, and the history shows no author. When the app cannot list the changes of a revert, pass a `revertDiff` with no settings and no rules and a `rulesNote` that says so; Revert still asks for confirmation.
 
 ## Do
 
@@ -8415,11 +8438,19 @@ Event: `submit`, `discard`.
 
 Slot: `sections`.
 
+### The data stream record
+
+Each settings variant reads one record and saves it back; the page that renders the block sends the requests and drives `loading` and `error`. The DataStream form edits one flat record (`DataStreamRecord`), while an Azion data stream is three lists. `azion-data-stream.ts` maps between the two:
+
+Form field (`DataStreamRecord`): `name`, `active`, `source`, `scope`, `workloads`, `sampling`, `samplingRate`, `template`, `templateName`, `dataSet`, `connector`, `url`, `payloadFormat`, `lineSeparator`, `headers`, `bootstrapServers`, `topic`, `bucket`, `region`, `accessKey`, `secretKey`, `analyticsUrl`, `apiKey`.
+
+A save sends only the fields of the chosen connector, scope and template, so a hidden row never ships a value. The form edits the first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of the saved stream as it was, so a stream with two outputs never loses one on Save.
+
+### When a record cannot be saved
+
+Render the form with every field read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed here yet. Never show a form whose Save goes nowhere.
+
 What each prop and event does, and the go-live code: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
-
-## Live on API v6
-
-On the block page: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
 
 ## Do
 
@@ -9417,11 +9448,9 @@ What each part takes: [blocks/settings/settings-canned-responses.md](blocks/sett
 
 The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the preview passes; the page never imports it.
 
-Prop: `responses`, `placeholders`, `loading`, `error`, `saving`, `saveError`, `now`, `defaultQuery`, `editorOpen`, `editingKey`, `labels`.
+Prop: `responses`, `placeholders`, `loading`, `error`, `saving`, `saveError`, `now`, `defaultQuery`, `editorOpen`, `editingKey`, `deleting`, `deleteError`, `labels`.
 
 Event: `create`, `update`, `duplicate`, `remove`, `refresh`, `retry`.
-
-Delete removes the row at once; when the request fails, the page says so in a toast and refreshes, and the fresh `responses` array brings the row back. Then delete `sample.ts`; the page never imports it.
 
 What each prop and event does, and the go-live code: [blocks/settings/settings-canned-responses.md](blocks/settings/settings-canned-responses.md).
 
@@ -10127,7 +10156,7 @@ On the block page: [blocks/shell/shell-site.md](blocks/shell/shell-site.md).
 - Surface: app
 - Source: `blocks/state/state-async-submit/state-async-submit.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-async-submit")`
-- Components: Alert, Button, Card, EmptyState, LogViewer, PageHeader, StatusIndicator, Toast, ToggleGroup, `use-async-run`
+- Components: Alert, Button, Card, EmptyState, LogViewer, PageHeader, StatusIndicator, ToggleGroup, `use-async-run`
 - Skills: `azion-ui-errors`, `azion-ui-states`, `azion-ui-form`
 
 ## Asked as
@@ -10140,7 +10169,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only reports through the run store. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Try again for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts. A page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toasts to that run.
+The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Try again for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts. When the app starts the run itself, from this page or from a list, it passes `:show-toasts="false"` and that run raises the toasts.
 
 ## When to use
 
@@ -10177,18 +10206,17 @@ With none of them set the block is Idle. `loading` wins over `error`, and `error
 
 Event: `deploy`, `redeploy`, `edit`, `open-service`.
 
-The app installs `installAsyncRuns(router)` once at its root, so the toast's Edit opens the run's `href` even after this page is gone.
+- **The request:** the function passed to `startRun` is the app's deploy request. The run waits on it and runs no timer of its own. A rejection is a failed run and its message is `run.error`, so an API that answers with a failure must throw. What must be true before the success toast shows, such as marking the service live, goes at the end of the same function.
+- **The toasts:** `asyncSubmitRunMessages(service, { domain, errorSummary, labels })` gives the run the words of `async-submit-copy.ts`: `Deploying web-app…`, then `web-app is live.` with the address, or `web-app wasn't deployed.` with `errorSummary` (`The deploy failed.` when left empty). The store adds **Edit** and **Redeploy**, in the language of the page that started the run.
+- **Edit:** `onEdit`, or `href` with `installAsyncRuns(router)` called once at the app's root; either one works after this page is gone. The toast closes first.
+- **Redeploy:** the store runs the same request again under the same id; `restartRun(id)` does it from code. `getRun(id)` is undefined for a service nobody deployed, so its page reads Idle.
+- **Close the toast from code:** `toast.dismiss(id)`. The run goes on.
+- **While the outcome is on screen:** pass `reportsInline` to `startRun`, a function that is true while this page shows the run, and the store keeps the toast down until the user leaves.
+
+- **Do:** start the run with `useAsyncRun` and pass `:show-toasts="false"` to every page bound to it, so Edit and Redeploy keep working after the page unmounts.
+- **Don't:** write a second run store, or leave `showToasts` on while the app's run raises the toasts; two owners close each other's toast.
 
 Then delete `sample.ts`; the variants are the only files that import it.
-
-### The run outside the page — `createAsyncSubmitRun`
-
-Option: `outcome`, `onEdit`, `onLive`, `errorSummary`, `labels`, `toastId`.
-
-It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle when the last run deployed another service), `start(service?)` (a redeploy of the last service when left out), `edit()` and `dismiss()`. Every toast reads its words from `async-submit-copy.ts`: `Deploying web-app…` while it runs, then the permanent failure toast or `web-app is live.`, both with **Edit** and **Redeploy**. `asyncSubmitServiceLabels(service, labels?)` names the service in the page's heading, empty state, success `Alert` and toasts.
-
-- **Do:** create the run once at module scope and pass `:show-toasts="false"` to every page bound to it, so a page that unmounts never closes the run's toast.
-- **Don't:** create the run inside `setup`, or leave `showToasts` on while a run raises the toasts; two owners close each other's toast.
 
 What each prop and event does, and the go-live code: [blocks/state/state-async-submit.md](blocks/state/state-async-submit.md).
 
@@ -11230,7 +11258,7 @@ What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
 
-Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`, `labels`.
+Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`, `deleting`, `deleteError`, `labels`.
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
@@ -11355,11 +11383,11 @@ Prop: `mode`, `connector`, `connectorId`, `buckets`, `loading`, `error`, `saving
 
 The form emits `submit(event, values)` only once the values pass `connectorErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
+### When a value is missing
+
+Block field: `id`, `name`, `status`, `type`, `addresses` (HTTP), `bucket` (Object Storage), `endpoint` (Live Ingest), `target`, `targets`, `addresses[].role`, `addresses[].weight`, `loadBalancer`, `balanceMethod`, `maxRetries`, `transport`, `hostHeader`, `pathPrefix`, `followRedirects`, timeouts, `lastEditor`, `modifiedAt`.
+
 What each prop and event does, and the go-live code: [blocks/view/view-connectors.md](blocks/view/view-connectors.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.md).
 
 ## Do
 
@@ -11472,11 +11500,11 @@ Prop: `mode`, `customPage`, `customPageId`, `connectors`, `loading`, `error`, `s
 
 The form emits `submit(event, values)` only once the values pass `customPageErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
+### When a value is missing
+
+Block field: `id`, `name`, `status`, `pages[].code`, `pages[].connector`, `pages[].path`, `pages[].ttl`, `pages[].responseCode`, `codes`, `connector`, `connectorId` (list), `lastEditor`, `modifiedAt`.
+
 What each prop and event does, and the go-live code: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pages.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pages.md).
 
 ## Do
 
@@ -11724,17 +11752,21 @@ The block takes the open folder through props and emits every action; it fetches
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `labels`.
+Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `deleting`, `deleteError`, `labels`.
 
 Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
 
-`api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
+`api.listObjects` and `api.deleteObject` stand for the app's own authenticated client (the list returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
+
+### When a value is missing
+
+`azion-storage.ts` maps one page of an Object Storage listing to entries:
+
+Block field (`FileBrowserEntry`): `name`, `kind`, `bytes`, `modifiedAt`, `editor`.
+
+A folder row shows no size and no editor, never a sum the page did not get. A folder is a key prefix, so `create-folder` needs no request until the first upload puts an object under it.
 
 What each prop and event does, and the go-live code: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
 
 ## Do
 
@@ -12089,15 +12121,17 @@ What each part takes: [blocks/view/view-query-editor.md](blocks/view/view-query-
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the tables, the history, the statement and the templates the preview and the variants pass. With `tables` left out the page says No tables yet; with `history` left out, No queries yet; with `sql` left out the editor is blank; with `templates` left out the drawer says No templates yet.
 
-Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `labels`.
+Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `deleting`, `deleteError`, `labels`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
+### When a value is missing
+
+Block field: `QueryEditorColumn` (`type`, `primaryKey`, `notNull`), `QueryEditorTable.rows`, `history` (`QueryEditorHistoryEntry`).
+
+When the app cannot list the tables of the database, pass `tables-unavailable-reason` (TablesUnavailable) so the Tables tab says they are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and its history work at once. Do not pass `[]` as if the database were empty: No tables yet and Create table would claim a fact the page does not know.
+
 What each prop and event does, and the go-live code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md).
 
 ## Do
 
@@ -12226,11 +12260,13 @@ Event: `create`, `replace`, `delete`, `refresh`, `retry`, `row-action`.
 
 The detail part takes `list`, `loading`, `error`, `now`, `saving`, `saveError`, `deleting`, `deleteError` and `defaultPem`, the models `replaceOpen` and `deleteOpen`, and emits `replace`, `delete`, `download` and `retry`. Parse a PEM in the app the same way with `parsePemRevocationList` from `@aziontech/ui/utils/pem`, which the drawer uses.
 
+### When a value is missing
+
+Block field: `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked`, `usedBy`.
+
+`create` and `replace` carry the PEM; the issuer, the dates and the count come from the file, so they need no upload. Build the file of `row-action` Download and of `download` from the PEM the app keeps. The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the server must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render.
+
 What each prop and event does, and the go-live code: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revocation-lists.md).
 
 ## Do
 
@@ -12364,11 +12400,19 @@ Event: `apply`.
 
 The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two (`useRuleEditing(copy, rules, details)`, the details being each rule's criteria and behaviors by rule id); it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule (its criteria and behaviors are kept, so opening the rule again shows them), and passes its own `saving` to the list and the drawer.
 
+### Rules from two lists
+
+The block takes one `rules` list with a `phase` per rule. When the app holds the request rules and the response rules as two lists, `azion-rules.ts` merges them (`toRuleListRules`) and hands the saved order back per list: `toAzionRuleOrder(rules)` returns the rule IDs of each phase in run order. A save that reaches one list and fails on the other keeps the draft: pass `saveError` and the review dialog stays open on Save again.
+
+### When a value is missing
+
+Block field (`RuleListRule`): `description`, `modified`, `active`.
+
+- **No on and off.** When the app cannot turn a rule off, pass `show-status` as `false`: it drops the Status column and the switch, the sentence about turning a rule off and every status line of the review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to the rule builder drawer, which then drops its Status group.
+- **No locked rule.** Pass every rule with `locked: false`: nothing is pinned first and every rule moves; the Default rule still leads the request phase because it comes first in the list (NoStatus).
+- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names the version and what to do instead (Readonly). Which versions cannot change is the app's call.
+
 What each prop and event does, and the go-live code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md).
 
 ## Do
 
@@ -12499,11 +12543,19 @@ Slot: `first-use`.
 
 Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neither. Delete `parts/deployments-page.vue`, `parts/deployments-table.vue` and `lib/deployments.ts` too when the app has no deployments list. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
+### Paged on the server
+
+When the server pages the list, bind the table through `useCollection` in server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
+
+- **A column the server cannot filter or sort.** Pass `filterableKeys`: the filter offers only those properties and a note under the controls names the rest; their columns stay. Set `sortable` only on the columns the server orders, and free text only where it searches. Never filter one page in the browser and call it a result.
+- **Download CSV.** Pass `exportAll`, which walks every page of the query. Without it, the button reads Download this page as CSV and writes the loaded page only.
+- **A reference by ID with no name.** Resolve the names with `useReferenceLabels`: it batches the IDs on the page into one lookup, shows the ID while it runs, and tells an ID that does not exist (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for a lookup that has not run. The Environment column is a `TableCellCategory`.
+
+### When a value is missing
+
+Block field: `id`, `name`, `owner`, `modifiedAt`, `domain`, `domains`, `status`.
+
 What each prop and event does, and the go-live code: [blocks/view/view-table.md](blocks/view/view-table.md).
-
-## Live on API v6
-
-On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Do
 
@@ -17675,7 +17727,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
   - Events: _none_.
   - Slots: `footer` (a hint line under the rows, in `.text-body-sm` / `var(--chart-tooltip-muted)`; the tooltip is `aria-hidden`, so the same hint must also be reachable elsewhere, such as the chart `ariaLabel`).
 - `chart-legend/chart-legend.vue`: one toggle button per series (`aria-pressed`), a square key in the series color (the same key for every mark type; a dashed series gets a dashed stroke key, so solid and dashed lines o…
-  - Props: `total?: boolean` (default `false`: show each series total beside its name, the same name as `Chart.Tooltip`'s `total`). The legend buttons draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since wrapped rows would overlap a hit area (TT01).
+  - Props: `total?: boolean` (default `false`: show each series total beside its name, the same name as `Chart.Tooltip`'s `total`). The legend buttons draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since wrapped rows would overlap a hit area.
   - Events: _none_ (toggles flow through the root's `legend-toggle` and `v-model:hiddenSeries`).
   - Slots: _none_.
 
@@ -18194,7 +18246,7 @@ Start here to show daily activity over a year: a full year of daily Azion platfo
 
 - Root is a `<figure>`; the ring is one tab stop, `role="group"` with `aria-roledescription="chart"`, named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`); inside a ChartCard with a descriptio…
 - Keyboard map: Left / Right (or Up / Down) move between slices, with Left and Right swapped under `dir="rtl"` (`logicalArrowKey`, as `chart`, `tracker` and `map-chart`), Home / End jump, Enter / Space fire `slice-click…
-- Legend entries draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since stacked rows would overlap a hit area (TT01).
+- Legend entries draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since stacked rows would overlap a hit area.
 - Touch: a tap on a slice fires `slice-click` and keeps the slice active after the finger lifts, until a tap outside the ring; a mouse or a hovering pen clears it on leave.
 - The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`), only while this chart's own pointer or keyboard set the slice.
 - A data table twin is always rendered, visually hidden unless `tableView`.
@@ -18734,6 +18786,7 @@ The shape of a metric's recent history beside its current value: an area spark o
 
 - Load states: the tile keeps its box in every state.
 - Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`.
+- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (a tile with no `trend` that f…
 - Why a placeholder curve: a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row.
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
@@ -19633,6 +19686,7 @@ A deploy or request log to read and search: `LogViewer.Header` over `LogViewer.C
 - Keyboard map (waterfall and tree): one row is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows; `Home`/`End` go to the first and last row; `ArrowRight` expands a collapsed parent,…
 - ARIA: the waterfall is a named `treegrid` of `row`s with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (parents only) and `aria-selected`; each row is named with its span, service, start, duration and…
 - Minimap: the two window edges are `role="slider"` thumbs named Zoom start and Zoom end, with `aria-valuemin` / `aria-valuemax` / `aria-valuenow` in milliseconds and the formatted time as `aria-valuetext`.
+- Each window edge is a 24 px wide target that reaches out from the window, so the two never overlap (WCAG 2.5.8); 44 px on `pointer: coarse`.
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
@@ -23251,7 +23305,7 @@ Use for the outcome of a request in a log or a detail panel: a `GET` that return
 
 - Visual states: `default`.
 - `data-severity` mirrors `severity` when it is set; otherwise `data-variant` mirrors `variant`.
-- In a selected row: the neutral fill (`--bg-selected`) is the fill of a selected row, so inside a selected row (any ancestor with `aria-selected="true"` that is not a `tab`: a selected `Table.Row`, tree row, tra…
+- In a selected row: the neutral fill (`--bg-selected`) is the fill of a selected row, so inside a selected row (any ancestor with `aria-selected="true"` that is not a `tab`: a selected `Table.Row`, tree row, transfer-l…
 
 ## Accessibility
 
@@ -23668,7 +23722,8 @@ The default `format="local"`: the date and time in the app's time zone, for audi
 - One step is open on a page at a time. When a provider starts or moves a tutorial it takes the open step, and the step another provider had open closes (its marker stays and reopens it).
 - Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.
 - One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.
-- Place every `TutorialPanelHotspot` a tutorial names on the page that runs it. A step whose hotspot is missing still shows in the panel, and focus moves to it there.
+- Place every `TutorialPanelHotspot` a tutorial names on the page that holds its control. While the current step's hotspot is not on the page, the panel shows the step's instructions with Previous and Next (Finish on the last step), and focus moves to the step there.
+- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` is the signal, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
 - Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.
 - Bind `v-model:activeKey` and `v-model:step` and persist them when a tutorial must survive a navigation.
 
@@ -23725,6 +23780,7 @@ The root ships a **compound API**: `index.ts` attaches the provider to the panel
   - Touch: a 24 px marker with a `before:` pseudo-element that extends the hit area to 40 px, 44 px on a coarse pointer; the root reserves `--spacing-xs` on the marker's outer side (`--spacing-sm` on a coarse pointer, and as much between the marker and its control, so the two hit areas never overlap) so a hotspot flush with a narrow row does not scroll the page sideways.
 
 - `parts/tutorial-panel-tasks.vue`: internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it…
+- `parts/tutorial-panel-step-row.vue`: internal, not exported: one step in a task.
 - `parts/tutorial-panel-task.vue`: internal, not exported: one task, a numbered marker, a title and its steps.
 
 Exported types: `TutorialPanelTutorial` (`id`, `title`, `description?`, `completed?`, `tasks`), `TutorialPanelTaskData` (`title`, `steps`), `TutorialPanelStep` (`title`, `content`, `hotspotId`), `TutorialPanelHotspotSide`.
@@ -23739,11 +23795,12 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`.
+- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.` and the moves.
 - `complete` shows a completion section (check icon, `Tutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
 
 ## Accessibility
 
-- Keyboard map: `Tab` moves through Start / Restart, Exit, Restart and Back.
+- Keyboard map: `Tab` moves through Start / Restart, Previous and Next of a step on another page, Exit, Restart and Back.
 - ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title.
 
 ## Examples
@@ -23895,7 +23952,7 @@ Use it to teach a page by walking people through its real controls: a services p
 </template>
 ```
 
-2 more example(s) in [components/tutorial-panel.md](components/tutorial-panel.md).
+3 more example(s) in [components/tutorial-panel.md](components/tutorial-panel.md).
 
 ---
 
@@ -24599,7 +24656,7 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
 | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under the sticky header). |
 | `bordered` | `boolean` | `false` | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); set `bordered` / `:bordered="…"` to draw the `var(--border-default)` outline. The internal row dividers are unaffected. |
-| `columns` | `TableColumn[]` | `[]` | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, movable?, divided?, hideable?, narrow?, stackedLabel?, orderable? }`; **`movable`** (default `false`) draws a grip in the column's header that drags the column, or moves it with the arrow keys, to a new place among its neighbours; **`divided`** (default `false`) draws a line on the column's end edge, in its header and every row (`Table.HeadCell divided`, `Table.Cell divided`): while any column sets it the selection and row-grip cells draw the line too, the last cell of a row never does, and the stacked layout draws none; `width` (px) sets the column's **preferred** pixel width, not a rigid one: like every width in the table it gives way, down to the column's floor, when the box is narrower than the row (a column that must never narrow sets `minWidth` to the same value); a frozen column keeps its `width` exactly, because the sticky offsets are summed from it (a frozen column that precedes another frozen column on the same edge needs one); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and uses that width as the column's **preferred** width, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). When the table's box is narrower than the preferred widths, the column shrinks toward its floor (the larger of `minWidth` and its header label, never more than its content) and its text truncates; content never widens the table. The table is exactly as wide as its box while the floors fit, and scrolls sideways at the sum of the floors, never at the width of the content or of a chosen width, when they do not. When the box is narrower than the preferred widths, the measured columns and the columns that share a drag give way first; a width the person dragged or saved gives way after them, down to its own floor. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement (and while loading placeholders draw) the column holds its floor, so a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. When no column can grow (every column has a `width` or a `minWidth`, and none was resized), the measured columns grow from their preferred width by their `grow` weight, so the last column always ends at the table's edge and the row never leaves space after it. **A short value never takes the spare width.** A column that is not principal, declares a `minWidth` (or `align: 'end'`, which makes a number column a short value whose floor is its header label) and declares no `grow` or `width` stays at its measured content width: beside a flexible column, when every column is measured, when the columns after a drag share the row, and when every column has a chosen width, the spare width goes to the principal, long-text and `grow` columns (their weight is multiplied by 1000 against the short values' 1, so a short value gains well under a pixel while they can grow). A short value grows only when no other column in that layout can: the others are hidden, or the principal column reached its cap of half the table, so the row still fills. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `1`, and the **principal** column to one step more than the largest `grow` of the other columns (`2`, or `3` when another column sets `grow: 2` or more), so the principal column always takes the largest share of the spare width and the columns fill the available space in proportion to their weights; a `grow` the principal column declares is kept. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. **A drag never pushes a column out of the table's box.** When a drag starts, the dragged column and every column before it keep their current rendered width (rounded down), so the divider stays under the pointer; the columns after it that no drag has sized **share the rest of the row** from their current width. Widening the dragged column narrows them, each down to its floor (the larger of `minWidth` and its header label); once they all sit at their floors the divider **stops**: in a table that fits its box, a drag never adds horizontal scroll, and the columns at the end of the row never move out of view. Narrowing the dragged column lets them grow, so the row never leaves space after the last column. A column sized by an earlier drag keeps its width during the drag and gives up none; while a drag is in progress no chosen width shrinks, and when it ends the columns that shared the row keep the width they were drawn at, so nothing moves on release. A table that already scrolls sideways (its floors are wider than its box, as on a phone) is the one case where a drag widens the row. The room a drag has is the sum of the following columns' spare width, so a table whose `minWidth`s nearly fill its box can barely be widened: a block or a screen keeps the sum of its floors well under the box the table usually sits in. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. **The row always fills the table.** When every unfrozen column has a chosen width (declared, saved or dragged) and none is being resized, the columns share the space left in the row in proportion to their widths, so a table with few columns never leaves an empty strip after the last column, on any screen width. When the dragged column has no column after it that can give or take width (the last column, or every following column was sized by a drag), the table's end edge cannot follow the pointer without leaving a gap, so while the table fits its box the head cell of the last column (the last one that is not frozen or an action column, marked `data-row-end`) draws no resize handle, and that column is resized from its start divider, the handle of the column before it, which follows the pointer. In a table that scrolls the handle is back and widens or narrows the row. When every column after the dragged one has a chosen width (a drag or a declared `width`), those widths give way for this drag, so a divider is never stuck. A `width` narrower than the column's header label (sort affordance included) draws at the label's width, so a stale or mistaken width never clips the header or collapses the column; a frozen column keeps its width, because the sticky offsets are summed from it. `useCollection` also drops a saved width narrower than the column's `minWidth`, or one that is not a positive number, so the column falls back to its measured width. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row. **`stackedLabel`** (`'leading'`, the default, `'above'` or `'hidden'`) places the column's label in a stacked row: beside the value, on its own line above a full-width value, or not drawn, for a value that reads without it (a type, a description). It changes nothing in the grid. While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary. |
+| `columns` | `TableColumn[]` | `[]` | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, movable?, divided?, hideable?, narrow?, stackedLabel?, orderable? }`; **`movable`** (default `false`) draws a grip in the column's header that drags the column, or moves it with the arrow keys, to a new place among its neighbours; **`divided`** (default `false`) draws a line on the column's end edge, in its header and every row (`Table.HeadCell divided`, `Table.Cell divided`): while any column sets it the selection and row-grip cells draw the line too, the last cell of a row never does, and the stacked layout draws none; `width` (px) sets the column's **preferred** pixel width, not a rigid one: like every width in the table it gives way, down to the column's floor, when the box is narrower than the row (a column that must never narrow sets `minWidth` to the same value); a frozen column keeps its `width` exactly, because the sticky offsets are summed from it (a frozen column that precedes another frozen column on the same edge needs one); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and uses that width as the column's **preferred** width, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). When the table's box is narrower than the preferred widths, the column shrinks toward its floor (the larger of `minWidth` and its header label, never more than its content) and its text truncates; content never widens the table. The table is exactly as wide as its box while the floors fit, and scrolls sideways at the sum of the floors, never at the width of the content or of a chosen width, when they do not (**no scroll without need**). When the box is narrower than the preferred widths, the measured columns and the columns that share a drag give way first; a width the person dragged or saved gives way after them, down to its own floor. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement (and while loading placeholders draw) the column holds its floor, so a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. When no column can grow (every column has a `width` or a `minWidth`, and none was resized), the measured columns grow from their preferred width by their `grow` weight, so the last column always ends at the table's edge and the row never leaves space after it. **A short value never takes the spare width.** A column that is not principal, declares a `minWidth` (or `align: 'end'`, which makes a number column a short value whose floor is its header label) and declares no `grow` or `width` stays at its measured content width: beside a flexible column, when every column is measured, when the columns after a drag share the row, and when every column has a chosen width, the spare width goes to the principal, long-text and `grow` columns (their weight is multiplied by 1000 against the short values' 1, so a short value gains well under a pixel while they can grow). A short value grows only when no other column in that layout can: the others are hidden, or the principal column reached its cap of half the table, so the row still fills. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `1`, and the **principal** column to one step more than the largest `grow` of the other columns (`2`, or `3` when another column sets `grow: 2` or more), so the principal column always takes the largest share of the spare width and the columns fill the available space in proportion to their weights; a `grow` the principal column declares is kept. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. **A drag never pushes a column out of the table's box.** When a drag starts, the dragged column and every column before it keep their current rendered width (rounded down), so the divider stays under the pointer; the columns after it that no drag has sized **share the rest of the row** from their current width. Widening the dragged column narrows them, each down to its floor (the larger of `minWidth` and its header label); once they all sit at their floors the divider **stops**: in a table that fits its box, a drag never adds horizontal scroll, and the columns at the end of the row never move out of view. Narrowing the dragged column lets them grow, so the row never leaves space after the last column. A column sized by an earlier drag keeps its width during the drag and gives up none; while a drag is in progress no chosen width shrinks, and when it ends the columns that shared the row keep the width they were drawn at, so nothing moves on release. A table that already scrolls sideways (its floors are wider than its box, as on a phone) is the one case where a drag widens the row. The room a drag has is the sum of the following columns' spare width, so a table whose `minWidth`s nearly fill its box can barely be widened: a block or a screen keeps the sum of its floors well under the box the table usually sits in. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. **The row always fills the table.** When every unfrozen column has a chosen width (declared, saved or dragged) and none is being resized, the columns share the space left in the row in proportion to their widths, so a table with few columns never leaves an empty strip after the last column, on any screen width. When the dragged column has no column after it that can give or take width (the last column, or every following column was sized by a drag), the table's end edge cannot follow the pointer without leaving a gap, so while the table fits its box the head cell of the last column (the last one that is not frozen or an action column, marked `data-row-end`) draws no resize handle, and that column is resized from its start divider, the handle of the column before it, which follows the pointer. In a table that scrolls the handle is back and widens or narrows the row. When every column after the dragged one has a chosen width (a drag or a declared `width`), those widths give way for this drag, so a divider is never stuck. A `width` narrower than the column's header label (sort affordance included) draws at the label's width, so a stale or mistaken width never clips the header or collapses the column; a frozen column keeps its width, because the sticky offsets are summed from it. `useCollection` also drops a saved width narrower than the column's `minWidth`, or one that is not a positive number, so the column falls back to its measured width. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row. **`stackedLabel`** (`'leading'`, the default, `'above'` or `'hidden'`) places the column's label in a stacked row: beside the value, on its own line above a full-width value, or not drawn, for a value that reads without it (a type, a description). It changes nothing in the grid. While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary. |
 | `rowKey` | `string` | `'id'` | Field used as the stable row id (for selection). |
 | `sortable` | `boolean` | `false` | Sorts every column on header click; a column's own `sortable` overrides. |
 | `selectable` | `boolean` | `false` | Adds a leading selection-checkbox column. |
@@ -24664,6 +24721,8 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
 
 - `data-table-pagination/data-table-pagination.vue`: **companion part** (`@aziontech/ui/data-table-pagination`), placed in the `pagination` slot, which the root renders before the toolbar and the rows .
 - `data-table-load-more/data-table-load-more.vue`: **companion part** (`@aziontech/ui/data-table-load-more`), placed in the `load-more` slot.
+- `data-table-empty/data-table-empty.vue`: **companion part** (`@aziontech/ui/data-table-empty`, not attached), placed in the `empty` slot.
+- `data-table-skeleton/data-table-skeleton.vue`: **companion part** (`@aziontech/ui/data-table-skeleton`, not attached), placed in the `loading` slot.
 
 ## v-model
 
@@ -24691,7 +24750,7 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
 - Stacked rows (opt-in `stackable`): by default the grid scrolls sideways at every width, as the console does on a phone.
 - Selection: stacked, the header checkbox is `display: none` and a **Select all rows** checkbox with a visible `<label>` (WCAG 2.5.3; `__stacked-select-all`) above the rows toggles the page, same indeterminate state.
 - Density and wrapping: `data-density="compact"` on the root shrinks the header (through `Table.Header`'s `density`, height only) and the body cells (`--height-cell-sm`, `--spacing-2xs` block padding); head and body cel…
-- Windowed rows: `virtual` renders the rows in view plus 8 each side between `inert` spacer rows, from an even row so stripes stay put (skeleton and stacked layouts render all); uneven rows (`wrapL…
+- Windowed rows: `virtual` renders the rows in view plus 8 each side between `inert` spacer rows, from an even row so stripes stay put (skeleton and stacked layouts render all); uneven rows (`wrapLines`, long text) are…
 - Infinite loading: `DataTableLoadMore` in the `load-more` slot (see Sub-components).
 - Live tail (`TableLiveButton` `v-model`): on scrolls to the top and remembers the first row, which gets `data-live-boundary` (2 px success-coloured top line) once newer rows arrive above; at the top the newest stays in…
 - Reorderable rows: a 40 px leading column of grip `IconButton`s (`data-reorder-handle`), frozen at the start edge when other columns are.
@@ -25138,7 +25197,7 @@ Use it above a list to filter it by known fields. The Filter button opens a dril
 ## Sub-components
 
 - `flow-diagram-node`: one step: a label box, a card when it holds a `Title`, or `unstyled`.
-- `flow-diagram-group`: parallel nodes stacked in one step (was `Parallel` and a topology level).
+- `flow-diagram-group`: parallel nodes stacked in one step.
 - `flow-diagram-anchor`: where a connector touches.
 - `flow-diagram-header`: props `icon`, `eyebrow`, `status`, `severity`.
 - `flow-diagram-title`: prop `href`; `actions` slot.
@@ -25164,16 +25223,16 @@ Use it above a list to filter it by known fields. The Filter button opens a dril
 - Actions: the `actions` slot renders in a raised toolbar (`flow-diagram-title-actions`) at the end of the card's top edge, so the title keeps the whole width.
 - Selection: a click on the card outside its controls selects the node, unless the press moved 4 px or more (a drag or a text selection); the title button still toggles it.
 - Icon: a node icon sits on a 24 px tile (`flow-diagram-icon-tile`, `--bg-surface` with a `--border-default` border, `--border-muted` when faded); an Azion node keeps its orange tile.
-- Moving: with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised above the others); it moves by a CSS `translate`, connectors re-route in the next frame and the…
+- Moving: with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised above the others); it moves by a CSS `translate`, connectors re-route in the next frame and the box gro…
 - Title: rows are one small control high (`min-h-7`) with `--spacing-sm` bottom padding, so the space above and below the header matches and every card keeps one anchor height (connectors stay level).
 - Load states: loading, empty and failed share one box at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so nothing moves when data lands or fails.
 - Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge, which it fades, and takes `tabindex="0"` then or whenever its content is taller than it.
-- Pan: the graph viewport has no scrollbar (`overflow-hidden`); a graph larger than its box carries `data-pannable` (grab cursor, `touch-action: pan-y`) and pans by dragging the empty canvas (`data-panning`, gra…
-- Zoom: with `show-controls`, a bordered group (`flow-diagram-zoom`, `role="group"` named Zoom): Zoom out (disabled at 20%), the level (a button named Reset zoom plus the level, back to 100%), Zoom in (di…
-- Controls: the controls float over the canvas bottom (`flow-diagram-controls`, `pointer-events` only on them), with a bottom inset (`data-controls`) so the last row clears: the Graph and List switch, the zoom g…
+- Pan: the graph viewport has no scrollbar (`overflow-hidden`); a graph larger than its box carries `data-pannable` (grab cursor, `touch-action: pan-y`) and pans by dragging the empty canvas (`data-panning`, grabbing cu…
+- Zoom: with `show-controls`, a bordered group (`flow-diagram-zoom`, `role="group"` named Zoom): Zoom out (disabled at 20%), the level (a button named Reset zoom plus the level, back to 100%), Zoom in (disabled at 150%)…
+- Controls: the controls float over the canvas bottom (`flow-diagram-controls`, `pointer-events` only on them), with a bottom inset (`data-controls`) so the last row clears: the Graph and List switch, the zoom group and…
 - Margin: with `show-controls`, the graph keeps a `--size-12` margin on every side, counted in the fit, so no zoom or pan cuts a node at an edge and the last ones clear the controls and the minimap.
-- Menu: with `show-controls`, a right click, Shift + F10, the Context Menu key or a long press on the graph opens a `ContextMenu` named Diagram actions (`__menu`): first, for a node or frame under its name, Zoom…
-- Minimap: a graph larger than its box shows a minimap (`flow-diagram-minimap`, `aria-hidden`) at the end of the controls: the frames as outlines, the nodes as blocks (the selected one in `--accent`) and the sho…
+- Menu: with `show-controls`, a right click, Shift + F10, the Context Menu key or a long press on the graph opens a `ContextMenu` named Diagram actions (`__menu`): first, for a node or frame under its name, Zoom to plus…
+- Minimap: a graph larger than its box shows a minimap (`flow-diagram-minimap`, `aria-hidden`) at the end of the controls: the frames as outlines, the nodes as blocks (the selected one in `--accent`) and the shown part…
 
 - Its root carries `data-plain-ground`, so a `Texture` beside it hides itself and the texture-backdrop check blocks it on a textured band (a texture is a backdrop for text only).
 
@@ -25184,7 +25243,7 @@ Use it above a list to filter it by known fields. The Filter button opens a dril
 - A node title is a toggle button (`aria-pressed`) that selects the node and lights its path, or a link when the node has `href`; Escape clears the selection.
 - `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select.
 - Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still pans the canvas.
-- Fading is by colour, never opacity, so every text keeps WCAG AA and APCA contrast: a faded node or edge label (text, figures, step badge) takes a `--border-muted` border and `--text-muted` text (no severity col…
+- Fading is by colour, never opacity, so every text keeps WCAG AA and APCA contrast: a faded node or edge label (text, figures, step badge) takes a `--border-muted` border and `--text-muted` text (no severity colour on…
 
 ## Examples
 
@@ -25765,6 +25824,7 @@ Use it to filter a list by its properties from one field. It suggests a property
 
 - Focus after unmount: the bar never moves focus itself; Clear selection and a finished bulk action unmount it, and the page returns focus to the list (the header checkbox), so focus is never lost to the body (WCAG 2.4.3).
 - Keyboard map: `Tab` reaches the `start` slot, Clear selection, then the actions, in reading order.
+- Focus in sight: while the bar floats, its scroll region pads its scroll by the height of the bar, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - ARIA: the panel is a `role="group"` named by `ariaLabel` (Selection actions by default).
 - Touch: Clear selection and the actions are `Button` at `small`, whose hit area reaches 44 px on a coarse pointer.
 
@@ -25949,7 +26009,7 @@ Use it when a person picks rows in a table and needs actions for the picked set.
   - The divider colour is published as `--table-row-divider`, which frozen cells follow.
   - The row publishes its resolved background as the `--table-row-bg` custom property so frozen cells (and their edge fade) track the row hover/selected color instead of drifting against it.
 - `table-head-cell/table-head-cell.vue`: `th`, height 48px, the height of a body row, so the header and the rows read as one grid.
-  - Props `type?: 'default' | 'checkbox' | 'action' | 'slot'` (`checkbox`/`action` are 40px fixed-width so the header aligns with the body's checkbox/action cells; draws a `var(--border-default)` line on the header's end edge, never on the last header of the row; `data-divided`).
+  - Props `type?: 'default' | 'checkbox' | 'action' | 'slot'` (`checkbox`/`action` are 40px fixed-width so the header aligns with the body's checkbox/action cells; an `action` header with an empty slot names itself with a visually hidden `tableHeadCell.actions` (`Actions`), so the column header is never empty), `sortable?: boolean`, `sortDirection?: 'none' | 'ascending' | 'descending'`, `align?: 'start' | 'center' | 'end'`, `grow?: 1 | 2 | 3` (flex weight), `principal?: boolean` (defaults the weight to `grow: 2` when `grow` is unset: the principal/emphasized column), `frozen?: 'start' | 'end'`, `movable?: boolean`, `divided?: boolean` (default `false`; draws a `var(--border-default)` line on the header's end edge, never on the last header of the row; `data-divided`).
   - Emits `sort: [direction: 'none' | 'ascending' | 'descending']`, the next state of a three-step cycle: unsorted → ascending → descending → unsorted (`none` asks to clear the sort, so a sort is never one-way).
   - Renders `table-sort-button` when `sortable`; the header cell itself is not a tab stop (a pointer click anywhere on it still toggles the sort), and the button is named with the column through `aria-labelledby` (`tableHeadCell.sortBy` + the header text: `Sort by Name`), so the direction is read from the header's `aria-sort`.
   - The sort glyph of a sortable column is always shown (muted while unsorted), so a column that sorts reads as one before the pointer reaches it, and the whole header takes the hover fill and the default text colour under the pointer.
@@ -26057,6 +26117,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content…
+- Focus in sight: a frozen header pads the scroll of its region by its own height, and a control reached by keyboard scrolls clear of the frozen columns (WCAG 2.4.11).
 - ARIA and markup: the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps `display: flex` on its native element, so column sizing, the sticky header, frozen columns and stacked rows still work.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses while the live tail runs, an essential status signal that stops with the stream, so it takes `animate-status-pulse` (the catalog's status pulse, not Ske…
 - Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first such hover. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
@@ -26377,7 +26438,7 @@ Use a transfer list to pick a subset from a list: two lists with select-and-move
   - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only): move focus and add the node reached to the selection.
   - `Ctrl+A` / `Cmd+A` (multiple only): select every visible, enabled node.
   - `F2` (`editable` only): open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate); leaving the field submits. Tree keys are not handled inside the field.
-  - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last clicked node (adding to the selection with `Ctrl`/`Cmd`).
+  - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last node clicked, toggled or activated with `Enter` (`Shift+Arrow` extends the selection without moving that anchor), adding to the selection with `Ctrl`/`Cmd`.
   - `Tab` / `Shift+Tab`: leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead: a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix.
   - `*` (expand siblings) is not part of v1.
@@ -26675,7 +26736,7 @@ A neutral note the person should read, such as a finished deploy: `severity="inf
 
 - Keyboard map: `Tab` focuses the consumer-supplied controls in the `actions` slot in DOM order; the region itself is non-interactive.
 - ARIA: root uses `role="status"` (`role="alert"` for `danger`) so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`.
-- Heading: the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the…
+- Heading: the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the heading of the section or c…
 
 ## Examples
 
@@ -28430,7 +28491,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 | `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the popover via `defineModel`. Fires when the popover opens or closes. Unbound, the popover keeps its own state and starts at `defaultOpen`. |
 | `v-model:time-zone` | `string` | `''` | `update:timeZone` | IANA time zone the value is shown and picked in, via `defineModel('timeZone')`: the trigger formats in it, and the grid, the fields and `min` / `max` are its wall-clock time, so picking 16:00 commits 16:00 there. Empty resolves to the local zone. Same name as on `date-range-picker`. |
 
-**Booleans that default to true.** `showFields` and `showApply` default to `true`: they switch off parts of the default panel. Inverting them (`hideFields`, `instant`) would break every consumer, so they are recorded here as the exceptions to props.md's default-false rule.
+**Booleans that default to true.** `showFields` and `showApply` default to `true`: they switch off parts of the default panel. Inverting them (`hideFields`, `instant`) would break every consumer, so they are the exceptions to props.md's default-false rule.
 
 ## States
 
@@ -28454,6 +28515,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - ARIA: the month grid uses `role="grid"` with `role="row"` and `role="gridcell"` descendants; the selected cell sets `aria-selected="true"`; the current date sets `aria-current="date"`; navigation buttons carry `aria-l…
 - Inside a `Field` with no `ariaLabel` the Field label names the trigger, and its `aria-describedby` starts with the shown date (or the placeholder), so the value is announced (`Start date, button, Oct 8, 2026`).
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredTextId` (the hidden "Required" text, only while a `Field.Label` renders it).
+- The clear and open buttons joined to the trigger are at least 24 px wide with a mouse (WCAG 2.5.8).
 - WAI-ARIA patterns: `grid`.
 
 ## Examples
@@ -28568,7 +28630,7 @@ Use to pick one date in a form field: the trigger shows the picked day, the pane
 - With `showTime` off, Apply always emits whole days in the zone (the start at 00:00, the end at 23:59; a `since` value starts at 00:00), whatever times the bound value or End at now left in the draft.
 - A relative range of months or years stays inside the month it lands on (March 31 minus one month is February 28), and a snapped range starts at the unit's start in the zone.
 - Limits: days, months and years outside `min`/`max` are disabled in the calendar; while only the start day is picked, so are the days further than `maxDuration` from it; quick ranges that start before `min` or run long…
-- With an auto-refresh interval above 0 the trigger's accessible name ends with the interval (`…, refreshes every 30 seconds`);
+- With an auto-refresh interval above 0 the trigger's accessible name ends with the interval (`…, refreshes every 30 seconds`); the trigger draws no refresh glyph (the interval lives in the panel's Refresh every select).
 - `data-view="calendar|fields"` on the Absolute tab body; `data-inline-labels` on its date fields.
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the calendar panel mirror where it landed after flipping; under `rtl`, `start` is the field's right edge
 
@@ -28577,6 +28639,7 @@ Use to pick one date in a form field: the trigger shows the picked day, the pane
 - Keyboard map: `Enter`/`Space` on the trigger opens the panel and the focus trap moves into it; `Tab` cycles inside the panel; the range type is a `ToggleGroup` (arrow keys; Relative before Absolute); the quick ranges…
 - ARIA: the trigger has `aria-haspopup="dialog"`, `aria-expanded` and a name that starts with the picker's label and contains the visible range and the auto-refresh interval (see States; inside a `Field` with no `ariaLa…
 - Targets: options are 32 px high (44 px on `pointer: coarse`); the days answer across 44 × 44 px on `pointer: coarse` without a taller cell; the selects are 44 px high and the step buttons 44 px wid…
+- The step buttons are at least 24 px wide with a mouse (WCAG 2.5.8).
 - The custom duration is one two-column grid (a third for the duration, two thirds for the Unit select).
 - Quick ranges layout: the `legend` and every option are padded `var(--spacing-xs)` inline, so the heading and the option labels start on one inline edge in both directions.
 - Initial focus: with `rangeSelectorMode="relative-only"` (no range-type toggle) the focus trap lands on the checked quick range, the one the trigger shows, or on Custom range when the value is a custom duration.
@@ -31070,6 +31133,8 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON." A decimal comma counts as…
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
 - Loading options: the `Combobox` shows its spinner and loading row; a rejected loader shows "Could not load the options." in the list with a Try again button, which calls the loader again with the same text.
+- A `MultiSelect` built from `ui[path].options` does not search: the loader runs once, with an empty query.
+- An array of objects stays a JSON field until `ui[path].widget` is `repeat`; a string map opens as key and value rows, and `widget: 'json'` brings the JSON field back.
 - Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`.
 - Map: a duplicate key marks its row invalid at once and fails `validate()` on the map's path.
 - Sections: `data-widget="section"`; a collapsed section also carries `data-state="open|closed"` and opens when `validate()` focuses a field inside it.
@@ -31419,7 +31484,7 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 - `data-invalid` mirrors the `invalid` prop: the fill and the thumb border switch to the danger tokens and the track draws a danger outline; `aria-invalid="true"` is set on every input.
 - Anatomy: a control element (the hit area, which owns the pointer) holds the track, the fill inside the track, and one thumb per value. Each thumb holds a native `<input type="range">` that fills the thumb box, is transparent (`opacity-0`) and takes no pointer events: it carries the role, the value, the label, the form `name` and the keyboard focus. The fill and the thumbs are placed with inline styles on logical sides (`inset-inline-start` / `inset-inline-end`, or `bottom` / `top` when vertical), at the thumb-centre position `thumb/2 + (100% - thumb) × fraction`. One value fills from the track start to the thumb; a range fills between the thumbs. A consumer `style` lands on the root with `class`, never on an input.
 - Pointer: a press on the track moves the nearest thumb there (snapped to `step`) and keeps dragging it with pointer capture; a press on a thumb drags it from where it was grabbed.
-- Geometry: the control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`--height-touch`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
+- Geometry: one size, no `size` prop. The control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`--height-touch`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
 - Ticks (`ticks`) and reference marks (`referenceValues`) render in an `aria-hidden` row under the track, or a column beside it (on the end side) when vertical.
 - Attribute routing (as in `number-input`): consumer `class` and `style` land on the root; every other attribute (`name`, `aria-describedby`, …) is forwarded to the native input(s). `id` goes to the first input (so a `Field.Label` focuses it) and `{id}-end` to the second; `aria-labelledby` names a single slider, and is the base name of each thumb of a range.
 - `data-testid`: root fallback `slider`; `${testId}__control`, `${testId}__track`, `${testId}__fill`, one `${testId}__thumb` and one `${testId}__input` per value, `${testId}__tick`, `${testId}__reference`.
@@ -31625,6 +31690,8 @@ Use for a setting that takes effect as soon as it is turned on or off, such as e
 ## States
 
 - Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal`…
+- A field with suggestions is a `Combobox` with free text allowed and no leading icon, and every keystroke updates the tag, so the checks run while typing; a field with nothing to suggest is a plain `Input`, so no `Use…
+- A saved key is read-only: renaming it is a remove plus an add.
 - `data-disabled` mirrors `disabled` (the prop or the surrounding field's); `data-invalid` mirrors the field's `invalid`.
 - `empty`: no rows; the `tagEditor.emptyTitle` line (part `tag-editor__editor__empty`, rendered by `attribute-editor`) shows above Add, and Add stays available.
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
@@ -32106,6 +32173,7 @@ The regions are named start / center / end, not left / right, because the bar mi
 - ARIA: landmark only on root.
 - Brand label: with `href` the visible `label` is `aria-hidden` and the link name says where it goes, product included (`appHeader.productHome`, `Azion Docs home`), so the product is read once and the visible word is inside the name (WCAG 2.5.3); a consumer `aria-label` should keep the product word. Without `href` the label stays readable text after the mark. Spacing is logical (`gap`, `px`), so the label follows the mark in the inline direction under `dir="rtl"`.
 - Keyboard (brand link): Tab reaches it, Enter follows it; the `focus-visible` ring uses `--ring-color`.
+- Target (brand link): at least 24 px wide with a mouse, also around the narrow symbol (WCAG 2.5.8); 44 px on `pointer: coarse`.
 - `AppHeaderAccount` is a native `button` named by `ariaLabel` (locale fallback `appHeader.account`), led by the initials the avatar draws and the account name (`JD, Jane Doe, Account menu`); with a photo the name is th…
 
 ## Examples
@@ -32775,7 +32843,7 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches the part;
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`) on a row, crumb, section or palette page: no link, choosing it follows nothing, `navigate` still fires.
 - Active navigation row: `SidebarMenu`'s `activeKey` opens its drill level or expands its inline row.
 - Rail header: `sidebar-header` is padded `--spacing-md` on top and sides; the navigation follows at `--layout-group-gap` (not the page boundary kept under the wordmark rule without a switcher) and never overlaps it, so…
-- Icon rail (`navigationCollapsible="icon"`): collapsed, the rail keeps the Sidebar's rail width; the wordmark becomes the centred symbol (`Brand` `variant="reduced"`), `sidebar-header` is not rendered, the acc…
+- Icon rail (`navigationCollapsible="icon"`): collapsed, the rail keeps the Sidebar's rail width; the wordmark becomes the centred symbol (`Brand` `variant="reduced"`), `sidebar-header` is not rendered, the account row…
 - Activity bar (`activityBar`): two full-height bars.
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the page body owns its states).
 
@@ -33704,6 +33772,7 @@ Use to let a reader size two panes side by side, such as code beside its logs: o
 ## States
 
 - `data-variant` mirrors the `variant` prop on the root
+- `data-column` mirrors the `column` prop on the content row of a `floating`, `docked`, `plain` or `fade` bar (a single-column create form, passes `form-single` so the actions end at its column)
 - Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. The check runs again whenever the content around the bar resizes (rows that load after the bar mounts, a table that grows), so content that only grows under the bar later still gets its room. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
 - Responsive: the root is the `@container/save-bar`.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ S / Ctrl S does not emit `save`, the browser's own save is not prevented and the shortcut is not listed.
@@ -33711,6 +33780,7 @@ Use to let a reader size two panes side by side, such as code beside its logs: o
 ## Accessibility
 
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order.
+- Focus in sight: while the bar floats, its scroll region pads its scroll by the height of the bar, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - ARIA: the root is a `footer`; the status glyph is `aria-hidden`.
 
 ## Examples
@@ -34676,7 +34746,6 @@ Use for the navigation rail of a console: a header whose `SearchTrigger` opens a
 | --- | --- | --- | --- |
 | `title` | `string` |  | **Required.** The band title, rendered as an h2. |
 | `description` | `string` | `''` | One sentence under the title. |
-| `size` | `'small' \| 'medium'` | `'medium'` | Kept for compatibility: in the console type set both sizes render the title at 14px medium. |
 | `anchor` | `string` | `''` | Id of the h2 that a hash link targets; when set, a copy-link button appears beside the title on hover or focus. |
 
 ## Slots
@@ -34690,7 +34759,6 @@ Use for the navigation rail of a console: a header whose `SearchTrigger` opens a
 ## States
 
 - Visual states: `default`, `hover` / `focus-within` (reveals the copy-link button)
-- `data-size` mirrors the `size` prop on the root and the h2
 - Responsive: the root is the `@container/subheader`; the actions take the full width under the copy below `@md` of the box and sit beside it from `@md`.
 - Hover-free devices: the copy-link stays visible where the primary pointer cannot hover (`@media (hover: none)`), so it is never a hover-only affordance.
 
@@ -34729,7 +34797,7 @@ Use it to open a band of a page that people link to. `anchor` gives the h2 its i
 </template>
 ```
 
-3 more example(s) in [components/subheader.md](components/subheader.md).
+2 more example(s) in [components/subheader.md](components/subheader.md).
 
 ---
 
@@ -35418,7 +35486,7 @@ Use it for a short list of actions behind one trigger, such as an account menu: 
 
 ## Accessibility
 
-- A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses; its drawn size does not ch…
+- A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses; its drawn size does not change.
 - `target="_blank"` adds the visually hidden `common.newTab` text (`(opens in a new tab)`) after the label, so a screen reader hears what the external glyph shows.
 - Keyboard map: `Tab` focuses; `Enter` activates.
 - ARIA: `role="link"` (the anchor has no `href`), `aria-disabled` and `tabindex="-1"` when disabled.
@@ -35729,6 +35797,7 @@ Use `active-key` on the root to mark the page you are on: "Pricing" carries `ari
 ## Accessibility
 
 - Keyboard map: the tablist follows `tabs` (arrows move between tabs, `Home`/`End` jump); `Tab` leaves the tablist for the actions.
+- Focus in sight: while the row is sticky, its scroll region pads its scroll by the height of the row, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - ARIA: `role="tablist"` and `role="tab"` come from `tabs`.
 - WAI-ARIA patterns: `tabs`.
 
@@ -35905,6 +35974,7 @@ The root ships a **compound API**: an `index.ts` beside `sidebar-menu.vue` attac
   - `type="drill"`: **a second-level menu with the same anatomy as the root**, not a flat row list: a `<div role="group">` labelled by its trigger, so it holds `SidebarMenu.Group`s exactly like the root does. It therefore follows the root's composition rule: rows live inside a `SidebarMenu.Group` (an unlabeled one for a flat level), because a `<ul>` here could never contain a group's `<section>`. It mounts only while its sub is on the stack, draws no rail (a pushed level is not indented), and its own mount is the one phase CSS cannot tween, so a `<Transition>` supplies the from-frame. **That Transition must always exist before its child does**, so the level is withheld for one tick after its Teleport becomes renderable and every arrival (a live push and a restored stack alike) takes the same `enter` path. `appear` is deliberately **not** used: the Teleport's target is the root's level host, a ref the root sets in _its_ `onMounted`, which runs after this component's (children mount first), so on a restored stack the Transition and its child would first render together and the appear hooks would not play, making the entrance depend on where the reader happened to come from.
   - A `SidebarMenu.Group` nested inside a drilled level is part of that level and never steps aside on its own: the level slides as one piece. Only a **root-level** group translates out on a push.
   - Slots: `default`: the nested rows.
+- `sidebar-menu-back/sidebar-menu-back.vue`: The way out of a drill level, drawn as **one line of the levels above it ending on the current level** (with `›` separators, without the title under it): `Menu › Product UI ›…
   - **The trail.** A `<nav>` named `Menu path` holding an `<ol>`: first the root crumb, named by `label` (the root has no trigger to name itself; falls back to `Menu`), then one crumb per level above the current one, then the current level in `.text-label-sm` and `var(--text-default)` with `aria-current="location"`. Crumbs are `<button type="button">`s in `.text-label-sm` and `var(--text-muted)`, so the whole trail is 12 px; underlined in `var(--text-default)` on hover; each is 32 px tall (44 px on a coarse pointer) and activating it returns to its level in one step, however deep the reader is. Separators are the `az-chevron-right` glyph, `aria-hidden`, mirrored by the stylesheet under `dir="rtl"`. The trail starts on the rows' text column (its inline-start padding is `--spacing-sm` less the crumb's own `--spacing-2xs`) and spans the level's width, like a row.
   - **One line that scrolls.** The trail never wraps. When it is wider than the level, the `<ol>` scrolls sideways with its scrollbar hidden, and it opens scrolled to its end, so the current level and the level above it show; it scrolls to its end again whenever the stack changes. The hidden part fades out over at most 24 px at the edge it runs past (measured on scroll and resize and written to `--sidebar-menu-back-fade-left` and `--sidebar-menu-back-fade-right` on the list outside the render, swapped under `dir="rtl"`, for one `mask-image` gradient). Every crumb stays reachable: by a sideways scroll or swipe, and by `Tab`, which scrolls the focused crumb into view. A crumb draws its focus ring inside its box (`focus-ring-inset`), so the scroller never clips it. The wrapper carries `mb-(--spacing-sm)` so the trail heads the level rather than reads as its first row.
   - **Focus.** On push, focus moves to the last crumb (the level the reader came from), so `Enter` goes straight back. A crumb returns focus to the row that opened the outermost level it removed.
@@ -35912,10 +35982,10 @@ The root ships a **compound API**: an `index.ts` beside `sidebar-menu.vue` attac
   - **Link mode (`href`).** Per `root-element.md` the root switches element on a **data** prop: with an `href` Back renders an `<a href>`, without one a `<button type="button">`. A link is a way back to a **page**, not a move inside the menu, so it does not pop: activating it follows the link like any anchor (middle-click and open-in-new-tab work; a host that routes on the client intercepts the plain left click from `click`, which falls through to the anchor), and whatever the route change does to `v-model:path` decides the next level. Because its destination is a page rather than the level below on the stack, a link Back also **renders at the root level**, in its declared place (the `default` slot, ahead of the `groups` tree), where no level exists to host it; when a level is current it teleports into that level exactly like the button. This is the shape of a server-rendered menu that draws one level flat at the root, because a drill level renders through a Teleport only the client has, and still needs its way back to the area above it in the served markup: the docs sidebar is the case. A link Back is a single menu row (the chevron in the 32 px icon box, the label after it, the rows' hover and pressed layers, `mb-(--spacing-sm)`), never the trail: it leaves the menu for a page. Its `default` slot is its text; set `label` to name the link's destination.
   - Props: `label?: string` (default `''`: names the menu root, the first crumb of the trail and the rail chevron's destination from the first level, or a link's page), `href?: string` (default `''`: the page Back links to; set, Back renders a single anchor row that follows it instead of the trail, and renders at the root level too).
   - Slots: `default`: replaces the label text.
-- `sidebar-menu-filter/sidebar-menu-filter.vue`: **Companion part**, exported as `./sidebar-menu-filter` and **not attached** to the compound, because it composes `Input`, `IconButton`, `DropdownMen…
+- `sidebar-menu-filter/sidebar-menu-filter.vue`: **Companion part**, exported as `./sidebar-menu-filter` and **not attached** to the compound, because it composes `Input`, `IconButton`, `DropdownMenu`, `ToggleGroup` and…
   - **Where it renders.** Like Back it teleports into the current drill level, into a second anchor the level renders under Back's, so it slides with its level and takes no space in the root's flow. It renders only in **data mode** (`groups`), on a drill level that holds **more rows than `threshold`** (top-level rows across the level's groups, default 20), and never in the icon rail. On the root level, a short level or a hand-composed menu it renders nothing, so it can be declared unconditionally.
   - **The row.** A `role="search"` box holding one row: a `medium` `Input` (32 px) with the `az-filter` glyph at its start, the placeholder `Filter…` and the accessible name `Filter <level>`, then, when the parent level holds two or more drill rows, a ghost `medium` `IconButton` (`az-layout-grid`, named `Go to another section`) that opens a `DropdownMenu`. The menu is titled by the parent level's label and lists the parent's drill rows as radio items, the current level checked. Picking another one replaces the current level with it (the stack keeps its depth: `Product UI › Components` becomes `Product UI › Blocks`) with the push slide and focus on the picker; it does not navigate. Under the row, while the query is not empty, the **scope switch**: a `small` `fluid` `ToggleGroup` named `Search scope` with two options, `In <level> · <n>` (the current level, selected by default) and `Everywhere · <n>` (the whole tree), each with its match count, so the reader sees how many matches lie outside the level before switching. Under it a `small` `ListState` (`filtered`, `count` = the rows the chosen scope shows) announces the result count and says `No matches` when nothing matches. The box takes `mb-(--spacing-sm)` like Back. Only the field carries an outline: the picker is ghost, so the row keeps one border colour.
-  - **It sits under the Back trail**. The trail stays above the filter while it shows and while it holds a query, so every level above the current one stays one tap away during a search. The context's `filterShown` flag, which the filter sets when it shows and clears when it unmounts, only decides focus: after a push or a swap, focus goes to the picker button (to the field when there is no picker) instead of the last crumb.
+  - **It sits under the Back trail.** The trail stays above the filter while it shows and while it holds a query, so every level above the current one stays one tap away during a search. The context's `filterShown` flag, which the filter sets when it shows and clears when it unmounts, only decides focus: after a push or a swap, focus goes to the picker button (to the field when there is no picker) instead of the last crumb.
   - **Filtering.** The query lives in the root and applies to the current level only while the scope is `In <level>`: a row stays when its label contains the query, compared without case and without accents; an inline row whose own label misses stays with only its children that match; a group with no row left is dropped, title included. The root clears the query whenever the stack changes (a push, a pop, a swap), so a level never opens pre-filtered; the filter sets the scope back to `In <level>` on the same changes.
   - **Searching everywhere.** With the scope `Everywhere`, the current level shows every leaf row of the whole tree whose label contains the query (same folding), at any depth and under any drill level, in tree order. The rows are grouped by where they live: each group is titled with the path to the row, the labels of the drill levels above it and of its own group joined by `/` (`Product UI / Components / Actions`); the slash points neither way, so the title reads the same in both directions. Drill rows and inline rows that own children are not results: the trail and the picker reach levels, the results reach pages. A result is an ordinary row: it keeps its `href`, `active` state and `navigate` event, so a host that routes on `navigate` needs no change.
   - **Keys.** In the field, `Escape` clears a non-empty query and stops there (an empty field lets `Escape` leave the level as usual); `ArrowLeft` / `ArrowRight` move the caret and never leave the level; `ArrowDown` moves focus to the first row the level shows; `Enter` with a query activates the first matching row. The scope switch is a `ToggleGroup` with its own keys (`Tab` reaches it after the field).
@@ -36406,7 +36476,7 @@ Use it for the step rail of a create wizard: the first step is complete, the rea
 
 - Visual states: `default`, `hover`, `focus-visible`, selected (`data-state="active"`) and `disabled` on each tab
 - `data-state` values on panels: `active` | `inactive`
-- Root: `data-tabs-root` (and the legacy `data-tab-view-root`, kept for selectors written against the v5 name).
+- Root: `data-tabs-root`.
 - Panel motion: the incoming panel's inner element plays `content-enter` once on a tab switch, while it carries `data-entering` (set on the switch, cleared on `animationend`).
 - Inactive panels stay in the page: every `Tabs.Content` renders its content, and an inactive panel carries `hidden="until-found"`, so the browser's find in page searches it.
 - Dirty: `data-dirty` on a `Tabs.Trigger` with `dirty`; the dot is not the only cue for assistive tech (a hidden "Unsaved changes" joins the tab's name).
@@ -39521,7 +39591,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (257 files)
+- Install: `npx @aziontech/ui add flow/create` (254 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -39576,7 +39646,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Files
 
-The command writes 257 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 254 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -39632,7 +39702,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 > The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.
 
-- Install: `npx @aziontech/ui add flow/onboarding` (185 files)
+- Install: `npx @aziontech/ui add flow/onboarding` (186 files)
 - Open: https://design.azion.run/demos/console/onboarding
 - MCP: `search_demos("onboarding")`
 
@@ -39672,7 +39742,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Files
 
-The command writes 185 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 186 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -39753,7 +39823,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 - Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.
 - `src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.
-- `src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.
+- `src/lib/deploy-run.ts` waits six seconds and always succeeds. Replace `requestDeploy` with your deploy request; it must reject when the deploy fails.
 - The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and `src/lib/services.ts` holds the three services with their domains, bindings and settings.
 
 ## Blocks
@@ -39932,7 +40002,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (255 files)
+- Install: `npx @aziontech/ui add flow/settings` (256 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -40008,7 +40078,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 255 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 256 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40073,7 +40143,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (137 files)
+- Install: `npx @aziontech/ui add flow/profile` (138 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -40118,7 +40188,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 137 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 138 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41954,7 +42024,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (219 files)
+- Install: `npx @aziontech/ui add flow/states` (216 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -42005,7 +42075,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 219 files: the pages and shared files below, the copies of 24 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 216 files: the pages and shared files below, the copies of 24 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

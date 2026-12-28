@@ -47,13 +47,6 @@
    "doc": "One sentence under the title."
   },
   {
-   "name": "size",
-   "type": "'small' | 'medium'",
-   "default": "'medium'",
-   "required": "false",
-   "doc": "Kept for compatibility: in the console type set both sizes render the title at 14px medium."
-  },
-  {
    "name": "anchor",
    "type": "string",
    "default": "''",
@@ -87,13 +80,6 @@
    "title": "Default",
    "summary": "Use it to open a band of a page that people link to. `anchor` gives the h2 its id, a copy-link button appears when the heading is hovered or focused, and the band's action sits at the end of the row.",
    "file": "examples/subheader/default.vue"
-  },
-  {
-   "name": "Sizes",
-   "title": "Sizes",
-   "group": "Sizes",
-   "summary": "Both `size` values stacked. Leave `size` at its default: since the console type set both render the same 14px medium title in the same colour, and the prop is kept for compatibility only, so it changes nothing a reader sees.",
-   "file": "examples/subheader/sizes.vue"
   },
   {
    "name": "WithActions",

@@ -1,0 +1,179 @@
+{
+ "page": "https://design.azion.run/product-ui/releases",
+ "releases": [
+  {
+   "version": "6.0.0",
+   "date": null,
+   "items": [
+    {
+     "type": "breaking",
+     "names": ["Package name"],
+     "text": "`@aziontech/webkit` is now `@aziontech/ui`, and its MCP server is `@aziontech/ui-mcp`.",
+     "who": "Every app on 5.x.",
+     "todo": "Install `@aziontech/ui@^6` and `@aziontech/theme@^6`, then run `npx @aziontech/ui migrate v6`."
+    },
+    {
+     "type": "breaking",
+     "names": ["Component, prop and event names"],
+     "text": "names follow the words shadcn and Radix use, one per idea, such as `Dropdown` to `DropdownMenu`, `InputText` to `Input` and `kind` to `variant`.",
+     "who": "Every app on 5.x.",
+     "todo": "Run `npx @aziontech/ui migrate v6`, then fix by hand each line it prints as `MANUAL`."
+    },
+    {
+     "type": "breaking",
+     "names": ["Event handlers"],
+     "text": "an event that comes from a click, a select or a submit now passes the DOM event first and the item second.",
+     "who": "Apps whose handlers read the arguments.",
+     "todo": "Add the event as the first argument. Handlers that read nothing keep working."
+    },
+    {
+     "type": "breaking",
+     "names": ["Theme"],
+     "text": "a page with no theme set now follows the device, so a reader in dark mode sees dark. The Azion fonts are a separate import.",
+     "who": "Every app.",
+     "todo": "To stay light, set `data-theme=\"light\"` on `<html>`. To keep the fonts, import `@aziontech/theme/fonts.css`."
+    },
+    {
+     "type": "breaking",
+     "names": ["Styles"],
+     "text": "the app compiles only the Azion UI files it imports, so its CSS is much smaller.",
+     "who": "Every app.",
+     "todo": "Run `npx @aziontech/ui init` again. It adds the import and the Vite plugin."
+    },
+    {
+     "type": "breaking",
+     "names": ["Icons"],
+     "text": "icon classes start with `az`, and the PrimeIcons set is gone.",
+     "who": "Apps that write icon classes by hand.",
+     "todo": "The migrate command renames them and lists the ones with no match."
+    },
+    {
+     "type": "breaking",
+     "names": ["DataTable"],
+     "text": "a table that takes `data` and `columns` is now `DataTable`. `Table` holds only the markup parts.",
+     "who": "Apps with data tables.",
+     "todo": "Import `DataTable` from `@aziontech/ui/data-table` and follow \"Data-driven tables are `DataTable`\" in the guide."
+    },
+    {
+     "type": "breaking",
+     "names": ["Field"],
+     "text": "one `Field` replaces the `field-*` components.",
+     "who": "Apps with forms.",
+     "todo": "Wrap each control in `Field`, as the guide shows."
+    },
+    {
+     "type": "breaking",
+     "names": ["Dialog","Drawer"],
+     "text": "the content part now draws the overlay and the close button.",
+     "who": "Apps that place an overlay, a portal or a close button by hand.",
+     "todo": "Delete those parts, or two close buttons show."
+    },
+    {
+     "type": "new",
+     "names": ["AI components"],
+     "text": "`Conversation`, `ChatMessage`, `PromptInput`, `StreamingResponse`, `Reasoning`, `ToolCall`, `Sources`, `Citation` and more, to build a chat or an assistant.",
+     "who": "Teams that build an assistant.",
+     "todo": "Start from the block `ai/ai-chat`."
+    },
+    {
+     "type": "new",
+     "names": ["Generative UI"],
+     "text": "`GenerativeView` draws an answer a model writes with real components, from a checked list.",
+     "who": "Teams that let a model answer with a view.",
+     "todo": "Read the `azion-ui-generative-ui` skill."
+    },
+    {
+     "type": "new",
+     "names": ["Charts"],
+     "text": "`Chart`, `DonutChart`, `GaugeChart`, `BarList`, `MapChart`, `SparkChart`, `StatTile`, `Meter` and more, with colors from the theme in light and dark.",
+     "who": "Apps with dashboards.",
+     "todo": "Start from the block `dashboard/dashboard-analytics`."
+    },
+    {
+     "type": "new",
+     "names": ["CodeEditor","Trace"],
+     "text": "edit code and compare versions, and read a request step by step.",
+     "who": "Apps that show code or requests.",
+     "todo": "Import each one from its own path."
+    },
+    {
+     "type": "new",
+     "names": ["Form controls"],
+     "text": "`Combobox`, `DateRangePicker`, `PhoneInput`, `OtpInput`, `FileDropzone`, `Slider`, `TagEditor`, `AttributeEditor`, `SchemaForm` and more.",
+     "who": "Apps with forms.",
+     "todo": "Use the control made for the value instead of a text field."
+    },
+    {
+     "type": "new",
+     "names": ["Data tools"],
+     "text": "`PropertyFilter`, `CollectionControls`, `CollectionPreferences`, `SelectionBar`, `DataGrid` and `Tree` for long lists.",
+     "who": "Apps with long lists.",
+     "todo": "Start from the block `view/view-table`."
+    },
+    {
+     "type": "new",
+     "names": ["ConsoleLayout","SiteLayout","DocLayout"],
+     "text": "the whole frame of a console, a site or a docs site, with its menu on phones.",
+     "who": "Apps that build their own frame.",
+     "todo": "Mount one of them once, around the routed page."
+    },
+    {
+     "type": "new",
+     "names": ["ConfigProvider"],
+     "text": "sets the language of every built-in string. English, Brazilian Portuguese and Spanish ship in the package.",
+     "who": "Apps in more than one language.",
+     "todo": "Mount it once at the root with the locale of the reader."
+    },
+    {
+     "type": "new",
+     "names": ["Demos"],
+     "text": "working pages for the console, the site and the docs, built only from blocks.",
+     "who": "Anyone who starts an app.",
+     "todo": "Run `npx @aziontech/ui create <name> --template app`."
+    },
+    {
+     "type": "improved",
+     "names": ["Blocks"],
+     "text": "each console block takes its records, `loading` and `error` as props and sends its actions as events.",
+     "who": "Apps that copied a block.",
+     "todo": "Nothing for a copy you have. Copy it again to connect live data."
+    },
+    {
+     "type": "improved",
+     "names": ["Lists"],
+     "text": "`Select`, `MultiSelect`, `Combobox`, `Command`, `DropdownMenu`, `Tree` and `TransferList` share the same loading, error, empty and load more states.",
+     "who": "Apps with lists that load.",
+     "todo": "Pass `loading` and `error` instead of drawing those rows."
+    },
+    {
+     "type": "improved",
+     "names": ["Right-to-left"],
+     "text": "every component, block and example mirrors under `dir=\"rtl\"`.",
+     "who": "Apps in Arabic or Hebrew.",
+     "todo": "Set `dir=\"rtl\"`. Copy a block again to get its mirrored version."
+    },
+    {
+     "type": "improved",
+     "names": ["Small spaces"],
+     "text": "components in a drawer, a card or a split view adapt to their own box, not to the window.",
+     "who": "Every app.",
+     "todo": "Nothing. Look at your narrow panels once after the upgrade."
+    },
+    {
+     "type": "improved",
+     "names": ["TypeScript"],
+     "text": "every import ships its type declarations.",
+     "who": "Apps in TypeScript.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "improved",
+     "names": ["One version"],
+     "text": "`@aziontech/ui`, `@aziontech/theme`, `@aziontech/icons` and `@aziontech/ui-mcp` now share one number and come out together.",
+     "who": "Every app.",
+     "todo": "Upgrade the four together."
+    }
+   ]
+  }
+ ]
+}

@@ -10,7 +10,7 @@
 
 ## Asked as
 
-deploy drawer; deploy panel; deploy service; choose versions to deploy; dependencies before deploy; release drawer; gaveta de deploy; implantar serviço; escolher versão
+9 request phrases: [create-deploy-drawer/api.md](create-deploy-drawer/api.md#asked-as).
 
 The drawer a platform deploys from, opened by Deploy on a service or a project. The user is about to put a version into traffic and needs to confirm exactly what goes out (each resource and dependency at a version), where it goes (a project and one of its environments) and what else it reaches (every project that shares the environment's Deployment Settings). One Deploy at the foot commits all of it.
 
@@ -144,37 +144,8 @@ In full on the API page: [create-deploy-drawer/api.md](create-deploy-drawer/api.
 
 ## Variants
 
-- `Service` — primary (the files below)
-- `Building` — Use when no version is pinned: pass `build` and the drawer waits until the new version is ready.
-- `ServiceProjectFirst` — Use when the person selects the project before the environment.
-- `Project` — Use to deploy a project: every resource it serves, and a warning when its settings also deploy elsewhere.
-- `Environment` — Use when the environment changes what the deploy reaches: locked, also deploying, or replacing another service.
-- `Dependencies` — Use when the service references other resources: each has its version, and one that is not ready blocks Deploy.
-- `Loading` — Use while the deploy targets load: pass `loading`.
-- `LoadError` — Use when the deploy targets fail to load: pass `error` and answer `retry`.
-- `NoEnvironment` — Use when the project has no environment yet: Add environment stands in for the choice.
-- `ResourceDeployments` — Use for a resource that deployments reference, such as a function: pass them as `environments` with `target-label`.
-- `ProgressHandoff` — Use when an environment goes live through several Deployment Settings: pass `targets` and answer `handoff`.
-
-Each variant is the same screen in another state: `get_block("create/create-deploy-drawer", { variant })`, or the file under `blocks/create/create-deploy-drawer/variants/`.
+`Service` (primary) · `Building` · `ServiceProjectFirst` · `Project` · `Environment` · `Dependencies` · `Loading` · `LoadError` · `NoEnvironment` · `ResourceDeployments` · `ProgressHandoff`. What each one shows: [create-deploy-drawer/api.md](create-deploy-drawer/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-deploy-drawer`, or read every file on [create-deploy-drawer/code.md](create-deploy-drawer/code.md).
-
-- `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` (`Service`)
-- `blocks/create/create-deploy-drawer/sample.ts`
-- `blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts`
-- `blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts`
-- `blocks/create/create-deploy-drawer/parts/build-item.vue`
-- `blocks/create/create-deploy-drawer/parts/deploy-leave-dialog.vue`
-- `blocks/create/create-deploy-drawer/parts/deploy-loading.vue`
-- `blocks/create/create-deploy-drawer/parts/deploy-resources-card.vue`
-- `blocks/create/create-deploy-drawer/parts/domain-group-item.vue`
-- `blocks/create/create-deploy-drawer/parts/environment-choices.vue`
-- `blocks/create/create-deploy-drawer/parts/impacted-projects.vue`
-- `blocks/create/create-deploy-drawer/parts/project-card.vue`
-- `blocks/create/create-deploy-drawer/parts/version-picker.vue`
-- `blocks/create/create-deploy-drawer/types.ts`
-- `blocks/create/create-deploy-drawer/parts/deploy-drawer-frame.vue`
-- `blocks/create/create-deploy-drawer/parts/project-media.vue`

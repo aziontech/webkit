@@ -51,11 +51,60 @@ What each part takes: [create-wizard/api.md](create-wizard/api.md#building-block
 
 The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies, projects and deployments. The block never reads the sample: the variants import it and pass it as props. With no `policies` the chooser says there is none yet and keeps Create policy and Continue without a policy. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
 
-Prop: `policies`, `defaultStep`, `defaultPolicy`, `defaultValues`, `loading`, `error`, `stages`, `accountName`, `homeHref`, `leaveDescription`, `listHref`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `policies` | `CreateWizardPolicy[]` | The policies Where it runs offers; `ready` says whether IP filtering is on in each. `[]` by default. |
+| `defaultStep` | `CreateWizardStep` | The step the wizard opens on; `where-it-runs` by default. |
+| `defaultPolicy` | `string` | The policy already picked; empty, Where it runs waits for an answer. |
+| `defaultValues` | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from. |
+| `loading` | `boolean` | The create request is in flight; Create access list spins and the wizard locks. |
+| `error` | `string` | Why the request failed, the description of the error toast with Try again. |
+| `stages` | `CreateWizardStage[]` | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
+| `accountName` | `string` | The account in the header; left out, a neutral avatar. |
+| `homeHref` | `string` | Where the brand links; `/home` by default. |
+| `leaveDescription` | `string` | Replaces the message of the Unsaved changes dialog. |
+| `listHref` | `string` | Where the list crumb links; `/access-lists` by default. |
+| `labels` | `CreateWizardLabels` | Copy that replaces the English defaults, key by key. |
 
-Event: `submit`, `cancel`, `create-policy`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Create access list on a valid form, and Try again in the error toast; `values` adds the `policy` and `enableModule`. |
+| `cancel` | `(event)` | The header Back or Escape, once the user confirms leaving a dirty form. |
+| `create-policy` | `(event)` | The Create policy row of Where it runs; the page opens policy creation, in a drawer or a new tab. |
 
-Every prop, event and type, with the go-live code: [create-wizard/api.md](create-wizard/api.md#data).
+To go live, render the block from a page that owns the policies and the request:
+
+```vue
+<script setup lang="ts">
+  import { toast } from '@aziontech/ui/toast'
+  import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+  import { useRouter } from 'vue-router'
+
+  import { useCreateAccessList, usePolicies } from '@/api'
+  import CreateWizard, { type CreateWizardSubmission } from './create-wizard.vue'
+
+  const router = useRouter()
+  const { data: policies } = usePolicies()
+  const { mutate, pending, error } = useCreateAccessList()
+  const create = async (_event: MouseEvent, values: CreateWizardSubmission) => {
+    await mutate(values)
+    await leaveWithoutAsking(() => router.replace('/access-lists'))
+    toast.success(`${values.name} created.`)
+  }
+</script>
+
+<template>
+  <CreateWizard
+    :policies="policies ?? []"
+    :loading="pending"
+    :error="error ? 'The service did not answer. Check your connection and try again.' : ''"
+    @submit="create"
+    @cancel="router.push('/access-lists')"
+  />
+</template>
+```
+
+Then delete `sample.ts` and every import of it.
 
 ## Do
 

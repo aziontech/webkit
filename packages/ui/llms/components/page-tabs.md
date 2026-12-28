@@ -107,6 +107,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 ## Accessibility
 
 - Keyboard map: the tablist follows `tabs` (arrows move between tabs, `Home`/`End` jump); `Tab` leaves the tablist for the actions.
+- Focus in sight: while the row is sticky, its scroll region pads its scroll by the height of the row, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - ARIA: `role="tablist"` and `role="tab"` come from `tabs`.
 - WAI-ARIA patterns: `tabs`.
 

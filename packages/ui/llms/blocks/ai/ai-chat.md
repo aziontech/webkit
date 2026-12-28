@@ -11,7 +11,7 @@
 
 ## Asked as
 
-ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
+37 request phrases: [ai-chat/api.md](ai-chat/api.md#asked-as).
 
 A full page where a person talks with the generative AI assistant about their account: they ask in their own words, watch the response arrive, check where it came from, and keep going with a follow-up or a new question. The page is the conversation: one reading column the thread scrolls in, with the header controls and the composer floating over it. Beside it, the conversation history. Use it as the assistant's home; on a resource page, open the same conversation in a drawer with `ai/ai-chat-drawer`. It is a page body for `ConsoleLayout`: its root carries `data-layout-fill`, so it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), only the log scrolls, and the layout owns the rail, the header and the `main`.
 
@@ -144,17 +144,7 @@ In full on the API page: [ai-chat/api.md](ai-chat/api.md#copy).
 
 ## Variants
 
-- `Empty` — primary (the files below)
-- `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop and the actions wait for the end.
-- `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
-- `LongThread` — Use to check a thread longer than the screen: it opens on the newest answer and a button leads back to it.
-- `Artifact` — Use when an answer produces a file: it opens beside the thread with its versions, and as a drawer on a phone.
-- `Media` — Use for answers with charts, images, files or audio, and for prompts with attachments.
-- `Agent` — Use when the assistant works in steps: what it did, the work it handed over and the question it waits on.
-- `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
-- `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
-
-Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `Artifact` · `Media` · `Agent` · `ToolViews` · `Generative`. What each one shows: [ai-chat/api.md](ai-chat/api.md#variants).
 
 ## Files
 

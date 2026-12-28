@@ -52,13 +52,76 @@ What each part takes: [view-marketplace/api.md](view-marketplace/api.md#building
 
 The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the catalog and the applications the preview and the variants pass. With `integrations` left out the page says No integrations yet; with `applications` left out the drawer offers no Install.
 
-Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`, `detailsHref`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `integrations` | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser. |
+| `applications` | `string[]` | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled. |
+| `loading` | `boolean` | The catalog is loading: the search disables and six skeleton tiles hold the grid. |
+| `loadError` | `string` | Why the catalog could not load: a danger `Alert` with Try again replaces the catalog. Pass `[]` for none at all. |
+| `installing` | `boolean` | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
+| `error` | `string` | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast. |
+| `installedApplication` | `string` | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `activeKey` | `string` (`v-model`) | Id of the integration whose drawer is open; empty closes it. Bind it to the route to give each its URL. |
+| `defaultApplication` | `string` | Application a run already in flight, failed or finished was started on. |
+| `detailsHref` | `(integration) => string` | The page of an integration; the drawer header links it as View details. Left out or empty, no link shows. |
+| `labels` | `MarketplaceLabels` | Copy that replaces the English defaults, key by key. |
 
-Event: `select`, `update:activeKey`, `install`, `open-application`, `retry`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `select` | `(event, integration)` | A tile, or its Install or Configure button, opens the drawer. |
+| `update:activeKey` | `string` | The drawer opens on an integration, or closes. |
+| `install` | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall. |
+| `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates. |
+| `retry` | `(event)` | Try again in the catalog load-error `Alert`. |
 
-Slot: `header`.
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `header` |  | The catalog's page header; left out, the block's own title, description and Documentation link. |
 
-Every prop, event and type, with the go-live code: [view-marketplace/api.md](view-marketplace/api.md#data).
+To go live, render the block from a page that owns the requests and pass what they return:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { installIntegration, reasonOf, useApplications, useIntegrations } from '@/api'
+  import ViewMarketplace, { type MarketplaceInstall } from './view-marketplace.vue'
+
+  const { data, pending } = useIntegrations()
+  const { data: applications } = useApplications()
+  const installing = ref(false)
+  const installError = ref('')
+  const installedOn = ref('')
+
+  const install = async (_event: Event, { integration, application }: MarketplaceInstall) => {
+    installing.value = true
+    installError.value = ''
+    installedOn.value = ''
+    try {
+      await installIntegration(integration.id, application)
+      installedOn.value = application
+    } catch (failure) {
+      installError.value = reasonOf(failure)
+    } finally {
+      installing.value = false
+    }
+  }
+</script>
+
+<template>
+  <ViewMarketplace
+    :integrations="data ?? []"
+    :applications="applications ?? []"
+    :loading="pending"
+    :installing="installing"
+    :error="installError"
+    :installed-application="installedOn"
+    @install="install"
+  />
+</template>
+```
+
+Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 

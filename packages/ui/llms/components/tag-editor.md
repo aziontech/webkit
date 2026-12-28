@@ -99,6 +99,8 @@ Two-way values (`v-model:tags`) are in [v-model](#v-model).
 ## States
 
 - Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a short muted note (`tagEditor.markedNote`) laid over the end of the value field on the disabled fill, at most 60 % of the field so the value stays readable, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled` (every control disabled, Add included, and no tags-left line under Add, since no tag can be added)
+- A field with suggestions is a `Combobox` with free text allowed and no leading icon, and every keystroke updates the tag, so the checks run while typing; a field with nothing to suggest is a plain `Input`, so no `Use "…"` row appears.
+- A saved key is read-only: renaming it is a remove plus an add.
 - `data-disabled` mirrors `disabled` (the prop or the surrounding field's); `data-invalid` mirrors the field's `invalid`.
 - `empty`: no rows; the `tagEditor.emptyTitle` line (part `tag-editor__editor__empty`, rendered by `attribute-editor`) shows above Add, and Add stays available.
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.

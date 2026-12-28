@@ -51,13 +51,64 @@ What each part takes: [view-card/api.md](view-card/api.md#building-blocks).
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
 
-Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `applications` | `CardViewApplication[]` | The cards; the filter, the selection and the pages run on them in the browser. Pass `[]` for an account with none. |
+| `loading` | `boolean` | A request is in flight. With no cards it is the first load (the controls disable, `CardList` shows placeholder cards); with cards a refresh. |
+| `error` | `string` | Why the load failed, shown in the danger `Alert` with Try again that replaces the cards. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `labels` | `CardViewLabels` | Copy that replaces the English defaults, key by key. |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
-Event: `create`, `retry`, `delete`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create application, in the heading, or in the empty card while the list is empty. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `delete` | `(event, applications)` | The delete dialog was confirmed; the cards stay until your page removes them. |
 
-Every prop, event and type, with the go-live code: [view-card/api.md](view-card/api.md#data).
+To go live, render the block from a page that owns the request and pass what it returns:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { deleteApplications, useApplications } from '@/api'
+  import ViewCard, { type CardViewApplication } from './view-card.vue'
+
+  const { data, pending, error, refresh } = useApplications()
+  const loadError = "Could not load the applications. Check your connection and retry."
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, applications: CardViewApplication[]) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await deleteApplications(applications.map((item) => item.id))
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete the applications. Try again.'
+    }
+    deleting.value = false
+  }
+</script>
+
+<template>
+  <ViewCard
+    :applications="data ?? []"
+    :loading="pending"
+    :error="error ? loadError : ''"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @retry="refresh"
+    @delete="onDelete"
+  />
+</template>
+```
+
+Then you may delete `sample.ts` with the variants: the page imports neither.
 
 ## Do
 

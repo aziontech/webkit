@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
@@ -53,6 +54,10 @@
     loading?: boolean
     /** Why the teams could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
+    /** The delete request is in flight: the dialog stays open and Delete team spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: TeamPermissionsLabels
   }
@@ -61,6 +66,8 @@
     teams: () => [],
     loading: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -81,14 +88,7 @@
   const statusLabel = (value: TeamPermissionsStatus) =>
     value === 'Active' ? copy.value.statusActive : copy.value.statusInactive
 
-  const items = ref<TeamPermissionsTeam[]>([])
-  watch(
-    () => props.teams,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  const items = computed<TeamPermissionsTeam[]>(() => props.teams)
 
   const rows = computed<TeamRow[]>(() =>
     items.value.map((team) => ({
@@ -155,6 +155,18 @@
 
   const pending = ref<TeamPermissionsTeam | null>(null)
   const deleteOpen = ref(false)
+  const deleteFailure = ref('')
+  const pendingListed = computed(() => props.teams.some((item) => item.id === pending.value?.id))
+  watch(deleteOpen, (isOpen) => {
+    if (isOpen) deleteFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
+    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
+    if (wasBusy && !busy && !failure) deleteOpen.value = false
+  })
+  watch(pendingListed, (listed) => {
+    if (!listed) deleteOpen.value = false
+  })
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: TeamRow) => {
     const team = items.value.find((item) => item.id === row.id)
@@ -173,9 +185,7 @@
 
   const remove = (event: MouseEvent) => {
     const team = pending.value
-    if (!team) return
-    items.value = items.value.filter((item) => item.id !== team.id)
-    deleteOpen.value = false
+    if (!team || props.deleting) return
     emit('delete', event, team)
   }
 </script>
@@ -309,6 +319,7 @@
                 </template>
                 <template #cell-permissionNames="{ value }">
                   <TableCellTags
+                    data-copy="permission"
                     :items="value.length < allPermissions.length ? value : [copy.allPermissions]"
                   />
                 </template>
@@ -389,7 +400,18 @@
       "
       :confirm-label="copy.deleteConfirm"
       size="small"
+      :loading="deleting"
       @confirm="remove"
-    />
+    >
+      <template
+        v-if="deleteFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="deleteFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

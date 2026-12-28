@@ -13,6 +13,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-query-editor/parts/editor-toolbar.vue`
 - `blocks/view/view-query-editor/parts/history-sidebar.vue`
 - `blocks/view/view-query-editor/parts/query-results.vue`
+- `blocks/view/view-query-editor/parts/query-delete-dialog.vue`
 - `blocks/view/view-query-editor/parts/table-data-view.vue`
 - `blocks/view/view-query-editor/parts/table-definition.vue`
 - `blocks/view/view-query-editor/parts/tables-sidebar.vue`
@@ -20,7 +21,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-query-editor/types.ts`
 - `blocks/view/view-query-editor/parts/no-tables-state.vue`
 - `blocks/view/view-query-editor/composables/use-query-editor-deletes.ts`
-- `blocks/view/view-query-editor/composables/use-query-editor-history.ts`
 - `blocks/view/view-query-editor/composables/use-query-editor-tables.ts`
 - `blocks/view/view-query-editor/composables/use-side-panel.ts`
 - `blocks/view/view-query-editor/composables/use-import-drawer.ts`

@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `placeholderAvatar4`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [FileSize](../../components/file-size.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [StatusCode](../../components/status-code.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-bottom-bar-inset`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-reference-labels`, `use-shortcuts`, `utils/focus-invalid`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [List tabs](#list-tabs) · [Creating and not found](#creating-and-not-found) · [Data](#data) · [Leaving a dirty draft](#leaving-a-dirty-draft) · [Version states](#version-states) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 41 request phrases: [detail-version/api.md](detail-version/api.md#asked-as).
@@ -79,9 +81,20 @@ The draft's settings register with the app-wide leave guard (`useLeaveGuard` fro
 
 The open list drawers guard their fields the same way: `parts/record-drawer.vue` takes the edited fields as `draft` and the values it opened with as the baseline; while they differ, Cancel, the close button, Escape and any route change ask Keep editing or Discard changes. A successful submit closes it without asking; a read-only drawer never asks.
 
-## Live on API v6
+## Version states
 
-In full on the API page: [detail-version/api.md](detail-version/api.md#live-on-api-v6).
+`azion-version.ts` maps the states of an Azion version onto the block's four. The app passes the state names it knows (`AzionVersionStates`, one set per lifecycle):
+
+| Block state | When | What the page shows |
+| --- | --- | --- |
+| `draft` | a state the app lists in `states.editable` | the editable page and the Save split button |
+| `deployed` | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy |
+| `ready` | a built state the environment does not serve | read-only, Revert |
+| `unknown` | any state the app has not listed | read-only, a neutral Unknown state tag, no action |
+
+`deployed` is never read from a state name: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`). When the app cannot tell which version is live, it passes no `liveVersionId` and every built version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
+
+An empty `name`, `comment`, `author` or `createdAt` renders empty text, and the history shows no author. When the app cannot list the changes of a revert, pass a `revertDiff` with no settings and no rules and a `rulesNote` that says so; Revert still asks for confirmation.
 
 ## Do
 

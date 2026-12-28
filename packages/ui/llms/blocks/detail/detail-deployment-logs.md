@@ -73,11 +73,39 @@ The details card links every record it names: the page part takes them as `targe
 
 The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the variants pass; neither the block nor its parts read it. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
 
-Prop / model: `steps`, `duration`, `v-model:view`, `v-model:open-step`, `loading`, `error`, `labels`.
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `steps` | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. Left out or empty, the log says No log lines yet. |
+| `duration` | `string` | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time. |
+| `v-model:view` | `DeploymentLogsView` | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`. |
+| `v-model:open-step` | `string` | Key of the open step. Unbound, the running step opens, else the failed one, else the last. |
+| `loading` | `boolean` | The steps are loading: the heading over skeleton lines. |
+| `error` | `string` | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`. |
+| `labels` | `DeploymentLogsLabels` | Copy that replaces the English defaults, key by key. |
 
-Event: `retry`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event)` | Try again in the alert of a failed load. |
 
-Every prop, event and type, with the go-live code: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#data).
+To go live, pass the steps the deployment API streams and refresh them as lines arrive:
+
+```vue
+<script setup lang="ts">
+  import { deploymentId, useDeploymentRun } from '@/api'
+  import DetailDeploymentLogs from './detail-deployment-logs.vue'
+
+  const { data } = useDeploymentRun(deploymentId)
+</script>
+
+<template>
+  <DetailDeploymentLogs
+    :steps="data?.steps ?? []"
+    :duration="data?.duration ?? ''"
+  />
+</template>
+```
+
+Then delete `sample.ts` and `variants/`.
 
 ## Do
 
@@ -135,30 +163,8 @@ In full on the API page: [detail-deployment-logs/api.md](detail-deployment-logs/
 
 ## Variants
 
-- `Running` — primary (the files below)
-- `Success` — A run that went live. Use it when every step has finished.
-- `Error` — A run that failed, open on the failed step. Use it when a step has an error, so the user reads why.
-- `ContinuousLog` — The Complete view: every line as one log. Use it when the user reads or copies the whole output, of a finished or a failed run.
-- `InCreateFlow` — The create flow card on its cloning splash. Use it from the moment Deploy is pressed.
-- `InCreateFlowError` — The create flow card after a failure, with Edit and Redeploy. Use it when the run of a create flow fails.
-- `DeploymentDetail` — The page of a deployment that serves traffic. Use it when the user opens a finished deployment.
-- `DeploymentError` — The page of a deployment that failed, with Redeploy. Use it when nothing was deployed.
-- `DeploymentQueued` — The page of a deployment that waits for a runner. Use it before the first step starts.
-- `Loading` — The steps on their first load. Use it while the request for the run is in flight.
-- `LoadError` — The steps could not load. Use it when the request fails and the user can try again.
-
-Each variant is the same screen in another state: `get_block("detail/detail-deployment-logs", { variant })`, or the file under `blocks/detail/detail-deployment-logs/variants/`.
+`Running` (primary) · `Success` · `Error` · `ContinuousLog` · `InCreateFlow` · `InCreateFlowError` · `DeploymentDetail` · `DeploymentError` · `DeploymentQueued` · `Loading` · `LoadError`. What each one shows: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-deployment-logs`, or read every file on [detail-deployment-logs/code.md](detail-deployment-logs/code.md).
-
-- `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` (`Running`)
-- `blocks/detail/detail-deployment-logs/sample.ts`
-- `blocks/detail/detail-deployment-logs/deployment-logs-copy.ts`
-- `blocks/detail/detail-deployment-logs/parts/cloning-wire.vue`
-- `blocks/detail/detail-deployment-logs/parts/create-flow-card.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-details-card.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-logs-card.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-page.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-settings-band.vue`

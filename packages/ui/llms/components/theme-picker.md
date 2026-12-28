@@ -61,7 +61,7 @@ It renders a `RadioGroup` root with `orientation="horizontal"` and `variant="car
 
 ## Related
 
-- [theme-switcher](theme-switcher.md): the same three modes as an icon-only segmented control, for app chrome; `ThemePickerValue` is the same union as `ThemeSwitcherValue`. The two share a purpose by design (the owner kept ThemeSwitcher for the account-menu shortcut); `check:look-alikes` judges the pair, and if it reports it, both read their modes from one shared module.
+- [theme-switcher](theme-switcher.md): the same three modes as an icon-only segmented control, for app chrome; `ThemePickerValue` is the same union as `ThemeSwitcherValue`. The two share a purpose by design (ThemeSwitcher is the account-menu shortcut); `check:look-alikes` judges the pair, and if it reports it, both read their modes from one shared module.
 - The selected card fill is `--bg-selected`, the documented selected pair with `--border-selected`, not the `--primary-selected` the RadioGroup card uses.
 - [radio-group](radio-group.md): ThemePicker renders its root and builds its cards on `useRadioGroupContext`, so the keyboard, form and Field behaviour are RadioGroup's.
 - [settings-row](settings-row.md): the row a ThemePicker sits in on a settings page; use `variant="stacked"` so the three cards get the full width.

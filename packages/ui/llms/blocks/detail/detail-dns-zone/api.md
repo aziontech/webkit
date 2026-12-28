@@ -1,72 +1,57 @@
 # DetailDnsZone API (`detail/detail-dns-zone`)
 
-> The sections of [DetailDnsZone](../detail-dns-zone.md) this page holds in full: Data.
+> The sections of [DetailDnsZone](../detail-dns-zone.md) this page holds in full: Building blocks.
 
-## Data
+## Building blocks
 
-The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone, record and zone file the variants pass; the page never reads it. With no `zone`, the page says Zone not found; while `loading` or `error` is set, Main settings shows a `Skeleton` or the danger `Alert` in its place. The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
+### A. Tab bar — `PageTabs`, `Tabs` (required)
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `zone` | `DnsZoneDetailZone` | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy. Left out, the page says Zone not found. |
-| `records` | `DnsZoneDetailRecord[]` | The records table; the filter, the sort and the pages run on them in the browser. Left out or `[]`, the table says No records yet. |
-| `loading` | `boolean` | The records request is in flight: Refresh spins and the table shows its loading state. |
-| `error` | `string` | Why the records failed to load, shown in a danger `Alert` with Try again in place of the table. |
-| `saving` | `boolean` | The save is in flight: the form locks and Save spins. |
-| `importable` | `boolean` | Shows Import zone file beside Add record in the Records heading. |
-| `createDisabledReason` | `string` | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
-| `editDisabledReason` | `string` | Why editing a record is unavailable; set, Edit in the row menu is disabled with this text as its reason. |
-| `v-model:tab` | `'main-settings' \| 'records'` | The open tab. |
-| `labels` | `DnsZoneDetailLabels` | Copy that replaces the English defaults, key by key. |
+A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Main settings first and Records second, in a `sticky top-0` wrapper on the canvas fill: each tab panel scrolls in the layout's content region under the bar, and only the open tab is mounted. See `skills/azion-ui-navigation`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `submit` | `(event, values)` | Save with a valid draft; `values` is name, domain, DNSSEC and Active. |
-| `discard` | `(event)` | Discard; the draft is already back to `zone`. |
-| `create` | `(event)` | Add record, in the heading or the empty state. |
-| `import` | `(event)` | Import zone file, in the heading or the empty state. |
-| `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Try again in the error alert. |
-| `row-action` | `(event, { value, record })` | Edit or Delete in a row menu. |
+### B. Settings sections — `SettingsGroup`, `Card`, `ItemList`, `SettingsRow`, `Input`, `FieldDescription`, `FieldError` (required)
 
-To go live, render the page from a route that owns the requests and pass what they return:
+Main settings is a form in the form column with four `SettingsGroup` bands: General, Configure your nameserver, DNSSEC and Status. Each band wraps a flush `Card :padded="false"` around an `ItemList` of `SettingsRow`s, each with a title and a one-sentence description. Name and Domain Name are large `Input`s; their required `FieldError` appears only after Save is pressed with them empty and clears as soon as the user types. See `skills/azion-ui-form`.
 
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import { useZone, useZoneRecords } from '@/api'
-  import DetailDnsZone, { type DnsZoneDetailSettings } from './detail-dns-zone.vue'
+### C. Copyable values — `InputGroupRoot`, `Input`, `CopyButton` (required)
 
-  const { zone, update } = useZone()
-  const { data: records, pending, error, refresh } = useZoneRecords()
-  const loadError = "Could not load the records. Check your connection and retry."
-  const saving = ref(false)
+Values the user copies elsewhere (the three nameservers, and the key tag, algorithm, digest type and digest) are read-only large `monospace` `Input`s inside a large `InputGroupRoot` that ends with a ghost large `CopyButton`, a square as tall as the field. Their rows sit beside their title and set `stackable`, so on a phone a long digest moves under its copy at full width instead of sharing the row. A helper line under the nameservers says where to paste them.
 
-  const save = async (_event: Event, values: DnsZoneDetailSettings) => {
-    saving.value = true
-    try {
-      await update(values)
-    } finally {
-      saving.value = false
-    }
-  }
-</script>
+### D. Toggles — `Switch` (required)
 
-<template>
-  <DetailDnsZone
-    v-if="zone"
-    :zone="zone"
-    :records="records ?? []"
-    :loading="pending"
-    :error="error ? loadError : ''"
-    :saving="saving"
-    @submit="save"
-    @refresh="refresh"
-    @retry="refresh"
-  />
-</template>
-```
+Enable DNSSEC and Active are compact `SettingsRow`s whose control is a `Switch`. The DNSSEC key rows appear only while DNSSEC is on.
 
-`ImportZoneFileDrawer` opens on an empty text; pass `default-text` to open it on a zone file you already have. The preview table then says No records to preview until a file or a paste has lines.
+### E. Save bar — `SaveBar`, `Button` (required)
 
-Then delete `sample.ts` and `variants/`.
+A floating `SaveBar` slides up at the bottom of the page on the first edit, with the unsaved-changes label, an outlined Discard and a primary Save, both medium. While saving, the fieldset is disabled, Save shows its loading state and Discard is disabled. The bar leaves when Save lands or Discard restores the record.
+
+### F. Records heading — `PageHeader`, `Button` (required)
+
+The Records `PageHeader` is the tab's heading, an `h2` (`heading-level="2"`) under the page's only `h1`, the zone name, which is visually hidden before the tabs because the layout's breadcrumb shows it.
+
+The Records tab opens with a small `PageHeader` titled Records with a one-sentence description, and two outlined medium actions: Documentation and Add record. Inside a resource no action is primary and the create verb is Add.
+
+### G. Controls row — `CollectionControls` (required)
+
+One `CollectionControls` above the table, bound with `:property-filter-props` and `:preferences-props`: its `PropertyFilter` ("Filter records") takes free text or a property token (Name, Type, Policy, Value), then Refresh, Download CSV (the table's `exportCsv`, `records.csv`) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters. `useCollection` owns the filter, sort, page and column state: the filter rewinds to the first page, ID is hidden by default and Name cannot be hidden. It is the same recipe as `view/view-table`.
+
+### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions` (required)
+
+`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is plain text (A, AAAA, CNAME, MX, TXT), as DNS consoles show it, never a `TableCellCategory`. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
+
+### I. Empty and no-match — `EmptyState`, `ListState`, `Button` (required)
+
+The table's `#empty` slot tells the two cases apart through `useCollection`'s `status`. A filter that matches nothing shows a medium `ListState` ("No matching records") with Clear filters in its `no-match-actions` slot; a zone with no records shows "No records yet" with Add record and Import zone file.
+
+### J. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+
+`TableCellActions`, named after the record ("Actions for www"), opens a menu placed `bottom-end` with Edit in the first group and Delete alone in the last.
+
+### K. Load states — `Skeleton`, `Alert` (optional)
+
+While `loading` is set with no `zone`, Main settings shows a `Skeleton` per section; the tabs stay.
+
+When `error` is set, a danger `Alert` with Try again takes the records table's place; the heading and the controls row stay, the controls disabled.
+
+### L. Shortcut keycap — `Kbd` (optional)
+
+A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.

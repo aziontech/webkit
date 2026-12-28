@@ -47,13 +47,59 @@ What each part takes: [edit-function/api.md](edit-function/api.md#building-block
 
 The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the service and the test run the variants pass. With `service` left out and nothing loading or failed, the page shows the not-found empty state, never a sample. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests). The pane takes the last run as `run` (`FunctionTestRun`: `id`, `request`, `result`, `details`, `spans`, `lines`) and says no test has run yet when it is left out; set the composable's `selectedSpan` to open the trace on a span, `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `pageTabs`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `service` | `FunctionEditorService` | The saved name, execution environment, status, code and `defaultArgs` (the API's `default_args` object); left out while nothing loads, the not-found state. |
+| `defaultDraft` | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up. |
+| `v-model:tab` | `'code' \| 'settings'` | The active tab, `code` by default; pass `tab` alone to open on a tab. |
+| `v-model:document` | `'code' \| 'arguments'` | The document of the Code tab, `code` by default; pass `document` alone to open on one. |
+| `loading` | `boolean` | The service is loading: skeletons hold the open tab, and no editor or save bar mounts. |
+| `error` | `string \| ResourceError` | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Try again). |
+| `saving` | `boolean` | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts. |
+| `saveError` | `string` | Why the save failed, shown in the danger `Alert` of the save bar. |
+| `notify` | `boolean` | Raises the saved toast, `true` by default; pass `false` when the page raises its own. |
+| `pageTabs` | `boolean` | Draws the tab bar and hidden `h1`, `true` by default; `false` renders the body alone in the app's tabs. |
+| `labels` | `Partial<FunctionCopy>` | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key. |
 
-Event: `submit`, `discard`, `retry`, `editor-ready`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save, once Name and Code are filled and the arguments are a JSON object; `values.defaultArgs` is parsed. |
+| `discard` | `(event)` | Discard; the draft is already back to the saved props. |
+| `retry` | `(event)` | Try again in the load failure alert. |
+| `editor-ready` | `(editor)` | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter. |
 
-Slot: `editor-actions`, `code-panel`, `save-bar`.
+| Slot | What it holds |
+| --- | --- |
+| `editor-actions` | Actions at the end of the editor toolbar, such as Run test. |
+| `code-panel` | A `ResizableHandle` and a `ResizablePane` under the Code document, such as the Test run pane; the editor becomes the first pane. |
+| `save-bar` | Replaces the save bar, e.g. with a version lifecycle bar. Slot props: `dirty`, `saving`, `error`, `save`, `discard`. |
 
-Every prop, event and type, with the go-live code: [edit-function/api.md](edit-function/api.md#data).
+To go live, render the block from a page that owns the request:
+
+```vue
+<script setup lang="ts">
+  import { useFunction, useSaveFunction } from '@/api'
+  import EditFunction from './edit-function.vue'
+
+  const { service, pending: loading, error: loadError, refresh } = useFunction()
+  const { run, pending, error, reset } = useSaveFunction()
+</script>
+
+<template>
+  <EditFunction
+    :service="service"
+    :loading="loading"
+    :error="loadError"
+    :saving="pending"
+    :save-error="error ? 'Not saved. Check your connection and save again.' : ''"
+    @retry="refresh"
+    @submit="(_event, values) => run(values)"
+    @discard="reset"
+  />
+</template>
+```
+
+Then delete `sample.ts` and every import of it.
 
 ## Do
 

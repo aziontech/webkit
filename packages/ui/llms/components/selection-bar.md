@@ -115,6 +115,7 @@ json_url: https://design.azion.run/components/selection-bar.json
 
 - Focus after unmount: the bar never moves focus itself; Clear selection and a finished bulk action unmount it, and the page returns focus to the list (the header checkbox), so focus is never lost to the body (WCAG 2.4.3).
 - Keyboard map: `Tab` reaches the `start` slot, Clear selection, then the actions, in reading order. The bar adds no keys of its own and moves no focus when it appears.
+- Focus in sight: while the bar floats, its scroll region pads its scroll by the height of the bar, so a control reached by keyboard never ends up under it (WCAG 2.4.11).
 - ARIA: the panel is a `role="group"` named by `ariaLabel` (Selection actions by default). The count is spoken through the page's one polite live region (the shared `useAnnouncer`) when the bar mounts and whenever `count` changes (WCAG 4.1.3 Status Messages); the bar renders no `aria-live` node of its own.
 - Touch: Clear selection and the actions are `Button` at `small`, whose hit area reaches 44 px on a coarse pointer.
 

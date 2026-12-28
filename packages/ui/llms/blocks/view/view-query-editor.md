@@ -10,7 +10,7 @@
 
 ## Asked as
 
-query editor; sql editor; run query; query results; sql query page; query history; sql code editor; código sql; editor de consultas; editor sql; executar consulta; sql database; database tables; database detail; table schema; data grid; sql templates; banco de dados; banco de dados sql; tabelas do banco; create database; criar banco de dados; table rows; linhas da tabela; import csv; import data; csv import; importar csv; importar dados; tables not available
+30 request phrases: [view-query-editor/api.md](view-query-editor/api.md#asked-as).
 
 The workspace of one SQL database. The user comes here to see which tables exist, read and edit a table's rows or its definition, and write and run queries against the data. Two tabs share one layout: a resizable side panel that lists things (tables, or past queries) beside a working pane that shows the one in use.
 
@@ -52,15 +52,17 @@ What each part takes: [view-query-editor/api.md](view-query-editor/api.md#buildi
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the tables, the history, the statement and the templates the preview and the variants pass. With `tables` left out the page says No tables yet; with `history` left out, No queries yet; with `sql` left out the editor is blank; with `templates` left out the drawer says No templates yet.
 
-Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `labels`.
+Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `deleting`, `deleteError`, `labels`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
+### When a value is missing
+
+Block field: `QueryEditorColumn` (`type`, `primaryKey`, `notNull`), `QueryEditorTable.rows`, `history` (`QueryEditorHistoryEntry`).
+
+When the app cannot list the tables of the database, pass `tables-unavailable-reason` (TablesUnavailable) so the Tables tab says they are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and its history work at once. Do not pass `[]` as if the database were empty: No tables yet and Create table would claim a fact the page does not know.
+
 Every prop, event and type, with the go-live code: [view-query-editor/api.md](view-query-editor/api.md#data).
-
-## Live on API v6
-
-In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#live-on-api-v6).
 
 ## Do
 
@@ -84,16 +86,7 @@ In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#liv
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/query-editor-copy.ts`; pass `labels` with any key (`{ tabEditor: 'Consultas' }`) to replace it.
-- **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
-- **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
-- **Editor:** no placeholder text; its accessible name is the `sqlEditorAriaLabel` key.
-- **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
-- **Empty states:** title states the fact and the description says what to do, e.g. "No tables yet" with "Create your first table to store your data."; "Ready to execute" with "Execute a query to see the results here."
-- **Import:** `Import data from CSV` opens `Import data into <table>`; the submit is `Insert <n> rows`; per-line errors read `Line <n>: <column> “<value>” is not <expected> (<type>).` or `<column> is empty and cannot be.`
-- **Row menus:** verb and object, e.g. "Delete table", "Run query", "Delete query".
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#copy).
 
 ## Accessibility
 
@@ -137,44 +130,8 @@ In full on the API page: [view-query-editor/api.md](view-query-editor/api.md#liv
 
 ## Variants
 
-- `Tables` — primary (the files below)
-- `Schema` — Use to open a table on its columns: set `defaultTableView="definition"`.
-- `NoTables` — Use when the database has no tables yet: pass `[]`. The page offers Create table.
-- `TablesUnavailable` — Use when the database cannot list its tables: pass the reason in `tablesUnavailableReason`. Queries still run.
-- `NoMatch` — Use to check a table search that finds nothing: the selected table stays open.
-- `Query` — Use for the Editor tab after a run: pass the statement in `sql`, the past ones in `history` and the answer in `result`.
-- `Templates` — Use to help people write a first query: the drawer offers the snippets passed in `templates`.
-- `Loading` — Use while the tables and the rows load: pass `loading`.
-- `Error` — Use when the rows of a table could not load: pass the message in `error`, and answer `retry`.
-- `ImportCsv` — Use to fill a table from a CSV file: map its columns, check each row, then insert the valid ones.
-- `CreateDatabase` — Use to create a database: a focused page with its own header, outside the console layout.
-
-Each variant is the same screen in another state: `get_block("view/view-query-editor", { variant })`, or the file under `blocks/view/view-query-editor/variants/`.
+`Tables` (primary) · `Schema` · `NoTables` · `TablesUnavailable` · `NoMatch` · `Query` · `Templates` · `Loading` · `Error` · `ImportCsv` · `CreateDatabase`. What each one shows: [view-query-editor/api.md](view-query-editor/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-query-editor`, or read every file on [view-query-editor/code.md](view-query-editor/code.md).
-
-- `blocks/view/view-query-editor/view-query-editor.vue` (`Tables`)
-- `blocks/view/view-query-editor/sample.ts`
-- `blocks/view/view-query-editor/lib/sidebar-frame.ts`
-- `blocks/view/view-query-editor/lib/query-editor-copy.ts`
-- `blocks/view/view-query-editor/parts/editor-toolbar.vue`
-- `blocks/view/view-query-editor/parts/history-sidebar.vue`
-- `blocks/view/view-query-editor/parts/query-results.vue`
-- `blocks/view/view-query-editor/parts/table-data-view.vue`
-- `blocks/view/view-query-editor/parts/table-definition.vue`
-- `blocks/view/view-query-editor/parts/tables-sidebar.vue`
-- `blocks/view/view-query-editor/parts/templates-drawer.vue`
-- `blocks/view/view-query-editor/types.ts`
-- `blocks/view/view-query-editor/parts/no-tables-state.vue`
-- `blocks/view/view-query-editor/composables/use-query-editor-deletes.ts`
-- `blocks/view/view-query-editor/composables/use-query-editor-history.ts`
-- `blocks/view/view-query-editor/composables/use-query-editor-tables.ts`
-- `blocks/view/view-query-editor/composables/use-side-panel.ts`
-- `blocks/view/view-query-editor/composables/use-import-drawer.ts`
-- `blocks/view/view-query-editor/parts/import-csv-page.vue`
-- `blocks/view/view-query-editor/lib/csv-import.ts`
-- `blocks/view/view-query-editor/parts/import-preview.vue`
-- `blocks/view/view-query-editor/parts/query-leave-dialog.vue`
-- `blocks/view/view-query-editor/lib/format-sql.ts`

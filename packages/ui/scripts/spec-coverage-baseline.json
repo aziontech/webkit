@@ -544,7 +544,6 @@
   "table::state:data-type",
   "tabs::state:data-fade-end",
   "tabs::state:data-fade-start",
-  "tabs::state:data-tab-view-root",
   "tag-editor::prop:valueMaxLength",
   "tag::key:Enter",
   "tag::key:Tab",

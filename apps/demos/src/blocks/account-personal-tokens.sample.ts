@@ -67,7 +67,7 @@ export const sampleStorageScopeFields: PersonalTokensScopeField[] = [
     placeholder: 'Choose permissions',
     required: true,
     options: [
-      { value: 'listBuckets', label: 'List buckets' },
+      { value: 'listBuckets', label: 'List Buckets' },
       { value: 'listFiles', label: 'List files' },
       { value: 'readFiles', label: 'Read files' },
       { value: 'writeFiles', label: 'Write files' },

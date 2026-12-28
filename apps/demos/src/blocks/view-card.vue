@@ -5,7 +5,7 @@
   import CollectionControls from '@aziontech/ui/collection-controls'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { CARD_COPY, type CardCopy } from './view-card.card-copy'
   import { useViewCard } from './view-card.use-view-card'
@@ -51,6 +51,10 @@
     defaultText?: string
     /** Builds the address of an application's page from its record (`/applications/${id}`); left out, the name is plain text. */
     applicationHref?: (application: CardViewApplication) => string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CardViewLabels
   }
@@ -59,6 +63,8 @@
     applications: undefined,
     loading: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     defaultText: '',
     applicationHref: undefined,
     labels: () => ({})
@@ -72,7 +78,7 @@
 
   const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
 
-  const { collection, blocked, shownFields, view, removeSelected } = useViewCard(
+  const { collection, blocked, shownFields, view } = useViewCard(
     () => props,
     () => copy.value
   )
@@ -84,18 +90,40 @@
     preferencesProps,
     status,
     selectedItems,
-    clearFilters
+    clearFilters,
+    clearSelection
   } = collection
 
   const deleteOpen = ref(false)
+  const pendingDelete = ref<CardViewApplication[]>([])
+  const deleteFailure = ref('')
+  const pendingListed = computed(() => {
+    const ids = new Set(props.applications?.map((item) => item.id))
+    return pendingDelete.value.some((item) => ids.has(item.id))
+  })
+  const closeDelete = () => {
+    if (!deleteOpen.value) return
+    deleteOpen.value = false
+    clearSelection()
+  }
+  watch(deleteOpen, (isOpen) => {
+    if (!isOpen) return
+    deleteFailure.value = ''
+    pendingDelete.value = [...selectedItems.value]
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
+    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
+    if (wasBusy && !busy && !failure) closeDelete()
+  })
+  watch(pendingListed, (listed) => {
+    if (!listed) closeDelete()
+  })
   const empty = computed<boolean>(
     () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
   )
 
   const confirmDelete = (event: MouseEvent) => {
-    const deleted = removeSelected()
-    deleteOpen.value = false
-    emit('delete', event, deleted)
+    if (!props.deleting) emit('delete', event, pendingDelete.value)
   }
 </script>
 
@@ -146,6 +174,9 @@
               <DeleteApplicationsDialog
                 v-model:open="deleteOpen"
                 :selected-items="selectedItems"
+                :pending="pendingDelete"
+                :deleting="deleting"
+                :error="deleteFailure"
                 :labels="labels"
                 :disabled="blocked"
                 @confirm="confirmDelete"

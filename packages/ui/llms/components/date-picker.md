@@ -153,7 +153,7 @@ Props, events and slots of each part: [date-picker/api.md](date-picker/api.md).
 | `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the popover via `defineModel`. Fires when the popover opens or closes. Unbound, the popover keeps its own state and starts at `defaultOpen`. |
 | `v-model:time-zone` | `string` | `''` | `update:timeZone` | IANA time zone the value is shown and picked in, via `defineModel('timeZone')`: the trigger formats in it, and the grid, the fields and `min` / `max` are its wall-clock time, so picking 16:00 commits 16:00 there. Empty resolves to the local zone. Same name as on `date-range-picker`. |
 
-**Booleans that default to true.** `showFields` and `showApply` default to `true`: they switch off parts of the default panel. Inverting them (`hideFields`, `instant`) would break every consumer, so they are recorded here as the exceptions to props.md's default-false rule.
+**Booleans that default to true.** `showFields` and `showApply` default to `true`: they switch off parts of the default panel. Inverting them (`hideFields`, `instant`) would break every consumer, so they are the exceptions to props.md's default-false rule.
 
 ## States
 
@@ -175,6 +175,7 @@ Props, events and slots of each part: [date-picker/api.md](date-picker/api.md).
 - ARIA: the month grid uses `role="grid"` with `role="row"` and `role="gridcell"` descendants; the selected cell sets `aria-selected="true"`; the current date sets `aria-current="date"`; navigation buttons carry `aria-label`; the caption's Month and Year selects are `combobox` buttons named `Month` and `Year` from the catalog, showing the visible month and year; the popover is a `dialog` named by the catalog (`Choose date`); decorative icons are `aria-hidden="true"`.
 - Inside a `Field` with no `ariaLabel` the Field label names the trigger, and its `aria-describedby` starts with the shown date (or the placeholder), so the value is announced (`Start date, button, Oct 8, 2026`).
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredTextId` (the hidden "Required" text, only while a `Field.Label` renders it).
+- The clear and open buttons joined to the trigger are at least 24 px wide with a mouse (WCAG 2.5.8).
 - WAI-ARIA patterns: `grid`.
 
 ## Right-to-left

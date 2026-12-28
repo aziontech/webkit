@@ -40,6 +40,10 @@
     importing?: boolean
     /** Why the insert failed; set when it ends, a danger alert shows it and the drawer stays open with the file and mapping. */
     error?: string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
@@ -51,6 +55,8 @@
     tables: () => [],
     importing: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -223,9 +229,7 @@
   <ViewQueryEditor
     data-block="view/view-query-editor"
     v-model:table="selectedTableId"
-    :name="name"
-    :tables="tables"
-    :labels="labels"
+    v-bind="{ name, tables, deleting, deleteError, labels }"
     @import-csv="onImportCsv"
     @delete-rows="(event, payload) => emit('delete-rows', event, payload)"
     @delete-table="(event, table) => emit('delete-table', event, table)"

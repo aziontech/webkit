@@ -1,8 +1,12 @@
 # ViewFileBrowser API (`view/view-file-browser`)
 
-> The sections of [ViewFileBrowser](../view-file-browser.md) this page holds in full: Building blocks, Data, Live on API v6.
+> The sections of [ViewFileBrowser](../view-file-browser.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+file browser; file manager; storage browser; bucket browser; object storage; folders and files; upload files; navegador de arquivos; gerenciador de arquivos; arquivos do bucket; upload progress; move files; move objects; drag and drop upload; enviar arquivos; mover arquivos; file preview; preview a file; object preview; visualizar arquivo; bucket list; buckets; list buckets; lista de buckets; listar buckets; lista de buckets de almacenamiento
 
 ## Building blocks
 
@@ -36,7 +40,7 @@ Folders sort first with a link-coloured folder glyph; the folder name is a `Butt
 
 ### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The root's `select` event hands the option and the row to the page: Open enters the folder, Delete opens the `edit/edit-delete-dialog` dialog without a trigger of its own. A medium `ConfirmDialog` titled `Delete file` or `Delete folder`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence (a folder goes with all its files), and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive); the danger confirm repeats the title and enables only when the typed text matches the name. The typed text resets each time it opens.
+The root's `select` event hands the option and the row to the page: Open enters the folder, Delete opens the `edit/edit-delete-dialog` dialog without a trigger of its own. A medium `ConfirmDialog` titled `Delete file` or `Delete folder`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence (a folder goes with all its files), and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive); the danger confirm repeats the title and enables only when the typed text matches the name. The typed text resets each time it opens. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 ### I. Empty folder — `EmptyState`, `SplitButton` (required)
 
@@ -86,13 +90,15 @@ The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`,
 | `defaultSearch` | `string` | The free-text filter token the table opens with. |
 | `creatingFolder` | `boolean` | The create-folder request is in flight: the New folder drawer locks and Create folder spins. |
 | `folderError` | `string` | Why the folder was not created; shown under the name when the request ends, and the drawer stays open. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
 | `labels` | `FileBrowserLabels` | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `open` | `(event, entry)` | A folder is opened (after `path` changes) or a file row is clicked. |
 | `download` | `(event, entry)` | Download in a file's row menu. |
-| `delete` | `(event, entry)` | The delete dialog was confirmed; the row is already gone from the table. |
+| `delete` | `(event, entry)` | The delete dialog was confirmed; the row stays until your page removes it. |
 | `upload` | `(event, { files, path })` | Upload in the upload drawer, or files dropped on the page. |
 | `create-folder` | `(event, { name, path })` | Create folder in the New folder drawer, with a valid name. |
 | `move` | `(event, { entries, destination })` | Move in the Move drawer, with a valid destination. |
@@ -102,7 +108,7 @@ The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`,
 | `retry-transfer` | `(event, id?)` | Try again on one file, or on the whole card without an id. |
 | `close-transfer` | `(event)` | Close on the finished card; clear `transfers`. |
 
-A file's object key is `path + entry.name`. To go live on Azion Object Storage, the page fetches `GET /v6/workspace/storage/buckets/{bucket_name}/objects` with its own client and passes the entries:
+A file's object key is `path + entry.name`. The page lists the objects of the bucket with its own client and passes the entries:
 
 ```vue
 <script setup lang="ts">
@@ -141,6 +147,20 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
   }
 
   watch(path, load, { immediate: true })
+
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, entry: FileBrowserEntry) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await api.deleteObject(bucket, path.value + entry.name)
+      await load()
+    } catch {
+      deleteError.value = 'Could not delete the file. Try again.'
+    }
+    deleting.value = false
+  }
 </script>
 
 <template>
@@ -151,32 +171,21 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
     :loading="loading"
     :error="error"
     @refresh="load"
+    :deleting="deleting"
+    :delete-error="deleteError"
     @retry="load"
+    @delete="onDelete"
   />
 </template>
 ```
 
-`api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
+`api.listObjects` and `api.deleteObject` stand for the app's own authenticated client (the list returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
 
-## Live on API v6
+### When a value is missing
 
-The paths below come from a review of the API v6, not from a pinned contract: check each one against the API reference before you wire it. A path marked not pinned yet has no confirmed endpoint.
+`azion-storage.ts` maps one page of an Object Storage listing to entries:
 
-| Prop / event | API v6 (per the review) | Method |
-| --- | --- | --- |
-| `buckets` (Buckets) | `/v6/workspace/storage/buckets` | `GET` |
-| `entries` | `/v6/workspace/storage/buckets/{bucket_name}/objects` | `GET`, paged on the server |
-| `refresh`, `retry` | the same listing again | `GET` |
-| `v-model:path` | the same listing, narrowed to the folder's key prefix | `GET` |
-| `download` | the object under the listing path | `GET`, path not pinned yet |
-| `delete` | the object under the listing path | `DELETE`, path not pinned yet |
-| `upload` | the object under the listing path | path not pinned yet |
-| `move` | no move operation is named; a copy then a delete per object | not pinned yet |
-| `create-folder` | a folder is a key prefix; it exists once an object is under it | none until the first upload |
-
-`azion-storage.ts` maps one listing to entries:
-
-| Block field (`FileBrowserEntry`) | v6 field (`AzionStorageObject`) | When v6 has no such field |
+| Block field (`FileBrowserEntry`) | Listing (`AzionStorageObject`) | When it is missing |
 | --- | --- | --- |
 | `name` | `key`, less the open folder's prefix | always present |
 | `kind` | a slash in the rest of `key`, or `is_folder` | a key with no slash is a file |
@@ -184,4 +193,36 @@ The paths below come from a review of the API v6, not from a pinned contract: ch
 | `modifiedAt` | `last_modified` | the Last modified cell stays empty |
 | `editor` | none | the time renders without an avatar |
 
-The names inside a listing page (`results`, `continuation_token`, `key`, `size`, `last_modified`, `is_folder`) and the query names of the example (`prefix`, `max_object_count`) are the ones the adapter already used; they are not pinned yet against v6, so check them when the contract lands. A folder's size and editor have no source: the folder row shows neither, never a sum the page did not get.
+A folder row shows no size and no editor, never a sum the page did not get. A folder is a key prefix, so `create-folder` needs no request until the first upload puts an object under it.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `lib/file-browser-copy.ts`; pass `labels` with any key (`{ addToFiles: 'Adicionar arquivos' }`) to replace it.
+- **Storage name:** the resource name as created, e.g. "acme-assets"; never prefixed with the type.
+- **Filter:** placeholder and name "Filter files".
+- **Add action:** "Add to files", with options "Upload file" and "New folder".
+- **Row menu:** one verb per option, e.g. "Open", "Download", "Delete"; the trigger is named "Actions for <file>".
+- **Delete dialog:** title and confirm `Delete file` or `Delete folder`, consequence `The selected folder will be deleted, along with all its files.`, prompt `Type <name> to confirm.`
+- **Column headers:** short fragments, e.g. "Name", "Size", "Last modified"; the bucket list says "Name", "Size", "Region", "Created".
+- **Bucket list:** title `Object Storage`, primary `Create bucket`, empty `No buckets yet`, no match `No matching buckets`, delete title and confirm `Delete bucket`; every string lives in `lib/bucket-list-copy.ts`.
+- **Empty folder:** title states the fact, e.g. "This folder is empty"; description is one sentence, e.g. "Upload files or create a folder to get started."
+- **Upload drawer:** title `Upload files`, primary `Upload file` or `Upload 3 files`, refusal `Larger than 300 MB, the limit per file`.
+- **Drop overlay:** `Drop files to upload them to <folder>`, description `Up to 300 MB per file.`
+- **Move drawer:** title `Move <name>` or `Move 2 files`, field `Destination folder`, placeholder `/ (storage root)`, errors `Use letters, numbers, dots, hyphens and slashes only.`, `A destination cannot go up with "..". Type the full path.`, `The files are already in this folder. Pick another one.`
+- **New folder drawer:** title `New folder`, field `Folder name`, primary `Create folder`, errors `Enter a folder name.` and `A folder name can't contain a slash.`
+- **Toasts:** `5 files uploaded to acme-assets.` with Open folder; `1 of 5 files weren't uploaded.` with Try failed again; `2 files moved to logs/.` with Open folder.
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Variants
+
+- `Default` — primary (the files of the block page)
+- `InsideAFolder` — Use to open the page on a folder: pass its `path` and its entries. A .. row leads back up.
+- `Uploading` — Use while files upload: pass them in `transfers`, and a floating card shows the progress of each one.
+- `Loading` — Use while the first listing loads: pass `loading` with no entries.
+- `Empty` — Use when the open folder holds nothing: pass `[]`. The empty state offers Add to files.
+- `NoMatch` — Use to check a filter that hides every file: Clear filters brings them back.
+- `Error` — Use when the folder could not load: pass the message in `error`, and answer `retry`.
+- `MoveObject` — Use when people can move files: set `movable`, and the selection bar and each file's menu offer Move.
+- `Buckets` — Use for the page above this one: the list of buckets, with Create bucket and Delete.
+
+Each variant is the same screen in another state: `get_block("view/view-file-browser", { variant })`, or the file under `blocks/view/view-file-browser/variants/`.

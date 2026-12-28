@@ -541,7 +541,6 @@
     "doc-steps-root",
     "doc-steps-step",
     "doc-table-of-contents",
-    "docs/STYLEGUIDE.md",
     "donut-chart",
     "drawer",
     "drawer-body",
@@ -4319,10 +4318,6 @@
     "subheader": {
       "anchor": null,
       "description": null,
-      "size": [
-        "medium",
-        "small"
-      ],
       "title": null
     },
     "settings-group": {

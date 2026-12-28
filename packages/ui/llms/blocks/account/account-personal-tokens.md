@@ -27,75 +27,105 @@ The Personal tokens page of the account settings. A person creates a token for a
 
 ## Building blocks
 
-### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
+- A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
+- B. Controls row — `CollectionControls` (required)
+- C. Token table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `useCollection` (required)
+- D. Row actions — `DropdownMenu` (required)
+- E. No match and empty — `ListState`, `EmptyState` (required)
+- F. Load failure — `Alert` (conditional)
+- G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
+- H. Fields — `Field`, `Input`, `Textarea`, `Select`, `DatePickerRoot`, `FieldDescription` (required)
+- I. One-time reveal — `parts/secret-once.vue` over `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
+- J. Confirmations and outcomes — `ConfirmDialog` (required)
 
-Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for a fixed set of tokens, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
-
-### B. Controls row — `CollectionControls` (required)
-
-The view-table controls row (`view/view-table`): one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over name, description and status, then Refresh, Download CSV (every match through the table's `exportCsv`, disabled with its reason when nothing matches) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters. Hidden when the account has no token.
-
-### C. Token table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `useCollection` (required)
-
-One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`. Columns: Name, Description (muted; `No description` when empty), Status, Expires, Last used, Created, and the row menu. Status uses `TableCellStatus`: Active (success), `Expires in N days` within 7 days (warning), Expired (danger), Revoked (neutral). Last used and Created use `TableCellTime` (relative time, exact time on the tooltip, the creator's avatar on Created); a token never used reads `Never used`.
-
-### D. Row actions — `DropdownMenu` (required)
-
-`TableCellActions` named after the token. A live token offers only Revoke; an expired or revoked one offers only Delete, which removes it from the list. A token cannot be edited or extended.
-
-### E. No match and empty — `ListState`, `EmptyState` (required)
-
-The table's `#empty` slot holds a `ListState` (`size="medium"`), `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create personal token in a flush `Card` instead of the controls row and the table.
-
-### F. Load failure — `Alert` (conditional)
-
-When the list does not load, a danger `Alert` with Try again takes the table's place and the heading stays.
-
-### G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
-
-A large right `Drawer` with one `form`: General (Name, Description) and Expiration. Titled `Create personal token`. Footer: Cancel and `Create personal token`, so the label does not change on the way in. Create emits `create` with the values; the fields lock while `creating` is set.
-
-### H. Fields — `Field`, `Input`, `Textarea`, `Select`, `DatePickerRoot`, `FieldDescription` (required)
-
-Name is required and unique; the error sits under the field (`This field is required.`, `A token with this name already exists. Use another name.`) and focus moves to it. Expires in is a `Select` of 7, 30, 60 and 90 days, 1 year (default 30) and Custom date and time; Custom shows a required Expires at `DatePickerRoot` (the DatePicker) with `show-time`, bound to a `Date` and limited to the future with `min` (never a text field that asks for a date format), and the `FieldError` under it says the exact date it stops working.
-
-### I. One-time reveal — `parts/secret-once.vue` over `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PasswordInput`, `CopyButton` (required)
-
-When the page sets `v-model:secret` to what the create request returned, the drawer closes and a `Dialog` opens: the token's name, a warning `Alert` that this is the only time the secret is shown, the secret in a read-only `PasswordInput` (masked, with show) and a `CopyButton` beside it. The `CopyButton` announces `Token copied` (its `copied-label`), the only announcement; a muted line repeats `Copied to the clipboard.` for sighted users, hidden from assistive technology, and the footer button changes from `I copied the token` to `Done`. The dialog is `:dismissible="false"` and `:closable="false"`: Escape, an overlay tap and a header close button would lose the secret for good, so only the footer button closes it, and focus opens on the token field, not on a close control. Closing sets `secret` back to `null`, which clears it from memory.
-
-#### Secret once
-
-The reveal is its own part, `parts/secret-once.vue` (`SecretOnce`), so any flow that hands back a secret a single time (a personal token, a storage credential's secret access key, a webhook signing secret) copies the part and passes its words. It is the one moment the secret is shown in full: the `CopyText` guidance to mask a value and show only its last characters is for secrets that stay readable later, and does not apply here. Masking stays the default of the `PasswordInput`, with show, but nothing is truncated, the value is never written into the description or a toast, and only the acknowledgement closes the dialog.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `open` | `boolean` | `v-model:open`, required. Only the acknowledgement sets it to `false`. |
-| `title` | `string` | The dialog title, naming what to copy: `Copy your new token`. |
-| `description` | `string` | One sentence under the title: what is ready and that this is the only time it shows. |
-| `label` | `string` | The field label: `Token`, `Secret access key`. |
-| `value` | `string` | The secret, in full. |
-| `warning` | `string` | The warning `Alert`: it cannot be shown again, and what to do if it is lost. |
-| `copyLabel` | `string` | The copy button's accessible name: `Copy token`. |
-| `copiedLabel` | `string` | What the copy button says once it copied: `Token copied`. |
-| `acknowledgeLabel` | `string` | The footer button before a copy; after a copy it reads `Done`. |
-| `fieldId` | `string` | The secret field's id; a generated one when left out. |
-| `labels` | `Partial<PersonalTokensCopy>` | Copy that replaces the English defaults (`Copied to the clipboard.`, `Done`). |
-
-It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secret-dialog.vue` shows the wiring: `open` is derived from `secret !== null`, and closing sets `secret` to `null`.
-
-### J. Confirmations and outcomes — `ConfirmDialog` (required)
-
-Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then marks the row revoked and emits `revoke`. Delete asks the same way, removes the row and emits `delete`. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+What each part takes: [account-personal-tokens/api.md](account-personal-tokens/api.md#building-blocks).
 
 ## Data
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the tokens and the clock the preview passes. With `tokens` left out the page says there is no token yet, never a sample.
 
-Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `tokens` | `PersonalTokensToken[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
+| `loading` | `boolean` | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `creating` | `boolean` | The create request is in flight; the drawer's fields lock and its submit spins. |
+| `createError` | `string` | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept. |
+| `scopeFields` | `PersonalTokensScopeField[]` | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`. |
+| `revocable` | `boolean` | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted. |
+| `now` | `Date` | The moment Status and the expiry hint count from; left out, the real time. |
+| `secret` | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `labels` | `PersonalTokensLabels` | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key. |
 
-Event: `refresh`, `retry`, `create`, `revoke`, `delete`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `create` | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted. |
+| `revoke` | `(event, token)` | The revoke dialog was confirmed; the row already reads Revoked. |
+| `delete` | `(event, token)` | The delete dialog was confirmed; the row stays until your page removes it. |
 
-Every prop, event and type, with the go-live code: [account-personal-tokens/api.md](account-personal-tokens/api.md#data).
+To go live, render the block from a page that owns the requests and pass what they return:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { createPersonalToken, deletePersonalToken, usePersonalTokens } from '@/api'
+  import AccountPersonalTokens, {
+    type PersonalTokensCreateValues,
+    type PersonalTokensSecret,
+    type PersonalTokensToken
+  } from './account-personal-tokens.vue'
+
+  const { data, pending, error, refresh } = usePersonalTokens()
+  const loadError = 'The tokens could not be loaded. Nothing was changed; try again.'
+  const creating = ref(false)
+  const secret = ref<PersonalTokensSecret | null>(null)
+
+  const create = async (_event: Event, values: PersonalTokensCreateValues) => {
+    creating.value = true
+    secret.value = await createPersonalToken(values)
+    creating.value = false
+    refresh()
+  }
+
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, token: PersonalTokensToken) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await deletePersonalToken(token.id)
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not delete the token. Try again.'
+    }
+    deleting.value = false
+  }
+</script>
+
+<template>
+  <AccountPersonalTokens
+    v-model:secret="secret"
+    :tokens="data ?? []"
+    :loading="pending"
+    :error="error ? loadError : ''"
+    :creating="creating"
+    :now="new Date()"
+    @refresh="refresh"
+    @retry="refresh"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @create="create"
+    @delete="onDelete"
+  />
+</template>
+```
+
+Then delete `sample.ts`; the page never imports it.
 
 ## Do
 
@@ -170,6 +200,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-personal-tokens/account-personal-tokens.vue` (`Default`)
 - `blocks/account/account-personal-tokens/sample.ts`
 - `blocks/account/account-personal-tokens/personal-tokens-copy.ts`
+- `blocks/account/account-personal-tokens/parts/delete-token-dialog.vue`
 - `blocks/account/account-personal-tokens/parts/create-token-drawer.vue`
 - `blocks/account/account-personal-tokens/parts/secret-once.vue`
 - `blocks/account/account-personal-tokens/parts/token-secret-dialog.vue`

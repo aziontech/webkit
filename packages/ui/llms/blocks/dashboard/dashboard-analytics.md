@@ -10,7 +10,7 @@
 
 ## Asked as
 
-metrics; metric panel; kpi tiles; sparkline; real-time metrics; analytics dashboard; painel de métricas; indicadores; analytics; traffic analytics; requests over time; period comparison; painel analítico; análise de tráfego; real-time metrics per product; product metrics; metrics by product; period filter; métricas por produto; métricas en tiempo real; expand chart; chart dialog; export csv; copy query; metrics overview; metrics landing; sub-dashboards; status class filter; visão geral de métricas; data dashboard; metrics dashboard; kpi dashboard; stat tiles; data transferred; usage dashboard; usage per project; consumption; breakdown charts; métricas; painel de dados; painel de uso; traffic and usage dashboard
+42 request phrases: [dashboard-analytics/api.md](dashboard-analytics/api.md#asked-as).
 
 The page a developer or operator opens to see how much traffic their services handled and how well they handled it: requests, data transferred, success rate and server errors for the period, then the charts and the table that explain those totals. Every tile, chart and the table read the same period, so one change of range moves every region together. It is the reference grammar for the other dashboards: KPI row first, a 12-column grid of `ChartCard`s below, one shared card header.
 
@@ -111,18 +111,7 @@ Every prop, event and type, with the go-live code: [dashboard-analytics/api.md](
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `analytics-copy.ts`; pass `labels` with any key (`{ requestsOverTime: 'Requisições ao longo do tempo' }`) to replace it.
-- **Title:** `Analytics`. **Description:** `Requests, data transferred and errors your services handled in the period.`
-- **Card titles:** noun phrase, sentence case. `Requests over time`, `Status codes`, `Top hosts`.
-- **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
-- **Hint:** one sentence ending with a period. `Requests that ended in a server error. A rise is a regression.`
-- **Menu items:** verb first. `Copy query`, `Download CSV`.
-- **Overview:** footer links read `Open <Product> dashboard`; breakdown filters name what they match (`Filter addresses, networks or countries`).
-- **Toasts:** `Query copied.` / `Paste it into any GraphQL client that sends your token.`; `The query could not be copied.`; `CSV exported.` with the file name.
-- **Metrics:** title `Real-time metrics`; tab labels are product names; the aggregation names the math in muted text (`Sum`, `Median`, `Percentile`).
-- **Usage:** title `Data usage`, description `What your projects consumed in the period, against the previous period.`; card titles say what is compared (`Data transferred, this period vs previous`); series `This period`, `Previous period`.
-- **Empty state:** `No traffic yet` / `Metrics appear here once a service serves requests.`
-- **No-match state:** `No matching rows` / `Change or clear the filters.`
+In full on the API page: [dashboard-analytics/api.md](dashboard-analytics/api.md#copy).
 
 ## Accessibility
 
@@ -160,33 +149,8 @@ Every prop, event and type, with the go-live code: [dashboard-analytics/api.md](
 
 ## Variants
 
-- `Default` — primary (the files below)
-- `Loading` — Use while the first response loads: pass `loading`. Every tile, chart and the table hold a Skeleton.
-- `Refetching` — Use when the period reloads over figures already shown: pass `refetching`. The data stays and the charts dim.
-- `Empty` — Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.
-- `HostsNoMatch` — Use to check a Top hosts filter that matches nothing: the other cards keep their figures.
-- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
-- `Metrics` — Use for real-time metrics per product: product tabs, a custom range, a filter bar and View in Events.
-- `Expanded` — Use to open a card at full size from a link: pass its id in `default-expanded`.
-- `MetricsOverview` — Use as the landing page before the product metrics: tiles across products and a card linking to each one.
-- `Usage` — Use for what the projects consumed: this period over the previous one, a ranking and a table per project.
-
-Each variant is the same screen in another state: `get_block("dashboard/dashboard-analytics", { variant })`, or the file under `blocks/dashboard/dashboard-analytics/variants/`.
+`Default` (primary) · `Loading` · `Refetching` · `Empty` · `HostsNoMatch` · `Error` · `Metrics` · `Expanded` · `MetricsOverview` · `Usage`. What each one shows: [dashboard-analytics/api.md](dashboard-analytics/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-analytics`, or read every file on [dashboard-analytics/code.md](dashboard-analytics/code.md).
-
-- `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` (`Default`)
-- `blocks/dashboard/dashboard-analytics/sample.ts`
-- `blocks/dashboard/dashboard-analytics/analytics-cards.ts`
-- `blocks/dashboard/dashboard-analytics/analytics-report.ts`
-- `blocks/dashboard/dashboard-analytics/analytics-copy.ts`
-- `blocks/dashboard/dashboard-analytics/parts/expanded-dialog.vue`
-- `blocks/dashboard/dashboard-analytics/parts/expanded-table.vue`
-- `blocks/dashboard/dashboard-analytics/parts/metric-card.vue`
-- `blocks/dashboard/dashboard-analytics/parts/period-header.vue`
-- `blocks/dashboard/dashboard-analytics/parts/search-table.vue`
-- `blocks/dashboard/dashboard-analytics/parts/series-chart.vue`
-- `blocks/dashboard/dashboard-analytics/usage-figures.ts`
-- `blocks/dashboard/dashboard-analytics/use-compared-period.ts`

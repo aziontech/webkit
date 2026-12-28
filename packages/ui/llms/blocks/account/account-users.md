@@ -28,51 +28,92 @@ Who can sign in to the account, with which role and through which teams. An admi
 
 ## Building blocks
 
-### A. Page heading — `PageHeader`, `Button` (required)
+- A. Page heading — `PageHeader`, `Button` (required)
+- B. Controls row — `CollectionControls` (required)
+- C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
+- D. Teams per person — `MultiSelect`, `Tooltip` (required)
+- E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
+- F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
+- G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
+- H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
+- Outcomes — through `toast`
 
-Title `Users` and one sentence that names both sources of access: the role decides what a person can do on the account, their teams which resources they reach. Actions: Documentation and the primary `Invite user` at `size="medium"`, which opens the invite drawer.
-
-### B. Controls row — `CollectionControls` (required)
-
-The view-table controls row (`view/view-table`): one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over name, email, role and status, then Refresh, Download CSV (every match through the table's `exportCsv`, disabled with its reason when nothing matches) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters. Hidden while the list failed to load.
-
-### C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
-
-`DataTable` with `v-bind="tableProps"` in a flush `Card`, sortable by name, role and status. Name: a square `Avatar` with the initials and the name (or the email while the invitation is pending). Email in its own column, left to right in every language. Role is a small `Tag`: Owner (`variant="primary"`, the one orange value), Admin (info), Developer and Viewer (neutral). Status is `TableCellStatus`: Active (success), Invited (warning), Inactive (neutral). Last active is `TableCellTime`, or `Not signed in yet` for an invitation.
-
-### D. Teams per person — `MultiSelect`, `Tooltip` (required)
-
-The Teams cell is a small `MultiSelect` named `Teams of <person>` whose value reads the team names. Ticking teams edits a draft while the menu is open; the change applies once, when the menu closes, and raises one toast (one per person, a later change replaces it) that names the new teams with Undo, so a person's access never changes on every click; clearing every team keeps the seat but removes all access, and the toast says so. The owner's teams are locked, with a `Tooltip` saying why; an inactive person's teams are disabled.
-
-### E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
-
-`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person: they can no longer sign in and keep their role and teams; emits `deactivate` and confirms with a toast) or `Reactivate` (an inactive one; emits `reactivate`), and `Remove from account`. Both removals ask in a `ConfirmDialog` that says what the person loses and what stays.
-
-### F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
-
-View profile opens a medium `Dialog` titled with the person's name and `Avatar`: `KeyValueList` with Email, Role, Teams, Status and Last active, then Close and, for anyone but the owner, `Edit role`. Edit role opens a medium `Drawer` (an edit is always a drawer, never a dialog) around a `form`: a role `Select` (Admin, Developer, Viewer; Owner is never assignable) whose `Field.Description` says what the chosen role allows, then Cancel and the primary `Save role`. Saving changes the Role tag at once and raises a toast with Undo; saving the same role closes without a toast. Closing it with a changed role asks first through `useLeaveGuard`.
-
-### G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
-
-A large right `Drawer` around a `form`: a description of what the invitation does, a required Email `Field`, a required Role `Select` (Admin, Developer or Viewer, Developer preselected, its hint under it, so the role is always chosen and seen before sending) and a required Teams `Field` preselected with `inviteTeams` (none by default) and a description saying permissions add up. Footer: Cancel and the primary `Send invitation`, which shows its loading state; the drawer cannot be dismissed while it sends. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before the first Send; after it each field shows its own `Field.Error` and focus moves to the first invalid one.
-
-### H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
-
-With only the owner, a small `EmptyState` under the table invites the first teammate. A `ListState` (`size="medium"`), `No matching users` with Clear filters, sits in the table's `#empty` slot. When the list fails to load, a danger `Alert` with Try again takes the table's place.
-
-### Outcomes — through `toast`
-
-The rows change at once and the block only emits: your page toasts once each request resolves (with Undo on a role or team change), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+What each part takes: [account-users/api.md](account-users/api.md#building-blocks).
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the preview passes. The page never imports it: with no `users` the table shows No users yet. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `users`, `teams`, `loading`, `error`, `inviteTeams`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `users` | `UsersUser[]` | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
+| `teams` | `UsersTeam[]` | Every team, the options of the Teams pickers. |
+| `loading` | `boolean` | A request is in flight. With no rows it is the first load; with rows it is a refresh. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `inviteTeams` | `string[]` | The team values an invitation starts with; left out, none. |
+| `defaultInviteOpen` | `boolean` | Opens the invite drawer on mount. |
+| `defaultEditRoleId` | `string` | Opens the Edit role drawer for the user with this id on mount. |
+| `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and the confirm button spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `labels` | `UsersLabels` | Copy that replaces the English defaults, key by key. |
 
-Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `deactivate`, `reactivate`, `remove`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `invite` | `(event, { email, role, teams })` | Send invitation passed validation; the person is already in the list as Invited. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `role-change` | `(event, { user, role })` | Save role, or Undo in its toast; the row already shows the new role. |
+| `teams-change` | `({ user, teams })` | A row's Teams picker closed with a different set of teams, or Undo in its toast. |
+| `resend-invitation` | `(event, user)` | Resend invitation in the row menu. |
+| `deactivate` | `(event, user)` | Deactivate in the row menu; the row already reads Inactive. |
+| `reactivate` | `(event, user)` | Reactivate in the row menu; the row already reads Active. |
+| `remove` | `(event, user)` | Remove user or Cancel invitation was confirmed; the row stays until your page removes it. |
 
-Every prop, event and type, with the go-live code: [account-users/api.md](account-users/api.md#data).
+To go live, render the block from a page that owns the request and pass what it returns:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { useUsers } from '@/api'
+  import AccountUsers, { type UsersUser } from './account-users.vue'
+
+  const { data, teams, pending, error, refresh, invite, setRole, setTeams, remove } = useUsers()
+  const loadError = 'The users could not be loaded. Nothing was changed; try again.'
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, user: UsersUser) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await remove(user.id)
+      await refresh()
+    } catch {
+      deleteError.value = 'Could not remove the user. Try again.'
+    }
+    deleting.value = false
+  }
+</script>
+
+<template>
+  <AccountUsers
+    :users="data ?? []"
+    :teams="teams"
+    :loading="pending"
+    :error="error ? loadError : ''"
+    @refresh="refresh"
+    @retry="refresh"
+    @invite="(_event, values) => invite(values)"
+    @role-change="(_event, { user, role }) => setRole(user.id, role)"
+    @teams-change="({ user, teams }) => setTeams(user.id, teams)"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @remove="onDelete"
+  />
+</template>
+```
+
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Do
 

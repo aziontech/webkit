@@ -144,6 +144,8 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON." A decimal comma counts as the point (`1,5` is 1.5), in a number field and in a list; `1,234` is taken only where the locale's decimal separator is a comma, because elsewhere it reads as thousands.
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
 - Loading options: the `Combobox` shows its spinner and loading row; a rejected loader shows "Could not load the options." in the list with a Try again button, which calls the loader again with the same text. The `MultiSelect` of an array field shows the same loading, failed and Try again rows.
+- A `MultiSelect` built from `ui[path].options` does not search: the loader runs once, with an empty query.
+- An array of objects stays a JSON field until `ui[path].widget` is `repeat`; a string map opens as key and value rows, and `widget: 'json'` brings the JSON field back.
 - Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`. Removing an item moves what belongs to the items after it (server messages, typed drafts, open sections, loaded options) to their new index and drops its own.
 - Map: a duplicate key marks its row invalid at once and fails `validate()` on the map's path.
 - Sections: `data-widget="section"`; a collapsed section also carries `data-state="open|closed"` and opens when `validate()` focuses a field inside it.

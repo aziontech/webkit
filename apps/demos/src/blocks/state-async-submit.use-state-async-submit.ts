@@ -1,8 +1,4 @@
-import {
-  type AsyncRunMessage,
-  type AsyncRunOutcome,
-  useAsyncRun
-} from '@aziontech/ui/use-async-run'
+import { type AsyncRunOutcome, useAsyncRun } from '@aziontech/ui/use-async-run'
 import {
   computed,
   type ComputedRef,
@@ -15,13 +11,13 @@ import {
 } from 'vue'
 
 import type { AsyncSubmitCopy } from './state-async-submit.async-submit-copy'
-import type { AsyncSubmitService } from './state-async-submit.async-submit-run'
-import type {
-  AsyncSubmitDeployment,
-  AsyncSubmitProps,
-  AsyncSubmitStatus,
-  AsyncSubmitTag
-} from './state-async-submit.vue'
+import {
+  asyncSubmitFailureMessage,
+  asyncSubmitNaming,
+  asyncSubmitRunningMessage,
+  asyncSubmitSuccessMessage
+} from './state-async-submit.async-submit-messages'
+import type { AsyncSubmitProps, AsyncSubmitStatus, AsyncSubmitTag } from './state-async-submit.vue'
 
 const RUN_TOAST = 'async-submit-run'
 
@@ -39,7 +35,7 @@ export interface AsyncSubmitRunActions {
 
 /** How the page shares the run's toasts. */
 export interface UseStateAsyncSubmitOptions {
-  /** The page reports the run through the shared run store; false hands every toast to a run that outlives the page. */
+  /** The page reports the run through the shared run store; false leaves them to the run the app starts in the store. */
   toasts?: MaybeRefOrGetter<boolean>
 }
 
@@ -72,56 +68,10 @@ const runStatusTag = (text: AsyncSubmitCopy, status: AsyncSubmitStatus): AsyncSu
   return { label: text.statusIdle, severity: 'neutral' }
 }
 
-/** The service's name and source path as the copy reads them, and the text of a sentence that may open with the name. */
-export interface AsyncSubmitNaming {
-  name: string
-  path: string
-  sentence: (text: string) => string
-}
-
-export function asyncSubmitNaming(
-  service: AsyncSubmitService | undefined,
-  text: AsyncSubmitCopy
-): AsyncSubmitNaming {
-  if (!service)
-    return {
-      name: text.unnamedService,
-      path: text.unnamedService,
-      sentence: (line) =>
-        line.startsWith(text.unnamedService) ? line.charAt(0).toUpperCase() + line.slice(1) : line
-    }
-  return {
-    name: service.name,
-    path: service.scope ? `${service.scope}/${service.name}` : service.name,
-    sentence: (line) => line
-  }
-}
-
-const runningMessage = (text: AsyncSubmitCopy, naming: AsyncSubmitNaming): AsyncRunMessage => ({
-  title: naming.sentence(text.toastRunning(naming.name)),
-  description: naming.sentence(text.toastRunningDescription(naming.path))
-})
-
-const failureMessage = (
-  text: AsyncSubmitCopy,
-  props: AsyncSubmitRunProps,
-  naming: AsyncSubmitNaming
-): AsyncRunMessage => {
+const failureReason = (text: AsyncSubmitCopy, props: AsyncSubmitRunProps): string => {
   const failed = props.steps.find((step) => step.status === 'error')
-  return {
-    title: naming.sentence(text.toastFailed(naming.name)),
-    description: props.errorSummary || text.toastFailedDescription(failed?.title ?? text.theDeploy)
-  }
+  return props.errorSummary || text.toastFailedDescription(failed?.title ?? text.theDeploy)
 }
-
-const successMessage = (
-  text: AsyncSubmitCopy,
-  deployment: AsyncSubmitDeployment,
-  naming: AsyncSubmitNaming
-): AsyncRunMessage => ({
-  title: naming.sentence(text.toastLive(naming.name)),
-  description: text.toastLiveDescription(deployment.domain)
-})
 
 function runReporter({
   props,
@@ -140,7 +90,7 @@ function runReporter({
       id: RUN_TOAST,
       kind: 'deploy',
       label: naming().name,
-      running: runningMessage(toValue(copy), naming()),
+      running: asyncSubmitRunningMessage(toValue(copy), naming()),
       reportsInline: pageInView,
       onEdit: () => edit(new MouseEvent('click')),
       onRestart: () => redeploy(new MouseEvent('click'))
@@ -163,10 +113,13 @@ function runReporter({
       settle({
         status: 'failed',
         error: props.error,
-        message: failureMessage(text, props, naming())
+        message: asyncSubmitFailureMessage(text, naming(), failureReason(text, props))
       })
     else if (next === 'success' && deployment)
-      settle({ status: 'succeeded', message: successMessage(text, deployment, naming()) })
+      settle({
+        status: 'succeeded',
+        message: asyncSubmitSuccessMessage(text, naming(), deployment.domain)
+      })
   }
 }
 

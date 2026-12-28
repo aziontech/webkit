@@ -10,7 +10,7 @@
 
 ## Asked as
 
-list; list page; resource list; module list; index page; resources index; list with filters; workloads list; listagem; lista de recursos; página de listagem; resource table; data table; table; sortable table; paginated table; table with copy id; listing table; tabela de listagem; tabela; tabela de recursos; tabela paginada; list controls; filter bar; search and filter; table toolbar; filter chips; column visibility; filtros; barra de filtros; busca e filtro; table view; index table; visualização em tabela; property filter; filter tokens; collection preferences; columns menu; column groups; view settings; table preferences; saved preferences; filters in the url; shareable filters; use collection; filtro por propriedade; preferências da tabela; filtros na url; deployments list; deployment history; lista de deploys; histórico de deploys; server-side list; column cannot be filtered; filter not supported; export not available; download csv disabled; coluna sem filtro; exportação indisponível; columna sin filtro; exportación no disponible; lista paginada en el servidor; generic list page; first use; permission denied list; lista genérica
+66 request phrases: [view-table/api.md](view-table/api.md#asked-as).
 
 The list page of one resource type, in rows. The user lands here from the sidebar to find one resource among many, and leaves by opening it, acting on it or creating a new one. One `useCollection` call holds the filter, the sort, the page and the saved preferences, so the page is one heading over the controls row and the table it narrows.
 
@@ -66,11 +66,19 @@ Slot: `first-use`.
 
 Then you may delete `sample.ts` and `lib/sample-fetch.ts`: the page imports neither. Delete `parts/deployments-page.vue`, `parts/deployments-table.vue` and `lib/deployments.ts` too when the app has no deployments list. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
+### Paged on the server
+
+When the server pages the list, bind the table through `useCollection` in server mode (`fetch`), which sends the filter, the sort and the page and renders the page it gets back. The block keeps its filter row, its sort and its pagination footer; only where they run moves.
+
+- **A column the server cannot filter or sort.** Pass `filterableKeys`: the filter offers only those properties and a note under the controls names the rest; their columns stay. Set `sortable` only on the columns the server orders, and free text only where it searches. Never filter one page in the browser and call it a result.
+- **Download CSV.** Pass `exportAll`, which walks every page of the query. Without it, the button reads Download this page as CSV and writes the loaded page only.
+- **A reference by ID with no name.** Resolve the names with `useReferenceLabels`: it batches the IDs on the page into one lookup, shows the ID while it runs, and tells an ID that does not exist (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for a lookup that has not run. The Environment column is a `TableCellCategory`.
+
+### When a value is missing
+
+Block field: `id`, `name`, `owner`, `modifiedAt`, `domain`, `domains`, `status`.
+
 Every prop, event and type, with the go-live code: [view-table/api.md](view-table/api.md#data).
-
-## Live on API v6
-
-In full on the API page: [view-table/api.md](view-table/api.md#live-on-api-v6).
 
 ## Do
 
@@ -95,19 +103,7 @@ In full on the API page: [view-table/api.md](view-table/api.md#live-on-api-v6).
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/table-copy.ts`; pass `labels` with any key to replace it; a string that holds the noun or a count is a function (`{ create: (noun) => `Criar ${noun.singular}` }`).
-- **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
-- **Create action:** `Create <object>` in sentence case, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
-- **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
-- **Properties:** the column header's words, e.g. "Name", "Author", "Status", "Domain".
-- **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "View settings", "Row actions". The Columns menu is "Columns" and its groups "General", "Settings" and "Activity"; a list with one group reads "Toggle columns" (the catalog default of `CollectionControls`).
-- **Column headers:** one or two words without punctuation, e.g. "Name", "Status", "ID", "Domains", "Last modified".
-- **No match:** "No matching resources", then "No resource matches these filters.", and the action "Clear filters".
-- **Empty:** title states the fact, e.g. "No resources yet"; description is one sentence with what to do, e.g. "Create your first resource to get started." When the rows carry domains it reads "Create your first resource to start serving traffic on your domains."
-- **Deployments:** the status names (Ready, Building, Failed, Queued, Canceled) and the reasons that disable Promote come from the same catalog, so `labels` replaces them too.
-- **Failed load:** the title names the list, e.g. "Could not load the resources"; the message says what to do, e.g. "Check your connection and try again." `ListState` draws "Try again" from the locale catalog.
-- **Copy buttons:** name what they copy, e.g. "Copy resource ID", "Copy domain name".
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+In full on the API page: [view-table/api.md](view-table/api.md#copy).
 
 ## Accessibility
 
@@ -154,31 +150,8 @@ Also handled, with no variant of their own:
 
 ## Variants
 
-- `Default` — primary (the files below)
-- `Loading` — Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.
-- `Empty` — Use when the account has no resources: pass `[]`. The list keeps its heading and offers the one Create.
-- `NoMatch` — Use to check a filter that hides every row: the filter stays and Clear filters brings the rows back.
-- `Error` — Use when the list could not load: pass the message in `error`, and answer `retry`.
-- `Forbidden` — Use when the API answers 401 or 403: pass the typed error, and the page says who can give access.
-- `Server` — Use for a list too large for the browser: pass `fetch`, and the server filters, sorts and pages.
-- `Deployments` — Use for the deployments of a project: the same list with run status, Redeploy and Promote to production.
-
-Each variant is the same screen in another state: `get_block("view/view-table", { variant })`, or the file under `blocks/view/view-table/variants/`.
+`Default` (primary) · `Loading` · `Empty` · `NoMatch` · `Error` · `Forbidden` · `Server` · `Deployments`. What each one shows: [view-table/api.md](view-table/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-table`, or read every file on [view-table/code.md](view-table/code.md).
-
-- `blocks/view/view-table/view-table.vue` (`Default`)
-- `blocks/view/view-table/composables/use-row-delete.ts`
-- `blocks/view/view-table/lib/deployments.ts`
-- `blocks/view/view-table/lib/resource-table.ts`
-- `blocks/view/view-table/lib/sample-fetch.ts`
-- `blocks/view/view-table/lib/table-copy.ts`
-- `blocks/view/view-table/parts/deployments-page.vue`
-- `blocks/view/view-table/parts/deployments-table.vue`
-- `blocks/view/view-table/parts/resource-delete-dialog.vue`
-- `blocks/view/view-table/parts/resource-row-actions.vue`
-- `blocks/view/view-table/parts/table-view-error.vue`
-- `blocks/view/view-table/parts/table-view-state.vue`
-- `blocks/view/view-table/sample.ts`

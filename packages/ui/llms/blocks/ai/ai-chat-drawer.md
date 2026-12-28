@@ -11,7 +11,7 @@
 
 ## Asked as
 
-ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
+23 request phrases: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#asked-as).
 
 The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -136,15 +136,7 @@ Every prop, event and type, with the go-live code: [ai-chat-drawer/api.md](ai-ch
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
-- **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
-- **Drawer title:** `AI assistant`, with the Preview tag while in preview.
-- **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
-- **Placeholder:** "Ask about <resource>".
-- **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
-- Errors, loading and feedback strings follow `ai/ai-chat` and `skills/azion-ui-microcopy`.
-- **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
-- **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Try again; `The structured answer failed`.
+In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 
 ## Accessibility
 
@@ -175,30 +167,8 @@ Every prop, event and type, with the go-live code: [ai-chat-drawer/api.md](ai-ch
 
 ## Variants
 
-- `Empty` — primary (the files below)
-- `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.
-- `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
-- `LongThread` — Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.
-- `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
-- `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
-
-Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer", { variant })`, or the file under `blocks/ai/ai-chat-drawer/variants/`.
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `ToolViews` · `Generative`. What each one shows: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add ai/ai-chat-drawer`, or read every file on [ai-chat-drawer/code.md](ai-chat-drawer/code.md).
-
-- `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` (`Empty`)
-- `blocks/ai/ai-chat-drawer/sample.ts`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-connection-status.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-media-segment.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-structured-fields.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-tool-segment.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-turn.vue`
-- `blocks/ai/ai-chat-drawer/parts/drawer-chat-composer.vue`
-- `blocks/ai/ai-chat-drawer/parts/drawer-chat-header.vue`
-- `blocks/ai/ai-chat-drawer/parts/drawer-chat-start.vue`
-- `blocks/ai/ai-chat-drawer/parts/workload-overview.vue`
-- `blocks/ai/ai-chat-drawer/chat-drawer-copy.ts`
-- `blocks/ai/ai-chat-drawer/chat-drawer-workload.ts`
-- `blocks/ai/ai-chat-drawer/composables/use-drawer-composer-focus.ts`

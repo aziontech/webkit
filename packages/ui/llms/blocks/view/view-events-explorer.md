@@ -10,7 +10,7 @@
 
 ## Asked as
 
-real-time events; events visualizer; event explorer; log explorer; logs viewer; request logs; events search; eventos em tempo real; visualizador de eventos; explorador de logs; split view; master detail; list and detail panes; visão dividida; query language; events query; saved searches; saved queries; query history; date range; time range picker; investigation tabs; event document; request trace; trace waterfall; critical path; trace de requisição; consulta de eventos; buscas salvas; intervalo de datas
+30 request phrases: [view-events-explorer/api.md](view-events-explorer/api.md#asked-as).
 
 The events explorer. The user comes here to answer what happened on their traffic: how many events, how many errors, when they spiked, and what one event looked like in full. They narrow the log by fields and time, scan the rows, and open one event beside the log without losing their place. The fields, the log and the event document are three panes of one workspace, and every filter acts on all of them at once.
 
@@ -92,18 +92,7 @@ Every prop, event and type, with the go-live code: [view-events-explorer/api.md]
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ filterAriaLabel: 'Filtrar eventos' }`) to replace it.
-- **Filter:** placeholder names what is filtered, e.g. "Filter events, hosts, paths or addresses"; `aria-label` "Filter events". No match: "No events match these filters", "Clear filters".
-- **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
-- **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
-- **Empty log:** title states the fact and the description says what to do, e.g. "No events in this window" with "Widen the period or clear a filter to see more of the log."
-- **Fields panel:** controls name the panel, e.g. "Hide the fields panel", "Show the fields panel".
-- **Document:** drawer title "Event"; close button "Close the event document".
-- **Query bar:** `aria-label` "Query events"; placeholder with one real example; the range "Events time range".
-- **Saved queries:** "Name the current query", Save, "Delete <name>"; empty "No saved queries yet. Name the current query to keep it."
-- **Tabs:** "New investigation", "Actions for <name>", Rename, Duplicate, "Close investigation"; limit "Up to 5 investigations stay open. Close one to start another."
-- **Document tools:** "Search in this event", "Filter by <field> <value>", "Exclude <field> <value>", "Copy the fields shown as JSON"; no match "No field matches “<text>”."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+In full on the API page: [view-events-explorer/api.md](view-events-explorer/api.md#copy).
 
 ## Accessibility
 
@@ -140,53 +129,8 @@ Every prop, event and type, with the go-live code: [view-events-explorer/api.md]
 
 ## Variants
 
-- `Default` — primary (the files below)
-- `Filtered` — Use to open the page already filtered, for example from a link: pass the values in `filters`.
-- `Empty` — Use when nothing was logged yet: pass `[]`. The totals read zero and the log says so.
-- `NoMatch` — Use to check a filter that hides every event: Clear filters brings them back.
-- `Loading` — Use while the first request runs: pass `loading` with no events.
-- `Error` — Use when the events could not load: pass the message or the typed API error in `error`, and answer `retry`.
-- `Query` — Use for people who type queries: a query bar with saved and recent queries takes the toolbar's place.
-- `Sessions` — Use when people follow several investigations at once: each tab keeps its own filters, search and period.
-- `EventDocument` — Use when people narrow the log from one event: search its fields, then filter by a value or exclude it.
-
-Each variant is the same screen in another state: `get_block("view/view-events-explorer", { variant })`, or the file under `blocks/view/view-events-explorer/variants/`.
+`Default` (primary) · `Filtered` · `Empty` · `NoMatch` · `Loading` · `Error` · `Query` · `Sessions` · `EventDocument`. What each one shows: [view-events-explorer/api.md](view-events-explorer/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-events-explorer`, or read every file on [view-events-explorer/code.md](view-events-explorer/code.md).
-
-- `blocks/view/view-events-explorer/view-events-explorer.vue` (`Default`)
-- `blocks/view/view-events-explorer/sample.ts`
-- `blocks/view/view-events-explorer/composables/use-event-query-range.ts`
-- `blocks/view/view-events-explorer/composables/use-event-query.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-columns.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-document.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-filter.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-format.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-layout.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-log.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-selection.ts`
-- `blocks/view/view-events-explorer/composables/use-events-explorer-volume.ts`
-- `blocks/view/view-events-explorer/composables/use-field-row-focus.ts`
-- `blocks/view/view-events-explorer/composables/use-fields-fold.ts`
-- `blocks/view/view-events-explorer/composables/use-investigation-sessions.ts`
-- `blocks/view/view-events-explorer/composables/use-saved-queries.ts`
-- `blocks/view/view-events-explorer/lib/event-filter-query.ts`
-- `blocks/view/view-events-explorer/lib/event-log.ts`
-- `blocks/view/view-events-explorer/lib/event-query.ts`
-- `blocks/view/view-events-explorer/lib/events-explorer-copy.ts`
-- `blocks/view/view-events-explorer/lib/time-zones.ts`
-- `blocks/view/view-events-explorer/parts/document-panel.vue`
-- `blocks/view/view-events-explorer/parts/document-field-search.vue`
-- `blocks/view/view-events-explorer/parts/event-document.vue`
-- `blocks/view/view-events-explorer/parts/events-table.vue`
-- `blocks/view/view-events-explorer/parts/events-toolbar.vue`
-- `blocks/view/view-events-explorer/parts/field-row.vue`
-- `blocks/view/view-events-explorer/parts/fields-panel.vue`
-- `blocks/view/view-events-explorer/parts/investigation-tabs.vue`
-- `blocks/view/view-events-explorer/parts/query-toolbar.vue`
-- `blocks/view/view-events-explorer/parts/log-summary.vue`
-- `blocks/view/view-events-explorer/parts/recent-queries.vue`
-- `blocks/view/view-events-explorer/parts/saved-queries.vue`
-- `blocks/view/view-events-explorer/parts/events-error.vue`

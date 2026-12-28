@@ -61,6 +61,12 @@ json_url: https://design.azion.run/components/subheader.json
 - Keep band actions to one or two outlined medium buttons.
 - Help for a band: the `description` first (level A of the in-product help standard). A band that needs more puts a help button in the `info` slot, which opens the page's `HelpPanel`; never an `Info` link: the page's one `Info` link (`ConsoleLayout.ToolsTrigger`) sits after the h1 in `PageHeader`. A settings band that needs a click-open note uses `SettingsGroup`, whose `hint` renders a `Hint` after its title (level C).
 
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `size` was removed: delete it: every Subheader draws the same title.
+
 ## Related
 
 - [page-header](page-header.md): the page's h1.
@@ -76,7 +82,6 @@ json_url: https://design.azion.run/components/subheader.json
 | --- | --- | --- | --- |
 | `title` | `string` |  | **Required.** The band title, rendered as an h2. |
 | `description` | `string` | `''` | One sentence under the title. |
-| `size` | `'small' \| 'medium'` | `'medium'` | Kept for compatibility: in the console type set both sizes render the title at 14px medium. |
 | `anchor` | `string` | `''` | Id of the h2 that a hash link targets; when set, a copy-link button appears beside the title on hover or focus. |
 
 ### Slots
@@ -90,7 +95,6 @@ json_url: https://design.azion.run/components/subheader.json
 ## States
 
 - Visual states: `default`, `hover` / `focus-within` (reveals the copy-link button)
-- `data-size` mirrors the `size` prop on the root and the h2
 - Responsive: the root is the `@container/subheader`; the actions take the full width under the copy below `@md` of the box and sit beside it from `@md`.
 - Hover-free devices: the copy-link stays visible where the primary pointer cannot hover (`@media (hover: none)`), so it is never a hover-only affordance.
 
@@ -128,14 +132,6 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 Use it to open a band of a page that people link to. `anchor` gives the h2 its id, a copy-link button appears when the heading is hovered or focused, and the band's action sits at the end of the row.
 
 File: `examples/subheader/default.vue`
-
-### Sizes
-
-#### Sizes
-
-Both `size` values stacked. Leave `size` at its default: since the console type set both render the same 14px medium title in the same colour, and the prop is kept for compatibility only, so it changes nothing a reader sees.
-
-File: `examples/subheader/sizes.vue`
 
 ### Content
 

@@ -40,9 +40,9 @@ Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:orientation`
 | `group-actions` | { group: FlowDiagramGroupData } | Data mode: controls in a group header, such as a button that adds a resource inside it. |
 | `empty` | — | Replaces the `EmptyState` shown when there are no nodes. |
 
-- `flow-diagram-node`: one step: a label box, a card when it holds a `Title`, or `unstyled`. Props `value` (identity for edges), `disabled`, `unstyled`, `terminal`, `dashed`.
+- `flow-diagram-node`: one step: a label box, a card when it holds a `Title`, or `unstyled`. Props `value` (identity for edges), `disabled`, `unstyled`, `terminal`, `dashed` (a call that is not inline; every other connector is solid).
 
-- `flow-diagram-group`: parallel nodes stacked in one step (was `Parallel` and a topology level). Prop `label` (hidden).
+- `flow-diagram-group`: parallel nodes stacked in one step. Prop `label` (hidden).
 
 - `flow-diagram-anchor`: where a connector touches. Prop `side`.
 

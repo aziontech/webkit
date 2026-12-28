@@ -97,7 +97,7 @@ json_url: https://design.azion.run/components/empty-state.json
 | `size` | `'small' \| 'medium'` | `'medium'` | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
 | `bordered` | `boolean` | `false` | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background. |
 | `severity` | `EmptyStateSeverity` | `'neutral'` | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. |
-| `headingLevel` | `EmptyStateHeadingLevel` | `2` | Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2. |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2. |
 
 ### Slots
 

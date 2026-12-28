@@ -95,6 +95,10 @@
     now?: Date
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
+    /** The delete request is in flight: the dialog stays open and Delete response spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CannedResponsesLabels
   }
@@ -106,6 +110,8 @@
     error: '',
     saving: false,
     saveError: '',
+    deleting: false,
+    deleteError: '',
     now: undefined,
     defaultQuery: undefined,
     labels: () => ({})
@@ -125,14 +131,7 @@
 
   const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
 
-  const items = ref<CannedResponsesResponse[]>([])
-  watch(
-    () => props.responses,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  const items = computed<CannedResponsesResponse[]>(() => props.responses)
 
   const folders = computed(() =>
     [...new Set(items.value.map((item) => item.folder).filter(Boolean))].sort()
@@ -248,6 +247,20 @@
 
   const pending = ref<CannedResponsesResponse | null>(null)
   const removeOpen = ref(false)
+  const deleteFailure = ref('')
+  const pendingListed = computed(() =>
+    props.responses.some((item) => item.id === pending.value?.id)
+  )
+  watch(removeOpen, (isOpen) => {
+    if (isOpen) deleteFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
+    deleteFailure.value = busy || !removeOpen.value ? '' : failure
+    if (wasBusy && !busy && !failure) removeOpen.value = false
+  })
+  watch(pendingListed, (listed) => {
+    if (!listed) removeOpen.value = false
+  })
 
   const onAction = (
     event: MouseEvent | KeyboardEvent,
@@ -269,9 +282,7 @@
 
   const remove = (event: MouseEvent) => {
     const response = pending.value
-    if (!response) return
-    items.value = items.value.filter((item) => item.id !== response.id)
-    removeOpen.value = false
+    if (!response || props.deleting) return
     emit('remove', event, response)
   }
 </script>
@@ -420,8 +431,19 @@
         :description="copy.deleteDialogDescription(pending?.title ?? '')"
         :confirm-label="copy.deleteResponse"
         size="small"
+        :loading="deleting"
         @confirm="remove"
-      />
+      >
+        <template
+          v-if="deleteFailure"
+          #default
+        >
+          <Alert
+            severity="danger"
+            :label="deleteFailure"
+          />
+        </template>
+      </ConfirmDialog>
     </div>
   </ConfigProvider>
 </template>
