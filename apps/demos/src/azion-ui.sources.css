@@ -1735,6 +1735,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";
 @source "../node_modules/@aziontech/ui/src/utils/resource-definition.ts";
 @source "../node_modules/@aziontech/ui/src/utils/resource-error.ts";
+@source "../node_modules/@aziontech/ui/src/utils/reveal-focus.ts";
 @source "../node_modules/@aziontech/ui/src/utils/safe-href.ts";
 @source "../node_modules/@aziontech/ui/src/utils/safe-props.ts";
 @source "../node_modules/@aziontech/ui/src/utils/severity.ts";
