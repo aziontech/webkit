@@ -1,8 +1,8 @@
 # EditResource API (`edit/edit-resource`)
 
-> The sections of [EditResource](../edit-resource.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+> The sections of [EditResource](../edit-resource.md) this page holds in full: Asked as, Building blocks, Data, Copy, Settings that deploy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Settings that deploy](#settings-that-deploy) · [Variants](#variants)
 
 ## Asked as
 
@@ -146,6 +146,15 @@ Render the form with every field read-only and the SaveBar off, under an info `A
 - **Danger zone:** section "Danger zone" with "Actions that cannot be undone."; row "Delete this project"; dialog "Delete project", "Once confirmed, this action can't be reversed.", "Type <name> to confirm."; buttons "Cancel" and "Delete <name>" (the trigger reads "Delete project", so the two names differ). The noun and the sentence come from the catalog (`projectNoun`, `deleteAction(noun)`, `deleteConsequence(noun)`), so a translation writes each noun form once.
 - **Domains:** row action "Remove"; its confirmation "Delete domain" with "<domain> is removed from the form. Save to stop the resource answering on it."; the drawer "Add domain", "The resource answers on it once you save and deploy.", errors "Enter a domain.", "Enter a domain such as www.example.com.", "This resource already answers on this domain."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Settings that deploy
+
+Some settings only take effect once the resource is deployed (cache settings of an application, protocols of a workload). For those:
+
+- Say so in the save bar hint, e.g. "Saving deploys storefront to Production."
+- On Save, validate first (field errors per the state-form-validation rule), then run the deploy on its own in the package run store (`@aziontech/ui/use-async-run`, see `use-deploy-on-save.ts`): a loading toast while it runs, then the state-async-submit toast with **Edit** (back to the form, focus on its first field) and **Redeploy**, or the failure toast with Redeploy when the app ends the save with `error`. The run keeps reporting after the page unmounts. Never offer View deployments.
+- Keep the form usable while it runs; the baseline moves to the saved values only when the deploy succeeds.
+- Keep switches that depend on each other consistent in both directions, e.g. HTTP/3 turns HTTPS on and HTTPS off turns HTTP/3 and mutual authentication off.
 
 ## Variants
 

@@ -93,6 +93,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Interface text](../skills/azion-ui-microcopy/SKILL.md): Punctuation and case, which surface owns which words, and one word per concept.
 - [Action labels](../skills/azion-ui-microcopy/references/action-labels.md): The label of every create, add, save, build and deploy button, and of what it opens.
 - [Object names, built-in strings and the edge prefix](../skills/azion-ui-microcopy/references/object-names.md): How a label built from data keeps its case, who owns the built-in strings, and where edge stays.
+- [Permission labels](../skills/azion-ui-microcopy/references/permission-labels.md): The verb and the name in each permission of a role, a team or a token, and how both are written.
 - [Navigation names and narrow copy](../skills/azion-ui-microcopy/references/navigation-copy.md): One name per destination, and copy that still reads at a phone width.
 - [AI chat and actions](../skills/azion-ui-ai-surfaces/SKILL.md): The conversation, a streamed answer and the step where a person authorizes an action.
 - [Calling the Azion API](../skills/azion-ui-azion-api/SKILL.md): CORS, a dev proxy and an edge proxy, and where the personal token lives.

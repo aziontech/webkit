@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [OutcomeIcon](../../components/outcome-icon.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `TableCellCategory`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Settings that deploy](#settings-that-deploy) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 60 request phrases: [edit-resource/api.md](edit-resource/api.md#asked-as).
@@ -51,27 +49,7 @@ What each part takes: [edit-resource/api.md](edit-resource/api.md#building-block
 
 ## Data
 
-ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the project the preview passes. With `resource` left out, an empty state takes the form's place ("No project to edit"), never a sample. StaleRecord passes `defaultDraft` and `stale`; a Danger zone goes in the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (an empty state when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. A new `record` resets the form, so a record that arrives late or a refetch after the save shows as it was saved. The form becomes the new baseline when `loading` turns off with no `error`; with an `error` it keeps the edits and raises a `toast` error, "The settings weren't saved.", with the reason and Try again. `ProtocolsPage` also takes the account's `trustedCas` and `revocationLists` (both empty when left out) and emits `upload-certificate` (`event`, `{ name, pem }`) from the Upload certificate drawer: the app stores the certificate, which stays picked and listed by its name until `trustedCas` holds it. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), the account's `trustedCas` and `revocationLists`, the `linkedEnvironments` of the Deployment Settings table, and `environments` with `v-model:environment` for the switcher, which is hidden with no environments. It emits `delete`, `deploy`, `manage-deployment-settings` and `add-environment` (each `event`). `PolicySettingsPage` takes `projectName`, the project the policy belongs to; its row is hidden when it is left out. The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
-
-Prop: `resource`, `defaultDraft`, `stale`, `loading`, `error`, `pageTabs`, `labels`, `v-model:tab`.
-
-Event: `submit`, `discard`.
-
-Slot: `sections`.
-
-### The data stream record
-
-Each settings variant reads one record and saves it back; the page that renders the block sends the requests and drives `loading` and `error`. The DataStream form edits one flat record (`DataStreamRecord`), while an Azion data stream is three lists. `azion-data-stream.ts` maps between the two:
-
-Form field (`DataStreamRecord`): `name`, `active`, `source`, `scope`, `workloads`, `sampling`, `samplingRate`, `template`, `templateName`, `dataSet`, `connector`, `url`, `payloadFormat`, `lineSeparator`, `headers`, `bootstrapServers`, `topic`, `bucket`, `region`, `accessKey`, `secretKey`, `analyticsUrl`, `apiKey`.
-
-A save sends only the fields of the chosen connector, scope and template, so a hidden row never ships a value. The form edits the first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of the saved stream as it was, so a stream with two outputs never loses one on Save.
-
-### When a record cannot be saved
-
-Render the form with every field read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed here yet. Never show a form whose Save goes nowhere.
-
-Every prop, event and type, with the go-live code: [edit-resource/api.md](edit-resource/api.md#data).
+In full on the API page: [edit-resource/api.md](edit-resource/api.md#data).
 
 ## Do
 
@@ -147,12 +125,7 @@ In full on the API page: [edit-resource/api.md](edit-resource/api.md#copy).
 
 ## Settings that deploy
 
-Some settings only take effect once the resource is deployed (cache settings of an application, protocols of a workload). For those:
-
-- Say so in the save bar hint, e.g. "Saving deploys storefront to Production."
-- On Save, validate first (field errors per the state-form-validation rule), then run the deploy on its own in the package run store (`@aziontech/ui/use-async-run`, see `use-deploy-on-save.ts`): a loading toast while it runs, then the state-async-submit toast with **Edit** (back to the form, focus on its first field) and **Redeploy**, or the failure toast with Redeploy when the app ends the save with `error`. The run keeps reporting after the page unmounts. Never offer View deployments.
-- Keep the form usable while it runs; the baseline moves to the saved values only when the deploy succeeds.
-- Keep switches that depend on each other consistent in both directions, e.g. HTTP/3 turns HTTPS on and HTTPS off turns HTTP/3 and mutual authentication off.
+In full on the API page: [edit-resource/api.md](edit-resource/api.md#settings-that-deploy).
 
 ## Related
 

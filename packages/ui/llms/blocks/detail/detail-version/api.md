@@ -1,8 +1,8 @@
 # DetailVersion API (`detail/detail-version`)
 
-> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Version states, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Version states](#version-states) · [Copy](#copy) · [Variants](#variants)
 
 ## Asked as
 
@@ -181,6 +181,21 @@ To go live, render the block from the version route and pass what the API return
 `saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
 Then delete `sample.ts` and `variants/`.
+
+## Version states
+
+`azion-version.ts` maps the states of an Azion version onto the block's four. The app passes the state names it knows (`AzionVersionStates`, one set per lifecycle):
+
+| Block state | When | What the page shows |
+| --- | --- | --- |
+| `draft` | a state the app lists in `states.editable` | the editable page and the Save split button |
+| `deployed` | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy |
+| `ready` | a built state the environment does not serve | read-only, Revert |
+| `unknown` | any state the app has not listed | read-only, a neutral Unknown state tag, no action |
+
+`deployed` is never read from a state name: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`). When the app cannot tell which version is live, it passes no `liveVersionId` and every built version reads as `ready`; the page never calls a version deployed on a guess. It also passes `liveUnknownReason`: a built version then offers Deploy, never a Revert against a version it cannot name.
+
+An empty `name`, `comment`, `author` or `createdAt` renders empty text, and the history shows no author. When the app cannot list the changes of a revert, pass a `revertDiff` with no settings and no rules and a `rulesNote` that says so; Revert still asks for confirmation.
 
 ## Copy
 
