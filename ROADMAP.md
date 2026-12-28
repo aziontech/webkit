@@ -1387,7 +1387,7 @@ F16 is on `feat/webkit-ai-ready` and live as `v5-20261219044748` (DECISIONS F16-
 | # | Item | Owner |
 | --- | --- | --- |
 | 1 | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits) | Owner |
-| 3 | The docs deploy took 1,545 s on 2026-12-20 (1,485 s on 2026-12-19) against its 633 s limit (reported only, the network sets it) | Follow-up |
+| 3 | The docs deploy took 1,289 s on 2026-12-28 against its 633 s limit (reported only, the network sets it). The site is live after 636 s; the rest removes the oldest version from storage, and sending those deletes in parallel did not shorten it | Follow-up |
 
 ## Open after the 2026-12-16 batch (2026-12-17)
 
