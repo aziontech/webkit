@@ -220,6 +220,15 @@ test('a storage without batch delete still removes a version one file at a time'
   assert.equal(objects.size, 3)
 })
 
+test('a large version is removed in batches of a thousand, every file of it', async () => {
+  const names = Array.from({ length: 2500 }, (_, index) => `v5-20270101000000/${index}.txt`)
+  for (const name of [...names, 'v6-20270101000000/a.txt'])
+    objects.set(name, { body: Buffer.from('1'), type: 'text/plain' })
+  await storage().removeMany(names.map((key) => ({ key })))
+  assert.equal(calls.filter((call) => call === 'delete-many').length, 3)
+  assert.deepEqual([...objects.keys()], ['v6-20270101000000/a.txt'])
+})
+
 test('a version that stopped half way resumes in its folder and uploads only what is missing', async () => {
   build({ 'a.txt': '1', 'b.txt': '2', 'c.txt': '3' })
   objects.set('v6-20270101000000/a.txt', { body: Buffer.from('1'), type: 'text/plain' })

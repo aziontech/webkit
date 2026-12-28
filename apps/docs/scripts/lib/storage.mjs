@@ -5,6 +5,7 @@ const REGION = 'us-east'
 const ATTEMPTS = 8
 const REQUEST_TIMEOUT = (Number(process.env.DOCS_DEPLOY_TIMEOUT_SECONDS) || 300) * 1000
 const DELETE_BATCH = 1000
+const DELETES_AT_ONCE = 6
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex')
 const hmac = (key, data) => createHmac('sha256', key).update(data).digest()
@@ -181,8 +182,10 @@ export function createStorage({
   }
 
   async function removeMany(objects) {
-    for (let i = 0; i < objects.length; i += DELETE_BATCH) {
-      const batch = objects.slice(i, i + DELETE_BATCH)
+    const batches = Array.from({ length: Math.ceil(objects.length / DELETE_BATCH) }, (_, index) =>
+      objects.slice(index * DELETE_BATCH, (index + 1) * DELETE_BATCH)
+    )
+    await inParallel(batches, DELETES_AT_ONCE, async (batch) => {
       const body = `<Delete><Quiet>true</Quiet>${batch
         .map(
           ({ key, versionId }) =>
@@ -199,7 +202,7 @@ export function createStorage({
       })
       const errors = textsOf(data.toString(), 'Error')
       if (errors.length) throw new Error(`delete: ${errors.length} objects failed`)
-    }
+    })
   }
 
   return {
