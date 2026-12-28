@@ -71,7 +71,8 @@
     "parts/period-header.vue",
     "parts/search-table.vue",
     "parts/series-chart.vue",
-    "usage-figures.ts"
+    "usage-figures.ts",
+    "use-compared-period.ts"
   ],
   "variants": [
     {

@@ -6,11 +6,9 @@
   import { formatBytes } from '@aziontech/ui/utils/format-bytes'
   import { computed, ref } from 'vue'
 
-  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
+  import type { AnalyticsCopy } from '../analytics-copy'
   import {
     chartForms,
-    comparedPeriod,
-    comparedPeriods,
     fixedFormatter,
     metricQuery,
     periodRange,
@@ -26,6 +24,7 @@
     type UsageProject,
     type UsageSeries
   } from '../usage-figures'
+  import { useComparedPeriod } from '../use-compared-period'
   import ExpandedDialog from './expanded-dialog.vue'
   import ExpandedTable from './expanded-table.vue'
   import MetricCard, { type MetricCardVariation } from './metric-card.vue'
@@ -73,11 +72,8 @@
 
   const period = defineModel<string>('period', { default: '24h' })
 
-  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
-  const periods = computed(() => comparedPeriods(copy.value))
+  const { copy, periods, current, blocked } = useComparedPeriod(props, period)
   const forms = computed(() => chartForms(copy.value))
-
-  const current = computed(() => comparedPeriod(periods.value, period.value))
 
   const { formatNumber, locale } = useLocale()
   const fixed = fixedFormatter(formatNumber)
@@ -92,7 +88,6 @@
       formatValue: definition.unit === 'bytes' ? formatUsageBytes : formatCount
     }))
   )
-  const blocked = computed(() => props.loading || Boolean(props.error))
   const empty = computed(() => ({
     emptyTitle: copy.value.noUsageTitle,
     emptyDescription: copy.value.noUsageDescription

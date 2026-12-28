@@ -17,11 +17,9 @@
     trafficFigures,
     trafficQuery
   } from './analytics-cards'
-  import { ANALYTICS_COPY, type AnalyticsCopy } from './analytics-copy'
+  import type { AnalyticsCopy } from './analytics-copy'
   import {
     chartForms,
-    comparedPeriod,
-    comparedPeriods,
     fixedFormatter,
     hiddenForStatusForm,
     periodRange,
@@ -36,6 +34,7 @@
   import PeriodHeader from './parts/period-header.vue'
   import SearchTable from './parts/search-table.vue'
   import SeriesChart from './parts/series-chart.vue'
+  import { useComparedPeriod } from './use-compared-period'
 
   /** The four figures of the KPI row, in the order they render. */
   export type AnalyticsDashboardKpiId =
@@ -153,8 +152,7 @@
 
   const period = defineModel<string>('period', { default: '24h' })
 
-  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
-  const periods = computed(() => comparedPeriods(copy.value))
+  const { copy, periods, current: currentPeriod, blocked: blank } = useComparedPeriod(props, period)
   const cards = computed(() => trafficCards(copy.value))
   const hostTableColumns = computed(() => hostColumns(copy.value))
   const forms = computed(() => ({
@@ -162,10 +160,7 @@
     'status-codes': statusForms(copy.value)
   }))
 
-  const currentPeriod = computed(() => comparedPeriod(periods.value, period.value))
-
   const failed = computed(() => props.error !== '')
-  const blank = computed(() => props.loading || failed.value)
   const figures = computed(() =>
     trafficFigures(copy.value).map((definition) => ({
       ...definition,
