@@ -9,13 +9,15 @@
     deploy: [event: MouseEvent]
     /** Continue with GitHub was pressed on the connect card. */
     connect: [event: MouseEvent]
-    /** Disconnect was pressed on the connected repository. */
+    /** The disconnect was confirmed in its dialog. */
     disconnect: [event: MouseEvent]
   }>()
 
   const connected = ref(false)
   const saving = ref(false)
+  const disconnecting = ref(false)
   let saveTimer: ReturnType<typeof setTimeout> | undefined
+  let disconnectTimer: ReturnType<typeof setTimeout> | undefined
   const save = () => {
     saving.value = true
     saveTimer = setTimeout(() => {
@@ -27,10 +29,17 @@
     emit('connect', event)
   }
   const onDisconnect = (event: MouseEvent) => {
-    connected.value = false
     emit('disconnect', event)
+    disconnecting.value = true
+    disconnectTimer = setTimeout(() => {
+      connected.value = false
+      disconnecting.value = false
+    }, 700)
   }
-  onScopeDispose(() => clearTimeout(saveTimer))
+  onScopeDispose(() => {
+    clearTimeout(saveTimer)
+    clearTimeout(disconnectTimer)
+  })
 </script>
 
 <template>
@@ -41,6 +50,7 @@
     :token="buildToken"
     :connected="connected"
     :saving="saving"
+    :disconnecting="disconnecting"
     providers-href="https://example.com/settings/integrations"
     @save="save"
     @deploy="(event) => emit('deploy', event)"

@@ -41,6 +41,8 @@
     loading: false,
     saving: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     readonly: false,
     labels: () => ({})
   })
@@ -75,7 +77,8 @@
     editingId,
     editing,
     openRecord,
-    sent
+    sent,
+    removeSent
   } = useRecordList(props)
   const deviceGroupNames = computed(() => [
     ...new Set([...props.deviceGroups, ...(editing.value?.deviceGroups ?? [])])
@@ -132,7 +135,7 @@
   const remove = (event: MouseEvent) => {
     if (!editing.value) return
     emit('remove', event, editing.value)
-    void sent()
+    removeSent()
   }
   const properties = computed(() => filterProperties(cacheColumns.value, rows.value))
   const filtered = computed(() => isFiltered(query.value))
@@ -242,6 +245,10 @@
         :description="copy.cacheDrawerDescription"
         :submit-label="editingId ? copy.save : copy.add"
         :remove-label="editingId ? copy.remove : ''"
+        :remove-title="copy.removeCacheSettings"
+        :record-name="editing?.name"
+        :deleting="deleting"
+        :delete-error="deleteError"
         :error="error"
         :saving="saving"
         :readonly="readonly"

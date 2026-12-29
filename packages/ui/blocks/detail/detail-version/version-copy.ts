@@ -117,6 +117,11 @@ export const VERSION_COPY = {
   cancel: 'Cancel',
   add: 'Add',
   remove: 'Remove',
+  removeCacheSettings: 'Remove cache settings',
+  removeDeviceGroup: 'Remove device group',
+  removeFunctionInstance: 'Remove function instance',
+  removeRecordDescription: (name: string) =>
+    `“${name}” leaves this version and you cannot undo it. The deployed version does not change.`,
   close: 'Close',
   noDescription: 'No description',
   noChangesYetTitle: 'No changes yet',

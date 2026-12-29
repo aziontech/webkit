@@ -25,11 +25,19 @@
   export interface ProfileSecurityTabProps {
     /** The security state and the organization's policy. */
     policy: UserProfileSecurityPolicy
+    /** The request that turns multi-factor off is in flight: Turn off spins and the dialog stays open. */
+    disablingMfa?: boolean
+    /** Why turning multi-factor off was refused, shown in the dialog. */
+    disableMfaError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<UserProfileCopy>
   }
 
-  const props = withDefaults(defineProps<ProfileSecurityTabProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ProfileSecurityTabProps>(), {
+    disablingMfa: false,
+    disableMfaError: '',
+    labels: () => ({})
+  })
 
   const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
@@ -56,6 +64,7 @@
 
   const submitted = ref(false)
   const confirmingMfaOff = ref(false)
+  const mfaOffFailure = ref('')
 
   const currentError = computed(() =>
     submitted.value && !form.value.currentPassword ? copy.value.currentPasswordRequired : ''
@@ -75,21 +84,33 @@
   const mfaOn = ref(props.policy.mfaEnabled)
   watch([() => props.policy, () => props.policy.mfaEnabled] as const, ([, enabled]) => {
     mfaOn.value = enabled
+    if (!enabled) confirmingMfaOff.value = false
   })
 
   const mfaEnabled = computed({
     get: () => mfaOn.value,
     set: (enabled: boolean) => {
-      if (enabled) setMfa(true)
+      if (enabled) turnMfaOn()
       else confirmingMfaOff.value = true
     }
   })
 
-  function setMfa(enabled: boolean) {
-    mfaOn.value = enabled
-    confirmingMfaOff.value = false
-    emit('mfa-change', enabled)
+  function turnMfaOn() {
+    mfaOn.value = true
+    emit('mfa-change', true)
   }
+
+  function turnMfaOff() {
+    if (!props.disablingMfa) emit('mfa-change', false)
+  }
+
+  watch(confirmingMfaOff, (isOpen) => {
+    if (isOpen) mfaOffFailure.value = ''
+  })
+  watch([() => props.disablingMfa, () => props.disableMfaError], ([busy, message], [wasBusy]) => {
+    mfaOffFailure.value = busy || !confirmingMfaOff.value ? '' : message
+    if (wasBusy && !busy && !message) confirmingMfaOff.value = false
+  })
 
   function changePassword(event: MouseEvent) {
     submitted.value = true
@@ -252,7 +273,18 @@
       :title="copy.mfaOffTitle"
       :description="copy.mfaOffDescription"
       :confirm-label="copy.mfaOffConfirm"
-      @confirm="setMfa(false)"
-    />
+      :loading="disablingMfa"
+      @confirm="turnMfaOff"
+    >
+      <template
+        v-if="mfaOffFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="mfaOffFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

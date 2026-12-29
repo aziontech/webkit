@@ -22,6 +22,7 @@ import ServiceEnvironmentSwitch from '../../../../blocks/detail/detail-resource/
 import ServiceOverviewTab from '../../../../blocks/detail/detail-resource/parts/service-overview-tab.vue'
 import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/service-summary-card.vue'
 import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-route-empty.vue'
+import TopologyPanel from '../../../../blocks/detail/detail-resource/parts/topology-panel.vue'
 import {
   application,
   buildApplication,
@@ -48,6 +49,7 @@ import Service from '../../../../blocks/detail/detail-resource/variants/service.
 import ServiceOverview from '../../../../blocks/detail/detail-resource/variants/service-overview.vue'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const sampleResourceLike = {
@@ -738,21 +740,91 @@ describe('detail-resource ApplicationBuildPage requests', () => {
 })
 
 describe('detail-resource Disconnect', () => {
-  it('reports Disconnect on the connected resource build page', async () => {
+  it('keeps the repository until the server confirms, and shows why it was refused', async () => {
     const view = render(ResourceBuildPage, { props: { ...buildPage, connected: true } })
-    await fireEvent.click(view.getByRole('button', { name: 'Disconnect' }))
-    const emitted = view.emitted<unknown[]>('disconnect')
-    expect(emitted).toHaveLength(1)
-    expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    const listed = () => view.container.textContent!.includes(buildRepository)
+    await expectDeleteWaits({
+      view,
+      event: 'disconnect',
+      request: { busy: 'disconnecting', error: 'disconnectError' },
+      ask: () => fireEvent.click(view.getByRole('button', { name: 'Disconnect' })),
+      confirm: 'Disconnect',
+      listed,
+      removed: { connected: false }
+    })
+    expect(view.emitted<unknown[]>('disconnect')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
-  it('reports Disconnect on the application build tab', async () => {
+  it('asks before it reports Disconnect on the application build tab', async () => {
     const view = render(ApplicationBuildPage, { props: { application: buildApplication } })
     await fireEvent.click(view.getByRole('tab', { name: 'Build' }))
     await fireEvent.click(await view.findByRole('button', { name: 'Disconnect' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Disconnect repository' })
+    expect(view.emitted('disconnect')).toBeUndefined()
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Disconnect' }))
     const emitted = view.emitted<unknown[]>('disconnect')
     expect(emitted).toHaveLength(1)
     expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    await view.rerender({ application: { ...buildApplication, repository: '' } })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+  })
+})
+
+describe('detail-resource topology removals', () => {
+  const firewall = {
+    id: 'firewall',
+    eyebrow: 'Firewall',
+    title: 'edge-guard',
+    boundValue: 'edge-guard',
+    bindable: true,
+    removable: true,
+    bindOptions: [{ value: 'edge-guard', label: 'edge-guard' }]
+  }
+  const panel = {
+    description: 'How a request reaches this application.',
+    nodes: [firewall],
+    edges: [],
+    stagedCount: 0,
+    stagedNote: '',
+    openKeys: []
+  }
+  const removeButton = () => screen.findByRole('button', { name: 'Remove Firewall' })
+
+  it('keeps a binding until the server confirms, and shows why it was refused', async () => {
+    const view = render(TopologyPanel, { props: panel })
+    await expectDeleteWaits({
+      view,
+      event: 'remove',
+      request: { busy: 'removing', error: 'removeError' },
+      ask: async () => fireEvent.click(await removeButton()),
+      confirm: 'Remove',
+      listed: () => view.container.textContent!.includes('edge-guard'),
+      removed: { nodes: [{ ...firewall, title: '', boundValue: '' }] }
+    })
+    expect(view.emitted('remove')?.[0]).toEqual(['firewall'])
+  })
+
+  it('moves focus into the dialog and back to the slot, and stages a confirmed removal', async () => {
+    render(Application)
+    await userEvent.click(await removeButton())
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remove Firewall' })
+    expect(dialog.textContent).toContain('edge-guard')
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    const slot = screen
+      .getByText('Deploy to remove this firewall.')
+      .closest('[data-slot="flow-diagram-card-end"]') as HTMLElement
+    await waitFor(() => expect(slot.contains(document.activeElement)).toBe(true))
+  })
+
+  it('drops a pick that is only staged without asking', async () => {
+    const view = render(TopologyPanel, {
+      props: { ...panel, nodes: [{ ...firewall, dashed: true }] }
+    })
+    await fireEvent.click(await removeButton())
+    expect(view.emitted('remove')).toEqual([['firewall']])
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 })
 

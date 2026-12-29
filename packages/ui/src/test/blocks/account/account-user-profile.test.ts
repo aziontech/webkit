@@ -11,6 +11,7 @@ import {
   sampleYears
 } from '../../../../blocks/account/account-user-profile/sample'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
   render(UserProfile, {
@@ -288,6 +289,22 @@ describe('account/account-user-profile', () => {
       )!
     )
     expect(view.emitted<boolean[]>('mfa-change')!.at(-1)).toEqual([false])
+  })
+
+  it('keeps multi-factor on until the server turns it off, and shows why it was refused', async () => {
+    const policy = { ...sampleSecurityPolicy, mfaEnabled: true, mfaEnforced: false }
+    const view = renderPage({ props: { activeTab: 'security', securityPolicy: policy } })
+    const mfa = () =>
+      view.container.querySelector('[role="switch"][aria-label="Multi-factor authentication"]')!
+    await expectDeleteWaits({
+      view,
+      event: 'mfa-change',
+      request: { busy: 'disablingMfa', error: 'disableMfaError' },
+      ask: () => fireEvent.click(mfa()),
+      confirm: 'Turn off',
+      listed: () => mfa().getAttribute('aria-checked') === 'true',
+      removed: { securityPolicy: { ...policy, mfaEnabled: false } }
+    })
   })
 
   it('puts the multi-factor switch back when the page passes the old state after a failure', async () => {

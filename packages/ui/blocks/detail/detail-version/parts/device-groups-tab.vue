@@ -36,6 +36,8 @@
     loading: false,
     saving: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     readonly: false,
     labels: () => ({})
   })
@@ -62,7 +64,15 @@
     { accessorKey: 'userAgent', header: copy.value.columnUserAgent, grow: 2 },
     { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
   ])
-  const { records: groups, drawerOpen, editingId, editing, openRecord, sent } = useRecordList(props)
+  const {
+    records: groups,
+    drawerOpen,
+    editingId,
+    editing,
+    openRecord,
+    sent,
+    removeSent
+  } = useRecordList(props)
 
   const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
@@ -114,7 +124,7 @@
   const remove = (event: MouseEvent) => {
     if (!editing.value) return
     emit('remove', event, editing.value)
-    void sent()
+    removeSent()
   }
   const properties = computed(() => filterProperties(groupColumns.value, groups.value))
   const filtered = computed(() => isFiltered(query.value))
@@ -221,6 +231,10 @@
         :description="copy.deviceGroupDrawerDescription"
         :submit-label="editingId ? copy.save : copy.add"
         :remove-label="editingId ? copy.remove : ''"
+        :remove-title="copy.removeDeviceGroup"
+        :record-name="editing?.name"
+        :deleting="deleting"
+        :delete-error="deleteError"
         :error="error"
         :saving="saving"
         :readonly="readonly"

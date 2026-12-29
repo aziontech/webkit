@@ -32,11 +32,17 @@
     stagedCount: number
     /** The last thing that was staged. */
     stagedNote: string
+    /** The remove request is in flight, for an app that removes at once: the dialog stays open and Remove spins; when it ends with no `removeError`, the dialog closes. */
+    removing?: boolean
+    /** Why the remove was refused, shown in the dialog, which stays open for another try. */
+    removeError?: string
   }
 
   const props = withDefaults(defineProps<ApplicationTabPanelsProps>(), {
     versions: () => [],
-    deployments: () => []
+    deployments: () => [],
+    removing: false,
+    removeError: ''
   })
 
   const activeTab = defineModel<string>({ required: true })
@@ -44,6 +50,7 @@
 
   const emit = defineEmits<{
     bind: [key: string, value: string]
+    /** The remove was confirmed in its dialog, or a pick that was only staged was dropped. */
     remove: [key: string]
     create: [key: string]
     /** An item of the application actions menu was picked, `copy-url` or `settings`. */
@@ -84,6 +91,8 @@
           :edges="APPLICATION_EDGES"
           :staged-count="stagedCount"
           :staged-note="stagedNote"
+          :removing="removing"
+          :remove-error="removeError"
           @bind="(key: string, value: string) => emit('bind', key, value)"
           @remove="(key: string) => emit('remove', key)"
           @create="(key: string) => emit('create', key)"

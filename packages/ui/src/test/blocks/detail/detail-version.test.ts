@@ -24,6 +24,7 @@ import UnknownState from '../../../../blocks/detail/detail-version/variants/unkn
 import { VERSION_COPY } from '../../../../blocks/detail/detail-version/version-copy'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -103,10 +104,61 @@ describe('detail-version Device Groups tab', () => {
     })
     expect(await within(drawer).findByText('The name is taken.')).toBeTruthy()
     expect(screen.getByRole('dialog', { name: 'Edit device group' })).toBeTruthy()
-    await fireEvent.click(within(drawer).getByRole('button', { name: 'Remove' }))
-    const [[, removed]] = view.emitted('item-remove') as [[MouseEvent, { record: { id: string } }]]
-    expect(removed.record.id).toBe('9')
   })
+})
+
+describe('detail-version removes', () => {
+  it.each([
+    ['device-groups', 'deviceGroups', 'mobile', 'Remove device group'],
+    ['cache-settings', 'cacheSettings', 'api-bypass', 'Remove cache settings'],
+    [
+      'functions-instances',
+      'functionInstances',
+      sampleVersionPage.lists.functionInstances.records[0]!.name,
+      'Remove function instance'
+    ]
+  ] as const)(
+    'keeps a record of %s until the server confirms, and shows why it was refused',
+    async (tab, key, name, title) => {
+      const view = render(DetailVersion, { props: { ...sampleVersionPage, tab } })
+      const list = sampleVersionPage.lists[key]
+      let state: Record<string, unknown> = { ...list }
+      const drawer = () => document.querySelector<HTMLElement>('[role="dialog"]')
+      await expectDeleteWaits({
+        view: {
+          emitted: () => view.emitted() as Record<string, unknown[]>,
+          rerender: (props) => {
+            state = { ...state, ...props }
+            return view.rerender({ tab, lists: { ...sampleVersionPage.lists, [key]: state } })
+          }
+        },
+        event: 'item-remove',
+        ask: async () => {
+          if (!drawer())
+            await fireEvent.click(
+              Array.from(view.container.querySelectorAll('table button')).find(
+                (button) => button.textContent?.trim() === name
+              )!
+            )
+          await waitFor(() => expect(drawer()).not.toBeNull())
+          await fireEvent.click(within(drawer()!).getByText('Remove'))
+          await waitFor(() =>
+            expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(title)
+          )
+        },
+        confirm: 'Remove',
+        listed: () => view.container.querySelector('table')!.textContent!.includes(name),
+        removed: { records: list.records.filter((record) => record.name !== name) }
+      })
+      const [, item] = view.emitted<unknown[]>('item-remove')![0] as [
+        MouseEvent,
+        { list: string; record: { name: string } }
+      ]
+      expect(item.list).toBe(tab)
+      expect(item.record.name).toBe(name)
+      await waitFor(() => expect(drawer()).toBeNull())
+    }
+  )
 })
 
 describe('detail-version#Building', () => {

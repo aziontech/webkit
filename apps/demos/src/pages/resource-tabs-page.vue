@@ -1,8 +1,7 @@
 <script setup lang="ts">
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { computed, ref, watch } from 'vue'
+  import { computed, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
   import {
@@ -21,7 +20,7 @@
   } from '../blocks/detail-resource-resource-build-tab.vue'
   import ResourceVersionsTab from '../blocks/detail-resource-resource-versions-tab.vue'
   import { rememberOpened } from '../lib/home'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
   import { avatarOf } from '../lib/people'
   import {
     addVersion,
@@ -113,7 +112,7 @@
 
   const build = computed(() => buildOf(props.record))
   const { loading: saving, run: runSave } = useMockRequest(700)
-  const disconnecting = ref(false)
+  const { loading: disconnecting, run: runDisconnect } = useMockSave()
 
   const onSaveBuild = (_event: Event, settings: ResourceBuildSettings) =>
     runSave(() => {
@@ -126,11 +125,11 @@
     toast.success('Repository connected.', { closable: true })
   }
 
-  const onDisconnect = () => {
-    updateBuild(props.record, { connected: false })
-    disconnecting.value = false
-    toast.success('Repository disconnected.', { closable: true })
-  }
+  const onDisconnect = () =>
+    runDisconnect(() => {
+      updateBuild(props.record, { connected: false })
+      toast.success('Repository disconnected.', { closable: true })
+    })
 </script>
 
 <template>
@@ -159,8 +158,9 @@
         :token="buildToken"
         framework="Next.js"
         :saving="saving"
+        :disconnecting="disconnecting"
         @connect="onConnect"
-        @disconnect="disconnecting = true"
+        @disconnect="onDisconnect"
         @deploy="openDeploy"
         @save="onSaveBuild"
       />
@@ -175,11 +175,4 @@
       </div>
     </template>
   </ResourceDetail>
-  <ConfirmDialog
-    v-model:open="disconnecting"
-    title="Disconnect repository"
-    :description="`New pushes stop deploying ${record.name}. The version in Production keeps running.`"
-    confirm-label="Disconnect repository"
-    @confirm="onDisconnect"
-  />
 </template>

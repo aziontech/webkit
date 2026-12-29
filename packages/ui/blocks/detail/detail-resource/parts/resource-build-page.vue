@@ -26,6 +26,10 @@
     saving?: boolean
     /** Where Manage connected providers leads; empty hides the link. */
     providersHref?: string
+    /** The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `disconnectError`, the dialog closes. */
+    disconnecting?: boolean
+    /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
+    disconnectError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -38,6 +42,8 @@
     connected: false,
     saving: false,
     providersHref: '',
+    disconnecting: false,
+    disconnectError: '',
     labels: () => ({})
   })
 
@@ -82,6 +88,8 @@
         :framework="framework"
         :token="token"
         :saving="saving"
+        :disconnecting="disconnecting"
+        :disconnect-error="disconnectError"
         :providers-href="providersHref"
         :labels="labels"
         @disconnect="(event) => emit('disconnect', event)"

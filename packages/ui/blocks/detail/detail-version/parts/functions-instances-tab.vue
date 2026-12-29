@@ -27,6 +27,7 @@
     isFiltered,
     type RecordListProps
   } from '../detail-version-lists'
+  import { parseJsonObject } from '../lib/parse-json-object'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
@@ -47,6 +48,8 @@
     loading: false,
     saving: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     readonly: false,
     labels: () => ({})
   })
@@ -85,7 +88,8 @@
     editingId,
     editing,
     openRecord,
-    sent
+    sent,
+    removeSent
   } = useRecordList(props)
 
   const functionNames = useReferenceLabels({
@@ -146,18 +150,8 @@
     () => (errors.args = '')
   )
 
-  const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value)
-
-  const parsedArgs = () => {
-    if (selectedSchema.value) return form.args
-    try {
-      const parsed: unknown = JSON.parse(form.argsJson || '{}')
-      return isPlainObject(parsed) ? parsed : null
-    } catch {
-      return null
-    }
-  }
+  const parsedArgs = () =>
+    selectedSchema.value ? form.args : parseJsonObject(form.argsJson || '{}')
 
   const schemaValid = async () => {
     checking.value = true
@@ -193,7 +187,7 @@
   const remove = (event: MouseEvent) => {
     if (!editing.value) return
     emit('remove', event, editing.value)
-    void sent()
+    removeSent()
   }
   const properties = computed(() => filterProperties(instanceColumns.value, instances.value))
   const filtered = computed(() => isFiltered(query.value))
@@ -331,6 +325,10 @@
         :description="copy.functionDrawerDescription"
         :submit-label="editingId ? copy.save : copy.add"
         :remove-label="editingId ? copy.remove : ''"
+        :remove-title="copy.removeFunctionInstance"
+        :record-name="editing?.name"
+        :deleting="deleting"
+        :delete-error="deleteError"
         :error="error"
         :saving="saving"
         :readonly="readonly"

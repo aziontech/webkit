@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import MfaManagement from '../../../../blocks/account/account-mfa-settings/account-mfa-settings.vue'
 import { sampleMembers } from '../../../../blocks/account/account-mfa-settings/sample'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -97,9 +98,31 @@ describe('account/account-mfa-settings', () => {
     await waitFor(() => expect(dialog()).not.toBeNull())
     await fireEvent.click(button(dialog()!, 'Reset MFA'))
     expect(view.emitted<unknown[]>('reset')![0][1]).toMatchObject({ id: 'u-1' })
-    await waitFor(() =>
-      expect(view.container.textContent).toMatch(/2 of 2 people sign in with a password only/)
-    )
+    expect(view.container.textContent).toMatch(/1 of 2 people sign in with a password only/)
+  })
+
+  it('keeps MFA enabled until the server confirms the reset, and shows why it was refused', async () => {
+    const view = renderPage()
+    const enabled = () =>
+      /2 of 5 people sign in with a password only/.test(document.body.textContent!)
+    await expectDeleteWaits({
+      view,
+      event: 'reset',
+      request: { busy: 'resetting', error: 'resetError' },
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name: /Actions for Jordan Reyes/ }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Reset MFA' }))
+      },
+      confirm: 'Reset MFA',
+      listed: enabled,
+      removed: {
+        members: sampleMembers.map((member) =>
+          member.name === 'Jordan Reyes'
+            ? { ...member, enabled: false, method: '', since: null }
+            : member
+        )
+      }
+    })
   })
 
   it('says there is nobody yet, never a sample, when no people are passed', async () => {

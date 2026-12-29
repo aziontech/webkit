@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
@@ -171,7 +170,7 @@
 
   const build = computed(() => buildOf(project.value))
   const { loading: savingBuild, run: runSaveBuild } = useMockSave(700)
-  const disconnecting = ref(false)
+  const { loading: disconnecting, run: runDisconnect } = useMockSave()
 
   const onSaveBuild = (_event: Event, settings: ResourceBuildSettings) =>
     runSaveBuild(() => {
@@ -184,11 +183,11 @@
     toast.success('Repository connected.', { closable: true })
   }
 
-  const onDisconnect = () => {
-    updateBuild(project.value, { connected: false })
-    disconnecting.value = false
-    toast.success('Repository disconnected.', { closable: true })
-  }
+  const onDisconnect = () =>
+    runDisconnect(() => {
+      updateBuild(project.value, { connected: false })
+      toast.success('Repository disconnected.', { closable: true })
+    })
 
   const settings = computed(() => settingsOf(props.application))
   const { loading: savingSettings, run: runSaveSettings } = useMockSave(900)
@@ -259,8 +258,9 @@
       :token="buildToken"
       framework="Next.js"
       :saving="savingBuild"
+      :disconnecting="disconnecting"
       @connect="onConnect"
-      @disconnect="disconnecting = true"
+      @disconnect="onDisconnect"
       @deploy="deployOpen = true"
       @save="onSaveBuild"
     />
@@ -301,11 +301,4 @@
       />
     </DeployDrawer>
   </div>
-  <ConfirmDialog
-    v-model:open="disconnecting"
-    title="Disconnect repository"
-    :description="`New pushes stop deploying ${application.name}. The version in Production keeps running.`"
-    confirm-label="Disconnect repository"
-    @confirm="onDisconnect"
-  />
 </template>

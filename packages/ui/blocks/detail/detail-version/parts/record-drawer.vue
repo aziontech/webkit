@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -30,9 +31,17 @@
     submitLabel: string
     /** The label of the remove button; empty hides it. */
     removeLabel?: string
-    /** Why the last submit or remove failed, shown above the fields. */
+    /** The title of the dialog that asks before a remove. */
+    removeTitle?: string
+    /** The name of the record as saved, in the remove dialog. */
+    recordName?: string
+    /** The remove request is in flight: the dialog stays open and Remove spins. */
+    deleting?: boolean
+    /** Why the remove was refused, shown in the dialog. */
+    deleteError?: string
+    /** Why the last submit failed, shown above the fields. */
     error?: string
-    /** A submit or remove is running. */
+    /** A submit is running. */
     saving?: boolean
     /** The record is only read: the fields are disabled and there is no submit. */
     readonly?: boolean
@@ -44,6 +53,10 @@
 
   const props = withDefaults(defineProps<RecordDrawerProps>(), {
     removeLabel: '',
+    removeTitle: '',
+    recordName: '',
+    deleting: false,
+    deleteError: '',
     error: '',
     saving: false,
     readonly: false,
@@ -53,6 +66,7 @@
 
   const emit = defineEmits<{
     submit: [event: Event]
+    /** The remove was confirmed in its dialog. */
     remove: [event: MouseEvent]
   }>()
 
@@ -81,6 +95,22 @@
     if (next) drawerOpen.value = true
     else if (await leaveGuard.confirmLeave()) drawerOpen.value = false
   }
+
+  const removeOpen = ref(false)
+  const removeFailure = ref('')
+  const remove = (event: MouseEvent) => {
+    if (!props.deleting) emit('remove', event)
+  }
+  watch(drawerOpen, (isOpen) => {
+    if (!isOpen) removeOpen.value = false
+  })
+  watch(removeOpen, (isOpen) => {
+    if (isOpen) removeFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
+    removeFailure.value = busy || !removeOpen.value ? '' : message
+    if (wasBusy && !busy && !message) removeOpen.value = false
+  })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
@@ -151,7 +181,7 @@
               variant="danger"
               size="medium"
               :disabled="saving"
-              @click="(event: MouseEvent) => emit('remove', event)"
+              @click="removeOpen = true"
             />
             <Button
               type="button"
@@ -182,5 +212,23 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <ConfirmDialog
+    v-model:open="removeOpen"
+    :title="removeTitle"
+    :description="copy.removeRecordDescription(recordName)"
+    :confirm-label="removeLabel"
+    :loading="deleting"
+    @confirm="remove"
+  >
+    <template
+      v-if="removeFailure"
+      #default
+    >
+      <Alert
+        severity="danger"
+        :label="removeFailure"
+      />
+    </template>
+  </ConfirmDialog>
   <VersionLeaveDialog :guard="leaveGuard" />
 </template>

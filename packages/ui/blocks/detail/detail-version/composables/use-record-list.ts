@@ -22,8 +22,10 @@ export interface UseRecordListReturn<T> {
   editing: ComputedRef<T | undefined>
   /** Opens the drawer on a record, or on a new one. */
   openRecord: (record?: T) => void
-  /** Call after a submit or remove: closes the drawer once the request ends without an error. */
+  /** Call after a submit: closes the drawer once the request ends without an error. */
   sent: () => Promise<void>
+  /** Call after a confirmed remove: closes the drawer once the request ends without an error or the record leaves the list. */
+  removeSent: () => void
 }
 
 export function useRecordList<T extends { id: string }>(
@@ -52,7 +54,22 @@ export function useRecordList<T extends { id: string }>(
     }
   )
 
+  const removing = ref('')
+  const removedGone = computed(
+    () => removing.value !== '' && !records.value.some((record) => record.id === removing.value)
+  )
+  watch([() => props.deleting, removedGone], ([busy, gone], [wasBusy]) => {
+    const ended = wasBusy && !busy && !props.deleteError
+    if (!removing.value || !(gone || ended)) return
+    removing.value = ''
+    open.value = false
+  })
+  const removeSent = () => {
+    removing.value = editingId.value
+  }
+
   const openRecord = (record?: T) => {
+    removing.value = ''
     editingId.value = record?.id ?? ''
     open.value = true
   }
@@ -63,5 +80,13 @@ export function useRecordList<T extends { id: string }>(
   }
   const editing = computed(() => records.value.find((record) => record.id === editingId.value))
 
-  return { records, drawerOpen, editingId: readonly(editingId), editing, openRecord, sent }
+  return {
+    records,
+    drawerOpen,
+    editingId: readonly(editingId),
+    editing,
+    openRecord,
+    sent,
+    removeSent
+  }
 }

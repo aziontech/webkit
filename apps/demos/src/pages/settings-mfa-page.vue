@@ -4,9 +4,10 @@
 
   import AccountMfaSettings, { type MfaSettingsMember } from '../blocks/account-mfa-settings.vue'
   import { mfaMembers, mfaRequired } from '../lib/account'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
 
   const { loading, run } = useMockRequest(600)
+  const { loading: resetting, run: runReset } = useMockSave()
 
   watch(mfaRequired, (now) => {
     toast.success(
@@ -21,12 +22,13 @@
     toast.success(`Setup reminder sent to ${member.email}.`, { closable: true })
   }
 
-  const onReset = (_event: MouseEvent, member: MfaSettingsMember) => {
-    mfaMembers.value = mfaMembers.value.map((item) =>
-      item.id === member.id ? { ...item, enabled: false, method: '', since: null } : item
-    )
-    toast.success(`MFA was reset for ${member.name}.`, { closable: true })
-  }
+  const onReset = (_event: MouseEvent, member: MfaSettingsMember) =>
+    runReset(() => {
+      mfaMembers.value = mfaMembers.value.map((item) =>
+        item.id === member.id ? { ...item, enabled: false, method: '', since: null } : item
+      )
+      toast.success(`MFA was reset for ${member.name}.`, { closable: true })
+    })
 </script>
 
 <template>
@@ -34,6 +36,7 @@
     v-model:required="mfaRequired"
     :members="mfaMembers"
     :loading="loading"
+    :resetting="resetting"
     @refresh="run()"
     @retry="run()"
     @remind="onRemind"

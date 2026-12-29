@@ -37,7 +37,7 @@ A `DataTable` with `v-bind="tableProps"` in a flush `Card`, paginated by `useCol
 
 ### F. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person: Reset MFA for an enabled factor, behind a `ConfirmDialog` that says what the person loses and when to use it; Send setup reminder for a person without one. Reset marks the row Not set up and emits `reset`; the reminder emits `remind`.
+`TableCellActions` named after the person: Reset MFA for an enabled factor, behind a `ConfirmDialog` that says what the person loses and when to use it; Send setup reminder for a person without one. A confirmed reset emits `reset` and waits for your page: the dialog stays open while `resetting` is set, closes when `resetting` ends with no `resetError` or the row reads Not set up in your data, and shows `resetError` in a danger `Alert` so the admin can try again. The reminder emits `remind`.
 
 ### G. Load failure and outcomes — `Alert` (required)
 
@@ -47,13 +47,15 @@ When the list fails to load, a danger `Alert` with Try again takes the table's p
 
 The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes. With `members` left out the list is empty, never a sample.
 
-| Prop       | Type                  | What it does                                                                                                                                                                                                                                                                                               |
-| ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `members`  | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser.                                                                                                                                                                                                                                   |
-| `loading`  | `boolean`             | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins.                                                                                                                                                                |
-| `error`    | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `required` | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                                                                                                                                                                                  |
-| `labels`   | `MfaSettingsLabels`   | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                                       |
+| Prop         | Type                  | What it does                                                                                                                                                                                                                                                                                               |
+| ------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `members`    | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser.                                                                                                                                                                                                                                   |
+| `loading`    | `boolean`             | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins.                                                                                                                                                                |
+| `error`      | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `required`   | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                                                                                                                                                                                  |
+| `resetting`  | `boolean`             | The reset request is in flight: the dialog stays open and Reset MFA spins; when it ends with no `resetError`, the dialog closes.                                                                                                                                                                           |
+| `resetError` | `string`              | Why the reset was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                                          |
+| `labels`     | `MfaSettingsLabels`   | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                                       |
 
 | Event             | Payload           | When                                                                                   |
 | ----------------- | ----------------- | -------------------------------------------------------------------------------------- |
@@ -61,16 +63,31 @@ The block takes its people through props and emits every action; it fetches noth
 | `refresh`         | `(event)`         | Refresh.                                                                               |
 | `retry`           | `(event)`         | Try again in the error alert.                                                          |
 | `remind`          | `(event, member)` | Send setup reminder in the row menu.                                                   |
-| `reset`           | `(event, member)` | The reset dialog was confirmed; the row already reads Not set up.                      |
+| `reset`           | `(event, member)` | The reset dialog was confirmed; the row stays Enabled until your page changes it.      |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
+  import { ref } from 'vue'
+
   import { resetMfa, saveRequired, sendReminder, useMfaStatus } from '@/api'
-  import AccountMfaSettings from './account-mfa-settings.vue'
+  import AccountMfaSettings, { type MfaSettingsMember } from './account-mfa-settings.vue'
 
   const { data, pending, error, refresh } = useMfaStatus()
+  const resetting = ref(false)
+  const resetError = ref('')
+  const onReset = async (_event: MouseEvent, member: MfaSettingsMember) => {
+    resetting.value = true
+    resetError.value = ''
+    try {
+      await resetMfa(member.id)
+      await refresh()
+    } catch {
+      resetError.value = 'Could not reset MFA. Try again.'
+    }
+    resetting.value = false
+  }
   const loadError = 'The MFA status could not be loaded. Nothing was changed; try again.'
 </script>
 
@@ -80,11 +97,13 @@ To go live, render the block from a page that owns the requests and pass what th
     :required="data?.required ?? false"
     :loading="pending"
     :error="error ? loadError : ''"
+    :resetting="resetting"
+    :reset-error="resetError"
     @update:required="saveRequired"
     @refresh="refresh"
     @retry="refresh"
     @remind="(_event, member) => sendReminder(member.id)"
-    @reset="(_event, member) => resetMfa(member.id)"
+    @reset="onReset"
   />
 </template>
 ```

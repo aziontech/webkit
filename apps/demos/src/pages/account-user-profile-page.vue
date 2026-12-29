@@ -11,7 +11,7 @@
   } from '../blocks/account-user-profile.user-profile-model'
   import AccountUserProfile from '../blocks/account-user-profile.vue'
   import { useDemoState } from '../lib/demo-state'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
   import { mfaEnabled, notifications, preferences, profile, securityPolicy } from '../lib/profile'
   import { settings } from '../lib/settings'
   import { account } from '../lib/store'
@@ -78,12 +78,18 @@
     toast.success('Password changed.', { closable: true })
   }
 
+  const { loading: disablingMfa, run: runDisableMfa } = useMockSave()
+
   const onMfaChange = (enabled: boolean) => {
-    mfaEnabled.value = enabled
-    toast.success(
-      enabled ? 'Multi-factor authentication is on.' : 'Multi-factor authentication is off.',
-      { closable: true }
-    )
+    if (enabled) {
+      mfaEnabled.value = true
+      toast.success('Multi-factor authentication is on.', { closable: true })
+      return
+    }
+    runDisableMfa(() => {
+      mfaEnabled.value = false
+      toast.success('Multi-factor authentication is off.', { closable: true })
+    })
   }
 </script>
 
@@ -98,6 +104,7 @@
     :years="years"
     :loading="loading"
     :error="error"
+    :disabling-mfa="disablingMfa"
     @retry="run(clear)"
     @save="onSave"
     @upload-avatar="onUploadAvatar"

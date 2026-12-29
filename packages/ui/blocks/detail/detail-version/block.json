@@ -61,7 +61,9 @@
   },
   "files": [
     "sample.ts",
+    "sample-requests.ts",
     "types.ts",
+    "lib/parse-json-object.ts",
     "lib/version-actions.ts",
     "parts/resource-error-state.vue",
     "parts/resource-page-skeleton.vue",

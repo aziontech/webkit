@@ -55,10 +55,14 @@ export interface VersionDetailListState<T> {
   records?: T[]
   /** The records are loading: the table draws skeleton rows. */
   loading?: boolean
-  /** A submit or remove is running: the drawer buttons load. */
+  /** A submit is running: the drawer buttons load. */
   saving?: boolean
-  /** Why the last submit or remove failed; the drawer stays open and shows it. */
+  /** Why the last submit failed; the drawer stays open and shows it. */
   error?: string
+  /** The remove request is in flight: the dialog stays open and Remove spins; when it ends with no `deleteError`, the dialog and the drawer close. */
+  deleting?: boolean
+  /** Why the remove was refused, shown in the dialog, which stays open for another try. */
+  deleteError?: string
 }
 
 /** One file of the version's bucket. */

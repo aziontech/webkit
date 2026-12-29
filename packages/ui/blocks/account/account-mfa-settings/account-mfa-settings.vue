@@ -41,6 +41,10 @@
     loading?: boolean
     /** Why the MFA status could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
+    /** The reset request is in flight: the dialog stays open and Reset MFA spins; when it ends with no `resetError`, the dialog closes. */
+    resetting?: boolean
+    /** Why the reset was refused, shown in the dialog, which stays open for another try. */
+    resetError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: MfaSettingsLabels
   }
@@ -49,6 +53,8 @@
     members: () => [],
     loading: false,
     error: '',
+    resetting: false,
+    resetError: '',
     labels: () => ({})
   })
 
@@ -63,14 +69,7 @@
 
   const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
 
-  const items = ref<MfaSettingsMember[]>([])
-  watch(
-    () => props.members,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  const items = computed<MfaSettingsMember[]>(() => props.members)
 
   const loadFailed = computed(() => Boolean(props.error))
 
@@ -109,6 +108,24 @@
 
   const pending = ref<MfaSettingsMember | null>(null)
   const resetOpen = ref(false)
+  const resetFailure = ref('')
+  const pendingSettled = computed(
+    () =>
+      pending.value !== null &&
+      !items.value.some((item) => item.id === pending.value?.id && item.enabled)
+  )
+
+  watch(resetOpen, (isOpen) => {
+    if (isOpen) resetFailure.value = ''
+  })
+  watch([() => props.resetting, () => props.resetError], ([busy, message], [wasBusy]) => {
+    resetFailure.value = busy || !resetOpen.value ? '' : message
+    if (wasBusy && !busy && !message) resetOpen.value = false
+  })
+  watch(pendingSettled, (settled) => {
+    if (settled) resetOpen.value = false
+  })
+
   const onReset = (_event: Event, id: string) => {
     const member = items.value.find((item) => item.id === id)
     if (!member) return
@@ -121,11 +138,7 @@
   }
   const reset = (event: MouseEvent) => {
     const member = pending.value
-    if (!member) return
-    items.value = items.value.map((item) =>
-      item.id === member.id ? { ...item, enabled: false, method: '', since: null } : item
-    )
-    resetOpen.value = false
+    if (!member || props.resetting) return
     emit('reset', event, member)
   }
 </script>
@@ -220,7 +233,18 @@
       :description="copy.resetDescription(pending?.name ?? '')"
       :confirm-label="copy.resetConfirm"
       size="small"
+      :loading="resetting"
       @confirm="reset"
-    />
+    >
+      <template
+        v-if="resetFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="resetFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>
