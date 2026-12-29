@@ -1,0 +1,212 @@
+<script setup lang="ts">
+  import { computed, provide, ref, useAttrs, useId, watch } from 'vue'
+
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
+  import { cn } from '../../../utils/cn'
+  import Drawer from '../../overlay/drawer/drawer.vue'
+  import DrawerContent from '../../overlay/drawer/drawer-content.vue'
+  import DrawerTitle from '../../overlay/drawer/drawer-title.vue'
+  import { PanelInjectionKey } from '../../overlay/panel/injection-key'
+  import ResizableHandle from '../resizable/resizable-handle/resizable-handle.vue'
+  import { useDockedPanelEntry, useDockedPanelLayout } from './composables/use-docked-panel-entry'
+  import { useDockedPanelEscape } from './composables/use-docked-panel-escape'
+  import { useDockedPanelFocus } from './composables/use-docked-panel-focus'
+  import { useDockedPanelSize } from './composables/use-docked-panel-size'
+  import type { DockedPanelSide, DockedPanelSizes } from './injection-key'
+  import DockedPanelHeader from './parts/docked-panel-header.vue'
+
+  defineOptions({
+    name: 'DockedPanel',
+    inheritAttrs: false
+  })
+
+  export type { DockedPanelSide, DockedPanelSizes }
+
+  export interface DockedPanelProps {
+    /** Heading of the panel; it also names the panel, its controls and its separator. */
+    title: string
+  }
+
+  defineProps<DockedPanelProps>()
+
+  /** Whether the panel is open. Closing hides the content and keeps it mounted. Use with `v-model:open`. */
+  const open = defineModel<boolean>('open', { default: false })
+
+  /** Whether the page reflows beside the panel. False floats it over the page, and a page change closes it. Use with `v-model:pinned`. */
+  const pinned = defineModel<boolean>('pinned', { default: false })
+
+  /** Edge of the layout the panel sits at. Use with `v-model:side`. */
+  const side = defineModel<DockedPanelSide>('side', { default: 'end' })
+
+  /** Length in pixels at each side, held to what the layout can give: the width at `end` (400), the height at `bottom` (360). Use with `v-model:sizes`. */
+  const sizes = defineModel<DockedPanelSizes>('sizes', { default: () => ({}) })
+
+  /** Whether the panel covers the whole layout. A page change ends it. Use with `v-model:full-screen`. */
+  const fullScreen = defineModel<boolean>('fullScreen', { default: false })
+
+  defineSlots<{
+    /** The content, in a column that fills the height under the header. */
+    default(): unknown
+    /** A short mark after the title, such as a Preview tag. */
+    'title-trailing'?(): unknown
+    /** The content's own controls, before the panel's. */
+    'header-actions'?(): unknown
+  }>()
+
+  const attrs = useAttrs()
+  const { t } = useTranslate({ dockedPanel: en.dockedPanel })
+  const uid = useId()
+  const titleId = `${uid}-title`
+
+  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'docked-panel')
+
+  provide(PanelInjectionKey, { testId: testId.value })
+
+  const panelEl = ref<HTMLElement | null>(null)
+  const columnEl = ref<HTMLElement | null>(null)
+  const drawerEl = ref<HTMLElement | null>(null)
+
+  const layout = useDockedPanelLayout()
+  const { docked, mode } = layout
+
+  const size = useDockedPanelSize({
+    docked,
+    side,
+    sizes,
+    columnEl,
+    columnId: `${uid}-column`,
+    testId
+  })
+
+  const { covered, endInset } = useDockedPanelEntry(layout, {
+    open,
+    pinned,
+    side,
+    fullScreen,
+    size: () => size.value
+  })
+
+  const close = () => {
+    open.value = false
+  }
+
+  useDockedPanelEscape({ panelEl, drawerEl, fullScreen, pinned, close })
+  useDockedPanelFocus({ open, panelEl, contentId: () => docked.contentId.value })
+
+  const mounted = ref(open.value)
+  const entering = ref(false)
+  watch(open, (value) => {
+    if (value) mounted.value = true
+    entering.value = value && !pinned.value
+  })
+  watch(side, () => (entering.value = false))
+
+  const box = computed(() => {
+    if (fullScreen.value) return undefined
+    return side.value === 'end'
+      ? { width: `${size.value}px` }
+      : { height: `${size.value}px`, marginInlineEnd: `${endInset.value}px` }
+  })
+
+  const ROOT_CLASS =
+    'flex min-h-0 min-w-0 bg-(--bg-surface) text-(--text-default) outline-none focus-ring-inset ' +
+    'border-(--border-default) data-[side=end]:border-s data-[side=bottom]:border-t data-[state=closed]:hidden data-[side=bottom]:flex-col ' +
+    'data-[side=end]:col-start-3 data-[side=end]:row-span-full data-[side=bottom]:col-start-2 data-[side=bottom]:col-end-3 data-[side=bottom]:row-start-2 ' +
+    'not-data-pinned:absolute not-data-pinned:z-100 not-data-pinned:shadow-(--shadow-2xl) ' +
+    'not-data-pinned:data-[side=end]:inset-y-0 not-data-pinned:data-[side=end]:end-0 ' +
+    'not-data-pinned:data-[side=bottom]:row-span-full not-data-pinned:data-[side=bottom]:inset-x-0 not-data-pinned:data-[side=bottom]:bottom-0 ' +
+    'data-entering:data-[side=end]:animate-slide-in-end data-entering:data-[side=bottom]:animate-fade-in motion-reduce:animate-none ' +
+    'data-full-screen:absolute! data-full-screen:inset-0! data-full-screen:z-101! data-full-screen:col-span-full! data-full-screen:row-span-full! ' +
+    'data-full-screen:border-0! data-full-screen:shadow-none!'
+</script>
+
+<template>
+  <Drawer
+    v-if="mode === 'drawer'"
+    v-model:open="open"
+    side="end"
+    size="medium"
+    :full-screen="fullScreen"
+    :dismissible="!fullScreen"
+    :data-testid="testId"
+  >
+    <DrawerContent :data-testid="`${testId}__drawer`">
+      <div
+        ref="drawerEl"
+        class="flex min-h-0 flex-1 flex-col"
+      >
+        <DockedPanelHeader
+          v-model:pinned="pinned"
+          v-model:side="side"
+          v-model:full-screen="fullScreen"
+          :title="title"
+          :docked="false"
+          :panel-test-id="testId"
+        >
+          <DrawerTitle class="min-w-0 truncate">{{ title }}</DrawerTitle>
+          <slot name="title-trailing" />
+          <template #actions>
+            <slot name="header-actions" />
+          </template>
+        </DockedPanelHeader>
+        <slot />
+      </div>
+    </DrawerContent>
+  </Drawer>
+  <section
+    v-else-if="mode === 'docked' && mounted"
+    ref="panelEl"
+    data-slot="docked-panel"
+    v-bind="$attrs"
+    :role="fullScreen ? 'dialog' : undefined"
+    :aria-modal="fullScreen || undefined"
+    :aria-labelledby="titleId"
+    tabindex="-1"
+    :inert="covered || undefined"
+    :data-testid="testId"
+    :data-state="open ? 'open' : 'closed'"
+    :data-side="side"
+    :data-pinned="pinned || null"
+    :data-full-screen="fullScreen || null"
+    :data-entering="entering || null"
+    :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
+    :style="box"
+    @animationend.self="entering = false"
+  >
+    <ResizableHandle
+      v-if="!fullScreen"
+      :aria-label="t('dockedPanel.resize', { title })"
+      :data-testid="`${testId}__separator`"
+      :data-side="side"
+      class="not-hover:not-focus-visible:not-data-resizing:bg-transparent! data-[side=end]:-me-(--spacing-2xs) data-[side=bottom]:-mb-(--spacing-2xs)"
+    />
+    <div
+      :id="`${uid}-column`"
+      ref="columnEl"
+      class="flex min-h-0 min-w-0 flex-1 flex-col"
+    >
+      <DockedPanelHeader
+        v-model:pinned="pinned"
+        v-model:side="side"
+        v-model:full-screen="fullScreen"
+        :title="title"
+        docked
+        :panel-test-id="testId"
+        @close="close"
+      >
+        <h2
+          :id="titleId"
+          class="m-0 min-w-0 truncate text-title-md text-(--text-default)"
+        >
+          {{ title }}
+        </h2>
+        <slot name="title-trailing" />
+        <template #actions>
+          <slot name="header-actions" />
+        </template>
+      </DockedPanelHeader>
+      <slot />
+    </div>
+  </section>
+</template>

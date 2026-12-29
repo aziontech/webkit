@@ -778,6 +778,16 @@ export const es: Messages = {
     expandNavigation: 'Expandir navegación',
     resizeNavigation: 'Cambiar el tamaño de la navegación'
   },
+  dockedPanel: {
+    close: 'Cerrar {title}',
+    pin: 'Fijar {title}',
+    unpin: 'Dejar de fijar {title}',
+    moveToBottom: 'Mover {title} abajo',
+    moveToSide: 'Mover {title} al lado',
+    fullScreen: 'Mostrar {title} en pantalla completa',
+    exitFullScreen: 'Salir de pantalla completa',
+    resize: 'Redimensionar {title}'
+  },
   docTableOfContents: {
     title: 'En esta página'
   },

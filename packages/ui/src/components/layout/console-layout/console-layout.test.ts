@@ -2153,4 +2153,12 @@ describe('ConsoleLayout', () => {
       await expectNoA11yViolations(container)
     })
   })
+
+  it('keeps docked-panels outside the main landmark', () => {
+    const { getByRole, getByTestId } = render(ConsoleLayout, {
+      slots: { 'docked-panels': () => h('p', { 'data-testid': 'dock' }) }
+    })
+    expect(getByRole('main').contains(getByTestId('dock'))).toBe(false)
+    expect(getByTestId('app-layout').contains(getByTestId('dock'))).toBe(true)
+  })
 })

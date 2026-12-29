@@ -61,6 +61,7 @@ import { docPreviousNext } from './en/doc-previous-next'
 import { docPrompt } from './en/doc-prompt'
 import { docProse } from './en/doc-prose'
 import { docTableOfContents } from './en/doc-table-of-contents'
+import { dockedPanel } from './en/docked-panel'
 import { donutChart } from './en/donut-chart'
 import { drawer } from './en/drawer'
 import { dropdownMenu } from './en/dropdown-menu'
@@ -237,6 +238,7 @@ export {
   docAgentCard,
   docCallout,
   docFrame,
+  dockedPanel,
   docLayout,
   docPageHeader,
   docPager,
@@ -422,6 +424,7 @@ export const en = {
   docCallout,
   docFrame,
   docLayout,
+  dockedPanel,
   docPageHeader,
   docPager,
   docPreviousNext,

@@ -3,11 +3,11 @@ name: console-layout
 category: layout
 structure: composition
 status: implemented
-spec_version: 31
+spec_version: 32
 template: 2
-checksum: 8dc2d20b3e9bf26d8ff348a3747fc2bea1cab0e40ff9bef5a0964c55ae4b01ea
+checksum: 7dec6a7c31d3bb013131e20bcc8affa7854810ce95674b06aef4659b460012b0
 created: 2026-11-12
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # ConsoleLayout — Component Spec
@@ -29,6 +29,7 @@ The console chrome, composed once in the app: `AppLayout` with the navigation ra
 ## Related
 
 - `AppLayout`: the frame this layout fills, owning the compact drawers and the scrolling content region.
+- `DockedPanel`: a companion that outlives the page (an AI chat, live events), in the `docked-panels` slot.
 - `Sidebar`, `SidebarMenu`: the rail and the data-driven navigation tree (`navigation` maps onto its groups).
 - `SearchTrigger`, `Command`: the header search and its palette, which lists every navigation page.
 - `Breadcrumb`: the header trail (`breadcrumbs`), given the header start's free width.
@@ -141,6 +142,7 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches the part;
 | `notifications`     | —                                                               | Flash messages (`Alert`) above the page, kept in view while the page scrolls.                                                                                                                                                                                                                                                                                                                                     |
 | `tools`             | —                                                               | The tools region's body (a `HelpPanel` or the notifications list), opened with `v-model:tools-open`.                                                                                                                                                                                                                                                                                                              |
 | `search`            | `{ query: string }`                                             | Extra `Command.Group`s (recent resources, commands) listed before the navigation pages in the palette.                                                                                                                                                                                                                                                                                                            |
+| `docked-panels`     | —                                                               | One or two [`DockedPanel`](./docked-panel.md)s beside or under everything but the navigation. The slot sits outside the `<main>`, so a page change keeps its content mounted.                                                                                                                                                                                                                                     |
 | `account-menu`      | —                                                               | `DropdownMenu.Group`s of the account menu, opened from the account row or avatar at the foot of the navigation (never from the header); a chosen option is reported by `account-select`.                                                                                                                                                                                                                          |
 
 ## States
@@ -154,6 +156,7 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches the part;
 - Active navigation row: `SidebarMenu`'s `activeKey` opens its drill level or expands its inline row. On mount, rail or drawer render and each change, the rail's scroller centres it (instant jump) unless clear of the `ScrollArea` fade band (a sixth of the rail, at most 64 px, or a larger `scroll-padding`), in both directions; the page never scrolls.
 - Rail header: `sidebar-header` is padded `--spacing-md` on top and sides; the navigation follows at `--layout-group-gap` (not the page boundary kept under the wordmark rule without a switcher) and never overlaps it, so its whole box takes a click. A slot rendering only a false `v-if` leaves a spacer that restores that boundary: the region keeps it as top padding and its first child adds the rest of `--spacing-md`, so server and client agree, and late content (an async component) never shifts (no `:empty`, whose restyle lags a frame).
 - Icon rail (`navigationCollapsible="icon"`): collapsed, the rail keeps the Sidebar's rail width; the wordmark becomes the centred symbol (`Brand` `variant="reduced"`), `sidebar-header` is not rendered, the account row becomes the avatar (opening `account-menu` toward the inline end, the account name in a `Tooltip`; plain without a menu), and `sidebar-secondary` gets `rail: true`. Motion and rows are the Sidebar's and `SidebarMenu`'s.
+- Narrow beside a docked panel: while a pinned `DockedPanel` at the inline end leaves the layout under 1024 px, the navigation collapses to the icon bar (`activityBar`) or to the icon rail. The reader may open it, and it collapses again on the next page change; `navigation-open` keeps the reader's own choice and comes back when there is room.
 - Activity bar (`activityBar`): two full-height bars. The icon bar (rail width, inline-end rule, never collapses) holds the symbol (`Brand` `variant="reduced"`, orange on a 32px `--bg-contrast` tile, avatar radius) in a header-tall zone, one 32px button per group (`icon`, `label` in a `Tooltip`; 44px on touch), at its foot the `pinned` groups (Settings, apart from the products) and the avatar opening `account-menu` inline-end. The `Sidebar` beside it (`AppLayout`'s `navigation` region; the header spans the content column and starts with the sidebar toggle; none while compact) shows `sidebar-header`, the open group's rows under its `label` (no title row), then each of its `groups` under its heading (Settings: Account, Organization); a group with neither renders `activity-panel`. `sidebar-secondary` renders above the account (`rail: true`, always; Plan usage lives only there) and at the sidebar's foot (`rail: false`, dropped when empty); the sidebar has no brand, account or collapse control. Only it collapses (`collapsible="column"`; `navigationCollapsible` ignored), to zero width, content fading, from the toggle (a ghost `IconButton`, `az-panel-left`, its glyph on the content's edge, `Collapse sidebar` / `Expand sidebar` in a `Tooltip`, always at that place, open or closed), ⌘B / Ctrl B, the open group's button or an edge drag past the minimum (follows the pointer); any group's button reopens it on that group, as does pulling, pressing or `ArrowRight` on the edge separator. No hover menus or edge preview. The selected button has `data-selected` always and `aria-pressed="true"` while open; `aria-controls` names the sidebar's body; the toggle has `aria-expanded` and `aria-controls`; collapsed, the sidebar is `inert`. Defaults: `id` `group-<index>`, `icon` the grid glyph.
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the page body owns its states).
 

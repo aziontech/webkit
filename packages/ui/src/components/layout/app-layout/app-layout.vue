@@ -13,6 +13,7 @@
   import DrawerContent from '../../overlay/drawer/drawer-content.vue'
   import DrawerTitle from '../../overlay/drawer/drawer-title.vue'
   import PanelHeader from '../../overlay/panel/panel-header.vue'
+  import { useDockedPanels } from '../docked-panel/composables/use-docked-panels'
   import { useAppLayoutStorage } from './composables/use-app-layout-storage'
   import { useRegionFocus } from './composables/use-region-focus'
   import { useScrollRegionTabStop } from './composables/use-scroll-region-tab-stop'
@@ -90,6 +91,8 @@
     tools?(): unknown
     /** The split panel's body. */
     'split-panel'?(): unknown
+    /** One or two DockedPanels, outside the page: pinned beside or under it, or floating over it. */
+    'docked-panels'?(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -108,10 +111,11 @@
   }
   const dir = useDirection(rootEl)
 
-  const width = ref(0)
+  const { docked, covered } = useDockedPanels()
+  const { width, height } = docked
   const rowWidth = ref(0)
-  const height = ref(0)
   const compact = computed(() => width.value > 0 && width.value < props.compactBelow)
+  watch(compact, (value) => (docked.compact.value = value), { flush: 'sync' })
 
   let frame = 0
   const measure = (apply: () => void) => {
@@ -217,6 +221,7 @@
 
   onMounted(() => {
     width.value = rootEl.value?.offsetWidth ?? 0
+    height.value = rootEl.value?.offsetHeight ?? 0
   })
 
   useAppLayoutStorage(() => props.storageKey, navigationOpen, toolsOpen, splitPosition, splitSize)
@@ -227,6 +232,7 @@
   const splitTitleId = `${uid}-split-title`
   const splitId = `${uid}-split`
   const contentId = `${uid}-content`
+  docked.contentId.value = contentId
 
   useRegionFocus({ toolsOpen, splitOpen, position, toolsTitleId, splitId, contentId })
 
@@ -261,7 +267,7 @@
     :data-tools="toolsOpen && hasTools() ? 'open' : 'closed'"
     :data-split-panel="showSplit() ? 'open' : 'closed'"
     :data-split-panel-position="position"
-    class="@container/app-layout relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-(--bg-canvas)"
+    class="@container/app-layout relative grid h-full min-h-0 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-(--bg-canvas)"
   >
     <SkipLink
       :href="`#${contentId}`"
@@ -271,7 +277,8 @@
       v-if="showNavigation()"
       :data-testid="`${testId}__navigation`"
       :data-compact-below="compactBelow"
-      class="flex h-full min-h-0 shrink-0 data-[compact-below=768]:@max-3xl/app-layout:hidden"
+      :inert="covered || undefined"
+      class="col-start-1 row-span-full flex min-h-0 data-[compact-below=768]:@max-3xl/app-layout:hidden"
     >
       <slot
         name="navigation"
@@ -280,7 +287,10 @@
       />
     </div>
 
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div
+      :inert="covered || undefined"
+      class="col-start-2 row-start-1 flex min-h-0 min-w-0 flex-col"
+    >
       <slot
         name="header"
         :compact="compact"
@@ -384,6 +394,8 @@
         </section>
       </div>
     </div>
+
+    <slot name="docked-panels" />
 
     <Drawer
       v-if="hasNavigation() && compact"

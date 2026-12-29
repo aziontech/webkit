@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide, proxyRefs, ref, shallowRef, useAttrs, useId, watch } from 'vue'
+  import { computed, provide, proxyRefs, ref, useAttrs, useId, watch } from 'vue'
 
   import {
     type AppNavGroup,
@@ -28,12 +28,10 @@
   import type { SidebarCollapsible } from '../sidebar/sidebar.vue'
   import { useConsoleLayoutActivity } from './composables/use-console-layout-activity'
   import { useConsoleLayoutNavAudit } from './composables/use-console-layout-nav-audit'
+  import { useConsoleLayoutRail } from './composables/use-console-layout-rail'
   import { useConsoleLayoutSections } from './composables/use-console-layout-sections'
-  import {
-    ConsoleLayoutInjectionKey,
-    type ConsoleLayoutTrail,
-    ConsoleLayoutTrailsInjectionKey
-  } from './injection-key'
+  import { useConsoleLayoutTrails } from './composables/use-console-layout-trails'
+  import { ConsoleLayoutInjectionKey } from './injection-key'
   import { dev } from './lib/dev'
   import { createLayoutContext } from './lib/layout-context'
   import ConsoleLayoutActivityNavigation from './parts/console-layout-activity-navigation.vue'
@@ -155,22 +153,15 @@
     search(props: { query: string }): unknown
     /** Groups of the account menu. */
     'account-menu'(): unknown
+    /** One or two DockedPanels beside or under the page; the slot sits outside the main landmark, so a page change keeps them mounted. */
+    'docked-panels'(): unknown
   }>()
 
   const toolsId = `${useId()}-tools`
 
   provide(ConsoleLayoutInjectionKey, createLayoutContext(searchOpen, toolsOpen, toolsId))
 
-  const trails = shallowRef<ConsoleLayoutTrail[]>([])
-
-  provide(ConsoleLayoutTrailsInjectionKey, {
-    add: (trail) => {
-      trails.value = [...trails.value.filter((entry) => entry !== trail), trail]
-    },
-    remove: (trail) => {
-      trails.value = trails.value.filter((entry) => entry !== trail)
-    }
-  })
+  const pageTrail = useConsoleLayoutTrails()
 
   const attrs = useAttrs()
   const { t } = useTranslate({ consoleLayout: en.consoleLayout })
@@ -183,12 +174,15 @@
   const mainEl = ref<globalThis.HTMLElement | null>(null)
 
   const NAV_VALUE = 'console-layout:nav:'
+  const COMPACT_BELOW = 1024
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'console-layout')
 
   const appNavigation = useAppNavigation()
   useRouterLinks()
   const { currentPath, currentPage, hrefOf, follow } = appNavigation
+
+  const { railOpen, narrow } = useConsoleLayoutRail(navigationOpen, currentPage, COMPACT_BELOW)
 
   const appMenu = proxyRefs(
     useAppNavigationMenu(appNavigation, {
@@ -216,7 +210,7 @@
       currentId: () => appMenu.currentId,
       activityBar: () => props.activityBar,
       activityKey,
-      navigationOpen
+      navigationOpen: railOpen
     })
 
   const sections = useConsoleLayoutSections({
@@ -227,8 +221,6 @@
     activityBar: () => props.activityBar,
     menuPath
   })
-
-  const pageTrail = computed(() => trails.value[trails.value.length - 1] ?? null)
 
   const pageKey = ref(0)
 
@@ -288,7 +280,7 @@
   >
     <AppLayout
       v-model:tools-open="toolsOpen"
-      :compact-below="1024"
+      :compact-below="COMPACT_BELOW"
       :navigation-aria-label="ariaLabel || t('consoleLayout.navigation')"
       :tools-label="toolsLabel"
     >
@@ -298,7 +290,7 @@
           :drawer="drawer"
           :activities="activities"
           :selected-key="selectedActivity?.id ?? ''"
-          :open="drawer || navigationOpen"
+          :open="drawer || railOpen"
           :panel-id="activityPanelId"
           :show-brand="!drawer || Boolean(pageTrail?.hasControl())"
           :home="home"
@@ -326,13 +318,13 @@
           <ConsoleLayoutSidebar
             :ref="() => (navDrawer.close = closeNavigation)"
             v-model:width="railWidth"
-            v-model:open="navigationOpen"
+            v-model:open="railOpen"
             :path="sections.pathOf(drawer)"
             @update:path="(path: string[]) => sections.setPath(drawer, path)"
             v-model:open-keys="menuExpanded"
             :drawer="drawer"
             :activity-bar="activityBar && !drawer"
-            :collapsible="activityBar ? 'column' : navigationCollapsible"
+            :collapsible="activityBar ? 'column' : narrow ? 'icon' : navigationCollapsible"
             :show-brand="(!activityBar || drawer) && (!drawer || Boolean(pageTrail?.hasControl()))"
             :home="home"
             :navigation-label="ariaLabel || t('consoleLayout.navigation')"
@@ -398,7 +390,7 @@
                 :layout-test-id="testId"
                 :sidebar-toggle="activityBar"
                 :sidebar-panel-id="activityPanelId"
-                v-model:sidebar-open="navigationOpen"
+                v-model:sidebar-open="railOpen"
                 @open-navigation="sections.openAtCurrent(openNavigation)"
               >
                 <template #header-leading>
@@ -459,6 +451,10 @@
       >
         <slot />
       </main>
+
+      <template #docked-panels>
+        <slot name="docked-panels" />
+      </template>
     </AppLayout>
 
     <ConsoleLayoutPalette

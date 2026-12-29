@@ -3,9 +3,9 @@ name: app-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: 7495f0d0462e8918e60d573a1ac57e9f8ba27f8905effe183e37862e80c8c00f
+checksum: d49b18fc64be7d890f320e15ef1a968fcffb8f53d51ad20336d1fed7b5e887a5
 created: 2026-11-11
 last_updated: 2026-12-29
 ---
@@ -41,6 +41,7 @@ keeps its own `Sidebar`, `AppHeader` and page content and only hands the frame t
 - `sidebar`: the navigation rail that goes in the `navigation` slot; it owns its own width, resize and collapse.
 - `app-header`: the bar that goes in the `header` slot.
 - `help-panel`: the content of the tools region.
+- `docked-panel`: what goes in the `docked-panels` slot, a companion that outlives the page.
 - `drawer`: what the navigation and tools regions become below `compactBelow`.
 - `resizable`: a split between panes inside a page, without the shell.
 - `alert`: the flash messages composed into the `notifications` slot.
@@ -52,6 +53,7 @@ keeps its own `Sidebar`, `AppHeader` and page content and only hands the frame t
 - Put the control that opens the navigation drawer in the header, and show it only when the header scope's `compact` is true.
 - Put a help button in the header that calls `toggleTools`; the tools region carries its own close button. In the console, `ConsoleLayout` wraps this layout and a page opens its own help from `ConsoleLayout.ToolsTrigger`, the `Info` link after the page title.
 - Use the split panel for the selected item of a collection. Close it when the selection clears.
+- Put a companion that must survive a page change (an AI chat, live events) in `docked-panels` as a `DockedPanel`; the split panel belongs to the page and closes with it.
 - Pass `storageKey` when the reader's choices (split panel size and position, navigation and tools open) should survive a reload.
 - Flash notifications belong in the `notifications` slot, one `Alert` per message, dismissible. Use toasts for results of actions that finish in the background.
 - Give the page body the page's side inset (`layout-boundary`, or `px-(--layout-boundary-inline)` on the `<main>`), so it starts on the same edge as the notifications, the breadcrumbs and the header.
@@ -161,6 +163,7 @@ The only events are the `update:*` of the models above.
 | `breadcrumbs`      | —                                                                                                         | Breadcrumbs above the content, inside the scroll area; the page body fills the height left under them.                                                                                                                                                                         |
 | `tools`            | —                                                                                                         | The tools region's body, usually a `HelpPanel`.                                                                                                                                                                                                                                |
 | `split-panel`      | —                                                                                                         | The split panel's body.                                                                                                                                                                                                                                                        |
+| `docked-panels`    | —                                                                                                         | One or two `DockedPanel`s, outside the page: at the inline end over the full height, or at the bottom under the header, the content, the tools and the split panel. Pinned, they take their size from the layout; floating, they sit over it.                                  |
 
 ## States
 
@@ -170,6 +173,7 @@ The only events are the `update:*` of the models above.
 - `data-split-panel-position` on the root: `bottom` | `side` (always `bottom` while compact).
 - `data-resizing` on the split separator while it is dragged.
 - Fill: while the body holds an element with `data-layout-fill`, the body is a `flex flex-col min-h-0` item of the content region, so a page that fills (a chat, an editor) gets the exact height under the header and scrolls inside itself instead of scrolling the content region.
+- Docked panels: a `DockedPanel` in full screen makes the navigation and the page column `inert`.
 - First render (server and client) is the wide layout; the compact layout applies after mount, once the layout has measured itself.
 
 ## Motion & Animations

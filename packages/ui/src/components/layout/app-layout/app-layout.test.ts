@@ -498,4 +498,12 @@ describe('AppLayout', () => {
       expect(separator.getAttribute('aria-valuenow')).toBe('316')
     })
   })
+
+  it('renders docked-panels outside the page column, on every width', () => {
+    const { getByTestId } = render(AppLayout, {
+      slots: { default: () => h('main'), 'docked-panels': () => h('p', { 'data-testid': 'dock' }) }
+    })
+    expect(getByTestId('dock').parentElement).toBe(getByTestId('app-layout'))
+    expect(getByTestId('app-layout__content').contains(getByTestId('dock'))).toBe(false)
+  })
 })

@@ -1509,6 +1509,10 @@
       "types": "./types/components/layout/spacer/spacer.vue.d.ts",
       "default": "./src/components/layout/spacer/spacer.vue"
     },
+    "./docked-panel": {
+      "types": "./types/components/layout/docked-panel/docked-panel.vue.d.ts",
+      "default": "./src/components/layout/docked-panel/docked-panel.vue"
+    },
     "./app-layout": {
       "types": "./types/components/layout/app-layout/app-layout.vue.d.ts",
       "default": "./src/components/layout/app-layout/app-layout.vue"
@@ -3933,6 +3937,9 @@
       ],
       "spacer": [
         "./types/components/layout/spacer/spacer.vue.d.ts"
+      ],
+      "docked-panel": [
+        "./types/components/layout/docked-panel/docked-panel.vue.d.ts"
       ],
       "app-layout": [
         "./types/components/layout/app-layout/app-layout.vue.d.ts"

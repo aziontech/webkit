@@ -778,6 +778,16 @@ export const ptBR: Messages = {
     expandNavigation: 'Expandir navegação',
     resizeNavigation: 'Redimensionar navegação'
   },
+  dockedPanel: {
+    close: 'Fechar {title}',
+    pin: 'Fixar {title}',
+    unpin: 'Desafixar {title}',
+    moveToBottom: 'Mover {title} para baixo',
+    moveToSide: 'Mover {title} para o lado',
+    fullScreen: 'Mostrar {title} em tela cheia',
+    exitFullScreen: 'Sair da tela cheia',
+    resize: 'Redimensionar {title}'
+  },
   docTableOfContents: {
     title: 'Nesta página'
   },

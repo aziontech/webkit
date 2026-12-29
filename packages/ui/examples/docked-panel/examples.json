@@ -1,0 +1,35 @@
+{
+  "component": "docked-panel",
+  "title": "Components/Layout/DockedPanel",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use for a companion the reader opens from the header and keeps while moving between pages: it floats over the page and offers to pin it, move it to the bottom or show it in full screen. The content stays mounted when the panel closes.",
+      "file": "default.vue"
+    },
+    {
+      "name": "FullScreen",
+      "group": "States",
+      "summary": "Use `v-model:full-screen` to open the panel over the whole layout; the page behind waits and Escape brings the panel back to its place.",
+      "file": "full-screen.vue"
+    },
+    {
+      "name": "Pinned",
+      "group": "Layout",
+      "summary": "Use when the reader chose to keep the panel: bind `v-model:pinned` and store it. The page reflows beside the panel, and a page change leaves it open.",
+      "file": "pinned.vue"
+    },
+    {
+      "name": "Bottom",
+      "group": "Layout",
+      "summary": "Use `side=\"bottom\"` for wide content such as events or a terminal; the reader may move it to the side from its header.",
+      "file": "bottom.vue"
+    },
+    {
+      "name": "TwoPanels",
+      "group": "Compositions",
+      "summary": "Use for two companions at once, one per side: the panel at the side keeps the full height and the one at the bottom ends where it starts.",
+      "file": "two-panels.vue"
+    }
+  ]
+}
