@@ -13,6 +13,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
+  import { LazyHandleMenu } from '../../navigation/dropdown-menu/lib/lazy-handle-menu'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
   import ScrollArea from '../scroll-area/scroll-area.vue'
   import { useSidebarClasses } from './composables/use-sidebar-classes'
@@ -22,6 +23,7 @@
   import { useSidebarMode } from './composables/use-sidebar-mode'
   import { SIDEBAR_ICON_RAIL_TOKEN, useSidebarRail } from './composables/use-sidebar-rail'
   import { useSidebarRailMotion } from './composables/use-sidebar-rail-motion'
+  import { useSidebarResizeMenu } from './composables/use-sidebar-resize-menu'
   import { useSidebarSettled } from './composables/use-sidebar-settled'
   import { useSidebarStyle } from './composables/use-sidebar-style'
   import { SidebarInjectionKey } from './injection-key'
@@ -175,6 +177,7 @@
 
   const handleEl = ref<globalThis.HTMLElement | null>(null)
   const expandHandleEl = ref<globalThis.HTMLElement | null>(null)
+  const resizeMenu = useSidebarResizeMenu({ ...railApi, collapsed, expandFromRail })
   const keyShortcuts = useSidebarKeys(
     handleEl,
     expandHandleEl,
@@ -182,7 +185,8 @@
     collapsed,
     dir,
     nudge,
-    expandFromRail
+    expandFromRail,
+    resizeMenu.onClick
   )
 
   const collapseEl = shallowRef<ComponentPublicInstance | null>(null)
@@ -349,9 +353,18 @@
       ref="handleEl"
       :data-testid="`${testId}__handle`"
       class="group absolute inset-y-0 end-0 z-10 w-(--spacing-xs) cursor-col-resize touch-none outline-none focus-ring-inset"
-      @pointerdown="startResize"
+      @pointerdown="resizeMenu.onPointerdown"
     >
       <span :class="RESIZE_INDICATOR_CLASS" />
+      <LazyHandleMenu
+        v-if="resizeMenu.menu.used.value"
+        :menu="resizeMenu.menu"
+        :items="resizeMenu.items.value"
+        :aria-label="labels.resize"
+        :pixels="valueNow"
+        :test-id="`${testId}__resize-menu`"
+        @select="(_event, action) => resizeMenu.step(action)"
+      />
     </div>
   </nav>
 

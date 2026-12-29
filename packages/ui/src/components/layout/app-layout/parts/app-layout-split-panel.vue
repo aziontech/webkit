@@ -1,9 +1,15 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed, ref, shallowRef } from 'vue'
 
+  import {
+    type HandleMenuItem,
+    useHandleMenu,
+    useHandleMenuTrigger
+  } from '../../../../composables/use-handle-menu'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
+  import { LazyHandleMenu } from '../../../navigation/dropdown-menu/lib/lazy-handle-menu'
   import { useScrollRegionTabStop } from '../composables/use-scroll-region-tab-stop'
 
   defineOptions({ name: 'AppLayoutSplitPanel' })
@@ -33,11 +39,13 @@
     separatorRef: (el: unknown) => void
   }
 
-  defineProps<Props>()
+  const props = defineProps<Props>()
 
   const emit = defineEmits<{
     /** The separator was pressed to start a resize. */
     resize: [event: PointerEvent]
+    /** A step of the separator's menu was picked, in pixels. */
+    step: [delta: number]
     /** The position toggle was pressed. */
     'toggle-position': [event: MouseEvent]
     /** The close control was pressed. */
@@ -50,6 +58,26 @@
   }>()
 
   const { t } = useTranslate({ appLayout: en.appLayout })
+  const menu = useHandleMenu()
+  const handleEl = shallowRef<HTMLElement | null>(null)
+  const setHandle = (el: unknown): void => {
+    handleEl.value = el instanceof HTMLElement ? el : null
+    props.separatorRef(el)
+  }
+  useHandleMenuTrigger(handleEl, (event) => menu.onClick(event))
+
+  const STEP = 48
+
+  const menuItems = computed<HandleMenuItem[]>(() => [
+    { value: props.side ? 'wider' : 'taller', disabled: props.size >= props.maxSize },
+    { value: props.side ? 'narrower' : 'shorter', disabled: props.size <= props.minSize }
+  ])
+
+  const onPointerdown = (event: PointerEvent): void => {
+    menu.onPointerdown(event)
+    emit('resize', event)
+  }
+
   const bodyEl = ref<globalThis.HTMLElement | null>(null)
   const tabStop = useScrollRegionTabStop(bodyEl)
 
@@ -81,7 +109,7 @@
     :style="side ? { width: `${size}px` } : { height: `${size}px` }"
   >
     <div
-      :ref="separatorRef"
+      :ref="setHandle"
       role="separator"
       tabindex="0"
       :aria-orientation="side ? 'vertical' : 'horizontal'"
@@ -93,7 +121,18 @@
       :data-testid="`${layoutTestId}__split-separator`"
       :data-resizing="resizing || null"
       :class="side ? SEPARATOR_COLUMN_CLASS : SEPARATOR_ROW_CLASS"
-      @pointerdown="emit('resize', $event)"
+      @pointerdown="onPointerdown"
+    />
+    <LazyHandleMenu
+      v-if="menu.used.value"
+      :menu="menu"
+      :items="menuItems"
+      :aria-label="t('appLayout.resizeSplitPanel')"
+      :pixels="size"
+      :test-id="`${layoutTestId}__split-menu`"
+      @select="
+        (_event, action) => emit('step', action === 'wider' || action === 'taller' ? STEP : -STEP)
+      "
     />
     <div
       class="flex h-(--height-bar-lg) shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) pointer-coarse:gap-(--spacing-md)"

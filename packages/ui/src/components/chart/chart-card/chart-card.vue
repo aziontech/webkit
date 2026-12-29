@@ -39,11 +39,14 @@
   })
 
   const emit = defineEmits<{
-    move: [event: globalThis.KeyboardEvent, direction: ChartCardMoveDirection]
+    move: [
+      event: globalThis.MouseEvent | globalThis.KeyboardEvent,
+      direction: ChartCardMoveDirection
+    ]
     'drag-start': [event: globalThis.DragEvent]
     'drag-end': [event: globalThis.DragEvent]
     'resize-start': [event: globalThis.PointerEvent]
-    'resize-end': [event: globalThis.PointerEvent | globalThis.KeyboardEvent]
+    'resize-end': [event: globalThis.MouseEvent | globalThis.KeyboardEvent]
   }>()
 
   const span = defineModel<number>('span', { default: 6 })
@@ -164,6 +167,12 @@
     move: (event, direction) => {
       boardItem?.move(event, direction)
       emit('move', event, direction)
+    },
+    canMove: (direction) => {
+      if (boardItem) return boardItem.canMove(direction)
+      const card = rootEl.value
+      const back = direction === 'up' || direction === 'left'
+      return Boolean(back ? card?.previousElementSibling : card?.nextElementSibling)
     },
     measure: boardItem?.measure ?? measure,
     setSpan: boardItem?.setSpan ?? setSpan,

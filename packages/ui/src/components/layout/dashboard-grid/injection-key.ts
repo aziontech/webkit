@@ -25,13 +25,18 @@ export interface DashboardGridContext {
   draggingId: Readonly<Ref<string | null>>
   entry: (id: string) => DashboardGridLayoutItem | undefined
   registerLabel: (id: string, label: () => string) => () => void
-  move: (event: KeyboardEvent, id: string, direction: DashboardGridMoveDirection) => void
+  move: (
+    event: MouseEvent | KeyboardEvent,
+    id: string,
+    direction: DashboardGridMoveDirection
+  ) => void
+  canMove: (id: string, direction: DashboardGridMoveDirection) => boolean
   startDrag: (id: string) => void
   endDrag: () => void
   drop: (event: DragEvent, targetId: string) => void
   setSpan: (id: string, next: number) => void
   setHeight: (id: string, next: number | undefined) => void
-  announceResize: (event: PointerEvent | KeyboardEvent, id: string) => void
+  announceResize: (event: MouseEvent | KeyboardEvent, id: string) => void
 }
 
 export interface DashboardGridItemContext {
@@ -43,14 +48,15 @@ export interface DashboardGridItemContext {
   maxSpan: Readonly<Ref<number>>
   minHeight: Readonly<Ref<number>>
   maxHeight: Readonly<Ref<number>>
-  move: (event: KeyboardEvent, direction: DashboardGridMoveDirection) => void
+  move: (event: MouseEvent | KeyboardEvent, direction: DashboardGridMoveDirection) => void
+  canMove: (direction: DashboardGridMoveDirection) => boolean
   dragStart: (event: DragEvent) => void
   dragEnd: (event: DragEvent) => void
   measure: () => DashboardGridMeasure
   setSpan: (next: number) => void
   setHeight: (next: number | undefined) => void
   startResize: () => void
-  endResize: (event: PointerEvent | KeyboardEvent) => void
+  endResize: (event: MouseEvent | KeyboardEvent) => void
 }
 
 export const DashboardGridInjectionKey: InjectionKey<DashboardGridContext> = Symbol('DashboardGrid')

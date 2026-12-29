@@ -14,6 +14,7 @@
   import FlowDiagramItem from '../flow-diagram-item/flow-diagram-item.vue'
   import { TYPE_ICONS } from '../lib/type-icons'
   import type { FlowDiagramNodeData } from '../types'
+  import FlowDiagramMoveButton from './flow-diagram-move-button.vue'
 
   defineOptions({ name: 'FlowDiagramCard' })
 
@@ -56,10 +57,8 @@
     offset.value ? { translate: `${offset.value.x}px ${offset.value.y}px` } : undefined
   )
   const name = computed(() => props.node.title || kind.value || props.node.id)
-  const { moving, onPointerdown, onPointermove, onPointerup, onKeydown } = useFlowDiagramNodeMove(
-    () => props.node.id,
-    map
-  )
+  const { moving, onPointerdown, onPointermove, onPointerup, onKeydown, step } =
+    useFlowDiagramNodeMove(() => props.node.id, map)
 
   const SELECT_BLOCKERS =
     'a, button, input, select, textarea, [role="menuitem"], [data-slot="flow-diagram-title-actions"], [data-slot="flow-diagram-move"]'
@@ -117,13 +116,6 @@
     '[&_[data-slot=icon-button][data-variant=outline]]:bg-transparent! [&_[data-slot=icon-button][data-variant=ghost]]:bg-transparent! ' +
     '[&_[data-slot=icon-button]]:focus-visible:ring-inset [&_[data-slot=icon-button]]:focus-visible:ring-offset-0'
 
-  const MOVE_CLASS =
-    'absolute start-1/2 top-0 z-1 flex h-(--size-4) w-(--size-8) -translate-1/2 cursor-grab touch-none items-center justify-center rounded-full border ' +
-    'border-solid border-(--border-default) bg-(--bg-surface-raised) text-(--text-muted) outline-none ' +
-    'opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/node:opacity-100 ' +
-    'focus-visible:opacity-100 focus-ring ' +
-    'pointer-coarse:opacity-100 hover:text-(--text-default) rtl:translate-x-1/2'
-
   const ICON_TILE_CLASS =
     'flex size-(--size-6) shrink-0 items-center justify-center rounded-(--shape-control) border border-solid border-(--border-default) ' +
     'bg-(--bg-surface) group-data-[faded]/node:border-(--border-muted)'
@@ -180,26 +172,13 @@
     @pointerup="onCardPointerup"
     @pointercancel="onCardPointercancel"
   >
-    <button
+    <FlowDiagramMoveButton
       v-if="movable"
-      type="button"
-      data-slot="flow-diagram-move"
-      :aria-label="t('flowDiagram.move', { name })"
-      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
-      :data-testid="`${testId}__move`"
-      :class="MOVE_CLASS"
+      :name="name"
+      :test-id="testId"
       @keydown="onKeydown"
-    >
-      <span
-        data-slot="touch-target"
-        aria-hidden="true"
-        class="absolute top-1/2 start-1/2 hidden size-11 -translate-1/2 pointer-coarse:block"
-      />
-      <i
-        class="az az-move text-body-xs leading-none"
-        aria-hidden="true"
-      />
-    </button>
+      @step="step"
+    />
     <div data-slot="flow-diagram-anchor">
       <div
         v-if="header"

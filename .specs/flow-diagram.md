@@ -3,11 +3,11 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 23
+spec_version: 24
 template: 2
-checksum: cf5c66efd1b7ad5330134ca9841d4fffb1e9c79f4f495c88f75ab630ba34a81a
+checksum: 01821a3584a7c0d5f8eca4deac4da8e2d528bf0d7fcaa856ebaed073bc34695d
 created: 2026-06-25
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # FlowDiagram — Component Spec
@@ -186,7 +186,7 @@ The bind events live on the `flow-diagram-bind` companion.
 - Touch target: a node title keeps its 24 px hit area (44 px on a coarse pointer) when the diagram is drawn smaller; the area grows by the zoom, down to 60% (`--flow-diagram-tap-zoom`).
 - A node title is a toggle button (`aria-pressed`) that selects the node and lights its path, or a link when the node has `href`; Escape clears the selection. A group toggle is an `IconButton` with `aria-expanded`, named Show or Hide plus the group title.
 - `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows (and in the server markup until measured), and with `show-controls` whenever it can zoom. Focused in the graph, the arrow keys pan it 40 px a press, `+`, `-` and `0` zoom around the centre, Shift + 1 fits and Shift + 2 zooms to the selection (in `aria-keyshortcuts` on Fit the diagram and Zoom to the selected node). With `movable`, Control or Command and Z undoes the last move and adding Shift, or Control and Y, redoes it, anywhere in the canvas but a text field; it obeys the `ConfigProvider` `keyboardShortcuts` switch, and Undo carries `aria-keyshortcuts` only while shortcuts are on. The minimap is `aria-hidden` (it repeats the canvas the keys move). Shift + F10 or the Context Menu key opens the diagram menu for the focused node or the canvas, which follows the `ContextMenu` keyboard map (arrows move, `Enter` picks, `Escape` closes and returns focus).
-- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still pans the canvas. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 16 px, Shift + arrow 64 px (on the grid while Snap to the grid is on), Escape cancels a drag (WCAG 2.5.7). Its touch target is 44 px on a coarse pointer.
+- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still pans the canvas. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 16 px, Shift + arrow 64 px (on the grid while Snap to the grid is on), Escape cancels a drag. A click on it opens the [handle menu](./dropdown-menu.md) (`<testid>__move-menu`) with Move up, Move down, Move left and Move right, 64 px a click, and the menu stays open (WCAG 2.5.7); undo and Put back answer these moves too. Tests: `src/test/drag-by-click.test.ts`. Its touch target is 44 px on a coarse pointer.
 - Fading is by colour, never opacity, so every text keeps WCAG AA and APCA contrast: a faded node or edge label (text, figures, step badge) takes a `--border-muted` border and `--text-muted` text (no severity colour on the label), a faded node icon goes to half strength and a faded step badge sits on `--bg-surface-raised`. Faded connectors and ports drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Internationalization

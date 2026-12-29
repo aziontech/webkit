@@ -3,14 +3,14 @@ name: sidebar
 category: layout
 structure: composition
 status: implemented
-spec_version: 21
+spec_version: 22
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: bf347bb38e24f726fa8ab449832ad1ec774b72c8c0a4bd257d75f077c2ffa9a4
+checksum: 087eebc6f8a7d7202046337a919869db8cd3e23f0aaefaf08db7a94dda326841
 created: 2026-05-22
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Sidebar — Component Spec
@@ -460,6 +460,8 @@ canvas the tokens fall back to.
   `ArrowRight` from the collapsed splitter restores. That splitter also restores on a click, so the
   edge is never drag-only; on an icon rail a click on the handle expands, and a press that moves
   under 3px is a click, not a drag.
+- Single clicks (WCAG 2.5.7): on an open rail a click or `Space` on the drag handle opens a [menu](./dropdown-menu.md)
+  with Wider, Narrower (48 px) and Collapse. A double-click still collapses.
 - **Focus follows the rail**: when a collapse makes the focused control `inert`, or an expand removes
   it, focus moves to its counterpart (`useSidebarFocus`): from the collapse trigger or a row to the
   expand button, from the drag handle to the collapsed splitter, and back. In column mode it moves to

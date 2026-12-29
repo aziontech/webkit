@@ -193,6 +193,16 @@ describe('AppLayout', () => {
     expect(getByRole('region', { name: 'Workloads help' })).toBeTruthy()
   })
 
+  it('steps a bottom split panel from the menu Space opens on its separator', async () => {
+    const view = render(layout({ splitPanelOpen: true, splitPanelSize: 240 }))
+    const separator = view.getByRole('separator', { name: 'Resize panel' })
+    await fireEvent.keyDown(separator, { key: ' ' })
+    await fireEvent.click(await view.findByRole('menuitem', { name: 'Taller' }))
+    expect(Number(separator.getAttribute('aria-valuenow'))).toBeGreaterThan(240)
+    await fireEvent.click(view.getByRole('menuitem', { name: 'Shorter' }))
+    expect(separator.getAttribute('aria-valuenow')).toBe('240')
+  })
+
   it('resizes a bottom split panel from the keyboard', async () => {
     const { getByRole, getByTestId } = render(
       layout({ splitPanelOpen: true, splitPanelTitle: 'web-app-prod', splitPanelSize: 240 })

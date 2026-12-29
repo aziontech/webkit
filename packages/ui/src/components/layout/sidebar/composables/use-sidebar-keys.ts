@@ -19,7 +19,8 @@ export function useSidebarKeys(
   collapsed: WritableComputedRef<boolean>,
   dir: Readonly<Ref<Direction>>,
   nudge: (delta: number) => void,
-  tapToExpand: () => void
+  tapToExpand: () => void,
+  onHandleClick: (event: MouseEvent | KeyboardEvent) => void
 ): ComputedRef<string | undefined> {
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const shortcutActive = computed(() => shortcutsEnabled.value && shortcut())
@@ -45,8 +46,11 @@ export function useSidebarKeys(
     event.preventDefault()
   }
 
-  useElementListener(handleEl, 'keydown', (event: globalThis.KeyboardEvent) => onHandleKey(event))
-  useElementListener(handleEl, 'click', tapToExpand)
+  useElementListener(handleEl, 'keydown', (event: globalThis.KeyboardEvent) => {
+    if (event.key === ' ') onHandleClick(event)
+    else onHandleKey(event)
+  })
+  useElementListener(handleEl, 'click', onHandleClick)
   useElementListener(handleEl, 'dblclick', () => {
     collapsed.value = true
   })

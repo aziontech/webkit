@@ -3,11 +3,11 @@ name: dashboard-grid
 category: layout
 structure: composition
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: a5c893b9367c1eb6bcfc4a25c0aeb8e51630ec87e9a288435535e01148c52eb6
+checksum: 20a47cd803183c4ea3ae7638877e98b6da98c40aa42ee208cf1d3f7eef3aad52
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # DashboardGrid — Component Spec
@@ -141,8 +141,8 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 
 | Event         | Payload                                                                                                      | Notes                                                                                     |
 | ------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `item-move`   | `(event: KeyboardEvent \| DragEvent, payload: { id: string; from: number; to: number })`                     | An item moved, by drop or by the keyboard; zero-based. The drop or key event comes first. |
-| `item-resize` | `(event: PointerEvent \| KeyboardEvent, payload: { id: string; span: number; height: number \| undefined })` | A resize ended (pointer up or a resize key on the corner); that event comes first.        |
+| `item-move`   | `(event: MouseEvent \| KeyboardEvent, payload: { id: string; from: number; to: number })`                     | An item moved, by drop, by the keyboard or from its handle's menu; zero-based. The drop or key event comes first. |
+| `item-resize` | `(event: MouseEvent \| KeyboardEvent, payload: { id: string; span: number; height: number \| undefined })` | A resize ended (pointer up, a resize key or a menu step on the corner); that event comes first.        |
 
 Both are **notifications next to `v-model:layout`**, not activation events: the model already
 carries the new layout, and these say which item changed and how, for an undo toast, an analytics
@@ -191,7 +191,7 @@ these only when you need the delta.
 - ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. The page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the board renders no ink of its own; the drop ring uses `--ring-color`.
 - `motion-reduce:transition-none` on the drop ring transition.
-- Touch target: the handles are the card's; dragging is a pointer gesture with the keyboard as its alternative.
+- Touch target: the handles are the card's; dragging has a single-click path (WCAG 2.5.7), the [handle menu](./dropdown-menu.md) a click on either handle opens (see [ChartCard](./chart-card.md)), and the keyboard. Tests: `src/test/drag-by-click.test.ts`.
 
 ## Internationalization
 

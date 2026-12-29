@@ -58,7 +58,10 @@
     return { height: root.offsetHeight, columns, columnWidth: (grid.clientWidth + gap) / columns }
   }
 
-  async function move(event: globalThis.KeyboardEvent, direction: DashboardGridMoveDirection) {
+  async function move(
+    event: globalThis.MouseEvent | globalThis.KeyboardEvent,
+    direction: DashboardGridMoveDirection
+  ) {
     const active = globalThis.document?.activeElement
     board.move(event, props.itemId, direction)
     await nextTick()
@@ -104,6 +107,7 @@
     minHeight: board.minHeight,
     maxHeight: board.maxHeight,
     move,
+    canMove: (direction) => board.canMove(props.itemId, direction),
     dragStart: (event) => {
       event.dataTransfer?.setData('text/plain', props.itemId)
       board.startDrag(props.itemId)

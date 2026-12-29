@@ -41,11 +41,11 @@
 
   const emit = defineEmits<{
     'item-move': [
-      event: KeyboardEvent | DragEvent,
+      event: MouseEvent | KeyboardEvent,
       payload: { id: string; from: number; to: number }
     ]
     'item-resize': [
-      event: PointerEvent | KeyboardEvent,
+      event: MouseEvent | KeyboardEvent,
       payload: { id: string; span: number; height: number | undefined }
     ]
   }>()
@@ -84,7 +84,10 @@
     return labels.get(id)?.() || t('dashboardGrid.item', { position: indexOf(id) + 1 })
   }
 
-  function reorder(event: KeyboardEvent | DragEvent, id: string, to: number) {
+  const placeAfterMove = (id: string, direction: DashboardGridMoveDirection) =>
+    indexOf(id) + (direction === 'up' || direction === 'left' ? -1 : 1)
+
+  function reorder(event: MouseEvent | KeyboardEvent, id: string, to: number) {
     const from = indexOf(id)
     if (from < 0 || to < 0 || to >= current.value.length || from === to) return
     const next = [...current.value]
@@ -126,8 +129,11 @@
         if (labels.get(id) === label) labels.delete(id)
       }
     },
-    move: (event: KeyboardEvent, id: string, direction: DashboardGridMoveDirection) =>
-      reorder(event, id, indexOf(id) + (direction === 'up' || direction === 'left' ? -1 : 1)),
+    move: (event, id, direction) => reorder(event, id, placeAfterMove(id, direction)),
+    canMove: (id, direction) => {
+      const to = placeAfterMove(id, direction)
+      return to >= 0 && to < current.value.length
+    },
     startDrag: (id) => {
       draggingId.value = id
     },

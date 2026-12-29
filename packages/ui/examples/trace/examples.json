@@ -69,7 +69,7 @@
     },
     {
       "name": "Zoom",
-      "summary": "When a run's short steps are unreadable at full scale: a long export zoomed into its first 120 ms. Drag across the minimap to draw a window, drag its edges or move them with the arrow keys, drag the window to pan, and Reset zoom to see the whole run.",
+      "summary": "When a run's short steps are unreadable at full scale: a long export zoomed into its first 120 ms. Drag across the minimap to draw a window, drag its edges or move them with the arrow keys, drag the window to pan, click the minimap for the same steps in a menu, and Reset zoom to see the whole run.",
       "file": "zoom.vue",
       "group": "Behavior"
     }

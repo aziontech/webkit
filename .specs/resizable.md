@@ -3,12 +3,12 @@ name: resizable
 category: layout
 structure: composition
 status: implemented
-spec_version: 9
-checksum: 87e19bf99a3ac53fe83ee9d7c717f5a138ff3fc7b542d0067bdd67bbd37de102
+spec_version: 10
+checksum: 12acc5752b7e7e14344b24484c085645440d7a21a9f812728237c6445f56528a
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
 created: 2026-08-16
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Resizable — Component Spec
@@ -181,6 +181,7 @@ _none_
 
 - Visible focus: `focus-ring-offset`
 - Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press from the pane's rendered length (a sized pane the group squeezes below its `basis` moves at the first press), ten steps with `Shift`; `Home` sets the pane to its minimum, `End` to its maximum; `Enter` toggles a collapsible pane. On a collapsed pane only the growing arrow opens it; the shrinking arrow does nothing.
+- Single clicks (WCAG 2.5.7): a click on the handle, or `Space` on it, opens the [handle menu](./dropdown-menu.md) (`<testid>__menu`) with Wider and Narrower (Taller and Shorter between stacked panes) for the pane it moves, 48 px a click, plus Collapse or Expand when that pane is `collapsible`. A `disabled` handle opens nothing. Tests: `src/test/drag-by-click.test.ts`.
 - ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis: a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves (a collapsible pane's range starts at `0`, and a collapsed pane reports `0`, so the collapsed position is inside the range), `aria-valuetext` saying the value with its unit from the locale catalog (`resizable.pixels`, `{value} pixels`, the only sizing mode a pane has, since `basis`, `min` and `max` are pixels; `resizable.collapsed`, `Collapsed`, for a collapsed pane; in `en`, `es` and `pt-BR`), `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`; a collapsed pane is `inert`, so its content leaves the Tab order and the accessibility tree while it stays mounted. Tests: `resizable.test.ts` › points aria-controls at the pane it moves; says the value with its unit in aria-valuetext.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state
 - `motion-reduce:transition-none` on the handle's colour transition

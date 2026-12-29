@@ -3,10 +3,10 @@ name: chart-card
 category: chart
 structure: composition
 status: implemented
-checksum: 01070cc63ff14fe04c1363f5e3a5acd9ea794af64b12d6c19c9a3126c98a4855
-spec_version: 10
+checksum: 91fc16170ecaeb5229ea8fe6b49b48d7647a6b17ebb46d8e6f36688ec398cf26
+spec_version: 11
 created: 2026-10-20
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # ChartCard — Component Spec
@@ -149,11 +149,11 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 | Event          | Payload                                                                  | Notes                                                                                                                                                                                                                          |
 | -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `move`         | `(event: KeyboardEvent, direction: 'up' \| 'down' \| 'left' \| 'right')` | An arrow key on the drag handle; the page moves the card in its own order.                                                                                                                                                     |
+| `move`         | `(event: MouseEvent \| KeyboardEvent, direction: 'up' \| 'down' \| 'left' \| 'right')` | An arrow key on the drag handle, or a step picked in its menu (`up` for earlier, `down` for later); the page moves the card in its own order.                                                                                                                                                     |
 | `drag-start`   | `(event: DragEvent)`                                                     | Native drag began from the handle; the page records the source.                                                                                                                                                                |
 | `drag-end`     | `(event: DragEvent)`                                                     | Native drag ended, dropped or cancelled.                                                                                                                                                                                       |
-| `resize-start` | `(event: PointerEvent)`                                                  | A pointer resize began on the handle.                                                                                                                                                                                          |
-| `resize-end`   | `(event: PointerEvent \| KeyboardEvent)`                                 | A resize finished: pointer released, or a keyboard nudge committed. A keyboard step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step. |
+| `resize-start` | `(event: PointerEvent)`                                                  | A pointer resize began on the handle: the press moved at least 4 px.                                                                                                                                                                                          |
+| `resize-end`   | `(event: MouseEvent \| KeyboardEvent)`                                 | A resize finished: pointer released, or a keyboard nudge or a menu step committed. A keyboard or menu step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step. |
 
 ## Slots
 
@@ -201,6 +201,7 @@ A pointer resize follows the pointer 1:1 with no transition; it is direct manipu
 - The drag and resize handles draw 24 px but take pointer input over 40 px (a transparent `before:` hit area 8 px around them), 44 px on a coarse pointer (10 px around the drag handle; the resize handle grows inward only, because the card clips at its corner).
 - Drag handle: a real `<button>` named "Move" plus the card title ("Move card" without a title), described by the arrow-key hint. Keyboard map: arrow keys emit `move` with the direction; the page reorders and keeps focus on the handle, and the handle announces "Moved to position 2 of 3" through the shared polite live region. Dragging never requires a pointer.
 - Resize handle: `role="separator"`, one tab stop, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` on the span and `aria-valuetext` such as "6 of 12 columns, 552 pixels tall". Keyboard map: Left / Right change the span by one column, Up / Down change the height by 24 pixels, Home / End jump to the smallest and largest span, Escape cancels a pointer resize in progress.
+- Single clicks (WCAG 2.5.7): a click on the drag handle opens the [handle menu](./dropdown-menu.md) (`<testid>__menu`) with Move earlier and Move later, disabled at the ends of the board (among the card's siblings outside a DashboardGrid). A click on the resize corner, or `Space` on it, opens Wider and Narrower (one column) and Taller and Shorter (48 px). Tests: `src/test/drag-by-click.test.ts`.
 - Both handles are at least 24px with a visible focus ring (`focus-ring`).
 - `motion-reduce:transition-none` on every transition.
 

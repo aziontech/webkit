@@ -242,6 +242,9 @@
     layoutTestId: testId.value,
     separatorRef: setSeparatorEl,
     onResize: startResize,
+    onStep: (delta: number) => {
+      splitSize.value = clamp(size.value + delta)
+    },
     onTogglePosition: togglePosition,
     onClose: closeSplit
   }))

@@ -3,9 +3,15 @@
 
   import { useDirection } from '../../../../composables/use-direction'
   import { useElementListener } from '../../../../composables/use-element-listener'
+  import {
+    type HandleMenuItem,
+    useHandleMenu,
+    useHandleMenuTrigger
+  } from '../../../../composables/use-handle-menu'
   import { usePointerDrag } from '../../../../composables/use-pointer-drag'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { LazyHandleMenu } from '../../../navigation/dropdown-menu/lib/lazy-handle-menu'
   import { ResizableInjectionKey, type ResizablePaneApi } from '../injection-key'
 
   defineOptions({ name: 'ResizableHandle', inheritAttrs: false })
@@ -37,6 +43,7 @@
   )
 
   const NUDGE_STEP = 24
+  const MENU_STEP = 2
 
   const handleEl = ref<globalThis.HTMLElement | null>(null)
   const { dragging: resizing, startDrag } = usePointerDrag()
@@ -80,11 +87,45 @@
       captureEl: handleEl.value,
       cursor: horizontal ? 'col-resize' : 'row-resize',
       onMove: (moveEvent) => {
+        if (!menu.dragged.value) return
         const physical = (horizontal ? moveEvent.clientX : moveEvent.clientY) - origin
         const delta = horizontal && dir.value === 'rtl' ? -physical : physical
         hit.pane.setBasis(start + delta * hit.sign)
       }
     })
+  }
+
+  const menu = useHandleMenu()
+
+  const menuItems = computed<HandleMenuItem[]>(() => {
+    const collapsed = current.value?.collapsed() ?? false
+    const size = valueNow.value
+    const across = orientation.value === 'horizontal'
+    return [
+      { value: across ? 'wider' : 'taller', disabled: size >= valueMax.value },
+      {
+        value: across ? 'narrower' : 'shorter',
+        disabled: collapsed || size <= (current.value?.min() ?? 0)
+      },
+      ...(current.value?.collapsible()
+        ? [{ value: collapsed ? 'expand' : 'collapse', closes: true } as const]
+        : [])
+    ]
+  })
+
+  const onPointerdown = (event: globalThis.PointerEvent) => {
+    menu.onPointerdown(event)
+    startResize(event)
+  }
+
+  const onClick = (event: globalThis.MouseEvent | globalThis.KeyboardEvent) => {
+    if (movable()) menu.onClick(event)
+  }
+
+  const step = (action: string) => {
+    if (action === 'collapse' || action === 'expand') return toggleCollapse()
+    const hit = movable()
+    if (hit) nudge((action === 'wider' || action === 'taller' ? MENU_STEP : -MENU_STEP) * hit.sign)
   }
 
   const nudge = (direction: number) => {
@@ -133,6 +174,7 @@
   }
 
   useElementListener(handleEl, 'keydown', onKeydown)
+  useHandleMenuTrigger(handleEl, onClick)
 
   const ROOT_CLASS =
     'relative z-10 shrink-0 touch-none bg-(--border-default) outline-none ' +
@@ -166,6 +208,16 @@
     :data-resizing="resizing || null"
     :data-disabled="disabled || null"
     :class="ROOT_CLASS"
-    @pointerdown="startResize"
-  />
+    @pointerdown="onPointerdown"
+  >
+    <LazyHandleMenu
+      v-if="menu.used.value"
+      :menu="menu"
+      :items="menuItems"
+      :aria-label="ariaLabel || t('resizable.handle')"
+      :value-text="valueText"
+      :test-id="`${testId}__menu`"
+      @select="(_event, action) => step(action)"
+    />
+  </div>
 </template>

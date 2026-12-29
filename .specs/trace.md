@@ -3,11 +3,11 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 19
+spec_version: 20
 template: 2
-checksum: f3f12ec12152c359ef02887e65f7df19ccf844e89fa87903a43e44d70d5bd675
+checksum: 73eb5864f288f0407e8d32c9c0478285108a3858ebb430d198ee123fcc57a4d9
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Trace — Component Spec
@@ -180,6 +180,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 - Timeline: a named `listbox` of `option`s in start order, one in the tab order (roving `tabindex`); `ArrowRight`/`ArrowDown` move to the next span, `ArrowLeft`/`ArrowUp` to the previous (the inline arrows swap under `dir="rtl"`), `Home`/`End` to the first and last, `Enter` or `Space` selects (again: deselects). Each option is named like a row with the duration moved next to the name (`GET /checkout, 520 ms, Function, +0 ms`), so the name starts with the words the bar shows, and carries `aria-selected`; the dot between the bar's name and duration is drawn, not text. Lanes are `role="none"`.
 - Keyboard map (waterfall and tree): one row is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows; `Home`/`End` go to the first and last row; `ArrowRight` expands a collapsed parent, or moves into its first child; `ArrowLeft` collapses an expanded parent, or moves to the parent; `Enter` or `Space` selects the row (again: deselects). Close in the details returns focus to the row (in the timeline, to the bar). Clear search in the no-match state moves focus to the search field.
 - ARIA: the waterfall is a named `treegrid` of `row`s with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (parents only) and `aria-selected`; each row is named with its span, service, start, duration and outcome; the details band is a named `region` that describes the grid. The axis, the bars' duration labels and the expand glyph are decorative (`aria-hidden`).
+- Single clicks (WCAG 2.5.7): a click on the minimap, or `Space` on a window edge, opens the [handle menu](./dropdown-menu.md) (`<testid>__zoom-menu`) with Zoom in (half the window, centred on the clicked time), Zoom out (double), Move earlier and Move later (half a window) and Reset zoom, which closes it. Focus returns to the Zoom start edge. Tests: `src/test/drag-by-click.test.ts`.
 - Minimap: the two window edges are `role="slider"` thumbs named Zoom start and Zoom end, with `aria-valuemin` / `aria-valuemax` / `aria-valuenow` in milliseconds and the formatted time as `aria-valuetext`. `ArrowRight`/`ArrowUp` move an edge by 1% of the run, `ArrowLeft`/`ArrowDown` back, `PageUp`/`PageDown` by 10%, `Home`/`End` to its limits, `Escape` resets the zoom. Reset zoom is a button. The span lines drawn in the minimap are decorative.
 - Each window edge is a 24 px wide target that reaches out from the window, so the two never overlap (WCAG 2.5.8); 44 px on `pointer: coarse`.
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.

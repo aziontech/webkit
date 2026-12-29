@@ -2,9 +2,12 @@
   import { computed, ref } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../../composables/use-direction'
+  import { useHandleMenuTrigger } from '../../../../composables/use-handle-menu'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
+  import { LazyHandleMenu } from '../../../navigation/dropdown-menu/lib/lazy-handle-menu'
+  import { useTraceZoomMenu } from '../composables/use-trace-zoom-menu'
   import { clamp, fitWindow, minimapLinesOf } from '../lib/trace-model'
   import type { TraceDrag, TraceEdge, TraceRange, TraceSpan } from '../types'
 
@@ -53,7 +56,14 @@
     range.value = low <= 0 && high >= props.total ? null : [low, high]
   }
 
-  const msAt = (event: PointerEvent): number => {
+  const zoomMenu = useTraceZoomMenu({
+    win: () => props.win,
+    total: () => props.total,
+    minSpan: () => props.minSpan,
+    setWindow
+  })
+
+  const msAt = (event: MouseEvent): number => {
     const track = trackEl.value
     if (!track) return 0
     const rect = track.getBoundingClientRect()
@@ -71,6 +81,7 @@
 
   const onTrackDown = (event: PointerEvent): void => {
     if (event.button !== 0) return
+    zoomMenu.menu.onPointerdown(event)
     const at = msAt(event)
     const [low, high] = props.win
     drag = {
@@ -83,12 +94,13 @@
 
   const onThumbDown = (event: PointerEvent, edge: TraceEdge): void => {
     if (event.button !== 0) return
+    zoomMenu.menu.onPointerdown(event)
     drag = { mode: edge, anchor: msAt(event), origin: [props.win[0], props.win[1]] }
     capture(event)
   }
 
   const onTrackMove = (event: PointerEvent): void => {
-    if (!drag) return
+    if (!drag || !zoomMenu.menu.dragged.value) return
     const at = msAt(event)
     const [low, high] = drag.origin
     if (drag.mode === 'draw') {
@@ -104,6 +116,14 @@
   const onTrackUp = (): void => {
     drag = null
   }
+
+  const onTrackClick = (event: MouseEvent | KeyboardEvent): void => {
+    const thumb = trackEl.value?.querySelector('[role="slider"]')
+    const at = event instanceof MouseEvent ? msAt(event) : (props.win[0] + props.win[1]) / 2
+    zoomMenu.openAt(event, at, thumb instanceof HTMLElement ? thumb : null)
+  }
+
+  useHandleMenuTrigger(trackEl, onTrackClick)
 
   const thumbLimits = (edge: TraceEdge): [number, number] =>
     edge === 'start'
@@ -242,6 +262,15 @@
           />
         </span>
       </div>
+      <LazyHandleMenu
+        v-if="zoomMenu.menu.used.value"
+        :menu="zoomMenu.menu"
+        :items="zoomMenu.items.value"
+        :aria-label="t('trace.zoom')"
+        :value-text="`${format(win[0])} – ${format(win[1])}`"
+        :test-id="`${testId}__zoom-menu`"
+        @select="(_event, action) => zoomMenu.step(action)"
+      />
     </div>
   </div>
 </template>

@@ -6,7 +6,9 @@ import type { FlowDiagramNodePosition } from '../types'
 const THRESHOLD = 4
 const STEP = 16
 const BIG_STEP = 64
-const KEYS: Record<string, [number, number]> = {
+type Way = readonly [number, number]
+
+const KEYS: Partial<Record<string, Way>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],
@@ -14,6 +16,9 @@ const KEYS: Record<string, [number, number]> = {
 }
 const BLOCKERS =
   'a, button, input, select, textarea, [role="menuitem"], [data-slot="flow-diagram-title-actions"]'
+
+/** The way the move button's menu sends a node. */
+export type FlowDiagramNodeStep = 'up' | 'down' | 'left' | 'right'
 
 export interface UseFlowDiagramNodeMoveReturn {
   /** Whether the node is being dragged. */
@@ -26,6 +31,8 @@ export interface UseFlowDiagramNodeMoveReturn {
   onPointerup: (event: PointerEvent) => void
   /** Moves the node with the arrow keys from its move handle; Escape cancels a drag. */
   onKeydown: (event: KeyboardEvent) => void
+  /** Moves the node by one large step, from the move button's menu. */
+  step: (direction: FlowDiagramNodeStep) => void
 }
 
 interface Start {
@@ -43,10 +50,31 @@ const startable = (event: PointerEvent): boolean => {
   return event.pointerType === 'mouse' && !target.closest(BLOCKERS)
 }
 
+const startAt = (event: PointerEvent, from: FlowDiagramNodePosition): Start => ({
+  pointer: event.pointerId,
+  x: event.clientX,
+  y: event.clientY,
+  from,
+  dragged: false
+})
+
 const draggedTo = (event: PointerEvent, start: Start, zoom: number): FlowDiagramNodePosition => ({
   x: Math.round(start.from.x + (event.clientX - start.x) / zoom),
   y: Math.round(start.from.y + (event.clientY - start.y) / zoom)
 })
+
+const KEY_OF: Record<FlowDiagramNodeStep, string> = {
+  up: 'ArrowUp',
+  down: 'ArrowDown',
+  left: 'ArrowLeft',
+  right: 'ArrowRight'
+}
+
+const stepped = (
+  from: FlowDiagramNodePosition,
+  [x, y]: Way,
+  step: number
+): FlowDiagramNodePosition => ({ x: from.x + x * step, y: from.y + y * step })
 
 export const useFlowDiagramNodeMove = (
   id: MaybeRefOrGetter<string>,
@@ -57,20 +85,17 @@ export const useFlowDiagramNodeMove = (
   const at = (event: PointerEvent, from: Start): FlowDiagramNodePosition =>
     draggedTo(event, from, map.zoom.value || 1)
 
+  const moveBy = (way: Way | undefined, step: number): void => {
+    if (way) map.place(toValue(id), stepped(here(), way, step), true)
+  }
+
   return {
     moving: computed(() => Boolean(start.value?.dragged)),
     onPointerdown: (event) => {
       const current = start.value
       if (current?.dragged && current.pointer !== event.pointerId) return
       if (!map.movable.value || !startable(event)) return
-      const from = here()
-      start.value = {
-        pointer: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        from,
-        dragged: false
-      }
+      start.value = startAt(event, here())
     },
     onPointermove: (event) => {
       const from = start.value
@@ -98,12 +123,12 @@ export const useFlowDiagramNodeMove = (
         map.place(toValue(id), null, false)
         return
       }
-      const move = KEYS[event.key]
-      if (!move || !map.movable.value) return
+      if (!(event.key in KEYS) || !map.movable.value) return
       event.preventDefault()
-      const step = event.shiftKey ? BIG_STEP : STEP
-      const from = here()
-      map.place(toValue(id), { x: from.x + move[0] * step, y: from.y + move[1] * step }, true)
+      moveBy(KEYS[event.key], event.shiftKey ? BIG_STEP : STEP)
+    },
+    step: (direction) => {
+      if (map.movable.value) moveBy(KEYS[KEY_OF[direction]], BIG_STEP)
     }
   }
 }

@@ -3,8 +3,14 @@
 
   import { useAnnouncer } from '../../../../composables/use-announcer'
   import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
+  import {
+    type HandleMenuAction,
+    type HandleMenuItem,
+    useHandleMenu
+  } from '../../../../composables/use-handle-menu'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { LazyHandleMenu } from '../../../navigation/dropdown-menu/lib/lazy-handle-menu'
   import { useChartCardContext } from '../composables/use-chart-card-context'
   import type { ChartCardMoveDirection } from '../injection-key'
 
@@ -25,7 +31,17 @@
   const { announce } = useAnnouncer()
   const verbId = useId()
   const hintId = useId()
+  const panelId = useId()
   const handleEl = ref<HTMLButtonElement | null>(null)
+  const menu = useHandleMenu()
+  const menuItems = computed<HandleMenuItem[]>(() =>
+    menu.open.value
+      ? [
+          { value: 'earlier', closes: true, disabled: !ctx.canMove('up') },
+          { value: 'later', closes: true, disabled: !ctx.canMove('down') }
+        ]
+      : []
+  )
 
   const DIRECTIONS: Record<string, ChartCardMoveDirection> = {
     ArrowUp: 'up',
@@ -60,6 +76,16 @@
     void settleMove(focused)
   }
 
+  function onPointerdown(event: PointerEvent) {
+    menu.onPointerdown(event)
+    ctx.armDrag()
+  }
+
+  function onStep(event: MouseEvent | KeyboardEvent, action: HandleMenuAction) {
+    ctx.move(event, action === 'earlier' ? 'up' : 'down')
+    void settleMove(true)
+  }
+
   const ROOT_CLASS =
     "relative -ms-(--spacing-2xs) inline-flex size-6 shrink-0 before:absolute before:-inset-2 pointer-coarse:before:-inset-2.5 before:content-[''] " +
     'cursor-grab items-center justify-center rounded-(--shape-button) text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
@@ -76,10 +102,14 @@
     :aria-label="named ? undefined : ariaLabel || t('chartCard.move')"
     :aria-labelledby="named ? `${verbId} ${ctx.titleId}` : undefined"
     :aria-describedby="hintId"
+    aria-haspopup="menu"
+    :aria-expanded="menu.open.value"
+    :aria-controls="menu.open.value ? panelId : undefined"
     :data-testid="testId"
     data-slot="chart-card-drag-handle"
     :class="ROOT_CLASS"
-    @pointerdown="ctx.armDrag()"
+    @click="(event: MouseEvent) => menu.onClick(event)"
+    @pointerdown="onPointerdown"
     @pointerup="ctx.disarmDrag()"
     @pointercancel="ctx.disarmDrag()"
     @keydown="onKeydown"
@@ -98,5 +128,14 @@
       hidden
       >{{ t('chartCard.moveHint') }}</span
     >
+    <LazyHandleMenu
+      v-if="menu.used.value"
+      :menu="menu"
+      :items="menuItems"
+      :panel-id="panelId"
+      :aria-label="ariaLabel || t('chartCard.move')"
+      :test-id="`${testId}__menu`"
+      @select="onStep"
+    />
   </button>
 </template>

@@ -2,16 +2,14 @@
   import { useElementSize } from '@vueuse/core'
   import { computed, ref, useAttrs, useId } from 'vue'
 
-  import { eventDirection, logicalArrowKey } from '../../../composables/use-direction'
-  import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import CopyButton from '../../action/copy-button/copy-button.vue'
+  import { LazyHandleMenu } from '../../navigation/dropdown-menu/lib/lazy-handle-menu'
   import { useFrameDocument } from './composables/use-frame-document'
+  import { useFrameResize } from './composables/use-frame-resize'
 
   defineOptions({ name: 'BrowserFrame', inheritAttrs: false })
-
-  type ResizeAxis = 'width' | 'height' | 'both'
 
   export interface BrowserFrameProps {
     /** Read-only URL shown in the chrome's address bar; the address bar is not rendered when empty. */
@@ -67,18 +65,11 @@
   const { bodyEl: frameBodyEl } = useFrameDocument(iframeEl)
   const viewportId = useId()
 
-  const dragAxis = ref<ResizeAxis | null>(null)
   const focused = ref(false)
-  let originX = 0
-  let originY = 0
-  let startWidth = 0
-  let startHeight = 0
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'browser-frame'
   )
-
-  const resizing = computed(() => dragAxis.value !== null)
 
   const container = computed(() => Math.floor(containerWidth.value))
 
@@ -98,13 +89,6 @@
 
   const heightNow = computed(() => Math.round(height.value))
 
-  const clamp = (value: number, lower: number, upper: number) =>
-    Math.min(Math.max(value, lower), Math.max(lower, upper))
-
-  const widthValueNow = computed(() => clamp(widthNow.value, props.minWidth, props.maxWidth))
-
-  const heightValueNow = computed(() => clamp(heightNow.value, props.minHeight, props.maxHeight))
-
   const frameTitle = computed(() => props.ariaLabel || props.address || t('browserFrame.preview'))
 
   const addressHead = computed(() => props.address.slice(0, -12))
@@ -123,76 +107,47 @@
     transform: scaled.value ? `scale(${scale.value})` : undefined
   }))
 
-  const onWidthKeydown = (event: globalThis.KeyboardEvent) => {
-    const step = event.shiftKey ? 100 : 10
-    const targets: Record<string, number> = {
-      ArrowLeft: widthValueNow.value - step,
-      ArrowRight: widthValueNow.value + step,
-      Home: props.minWidth,
-      End: props.maxWidth
-    }
-    const next = targets[logicalArrowKey(event.key, eventDirection(event))]
-    if (next === undefined) return
-    event.preventDefault()
-    width.value = clamp(next, props.minWidth, props.maxWidth)
-  }
+  const {
+    resizing,
+    widthValueNow,
+    heightValueNow,
+    startResize,
+    moveResize,
+    stopResize,
+    menu,
+    menuAxis,
+    menuItems,
+    openMenu,
+    step
+  } = useFrameResize({
+    width,
+    height,
+    container,
+    displayedWidth,
+    scale,
+    widthNow,
+    heightNow,
+    limits: props,
+    widthHandleEl,
+    heightHandleEl
+  })
 
-  const onHeightKeydown = (event: globalThis.KeyboardEvent) => {
-    const step = event.shiftKey ? 100 : 10
-    const targets: Record<string, number> = {
-      ArrowUp: heightValueNow.value - step,
-      ArrowDown: heightValueNow.value + step,
-      Home: props.minHeight,
-      End: props.maxHeight
-    }
-    const next = targets[event.key]
-    if (next === undefined) return
-    event.preventDefault()
-    height.value = clamp(next, props.minHeight, props.maxHeight)
-  }
-
-  useElementListener(widthHandleEl, 'keydown', onWidthKeydown)
-  useElementListener(heightHandleEl, 'keydown', onHeightKeydown)
-
-  const startResize = (event: globalThis.PointerEvent, axis: ResizeAxis) => {
-    if (event.button !== 0) return
-    const handle = event.currentTarget as globalThis.HTMLElement
-    try {
-      handle.setPointerCapture(event.pointerId)
-    } catch {}
-    originX = event.clientX
-    originY = event.clientY
-    startWidth = displayedWidth.value
-    startHeight = height.value
-    dragAxis.value = axis
-    event.preventDefault()
-  }
-
-  const moveResize = (event: globalThis.PointerEvent) => {
-    const axis = dragAxis.value
-    if (axis === null) return
-    if (axis !== 'height') {
-      const upper = container.value > 0 ? Math.min(container.value, props.maxWidth) : props.maxWidth
-      width.value = clamp(
-        Math.round(
-          startWidth + (event.clientX - originX) * (eventDirection(event) === 'rtl' ? -2 : 2)
-        ),
-        props.minWidth,
-        upper
-      )
-    }
-    if (axis !== 'width') {
-      height.value = clamp(
-        Math.round(startHeight + (event.clientY - originY) / scale.value),
-        props.minHeight,
-        props.maxHeight
-      )
-    }
-  }
-
-  const stopResize = () => {
-    dragAxis.value = null
-  }
+  const widthLabel = computed(() => props.widthHandleAriaLabel || t('browserFrame.resizeWidth'))
+  const heightLabel = computed(() => props.heightHandleAriaLabel || t('browserFrame.resizeHeight'))
+  const widthText = computed(() =>
+    t('browserFrame.widthValue', { value: String(widthValueNow.value) })
+  )
+  const heightText = computed(() =>
+    t('browserFrame.heightValue', { value: String(heightValueNow.value) })
+  )
+  const menuLabel = computed(() =>
+    [
+      menuAxis.value !== 'height' && widthLabel.value,
+      menuAxis.value !== 'width' && heightLabel.value
+    ]
+      .filter(Boolean)
+      .join(', ')
+  )
 
   const FRAME_CLASS =
     'relative mx-auto max-w-full rounded-(--shape-card) bg-(--bg-surface) pb-6 after:pointer-events-none after:absolute after:inset-0 after:rounded-(--shape-card) after:border ' +
@@ -315,9 +270,9 @@
         :aria-valuenow="widthValueNow"
         :aria-valuemin="minWidth"
         :aria-valuemax="maxWidth"
-        :aria-valuetext="t('browserFrame.widthValue', { value: String(widthValueNow) })"
+        :aria-valuetext="widthText"
         :aria-controls="viewportId"
-        :aria-label="widthHandleAriaLabel || t('browserFrame.resizeWidth')"
+        :aria-label="widthLabel"
         ref="widthHandleEl"
         :data-testid="`${testId}__width-handle`"
         :class="WIDTH_HANDLE_CLASS"
@@ -338,9 +293,9 @@
         :aria-valuenow="heightValueNow"
         :aria-valuemin="minHeight"
         :aria-valuemax="maxHeight"
-        :aria-valuetext="t('browserFrame.heightValue', { value: String(heightValueNow) })"
+        :aria-valuetext="heightText"
         :aria-controls="viewportId"
-        :aria-label="heightHandleAriaLabel || t('browserFrame.resizeHeight')"
+        :aria-label="heightLabel"
         ref="heightHandleEl"
         :data-testid="`${testId}__height-handle`"
         :class="HEIGHT_HANDLE_CLASS"
@@ -359,6 +314,7 @@
         :data-testid="`${testId}__corner-handle`"
         :class="CORNER_HANDLE_CLASS"
         @pointerdown="startResize($event, 'both')"
+        @click="openMenu($event, 'both')"
         @pointermove="moveResize"
         @pointerup="stopResize"
         @pointercancel="stopResize"
@@ -367,6 +323,15 @@
         <span :class="CORNER_GRIP_CLASS" />
       </div>
     </div>
+    <LazyHandleMenu
+      v-if="menu.used.value"
+      :menu="menu"
+      :items="menuItems"
+      :aria-label="menuLabel"
+      :value-text="`${widthText}, ${heightText}`"
+      :test-id="`${testId}__resize-menu`"
+      @select="(_event, action) => step(action)"
+    />
     <Teleport
       v-if="frameBodyEl"
       :to="frameBodyEl"

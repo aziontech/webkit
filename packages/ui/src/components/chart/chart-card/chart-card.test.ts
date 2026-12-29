@@ -207,7 +207,9 @@ describe('ChartCard', () => {
     await nextTick()
     const handle = both.getByTestId('chart-card-drag-handle')
     expect(handle).toHaveAccessibleName('Move Threats vs requests')
-    expect(handle).toHaveAccessibleDescription('Use the arrow keys to move the card.')
+    expect(handle).toHaveAccessibleDescription(
+      'Drag, click for the move menu, or use the arrow keys to move the card.'
+    )
     expect(both.getByTestId('chart-card-resize-handle').getAttribute('role')).toBe('separator')
   })
 
@@ -373,6 +375,31 @@ describe('ChartCard', () => {
     expect(height.value).toBe(Math.max(240, rendered + 60))
     await fireEvent.keyDown(handle, { key: 'Escape' })
     expect(height.value).toBe(400)
+  })
+
+  it('keeps a plain click on the resize handle out of resize-start and resize-end', async () => {
+    const events: string[] = []
+    const view = render({
+      render: () =>
+        card({
+          resizable: true,
+          onResizeStart: () => events.push('start'),
+          onResizeEnd: () => events.push('end')
+        })
+    })
+    const handle = view.getByTestId('chart-card-resize-handle')
+    await fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 10, clientY: 10 })
+    await fireEvent.pointerUp(handle, { pointerId: 1, button: 0, clientX: 10, clientY: 10 })
+    await fireEvent.click(handle, { detail: 1, clientX: 10, clientY: 10 })
+    expect(events).toEqual([])
+    await fireEvent.click(await view.findByRole('menuitem', { name: 'Taller' }))
+    expect(events).toEqual(['end'])
+  })
+
+  it('opens the size steps with Space on the resize handle', async () => {
+    const view = render(card({ resizable: true }))
+    await fireEvent.keyDown(view.getByTestId('chart-card-resize-handle'), { key: ' ' })
+    expect(await view.findByRole('menuitem', { name: 'Wider' })).toBeTruthy()
   })
 
   it('pads content unless padded is false', () => {

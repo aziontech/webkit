@@ -3,11 +3,11 @@ name: app-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: 7e66fcb4d22f94b8828d4f2e05f9799c1edae995f081861690eb0bb4e5c7b527
+checksum: 7495f0d0462e8918e60d573a1ac57e9f8ba27f8905effe183e37862e80c8c00f
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # AppLayout — Component Spec
@@ -207,6 +207,7 @@ The only events are the `update:*` of the models above.
 - Visible focus: the separator shows `var(--accent)` and the focus ring (`focus-ring`, no offset: the separator sits on the panel edge) on `focus-visible`; the region buttons are `IconButton` with their own ring.
 - Focus when a region closes: when the tools region or the split panel closes with focus inside it, focus returns to the control that was focused when it opened, or to the content region (`tabindex="-1"` until it blurs, no scroll) when that control is gone, hidden or never was (a region open from the start or from storage). Moving the split panel to the other side with focus inside it puts focus on the moved panel's position button. Focus outside the closing region is left alone. Tests: `app-layout.test.ts` › focus when a region closes.
 - Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are `role="group"` named by their heading, and each is a tab stop (`tabindex="0"`) only while it overflows and holds no control `Tab` reaches, the scroll-region rule of `ScrollArea` (the shared `use-holds-tabbable`), so a keyboard reader can scroll a body with no control and a body that fits or holds links and fields adds no empty stop.
+- Single clicks (WCAG 2.5.7): a click on the split separator, or `Space` on it, opens the [handle menu](./dropdown-menu.md) (`app-layout__split-menu`) with Wider and Narrower for a side panel, Taller and Shorter for a bottom one. Tests: `src/test/drag-by-click.test.ts`.
 - ARIA: the tools region and the split panel are `<section aria-labelledby>` their header title (`<h2>`); the separator is `role="separator"` with `aria-orientation`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` in pixels, `aria-controls` the split panel and an accessible name from the catalog. The compact drawers are named by `navigationAriaLabel` and `toolsLabel`. The layout adds no landmark of its own around the content; the consumer's `<main>` and `Sidebar` `<nav>` are the landmarks.
 - Contrast ≥4.5:1 for the region titles; ≥3:1 for the separator against the surfaces.
 - `motion-reduce:transition-none` on the separator transition.

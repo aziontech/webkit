@@ -3,8 +3,15 @@
 
   import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
   import { useElementListener } from '../../../../composables/use-element-listener'
+  import {
+    type HandleMenuAction,
+    type HandleMenuItem,
+    useHandleMenu,
+    useHandleMenuTrigger
+  } from '../../../../composables/use-handle-menu'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { LazyHandleMenu } from '../../../navigation/dropdown-menu/lib/lazy-handle-menu'
   import { useChartCardContext } from '../composables/use-chart-card-context'
 
   defineOptions({ name: 'ChartCardResizeHandle', inheritAttrs: false })
@@ -34,8 +41,38 @@
   const handleEl = ref<globalThis.HTMLElement | null>(null)
 
   const HEIGHT_STEP = 24
+  const MENU_HEIGHT_STEP = 48
 
   let origin: DragOrigin | null = null
+  let resizing = false
+
+  const menu = useHandleMenu()
+  const menuHeight = ref(0)
+  const currentHeight = () => ctx.height.value ?? ctx.measure().height
+
+  const menuItems = computed<HandleMenuItem[]>(() => [
+    { value: 'wider', disabled: ctx.span.value >= ctx.maxSpan.value },
+    { value: 'narrower', disabled: ctx.span.value <= ctx.minSpan.value },
+    { value: 'taller', disabled: menuHeight.value >= ctx.maxHeight.value },
+    { value: 'shorter', disabled: menuHeight.value <= ctx.minHeight.value }
+  ])
+
+  function onClick(event: globalThis.MouseEvent | globalThis.KeyboardEvent) {
+    menuHeight.value = currentHeight()
+    menu.onClick(event)
+  }
+
+  function onStep(
+    event: globalThis.MouseEvent | globalThis.KeyboardEvent,
+    action: HandleMenuAction
+  ) {
+    if (action === 'wider') ctx.setSpan(ctx.span.value + 1)
+    else if (action === 'narrower') ctx.setSpan(ctx.span.value - 1)
+    else
+      ctx.setHeight(currentHeight() + (action === 'taller' ? MENU_HEIGHT_STEP : -MENU_HEIGHT_STEP))
+    menuHeight.value = currentHeight()
+    ctx.endResize(event)
+  }
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'chart-card-resize-handle'
@@ -57,6 +94,7 @@
 
   function onPointerdown(event: globalThis.PointerEvent) {
     if (event.button !== 0) return
+    menu.onPointerdown(event)
     const measure = ctx.measure()
     origin = {
       pointerId: event.pointerId,
@@ -71,11 +109,14 @@
       handleEl.value?.setPointerCapture(event.pointerId)
     } catch {}
     event.preventDefault()
-    ctx.startResize(event)
   }
 
   function onPointermove(event: globalThis.PointerEvent) {
-    if (!origin || event.pointerId !== origin.pointerId) return
+    if (!origin || event.pointerId !== origin.pointerId || !menu.dragged.value) return
+    if (!resizing) {
+      resizing = true
+      ctx.startResize(event)
+    }
     const dx = (event.clientX - origin.x) * (eventDirection(event) === 'rtl' ? -1 : 1)
     const dy = event.clientY - origin.y
     if (origin.columnWidth > 0) ctx.setSpan(origin.span + Math.round(dx / origin.columnWidth))
@@ -85,7 +126,8 @@
   function onPointerup(event: globalThis.PointerEvent) {
     if (!origin || event.pointerId !== origin.pointerId) return
     release()
-    ctx.endResize(event)
+    if (resizing) ctx.endResize(event)
+    resizing = false
   }
 
   function onKeydown(event: globalThis.KeyboardEvent) {
@@ -93,16 +135,16 @@
       ctx.setSpan(origin.span)
       ctx.setHeight(origin.previousHeight)
       release()
+      resizing = false
       ctx.endResize(event)
       event.preventDefault()
       return
     }
-    const current = () => ctx.height.value ?? ctx.measure().height
     const key = logicalArrowKey(event.key, eventDirection(event))
     if (key === 'ArrowRight') ctx.setSpan(ctx.span.value + 1)
     else if (key === 'ArrowLeft') ctx.setSpan(ctx.span.value - 1)
-    else if (event.key === 'ArrowDown') ctx.setHeight(current() + HEIGHT_STEP)
-    else if (event.key === 'ArrowUp') ctx.setHeight(current() - HEIGHT_STEP)
+    else if (event.key === 'ArrowDown') ctx.setHeight(currentHeight() + HEIGHT_STEP)
+    else if (event.key === 'ArrowUp') ctx.setHeight(currentHeight() - HEIGHT_STEP)
     else if (event.key === 'Home') ctx.setSpan(ctx.minSpan.value)
     else if (event.key === 'End') ctx.setSpan(ctx.maxSpan.value)
     else return
@@ -111,6 +153,7 @@
   }
 
   useElementListener(handleEl, 'keydown', onKeydown)
+  useHandleMenuTrigger(handleEl, onClick)
 
   onScopeDispose(release)
 
@@ -154,5 +197,14 @@
         stroke-linecap="round"
       />
     </svg>
+    <LazyHandleMenu
+      v-if="menu.used.value"
+      :menu="menu"
+      :items="menuItems"
+      :aria-label="ariaLabel || t('chartCard.resize')"
+      :value-text="valueText"
+      :test-id="`${testId}__menu`"
+      @select="onStep"
+    />
   </div>
 </template>

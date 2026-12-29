@@ -26,12 +26,13 @@ export interface ChartCardContext {
   registerDescription: () => () => void
   armDrag: () => void
   disarmDrag: () => void
-  move: (event: KeyboardEvent, direction: ChartCardMoveDirection) => void
+  move: (event: MouseEvent | KeyboardEvent, direction: ChartCardMoveDirection) => void
+  canMove: (direction: ChartCardMoveDirection) => boolean
   measure: () => ChartCardMeasure
   setSpan: (next: number) => void
   setHeight: (next: number | undefined) => void
   startResize: (event: PointerEvent) => void
-  endResize: (event: PointerEvent | KeyboardEvent) => void
+  endResize: (event: MouseEvent | KeyboardEvent) => void
 }
 
 export const ChartCardInjectionKey: InjectionKey<ChartCardContext> = Symbol('ChartCard')

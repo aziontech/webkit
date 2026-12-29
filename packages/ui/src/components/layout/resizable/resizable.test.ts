@@ -70,6 +70,29 @@ describe('Resizable', () => {
     expect(Resizable?.Handle).toBe(ResizableHandle)
   })
 
+  it('opens the size steps with Space on the handle, and keeps them open', async () => {
+    const view = render(group({ collapsible: true }))
+    await nextTick()
+    const handle = view.getByRole('separator')
+    await fireEvent.keyDown(handle, { key: ' ' })
+    const wider = await view.findByRole('menuitem', { name: 'Wider' })
+    const before = Number(handle.getAttribute('aria-valuenow'))
+    await fireEvent.click(wider)
+    const once = Number(handle.getAttribute('aria-valuenow'))
+    expect(once).toBeGreaterThan(before)
+    await fireEvent.click(wider)
+    expect(Number(handle.getAttribute('aria-valuenow'))).toBe(once + 48)
+    await fireEvent.click(view.getByRole('menuitem', { name: 'Collapse' }))
+    expect(handle.getAttribute('aria-valuenow')).toBe('0')
+  })
+
+  it('opens nothing on a disabled handle', async () => {
+    const view = render(group({}, { disabled: true }))
+    await nextTick()
+    await fireEvent.click(view.getByRole('separator'))
+    expect(view.queryByRole('menuitem')).toBeNull()
+  })
+
   it('sizes the pane that has a basis and lets the other one absorb the rest', () => {
     const { getAllByTestId } = render(group())
     const [flexible, sized] = getAllByTestId('resizable-pane')
