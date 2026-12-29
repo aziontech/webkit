@@ -717,6 +717,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/data-table-classes.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/focus-row-at.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/measure-columns.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/resize-drag.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/resize-room.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-offsets.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tab-order.ts";
