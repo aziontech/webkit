@@ -39,6 +39,7 @@
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
   import type { AiChatDrawerWorkload } from './chat-drawer-workload'
   import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
+  import { useDrawerFullScreen } from './composables/use-drawer-full-screen'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
@@ -181,6 +182,8 @@
 
   /** Whether the assistant drawer is open; Agent opens it and its close button closes it. */
   const open = defineModel<boolean>('open', { default: true })
+  /** The conversation covers the whole screen instead of the drawer; the button in the header and Escape switch it back. */
+  const fullScreen = defineModel<boolean>('fullScreen', { default: false })
   /** The model chosen in the composer, one of `models`. */
   const modelKey = defineModel<string>('modelKey', { default: '' })
   /** The thinking level chosen in the composer, one of `modes`. */
@@ -212,6 +215,8 @@
   const versions = useAiChatVersions(() => props.messages)
 
   const wide = useMediaQuery('(min-width: 64rem)', true)
+  const bodyEl = ref<HTMLElement | null>(null)
+  const { expandable, covering } = useDrawerFullScreen(fullScreen, open, bodyEl)
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
@@ -317,10 +322,17 @@
       side="end"
       size="medium"
       :modal="!wide"
+      :full-screen="covering"
+      :dismissible="!covering"
     >
       <DrawerContent>
-        <div class="flex min-h-0 flex-1 flex-col">
+        <div
+          ref="bodyEl"
+          class="flex min-h-0 flex-1 flex-col"
+        >
           <DrawerChatHeader
+            v-model:full-screen="fullScreen"
+            :expandable="expandable"
             :empty="!turns.length"
             :labels="labels"
             @new-chat="newChat"

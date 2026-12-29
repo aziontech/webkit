@@ -30,9 +30,13 @@ An outlined Agent `Button` with the assistant mark in the page header actions, `
 
 A medium end-side `Drawer` with no backdrop (`:modal="false"`), so the resource page beside it stays undimmed and readable while the reader asks about it. From the `lg` breakpoint the page reserves the drawer's width while it is open (`data-drawer-open` on the block root sets `padding-inline-end` to the medium drawer width), so nothing on the page sits under the conversation; below `lg` the drawer covers the page, so it turns modal there (`:modal="!wide"`): focus stays in the conversation and Tab never reaches the hidden page. Escape and the close button dismiss it. Inside `ConsoleLayout` on a wide screen, put the same conversation in the layout's tools region (`v-model:tools-open`, as the console Notifications do) and keep the drawer for narrow screens; the conversation survives closing and reopening during the visit.
 
+#### Full screen: `v-model:full-screen`
+
+The button in the header sets `v-model:full-screen` and the same `Drawer` takes the whole screen (`:full-screen`): nothing mounts again, so the conversation, the draft and its files, the place in the log and a running response stay. The log and the composer keep the reading column of the full page (`Conversation`) in the middle. The page behind is covered, so the drawer is modal meanwhile at every width. Escape returns to the drawer first, and a second Escape closes it; the close button closes from either. The drawer opens again as the reader left it; an app that wants it to open as a drawer every time sets the model to `false`. Full screen shows no documents panel and no history: when a conversation needs those, open `ai/ai-chat`.
+
 ### D. Header — `PanelHeader`, `DrawerTitle`, `Tag`, `IconButton`
 
-A `PanelHeader` on the drawer's surface over the canvas of the thread: `DrawerTitle` with the assistant's name, a Preview `Tag`, New chat as an `IconButton`, then the drawer's own close button. The drawer has no history panel; the full-page `ai/ai-chat` keeps the history.
+A `PanelHeader` on the drawer's surface over the canvas of the thread: `DrawerTitle` with the assistant's name, a Preview `Tag`, New chat as an `IconButton`, the full screen button, then the drawer's own close button. The full screen button is always there from `sm` up (`az az-maximize`, Enter full screen; `az az-minimize`, Exit full screen) and is one element, so focus stays on it. On a phone the drawer already covers the screen, so the button would change nothing and does not show. The drawer has no history panel; the full-page `ai/ai-chat` keeps the history.
 
 ### E. Empty state — `EmptyState`, `SuggestionGroup`
 
@@ -174,6 +178,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `accessModes`           | `PromptInputMenuOption[]`                 | The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. The choice is `v-model:accessKey`.                                                      |
 | `workload`              | `AiChatDrawerWorkload`                    | The resource the page behind the drawer shows; left out, the page says the workload was not found.                                                                                                                             |
 | `v-model:open`          | `boolean`                                 | Whether the drawer is open (open by default); Agent opens it and its close button closes it.                                                                                                                                   |
+| `v-model:full-screen`   | `boolean`                                 | The conversation covers the whole screen; the button in the header and Escape switch it back. Off by default; no effect below `sm`.                                                                                            |
 | `labels`                | `AiChatDrawerLabels`                      | Copy that replaces the English defaults, key by key.                                                                                                                                                                           |
 | `v-model:model-key`     | `string`                                  | The model chosen in the composer, one of `models`.                                                                                                                                                                             |
 | `v-model:mode-key`      | `string`                                  | The thinking level chosen in the composer, one of `modes`.                                                                                                                                                                     |
@@ -312,6 +317,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
 - **Drawer title:** `AI assistant`, with the Preview tag while in preview.
+- **Full screen:** `Enter full screen` and `Exit full screen`, as on the video player.
 - **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
 - **Placeholder:** "Ask about <resource>".
 - **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
@@ -322,6 +328,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 ## Accessibility
 
 - On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`). When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
+- Focus stays on the full screen button when it switches, and it names what it does next. In full screen the page behind is `inert`, Tab stays in the conversation, and Escape goes back to the drawer; an open menu or dialog takes Escape first.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.
@@ -336,6 +343,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with `AiChatStructuredFields` in place of its JSON (`#tool`, `#structured`).
 - Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
+- FullScreen: `full-screen`; the conversation covers the screen in a centered reading column, over a page that is `inert`.
 - LongThread: six earlier turns as `messages` that overflow the drawer's log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
 

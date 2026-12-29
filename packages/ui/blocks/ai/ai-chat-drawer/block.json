@@ -7,7 +7,7 @@
   "keyboard": {
     "entry": "field"
   },
-  "summary": "The AI assistant in a drawer beside a resource page, so people ask about what they are looking at and keep it in view. On a phone the drawer covers the page. Use it for help with one resource. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.",
+  "summary": "The AI assistant in a drawer beside a resource page, so people ask about what they see and keep it in view; a button takes it to full screen and back. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -27,6 +27,8 @@
     "asistente de ia en panel lateral",
     "ask about this page",
     "assistant side panel",
+    "full screen chat",
+    "expand chat drawer",
     "tanstack ai",
     "usechat",
     "tool ui",
@@ -57,7 +59,8 @@
     "parts/workload-overview.vue",
     "chat-drawer-copy.ts",
     "chat-drawer-workload.ts",
-    "composables/use-drawer-composer-focus.ts"
+    "composables/use-drawer-composer-focus.ts",
+    "composables/use-drawer-full-screen.ts"
   ],
   "variants": [
     {
@@ -74,6 +77,12 @@
       "name": "LongThread",
       "summary": "Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.",
       "file": "variants/long-thread.vue"
+    },
+    {
+      "name": "FullScreen",
+      "summary": "Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.",
+      "file": "variants/full-screen.vue",
+      "visual": true
     },
     {
       "name": "ToolViews",
