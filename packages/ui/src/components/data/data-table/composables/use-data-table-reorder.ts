@@ -18,7 +18,7 @@ export interface DataTableReorderOptions {
   root: () => HTMLElement | null
   viewport: () => HTMLElement | undefined
   emit: (
-    event: KeyboardEvent | PointerEvent,
+    event: MouseEvent | KeyboardEvent,
     payload: { from: number; to: number; row: DataTableRecord }
   ) => void
 }
@@ -105,6 +105,15 @@ export function useDataTableReorder(o: DataTableReorderOptions): DataTableReorde
   }
   const canMove = (id: string): boolean => o.canMoveRow(recordOf(id))
   const move = createMove(o, message, nameOf)
+  const stepTarget = (id: string, key: string): string | undefined => {
+    const ids = o.orderedIds.value
+    const targetId = ids[keyTarget(key, ids, id, ids.filter(canMove))]
+    return targetId === undefined || targetId === id || !canMove(targetId) ? undefined : targetId
+  }
+  const step = (event: MouseEvent | KeyboardEvent, id: string, key: string): void => {
+    const targetId = stepTarget(id, key)
+    if (!o.locked() && canMove(id) && targetId !== undefined) move(event, id, targetId, 'moved')
+  }
   const pointer = useDataTableReorderPointer({ ...o, canMove, move, message })
   return {
     active: computed(o.active),
@@ -120,15 +129,13 @@ export function useDataTableReorder(o: DataTableReorderOptions): DataTableReorde
         position: index + 1,
         total: o.orderedIds.value.length
       }),
+    canStep: (id, key) => stepTarget(id, key) !== undefined,
+    step,
     onKeydown: (event, id) => {
       if (pointer.cancel(event)) return
       if (o.locked() || !canMove(id) || !KEY_TARGETS.includes(event.key)) return
-      const ids = o.orderedIds.value
-      const target = keyTarget(event.key, ids, id, ids.filter(canMove))
       event.preventDefault()
-      const targetId = ids[target]
-      if (target === ids.indexOf(id) || targetId === undefined || !canMove(targetId)) return
-      move(event, id, targetId, 'moved')
+      step(event, id, event.key)
     },
     ...pointer.handlers
   }

@@ -75,6 +75,7 @@ export type {
   TableHeadCellAlign,
   TableHeadCellFrozen,
   TableHeadCellGrow,
+  TableHeadCellMoveDirection,
   TableHeadCellType,
   TableSortDirection
 } from './table-head-cell/table-head-cell.vue'

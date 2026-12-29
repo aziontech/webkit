@@ -87,6 +87,8 @@ export interface DataTableReorderView {
   dropOf: (id: string) => 'before' | 'after' | undefined
   canMove: (id: string) => boolean
   labelOf: (id: string, index: number) => string
+  canStep: (id: string, key: string) => boolean
+  step: (event: MouseEvent | KeyboardEvent, id: string, key: string) => void
   onKeydown: (event: KeyboardEvent, id: string) => void
   onPointerdown: (event: PointerEvent, id: string) => void
   onPointermove: (event: PointerEvent) => void

@@ -271,7 +271,7 @@ describe('Table', () => {
         expect(head.firstElementChild).toContainElement(grip)
         expect(grip).toHaveAccessibleName('Move Name')
         expect(grip).toHaveAccessibleDescription(
-          'Drag, or press Arrow Left or Arrow Right to move.'
+          'Drag, click for the move menu, or press Arrow Left or Arrow Right to move.'
         )
       })
 

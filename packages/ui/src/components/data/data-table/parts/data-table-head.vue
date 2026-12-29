@@ -25,19 +25,30 @@
     isResizable,
     resizingColumnId,
     startResize,
+    stepResize,
     selectionFrozen,
     selectionStyle,
     reorder
   } = view
   const { active: reorderActive, frozen: reorderFrozen } = reorder
-  const { isMovable, onMoveStart, onMoveKeydown } = useDataTableColumnMove({
-    table: view.table,
-    headers,
-    columns: () => props.columns,
-    stacked: view.stacked,
-    t,
-    emit: view.emitColumnMove
-  })
+  const { isMovable, onMoveStart, onMoveKeydown, onMoveStep, moveDirectionsOf } =
+    useDataTableColumnMove({
+      table: view.table,
+      headers,
+      columns: () => props.columns,
+      stacked: view.stacked,
+      root: () => view.root.value,
+      t,
+      emit: view.emitColumnMove
+    })
+  const onResize = (
+    header: (typeof headers.value)[number],
+    event: MouseEvent | TouchEvent | KeyboardEvent,
+    step?: number
+  ): void => {
+    if (step !== undefined) stepResize(header.column, event, step)
+    else if (!('key' in event)) startResize(header.column, event)
+  }
   const isDivided = (id: string): boolean => !view.stacked.value && viewOf(id).divided
   const leadDivided = computed<boolean>(() =>
     headers.value.some((header) => isDivided(header.column.id))
@@ -97,13 +108,15 @@
         :sortable="header.column.getCanSort()"
         :sort-direction="sortDirectionOf(header)"
         :movable="isMovable(header)"
+        :move-directions="isMovable(header) ? moveDirectionsOf(header) : undefined"
         :divided="isDivided(header.column.id)"
         :data-column-id="header.column.id"
-        :resizable="isResizable(header)"
+        :resizable="isResizable(header) && !view.stacked.value"
         :resizing="resizingColumnId === header.column.id"
         :data-row-end="rowEndId === header.column.id || undefined"
-        :resize-handler="(event) => startResize(header, event)"
+        :resize-handler="(event, step) => onResize(header, event, step)"
         @move-start="(event) => onMoveStart(header, event)"
+        @move-step="(event, direction) => onMoveStep(header, event, direction)"
         @move-keydown="(event) => onMoveKeydown(header, event)"
         @sort="
           (direction) =>

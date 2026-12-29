@@ -4,7 +4,7 @@ export const dataTable = {
   noMoreRows: 'No more rows',
   reorderColumn: 'Order',
   reorderHandle: 'Reorder {name}, position {position} of {total}',
-  reorderHint: 'Drag, or press Arrow Up or Arrow Down to move.',
+  reorderHint: 'Drag, click for the move menu, or press Arrow Up or Arrow Down to move.',
   reorderLocked: 'Clear the sort to reorder rows.',
   reorderMoved: 'Moved {name} to position {position} of {total}.',
   reorderDropped: 'Dropped {name} at position {position} of {total}.',

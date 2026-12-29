@@ -51,12 +51,15 @@ export interface DataTableEmits {
   retry: (event: MouseEvent) => void
   export: (event: Event, rows: DataTableRecord[]) => void
   reorder: (
-    event: KeyboardEvent | PointerEvent,
+    event: MouseEvent | KeyboardEvent,
     payload: { from: number; to: number; row: DataTableRecord }
   ) => void
-  columnResize: (event: MouseEvent | TouchEvent, column: { id: string; width: number }) => void
+  columnResize: (
+    event: MouseEvent | TouchEvent | KeyboardEvent,
+    column: { id: string; width: number }
+  ) => void
   columnMove: (
-    event: KeyboardEvent | PointerEvent,
+    event: MouseEvent | KeyboardEvent,
     column: { id: string; from: number; to: number; order: string[] }
   ) => void
 }

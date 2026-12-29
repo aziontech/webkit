@@ -1,39 +1,18 @@
-import { useDebounceFn } from '@vueuse/core'
-import {
-  computed,
-  type ComputedRef,
-  nextTick,
-  onMounted,
-  onScopeDispose,
-  type Ref,
-  ref,
-  watch
-} from 'vue'
+import { computed, type ComputedRef, nextTick, onScopeDispose, type Ref, ref } from 'vue'
 
-import type { TableColumn } from '../../table/injection-key'
-import type { DataTableHeader } from '../injection-key'
-import { columnId, type ColumnLike, contentFloorOf, metaOf } from '../lib/column-meta'
-import {
-  columnContentMinWidth,
-  contentWidths,
-  RESIZE_FALLBACK_MIN_WIDTH
-} from '../lib/measure-columns'
-import { dragListeners, headOf, type PointerLike, widthFollower } from '../lib/resize-drag'
+import { columnId, type ColumnLike, metaOf } from '../lib/column-meta'
+import { columnContentMinWidth, RESIZE_FALLBACK_MIN_WIDTH } from '../lib/measure-columns'
+import { dragListeners, headFor, headOf, type PointerLike, widthFollower } from '../lib/resize-drag'
 import { renderedShares, roomFor, rowOverflows } from '../lib/resize-room'
 import { watchDeclaredWidths } from './use-data-table-declared-widths'
+import {
+  type DataTableMeasureOptions,
+  useDataTableMeasuredWidths
+} from './use-data-table-measured-widths'
 
-export interface DataTableResizeOptions {
-  root: Ref<HTMLElement | null>
-  columns: () => TableColumn[]
-  headers: ComputedRef<DataTableHeader[]>
-  leadingCells: () => number
-  skip: () => boolean
-  headOnly: () => boolean
-  skipLabels: () => boolean
-  showingRows: () => boolean
-  refit: () => unknown[]
+export interface DataTableResizeOptions extends DataTableMeasureOptions {
   resizeWidths: Ref<Record<string, number>>
-  commit: (event: PointerLike, column: { id: string; width: number }) => void
+  commit: (event: PointerLike | KeyboardEvent, column: { id: string; width: number }) => void
 }
 
 export interface UseDataTableResizeReturn {
@@ -44,10 +23,14 @@ export interface UseDataTableResizeReturn {
   resizingColumnId: ComputedRef<string | null>
   keepsWidths: ComputedRef<boolean>
   startResize: (column: ColumnLike, event: MouseEvent | TouchEvent) => void
+  stepResize: (
+    column: ColumnLike,
+    event: MouseEvent | TouchEvent | KeyboardEvent,
+    step: number
+  ) => void
 }
 
-const sameWidths = (a: Record<string, number>, b: Record<string, number>): boolean =>
-  [...new Set([...Object.keys(a), ...Object.keys(b)])].every((id) => a[id] === b[id])
+const DRAG_SLOP = 4
 
 const withoutKey = (widths: Record<string, number>, id: string): Record<string, number> =>
   Object.fromEntries(Object.entries(widths).filter(([key]) => key !== id))
@@ -65,81 +48,6 @@ const releaseResetWidths = (
       widths.value = dragged.size > 0 ? withoutKey(widths.value, id) : {}
   })
 
-interface MeasuredColumns {
-  ids: string[]
-  cells: HTMLElement[]
-  floors: (number | undefined)[]
-}
-
-interface MeasuredWidths {
-  auto?: Record<string, number>
-  labels?: Record<string, number>
-  settled?: Record<string, number>
-}
-
-const pickColumns = (
-  o: DataTableResizeOptions,
-  wanted: boolean,
-  keep: (column: TableColumn, floor: number | undefined) => boolean
-): MeasuredColumns => {
-  const picked: MeasuredColumns = { ids: [], cells: [], floors: [] }
-  const root = o.root.value
-  if (!root || !wanted) return picked
-  const headCells = root.querySelectorAll<HTMLElement>('th')
-  o.headers.value.forEach(({ column: { id } }, index) => {
-    const column = o.columns().find((c) => columnId(c) === id)
-    const cell = headCells[index + o.leadingCells()]
-    if (!column || !cell) return
-    const floor = contentFloorOf(column)
-    if (!keep(column, floor)) return
-    picked.ids.push(id)
-    picked.cells.push(cell)
-    picked.floors.push(floor)
-  })
-  return picked
-}
-
-const widthsById = ({ ids, floors }: MeasuredColumns, widths: number[]): Record<string, number> =>
-  Object.fromEntries(ids.map((id, i) => [id, Math.max(floors[i] ?? 0, widths[i] ?? 0)]))
-
-const measureWidths = (o: DataTableResizeOptions, withAuto: boolean): MeasuredWidths => {
-  const measured: MeasuredWidths = {}
-  if (!o.root.value) return measured
-  const fitted = withAuto && !o.skip()
-  const labelled = !o.skipLabels()
-  const auto = pickColumns(o, fitted, (column, floor) => floor != null && column.width == null)
-  const labels = pickColumns(o, labelled, (column) => column.type !== 'action')
-  const flexible = pickColumns(
-    o,
-    labelled,
-    (column, floor) => column.type !== 'action' && column.width == null && floor == null
-  )
-  const [autoWidths = [], labelWidths = []] = contentWidths(
-    [
-      { cells: auto.cells, headOnly: o.headOnly() },
-      { cells: labels.cells, headOnly: true }
-    ],
-    () => {
-      const widths = flexible.cells.map((cell) => Math.round(cell.getBoundingClientRect().width))
-      if (labelled) measured.settled = widthsById(flexible, widths)
-    }
-  )
-  if (fitted) measured.auto = widthsById(auto, autoWidths)
-  if (labelled) measured.labels = widthsById({ ...labels, floors: [] }, labelWidths)
-  return measured
-}
-
-const floorOf = (
-  labels: Record<string, number>,
-  settled: Record<string, number>,
-  showingRows: boolean
-): Record<string, number> => {
-  if (showingRows) return labels
-  const floors = { ...labels }
-  for (const [id, width] of Object.entries(settled)) floors[id] = Math.max(floors[id] ?? 0, width)
-  return floors
-}
-
 const startWidthOf = (
   o: DataTableResizeOptions,
   column: ColumnLike,
@@ -154,49 +62,6 @@ const startWidthOf = (
 
 const minWidthOf = (headEl: HTMLElement | null | undefined): number =>
   headEl ? columnContentMinWidth(headEl) : RESIZE_FALLBACK_MIN_WIDTH
-
-const watchAutoFit = (o: DataTableResizeOptions, measure: () => void): void => {
-  const schedule = useDebounceFn(measure, 32)
-  const onFonts = (): void => void schedule()
-  onMounted(() => {
-    void nextTick(measure)
-    globalThis.document.fonts?.addEventListener('loadingdone', onFonts)
-  })
-  onScopeDispose(() => globalThis.document?.fonts?.removeEventListener('loadingdone', onFonts))
-  watch(o.refit, () => void schedule())
-}
-
-const columnFloors = (
-  o: DataTableResizeOptions
-): {
-  floorWidths: ComputedRef<Record<string, number>>
-  settle: (widths: MeasuredWidths) => void
-} => {
-  const floorWidths = ref<Record<string, number>>({})
-  let labels: Record<string, number> = {}
-  let settled: Record<string, number> = {}
-  let settledApplied = false
-  const apply = (next: Record<string, number>): void => {
-    if (!sameWidths(next, floorWidths.value)) floorWidths.value = next
-  }
-  const settle = (widths: MeasuredWidths): void => {
-    labels = widths.labels ?? labels
-    if (!o.showingRows()) {
-      settledApplied = Object.keys(settled).length > 0
-      apply(floorOf(labels, settled, false))
-      return
-    }
-    if (settledApplied) {
-      settledApplied = false
-      apply(labels)
-      void nextTick(() => settle(measureWidths(o, false)))
-      return
-    }
-    settled = widths.settled ?? settled
-    apply(labels)
-  }
-  return { floorWidths: computed(() => floorWidths.value), settle }
-}
 
 const snapshotOf = (
   widths: Ref<Record<string, number>>,
@@ -220,43 +85,69 @@ const dragBounds = (
   return { maxWidth, fillWidth: stuck ? maxWidth : minWidth }
 }
 
-export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResizeReturn {
-  const { resizeWidths } = o
-  const autoWidths = ref<Record<string, number>>({})
-  const floors = columnFloors(o)
-  const resizingColumnId = ref<string | null>(null)
+interface ResizeState {
+  resizingColumnId: Ref<string | null>
+  shareWidths: Ref<Record<string, number>>
+  keepsWidths: Ref<boolean>
+  dragged: Set<string>
+  startWidth: (column: ColumnLike, headEl: HTMLElement | null | undefined) => number
+  openRoom: (
+    column: ColumnLike,
+    headEl: HTMLElement | null | undefined,
+    headerRow: HTMLElement | null | undefined
+  ) => (width: number) => number
+}
+
+const resizeStateOf = (
+  o: DataTableResizeOptions,
+  autoWidths: ComputedRef<Record<string, number>>,
+  floorWidths: ComputedRef<Record<string, number>>
+): ResizeState => {
   const shareWidths = ref<Record<string, number>>({})
   const keepsWidths = ref(false)
   const dragged = new Set<string>()
-  let stopDrag: (() => void) | null = null
-  watchAutoFit(o, () => {
-    const widths = measureWidths(o, true)
-    if (widths.auto && !sameWidths(widths.auto, autoWidths.value)) autoWidths.value = widths.auto
-    floors.settle(widths)
-  })
-  releaseResetWidths(o, shareWidths, dragged, () => resizingColumnId.value !== null)
-  const startResize = (column: ColumnLike, event: PointerLike): void => {
-    const { headEl, headerRow } = headOf(event)
-    const widthAt = widthFollower(event, startWidthOf(o, column, headEl, autoWidths.value))
-    const room = headerRow
-      ? roomFor(o, headerRow, column.id, dragged, floors.floorWidths.value)
-      : undefined
-    const { maxWidth, fillWidth } = dragBounds(room, minWidthOf(headEl))
-    const restore = snapshotOf(resizeWidths, shareWidths, keepsWidths)
-    if (room && headerRow) {
-      keepsWidths.value = rowOverflows(headerRow)
-      resizeWidths.value = room.pins
-      shareWidths.value = room.shares
+  return {
+    resizingColumnId: ref(null),
+    shareWidths,
+    keepsWidths,
+    dragged,
+    startWidth: (column, headEl) => startWidthOf(o, column, headEl, autoWidths.value),
+    openRoom: (column, headEl, headerRow) => {
+      const room = headerRow
+        ? roomFor(o, headerRow, column.id, dragged, floorWidths.value)
+        : undefined
+      const { maxWidth, fillWidth } = dragBounds(room, minWidthOf(headEl))
+      if (room && headerRow) {
+        keepsWidths.value = rowOverflows(headerRow)
+        o.resizeWidths.value = room.pins
+        shareWidths.value = room.shares
+      }
+      return (width) => Math.max(fillWidth, Math.min(maxWidth, width))
     }
+  }
+}
+
+const useResizeDrag = (
+  o: DataTableResizeOptions,
+  { resizingColumnId, shareWidths, keepsWidths, dragged, startWidth, openRoom }: ResizeState
+): UseDataTableResizeReturn['startResize'] => {
+  const { resizeWidths } = o
+  let stopDrag: (() => void) | null = null
+  onScopeDispose(() => stopDrag?.())
+  return (column, event) => {
+    const { headEl, headerRow } = headOf(event)
+    const widthAt = widthFollower(event, startWidth(column, headEl))
+    const restore = snapshotOf(resizeWidths, shareWidths, keepsWidths)
+    const clamp = openRoom(column, headEl, headerRow)
     resizingColumnId.value = column.id
     let moved = false
     stopDrag?.()
     stopDrag = dragListeners(
       (move) => {
         move.preventDefault()
+        if (!moved && Math.abs(widthAt(move) - widthAt(event)) < DRAG_SLOP) return
         moved = true
-        const next = Math.max(fillWidth, Math.min(maxWidth, widthAt(move)))
-        resizeWidths.value = { ...resizeWidths.value, [column.id]: next }
+        resizeWidths.value = { ...resizeWidths.value, [column.id]: clamp(widthAt(move)) }
       },
       (end) => {
         resizingColumnId.value = null
@@ -269,14 +160,40 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
     )
     event.preventDefault()
   }
-  onScopeDispose(() => stopDrag?.())
+}
+
+const stepResizeOf =
+  (
+    o: DataTableResizeOptions,
+    { shareWidths, dragged, startWidth, openRoom }: ResizeState
+  ): UseDataTableResizeReturn['stepResize'] =>
+  (column, event, step) => {
+    const headEl = headFor(o.root.value, column.id)
+    const headerRow = headEl?.closest<HTMLElement>('tr')
+    if (!headEl || !headerRow) return
+    const from = Math.round(startWidth(column, headEl) + step)
+    const width = openRoom(column, headEl, headerRow)(from)
+    o.resizeWidths.value = { ...o.resizeWidths.value, [column.id]: width }
+    dragged.add(column.id)
+    void nextTick(() => {
+      shareWidths.value = renderedShares(o, headerRow, shareWidths.value)
+      o.commit(event, { id: column.id, width })
+    })
+  }
+
+export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResizeReturn {
+  const { autoWidths, floorWidths } = useDataTableMeasuredWidths(o)
+  const state = resizeStateOf(o, autoWidths, floorWidths)
+  const { resizingColumnId, shareWidths, keepsWidths, dragged } = state
+  releaseResetWidths(o, shareWidths, dragged, () => resizingColumnId.value !== null)
   return {
-    resizeWidths,
+    resizeWidths: o.resizeWidths,
     shareWidths: computed(() => shareWidths.value),
-    autoWidths: computed(() => autoWidths.value),
-    floorWidths: floors.floorWidths,
+    autoWidths,
+    floorWidths,
     resizingColumnId: computed(() => resizingColumnId.value),
     keepsWidths: computed(() => keepsWidths.value),
-    startResize
+    startResize: useResizeDrag(o, state),
+    stepResize: stepResizeOf(o, state)
   }
 }

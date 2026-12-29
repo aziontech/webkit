@@ -36,6 +36,9 @@ export const headOf = (
   return { headEl, headerRow: headEl?.closest<HTMLElement>('tr') ?? null }
 }
 
+export const headFor = (root: HTMLElement | null, id: string): HTMLElement | null =>
+  root?.querySelector<HTMLElement>(`th[data-column-id="${globalThis.CSS.escape(id)}"]`) ?? null
+
 export const widthFollower = (
   start: PointerLike,
   startWidth: number

@@ -3,14 +3,14 @@ name: table
 category: data
 structure: composition
 status: implemented
-spec_version: 42
+spec_version: 43
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 24108b39657bfc25a34a020debcbfeafc6603782d0eb62a8d8e44fbb037dfd0b
+checksum: 0f8df2c794f834d2aa88bbba831388a4c8a706bb2859e238187e3b97e6428240
 created: 2026-06-16
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Table — Component Spec
@@ -140,11 +140,11 @@ One import of the root; every structural part is reached via dot-notation (`<Tab
   - Emits `sort: [direction: 'none' | 'ascending' | 'descending']`, the next state of a three-step cycle: unsorted → ascending → descending → unsorted (`none` asks to clear the sort, so a sort is never one-way).
   - Renders `table-sort-button` when `sortable`; the header cell itself is not a tab stop (a pointer click anywhere on it still toggles the sort), and the button is named with the column through `aria-labelledby` (`tableHeadCell.sortBy` + the header text: `Sort by Name`), so the direction is read from the header's `aria-sort`.
   - The sort glyph of a sortable column is always shown (muted while unsorted), so a column that sorts reads as one before the pointer reaches it, and the whole header takes the hover fill and the default text colour under the pointer.
-  - When `movable`, a grip button (`az-grip-vertical`, testid `<testid>__grip`, `data-column-grip`) leads the label: it is named `Move <header text>` (`tableHeadCell.move` + the label, through `aria-labelledby`) and described by `tableHeadCell.moveHint`; it emits `move-start: [event: PointerEvent]` on a primary-button press of a mouse or pen and `move-keydown: [event: KeyboardEvent]` on Arrow Left, Arrow Right, Home and End, and a click on it never sorts.
-  - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see [`data-table`](./data-table.md)), and a composed table that sets `movable` answers the two events itself.
+  - When `movable`, a grip button (`az-grip-vertical`, testid `<testid>__grip`, `data-column-grip`) leads the label: it is named `Move <header text>` (`tableHeadCell.move` + the label, through `aria-labelledby`) and described by `tableHeadCell.moveHint`; it emits `move-start: [event: PointerEvent]` on a primary-button press of a mouse or pen and `move-keydown: [event: KeyboardEvent]` on Arrow Left, Arrow Right, Home and End, and a click on it never sorts: it opens the [handle menu](./dropdown-menu.md) (testid `<testid>__move-menu`) with Move left and Move right, which emits `move-step: [event: MouseEvent | KeyboardEvent, direction: 'start' | 'end']`, the inline side, so Move left is `end` under `rtl`. `moveDirections?: ('start' | 'end')[]` (default both) says which steps are enabled.
+  - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see [`data-table`](./data-table.md)), and a composed table that sets `movable` answers the three events itself.
   - `checkbox` and `action` head cells never draw a grip.
   - On a coarse pointer the grip is hidden (the drag is a mouse gesture; a touch screen reorders through the app's column controls).
-  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the pointer handler DataTable supplies).
+  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the [handle menu](./dropdown-menu.md) (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is an invisible strip on the edge that shows when it takes focus; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area.
   - `resizing` and `resizeHandler` are internal plumbing DataTable passes to its own head cells; they are not part of the composition API (a composed table resizes nothing).
 - `table-cell/table-cell.vue`: `td`, min height 48px.
   - Props `type?: 'default' | 'checkbox' | 'action'`, `align?: 'start' | 'center' | 'end'`, `grow?: 1 | 2 | 3`, `principal?: boolean` (defaults the weight to `grow: 2` when `grow` is unset: the principal/emphasized column), `frozen?: 'start' | 'end'`, `clickable?: boolean` (underlines the cell text), `divided?: boolean` (default `false`; draws a `var(--border-default)` line on the cell's end edge, never on the last cell of the row; `data-divided`; set it on every cell of a column and on its head cell to rule the column).
@@ -342,6 +342,7 @@ _None._
 | `listState.errorTitle` / `listState.retry`                                      | `Could not load the list` · `Try again` (the root's `error` message shows under it)             | —                           |
 | `listState.emptyTitle` / `listState.noMatch`                                    | `No items` · `No matches`                                                                       | `emptyTitle`, `noMatch`     |
 | `listState.loadMore`, `listState.count`                                         | `Load more` · `{count} result` / `{count} results` (spoken)                                     | —                           |
+| `tableHeadCell.resize`, `tableHeadCell.moveHint` | `Column width` · `Drag, click for the move menu, or press Arrow Left or Arrow Right to move.` | — |
 | `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column`                            | —                           |
 | `tableSearch.placeholder` / `label` / `focusShortcut`                           | `Search` · `Search the table` · `Focus search`                                                  | `placeholder`, `aria-label` |
 | `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label`  | `Download CSV` · `Refresh` · `Live`                                                             | —                           |

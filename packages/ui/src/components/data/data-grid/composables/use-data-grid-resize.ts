@@ -11,6 +11,8 @@ export interface UseDataGridResizeReturn {
   resizing: Readonly<Ref<string | null>>
   startResize: (event: PointerEvent, column: DataGridColumn) => void
   resizeKey: (event: KeyboardEvent, column: DataGridColumn) => boolean
+  resizeBy: (column: DataGridColumn, delta: number) => void
+  canResizeBy: (column: DataGridColumn, delta: number) => boolean
 }
 
 const clampWidth = (column: DataGridColumn, width: number): number =>
@@ -49,16 +51,27 @@ export function useDataGridResize(cells: UseDataGridCellsReturn): UseDataGridRes
     globalThis.addEventListener('pointercancel', onUp)
   }
 
+  const steppedWidth = (column: DataGridColumn, delta: number): number =>
+    clampWidth(column, cells.widthOf(column) + delta)
+
+  const resizeBy = (column: DataGridColumn, delta: number): void =>
+    cells.setWidth(column, steppedWidth(column, delta))
+
   const resizeKey = (event: KeyboardEvent, column: DataGridColumn): boolean => {
     const key = logicalArrowKey(event.key, eventDirection(event))
     if (key !== 'ArrowLeft' && key !== 'ArrowRight') return false
     event.preventDefault()
-    const step = key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP
-    cells.setWidth(column, clampWidth(column, cells.widthOf(column) + step))
+    resizeBy(column, key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP)
     return true
   }
 
   onScopeDispose(() => stopResize?.())
 
-  return { resizing: readonly(resizing), startResize, resizeKey }
+  return {
+    resizing: readonly(resizing),
+    startResize,
+    resizeKey,
+    resizeBy,
+    canResizeBy: (column, delta) => steppedWidth(column, delta) !== cells.widthOf(column)
+  }
 }

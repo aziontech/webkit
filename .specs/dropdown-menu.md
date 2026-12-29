@@ -3,14 +3,14 @@ name: dropdown-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: aee02e55ebf45c332accbf68f3abfcde1fd1d636792b90e307f20b143c4a3fb0
+checksum: c1b37741844070c9b89ef3b08fc085dfd8cd6671964b88f107d046bf1df561c7
 created: 2026-06-26
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # DropdownMenu — Component Spec
@@ -168,6 +168,7 @@ Sub-menus and checkable options:
 
 The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it.
 
+- `parts/handle-menu.vue` (private, loaded on the first click through `lib/lazy-handle-menu.ts`): the handle menu, the single-click path of every drag (WCAG 2.5.7). It is this menu, opened at the pointer by a click on a drag handle, with the steps the drag can take. State and the click-or-drag test live in the internal composable `composables/use-handle-menu`: a press that moves less than 4 px is a click, a longer one is a drag and opens nothing. A step that changes a size or a place leaves the menu open for the next click, and one that ends the job (`closes`) closes it. A step that cannot go further is disabled. `Escape`, a press outside or a second click on the handle closes it, and focus returns to the handle. Each new size is announced politely. Used by DataTable, Table, DataGrid, Resizable, AppLayout, Sidebar, ChartCard, DashboardGrid, BrowserFrame, FlowDiagram and Trace.
 - `parts/dropdown-menu-panel.vue` (private, shared with `context-menu`): the floating panel: the optional header, the `role="menu"` body (with `aria-busy` while the list loads), the list state (a `ListState` of size `small`, outside the `role="menu"` element because its buttons are not menu items) and the optional footer.
 - `dropdown-menu-trigger/dropdown-menu-trigger.vue`: as-child trigger. Reads `inject` for `isOpen`, `triggerId`, `panelId`, `setOpen`. Renders a non-interactive inline wrapper (no `role`, no `tabindex`) that carries `data-testid`, `data-state` and `data-disabled` and listens for the bubbling `click` / `keydown`. It gives `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, `aria-disabled` (when the root is disabled) and the trigger `id` (unless the control already has one) to the slotted control, which also becomes the positioning anchor and the focus-return target. When the first node in the slot is an Azion UI `Button` / `IconButton` or a native control (`button`, `a[href]`, form controls, `[role=button]`, `[tabindex]` ≥ 0), or one of those as the first node inside a `Tooltip` (the trigger looks through the `Tooltip` to its slotted control), the ARIA and `id` are merged into that control at render, so server-rendered HTML already carries them on the control; for anything else (a control nested in another component) the trigger forwards them onto the first focusable element in its slot after mount and on every update. So an `IconButton`, a `Button`, or either wrapped in a `Tooltip` is the one tab stop and the one ARIA owner: no nested interactive control. When the slot holds no focusable element (plain text, an icon, an `Avatar`, or a `Badge` / `Tag` / `SeverityTag` without slot content), the wrapper itself becomes the control: `role="button"`, `tabindex="0"` (`-1` when disabled); for these and for native elements this is in the server HTML too.
   - Props: _none_.
@@ -342,8 +343,9 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 
 ## Internationalization
 
-Labels come from the consumer (`label` props, `items` and slots); the one built-in string of its own is `common.newTab` (`(opens in a new tab)`), read after the label of a `target="_blank"` link. The list state texts default to the `listState` catalog of `ListState` (`listState.loading`, `listState.emptyTitle`, `listState.noMatch`, `listState.retry`, `listState.loadMore`, `listState.loadingMore`, `listState.count`); `emptyTitle` and `noMatch` override theirs.
+Labels come from the consumer (`label` props, `items` and slots); the built-in string of the public menu is `common.newTab` (`(opens in a new tab)`), read after the label of a `target="_blank"` link. The list state texts default to the `listState` catalog of `ListState` (`listState.loading`, `listState.emptyTitle`, `listState.noMatch`, `listState.retry`, `listState.loadMore`, `listState.loadingMore`, `listState.count`); `emptyTitle` and `noMatch` override theirs.
 
+- Handle menu: the `dropdownMenu` group holds its steps (`Wider`, `Narrower`, `Taller`, `Shorter`, `Move up`, `Move earlier`, `Zoom in`, `Reset zoom` and the others) and `dropdownMenu.pixels` (`{value} pixels`), the size it announces.
 - Formatting: none.
 
 ## Right-to-left

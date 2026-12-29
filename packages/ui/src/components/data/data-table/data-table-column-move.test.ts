@@ -103,7 +103,9 @@ describe('DataTable', () => {
       const grip = gripOf('status') as HTMLElement
       expect(grip.tagName).toBe('BUTTON')
       expect(grip).toHaveAccessibleName('Move Status')
-      expect(grip).toHaveAccessibleDescription('Drag, or press Arrow Left or Arrow Right to move.')
+      expect(grip).toHaveAccessibleDescription(
+        'Drag, click for the move menu, or press Arrow Left or Arrow Right to move.'
+      )
       expect(headOf('status').getAttribute('data-movable')).toBe('true')
       expect(headOf('name').hasAttribute('data-movable')).toBe(false)
     })

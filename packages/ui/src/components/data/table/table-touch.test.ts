@@ -2,8 +2,8 @@ import '../../../test/reflow.css'
 
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { commands, page, server } from 'vitest/browser'
-import { defineComponent, nextTick } from 'vue'
+import { commands, page, server, userEvent } from 'vitest/browser'
+import { defineComponent, h, nextTick } from 'vue'
 
 import Table from './index'
 import TableBody from './table-body/table-body.vue'
@@ -164,6 +164,38 @@ describe('Table', () => {
             document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
           ).toBe(handle)
         }
+      })
+
+      it('shows a 44 x 44 width button in a resizable header, and a tap on it opens the steps', async () => {
+        await touch()
+        const steps: (number | undefined)[] = []
+        const view = render(() =>
+          h(Table, null, () =>
+            h(TableHeader, null, () =>
+              h(TableRow, null, () =>
+                h(
+                  TableHeadCell,
+                  {
+                    sortable: true,
+                    resizable: true,
+                    resizeHandler: (_event: Event, step?: number) => steps.push(step)
+                  },
+                  () => 'Name'
+                )
+              )
+            )
+          )
+        )
+        await settle()
+        const button = view.getByRole('button', { name: 'Column width Name' })
+        expect(hitSpan(button, 'x')).toBeGreaterThanOrEqual(44)
+        expect(hitSpan(button, 'y')).toBeGreaterThanOrEqual(44)
+        for (const sort of sortButtons(view.container))
+          expect(hitSpan(sort, 'x')).toBeGreaterThanOrEqual(44)
+        await userEvent.click(button)
+        await userEvent.click(page.getByRole('menuitem', { name: 'Wider' }))
+        await userEvent.click(page.getByRole('menuitem', { name: 'Narrower' }))
+        expect(steps).toEqual([48, -48])
       })
     }
   )

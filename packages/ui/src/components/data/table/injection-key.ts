@@ -79,6 +79,9 @@ export type TableExportButtonScope = 'page' | 'filtered' | 'all'
 /** Body row density. */
 export type TableDensity = 'comfortable' | 'compact'
 
+/** A side a column can move to. */
+export type TableHeadCellMoveDirection = 'start' | 'end'
+
 /** Sort state of a column header and its sort button. */
 export type TableSortDirection = 'none' | 'ascending' | 'descending'
 

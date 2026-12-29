@@ -3,14 +3,14 @@ name: data-grid
 category: data
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 646939336cd9163877647e7759c95fe38110cf33d2def98d4913f8ce7738145d
+checksum: 17148fa1f5fa8ad2c3f1f8490e1c7feb17e0b4c4b8842e81b68a96ceb99ad0f9
 created: 2026-11-15
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # DataGrid — Component Spec
@@ -217,6 +217,7 @@ _none_
 - Empty: when the rows go from some to none, `ListState` announces the empty title through the same live region; it draws no `role="status"` or `aria-live` node of its own.
 - Paste result: the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) announces `Pasted {count} cells`, `Pasted {count} cells, 2 skipped`, or `Read-only, nothing pasted`.
 - Row checkboxes are named after the row: `dataGrid.selectRow` (`Select row {row}`) filled with the first column's text, else the row key.
+- Single clicks (WCAG 2.5.7): a click on a resize handle, or `Space` on it, opens the [handle menu](./dropdown-menu.md) (`<testid>__resize-menu`) with Wider and Narrower, 48 px a click. Tests: `src/test/drag-by-click.test.ts`.
 - Resize handles are `role="separator"` with `aria-orientation="vertical"`, `aria-valuenow` (the width in px), `aria-valuemin` (`minWidth`, 64 by default), `aria-valuemax` (960) and a name (`dataGrid.resize`: `Resize Name`); they are reached with Enter from their header cell, `Arrow Left` / `Arrow Right` change the width by 16 px, and `Escape` or `Enter` return focus to the header cell.
 - Visible focus: `focus-ring-inset` on the active cell or header; the editor draws the same inset ring in `--ring-color` (`--danger-border` while invalid).
 - Contrast ≥ 4.5:1 for text (muted header text included); the selected surface keeps the text contrast.

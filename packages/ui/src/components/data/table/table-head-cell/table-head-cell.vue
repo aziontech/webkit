@@ -6,10 +6,12 @@
   import * as en from '../../../../locales/en'
   import {
     nextSortDirection,
+    type TableHeadCellMoveDirection,
     TableRowGroupInjectionKey,
     type TableSortDirection
   } from '../injection-key'
   import { LazyTableHeadCellGrip } from '../lib/lazy-head-cell-grip'
+  import TableResizeHandle from '../parts/table-resize-handle.vue'
   import TableSortButton from '../table-sort-button/table-sort-button.vue'
 
   defineOptions({
@@ -21,7 +23,7 @@
   export type TableHeadCellAlign = 'start' | 'center' | 'end'
   export type TableHeadCellGrow = 1 | 2 | 3
   export type TableHeadCellFrozen = 'start' | 'end'
-  export type { TableSortDirection }
+  export type { TableHeadCellMoveDirection, TableSortDirection }
 
   export interface TableHeadCellProps {
     /** checkbox = select-all column; action = 40px header matching an action body cell; slot = free-form. */
@@ -40,14 +42,19 @@
     frozen?: TableHeadCellFrozen
     /** Renders the grip that asks to move this column; the grip reports the gesture and the table moves the column. */
     movable?: boolean
+    /** Sides the column can still move to; the grip's menu shows the other side disabled. */
+    moveDirections?: TableHeadCellMoveDirection[]
     /** Draws a line on the header's end edge, for a table that rules its columns; the last header of the row never draws one. */
     divided?: boolean
-    /** Renders a drag-to-resize handle on the right edge. */
+    /** Renders a handle on the end edge: a drag sets the width, a click opens a menu that steps it. */
     resizable?: boolean
     /** Whether this column is currently being resized (drag active). */
     resizing?: boolean
-    /** Pointer handler (mousedown/touchstart) that starts the resize drag. */
-    resizeHandler?: (event: MouseEvent | globalThis.TouchEvent) => void
+    /** Starts the resize drag on mousedown or touchstart; called with a `step` in pixels when the width menu asks for a wider (positive) or narrower (negative) column. */
+    resizeHandler?: (
+      event: MouseEvent | globalThis.TouchEvent | KeyboardEvent,
+      step?: number
+    ) => void
   }
 
   const props = withDefaults(defineProps<TableHeadCellProps>(), {
@@ -59,6 +66,7 @@
     principal: false,
     frozen: undefined,
     movable: false,
+    moveDirections: () => ['start', 'end'],
     divided: false,
     resizable: false,
     resizing: false,
@@ -69,6 +77,7 @@
     sort: [direction: TableSortDirection]
     'move-start': [event: PointerEvent]
     'move-keydown': [event: KeyboardEvent]
+    'move-step': [event: MouseEvent | KeyboardEvent, direction: TableHeadCellMoveDirection]
   }>()
 
   defineSlots<{
@@ -127,7 +136,7 @@
   const ROOT_CLASS =
     'group/head relative flex h-(--height-cell-md) min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
     'data-[sortable]:cursor-pointer data-[sortable]:select-none ' +
-    'data-[compact]:h-(--height-cell-sm) pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
+    'data-[compact]:h-(--height-cell-sm) pointer-coarse:has-data-[slot=table-resize-menu]:gap-(--spacing-md) pointer-coarse:data-[resizable]:pe-(--spacing-md) ' +
     'data-[sortable]:not-data-[column-shift]:transition-colors data-[sortable]:duration-moderate-01 data-[sortable]:ease-out motion-reduce:transition-none ' +
     'data-[sortable]:hover:bg-[linear-gradient(var(--bg-hover),var(--bg-hover))] data-[sortable]:hover:text-(--text-default) ' +
     'data-[divided]:not-last:border-e-(length:--border-width-default) data-[divided]:not-last:border-solid data-[divided]:border-(--border-default) ' +
@@ -153,13 +162,6 @@
     'from-transparent to-[var(--table-row-bg,var(--bg-surface))] to-[min(1.5rem,100%)]'
 
   const SORT_CLASS = 'flex h-full shrink-0 items-center justify-center'
-
-  const RESIZE_CLASS =
-    'absolute inset-y-0 end-0 z-20 w-2 shrink-0 cursor-col-resize touch-none select-none ' +
-    "before:absolute before:inset-y-0 before:end-0 before:w-[2px] before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
-    'before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
-    'data-[resizing]:before:bg-(--ring-color) ' +
-    'group-data-[row-end]/head:hidden group-data-[row-end]/head:group-data-[overflow-start]/scroll:block group-data-[row-end]/head:group-data-[overflow-end]/scroll:block'
 </script>
 
 <template>
@@ -200,6 +202,11 @@
         <LazyTableHeadCellGrip
           :test-id="testId"
           :label-id="labelId"
+          :directions="moveDirections"
+          @move-step="
+            (event: MouseEvent | KeyboardEvent, direction: TableHeadCellMoveDirection) =>
+              emit('move-step', event, direction)
+          "
           @move-start="(event: PointerEvent) => emit('move-start', event)"
           @move-keydown="(event: KeyboardEvent) => emit('move-keydown', event)"
         />
@@ -235,14 +242,12 @@
         />
       </span>
     </template>
-    <span
+    <TableResizeHandle
       v-if="resizable"
-      aria-hidden="true"
-      :data-resizing="resizing || null"
-      :class="RESIZE_CLASS"
-      @mousedown.stop="resizeHandler"
-      @touchstart.stop="resizeHandler"
-      @click.stop
+      :test-id="testId"
+      :label-id="labelId"
+      :resizing="resizing"
+      :resize-handler="resizeHandler"
     />
   </th>
 </template>

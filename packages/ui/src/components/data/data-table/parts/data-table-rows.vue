@@ -2,7 +2,6 @@
   import { computed } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
-  import IconButton from '../../../action/icon-button/icon-button.vue'
   import SlotOutlet from '../../table/parts/slot-outlet'
   import TableBody from '../../table/table-body/table-body.vue'
   import TableCell from '../../table/table-cell/table-cell.vue'
@@ -12,6 +11,7 @@
   import { principalIndexOf } from '../lib/column-meta'
   import { EXPAND_TOGGLE_CLASS, STACKED_CELL_CLASS } from '../lib/data-table-classes'
   import DataTableRowCheckbox from './data-table-row-checkbox.vue'
+  import DataTableRowGrip from './data-table-row-grip.vue'
 
   defineOptions({ name: 'DataTableRows' })
 
@@ -76,17 +76,10 @@
     active: reorderActive,
     locked: reorderLocked,
     frozen: reorderFrozen,
-    hintId: reorderHintId,
     dragId,
     orderedCount,
     dropOf,
-    canMove,
-    labelOf,
-    onKeydown: onHandleKeydown,
-    onPointerdown: onHandlePointerdown,
-    onPointermove: onHandlePointermove,
-    onPointerup: onHandlePointerup,
-    onPointercancel: onHandlePointercancel
+    canMove
   } = reorder
 
   const rowEntries = computed<RowEntry[]>(() =>
@@ -201,22 +194,10 @@
           data-slot="reorder-cell"
           :class="props.stackable ? STACKED_CELL_CLASS : undefined"
         >
-          <IconButton
-            icon="az az-menu"
-            variant="outline"
-            size="small"
-            :aria-label="labelOf(row.id, windowStart + index)"
-            :aria-describedby="reorderHintId"
+          <DataTableRowGrip
+            :row-id="row.id"
+            :index="windowStart + index"
             :disabled="reorderLocked || !canMove(row.id)"
-            :data-reorder-handle="row.id"
-            :data-testid="`${testId}__reorder-handle`"
-            class="cursor-grab touch-none active:cursor-grabbing"
-            @click.stop
-            @keydown="(event: KeyboardEvent) => onHandleKeydown(event, row.id)"
-            @pointerdown="(event: PointerEvent) => onHandlePointerdown(event, row.id)"
-            @pointermove="onHandlePointermove"
-            @pointerup="onHandlePointerup"
-            @pointercancel="onHandlePointercancel"
           />
         </TableCell>
         <TableCell

@@ -6,7 +6,7 @@ import type { DataTableReorderView } from '../injection-key'
 const REORDER_EDGE = 32
 
 export type ReorderMove = (
-  event: KeyboardEvent | PointerEvent,
+  event: MouseEvent | KeyboardEvent,
   id: string,
   targetId: string,
   message: 'moved' | 'dropped'

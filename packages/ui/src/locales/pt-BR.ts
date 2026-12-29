@@ -405,7 +405,7 @@ export const ptBR: Messages = {
     resize: 'Redimensionar cartão',
     move: 'Mover cartão',
     moveVerb: 'Mover',
-    moveHint: 'Use as setas para mover o cartão.',
+    moveHint: 'Arraste, clique para ver o menu ou use as setas para mover o cartão.',
     moved: 'Movido para a posição {position} de {total}',
     columns: '{span} de {max} colunas',
     columnsAndHeight: '{columns}, {height} pixels de altura'
@@ -1010,6 +1010,27 @@ export const ptBR: Messages = {
     label: 'Ajuda',
     learnMore: 'Saiba mais'
   },
+  dropdownMenu: {
+    wider: 'Aumentar a largura',
+    narrower: 'Diminuir a largura',
+    taller: 'Aumentar a altura',
+    shorter: 'Diminuir a altura',
+    up: 'Mover para cima',
+    down: 'Mover para baixo',
+    left: 'Mover para a esquerda',
+    right: 'Mover para a direita',
+    top: 'Mover para o início',
+    bottom: 'Mover para o fim',
+    earlier: 'Mover para antes',
+    later: 'Mover para depois',
+    zoomIn: 'Aumentar zoom',
+    zoomOut: 'Diminuir zoom',
+    resetZoom: 'Redefinir zoom',
+    fit: 'Ajustar ao espaço',
+    collapse: 'Recolher',
+    expand: 'Expandir',
+    pixels: '{value} pixels'
+  },
   hint: {
     label: 'Mais informações'
   },
@@ -1489,7 +1510,9 @@ export const ptBR: Messages = {
     sortBy: 'Ordenar por',
     actions: 'Ações',
     move: 'Mover',
-    moveHint: 'Arraste ou pressione Seta para a esquerda ou Seta para a direita para mover.'
+    moveHint:
+      'Arraste, clique para ver o menu, ou pressione Seta para a esquerda ou Seta para a direita para mover.',
+    resize: 'Largura da coluna'
   },
   tableRefreshButton: {
     label: 'Atualizar'
@@ -1934,7 +1957,8 @@ export const ptBR: Messages = {
     noMoreRows: 'Não há mais linhas',
     reorderColumn: 'Ordem',
     reorderHandle: 'Reordenar {name}, posição {position} de {total}',
-    reorderHint: 'Arraste, ou pressione Seta para cima ou Seta para baixo para mover.',
+    reorderHint:
+      'Arraste, clique para ver o menu, ou pressione Seta para cima ou Seta para baixo para mover.',
     reorderLocked: 'Remova a ordenação para reordenar as linhas.',
     reorderMoved: '{name} movido para a posição {position} de {total}.',
     reorderDropped: '{name} solto na posição {position} de {total}.',

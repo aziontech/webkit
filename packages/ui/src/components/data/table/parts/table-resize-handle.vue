@@ -1,0 +1,113 @@
+<script setup lang="ts">
+  import { computed, nextTick, ref } from 'vue'
+
+  import {
+    type HandleMenuAction,
+    type HandleMenuItem,
+    useHandleMenu
+  } from '../../../../composables/use-handle-menu'
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
+  import { LazyHandleMenu } from '../../../navigation/dropdown-menu/lib/lazy-handle-menu'
+
+  defineOptions({ name: 'TableResizeHandle' })
+
+  const props = defineProps<{
+    /** Test id of the header cell. */
+    testId: string
+    /** Id of the element that holds the column's label. */
+    labelId: string
+    /** Whether the column is being dragged. */
+    resizing: boolean
+    /** Starts the drag, or changes the width by `step` pixels when it is given. */
+    resizeHandler?: (event: MouseEvent | TouchEvent | KeyboardEvent, step?: number) => void
+  }>()
+
+  const STEP = 48
+  const ITEMS: HandleMenuItem[] = [{ value: 'wider' }, { value: 'narrower' }]
+
+  const { t } = useTranslate({ tableHeadCell: en.tableHeadCell })
+  const menu = useHandleMenu()
+  const buttonEl = ref<HTMLElement | null>(null)
+  const width = ref<number>()
+  const buttonId = computed(() => `${props.labelId}-resize`)
+  const panelId = computed(() => `${props.labelId}-resize-menu`)
+
+  const onLineClick = (event: MouseEvent): void => {
+    if (props.resizeHandler) menu.onClick(event, buttonEl.value)
+  }
+
+  const onSelect = async (
+    event: MouseEvent | KeyboardEvent,
+    action: HandleMenuAction
+  ): Promise<void> => {
+    props.resizeHandler?.(event, action === 'wider' ? STEP : -STEP)
+    await nextTick()
+    width.value = buttonEl.value?.closest('th')?.offsetWidth
+  }
+
+  const ROW_END_CLASS =
+    'group-data-[row-end]/head:hidden group-data-[row-end]/head:group-data-[overflow-start]/scroll:flex group-data-[row-end]/head:group-data-[overflow-end]/scroll:flex'
+
+  const LINE_CLASS =
+    'absolute inset-y-0 end-0 z-20 w-2 shrink-0 cursor-col-resize touch-none select-none ' +
+    "before:absolute before:inset-y-0 before:end-0 before:w-[2px] before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
+    'before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
+    'data-[resizing]:before:bg-(--ring-color) data-[state=open]:before:bg-(--ring-color) ' +
+    ROW_END_CLASS
+
+  const BUTTON_CLASS =
+    'absolute inset-y-0 end-0 z-10 flex w-1 shrink-0 items-center justify-center bg-transparent text-(--text-muted) outline-none focus-visible:bg-(--ring-color) ' +
+    'pointer-coarse:relative pointer-coarse:inset-auto pointer-coarse:size-(--height-control-sm) pointer-coarse:rounded-(--shape-button) ' +
+    'pointer-coarse:focus-visible:bg-transparent pointer-coarse:focus-ring ' +
+    ROW_END_CLASS
+</script>
+
+<template>
+  <button
+    v-if="resizeHandler"
+    :id="buttonId"
+    ref="buttonEl"
+    type="button"
+    data-slot="table-resize-menu"
+    :aria-label="t('tableHeadCell.resize')"
+    :aria-labelledby="`${buttonId} ${labelId}`"
+    aria-haspopup="menu"
+    :aria-expanded="menu.open.value"
+    :aria-controls="menu.open.value ? panelId : undefined"
+    :data-testid="`${testId}__resize`"
+    :class="BUTTON_CLASS"
+    @click.stop="(event: MouseEvent) => menu.onClick(event)"
+  >
+    <span
+      aria-hidden="true"
+      data-slot="touch-target"
+      class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+    />
+    <i
+      aria-hidden="true"
+      class="az az-ellipsis-vertical hidden pointer-coarse:block"
+    />
+  </button>
+  <span
+    aria-hidden="true"
+    data-slot="table-resize-handle"
+    :data-resizing="resizing || null"
+    :data-state="menu.open.value ? 'open' : 'closed'"
+    :class="LINE_CLASS"
+    @pointerdown="menu.onPointerdown"
+    @mousedown.stop="(event: MouseEvent) => resizeHandler?.(event)"
+    @touchstart.stop="(event: TouchEvent) => resizeHandler?.(event)"
+    @click.stop="onLineClick"
+  />
+  <LazyHandleMenu
+    v-if="menu.used.value"
+    :menu="menu"
+    :items="ITEMS"
+    :panel-id="panelId"
+    :aria-label="t('tableHeadCell.resize')"
+    :test-id="`${testId}__resize-menu`"
+    :pixels="width"
+    @select="onSelect"
+  />
+</template>

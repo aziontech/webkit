@@ -121,10 +121,13 @@
     refresh: [event: Event]
     retry: [event: MouseEvent]
     export: [event: Event, rows: TRow[]]
-    reorder: [event: KeyboardEvent | PointerEvent, payload: { from: number; to: number; row: TRow }]
-    'column-resize': [event: MouseEvent | TouchEvent, column: { id: string; width: number }]
+    reorder: [event: MouseEvent | KeyboardEvent, payload: { from: number; to: number; row: TRow }]
+    'column-resize': [
+      event: MouseEvent | TouchEvent | KeyboardEvent,
+      column: { id: string; width: number }
+    ]
     'column-move': [
-      event: KeyboardEvent | PointerEvent,
+      event: MouseEvent | KeyboardEvent,
       column: { id: string; from: number; to: number; order: string[] }
     ]
   }>()
@@ -191,13 +194,15 @@
       retry: (event: MouseEvent) => emit('retry', event),
       export: (event: Event, rows: TRow[]) => emit('export', event, rows),
       reorder: (
-        event: KeyboardEvent | PointerEvent,
+        event: MouseEvent | KeyboardEvent,
         payload: { from: number; to: number; row: TRow }
       ) => emit('reorder', event, payload),
-      columnResize: (event: MouseEvent | TouchEvent, column: { id: string; width: number }) =>
-        emit('column-resize', event, column),
+      columnResize: (
+        event: MouseEvent | TouchEvent | KeyboardEvent,
+        column: { id: string; width: number }
+      ) => emit('column-resize', event, column),
       columnMove: (
-        event: KeyboardEvent | PointerEvent,
+        event: MouseEvent | KeyboardEvent,
         column: { id: string; from: number; to: number; order: string[] }
       ) => emit('column-move', event, column)
     }),

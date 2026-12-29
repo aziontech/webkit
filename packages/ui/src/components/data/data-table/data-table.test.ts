@@ -279,7 +279,7 @@ describe('DataTable', () => {
       ) as HTMLElement
       expect(nameHead.getAttribute('data-sortable')).toBe('true')
 
-      const sortBtn = within(nameHead).getByRole('button')
+      const sortBtn = within(nameHead).getByRole('button', { name: /^Sort by/ })
       await fireEvent.click(sortBtn)
 
       const events = emitted()['update:sorting'] as unknown[][]
@@ -298,7 +298,7 @@ describe('DataTable', () => {
       const nameHead = getAllByRole('columnheader').find(
         (h) => within(h).queryByText('Name') !== null
       ) as HTMLElement
-      const sortBtn = within(nameHead).getByRole('button')
+      const sortBtn = within(nameHead).getByRole('button', { name: /^Sort by/ })
       await fireEvent.click(sortBtn)
       expect(announced()).toBe('Sorted ascending')
       await fireEvent.click(sortBtn)
@@ -315,7 +315,7 @@ describe('DataTable', () => {
       const nameHead = getAllByRole('columnheader').find(
         (h) => within(h).queryByText('Name') !== null
       ) as HTMLElement
-      const sortBtn = within(nameHead).getByRole('button')
+      const sortBtn = within(nameHead).getByRole('button', { name: /^Sort by/ })
       await fireEvent.click(sortBtn)
       await fireEvent.click(sortBtn)
       await fireEvent.click(sortBtn)
@@ -338,7 +338,7 @@ describe('DataTable', () => {
       ) as HTMLElement
       // Status column set sortable: false.
       expect(statusHead.getAttribute('data-sortable')).toBeNull()
-      expect(within(statusHead).queryByRole('button')).toBeNull()
+      expect(within(statusHead).queryByRole('button', { name: /^Sort by/ })).toBeNull()
     })
   })
 
@@ -2388,7 +2388,7 @@ describe('DataTable', () => {
       const nameHead = view
         .getAllByRole('columnheader')
         .find((head) => within(head).queryByText('Name') !== null) as HTMLElement
-      await fireEvent.click(within(nameHead).getByRole('button'))
+      await fireEvent.click(within(nameHead).getByRole('button', { name: /^Sort by/ }))
       await nextTick()
       expect(events.page.at(-1)).toBe(1)
     })

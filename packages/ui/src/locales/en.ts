@@ -63,6 +63,7 @@ import { docProse } from './en/doc-prose'
 import { docTableOfContents } from './en/doc-table-of-contents'
 import { donutChart } from './en/donut-chart'
 import { drawer } from './en/drawer'
+import { dropdownMenu } from './en/dropdown-menu'
 import { errorBoundary } from './en/error-boundary'
 import { feedbackReasonDialog } from './en/feedback-reason-dialog'
 import { field } from './en/field'
@@ -245,6 +246,7 @@ export {
   docTableOfContents,
   donutChart,
   drawer,
+  dropdownMenu,
   errorBoundary,
   feedbackReasonDialog,
   field,
@@ -443,6 +445,7 @@ export const en = {
   helpPanel,
   heroFormSection,
   heroSection,
+  dropdownMenu,
   hint,
   imageGallery,
   integrationCard,

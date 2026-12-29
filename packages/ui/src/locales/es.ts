@@ -405,7 +405,7 @@ export const es: Messages = {
     resize: 'Redimensionar tarjeta',
     move: 'Mover tarjeta',
     moveVerb: 'Mover',
-    moveHint: 'Usa las flechas para mover la tarjeta.',
+    moveHint: 'Arrastra, haz clic para ver el menú o usa las flechas para mover la tarjeta.',
     moved: 'Movida a la posición {position} de {total}',
     columns: '{span} de {max} columnas',
     columnsAndHeight: '{columns}, {height} píxeles de alto'
@@ -1011,6 +1011,27 @@ export const es: Messages = {
     label: 'Ayuda',
     learnMore: 'Más información'
   },
+  dropdownMenu: {
+    wider: 'Aumentar el ancho',
+    narrower: 'Reducir el ancho',
+    taller: 'Aumentar la altura',
+    shorter: 'Reducir la altura',
+    up: 'Mover hacia arriba',
+    down: 'Mover hacia abajo',
+    left: 'Mover a la izquierda',
+    right: 'Mover a la derecha',
+    top: 'Mover al principio',
+    bottom: 'Mover al final',
+    earlier: 'Mover antes',
+    later: 'Mover después',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    resetZoom: 'Restablecer zoom',
+    fit: 'Ajustar al espacio',
+    collapse: 'Contraer',
+    expand: 'Expandir',
+    pixels: '{value} píxeles'
+  },
   hint: {
     label: 'Más información'
   },
@@ -1487,7 +1508,9 @@ export const es: Messages = {
     sortBy: 'Ordenar por',
     actions: 'Acciones',
     move: 'Mover',
-    moveHint: 'Arrastra o pulsa Flecha izquierda o Flecha derecha para mover.'
+    moveHint:
+      'Arrastra, haz clic para ver el menú, o pulsa Flecha izquierda o Flecha derecha para mover.',
+    resize: 'Ancho de la columna'
   },
   tableRefreshButton: {
     label: 'Actualizar'
@@ -1933,7 +1956,8 @@ export const es: Messages = {
     noMoreRows: 'No hay más filas',
     reorderColumn: 'Orden',
     reorderHandle: 'Reordenar {name}, posición {position} de {total}',
-    reorderHint: 'Arrastra, o pulsa Flecha arriba o Flecha abajo para mover.',
+    reorderHint:
+      'Arrastra, haz clic para ver el menú, o pulsa Flecha arriba o Flecha abajo para mover.',
     reorderLocked: 'Quita el orden para reordenar las filas.',
     reorderMoved: '{name} movido a la posición {position} de {total}.',
     reorderDropped: '{name} soltado en la posición {position} de {total}.',

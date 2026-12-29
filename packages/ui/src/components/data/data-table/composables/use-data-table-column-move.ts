@@ -2,9 +2,9 @@ import type { Table as TanstackTable } from '@tanstack/vue-table'
 import { type ComputedRef, nextTick, onMounted, onScopeDispose, watch } from 'vue'
 
 import { useAnnouncer } from '../../../../composables/use-announcer'
-import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
+import { logicalArrowKey, resolveDirection } from '../../../../composables/use-direction'
 import type { UseTranslateReturn } from '../../../../composables/use-translate'
-import type { TableColumn } from '../../table/injection-key'
+import type { TableColumn, TableHeadCellMoveDirection } from '../../table/injection-key'
 import type { DataTableFeatures, DataTableHeader, DataTableRecord } from '../injection-key'
 import { columnId, isMovableColumn, stackedLabelOf } from '../lib/column-meta'
 
@@ -21,16 +21,29 @@ export interface DataTableColumnMoveOptions {
   columns: () => TableColumn[]
   stacked: ComputedRef<boolean>
   t: UseTranslateReturn['t']
-  emit: (event: KeyboardEvent | PointerEvent, column: DataTableColumnMove) => void
+  root: () => HTMLElement | null
+  emit: (event: MouseEvent | KeyboardEvent, column: DataTableColumnMove) => void
 }
 
 export interface UseDataTableColumnMoveReturn {
   isMovable: (header: DataTableHeader) => boolean
   onMoveStart: (header: DataTableHeader, event: PointerEvent) => void
   onMoveKeydown: (header: DataTableHeader, event: KeyboardEvent) => void
+  onMoveStep: (
+    header: DataTableHeader,
+    event: MouseEvent | KeyboardEvent,
+    direction: TableHeadCellMoveDirection
+  ) => void
+  moveDirectionsOf: (header: DataTableHeader) => TableHeadCellMoveDirection[]
 }
 
-type Move = (event: KeyboardEvent | PointerEvent, id: string, toId: string) => boolean
+type Move = (event: MouseEvent | KeyboardEvent, id: string, toId: string) => boolean
+
+const SIDES: TableHeadCellMoveDirection[] = ['start', 'end']
+const KEY_OF: Record<TableHeadCellMoveDirection, string> = {
+  start: 'ArrowLeft',
+  end: 'ArrowRight'
+}
 
 const loadEngine = () => import('../lib/column-drag')
 
@@ -128,23 +141,33 @@ export function useDataTableColumnMove(
       { immediate: true }
     )
   )
+  const targetOf = (header: DataTableHeader, key: string): string | undefined => {
+    const id = header.column.id
+    const toId = keyTarget(runOf(o.headers.value, id), id, key)
+    return toId === id ? undefined : toId
+  }
+  const slide = (header: DataTableHeader, event: MouseEvent | KeyboardEvent, key: string): void => {
+    const id = header.column.id
+    const table = o.root()?.querySelector('table')
+    const toId = targetOf(header, key)
+    if (!table || !toId) return
+    void loadEngine().then(({ slideColumns, gripOf }) =>
+      slideColumns(table, async () => {
+        if (!move(event, id, toId)) return
+        await nextTick()
+        gripOf(table, id)?.focus()
+      })
+    )
+  }
   return {
     isMovable: (header) => !o.stacked.value && isMovableColumn(header.column),
     onMoveStart: useColumnDrag(o, move),
     onMoveKeydown: (header, event) => {
-      const table = event.target instanceof Element ? event.target.closest('table') : null
-      const id = header.column.id
-      const key = logicalArrowKey(event.key, eventDirection(event))
-      const toId = keyTarget(runOf(o.headers.value, id), id, key)
       event.preventDefault()
-      if (!table || !toId || toId === id) return
-      void loadEngine().then(({ slideColumns, gripOf }) =>
-        slideColumns(table, async () => {
-          if (!move(event, id, toId)) return
-          await nextTick()
-          gripOf(table, id)?.focus()
-        })
-      )
-    }
+      slide(header, event, logicalArrowKey(event.key, resolveDirection(o.root())))
+    },
+    onMoveStep: (header, event, direction) => slide(header, event, KEY_OF[direction]),
+    moveDirectionsOf: (header) =>
+      SIDES.filter((side) => targetOf(header, KEY_OF[side]) !== undefined)
   }
 }

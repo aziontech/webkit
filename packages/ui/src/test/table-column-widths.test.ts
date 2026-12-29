@@ -187,7 +187,9 @@ describe('DataTable column resize inside its box', () => {
     const heads = () => Array.from(view.container.querySelectorAll<HTMLElement>('th'))
     const widths = () => heads().map((head) => head.getBoundingClientRect().width)
     const drag = async (index: number, by: number) => {
-      const handle = heads()[index]!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+      const handle = heads()[index]!.querySelector<HTMLElement>(
+        '[data-slot="table-resize-handle"]'
+      )!
       const x = handle.getBoundingClientRect().left
       await fireEvent.mouseDown(handle, { clientX: x })
       await fireEvent.mouseMove(document, { clientX: x + by / 2 })
@@ -316,7 +318,9 @@ describe('DataTable with few columns fills its row', () => {
     const heads = () => Array.from(view.container.querySelectorAll<HTMLElement>('th'))
     const total = () => heads().reduce((sum, head) => sum + head.getBoundingClientRect().width, 0)
     const drag = async (index: number, by: number) => {
-      const handle = heads()[index]!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+      const handle = heads()[index]!.querySelector<HTMLElement>(
+        '[data-slot="table-resize-handle"]'
+      )!
       const x = handle.getBoundingClientRect().left
       await fireEvent.mouseDown(handle, { clientX: x })
       await fireEvent.mouseMove(document, { clientX: x + by / 2 })
@@ -350,7 +354,7 @@ describe('DataTable with few columns fills its row', () => {
     const { viewport, heads, total, drag } = mountFew(1000)
     await settle()
     const handleOf = (index: number) =>
-      heads()[index]!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+      heads()[index]!.querySelector<HTMLElement>('[data-slot="table-resize-handle"]')!
     expect(getComputedStyle(handleOf(2)).display).toBe('none')
     expect(getComputedStyle(handleOf(1)).display).not.toBe('none')
 
@@ -378,7 +382,7 @@ describe('DataTable with few columns fills its row', () => {
     )
     await settle()
     const heads = () => Array.from(view.container.querySelectorAll<HTMLElement>('th'))
-    const handle = heads()[1]!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+    const handle = heads()[1]!.querySelector<HTMLElement>('[data-slot="table-resize-handle"]')!
     const x = handle.getBoundingClientRect().left
     const before = heads()[2]!.getBoundingClientRect().width
     await fireEvent.mouseDown(handle, { clientX: x })
@@ -394,7 +398,7 @@ describe('DataTable with few columns fills its row', () => {
     box.value = 200
     await settle()
     expect(viewport().scrollWidth).toBeGreaterThan(viewport().clientWidth)
-    const handle = heads()[2]!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+    const handle = heads()[2]!.querySelector<HTMLElement>('[data-slot="table-resize-handle"]')!
     expect(getComputedStyle(handle).display).not.toBe('none')
   })
 })
@@ -415,7 +419,9 @@ describe('DataTable short-value columns keep their content width', () => {
     const widthOf = (index: number) => heads()[index]!.getBoundingClientRect().width
     const total = () => heads().reduce((sum, head) => sum + head.getBoundingClientRect().width, 0)
     const drag = async (index: number, by: number) => {
-      const handle = heads()[index]!.querySelector<HTMLElement>('span[aria-hidden="true"]')!
+      const handle = heads()[index]!.querySelector<HTMLElement>(
+        '[data-slot="table-resize-handle"]'
+      )!
       const x = handle.getBoundingClientRect().left
       await fireEvent.mouseDown(handle, { clientX: x })
       await fireEvent.mouseMove(document, { clientX: x + by / 2 })
