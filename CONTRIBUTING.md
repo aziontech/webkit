@@ -386,10 +386,6 @@ Spec first, then code; a shipped spec stays `implemented`. The steps, including 
 `spec_version` bump, are in [Component lifecycle, Change](#change). Then re-run
 `/component-verify <name>`.
 
-### Legacy components
-
-Components in [`contributing/hooks/lib/legacy-components.json`](./contributing/hooks/lib/legacy-components.json) predate the pipeline. When migrating one under enforcement, rewrite the spec from scratch (see [`migration.md`](./contributing/rules/migration.md)) — do not paste from the legacy file.
-
 ## What to update when Azion UI changes
 
 You only write the source. A component or block branch carries only its hand-written source;

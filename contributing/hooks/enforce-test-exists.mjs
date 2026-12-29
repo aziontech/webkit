@@ -15,13 +15,10 @@
 // Only the ROOT .vue is checked (basename === folder name). Composition
 // sub-components are tested through their root (testing.md), and resolveSpec…
 // already returns null for sub-components nested in their own folder.
-//
-// Bypassed for components on the legacy whitelist
-// (contributing/hooks/lib/legacy-components.json).
 
 import { existsSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
-import { componentRootName, isLegacyComponent, resolveSpecForComponentPath } from './lib/spec.mjs'
+import { componentRootName, resolveSpecForComponentPath } from './lib/spec.mjs'
 
 const ROOT = process.cwd()
 
@@ -57,9 +54,6 @@ async function main() {
   // tested through their root, so skip them.
   if (componentRootName(abs.split('/src/components/').pop()) !== info.name) process.exit(0)
 
-  // Legacy components bypass.
-  if (isLegacyComponent(info.category, info.name, ROOT)) process.exit(0)
-
   const testPath = resolve(dirname(abs), `${info.name}.test.ts`)
   if (existsSync(testPath)) process.exit(0)
 
@@ -71,9 +65,7 @@ async function main() {
       `Mount the component (or its example), assert the functional surface (render,\n` +
       `props -> data-*, events, disabled/loading suppression, v-model, ARIA, and\n` +
       `a11y via expectNoA11yViolations), and run it in Vitest browser mode (never\n` +
-      `jsdom). If this is a legacy component, add\n` +
-      `  { "category": "${info.category}", "name": "${info.name}" }\n` +
-      `to contributing/hooks/lib/legacy-components.json.\n`
+      `jsdom).\n`
   )
   process.exit(2)
 }

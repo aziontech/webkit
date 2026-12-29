@@ -206,7 +206,7 @@ Nine hooks in [`contributing/hooks/`](hooks/) act as physical guard rails on top
 - **[`contributing/hooks/enforce-test-exists.mjs`](hooks/enforce-test-exists.mjs)** (PostToolUse `Write|Edit|MultiEdit`) — blocks a root component `.vue` whose co-located `<name>.test.ts` is missing (see [`rules/testing.md`](rules/testing.md)).
 - **[`contributing/hooks/validate-authoring-docs.mjs`](hooks/validate-authoring-docs.mjs)** (PostToolUse `Write|Edit|MultiEdit`) — blocks a skill or agent doc whose frontmatter breaks [`rules/authoring-docs.md`](rules/authoring-docs.md).
 
-Shared parser library: [`contributing/hooks/lib/spec.mjs`](hooks/lib/spec.mjs). The legacy whitelist, [`contributing/hooks/lib/legacy-components.json`](hooks/lib/legacy-components.json), is empty: no component bypasses the hooks.
+Shared parser library: [`contributing/hooks/lib/spec.mjs`](hooks/lib/spec.mjs). No component bypasses the hooks.
 
 When a hook blocks a Write, the stderr message states the rule that fired and how to fix it — replace the offending tokens, install the missing dep, create the missing file, fix the spec or the `.vue` so they match, or invoke the skill. The hooks **fail open** on unexpected errors (e.g. invalid JSON input) — they never silently break workflows.
 

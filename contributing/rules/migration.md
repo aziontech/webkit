@@ -1,7 +1,6 @@
 ---
 paths:
   - '.specs/*.md'
-  - 'contributing/hooks/lib/legacy-components.json'
 ---
 
 # Rule: migration policy — never inherit, always rewrite
@@ -42,7 +41,7 @@ When the Figma frame contradicts our conventions (e.g. uses a hex color not pres
 
 ### When migrating a pre-existing `.vue` that has no spec
 
-The whitelist of components exempt from the spec (`lib/legacy-components.json`) is empty, and stays empty: every component has a spec. To bring in a `.vue` written elsewhere or before the pipeline:
+Every component has a spec; none is exempt. To bring in a `.vue` written elsewhere or before the pipeline:
 
 1. **Write the spec from scratch.** Do not paste the legacy file's docstring or any CONTRACT.md. Read the `.vue` and infer the contract; restate it in our format using `.specs/_template.md` as the only template.
 2. **Rename props/events** to our conventions. If the legacy file has `kind`, the new spec has `variant` (or `type` when it picks a sort of part). Updating the legacy `.vue` to match the new spec is part of the same migration PR; the spec is the source of truth.

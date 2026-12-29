@@ -13,7 +13,6 @@ import {
   extractAnimationClasses,
   getSection,
   hasMotionReduceEscape,
-  isLegacyComponent,
   parseSpecFile,
   parseTable,
   parseTable2,
@@ -132,7 +131,7 @@ function testIdFallback(name) {
 
 /**
  * Run every spec⇄code compliance check for one component .vue file.
- * Returns null when the file is out of scope (no spec mapping, legacy-whitelisted, or
+ * Returns null when the file is out of scope (no spec mapping, or
  * the .vue/spec is missing) — mirroring the write-time hook's skip conditions exactly.
  * Otherwise returns { info, violations: string[] } (empty array = compliant).
  */
@@ -140,7 +139,6 @@ export function collectSpecViolations(abs, ROOT, { requireSpec = false } = {}) {
   const info = resolveSpecForComponentPath(abs, ROOT)
   if (!info) return null
   if (isPrivatePart(abs)) return null
-  if (isLegacyComponent(info.category, info.name, ROOT)) return null
   if (!existsSync(abs)) return null
   if (!existsSync(info.specPath)) {
     // The write-time hook skips spec-less files (enforce-spec-exists owns creation);

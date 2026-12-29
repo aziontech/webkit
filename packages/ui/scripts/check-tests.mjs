@@ -11,14 +11,6 @@ const ROOT = join(SCRIPT_DIR, '..', '..', '..')
 const COMPONENTS = join(ROOT, 'packages/ui/src/components')
 const WIP = join(COMPONENTS, 'wip')
 
-let legacyNames = new Set()
-try {
-  const legacy = JSON.parse(
-    readFileSync(join(ROOT, 'contributing/hooks/lib/legacy-components.json'), 'utf-8')
-  )
-  legacyNames = new Set(legacy.map((c) => c.name))
-} catch {}
-
 const relToComponents = (abs) => relative(COMPONENTS, abs).split(sep).join('/')
 
 function walk(dir, out) {
@@ -28,7 +20,7 @@ function walk(dir, out) {
       if (p !== WIP) walk(p, out)
     } else if (e.isFile() && e.name.endsWith('.vue')) {
       const name = componentRootName(relToComponents(p))
-      if (name && !legacyNames.has(name)) out.push(p)
+      if (name) out.push(p)
     }
   }
   return out

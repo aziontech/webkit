@@ -3,13 +3,10 @@
 // at .specs/<name>.md is missing, not approved, or its body checksum no longer
 // matches the frontmatter.checksum (tamper detection). The checks live in
 // lib/spec-integrity.mjs, shared with packages/ui/scripts/check-spec-integrity.mjs (CI).
-//
-// Bypassed for components on the legacy whitelist
-// (contributing/hooks/lib/legacy-components.json).
 
 import { existsSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
-import { isLegacyComponent, resolveSpecForComponentPath } from './lib/spec.mjs'
+import { resolveSpecForComponentPath } from './lib/spec.mjs'
 import { checkSpecFile } from './lib/spec-integrity.mjs'
 
 const ROOT = process.cwd()
@@ -38,9 +35,6 @@ async function main() {
   const abs = resolve(filePath)
   const info = resolveSpecForComponentPath(abs, ROOT)
   if (!info) process.exit(0)
-
-  // Legacy components bypass.
-  if (isLegacyComponent(info.category, info.name, ROOT)) process.exit(0)
 
   const fail = (lines) => {
     process.stderr.write(

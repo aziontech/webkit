@@ -52,14 +52,6 @@ Review the draft. Edit anything that's wrong. Then run the `spec-validate` skill
 | `validate-spec-compliance.mjs` | PostToolUse hook on `Write|Edit|MultiEdit` | `.vue` props/events/slots that don't match the spec table 1-to-1. |
 | `echo-reporter` sub-agent | Step 7 of `/component-create` | Independent parser cross-check. A mismatch with the hook's parser marks the run as degraded. |
 
-## Legacy components
-
-Components created **before** the spec-driven workflow live in
-`contributing/hooks/lib/legacy-components.json`. The two new hooks consult that
-whitelist and bypass spec checks for them. **Backfilling specs for legacy
-components is intentionally a separate task**: do not mix it with new-component
-PRs.
-
 ## Editing rules (DO NOT)
 
 - **Do not** delete `_template.md` or `_schema.json`.

@@ -448,19 +448,6 @@ export function componentRootName(relFromComponents) {
   return null
 }
 
-// ---- Legacy whitelist ----
-
-export function isLegacyComponent(category, name, repoRoot) {
-  const path = resolve(repoRoot, 'contributing/hooks/lib/legacy-components.json')
-  if (!existsSync(path)) return false
-  try {
-    const list = JSON.parse(readFileSync(path, 'utf-8'))
-    return list.some((c) => c.category === category && c.name === name)
-  } catch {
-    return false
-  }
-}
-
 // ---- .vue parsing (defineProps / defineEmits / defineSlots / defineOptions) ----
 
 /**

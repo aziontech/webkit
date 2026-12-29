@@ -750,4 +750,4 @@ The old `variantClasses` Record pattern looks clean but rots over time:
 - Code Connect can map Figma variants to `data-*` attributes more naturally than to JS dictionaries.
 - Removes the need for `computed` arrays whose only purpose is class composition.
 
-No component is exempt: the legacy whitelist is empty.
+No component is exempt.

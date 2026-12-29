@@ -33,7 +33,6 @@ import {
   extractAnimationClasses,
   hasMotionReduceEscape,
   resolveSpecForComponentPath,
-  isLegacyComponent,
   templateSectionErrors,
   TEMPLATE_2_SECTIONS
 } from '../lib/spec.mjs'
@@ -356,33 +355,7 @@ group('lib: component path resolution', () => {
   })
 })
 
-// Every component has a spec since #1148, so the shipped whitelist is empty; the bypass is
-// exercised against a fixture root that lists one component.
-const LEGACY_ROOT = mkdtempSync(join(tmpdir(), 'azion-ui-legacy-'))
-mkdirSync(resolve(LEGACY_ROOT, 'contributing/hooks/lib'), { recursive: true })
-writeFileSync(
-  resolve(LEGACY_ROOT, 'contributing/hooks/lib/legacy-components.json'),
-  JSON.stringify([{ category: 'action', name: 'button' }])
-)
 const MISSING_SPEC_VUE = 'packages/ui/src/components/feedback/no-such-widget/no-such-widget.vue'
-
-group('lib: legacy whitelist', () => {
-  test('the shipped whitelist is empty', () => {
-    assertEqual(
-      JSON.parse(
-        readFileSync(resolve(ROOT, 'contributing/hooks/lib/legacy-components.json'), 'utf-8')
-      ),
-      []
-    )
-    assertTrue(!isLegacyComponent('action', 'button', ROOT))
-  })
-  test('legacy button is whitelisted', () => {
-    assertTrue(isLegacyComponent('action', 'button', LEGACY_ROOT))
-  })
-  test('unknown component is NOT whitelisted', () => {
-    assertTrue(!isLegacyComponent('feedback', 'tooltip', LEGACY_ROOT))
-  })
-})
 
 // ---- hook tests ----
 
@@ -401,19 +374,6 @@ group('hook: enforce-spec-exists.mjs', () => {
         file_path: resolve(ROOT, 'packages/ui/src/components/action/button/button.vue')
       }
     })
-    assertEqual(r.code, 0)
-  })
-  test('legacy component bypass (exit 0)', () => {
-    const r = runHook(
-      'contributing/hooks/enforce-spec-exists.mjs',
-      {
-        tool_name: 'Write',
-        tool_input: {
-          file_path: resolve(LEGACY_ROOT, 'packages/ui/src/components/action/button/button.vue')
-        }
-      },
-      LEGACY_ROOT
-    )
     assertEqual(r.code, 0)
   })
   test('new component without spec blocks (exit 2)', () => {
@@ -960,7 +920,6 @@ const failed = results.filter((r) => !r.ok)
 process.stdout.write(
   `\n${results.length} tests, ${results.length - failed.length} passed, ${failed.length} failed.\n`
 )
-rmSync(LEGACY_ROOT, { recursive: true, force: true })
 rmSync(MOTION_ROOT, { recursive: true, force: true })
 rmSync(INTEGRITY_ROOT, { recursive: true, force: true })
 process.exit(failed.length === 0 ? 0 : 1)

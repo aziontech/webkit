@@ -5,7 +5,6 @@
     "^contributing/docs/DECISIONS\\.md$",
     "^apps/visual/baselines/",
     "^pnpm-lock\\.yaml$",
-    "^scripts/rename-to-ui\\.mjs$",
     "^packages/ui/scripts/old-name-allowed\\.json$",
     "^packages/ui/src/cli/migrations/v6-package\\.json$",
     "^packages/ui/src/cli/migrate-package\\.js$",

@@ -67,7 +67,7 @@ PreToolUse hook on `Write` of any `packages/ui/src/components/<category>/<name>/
 - The body sha256 does not match the frontmatter `checksum` (tamper detection).
 - The spec is on `template: 2` (or was created on or after 2026-11-12) and one of `## Internationalization`, `## Right-to-left`, `## Responsive`, `## Performance` is missing, empty, `TBD` or still a template placeholder (`templateSectionErrors` in [`lib/spec.mjs`](./lib/spec.mjs); the CI twin is `pnpm --filter @aziontech/ui run check:spec-template`).
 
-The legacy whitelist ([`lib/legacy-components.json`](./lib/legacy-components.json)) would exempt a component; it is empty, so none is.
+No component is exempt.
 
 ### [`validate-spec-compliance.mjs`](./validate-spec-compliance.mjs)
 
