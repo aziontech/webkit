@@ -1464,12 +1464,12 @@ component pages): twelve sources were tightened to fit, each checked against the
 | --- | --- | --- |
 | 1 | Confirm against the backend how a rule joins its groups of conditions. The screens now say "and", as the Azion docs do; the API must do the same (A11-RULE-2) | Rafael Garbinatto |
 | 2 | Turn off the old icons site on Azion: the workload, application, connector and bucket of `icons-gallery`. The Icons page of the docs replaces it. It cannot be undone; keep the shared deploy token (A11-ICON-1) | Rafael Garbinatto |
-| 3 | Decide the future of Proto Mono: replace it with an open font (Kode Mono is the closest; Monaspace Krypton is the next) or get a license that covers our use. Ask Rafael Umann about the current license first (A11-FONT-1) | Gabriel Lisboa |
+| 3 | Decide the future of Proto Mono. Rafael Umann says Azion does not have the license for this font. Replace it with an open font (Kode Mono is the closest; Monaspace Krypton is the next) or get a license that covers our use (A11-FONT-1) | Gabriel Lisboa |
 | 4 | Decide where the guidance for the Azion team only lives. It should stay with this project, but whatever is in this repository is public (A11-PRIV-1) | Rafael Umann |
-| 5 | Accessibility statement: approved text, waits for a contact email, a response time and a legal reading (A11-WCAG-2) | Rafael Umann |
-| 6 | A click path for every drag. The example (table rows, column width, "Choose folder") waits for approval; then the other places follow and the gaps leave the accessibility rule (A11-WCAG-2) | Rafael Umann, then an agent |
-| 7 | Removals outside A11-DEL-1 that act at once or ask nothing: reset and turn off MFA, cache settings, device groups and function instances of `detail-version`, topology and repository of `detail-resource`, the avatar. Decide which ask and wait | Rafael Umann, then an agent |
-| 8 | `edit-rule-builder` lets a rule repeat Set WAF or Run Function, which the API refuses; and `view-rule-list` has its own older drawer for application rules, which `edit-rule-builder` could replace | Rafael Umann, then an agent |
+| 5 | Study, page by page, what each console screen needs from the API to give the best experience, and what the API gives today: missing fields and actions, limits and refusals the screen learns only on save (a rule that repeats Set WAF or Run Function is one), filters, sorting, permissions, progress and error detail. The result is one list of requests to take to the API team, each with its screen and its reason. Until then a screen renders what the API gives (A12-API-1) | An agent, then Rafael Umann |
+| 6 | The chat that stays open across console pages: pinned beside the page or below it, with its own size. A prototype waits for the owner's choices (A12-CHAT-2) | Rafael Umann, then an agent |
+| 7 | "Deactivate" on a user acts at once, and "Stop requiring MFA" asks but does not wait for the server. Decide whether both follow A11-DEL-1 | Rafael Umann, then an agent |
+| 8 | A legal reading of the accessibility statement, which is live with `legal@azion.com` and 10 business days (A11-WCAG-2) | Rafael Umann |
 
 ## How to keep it current
 
