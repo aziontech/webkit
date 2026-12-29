@@ -127,6 +127,8 @@
     refetching?: boolean
     /** The free-text filter token Top hosts opens with. */
     defaultSearch?: string
+    /** Address of the Events page for the period on screen; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: AnalyticsDashboardLabels
   }
@@ -145,6 +147,7 @@
     error: '',
     refetching: false,
     defaultSearch: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -259,6 +262,7 @@
         :title="copy.title"
         :description="copy.description"
         :options="periods"
+        :events-href="eventsHref"
         :labels="labels"
         :refetching="refetching"
       />

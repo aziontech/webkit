@@ -7,7 +7,7 @@ export type DockedPanelSide = 'end' | 'bottom'
 export type DockedPanelSizes = Partial<Record<DockedPanelSide, number>>
 
 /** Where the reader keeps a panel: the models of its place, in one object to store. */
-export interface DockedPanelPlacement {
+export interface DockedPanelDock {
   pinned?: boolean
   side?: DockedPanelSide
   sizes?: DockedPanelSizes

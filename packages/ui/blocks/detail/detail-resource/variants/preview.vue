@@ -4,5 +4,8 @@
 </script>
 
 <template>
-  <DetailResource :resource="sampleResource" />
+  <DetailResource
+    :resource="sampleResource"
+    events-href="/real-time-events?workload=web-app"
+  />
 </template>

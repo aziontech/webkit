@@ -113,7 +113,7 @@ describe('ai/ai-chat-drawer composer', () => {
           default: () =>
             h(AiChatDrawer, {
               open: open.value,
-              placement: { pinned: true },
+              dock: { pinned: true },
               messages: [prompt],
               loading: loading.value
             })

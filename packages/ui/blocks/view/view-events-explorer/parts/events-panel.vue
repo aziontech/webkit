@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DockedPanel, { type DockedPanelPlacement } from '@aziontech/ui/docked-panel'
+  import DockedPanel, { type DockedPanelDock } from '@aziontech/ui/docked-panel'
   import { computed } from 'vue'
 
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
@@ -20,7 +20,7 @@
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { default: false })
   /** Where the reader keeps the panel; it opens at the bottom until they move it. */
-  const placement = defineModel<DockedPanelPlacement>('placement', { default: () => ({}) })
+  const dock = defineModel<DockedPanelDock>('dock', { default: () => ({}) })
   /** The panel covers the whole console. */
   const fullScreen = defineModel<boolean>('fullScreen', { default: false })
 
@@ -38,15 +38,15 @@
   <DockedPanel
     v-model:open="open"
     v-model:full-screen="fullScreen"
-    :pinned="placement.pinned"
-    :side="placement.side ?? 'bottom'"
-    :sizes="{ bottom: START_HEIGHT, ...placement.sizes }"
+    :pinned="dock.pinned"
+    :side="dock.side ?? 'bottom'"
+    :sizes="{ bottom: START_HEIGHT, ...dock.sizes }"
     :title="copy.panelTitle"
     data-block="view/view-events-explorer"
     data-testid="events-panel"
-    @update:pinned="placement = { ...placement, pinned: $event }"
-    @update:side="placement = { ...placement, side: $event }"
-    @update:sizes="placement = { ...placement, sizes: $event }"
+    @update:pinned="dock = { ...dock, pinned: $event }"
+    @update:side="dock = { ...dock, side: $event }"
+    @update:sizes="dock = { ...dock, sizes: $event }"
   >
     <template
       v-if="eventsHref"

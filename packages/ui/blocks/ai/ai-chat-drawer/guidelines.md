@@ -22,7 +22,7 @@ The generative AI assistant beside the work: the reader is on a resource page an
 
 The block is a `DockedPanel`: it opens floating at the side, over the page and with no backdrop, and the reader pins it, moves it to the bottom, resizes it or takes it to full screen from its header. Nothing mounts again on any of these, so the conversation, the draft and its files, the place in the log and a running response stay. Floating, it closes when the page changes; pinned, it stays. Below the desktop width of the console (1024 px), where there is no room beside the page, it is a modal drawer with no pin, move or resize, and it covers the screen on a phone.
 
-Bind `v-model:open` and `v-model:placement`, and store them so the reader finds the assistant where they left it: `placement` always, `open` only while pinned. A first-time visitor starts with it closed. A panel at the same side, such as Events, replaces it: the assistant closes and opens again as it was.
+Bind `v-model:open` and `v-model:dock`, and store them so the reader finds the assistant where they left it: `dock` always, `open` only while pinned. A first-time visitor starts with it closed. A panel at the same side, such as Events, replaces it: the assistant closes and opens again as it was.
 
 The page stays usable and undimmed, because the support prompts and the answers talk about it. `parts/sample-console.vue` stands in for the console in the variants; delete it with `sample.ts`.
 
@@ -173,7 +173,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `toggles`               | `PromptInputMenuOption[]`                 | The on/off buttons at the foot of the model picker, such as Ultracode; left out, none show. The ones turned on are `v-model:toggleKeys`.                                                                                       |
 | `accessModes`           | `PromptInputMenuOption[]`                 | The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. The choice is `v-model:accessKey`.                                                      |
 | `v-model:open`          | `boolean`                                 | Whether the assistant is open; closed by default.                                                                                                                                                                              |
-| `v-model:placement`     | `DockedPanelPlacement`                    | Where the reader keeps it: `pinned` (off), `side` (`end` or `bottom`) and `sizes` in pixels; store it.                                                                                                                         |
+| `v-model:dock`          | `DockedPanelDock`                         | Where the reader keeps it: `pinned` (off), `side` (`end` or `bottom`) and `sizes` in pixels; store it.                                                                                                                         |
 | `v-model:full-screen`   | `boolean`                                 | The conversation covers the console; the button in the header and Escape bring it back. No effect below 640 px.                                                                                                                |
 | `labels`                | `AiChatDrawerLabels`                      | Copy that replaces the English defaults, key by key.                                                                                                                                                                           |
 | `v-model:model-key`     | `string`                                  | The model chosen in the composer, one of `models`.                                                                                                                                                                             |
@@ -342,8 +342,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with `AiChatStructuredFields` in place of its JSON (`#tool`, `#structured`).
 - Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
-- Pinned: `placement` with `pinned`; the page reflows beside the conversation.
-- Bottom: `placement` with `pinned` and `side: 'bottom'`; the conversation keeps its reading column in the middle.
+- Pinned: `dock` with `pinned`; the page reflows beside the conversation.
+- Bottom: `dock` with `pinned` and `side: 'bottom'`; the conversation keeps its reading column in the middle.
 - FullScreen: `full-screen`; the conversation covers the console in a centered reading column, over a page that is `inert`.
 - LongThread: six earlier turns as `messages` that overflow the log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).

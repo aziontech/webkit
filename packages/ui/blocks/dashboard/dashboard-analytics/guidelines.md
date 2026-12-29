@@ -192,6 +192,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `error`           | `string`                         | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                    |
 | `refetching`      | `boolean`                        | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity.                       |
 | `defaultSearch`   | `string`                         | The free-text filter token Top hosts opens with.                                                                                                       |
+| `eventsHref`      | `string`                         | The Events page for the period on screen; shows View in Events before the Period `Select`. Left out, it is hidden.                                     |
 | `labels`          | `AnalyticsDashboardLabels`       | Copy that replaces the English defaults, key by key.                                                                                                   |
 
 | Event           | Payload   | When                                 |

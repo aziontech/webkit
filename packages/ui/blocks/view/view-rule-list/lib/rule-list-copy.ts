@@ -12,6 +12,7 @@ export const RULE_LIST_COPY = {
   readonlyNotice:
     'This version is read-only. Its rules keep this order and status, and none can be added or edited.',
   documentation: 'Documentation',
+  viewInEvents: 'View in Events',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   addRule: 'Add rule',
   subjectApplication: 'application',

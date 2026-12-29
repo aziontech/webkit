@@ -98,6 +98,8 @@
     saving?: boolean
     /** Why the last save failed, shown under the title with Try again; the values stay. */
     saveError?: string
+    /** Address of the Events page filtered to this connector; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Replaces any string of the form's copy, key by key. */
     labels?: Partial<ConnectorsCopy>
   }
@@ -106,6 +108,7 @@
     mode: 'edit',
     connector: undefined,
     connectorId: '',
+    eventsHref: undefined,
     buckets: () => [],
     loading: false,
     error: '',
@@ -207,6 +210,18 @@
             class="text-body-sm text-(--text-muted)"
             >{{ copy.idLabel(connectorId) }}</span
           >
+        </template>
+        <template
+          v-if="eventsHref && !creating && !unread && !loading && !error"
+          #actions
+        >
+          <Button
+            :label="copy.viewInEvents"
+            variant="outline"
+            size="medium"
+            icon="az az-real-time-events"
+            :href="eventsHref"
+          />
         </template>
       </PageHeader>
       <div

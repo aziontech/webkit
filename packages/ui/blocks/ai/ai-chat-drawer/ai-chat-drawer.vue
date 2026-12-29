@@ -3,7 +3,7 @@
   import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
   import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
-  import DockedPanel, { type DockedPanelPlacement } from '@aziontech/ui/docked-panel'
+  import DockedPanel, { type DockedPanelDock } from '@aziontech/ui/docked-panel'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
   import IconButton from '@aziontech/ui/icon-button'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
@@ -175,7 +175,7 @@
   /** Whether the assistant is open. */
   const open = defineModel<boolean>('open', { default: false })
   /** Where the reader keeps the assistant: pinned or floating, its side and its size at each side. Store it as it comes. */
-  const placement = defineModel<DockedPanelPlacement>('placement', { default: () => ({}) })
+  const dock = defineModel<DockedPanelDock>('dock', { default: () => ({}) })
   /** The conversation covers the whole console; the button in the header and Escape bring it back. */
   const fullScreen = defineModel<boolean>('fullScreen', { default: false })
   /** The model chosen in the composer, one of `models`. */
@@ -298,15 +298,15 @@
   <DockedPanel
     v-model:open="open"
     v-model:full-screen="fullScreen"
-    :pinned="placement.pinned"
-    :side="placement.side"
-    :sizes="placement.sizes"
+    :pinned="dock.pinned"
+    :side="dock.side"
+    :sizes="dock.sizes"
     :title="copy.heading"
     data-block="ai/ai-chat-drawer"
     data-testid="ai-chat-drawer"
-    @update:pinned="placement = { ...placement, pinned: $event }"
-    @update:side="placement = { ...placement, side: $event }"
-    @update:sizes="placement = { ...placement, sizes: $event }"
+    @update:pinned="dock = { ...dock, pinned: $event }"
+    @update:side="dock = { ...dock, side: $event }"
+    @update:sizes="dock = { ...dock, sizes: $event }"
   >
     <template #title-trailing>
       <Tag

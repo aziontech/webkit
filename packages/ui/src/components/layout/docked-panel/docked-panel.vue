@@ -14,7 +14,7 @@
   import { useDockedPanelEscape } from './composables/use-docked-panel-escape'
   import { useDockedPanelFocus } from './composables/use-docked-panel-focus'
   import { useDockedPanelSize } from './composables/use-docked-panel-size'
-  import type { DockedPanelPlacement, DockedPanelSide, DockedPanelSizes } from './injection-key'
+  import type { DockedPanelDock, DockedPanelSide, DockedPanelSizes } from './injection-key'
   import DockedPanelHeader from './parts/docked-panel-header.vue'
 
   defineOptions({
@@ -22,7 +22,7 @@
     inheritAttrs: false
   })
 
-  export type { DockedPanelPlacement, DockedPanelSide, DockedPanelSizes }
+  export type { DockedPanelDock, DockedPanelSide, DockedPanelSizes }
 
   export interface DockedPanelProps {
     /** Heading of the panel; it also names the panel, its controls and its separator. */

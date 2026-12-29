@@ -161,7 +161,7 @@
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="events"
-                :label="copy.openEvents"
+                :label="copy.viewInEvents"
               >
                 <template #leading>
                   <i

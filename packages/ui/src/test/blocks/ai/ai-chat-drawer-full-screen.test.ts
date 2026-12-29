@@ -37,7 +37,7 @@ describe('ai/ai-chat-drawer full screen', () => {
           ...sampleDrawerProps,
           messages: sampleLongThread,
           loading: true,
-          placement: { pinned: true }
+          dock: { pinned: true }
         })
       )
       const field = await screen.findByRole('textbox')

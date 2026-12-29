@@ -89,6 +89,7 @@ The form, `parts/connector-form.vue`, takes:
 | `mode`        | `'create' \| 'edit'`       | The create page or the settings page.                                                    |
 | `connector`   | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form. |
 | `connectorId` | `string`                   | The ID shown beside the title.                                                           |
+| `eventsHref`  | `string`                   | The Events page filtered to this connector; shows View in Events beside the title.       |
 | `buckets`     | `string[]`                 | The account's buckets, for an Object Storage connector.                                  |
 | `loading`     | `boolean`                  | The connector is loading: skeleton bands.                                                |
 | `error`       | `string`                   | Why it could not load: a danger `Alert` with Try again.                                  |

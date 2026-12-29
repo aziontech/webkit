@@ -81,7 +81,7 @@ The document lists every field of the event. Search in this event narrows the li
 
 Variants Panel and PanelSide only; `parts/events-panel.vue` wraps the block.
 
-The explorer in a panel of the console, for a reader who came from a resource and wants its events beside it. The app renders it once in the `docked-panels` slot of `ConsoleLayout` (or `shell/shell-console`), outside the page, so the filters, the open event and the place in the log stay while the reader changes page. It opens at the bottom, floating; the reader pins it, moves it to the side, resizes it or takes it to full screen (`v-model:placement`, `v-model:full-screen`; store `placement`).
+The explorer in a panel of the console, for a reader who came from a resource and wants its events beside it. The app renders it once in the `docked-panels` slot of `ConsoleLayout` (or `shell/shell-console`), outside the page, so the filters, the open event and the place in the log stay while the reader changes page. It opens at the bottom, floating; the reader pins it, moves it to the side, resizes it or takes it to full screen (`v-model:dock`, `v-model:full-screen`; store `dock`).
 
 - Every resource screen, and Metrics, offers View in Events: a link to the full Events page with the filter in its query. On a desktop the app stops that link, sets `v-model:filters` to the same filter and opens the panel; below 1024 px, where there is no room for a panel, the link goes to the page.
 - The filter arrives as a token of the filter, such as `Workload = storefront`, which the reader can read and remove. A new View in Events replaces the filter; the panel keeps its place.

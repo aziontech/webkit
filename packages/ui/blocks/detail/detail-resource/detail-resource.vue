@@ -68,6 +68,8 @@
     resourcesHref?: string
     /** Builds the address a tab with no slot content links to. Left out, the tab links to its route under the resources list (`/resources/web-app/versions`). */
     tabHref?: (tab: ResourceDetailTab) => string
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ResourceDetailLabels
   }
@@ -78,6 +80,7 @@
     error: '',
     resourcesHref: '/resources',
     tabHref: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -146,6 +149,8 @@
         v-model="activeTab"
         :heading="resource.name"
         :tabs="resourceTabs"
+        :events-href="eventsHref"
+        :labels="labels"
       />
 
       <Transition

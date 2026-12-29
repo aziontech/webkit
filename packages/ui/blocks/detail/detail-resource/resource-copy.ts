@@ -23,6 +23,7 @@ export const RESOURCE_COPY = {
   visitAfterFirstDeploy: 'Available once the first deploy finishes',
   visitAfterActive: 'Available once the service is active',
   documentation: 'Documentation',
+  viewInEvents: 'View in Events',
   documentationNewTab: 'Documentation (opens in a new tab)',
 
   addressUnavailable: 'Address not available',

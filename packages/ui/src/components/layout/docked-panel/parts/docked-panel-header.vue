@@ -52,7 +52,7 @@
   const controls = computed<Control[]>(() => {
     const { title } = props
     const atEnd = side.value === 'end'
-    const placement: Control[] = [
+    const dock: Control[] = [
       {
         id: 'side',
         icon: atEnd ? 'az az-panel-bottom' : 'az az-panel-right',
@@ -76,7 +76,7 @@
       press: () => (fullScreen.value = !fullScreen.value)
     }
     return [
-      ...(props.docked && !fullScreen.value ? placement : []),
+      ...(props.docked && !fullScreen.value ? dock : []),
       ...(props.expandable ? [expand] : []),
       ...(props.docked
         ? [

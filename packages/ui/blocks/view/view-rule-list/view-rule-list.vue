@@ -94,6 +94,8 @@
     showStatus?: boolean
     /** The list sits in a tab or a panel of fixed height: it scrolls in a `ScrollArea` that fills it. */
     scrollable?: boolean
+    /** Address of the Events page filtered to what runs the rules; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: RuleListLabels
   }
@@ -110,6 +112,7 @@
     saveError: '',
     readonly: false,
     readonlyReason: '',
+    eventsHref: undefined,
     showStatus: true,
     scrollable: false,
     labels: () => ({})
@@ -299,6 +302,14 @@
           </template>
           <template #actions>
             <Button
+              v-if="eventsHref"
+              :label="copy.viewInEvents"
+              variant="outline"
+              size="medium"
+              icon="az az-real-time-events"
+              :href="eventsHref"
+            />
+            <Button
               :label="copy.documentation"
               :aria-label="copy.documentationAriaLabel"
               icon="az az-book"
@@ -308,6 +319,7 @@
               target="_blank"
             />
             <Button
+              key="button-2"
               v-if="!readonly"
               :label="copy.addRule"
               icon="az az-plus"

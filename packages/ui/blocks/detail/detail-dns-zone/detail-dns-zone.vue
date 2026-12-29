@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
   import type { DropdownMenuItemValue, TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageTabs from '@aziontech/ui/page-tabs'
@@ -88,6 +89,8 @@
     createDisabledReason?: string
     /** Why editing a record is unavailable; set, the row menu Edit is disabled with this text as its reason. */
     editDisabledReason?: string
+    /** Address of the Events page filtered to this zone; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DnsZoneDetailLabels
   }
@@ -101,6 +104,7 @@
     importable: false,
     createDisabledReason: '',
     editDisabledReason: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -261,6 +265,18 @@
           :value="tab.value"
           :label="tab.label"
         />
+        <template
+          v-if="eventsHref"
+          #actions
+        >
+          <Button
+            :label="copy.viewInEvents"
+            variant="outline"
+            size="medium"
+            icon="az az-real-time-events"
+            :href="eventsHref"
+          />
+        </template>
       </PageTabs>
     </div>
 

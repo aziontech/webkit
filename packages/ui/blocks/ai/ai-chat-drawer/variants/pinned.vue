@@ -10,7 +10,7 @@
       v-bind="sampleDrawerProps"
       :messages="sampleLongThread"
       :follow-ups="sampleLongThreadFollowUps"
-      :placement="{ pinned: true }"
+      :dock="{ pinned: true }"
     />
   </SampleConsole>
 </template>

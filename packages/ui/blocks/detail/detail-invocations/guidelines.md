@@ -56,11 +56,11 @@ The block takes the function and its recent invocations through props, owns the 
 | `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Try again under the heading.                    |
 | `labels`             | `InvocationsLabels`       | Copy that replaces the English defaults, key by key.                                               |
 
-| Event               | Payload               | When                                                                   |
-| ------------------- | --------------------- | ---------------------------------------------------------------------- |
-| `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`.        |
-| `invocation-action` | `(event, value)`      | Open in Real-Time Events (`events`) or Function settings (`settings`). |
-| `retry`             | `(event)`             | Try again in the load error alert; fetch the runs again.               |
+| Event               | Payload               | When                                                            |
+| ------------------- | --------------------- | --------------------------------------------------------------- |
+| `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`. |
+| `invocation-action` | `(event, value)`      | View in Events (`events`) or Function settings (`settings`).    |
+| `retry`             | `(event)`             | Try again in the load error alert; fetch the runs again.        |
 
 To go live, render the block from a page that owns the request and the route:
 

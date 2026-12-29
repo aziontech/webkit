@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 46dfdd9a1fd0708051f545e1fd1ff3b3485c5db79dfd1f0eb06f0d37a765490a
+checksum: 9743361b159f7a29a8d4e7506aaacc3967481589789208079b94b565f151d786
 created: 2026-12-29
 last_updated: 2026-12-29
 ---
@@ -88,7 +88,7 @@ A panel docked at the inline end or at the bottom of the app shell, for a compan
 
 ## v-model
 
-Each two-way value is a named `defineModel`, so its `update:*` event is generated, not hand-declared. Unbound, each one keeps its own local state. A block that wraps the panel takes `pinned`, `side` and `sizes` as one `DockedPanelPlacement` object, so the app stores one value.
+Each two-way value is a named `defineModel`, so its `update:*` event is generated, not hand-declared. Unbound, each one keeps its own local state. A block that wraps the panel takes `pinned`, `side` and `sizes` as one `DockedPanelDock` object, so the app stores one value.
 
 | Model                 | Type                | Default | Emits               | Notes                                                                                                                            |
 | --------------------- | ------------------- | ------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |

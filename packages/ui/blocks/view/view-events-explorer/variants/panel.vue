@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { DockedPanelPlacement, DockedPanelSide } from '@aziontech/ui/docked-panel'
+  import type { DockedPanelDock, DockedPanelSide } from '@aziontech/ui/docked-panel'
   import { ref } from 'vue'
 
   import EventsPanel from '../parts/events-panel.vue'
@@ -15,7 +15,7 @@
   const { side = 'bottom' } = defineProps<{ side?: DockedPanelSide }>()
 
   const open = ref(true)
-  const placement = ref<DockedPanelPlacement>({ pinned: true, side })
+  const dock = ref<DockedPanelDock>({ pinned: true, side })
   const filters = ref<EventsExplorerFilters>({ period: ['24h'], workload: ['storefront'] })
 </script>
 
@@ -26,7 +26,7 @@
   >
     <EventsPanel
       v-model:open="open"
-      v-model:placement="placement"
+      v-model:dock="dock"
       events-href="/real-time-events?workload=storefront"
     >
       <ViewEventsExplorer
