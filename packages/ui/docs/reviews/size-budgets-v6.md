@@ -9284,3 +9284,23 @@ Budget-raise: resizable-handle 3.45 KB → 4.8 KB (measured 4.75 KB): its drag h
 Budget-raise: sidebar 35.55 KB → 37.25 KB (measured 37.18 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
 Budget-raise: sidebar-root 35.3 KB → 36.95 KB (measured 36.89 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
 Budget-raise: css-console 30.8 KB → 31.1 KB (measured 31.03 KB): the width button in a phone column header and the full-screen drawer (A11-WCAG-2, A12-CHAT-1).
+Budget-raise: doc-markdown 46.9 KB → 46.95 KB (measured 46.92 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: browser-frame 13.3 KB → 14.7 KB (measured 14.67 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: data-table 79.65 KB → 80.1 KB (measured 80.06 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
+Budget-raise: console-application-scene 143.6 KB → 144.05 KB (measured 143.98 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
+Budget-raise: console-trace-scene 85.1 KB → 87.2 KB (measured 87.17 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: copy-command-section 6.6 KB → 8.3 KB (measured 8.23 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: listing-index-section 61.25 KB → 61.7 KB (measured 61.66 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
+Budget-raise: listing-table-section 35.4 KB → 36 KB (measured 35.96 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
+Budget-raise: timeline 26 KB → 27.6 KB (measured 27.57 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: timeline-item 22.4 KB → 23.95 KB (measured 23.91 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: timestamp 21.45 KB → 23 KB (measured 22.95 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: message-thread 38.45 KB → 40 KB (measured 39.96 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: message-thread-item 36.2 KB → 37.75 KB (measured 37.70 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: confirm-dialog 34.85 KB → 36.15 KB (measured 36.08 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: trace 40.6 KB → 42.5 KB (measured 42.46 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: table-cell-link 25.45 KB → 27.05 KB (measured 27.00 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: copy-text 6.65 KB → 8.15 KB (measured 8.10 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: table 16.55 KB → 17.15 KB (measured 17.10 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
+Budget-raise: table-head-cell 8.4 KB → 8.95 KB (measured 8.91 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
+Budget-raise: css-console 31.1 KB → 31.65 KB (measured 31.60 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
