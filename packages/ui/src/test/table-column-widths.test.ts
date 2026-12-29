@@ -381,8 +381,8 @@ describe('DataTable with few columns fills its row', () => {
     await settle()
     const handleOf = (index: number) =>
       heads()[index]!.querySelector<HTMLElement>('[data-slot="table-resize-handle"]')!
-    expect(getComputedStyle(handleOf(2)).display).toBe('none')
-    expect(getComputedStyle(handleOf(1)).display).not.toBe('none')
+    expect(handleOf(2).checkVisibility()).toBe(false)
+    expect(handleOf(1).checkVisibility()).toBe(true)
 
     const before = heads()[2]!.getBoundingClientRect()
     await drag(1, 120)

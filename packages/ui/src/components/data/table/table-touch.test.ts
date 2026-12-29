@@ -36,17 +36,19 @@ function hitSpan(el: Element, axis: 'x' | 'y') {
   return before + after + 1
 }
 
+const noop = () => {}
+
 const SortableHeader = (density: 'comfortable' | 'compact') =>
   defineComponent({
     components: { Table, TableHeader, TableBody, TableRow, TableHeadCell, TableCell },
-    setup: () => ({ density }),
+    setup: () => ({ density, noop }),
     template: `
       <div style="width: 360px">
         <Table>
           <TableHeader :density="density">
             <TableRow>
-              <TableHeadCell sortable resizable>Name</TableHeadCell>
-              <TableHeadCell sortable resizable>Status</TableHeadCell>
+              <TableHeadCell sortable resizable :resize-handler="noop">Name</TableHeadCell>
+              <TableHeadCell sortable resizable :resize-handler="noop">Status</TableHeadCell>
               <TableHeadCell sortable>Region</TableHeadCell>
             </TableRow>
           </TableHeader>
@@ -64,14 +66,15 @@ const SortableHeader = (density: 'comfortable' | 'compact') =>
 
 const FrozenHeader = defineComponent({
   components: { Table, TableHeader, TableBody, TableRow, TableHeadCell, TableCell },
+  setup: () => ({ noop }),
   template: `
     <div style="width: 360px">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHeadCell sortable frozen="start" style="min-width: 220px">Key</TableHeadCell>
-            <TableHeadCell sortable resizable style="min-width: 260px">Value</TableHeadCell>
-            <TableHeadCell sortable resizable style="min-width: 260px">Scope</TableHeadCell>
+            <TableHeadCell sortable resizable :resize-handler="noop" style="min-width: 260px">Value</TableHeadCell>
+            <TableHeadCell sortable resizable :resize-handler="noop" style="min-width: 260px">Scope</TableHeadCell>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -90,9 +93,7 @@ const sortButtons = (root: Element) =>
   Array.from(root.querySelectorAll<HTMLElement>('[data-testid="table-sort-button"]'))
 
 const resizeHandles = (root: Element) =>
-  Array.from(
-    root.querySelectorAll<HTMLElement>('th > span[aria-hidden="true"][class*="cursor-col-resize"]')
-  )
+  Array.from(root.querySelectorAll<HTMLElement>('[data-slot="table-resize-handle"]'))
 
 afterEach(async () => {
   await commands.emulateTouch(false)
@@ -130,6 +131,8 @@ describe('Table', () => {
           const buttons = sortButtons(view.container)
           expect(buttons).toHaveLength(3)
           for (const button of buttons) {
+            button.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+            await settle()
             expect(button.getBoundingClientRect().width).toBeLessThan(44)
             expect(hitSpan(button, 'x')).toBeGreaterThanOrEqual(44)
             expect(hitSpan(button, 'y')).toBeGreaterThanOrEqual(44)

@@ -54,10 +54,6 @@
     shown[target(shown.indexOf(buttonEl.value), shown.length - 1)]?.focus()
   }
 
-  const onLineClick = (event: MouseEvent): void => {
-    if (props.resizeHandler) menu.onClick(event, buttonEl.value)
-  }
-
   const onSelect = async (
     event: MouseEvent | KeyboardEvent,
     action: HandleMenuAction
@@ -71,17 +67,17 @@
     'group-data-[row-end]/head:hidden group-data-[row-end]/head:group-data-[overflow-start]/scroll:flex group-data-[row-end]/head:group-data-[overflow-end]/scroll:flex'
 
   const LINE_CLASS =
-    'absolute inset-y-0 end-0 z-20 w-2 shrink-0 cursor-col-resize touch-none select-none ' +
+    'absolute inset-y-0 end-0 z-20 w-2 cursor-col-resize touch-none select-none ' +
     "before:absolute before:inset-y-0 before:end-0 before:w-[2px] before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
     'before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
-    'data-[resizing]:before:bg-(--ring-color) data-[state=open]:before:bg-(--ring-color) ' +
-    ROW_END_CLASS
+    'data-[resizing]:before:bg-(--ring-color) data-[state=open]:before:bg-(--ring-color)'
 
   const BUTTON_CLASS =
-    'absolute inset-y-0 end-0 z-10 flex w-1 shrink-0 items-center justify-center bg-transparent text-(--text-muted) outline-none focus-visible:bg-(--ring-color) ' +
-    'pointer-coarse:relative pointer-coarse:inset-auto pointer-coarse:size-(--height-control-sm) pointer-coarse:rounded-(--shape-button) ' +
-    'pointer-coarse:focus-visible:bg-transparent pointer-coarse:focus-ring ' +
+    'absolute inset-y-0 end-0 z-20 flex w-2 shrink-0 items-center justify-center bg-transparent text-(--text-muted) focus-ring-inset ' +
+    'pointer-coarse:static pointer-coarse:size-(--height-control-sm) pointer-coarse:rounded-(--shape-button) ' +
     ROW_END_CLASS
+
+  const ICON_CLASS = 'relative hidden size-full items-center justify-center pointer-coarse:flex'
 </script>
 
 <template>
@@ -105,25 +101,25 @@
   >
     <span
       aria-hidden="true"
-      data-slot="touch-target"
-      class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
-    />
-    <i
+      :class="ICON_CLASS"
+    >
+      <span
+        data-slot="touch-target"
+        class="absolute inset-[min(0rem,calc(50%-22px))]"
+      />
+      <i class="az az-ellipsis-vertical" />
+    </span>
+    <span
       aria-hidden="true"
-      class="az az-ellipsis-vertical hidden pointer-coarse:block"
+      data-slot="table-resize-handle"
+      :data-resizing="resizing || null"
+      :data-state="menu.open.value ? 'open' : 'closed'"
+      :class="LINE_CLASS"
+      @pointerdown="menu.onPointerdown"
+      @mousedown.stop="(event: MouseEvent) => resizeHandler?.(event)"
+      @touchstart.stop="(event: TouchEvent) => resizeHandler?.(event)"
     />
   </button>
-  <span
-    aria-hidden="true"
-    data-slot="table-resize-handle"
-    :data-resizing="resizing || null"
-    :data-state="menu.open.value ? 'open' : 'closed'"
-    :class="LINE_CLASS"
-    @pointerdown="menu.onPointerdown"
-    @mousedown.stop="(event: MouseEvent) => resizeHandler?.(event)"
-    @touchstart.stop="(event: TouchEvent) => resizeHandler?.(event)"
-    @click.stop="onLineClick"
-  />
   <LazyHandleMenu
     v-if="menu.used.value"
     :menu="menu"
