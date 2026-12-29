@@ -3,7 +3,7 @@
   import Brand from '@aziontech/ui/brand'
   import Footer from '@aziontech/ui/footer'
 
-  import { RELEASES_PATH } from '../lib/areas'
+  import { ACCESSIBILITY_STATEMENT_PATH, RELEASES_PATH } from '../lib/areas'
   import { messages } from '../lib/i18n'
 
   const t = messages
@@ -20,6 +20,7 @@
       <Footer.Link href="https://www.npmjs.com/package/@aziontech/ui">{{
         t.footerNpm
       }}</Footer.Link>
+      <Footer.Link :href="ACCESSIBILITY_STATEMENT_PATH">{{ t.footerAccessibility }}</Footer.Link>
     </Footer.Column>
     <Footer.Column :title="t.footerAzion">
       <Footer.Link href="https://www.azion.com/en/documentation/">{{

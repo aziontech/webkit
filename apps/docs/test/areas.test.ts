@@ -289,7 +289,8 @@ test('every page the areas proposal lists is built, in its area and in its sideb
     '/foundations/surfaces',
     '/foundations/visual-language',
     '/foundations/messages',
-    '/foundations/sample-data'
+    '/foundations/sample-data',
+    '/foundations/accessibility-statement'
   ]) {
     assert.ok(prerendered.has(path), `${path} is built`)
     assert.equal(area(path), 'foundations', path)

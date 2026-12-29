@@ -58,6 +58,8 @@ export type AreaPage = {
 
 export const CONTENT_ROOT = 'apps/docs/content'
 
+export const ACCESSIBILITY_STATEMENT_PATH = '/foundations/accessibility-statement'
+
 type SourcePage = {
   path: string
   area: AreaId
@@ -122,6 +124,15 @@ const SOURCE_PAGES: SourcePage[] = [
     copy: 'contentMessages',
     title: 'Messages and errors',
     summary: 'The words of errors, empty states, confirmations and toasts.'
+  },
+  {
+    path: ACCESSIBILITY_STATEMENT_PATH,
+    area: 'foundations',
+    source: 'foundations/accessibility-statement',
+    copy: 'foundationsAccessibilityStatement',
+    title: 'Accessibility statement',
+    summary:
+      'The accessibility standard Azion UI works to, its known limits, how it is tested and how to report a barrier.'
   },
   {
     path: '/marketing/slides',
@@ -354,6 +365,7 @@ export type PlannedKey =
   | 'contentMessaging'
   | 'contentStyle'
   | 'foundationsSurfaces'
+  | 'foundationsAccessibilityStatement'
   | 'productUiBuild'
   | 'aiGenerativeUi'
   | 'aiGenerativeUiControlled'
@@ -554,7 +566,8 @@ export const FOUNDATIONS_CONTENT = [
   '/foundations/surfaces',
   '/foundations/visual-language',
   '/foundations/messages',
-  '/foundations/sample-data'
+  '/foundations/sample-data',
+  ACCESSIBILITY_STATEMENT_PATH
 ]
 
 export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {

@@ -71,6 +71,7 @@ const ROUTES = [
   '/marketing/events',
   '/foundations/messages',
   '/foundations/sample-data',
+  '/foundations/accessibility-statement',
   '/product-ui',
   '/releases',
   '/components',
@@ -138,8 +139,8 @@ test('the first sidebar level holds only the area’s own pages, in their order 
   )
   const foundations = rows(sidebarTree(nav, t, 'foundations', '/foundations').groups)
   assert.deepEqual(
-    foundations.slice(-2).map((node) => node.href),
-    ['/foundations/messages', '/foundations/sample-data']
+    foundations.slice(-3).map((node) => node.href),
+    ['/foundations/messages', '/foundations/sample-data', '/foundations/accessibility-statement']
   )
 })
 

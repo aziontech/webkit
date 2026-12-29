@@ -65,6 +65,7 @@ const en = {
   footerAzion: 'Azion',
   footerGithub: 'GitHub',
   footerNpm: 'npm',
+  footerAccessibility: 'Accessibility',
   footerAzionDocs: 'Azion docs',
   footerConsole: 'Azion Console',
   home: 'Azion Design home',
@@ -452,6 +453,11 @@ const en = {
       title: 'Messages and errors',
       summary: 'The words of errors, empty states, confirmations and toasts.',
       lead: 'How to word errors, empty states, confirmations and toasts. Where each message goes is in the Errors pattern under Product UI.'
+    },
+    foundationsAccessibilityStatement: {
+      title: 'Accessibility statement',
+      summary: 'The standard, the known limits and how to report a barrier.',
+      lead: 'The accessibility standard Azion UI works to, its known limits, how it is tested and how to report a barrier.'
     },
     contentMessaging: {
       title: 'Messaging',
