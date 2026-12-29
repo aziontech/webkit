@@ -27,5 +27,5 @@ export const FADE_CLASS =
 
 export const FOOTER_CLASS =
   'm-0 flex min-w-0 flex-nowrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) border-0 overflow-x-auto overflow-y-hidden ' +
-  '-my-(--spacing-2xs) px-(--spacing-2xs) py-(--spacing-2xs) [scrollbar-width:none] [&>*]:shrink-0 ' +
+  '-my-(--spacing-2xs) px-(--spacing-2xs) py-(--spacing-2xs) pointer-coarse:-my-(--spacing-xs) pointer-coarse:py-(--spacing-xs) [scrollbar-width:none] [&>*]:shrink-0 ' +
   FADE_CLASS

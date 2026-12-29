@@ -366,7 +366,7 @@
           <fieldset
             v-if="slots.end"
             :disabled="disabled"
-            class="m-0 flex min-w-0 items-center gap-(--spacing-2xs) border-0 p-0"
+            class="m-0 flex min-w-0 items-center gap-(--spacing-2xs) border-0 p-0 pointer-coarse:gap-(--spacing-sm)"
           >
             <slot name="end" />
           </fieldset>
