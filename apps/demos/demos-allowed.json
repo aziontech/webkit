@@ -50,7 +50,7 @@
     "src/lib/mcp-app-model.ts": "The fake model and render_ui tool for the MCP app demo; no UI.",
     "src/lib/data-stream.ts": "Mock data stream store: the stream the settings page saved last; no UI.",
     "src/lib/dns-zone.ts": "Mock Edge DNS store: the zone and its records, seeded from the detail-dns-zone sample, with save and delete; no UI.",
-    "src/lib/firewall-rules.ts": "Mock firewall rules store: one useRuleEditing of the view-rule-list block, kept across pages; no UI.",
+    "src/lib/firewall-rules.ts": "Mock firewall rules store: the firewall rules of the view-rule-list sample with their criteria and behaviors, and create, save, reorder and delete; no UI.",
     "src/lib/secure-rules.ts": "Mock application rules store: the rules of the view-rule-list sample with their criteria and behaviors, and create, save, reorder and delete; no UI.",
     "src/lib/security-overview.ts": "The dashboard-security sample figures scaled to the period picked; no UI.",
     "src/lib/waf-matches.ts": "Mock WAF matches: the view-waf-tuning sample scaled to the time range, without the rules already allowed; no UI.",

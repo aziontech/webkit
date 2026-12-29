@@ -19,7 +19,7 @@ The console's security area. People decide which requests get through, tune the 
 
 ### /console/firewall
 
-Add a rule, open one to edit it, turn it off or move it. Review changes lists the moves before Save applies them.
+Add a rule, open one to change its criteria and behaviors or delete it, turn it off or move it. Review changes lists the moves before Save applies them.
 
 ### /console/edge-dns
 
@@ -63,8 +63,8 @@ Change the rule in the same drawer, or delete it after a confirmation. Its phase
 
 ## States
 
-- `/console/firewall?state=loading`: Rules loading. The phase shows placeholder rows and Add rule is off.
-- `/console/firewall?state=empty`: No rules. The phase offers Add rule, and a saved rule brings the list back.
+- `/console/firewall?state=loading`: Rules loading. The list shows placeholder rows and Add rule is off.
+- `/console/firewall?state=empty`: No rules. The list offers Add rule, and a saved rule brings the list back.
 - `/console/firewall?state=error`: Rules failed. Try again brings them back.
 - `/console/secure/overview?state=loading`: Overview loading. Every card holds a placeholder.
 - `/console/secure/overview?state=empty`: No protection. One message replaces the charts, with a link to WAF Rules.

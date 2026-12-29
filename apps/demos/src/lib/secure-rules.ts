@@ -48,7 +48,13 @@ const bodies = new Map<string, RuleBody>([
   [
     're-docs',
     {
-      criteria: when('${uri}', 'matches', '^/docs/'),
+      criteria: [
+        [
+          { join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' },
+          { join: 'or', variable: '${uri}', operator: 'starts-with', argument: '/documentation/' }
+        ],
+        ...when('${request_method}', 'is-equal', 'GET')
+      ],
       behaviors: [
         { type: 'rewrite-request', target: '/documentation${uri}' },
         { type: 'set-cache-policy', cacheId: 'cs-static' }
