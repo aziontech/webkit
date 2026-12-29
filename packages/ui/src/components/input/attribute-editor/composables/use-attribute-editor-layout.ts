@@ -3,6 +3,8 @@ import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 import { type AttributeEditorFit, fitOf } from '../lib/rows'
 import type { AttributeEditorSize } from '../types'
 
+const GROUP_LEAD = 90
+
 export interface AttributeEditorLayoutProps {
   reorderable: boolean
   size: AttributeEditorSize
@@ -50,7 +52,7 @@ export function useAttributeEditorLayout<TItem>(
         toValue(options.columns),
         Math.max(1, ...toValue(options.groupList).map(controlCount)),
         props.size,
-        toValue(options.grouped) ? 56 : 0
+        toValue(options.grouped) ? GROUP_LEAD : 0
       )
     )
   }

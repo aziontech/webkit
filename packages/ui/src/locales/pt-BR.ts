@@ -288,6 +288,7 @@ export const ptBR: Messages = {
     remove: 'Remover item',
     rowAction: '{label} {index}',
     addGroup: 'Adicionar grupo OU',
+    addAndGroup: 'Adicionar grupo E',
     addAnd: 'E',
     addOr: 'Ou',
     addJoined: '{label} unida por {word}',

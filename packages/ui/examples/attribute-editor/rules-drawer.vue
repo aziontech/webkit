@@ -144,7 +144,7 @@
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <Drawer.Title>Edit rule</Drawer.Title>
             <Drawer.Description>
-              The rule runs on a request that matches every condition of one of its groups.
+              The rule runs on a request that matches every one of its groups.
             </Drawer.Description>
           </div>
         </Drawer.Header>

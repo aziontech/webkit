@@ -13,12 +13,7 @@
     useAttributeEditorRows
   } from './composables/use-attribute-editor-rows'
   import { AttributeEditorInjectionKey } from './injection-key'
-  import {
-    BOX_CLASS,
-    GROUP_CLASS,
-    GROUP_FOOTER_CLASS,
-    GUTTER_CLASS
-  } from './lib/attribute-editor-classes'
+  import { BOX_CLASS, GROUP_CLASS, GROUP_FOOTER_CLASS } from './lib/attribute-editor-classes'
   import { ATTRIBUTE_EDITOR_JOINS, clearLeadJoins, joinIn } from './lib/joins'
   import { createRowKeys, hideLeavingRow, positionIn, rowErrorsAt, rowItemAt } from './lib/rows'
   import AttributeEditorConnector from './parts/attribute-editor-connector.vue'
@@ -31,6 +26,7 @@
     AttributeEditorErrors,
     AttributeEditorJoin,
     AttributeEditorRowActionsScope,
+    AttributeEditorRowDetailsScope,
     AttributeEditorRowScope,
     AttributeEditorSize
   } from './types'
@@ -76,7 +72,8 @@
       /**
        * Grouped mode: the row field that holds how the row joins the one before (and or or, the Rules Engine
        * conditional). Set, every row after the first shows its own join as a button that switches it, the first
-       * row of each group keeps null, and each group's Add becomes an And and an Or button. Empty joins every row by and.
+       * row of each group keeps null, each group's Add becomes an And and an Or button, and the groups are joined
+       * by and. Empty joins every row by and, and the groups by or.
        */
       joinKey?: string
       /** Accessible name of the list of rows. */
@@ -121,6 +118,7 @@
       actions?(): unknown
       info?(): unknown
       'row-actions'?(scope: AttributeEditorRowActionsScope<TItem>): unknown
+      'row-details'?(scope: AttributeEditorRowDetailsScope<TItem>): unknown
       limit?(scope: { count: number; limit: number; left: number }): unknown
     } & AttributeEditorCellSlots<TItem>
   >()
@@ -153,9 +151,10 @@
   const joined = computed(() => grouped.value && props.joinKey !== '')
   const joinOf = (item: object): AttributeEditorJoin | undefined =>
     joined.value ? joinIn(item, props.joinKey) : undefined
+  const groupJoin = computed<AttributeEditorJoin>(() => (joined.value ? 'and' : 'or'))
   const addJoins = computed(() => (joined.value ? ATTRIBUTE_EDITOR_JOINS : [null]))
   const { addLabel, groupAddLabel, emptyText, addJoinedLabel, removeLabel, limitText } =
-    useAttributeEditorCopy(props, t)
+    useAttributeEditorCopy(props, t, groupJoin)
 
   const columnCount = computed(() => Math.max(props.definition.length, 1))
 
@@ -253,6 +252,7 @@
     AttributeEditorItem,
     AttributeEditorJoin,
     AttributeEditorRowActionsScope,
+    AttributeEditorRowDetailsScope,
     AttributeEditorRowErrors,
     AttributeEditorRowScope,
     AttributeEditorSize
@@ -307,12 +307,10 @@
         @dragend="onDragend"
       >
         <span
-          v-if="grouped"
-          :class="GUTTER_CLASS"
-          :data-first="groupIndex === 0 || null"
+          v-if="grouped && groupIndex > 0"
+          class="flex"
           ><AttributeEditorConnector
-            v-if="groupIndex > 0"
-            word="or"
+            :word="groupJoin"
             :toggle="false"
         /></span>
         <div

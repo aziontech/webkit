@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -9,9 +9,13 @@ import Disabled from '../../../../examples/attribute-editor/disabled.vue'
 import Empty from '../../../../examples/attribute-editor/empty.vue'
 import Groups from '../../../../examples/attribute-editor/groups.vue'
 import Reorderable from '../../../../examples/attribute-editor/reorderable.vue'
+import RowDetails from '../../../../examples/attribute-editor/row-details.vue'
 import Sizes from '../../../../examples/attribute-editor/sizes.vue'
+import { es } from '../../../locales/es'
+import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import AttributeEditorRoot, { type AttributeEditorItem } from './attribute-editor.vue'
 
 const AttributeEditor = hostable(AttributeEditorRoot)
@@ -319,6 +323,7 @@ describe('AttributeEditor', () => {
         ])
       )
       expect(view.getAllByTestId('attribute-editor__group')).toHaveLength(2)
+      expect(view.getByTestId('attribute-editor__add-group').textContent).toContain('Add OR group')
       expect(view.getByRole('group', { name: 'Group 1' })).toBeTruthy()
       await fireEvent.click(view.getByTestId('attribute-editor__add-group'))
       expect(view.getAllByTestId('attribute-editor__group')).toHaveLength(3)
@@ -523,7 +528,7 @@ describe('AttributeEditor', () => {
 
     const joins = (view: ReturnType<typeof render>) => view.getByTestId('joins').textContent
 
-    it('shows if on the first row, each row its own join and or between groups', () => {
+    it('shows if on the first row, each row its own join and and between groups', () => {
       const view = render(JoinHarness())
       expect(view.getAllByTestId('attribute-editor__if')).toHaveLength(1)
       expect(
@@ -531,7 +536,20 @@ describe('AttributeEditor', () => {
       ).toEqual(['and', 'or'])
       expect(
         view.getAllByTestId('attribute-editor__connector').map((el) => el.getAttribute('data-join'))
-      ).toEqual(['or'])
+      ).toEqual(['and'])
+      expect(view.getByTestId('attribute-editor__add-group').textContent).toContain('Add AND group')
+    })
+
+    it.each([
+      ['pt-BR', ptBR, 'Adicionar grupo E', 'e'],
+      ['es', es, 'Agregar grupo Y', 'y']
+    ])('joins the groups by and in %s', (locale, messages, label, word) => {
+      const view = render(ConfigProvider, {
+        props: { locale, messages },
+        slots: { default: () => h(JoinHarness()) }
+      })
+      expect(view.getByTestId('attribute-editor__add-group').textContent).toContain(label)
+      expect(view.getByTestId('attribute-editor__connector').textContent).toBe(word)
     })
 
     it('switches only the row it belongs to and announces it', async () => {
@@ -620,6 +638,24 @@ describe('AttributeEditor', () => {
       )
       expect(view.queryAllByTestId('attribute-editor__join')).toHaveLength(0)
       expect(view.queryAllByTestId('attribute-editor__if')).toHaveLength(0)
+    })
+  })
+
+  describe('row-details', () => {
+    it('shows labelled fields under the row, writes them with update and reads their errors', async () => {
+      const view = render(RowDetails)
+      const details = () => view.getAllByTestId('attribute-editor__details')
+      expect(details()).toHaveLength(2)
+      const rate = within(details()[1]!).getByLabelText<HTMLInputElement>(/Average rate/)
+      expect(rate.getAttribute('aria-invalid')).toBe('true')
+      expect(details()[1]!.textContent).toContain('Enter a whole number of requests.')
+      expect(within(details()[1]!).queryByLabelText(/Burst size/)).toBeNull()
+      await userEvent.type(rate, '30')
+      expect(within(details()[1]!).getByLabelText<HTMLInputElement>(/Average rate/).value).toBe(
+        '30'
+      )
+      expect(details()[1]!.textContent).not.toContain('Enter a whole number of requests.')
+      await expectNoA11yViolations(view.container)
     })
   })
 

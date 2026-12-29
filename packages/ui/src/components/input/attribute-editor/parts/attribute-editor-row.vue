@@ -76,6 +76,15 @@
     'group-data-[fit=xl]:@xl/attribute-editor:grid-cols-[repeat(var(--attribute-editor-columns),minmax(0,1fr))] ' +
     'group-data-[fit=3xl]:@3xl/attribute-editor:grid-cols-[repeat(var(--attribute-editor-columns),minmax(0,1fr))]'
 
+  const DETAILS_CLASS =
+    'order-last col-span-full min-w-0 pt-(--spacing-2xs) empty:hidden ' +
+    'group-data-[fit=md]:@md/attribute-editor:order-none group-data-[fit=xl]:@xl/attribute-editor:order-none group-data-[fit=3xl]:@3xl/attribute-editor:order-none ' +
+    'group-data-[fit=md]:@md/attribute-editor:pt-0 group-data-[fit=xl]:@xl/attribute-editor:pt-0 group-data-[fit=3xl]:@3xl/attribute-editor:pt-0 ' +
+    'group-data-[fit=md]:@md/attribute-editor:col-start-1 group-data-[fit=xl]:@xl/attribute-editor:col-start-1 group-data-[fit=3xl]:@3xl/attribute-editor:col-start-1 ' +
+    'group-data-[fit=md]:@md/attribute-editor:in-data-[lead]:col-start-2 group-data-[fit=xl]:@xl/attribute-editor:in-data-[lead]:col-start-2 ' +
+    'group-data-[fit=3xl]:@3xl/attribute-editor:in-data-[lead]:col-start-2 ' +
+    'group-data-[fit=md]:@md/attribute-editor:col-end-auto group-data-[fit=xl]:@xl/attribute-editor:col-end-auto group-data-[fit=3xl]:@3xl/attribute-editor:col-end-auto'
+
   const CELL_CLASS =
     'relative flex min-w-0 items-stretch rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
@@ -98,6 +107,12 @@
     'group-data-[fit=3xl]:@3xl/attribute-editor:data-[join-start]:rounded-s-none ' +
     'group-data-[fit=md]:@md/attribute-editor:data-[join-end]:rounded-e-none group-data-[fit=xl]:@xl/attribute-editor:data-[join-end]:rounded-e-none ' +
     'group-data-[fit=3xl]:@3xl/attribute-editor:data-[join-end]:rounded-e-none'
+
+  const TRIM_CLASS =
+    'group-data-[size=small]/attribute-editor:my-[calc((1.5rem-var(--height-control-sm))/2)] ' +
+    'group-data-[size=medium]/attribute-editor:my-[calc((1.5rem-var(--height-control-md))/2)] ' +
+    'group-data-[size=large]/attribute-editor:my-[calc((1.5rem-var(--height-control-lg))/2)] ' +
+    'group-data-[fit=md]:@md/attribute-editor:my-0 group-data-[fit=xl]:@xl/attribute-editor:my-0 group-data-[fit=3xl]:@3xl/attribute-editor:my-0'
 
   const LINE_CLASS =
     'hidden items-center gap-(--spacing-2xs) has-[>:not(span:empty)]:flex ' +
@@ -156,7 +171,7 @@
       >
         <div
           v-if="grouped || reorderShown"
-          :class="LINE_CLASS"
+          :class="[LINE_CLASS, grouped && TRIM_CLASS]"
         >
           <span
             v-if="grouped"
@@ -231,7 +246,7 @@
           </Field>
         </div>
         <div
-          :class="LINE_CLASS"
+          :class="[LINE_CLASS, grouped && TRIM_CLASS]"
           class="-col-end-1 justify-end"
         >
           <template v-if="reorderShown">
@@ -290,6 +305,16 @@
               :class="REMOVE_PLACEHOLDER_CLASS"
             />
           </RootSlot>
+        </div>
+        <div
+          v-if="ctx.slots['row-details']"
+          :class="DETAILS_CLASS"
+          :data-testid="`${testId}__details`"
+        >
+          <RootSlot
+            name="row-details"
+            :scope="{ item, index, groupIndex, errors, update }"
+          />
         </div>
       </div>
     </RootSlot>

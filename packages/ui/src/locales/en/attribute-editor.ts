@@ -3,6 +3,7 @@ export const attributeEditor = {
   remove: 'Remove item',
   rowAction: '{label} {index}',
   addGroup: 'Add OR group',
+  addAndGroup: 'Add AND group',
   addAnd: 'And',
   addOr: 'Or',
   addJoined: '{label} joined by {word}',

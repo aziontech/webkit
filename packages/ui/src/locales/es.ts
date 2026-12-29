@@ -288,6 +288,7 @@ export const es: Messages = {
     remove: 'Quitar elemento',
     rowAction: '{label} {index}',
     addGroup: 'Agregar grupo O',
+    addAndGroup: 'Agregar grupo Y',
     addAnd: 'Y',
     addOr: 'O',
     addJoined: '{label} unida con {word}',

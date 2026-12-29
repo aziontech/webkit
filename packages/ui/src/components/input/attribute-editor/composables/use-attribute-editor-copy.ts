@@ -1,4 +1,4 @@
-import { computed, type ComputedRef } from 'vue'
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 
 import type { UseTranslateReturn } from '../../../../composables/use-translate/use-translate'
 import { fieldText } from '../lib/joins'
@@ -24,12 +24,17 @@ export interface UseAttributeEditorCopyReturn {
 
 export function useAttributeEditorCopy(
   props: AttributeEditorCopyProps,
-  t: UseTranslateReturn['t']
+  t: UseTranslateReturn['t'],
+  groupJoin: MaybeRefOrGetter<AttributeEditorJoin> = 'or'
 ): UseAttributeEditorCopyReturn {
   const addLabel = computed(() => props.addButtonLabel || t('attributeEditor.add'))
   return {
     addLabel,
-    groupAddLabel: computed(() => props.addGroupLabel || t('attributeEditor.addGroup')),
+    groupAddLabel: computed(
+      () =>
+        props.addGroupLabel ||
+        t(toValue(groupJoin) === 'and' ? 'attributeEditor.addAndGroup' : 'attributeEditor.addGroup')
+    ),
     emptyText: computed(() => props.emptyTitle || t('attributeEditor.emptyTitle')),
     addJoinedLabel: (join) =>
       t('attributeEditor.addJoined', { label: addLabel.value, word: t(`attributeEditor.${join}`) }),

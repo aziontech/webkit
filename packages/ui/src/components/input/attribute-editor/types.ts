@@ -51,6 +51,11 @@ export type AttributeEditorRowScope<TItem = AttributeEditorItem> = {
   move: (event: MouseEvent | KeyboardEvent, offset: number) => void
 }
 
+export type AttributeEditorRowDetailsScope<TItem = AttributeEditorItem> = Pick<
+  AttributeEditorRowScope<TItem>,
+  'item' | 'index' | 'groupIndex' | 'errors' | 'update'
+>
+
 export type AttributeEditorRowActionsScope<TItem = AttributeEditorItem> = {
   item: TItem
   index: number
