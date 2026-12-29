@@ -378,7 +378,7 @@ const en = {
   brandDownloads: 'Downloads',
   brandDownloadsLead: 'Every logo file in SVG, public for anyone to download.',
   brandDownloadsFonts:
-    'Rubik and Roboto Mono are open fonts that ship with the theme. Proto Mono is licensed, so its files are not public: the Azion team gets them from the brand team. Brand › Typography says where each face goes.',
+    'Rubik and Roboto Mono are open fonts that ship with the theme. Proto Mono is a commercial font each app or designer licenses: the Azion team gets its files from the brand team. Brand › Typography says where each face goes.',
   brandDownloadsAction: 'Download',
   brandDownloadsFile: 'Download {name}',
   templatesComingSoon: 'Coming soon, for the Azion team',

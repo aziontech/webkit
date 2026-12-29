@@ -72,9 +72,9 @@ For AI page send agents to that live address. A page with its own drawings (`/br
 with `source-doc.vue` (`PAGE_SOURCES`). `/brand/color` also draws the brand palette from
 `@aziontech/theme/brand-palette` as swatches, with the contrast ratio of each checked pairing
 (`brand-palette.vue`). The logo files in `content/brand/logo-files/` are public, served at
-`/logos/<file>.svg`; the brand fonts are public only where their license allows (Rubik and Roboto
-Mono ship with the theme); the Proto Mono files are licensed and not public, so the Azion team
-gets them from the brand team (OD-1201-5, R3-NAV-4).
+`/logos/<file>.svg`; Rubik and Roboto Mono are open fonts and ship with the
+theme; Proto Mono is a commercial font each app or designer licenses, and the Azion team gets its
+files from the brand team (OD-1201-5, R3-NAV-4).
 
 Brand (with its Content section), the two content pages of Foundations (`/foundations/messages`,
 `/foundations/sample-data`) and the Marketing templates are English only and are never translated
