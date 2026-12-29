@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
@@ -26,6 +27,8 @@
   const props = withDefaults(defineProps<ApplicationBuildOverviewProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
+    /** Choose folder was pressed beside the CLI hint. */
+    'choose-folder': [event: MouseEvent]
     /** An item of the actions menu was picked, `copy-url` or `settings`. */
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
@@ -168,6 +171,16 @@
               <template v-else>{{ segment.text }}</template>
             </template>
           </p>
+          <template #actions>
+            <Button
+              class="w-full"
+              :label="copy.chooseFolder"
+              variant="outline"
+              size="medium"
+              icon="az az-folder"
+              @click="(event: MouseEvent) => emit('choose-folder', event)"
+            />
+          </template>
         </SummaryStateBand>
       </template>
     </Card>

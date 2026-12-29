@@ -60,6 +60,7 @@ export const RESOURCE_COPY = {
   buildHint:
     'Every push to {branch} deploys this application to Production. To ship from your machine, {drop}run {command} via the CLI.',
   buildHintDrop: 'drop your project anywhere on this page or ',
+  chooseFolder: 'Choose folder',
   openVersionHint:
     'Settings, cache and rules live on a version. Open the active version to change them, then deploy it.',
   openActiveVersion: 'Open active version',

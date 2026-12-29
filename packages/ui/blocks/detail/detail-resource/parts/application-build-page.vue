@@ -3,6 +3,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Tag from '@aziontech/ui/tag'
+  import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
@@ -161,14 +162,24 @@
 
   const deployOpen = ref(false)
 
+  const reviewDeploy = ([first]: File[]) => {
+    dropped.value =
+      first?.webkitRelativePath.split('/')[0] || first?.name || copy.value.droppedFiles
+    deployOpen.value = true
+  }
+
   const onDrop = (event: DragEvent) => {
     if (!hasFiles(event)) return
     event.preventDefault()
     dragDepth.value = 0
-    const [first] = Array.from(event.dataTransfer?.files ?? [])
-    const path = (first as (File & { webkitRelativePath?: string }) | undefined)?.webkitRelativePath
-    dropped.value = path?.split('/')[0] || first?.name || copy.value.droppedFiles
-    deployOpen.value = true
+    reviewDeploy(Array.from(event.dataTransfer?.files ?? []))
+  }
+
+  const picker = useFilePicker({ directory: true })
+
+  const chooseFolder = async () => {
+    const files = await picker.open()
+    if (files.length > 0) reviewDeploy(files)
   }
 
   const dropZoneEl = ref<HTMLElement | null>(null)
@@ -263,6 +274,7 @@
           :branch="build.productionBranch"
           :labels="labels"
           @select="(event, value) => emit('application-action', event, value)"
+          @choose-folder="chooseFolder"
         />
 
         <ApplicationVersionsTab

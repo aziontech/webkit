@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { type Component, defineComponent, effectScope, h, nextTick, ref } from 'vue'
 
@@ -103,6 +103,23 @@ describe('detail-resource#ApplicationBuild', () => {
     root.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }))
     const drawer = await screen.findByRole('dialog', { name: 'Deploy storefront-app' })
     expect(drawer.textContent).toContain('site.zip')
+  })
+
+  it('opens the same deploy drawer from the Choose folder button, with no drag', async () => {
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+      this: HTMLInputElement
+    ) {
+      expect(this.webkitdirectory).toBe(true)
+      const file = new File(['x'], 'index.html')
+      Object.defineProperty(file, 'webkitRelativePath', { value: 'storefront/index.html' })
+      Object.defineProperty(this, 'files', { value: [file] })
+      this.dispatchEvent(new Event('change'))
+    })
+    onTestFinished(() => click.mockRestore())
+    render(ApplicationBuild)
+    await fireEvent.click(await screen.findByRole('button', { name: 'Choose folder' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Deploy storefront-app' })
+    expect(drawer.textContent).toContain('storefront')
   })
 })
 
