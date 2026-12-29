@@ -3,12 +3,12 @@ name: table
 category: data
 structure: composition
 status: implemented
-spec_version: 46
+spec_version: 47
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 0a74b5cda7862346e14ed467e70f61a93a6c3d1b2470b5e0c18846c5177415c7
+checksum: c1ee0d16e2aa1e9b3a5309f87d5269da761e28ea3d1c3cba808bd6229bbfeec1
 created: 2026-06-16
 last_updated: 2026-12-29
 ---
@@ -144,7 +144,7 @@ One import of the root; every structural part is reached via dot-notation (`<Tab
   - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see [`data-table`](./data-table.md)), and a composed table that sets `movable` answers the three events itself.
   - `checkbox` and `action` head cells never draw a grip.
   - On a coarse pointer the grip is hidden (the drag is a mouse gesture; a touch screen reorders through the app's column controls).
-  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the [handle menu](./dropdown-menu.md) (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is the divider itself, which shows the focus ring; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area. `resizeStop` (default `true`) puts that button in the Tab order; `Arrow Left` / `Arrow Right` (they swap under `rtl`), `Home` and `End` on it move focus to the width button of the next shown column, as its `tableHeadCell.resizeHint` description says.
+  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the [handle menu](./dropdown-menu.md) (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is the divider itself, 24 px wide across the edge, and it shows the focus ring; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area. `resizeStop` (default `true`) puts that button in the Tab order; `Arrow Left` / `Arrow Right` (they swap under `rtl`), `Home` and `End` on it move focus to the width button of the next shown column, as its `tableHeadCell.resizeHint` description says.
   - A header is named by its label alone (`aria-labelledby`), never by the grip, sort or width buttons inside it; an `aria-label` or `aria-labelledby` of the consumer wins.
   - `resizing`, `resizeHandler` and `resizeStop` are internal plumbing DataTable passes to its own head cells; they are not part of the composition API (a composed table resizes nothing).
 - `table-cell/table-cell.vue`: `td`, min height 48px.

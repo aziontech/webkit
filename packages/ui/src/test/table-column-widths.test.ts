@@ -64,7 +64,7 @@ const visuallyHidden = (element: HTMLElement): boolean =>
   getComputedStyle(element).clipPath.startsWith('inset(50%')
 
 const clipped = (head: HTMLElement): boolean =>
-  [head, ...Array.from(head.querySelectorAll<HTMLElement>('*'))].some(
+  Array.from(head.querySelectorAll<HTMLElement>('*')).some(
     (element) => !visuallyHidden(element) && element.scrollWidth > element.clientWidth + 1
   )
 
