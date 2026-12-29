@@ -34,7 +34,7 @@ The rail's body: Search, Projects and the chats grouped by date with their age. 
 
 ### F. Chat — `PromptInput` in the page body (required)
 
-The default slot, inside the `main`: the `ai/ai-chat` page with its own history panel turned off, since the rail already lists the chats. The primary state renders a stand-in welcome, a heading that greets the reader by first name over the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu with the Ultracode switch, the disclaimer as its hint), so the shell can be tried on its own.
+The default slot, inside the `main`: the `ai/ai-chat` page with its own history panel turned off, since the rail already lists the chats. The primary state renders a stand-in welcome, a heading that greets the reader by first name over the full `PromptInput` (attach, dictate, the model picker beside the microphone with favorites, the Thinking Level and the Ultracode button at its foot, the disclaimer as its hint), so the shell can be tried on its own.
 
 ## Data
 

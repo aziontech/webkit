@@ -13,6 +13,7 @@ import {
   sampleModels,
   sampleModes,
   sampleProviders,
+  sampleSpeeds,
   sampleToggles,
   sampleTools
 } from '../blocks/ai-chat.sample'
@@ -92,6 +93,7 @@ export const chatOptions = {
   models: sampleModels,
   modes: sampleModes,
   contexts: sampleContexts,
+  speeds: sampleSpeeds,
   toggles: sampleToggles,
   accessModes: sampleAccessModes,
   toolOptions: sampleTools
@@ -103,6 +105,7 @@ export const chatComposer = reactive({
   modeKey: 'medium',
   contextKey: '',
   accessKey: 'full',
+  speedKey: 'standard',
   toggleKeys: [] as string[],
   favoriteKeys: ['gemini-4-neon', 'claude-opus-4-5']
 })

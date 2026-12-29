@@ -106,6 +106,8 @@
     '[&_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:ps-(--spacing-lg) [&_ol:not([data-doc-chrome],[data-doc-chrome]_*)]:ps-(--spacing-lg) ' +
     '[&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-prose-md [&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-muted) ' +
     'data-[size=small]:[&_:is(p,li):not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-sm ' +
+    'data-[variant=answer]:[&_:is(strong,h1,h2,h3,h4,h5,h6):not([data-doc-chrome],[data-doc-chrome]_*)]:font-(--font-weight-semibold) ' +
+    'data-[variant=answer]:[&_:is(h1,h2,h3):not(:is(h1,h2)+*,[data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-xl) ' +
     'data-[variant=answer]:[&_:is(p,li):not(blockquote_*,[data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
     '[&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:marker:text-(--text-muted) [&_li+li:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-xs) ' +
     '[&_li>p:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) [&_li_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) ' +

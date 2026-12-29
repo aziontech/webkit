@@ -10,7 +10,6 @@ export interface PromptInputModelPickerSource {
   models: PromptInputMenuOption[]
   providers: PromptInputMenuOption[]
   modes: PromptInputMenuOption[]
-  toggles: PromptInputMenuOption[]
   modeLabel: string
 }
 
@@ -22,7 +21,6 @@ export interface UseModelPickerCatalogReturn {
   modeName: ComputedRef<string>
   triggerName: ComputedRef<string>
   filteredModels: ComputedRef<PromptInputMenuOption[]>
-  showSettings: ComputedRef<boolean>
   iconOf: (option: PromptInputMenuOption) => string
 }
 
@@ -66,7 +64,6 @@ export function useModelPickerCatalog(
           ))
     )
   })
-  const showSettings = computed<boolean>(() => props.modes.length > 0 || props.toggles.length > 0)
 
   function iconOf(option: PromptInputMenuOption): string {
     return iconOfOption(option, providerMap.value)
@@ -80,7 +77,6 @@ export function useModelPickerCatalog(
     modeName,
     triggerName,
     filteredModels,
-    showSettings,
     iconOf
   }
 }

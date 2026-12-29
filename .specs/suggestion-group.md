@@ -3,12 +3,12 @@ name: suggestion-group
 category: ai
 structure: monolithic
 status: implemented
-checksum: b32237ba9c85b3aaf7b1ecc7bf863ba2cb62f09a66ec78a873bdaf0ea43ea1af
+checksum: c2bbed27c03f5f319c0a99fada44715c0f031a70758e611fc579d45c1059b455
 stability: preview
-spec_version: 12
+spec_version: 13
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # SuggestionGroup — Component Spec
@@ -41,7 +41,7 @@ and the owner either sends it or places it in the prompt input to edit.
 ## Best practices
 
 - Ideally three or fewer, ordered by likelihood.
-- Add an icon only when it tells prompts apart (the support prompts of an empty assistant, one job each); the prompt's words carry the meaning otherwise, so follow-up questions take none. An item draws a glyph only when it names one in `icon`.
+- Every prompt starts with a glyph, `az az-sparkles` unless the item names its own. Give an `icon` when it tells prompts apart (the support prompts of an empty assistant, one job each); leave it out on follow-up questions.
 - Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.
 - Disable the group while a response is generating.
 - Remove follow-ups once the reader sends anything else.
@@ -71,10 +71,10 @@ and the owner either sends it or places it in the prompt input to edit.
 | `items`       | `SuggestionGroupItem[]`      | `[]`           | false    | Ideally up to three prompts, most likely first.                                                                                              |
 | `ariaLabel`   | `string`                     | `''`           | false    | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`).                                                           |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | false    | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
-| `variant`     | `'outline' \| 'ghost'`       | `'outline'`    | false    | `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone.                    |
+| `variant`     | `'outline' \| 'ghost'`       | `'outline'`    | false    | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone.                    |
 | `disabled`    | `boolean`                    | `false`        | false    | Disables every prompt, while a response is being generated.                                                                                  |
 
-Types: `SuggestionGroupItem = { id: string; label: string; icon?: string }`. `id` is the stable identity returned in `select`; `label` is the prompt as the reader would say it, under 72 characters; `icon` is an Azion icon class drawn before the label, omitted unless the glyph tells prompts apart. `SuggestionGroupVariant = 'outline' | 'ghost'`; `SuggestionGroupOrientation = 'horizontal' | 'vertical'`.
+Types: `SuggestionGroupItem = { id: string; label: string; icon?: string }`. `id` is the stable identity returned in `select`; `label` is the prompt as the reader would say it, under 72 characters; `icon` is an Azion icon class drawn before the label (default `az az-sparkles`). `SuggestionGroupVariant = 'outline' | 'ghost'`; `SuggestionGroupOrientation = 'horizontal' | 'vertical'`.
 
 ## Events
 

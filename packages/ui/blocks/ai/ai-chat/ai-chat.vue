@@ -1,16 +1,14 @@
 <script setup lang="ts">
   import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
-  import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
   import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
-  import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
     type AiChatAnswer,
     type AiChatConnection,
@@ -24,26 +22,29 @@
     type AiChatToolAnswer,
     type AiChatToolCallPart,
     type AiChatToolView,
-    type AiChatUiResourcePart,
-    queueItemOf
+    type AiChatUiResourcePart
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, useSlots, watch } from 'vue'
 
+  import { useChatComposerBindings } from './composables/use-chat-composer-bindings'
   import { useChatSend } from './composables/use-chat-send'
   import { useComposerFocus } from './composables/use-composer-focus'
-  import { composerPropsOf, historyPropsOf } from './lib/ai-chat-bindings'
+  import type { AiChatArtifact } from './lib/ai-chat-artifacts'
+  import { historyPropsOf } from './lib/ai-chat-bindings'
   import { AI_CHAT_COPY, type AiChatCopy } from './lib/ai-chat-copy'
   import { turnTime } from './lib/ai-chat-failure'
   import type { AiChatProject, AiChatThread } from './lib/ai-chat-history'
+  import AiChatArtifactCards from './parts/ai-chat-artifact-cards.vue'
   import AiChatComposer from './parts/ai-chat-composer.vue'
   import AiChatHeader, { type AiChatHeaderAction } from './parts/ai-chat-header.vue'
   import AiChatHistory from './parts/ai-chat-history.vue'
   import AiChatSkeleton from './parts/ai-chat-skeleton.vue'
   import AiChatSplit from './parts/ai-chat-split.vue'
   import AiChatStart from './parts/ai-chat-start.vue'
+  import AiChatThreadEnd from './parts/ai-chat-thread-end.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
 
-  export type { AiChatProject, AiChatThread }
+  export type { AiChatArtifact, AiChatProject, AiChatThread }
 
   /** Copy that replaces the English defaults, key by key. */
   export type AiChatLabels = Partial<AiChatCopy>
@@ -55,6 +56,8 @@
     suggestions?: SuggestionGroupItem[]
     /** Follow-up questions shown under the last finished response. */
     followUps?: SuggestionGroupItem[]
+    /** The documents the assistant wrote, each with its versions; the card shows under the message that wrote it and the document opens in the side panel. */
+    artifacts?: AiChatArtifact[]
     /** The assistant is responding, as `useChat` returns `isLoading`. */
     loading?: boolean
     /** Why the last response failed: a sentence, or the `error` of `useChat`, which shows the standard sentence. */
@@ -97,13 +100,15 @@
     providers?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, it offers none. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
-    /** The reasoning effort modes of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
+    /** The thinking levels of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
     modes?: PromptInputMenuOption[]
     /** The projects or workloads the composer can scope a conversation to; left out, the composer has no context picker. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
-    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, none show. Read the ones turned on from `v-model:toggleKeys`. */
+    /** The response speeds at the foot of the model picker (Standard, Fast), one chosen at a time; left out, none show. Read the chosen one from `v-model:speedKey`. */
+    speeds?: PromptInputMenuOption[]
+    /** The on/off buttons at the foot of the model picker (Ultracode); left out, none show. Read the ones turned on from `v-model:toggleKeys`. */
     toggles?: PromptInputMenuOption[]
-    /** The access modes in the composer footer; left out, the composer has no access picker. Read the chosen one from `v-model:accessKey`. */
+    /** The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. Read the chosen one from `v-model:accessKey`. */
     accessModes?: PromptInputMenuOption[]
     /** The conversations the history lists; left out, the history is empty. */
     threads?: AiChatThread[]
@@ -121,6 +126,7 @@
     messages: () => [],
     suggestions: () => [],
     followUps: undefined,
+    artifacts: () => [],
     loading: false,
     error: '',
     tools: () => ({}),
@@ -144,6 +150,7 @@
     toolOptions: () => [],
     modes: () => [],
     contexts: () => [],
+    speeds: () => [],
     toggles: () => [],
     accessModes: () => [],
     threads: () => [],
@@ -192,16 +199,20 @@
   }>()
 
   const activeKey = defineModel<string | null>('activeKey', { default: null })
+  /** The document open in the side panel, one of `artifacts`; null closes the panel. */
+  const artifactKey = defineModel<string | null>('artifactKey', { default: null })
   /** The model chosen in the composer, one of `models`; pass it to `sendMessage` as `{ body: { model } }`. */
   const modelKey = defineModel<string>('modelKey', { default: '' })
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
-  /** The effort mode chosen in the model picker, one of `modes`. */
+  /** The thinking level chosen in the model picker, one of `modes`. */
   const modeKey = defineModel<string>('modeKey', { default: 'medium' })
   /** The project or workload chosen in the composer footer, one of `contexts`. */
   const contextKey = defineModel<string>('contextKey', { default: '' })
   /** The access mode chosen in the model picker's footer, one of `accessModes`. */
   const accessKey = defineModel<string>('accessKey', { default: 'full' })
+  /** The response speed chosen at the foot of the model picker, one of `speeds`. */
+  const speedKey = defineModel<string>('speedKey', { default: 'standard' })
   /** The values of `toggles` turned on in the model picker's footer. */
   const toggleKeys = defineModel<string[]>('toggleKeys', { default: () => [] })
   /** The models starred as favorites in the model picker. */
@@ -212,7 +223,7 @@
   defineSlots<{
     /** Content after an assistant response, such as the card of a file it produced. */
     'turn-end'?(props: { turn: AiChatMessage }): unknown
-    /** A resizable side pane beside the conversation, given as a Resizable handle and pane, such as an artifact canvas. */
+    /** Your own side pane in place of the document panel, given as a Resizable handle and pane. */
     canvas?(): unknown
     /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
     tool?(props: AiChatToolView): unknown
@@ -236,6 +247,7 @@
       emit('send', event, content)
     }
   })
+  const splitEl = ref<InstanceType<typeof AiChatSplit> | null>(null)
   const composerEl = ref<InstanceType<typeof AiChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
   const answers = ref<Record<string, AiChatAnswer>>({})
@@ -249,26 +261,12 @@
     turns: () => turns.value,
     interrupts: () => props.interrupts,
     tools: () => props.tools,
-    onAnswerInterrupt: (event, interrupt, value) =>
-      emit('answer-interrupt', event, interrupt, value),
+    onAnswerInterrupt: (event, item, value) => emit('answer-interrupt', event, item, value),
     onAnswerTool: (event, answer) => emit('answer-tool', event, answer),
     onApprove: (event, call, input) => emit('approve', event, call, input),
     onDeny: (event, call) => emit('deny', event, call)
   })
   const queueable = computed(() => props.queue !== undefined)
-  const queued = computed(() => (props.queue ?? []).map(queueItemOf))
-  const retryable = computed(() => props.interruptErrors.some((error) => error.retryable !== false))
-  const composerBindings = computed(() => ({
-    ...composerPropsOf(props),
-    state: state.value,
-    queueable: queueable.value,
-    retryable: retryable.value,
-    queued: queued.value
-  }))
-  const composerModels = useModelBindings({ modelValue: prompt, files, modelKey, toolKeys })
-  const settingModels = useModelBindings({ modeKey, contextKey, accessKey, toggleKeys })
-  const toggleModels = useModelBindings({ favoriteKeys, voiceActive })
-  const historyBindings = computed(() => historyPropsOf(props))
   const welcome = computed(() => !turns.value.length && !props.hydrating)
   const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useAiChatTurnStatus({
     turns,
@@ -277,6 +275,9 @@
     interruptedText: () => copy.value.connectionInterrupted,
     stoppedIds
   })
+  const typed = { modelValue: prompt, files, modelKey, toolKeys, modeKey, contextKey }
+  const bound = { ...typed, accessKey, speedKey, toggleKeys, favoriteKeys, voiceActive }
+  const { composer } = useChatComposerBindings({ props, state, queueable, models: bound })
 
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
@@ -329,7 +330,7 @@
       v-if="history"
       :model-value="activeKey"
       v-model:drawer-open="historyDrawer"
-      v-bind="historyBindings"
+      v-bind="historyPropsOf(props)"
       :panel-open="historyPanel"
       @update:model-value="openChat"
       @create="newChat"
@@ -340,14 +341,16 @@
       @pin-project="(event, key) => emit('pin-project', event, key)"
     />
     <AiChatSplit
-      :split="Boolean(slots.canvas)"
+      ref="splitEl"
+      v-model:artifact-key="artifactKey"
+      :artifacts="artifacts"
       :labels="labels"
     >
       <AiChatHeader
         :empty="!turns.length"
         :history-open="history ? historyPanel : null"
         :conversation-key="activeKey"
-        :threads="historyBindings.threads"
+        :threads="threads"
         :labels="labels"
         @new-chat="newChat"
         @open-history="historyDrawer = true"
@@ -362,7 +365,7 @@
       >
         <AiChatComposer
           ref="composerEl"
-          v-bind="{ ...composerBindings, ...composerModels, ...settingModels, ...toggleModels }"
+          v-bind="composer"
           @submit="send"
           @stop="stop"
           @voice-start="emit('voice-start', $event)"
@@ -411,6 +414,12 @@
           @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
           <template #end>
+            <AiChatArtifactCards
+              :artifacts="artifacts"
+              :turn="turn"
+              :labels="labels"
+              @open="(event, key, version) => splitEl?.open(event, key, version)"
+            />
             <slot
               name="turn-end"
               :turn="turn"
@@ -429,22 +438,18 @@
             />
           </template>
         </AiChatTurn>
-        <ChatMessage
-          v-if="waiting && last"
-          :status="failure ? 'error' : 'pending'"
-          :error-message="failure || undefined"
-          @retry="emit('retry', $event, last)"
-        />
-        <SuggestionGroup
-          v-if="lastAnswer && followUps?.length"
-          :items="followUps"
-          :aria-label="copy.followUps"
+        <AiChatThreadEnd
+          :waiting="waiting && Boolean(last)"
+          :failure="failure"
+          :follow-ups="lastAnswer ? followUps : []"
+          :labels="labels"
+          @retry="(event) => last && emit('retry', event, last)"
           @select="(event, item) => sendSuggestion(event, item.label)"
         />
         <template #composer>
           <AiChatComposer
             ref="composerEl"
-            v-bind="{ ...composerBindings, ...composerModels, ...settingModels, ...toggleModels }"
+            v-bind="composer"
             @submit="send"
             @stop="stop"
             @voice-start="emit('voice-start', $event)"

@@ -42,7 +42,7 @@ function renderContainer(node: ContainerNode, context: RenderContext): VNodeChil
   const children = renderNodes(node.children, context)
   switch (node.type) {
     case 'strong':
-      return h('strong', { class: 'font-(--font-weight-medium) text-(--text-default)' }, children)
+      return h('strong', { class: 'font-(--font-weight-semibold) text-(--text-default)' }, children)
     case 'em':
       return h('em', children)
     case 'link':

@@ -8,25 +8,28 @@
     open: boolean
     /** Id of that region. */
     controls: string
+    /** Glyph before the label. With one, the chevron follows the label and points down; without, it leads and points to the inline end. */
+    icon?: string
   }
 
-  defineProps<Props>()
+  withDefaults(defineProps<Props>(), { icon: '' })
 
   defineSlots<{
-    /** The label, after the chevron. */
+    /** The label. */
     default(): unknown
   }>()
 
   const buttonEl = ref<HTMLButtonElement | null>(null)
 
   const TRIGGER_CLASS =
-    'relative inline-flex min-h-(--height-row-md) w-fit items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
+    'relative inline-flex min-h-(--height-row-md) w-fit items-center gap-(--spacing-2xs) data-[icon]:gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:text-(--text-default) focus-ring'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
+    'text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90 ' +
+    'data-[trailing]:data-[state=open]:rotate-180 rtl:data-[trailing]:data-[state=open]:rotate-180'
 
   defineExpose({
     /** Move focus to the control. */
@@ -41,15 +44,23 @@
     type="button"
     :aria-expanded="open ? 'true' : 'false'"
     :aria-controls="controls"
+    :data-icon="icon || null"
     :class="TRIGGER_CLASS"
   >
+    <i
+      v-if="icon"
+      :class="[icon, 'shrink-0']"
+      aria-hidden="true"
+    />
     <span
       class="flex size-4 shrink-0 items-center justify-center"
+      :class="icon && 'order-last'"
       aria-hidden="true"
     >
       <i
         :data-state="open ? 'open' : 'closed'"
-        :class="CHEVRON_CLASS"
+        :data-trailing="icon ? '' : null"
+        :class="[icon ? 'az az-chevron-down' : 'az az-chevron-right', CHEVRON_CLASS]"
       />
     </span>
     <slot />

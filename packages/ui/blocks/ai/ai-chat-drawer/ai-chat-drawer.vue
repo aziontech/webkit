@@ -98,13 +98,15 @@
     models?: PromptInputMenuOption[]
     /** The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. */
     providers?: PromptInputMenuOption[]
-    /** The reasoning effort modes of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
+    /** The thinking levels of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
     modes?: PromptInputMenuOption[]
     /** The projects or workloads the composer can scope a conversation to; left out, the composer has no context picker. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
-    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, none show. Read the ones turned on from `v-model:toggleKeys`. */
+    /** The response speeds at the foot of the model picker (Standard, Fast), one chosen at a time; left out, none show. Read the chosen one from `v-model:speedKey`. */
+    speeds?: PromptInputMenuOption[]
+    /** The on/off buttons at the foot of the model picker (Ultracode); left out, none show. Read the ones turned on from `v-model:toggleKeys`. */
     toggles?: PromptInputMenuOption[]
-    /** The access modes in the composer footer; left out, the composer has no access picker. Read the chosen one from `v-model:accessKey`. */
+    /** The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. Read the chosen one from `v-model:accessKey`. */
     accessModes?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, it offers none. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
@@ -141,6 +143,7 @@
     modes: () => [],
     contexts: () => [],
     toolOptions: () => [],
+    speeds: () => [],
     toggles: () => [],
     accessModes: () => [],
     workload: undefined,
@@ -180,7 +183,7 @@
   const open = defineModel<boolean>('open', { default: true })
   /** The model chosen in the composer, one of `models`. */
   const modelKey = defineModel<string>('modelKey', { default: '' })
-  /** The effort mode chosen in the composer, one of `modes`. */
+  /** The thinking level chosen in the composer, one of `modes`. */
   const modeKey = defineModel<string>('modeKey', { default: 'medium' })
   /** The project or workload chosen in the composer footer, one of `contexts`. */
   const contextKey = defineModel<string>('contextKey', { default: '' })
@@ -188,6 +191,8 @@
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
   /** The access mode chosen in the model picker's footer, one of `accessModes`. */
   const accessKey = defineModel<string>('accessKey', { default: 'full' })
+  /** The response speed chosen at the foot of the model picker, one of `speeds`. */
+  const speedKey = defineModel<string>('speedKey', { default: 'standard' })
   /** The values of `toggles` turned on in the model picker's footer. */
   const toggleKeys = defineModel<string[]>('toggleKeys', { default: () => [] })
   /** The models starred as favorites in the model picker. */
@@ -228,8 +233,8 @@
     onDeny: (event, call) => emit('deny', event, call)
   })
   const composerModels = useModelBindings({ modelValue: prompt, files, modelKey, toolKeys })
-  const settingModels = useModelBindings({ modeKey, contextKey, accessKey, toggleKeys })
-  const toggleModels = useModelBindings({ favoriteKeys, voiceActive })
+  const settingModels = useModelBindings({ modeKey, contextKey, accessKey, speedKey })
+  const toggleModels = useModelBindings({ toggleKeys, favoriteKeys, voiceActive })
   const askTitle = computed(() => {
     const context = props.contexts.find((option) => option.value === contextKey.value)
     return context ? copy.value.askAbout(context.label) : copy.value.askAnything
@@ -425,6 +430,7 @@
                   :providers="providers"
                   :modes="modes"
                   :contexts="contexts"
+                  :speeds="speeds"
                   :toggles="toggles"
                   :access-modes="accessModes"
                   :tools="toolOptions"

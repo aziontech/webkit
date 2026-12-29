@@ -37,7 +37,6 @@
         :content="answer"
         :sources="sources"
       />
-      <Sources :items="sources" />
       <template #actions>
         <ChatMessage.Actions
           aria-label="Response actions"
@@ -58,6 +57,9 @@
             size="medium"
             @click="saved = !saved"
           />
+          <template #trailing>
+            <Sources :items="sources" />
+          </template>
         </ChatMessage.Actions>
       </template>
     </ChatMessage>

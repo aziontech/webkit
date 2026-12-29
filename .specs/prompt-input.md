@@ -3,11 +3,11 @@ name: prompt-input
 category: ai
 structure: composition
 status: implemented
-spec_version: 21
+spec_version: 22
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
-checksum: 29afc425834d206c8587b1a2388c925bd82384d54457284520d077d00ff1a98f
+last_updated: 2026-12-29
+checksum: e2ea433385277614415e03ee9421ef5ef7737e967ddcc1a9358df1cfb034db51
 ---
 
 # PromptInput — Component Spec
@@ -170,9 +170,9 @@ renders; their standalone paths are static.
 - `prompt-input-model-picker/prompt-input-model-picker.vue`: the model and mode picker: a ghost
   small `Button` showing the selected model's provider icon (when set), the model's label and the
   mode's label (muted), with a trailing `az az-chevron-down`, that opens a `Popover` above it
-  (aligned to the end; `large` with providers, modes or toggles, `medium` otherwise). The panel
+  (aligned to the end; `large` with providers or modes, `medium` otherwise). The panel
   holds an optional vertical provider filter rail (`providers`, named `Providers`), a search input
-  (`Search models`), a scrollable list of model rows and, with `modes` or `toggles`, a 192 px
+  (`Search models`), a scrollable list of model rows and, with `modes`, a 176 px
   settings column. A row is a full-width ghost `Button` (`aria-pressed`, provider icon, label,
   check on the chosen model, which carries `data-autofocus`) followed by a star `IconButton`
   (`aria-pressed`, a lazy `Tooltip`) that toggles the model in `favoriteKeys` and shows on row
@@ -182,25 +182,25 @@ renders; their standalone paths are static.
   with the keyboard shortcuts. The rail's first button filters to the favorites (`No favorites
   yet. Star a model to keep it here.` when none), a provider button to that provider, with a 2 px
   `--primary` bar on the active one; pressing it again shows every model; a search with no match
-  reads `No matches`. The settings column shows the mode label and the model's name, the
-  `modeDescription` (the mode list's description), one row per mode (label, its `description` as a
-  note with the option's `severity` and `icon`, check on the chosen one) and one `Switch` row per
-  toggle. With the `footer` slot the panel ends in a bar under its columns (`border-t`, wraps; its
-  last control sits at the inline end), for `PromptInput.AccessPicker` or a toggle. The panel stays
-  open on a choice; Escape or an outside click closes it. In a composer narrower than 752 px the
+  reads `No matches`. The settings column shows the mode label with the model's whole name
+  under it (it wraps, never cut), then one row per mode (label, check on the chosen one). With the
+  `footer` slot the panel ends in a bar under its columns (`border-t`, wraps; its last control sits
+  at the inline end), for the answer's own settings: a speed `ToggleGroup`, a pressed `Button` and
+  `PromptInput.AccessPicker`. The panel stays
+  open on a choice; Escape or an outside click closes it. In a composer narrower than 552 px the
   trigger is a small icon-only `IconButton` (the model's icon) that opens a `Dialog`, loaded on
-  first open: `Favorites`, then one section per provider, the modes as a `ToggleGroup` with the
-  chosen mode's note, the toggles as `Switch` rows, the `footer` slot, and the search in its footer.
+  first open: `Favorites`, then one section per provider, the modes as a `ToggleGroup`,
+  the `footer` slot, and the search in its footer.
   With no `models` the control is disabled; a `v-model` that matches no model shows `Model`, and a
   mode that matches none shows no mode label.
-  - Props: `models?: PromptInputMenuOption[]` (default `[]`); `providers?: PromptInputMenuOption[]` (default `[]`: optional provider rail at the inline start and the sections of the dialog); `modes?: PromptInputMenuOption[]` (default `[]`); `modeLabel?: string` (default `''`: empty uses `Mode`; the mode column's label, such as `Thinking Level` or `Effort`); `modeDescription?: string` (default `''`: a sentence at the top of the modes); `toggles?: PromptInputMenuOption[]` (default `[]`: on/off settings drawn as `Switch` rows).
-  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the model; `v-model:mode` `string` (default `''`; emits `update:mode`); `v-model:favoriteKeys` `string[]` (default `[]`; emits `update:favoriteKeys`): the starred models' values, in the order they were starred; `v-model:toggleKeys` `string[]` (default `[]`; emits `update:toggleKeys`): the toggles that are on.
+  - Props: `models?: PromptInputMenuOption[]` (default `[]`); `providers?: PromptInputMenuOption[]` (default `[]`: optional provider rail at the inline start and the sections of the dialog); `modes?: PromptInputMenuOption[]` (default `[]`); `modeLabel?: string` (default `''`: empty uses `Mode`; the mode column's label, such as `Thinking Level` or `Effort`).
+  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the model; `v-model:mode` `string` (default `''`; emits `update:mode`); `v-model:favoriteKeys` `string[]` (default `[]`; emits `update:favoriteKeys`): the starred models' values, in the order they were starred.
   - Events: _none_.
   - Slots: `footer`: a bar under the panel's columns.
   - `data-testid` fallback: `prompt-input-model-picker`.
 - `prompt-input-access-picker/prompt-input-access-picker.vue`: the access-mode picker (what the
   agent may do without asking, such as Supervised, Auto-accept edits, Auto or Full access): a ghost
-  small `Button` with the chosen mode's icon and label and a trailing `az az-chevron-down` (named
+  small `Button` with the chosen mode's icon and label and a trailing `az az-chevron-up` (named
   `<title>: <label>`), that opens a `small` `Popover` above it, aligned to the end, holding the
   `title` (`.text-label-sm`, muted, `Permissions` by default), a small fluid icon-only `ToggleGroup`
   (`showLabels` false) of the modes, and the chosen mode's label (`.text-label-md`) and description
@@ -234,7 +234,7 @@ renders; their standalone paths are static.
 Exported types: `PromptInputStatus`, `PromptInputMenu`, `PromptInputMenuOption`,
 `PromptInputReference`, `PromptInputFile`, `PromptInputRejectReason`,
 `PromptInputDictateTranscriber`. Composed DS components: `icon-button` (Submit, Stop, voice,
-attach, dictate), `button`, `dropdown-menu`, `popover`, `dialog`, `toggle-group`, `switch`,
+attach, dictate), `button`, `dropdown-menu`, `popover`, `dialog`, `toggle-group`,
 `input`, `spinner`, `tooltip`, `chip`. The attached files render in the private part
 `parts/prompt-input-files.vue` (loaded on first file), not in `FileTokenGroup`: it keeps
 `FileTokenGroup`'s item type, its `fileTokenGroup` messages (`label`, `remove`, `cancelUpload`,
@@ -272,7 +272,7 @@ types are exported from `./prompt-input`: `PromptInputProps` and the parts' `Pro
 | `voiceActive`    | `boolean`                             | `false`   | false    | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon.                                            |
 | `queueable`      | `boolean`                             | `false`   | false    | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response.                                                                           |
 
-Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInputMenuOption[] }`, `PromptInputMenuOption = { value: string; label: string; description?: string; icon?: string; provider?: string; shortcut?: string; severity?: Severity }` (`severity` colours a mode's note; also the option shape of the model, provider, mode, context and tools pickers), `PromptInputReference = { trigger: string; value: string; label: string }`, `PromptInputFile = FileTokenGroupItem` (`{ file: File | FileTokenGroupFile; loading?: boolean; progress?: number; error?: string; warning?: string }`), `PromptInputRejectReason = 'accept' | 'max-files' | 'max-file-size'`, `PromptInputDictateTranscriber = 'browser' | 'app'`.
+Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInputMenuOption[] }`, `PromptInputMenuOption = { value: string; label: string; description?: string; icon?: string; provider?: string; shortcut?: string }` (the option shape of the menus and of the model, provider, mode, context and tools pickers), `PromptInputReference = { trigger: string; value: string; label: string }`, `PromptInputFile = FileTokenGroupItem` (`{ file: File | FileTokenGroupFile; loading?: boolean; progress?: number; error?: string; warning?: string }`), `PromptInputRejectReason = 'accept' | 'max-files' | 'max-file-size'`, `PromptInputDictateTranscriber = 'browser' | 'app'`.
 
 ## v-model
 
@@ -343,7 +343,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 | row fill inset (2px gap) | `border-y border-transparent bg-clip-padding`                                                                                                                                                                                                                                                                                                                               |
 | file token               | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-control)`; thumbnail `var(--bg-surface-raised)`; name `.text-label-sm`, size `.text-body-xs` `var(--text-muted)`; warning `var(--warning-border)`, `var(--warning-mark)`                                                                                                                                         |
 | failed file token        | `var(--bg-surface)`, `var(--danger-border)`, name `var(--text-danger)`, glyph `var(--danger-mark)`                                                                                                                                                                                                                                                                          |
-| model panel              | rows `var(--bg-hover)` / `var(--bg-selected)`, `var(--shape-control)`; rail active bar `var(--primary)` (2 px, a mark beside the rail button, on its inline end edge, never text); columns divided by `var(--border-default)`; notes `.text-body-xs` in `var(--text-muted)`, their glyph only in `var(--warning-mark)` / `var(--danger-mark)` (the marks never colour text) |
+| model panel              | rows `var(--bg-hover)` / `var(--bg-selected)`, `var(--shape-control)`; rail active bar `var(--primary)` (2 px, a mark beside the rail button, on its inline end edge, never text); columns divided by `var(--border-default)`; the model's name under the mode label `.text-body-xs` in `var(--text-muted)` |
 | access panel             | `var(--spacing-xs)` padding and gaps; `.text-label-sm`, `.text-label-md`, `.text-body-xs`                                                                                                                                                                                                                                                                                   |
 
 ## Theme gaps
@@ -358,7 +358,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - Shortcut menus (`menus`): a trigger typed at the start of a word opens a listbox with up to eight matches. Focus stays in the text area, with `aria-autocomplete="list"` while `menus` is set (a `textarea` cannot take `role="combobox"` or `aria-expanded`), `aria-controls` on the list, `aria-activedescendant` on the highlighted option, the triggers in `aria-keyshortcuts`. `ArrowDown`/`ArrowUp` move, `Enter` or `Tab` choose; `Shift+Tab` closes the list and moves focus back without choosing; `Escape` closes it and it stays closed for that word, opening again on the next trigger; Enter does not submit while it is open. `useAnnouncer` reads `3 suggestions` or `No matches`. References are a list named `References` of removable `Chip`s.
 - Files: a `list` named `Files`; each remove button is named `Remove <name>` (`Cancel upload of <name>` while uploading) and described by the file's error or warning. The drop panel is `aria-hidden`; the attach button is the keyboard path.
 - The "+" menu (`AttachButton` with `tools`, trigger named `Attach files`) and the context and tools pickers open a `DropdownMenu` (arrows, typeahead, `Escape`, focus return): Camera, Photos and Files are `menuitem`s opening the system picker, a context a `menuitemradio`, a tool a `menuitemcheckbox` that keeps the menu open. Enabled tools: a list named `Enabled tools` of removable `Chip`s.
-- Model picker: a `Popover` (a `Dialog` on a phone); trigger with `aria-haspopup="dialog"`, named `Model: <model>, <mode>` (`Model: <model>` with no mode). Focus starts on the chosen model (`data-autofocus`); `Tab` moves through the rail (group `Providers`), the search, the model rows (`button` with `aria-pressed`) and their stars, the modes and the switches; `Enter` or `Space` chooses; `Escape` closes and returns focus to the trigger. The mode list is named by the mode label, described by `modeDescription`. When unstarring removes the row in focus (the Favorites section of the dialog, or the panel filtered to favorites), focus moves to the same control of the row now in its place, else of the last row, else to that model's star in its provider section, else to the search field. Stars, shown while focused, are `aria-pressed` buttons named `Add to favorites: Gemini 4 Neon` (`Remove from favorites: <model>` once starred).
+- Model picker: a `Popover` (a `Dialog` on a phone); trigger with `aria-haspopup="dialog"`, named `Model: <model>, <mode>` (`Model: <model>` with no mode). Focus starts on the chosen model (`data-autofocus`); `Tab` moves through the rail (group `Providers`), the search, the model rows (`button` with `aria-pressed`) and their stars, the modes and the footer's controls; `Enter` or `Space` chooses; `Escape` closes and returns focus to the trigger. The mode list is named by the mode label. When unstarring removes the row in focus (the Favorites section of the dialog, or the panel filtered to favorites), focus moves to the same control of the row now in its place, else of the last row, else to that model's star in its provider section, else to the search field. Stars, shown while focused, are `aria-pressed` buttons named `Add to favorites: Gemini 4 Neon` (`Remove from favorites: <model>` once starred).
 - Access picker: trigger named `Permissions: <mode>` (`Permissions` while no mode is chosen); the modes are a `radiogroup` named by the title, each radio by its visually hidden label; `useAnnouncer` reads a change's label and description.
 - Focus: Submit, Stop, Start and End voice conversation are named icon buttons sharing one place; a busy `queueable` composer shows Stop and Submit as two named tab stops, Stop first (the owner announces the queued prompt through `PromptQueue`; the composer adds no live region). When the focused control is swapped, removed or disabled (a queue Submit once the prompt clears, a request or voice conversation starting or ending, a removed file, reference or tool chip), focus moves to the text area, not the page.
 - ARIA: the `<textarea>` is named by `aria-label` (no visible label), described by the disabled reason, the counter and the hint (each while shown, in that order). The disabled reason is not announced when it appears (the app announces it if needed).
@@ -407,8 +407,8 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Responsive
 
-- Container queries (root `@container/prompt-input`, box `@container/prompt-input-box`): below a 752 px composer (`@max-2xl/prompt-input`) the toolbar folds into the stacked grid and the model picker turns icon-only and opens a dialog; from 752 px the toolbar is one row, model picker at its inline end. It reads the composer's width, not the viewport's, in CSS, so server and client HTML match.
-- Footer row: never wraps; it scrolls sideways (no scrollbar) and fades the edge with more to show (`--prompt-input-fade-start`, `--prompt-input-fade-end`, measured on scroll and resize, at most 24 px each), so no control (model picker included) sits alone on a second row. Hidden controls are reached by `Tab` or touch or trackpad scroll.
+- Container queries (root `@container/prompt-input`, box `@container/prompt-input-box`): the toolbar is one row at every width, model picker and microphone before Submit. Below a 552 px composer (`@max-lg/prompt-input`) the model picker turns icon-only and opens a dialog, so the text keeps at least 128 px; below 300 px (`@max-2xs/prompt-input`) the text takes its own row above the controls. It reads the composer's width, not the viewport's, in CSS, so server and client HTML match.
+- Footer row: never wraps; it scrolls sideways (no scrollbar) and fades the edge with more to show (`--prompt-input-fade-start`, `--prompt-input-fade-end`, measured on scroll and resize, at most 24 px each), so no control sits alone on a second row. Hidden controls are reached by `Tab` or touch or trackpad scroll.
 - Narrow: Submit stays at the inline end (a busy `queueable` Stop and Submit together, never wrapping apart); wrapped text stacks the composer to the full width.
 - Shortcut menu (`/`, `@`): opens above the box, or below when the space above in the visible viewport (on-screen keyboard excluded) is shorter than the list and the space below larger; the list carries `data-side="top|bottom"`.
 - Height: a resize observer (released on unmount) remeasures the text area when its width changes, so a pane that starts near zero width settles to one row.
@@ -430,11 +430,11 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Examples
 
-_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Character limit, Attachments and actions (`attachments-and-actions.vue`: files on one line: idle, image, failed, uploading, and `reject`), Model picker (`PromptInput.ModelPicker` with its `footer` slot holding `PromptInput.AccessPicker` and a `title`, `minRows`, `maxRows`, `placeholder`, `ariaLabel` and `PromptInput.ContextPicker` in the composer's `footer`), Disabled (with `disabledReason`), Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
+_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Character limit, Attachments and actions (`attachments-and-actions.vue`: files on one line: idle, image, failed, uploading, and `reject`), Model picker (`PromptInput.ModelPicker` with its `footer` slot holding a speed choice, a pressed button and `PromptInput.AccessPicker` with a `title`, `minRows`, `maxRows`, `placeholder`, `ariaLabel` and `PromptInput.ContextPicker` in the composer's `footer`), Disabled (with `disabledReason`), Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
 
-Default also stars two models, gives the model picker modes with a description, two toggles and
-providers, and puts `PromptInput.AccessPicker` in the composer's `footer` row. Model picker is
-justified by the `footer` slot of `PromptInput.ModelPicker` and the composer props no other example
+Default also stars two models, gives the model picker modes and providers, and puts a speed
+`ToggleGroup`, a pressed `Button` and `PromptInput.AccessPicker` in the picker's `footer`. Model picker is
+justified by a model with a description in place of a shortcut and the composer props no other example
 sets (`minRows`, `maxRows`).
 
 Default composes every part like the reference composer. Every other example is justified by what
@@ -444,7 +444,7 @@ Default does not set:
 - Character limit: `maxLength`, the counter from 80 % and the over-limit state.
 - Attachments and actions: `v-model:files` with upload state, `accept`, `maxFiles`, `maxFileSize`
   and `reject`, which Default only starts empty.
-- Model picker: the `footer` slot of `PromptInput.ModelPicker` and `minRows` / `maxRows`.
+- Model picker: a model's `description`, the access picker's `title` and `minRows` / `maxRows`.
 - Disabled: `disabled` with `disabledReason`.
 - Shortcut menus: `menus` and `v-model:references`.
 - Queue: the `queueable` prop, the only example where Submit and Stop show together and a prompt

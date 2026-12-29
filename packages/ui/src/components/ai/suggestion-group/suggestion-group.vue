@@ -17,7 +17,7 @@
     id: string
     /** The prompt as the reader would say it, under 72 characters. */
     label: string
-    /** Azion icon class drawn before the label; most prompts need none, so omit it unless the glyph tells prompts apart. */
+    /** Azion icon class drawn before the label; defaults to `az az-sparkles`. */
     icon?: string
   }
 
@@ -28,7 +28,7 @@
     ariaLabel?: string
     /** `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). */
     orientation?: SuggestionGroupOrientation
-    /** `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone. */
+    /** `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. */
     variant?: SuggestionGroupVariant
     /** Disables every prompt, while a response is being generated. */
     disabled?: boolean
@@ -96,8 +96,7 @@
       @click="(event: MouseEvent) => choose(event, item)"
     >
       <i
-        v-if="item.icon"
-        :class="item.icon"
+        :class="item.icon || 'az az-sparkles'"
         class="shrink-0 text-(--text-muted)"
         aria-hidden="true"
       />

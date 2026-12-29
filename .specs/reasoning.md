@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 9
-checksum: a12038e685e7036fb541c0d582fc456883c5add53d6b97e3ed4066981a25007c
+spec_version: 10
+checksum: be426f008da66580a7067e5b90f9cb34777d7969397a5ff16cc98db7a4479ae5
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Reasoning — Component Spec
@@ -96,7 +96,7 @@ for the response now.
 | Trigger            | Animation / Transition                                                                                                                                                                                                                                                      | Token     | Reduced-motion fallback                                         |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
 | streaming label    | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the label, under `motion-safe:`                                                                                                                                                                   | `shimmer` | `motion-reduce:animate-none`; the label stays in `--text-muted` |
-| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left)                                                                                                                                       | `fast-02` | `motion-reduce:transition-none`                                 |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 180°                                                                                                                                       | `fast-02` | `motion-reduce:transition-none`                                 |
 | body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none`                                 |
 | label color hover  | `transition-colors`                                                                                                                                                                                                                                                         | `fast-02` | `motion-reduce:transition-none`                                 |
 
@@ -104,7 +104,7 @@ for the response now.
 
 | Region | Token                                                                                                                                                |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| label  | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`; at least 32 px tall, 44 px on coarse pointers; `var(--shape-control)` focus ring |
+| label  | after `az az-sparkles` and before the chevron, `var(--spacing-xs)` apart: `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`; at least 32 px tall, 44 px on coarse pointers; `var(--shape-control)` focus ring |
 | trace  | `.text-body-md`, `var(--text-muted)`, a 1 px `border-s var(--border-default)` rule, `var(--spacing-md)`                                              |
 | gaps   | `var(--spacing-xs)`, `var(--spacing-sm)`                                                                                                             |
 
@@ -135,7 +135,7 @@ _None._
 ## Right-to-left
 
 - Layout: `border-s` / `ps-` put the trace rule on the inline start.
-- Icons: the chevron-right turns 90° to open, and the opposite way in right-to-left (`rtl:data-[state=open]:-rotate-90`).
+- Icons: the chevron points down and turns 180° to open, the same in both directions.
 - Keyboard: none.
 - User data: none.
 

@@ -73,7 +73,7 @@
         v-bind="$attrs"
         variant="ghost"
         size="small"
-        icon="az az-chevron-down"
+        icon="az az-chevron-up"
         icon-position="trailing"
         aria-haspopup="dialog"
         :aria-label="

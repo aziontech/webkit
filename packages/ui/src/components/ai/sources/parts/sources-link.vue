@@ -49,7 +49,7 @@
     <span class="flex min-w-0 flex-1 flex-col">
       <span
         :data-testid="`${testId}__title`"
-        class="truncate text-label-md text-(--text-default)"
+        class="line-clamp-2 text-label-md text-(--text-default)"
         >{{ item.title
         }}<span
           v-if="href && target === '_blank'"

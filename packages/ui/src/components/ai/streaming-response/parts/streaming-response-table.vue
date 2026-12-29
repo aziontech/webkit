@@ -43,6 +43,10 @@
   function nodesOf(value: unknown): MarkdownInlineNode[] {
     return Array.isArray(value) ? (value as MarkdownInlineNode[]) : []
   }
+
+  const ROOT_CLASS =
+    'rounded-none bg-transparent [&_thead]:bg-transparent [&_tr]:[--table-row-bg:transparent] data-[header-only]:[&_tr]:border-b-0 ' +
+    '[&_:is(th,td):first-child]:ps-0 [&_th]:text-label-md [&_th]:font-(--font-weight-semibold) [&_th]:text-(--text-default)'
 </script>
 
 <template>
@@ -51,9 +55,8 @@
     :columns="columns"
     :data-testid="testId"
     :data-header-only="rows.length === 0 || null"
-    class="data-[header-only]:[&_tr]:border-b-0"
+    :class="ROOT_CLASS"
     wrap-lines
-    bordered
     density="compact"
   >
     <template

@@ -129,19 +129,22 @@ describe('ai/ai-chat composer settings', () => {
     await page.viewport(414, 896)
   })
 
-  it('reports the switches turned on in the effort menu', async () => {
+  it('reports the mode buttons and the speed chosen at the foot of the model menu', async () => {
     const view = render(AiChat, { props: sampleChatProps })
     const panel = await openModelPicker(view)
-    await userEvent.click(within(panel).getByRole('switch', { name: 'Ultracode' }))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Ultracode' }))
     expect(view.emitted('update:toggleKeys')).toEqual([[['ultracode']]])
+    await userEvent.click(within(panel).getByRole('radio', { name: 'Fast' }))
+    expect(view.emitted('update:speedKey')).toEqual([['fast']])
   })
 
-  it('leaves out the switches when the toggles list is empty', async () => {
+  it('leaves out the mode buttons and the speed when their lists are empty', async () => {
     const panel = await openModelPicker(
-      render(AiChat, { props: { ...sampleChatProps, toggles: [] } })
+      render(AiChat, { props: { ...sampleChatProps, toggles: [], speeds: [] } })
     )
-    expect(within(panel).getByRole('list', { name: 'Effort' })).toBeTruthy()
-    expect(within(panel).queryByRole('switch', { name: 'Ultracode' })).toBeNull()
+    expect(within(panel).getByRole('list', { name: 'Thinking Level' })).toBeTruthy()
+    expect(within(panel).queryByRole('button', { name: 'Ultracode' })).toBeNull()
+    expect(within(panel).queryByRole('radio', { name: 'Fast' })).toBeNull()
   })
 
   it('offers the contexts the app passes in the composer footer', () => {

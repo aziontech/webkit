@@ -30,19 +30,13 @@
     modes?: PromptInputMenuOption[]
     /** Label of the mode column, such as `Thinking Level` or `Effort`. Empty uses the locale catalog (`Mode`). */
     modeLabel?: string
-    /** A sentence at the top of the mode column that says what the modes trade off. */
-    modeDescription?: string
-    /** On/off settings drawn as switch rows under the modes, such as Ultracode or Fast mode. */
-    toggles?: PromptInputMenuOption[]
   }
 
   const props = withDefaults(defineProps<PromptInputModelPickerProps>(), {
     models: () => [],
     providers: () => [],
     modes: () => [],
-    modeLabel: '',
-    modeDescription: '',
-    toggles: () => []
+    modeLabel: ''
   })
 
   /** The chosen model's value. */
@@ -51,11 +45,9 @@
   const mode = defineModel<string>('mode', { default: '' })
   /** Values of the starred models; the star at the top of the provider rail shows only these. */
   const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [] })
-  /** Values of the toggles that are on. */
-  const toggleKeys = defineModel<string[]>('toggleKeys', { default: () => [] })
 
   defineSlots<{
-    /** A bar under the panel's columns, such as a speed toggle or an access-mode picker. */
+    /** A bar under the panel's columns for the answer's own settings: a speed `ToggleGroup`, a pressed `Button`, `PromptInput.AccessPicker`. */
     footer(): unknown
   }>()
 
@@ -85,7 +77,6 @@
     modeName,
     triggerName,
     filteredModels,
-    showSettings,
     iconOf,
     isFavorite,
     favoriteAction,
@@ -112,7 +103,7 @@
     size="small"
     :disabled="disabled || models.length === 0"
     :data-testid="`${testId}__compact`"
-    class="@2xl/prompt-input:hidden in-data-[slot=prompt-input-footer]:order-first"
+    class="@lg/prompt-input:hidden"
     @click="openDialog"
   />
   <ModelDialog
@@ -122,13 +113,10 @@
     v-model="model"
     v-model:mode="mode"
     v-model:favorite-keys="favoriteKeys"
-    v-model:toggle-keys="toggleKeys"
     :models="models"
     :providers="providers"
     :modes="modes"
     :mode-label="modeTitle"
-    :mode-description="modeDescription"
-    :toggles="toggles"
     :test-id="testId"
   >
     <template
@@ -141,10 +129,10 @@
   <Popover
     :open="open"
     @update:open="setOpen"
-    class="@max-2xl/prompt-input:hidden in-data-[slot=prompt-input-footer]:ms-auto"
+    class="@max-lg/prompt-input:hidden"
     side="top"
     align="end"
-    :size="showSettings || providers.length ? 'large' : 'medium'"
+    :size="modes.length || providers.length ? 'large' : 'medium'"
     :disabled="disabled || models.length === 0"
   >
     <PopoverTrigger>
@@ -231,6 +219,7 @@
                 <i
                   v-if="iconOf(option)"
                   :class="iconClassOf(iconOf(option), 'text-(--text-muted)')"
+                  class="text-body-md"
                   aria-hidden="true"
                 />
                 <span class="min-w-0 flex-1 truncate text-start">{{ option.label }}</span>
@@ -255,6 +244,7 @@
               </LazyTooltip>
               <span
                 v-if="option.shortcut && shortcutsEnabled"
+                dir="ltr"
                 class="ms-(--spacing-2xs) shrink-0 text-body-code-sm text-(--text-muted) pointer-coarse:hidden"
                 >{{ option.shortcut }}</span
               >
@@ -278,13 +268,10 @@
           </ul>
         </div>
         <PromptInputModelSettings
-          v-if="showSettings"
+          v-if="modes.length"
           v-model:mode="mode"
-          v-model:toggle-keys="toggleKeys"
           :modes="modes"
-          :toggles="toggles"
           :mode-title="modeTitle"
-          :mode-description="modeDescription"
           :model-label="modelLabel"
           :test-id="testId"
         />

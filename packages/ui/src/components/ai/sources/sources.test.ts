@@ -5,7 +5,7 @@ import { createSSRApp } from 'vue'
 
 import PatternSourcesDefault from '../../../../examples/sources/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
-import { describeDisclosurePattern } from '../../../test/patterns'
+import { describePopoverPattern } from '../../../test/patterns'
 import { UNSAFE_URLS } from '../../../test/unsafe-urls'
 import SourcesMark from './parts/sources-mark.vue'
 import Sources from './sources.vue'
@@ -40,16 +40,16 @@ describe('Sources', () => {
     expect(render(Sources).queryByTestId('sources')).toBeNull()
   })
 
-  it('names the toggle with the count and starts closed', () => {
+  it('names the pill with the count and starts closed', () => {
     const { getByRole } = render(Sources, { props: { items } })
     const trigger = getByRole('button', { name: /2 sources/ })
     expect(trigger).toMatchTextContent('Sources')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    expect(trigger).not.toHaveAttribute('aria-haspopup')
-    expect(list()).not.toBeVisible()
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(list()).toBeNull()
   })
 
-  it('names the toggle by its title when one is given', () => {
+  it('names the pill by its title when one is given', () => {
     const { getByRole } = render(Sources, { props: { items, title: 'References' } })
     expect(getByRole('button', { name: 'References' })).toBeTruthy()
   })
@@ -83,20 +83,37 @@ describe('Sources', () => {
     expect(queryByTestId('sources__extra')).toBeNull()
   })
 
-  it('opens the list in place under the toggle and closes it again', async () => {
-    const { getByRole, emitted } = render(Sources, { props: { items } })
-    const trigger = getByRole('button')
-    expect(trigger).toHaveAttribute('aria-controls', list()!.id)
+  it('opens the list over the page without moving it, and Escape returns focus', async () => {
+    const { getByTestId, emitted } = render(Sources, { props: { items } })
+    const trigger = getByTestId('sources__trigger')
+    const root = getByTestId('sources')
+    const height = root.getBoundingClientRect().height
     await userEvent.click(trigger)
     expect(emitted('update:open')?.[0]).toEqual([true])
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await waitFor(() => expect(list()).toBeVisible())
-    expect(document.body.querySelector('[role="menu"]')).toBeNull()
+    expect(root.getBoundingClientRect().height).toBe(height)
     expect(document.body.querySelector('[aria-modal="true"]')).toBeNull()
-    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard('{Escape}')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    await waitFor(() => expect(list()).not.toBeVisible())
+    await waitFor(() => expect(list()).toBeNull())
+    expect(trigger).toHaveFocus()
   })
+
+  it.each(['{Enter}', '{ }'])(
+    'opens from the keyboard with %s and tabs through the links',
+    async (key) => {
+      const { getByTestId } = render(Sources, { props: { items } })
+      getByTestId('sources__trigger').focus()
+      await userEvent.keyboard(key)
+      await waitFor(() => expect(links()).toHaveLength(2))
+      await waitFor(() => expect(links()[0]).toHaveFocus())
+      await userEvent.keyboard('{Tab}')
+      expect(links()[1]).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      expect(getByTestId('sources__trigger')).toHaveFocus()
+    }
+  )
 
   it('lists each source as a link with its mark, title and one line under it', async () => {
     render(Sources, { props: { items, defaultOpen: true } })
@@ -240,4 +257,4 @@ describe('Sources', () => {
   })
 })
 
-describeDisclosurePattern(PatternSourcesDefault)
+describePopoverPattern(PatternSourcesDefault, { trigger: '[data-testid="sources__trigger"]' })

@@ -3,12 +3,12 @@ name: streaming-response
 category: ai
 structure: monolithic
 status: implemented
-checksum: 812d618cd4ef240e68c5b54c0afb47e42522c082247ddbc8696e7e63393cfcf6
+checksum: 6e98be238e4ca2a367cbe60a9c75432bd45ab50ddc159fee3823fb279c5edc4a
 stability: preview
-spec_version: 20
+spec_version: 21
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # StreamingResponse — Component Spec
@@ -34,7 +34,7 @@ until it closes (no highlighting churn), and a half-written link shows its text 
 
 Text renders inside `DocProse`, the library's typography contract: the paragraphs, headings, lists, inline code, links, quotes and rules are plain elements that `DocProse` sets in the Azion type scale and rhythm, so the answer reads like the documentation and carries no type styles of its own.
 
-A Markdown table renders as a `DataTable` (bordered, compact header, lines that wrap), loaded the first time a response holds a table so a chat without one never downloads it; the code block and the table carry `data-doc-chrome`, so the prose table and `pre` rules leave them alone. A
+A Markdown table renders as a `DataTable` with open lines (no frame and no fill, a rule under each row, a semibold header, the first column flush with the text, lines that wrap), loaded the first time a response holds a table so a chat without one never downloads it; the code block and the table carry `data-doc-chrome`, so the prose table and `pre` rules leave them alone. A
 fenced code block is the standard bordered `CodeBlock` at `size="medium"` (14 px code on 22 px
 rows), the same frame as every other code sample, with the language and copy in a sticky header (40 px tall); the open fence draws the same frame and rows, and hides a half-typed closing fence, so nothing moves when it closes.
 
@@ -119,7 +119,7 @@ _No slots: the content is the `content` string._
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
 - Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`; the header shows the same glyph the finished `CodeBlock` label shows for that language, `az az-terminal` for Bash, `az az-json` for JSON, `az az-code` when the language has none, so nothing changes when the fence closes); closed fence or stream ended: `CodeBlock` with `show-label`, `size="medium"`, its own border and no height cap (`--code-block-max-height: none`). While the fence is open, a last line that is only the start of its closing marker (`` ` ``, ` `` `) and a trailing empty line are not shown.
 - Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
-- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it beside the frame and no empty state.
+- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it and no empty state.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading` (before the first token the `ChatMessage` shows `ResponseLoading`), `empty` (no content renders nothing) and `error`.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
@@ -140,7 +140,7 @@ _No slots: the content is the `content` string._
 | code block  | `CodeBlock`'s own frame: `var(--bg-surface)`, `var(--border-default)`, `var(--shape-control)`, header in `var(--text-muted)`, the glyph box `.text-label-code-sm` and the language name `.text-body-code-sm`, over a `var(--border-default)` rule; code `.text-label-code-md` (`size="medium"`, the open fence too) |
 | links       | `DocProse`'s links (`var(--text-link)`)                                                                                                                                                                                                                                                                             |
 | quote       | `DocProse`'s quote                                                                                                                                                                                                                                                                                                  |
-| table       | `DataTable`'s own tokens (`bordered`, `density="compact"`, `wrap-lines`)                                                                                                                                                                                                                                            |
+| table       | `DataTable`'s own tokens (`density="compact"`, `wrap-lines`) on a transparent row fill; header `.text-label-md` at `--font-weight-semibold` in `var(--text-default)`                                                                                                                                                                                                                                            |
 | block gap   | `DocProse`'s rhythm; `var(--spacing-md)` above a code block, a table, a formula and a rule                                                                                                                                                                                                                          |
 
 ## Theme gaps

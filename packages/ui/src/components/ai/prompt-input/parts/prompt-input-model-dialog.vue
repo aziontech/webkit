@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, ref, useId, watch } from 'vue'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -7,14 +7,12 @@
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import Input from '../../../input/input/input.vue'
-  import Switch from '../../../input/switch/switch.vue'
   import Dialog from '../../../overlay/dialog/dialog.vue'
   import DialogContent from '../../../overlay/dialog/dialog-content.vue'
   import DialogTitle from '../../../overlay/dialog/dialog-title.vue'
   import PanelBody from '../../../overlay/panel/panel-body.vue'
   import PanelFooter from '../../../overlay/panel/panel-footer.vue'
   import PanelHeader from '../../../overlay/panel/panel-header.vue'
-  import { toggleKey } from '../lib/favorite-keys'
   import { useModelPickerFavorites } from '../prompt-input-model-picker/composables/use-model-picker-favorites'
   import type { PromptInputMenuOption } from '../types'
 
@@ -29,10 +27,6 @@
     modes: PromptInputMenuOption[]
     /** Label of the mode group. */
     modeLabel: string
-    /** Sentence under the mode heading. */
-    modeDescription: string
-    /** On/off settings shown as switch rows. */
-    toggles: PromptInputMenuOption[]
     /** Test id of the owning model picker. */
     testId: string
   }
@@ -50,7 +44,6 @@
   const model = defineModel<string>({ required: true })
   const mode = defineModel<string>('mode', { required: true })
   const favoriteKeys = defineModel<string[]>('favoriteKeys', { required: true })
-  const toggleKeys = defineModel<string[]>('toggleKeys', { required: true })
 
   defineSlots<{
     footer(): unknown
@@ -61,7 +54,6 @@
     favoriteKeys,
     ref(false)
   )
-  const uid = useId()
   const query = ref('')
 
   const providerMap = computed<Map<string, PromptInputMenuOption>>(
@@ -105,17 +97,9 @@
   const modeOptions = computed(() =>
     props.modes.map((option) => ({ value: String(option.value), label: option.label }))
   )
-  const chosenMode = computed<PromptInputMenuOption | undefined>(() =>
-    props.modes.find((option) => option.value === mode.value)
-  )
 
   function providerOf(item: PromptInputMenuOption): PromptInputMenuOption | undefined {
     return item.provider ? providerMap.value.get(item.provider) : undefined
-  }
-
-  function setToggle(option: PromptInputMenuOption, on: boolean): void {
-    if (toggleKeys.value.includes(option.value) !== on)
-      toggleKeys.value = toggleKey(toggleKeys.value, String(option.value))
   }
 
   watch(open, (isOpen) => {
@@ -132,11 +116,6 @@
 
   const ROW_BUTTON_CLASS =
     'min-h-(--height-touch) min-w-0 flex-1 before:hidden after:hidden [&>[data-slot=content]]:flex-1'
-
-  const NOTE_CLASS =
-    'flex items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted) ' +
-    'data-[severity=warning]:text-(--text-default) data-[severity=warning]:[&>i]:text-(--warning-mark) ' +
-    'data-[severity=danger]:text-(--text-danger)'
 </script>
 
 <template>
@@ -219,68 +198,14 @@
           class="flex flex-col gap-(--spacing-xs)"
         >
           <h3 class="text-label-sm text-(--text-muted)">{{ modeLabel }}</h3>
-          <p
-            v-if="modeDescription"
-            :id="`${uid}-mode-description`"
-            class="text-body-xs text-(--text-muted)"
-          >
-            {{ modeDescription }}
-          </p>
           <ToggleGroup
             v-model="mode"
             :options="modeOptions"
             :aria-label="modeLabel"
-            :aria-describedby="modeDescription ? `${uid}-mode-description` : undefined"
             size="medium"
             fluid
           />
-          <p
-            v-if="chosenMode?.description"
-            :data-severity="chosenMode.severity ?? 'neutral'"
-            :class="NOTE_CLASS"
-          >
-            <i
-              v-if="chosenMode.icon"
-              :class="[chosenMode.icon, 'shrink-0']"
-              aria-hidden="true"
-            />
-            {{ chosenMode.description }}
-          </p>
         </section>
-        <ul
-          v-if="toggles.length"
-          class="m-0 flex list-none flex-col rounded-(--shape-card) bg-(--bg-surface-raised) p-(--spacing-2xs)"
-        >
-          <li
-            v-for="option in toggles"
-            :key="option.value"
-          >
-            <label
-              :for="`${uid}-${option.value}-switch`"
-              class="flex min-h-(--height-touch) cursor-pointer items-center justify-between gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-2xs)"
-            >
-              <span
-                aria-hidden="true"
-                class="flex min-w-0 flex-col"
-              >
-                <span class="truncate text-body-md">{{ option.label }}</span>
-                <span
-                  v-if="option.description"
-                  :id="`${uid}-${option.value}`"
-                  class="text-body-xs text-(--text-muted)"
-                  >{{ option.description }}</span
-                >
-              </span>
-              <Switch
-                :id="`${uid}-${option.value}-switch`"
-                :model-value="toggleKeys.includes(option.value)"
-                :aria-label="option.label"
-                :aria-describedby="option.description ? `${uid}-${option.value}` : undefined"
-                @update:model-value="setToggle(option, $event)"
-              />
-            </label>
-          </li>
-        </ul>
         <div
           v-if="$slots['footer']"
           :data-testid="`${testId}__footer`"

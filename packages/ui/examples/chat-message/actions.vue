@@ -30,7 +30,6 @@
         :content="answer"
         :sources="sources"
       />
-      <Sources :items="sources" />
       <template #actions>
         <ChatMessage.Actions
           v-model:feedback="feedback"
@@ -52,6 +51,9 @@
               v-model="version"
               :count="versions.length"
             />
+          </template>
+          <template #trailing>
+            <Sources :items="sources" />
           </template>
         </ChatMessage.Actions>
       </template>

@@ -169,7 +169,7 @@
             <IconButton
               icon="az az-ellipsis"
               :aria-label="copy.moreActions"
-              variant="outline"
+              variant="ghost"
               size="medium"
               :disabled="empty"
             />

@@ -257,17 +257,20 @@
                 :bordered="false"
               />
             </ArtifactPreview>
-            <Sources
-              v-if="message.sources && (!message.phase || message.phase === 'done')"
-              :items="message.sources"
-            />
           </div>
           <template #actions>
             <ChatMessage.Actions
               v-model:feedback="feedback[message.id]"
               copyable
               show-feedback
-            />
+            >
+              <template
+                v-if="message.sources"
+                #trailing
+              >
+                <Sources :items="message.sources" />
+              </template>
+            </ChatMessage.Actions>
           </template>
         </ChatMessage>
       </template>

@@ -38,7 +38,7 @@
     }
   ]
 
-  const open = ref(true)
+  const open = ref(false)
 </script>
 
 <template>

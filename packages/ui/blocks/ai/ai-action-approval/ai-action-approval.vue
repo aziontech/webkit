@@ -68,7 +68,7 @@
     voice?: boolean
     /** The models the composer picks from; left out, the composer has no model picker. Read the chosen one from `v-model:modelKey`. */
     models?: PromptInputMenuOption[]
-    /** The effort modes of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
+    /** The thinking levels of the chosen model; left out, the picker shows none. Read the chosen one from `v-model:modeKey`. */
     modes?: PromptInputMenuOption[]
     /** The projects the composer can scope a conversation to; left out, the composer has no context picker. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
@@ -107,7 +107,7 @@
 
   /** The model chosen in the composer, one of `models`. */
   const modelKey = defineModel<string>('modelKey', { default: '' })
-  /** The effort mode chosen in the composer, one of `modes`. */
+  /** The thinking level chosen in the composer, one of `modes`. */
   const modeKey = defineModel<string>('modeKey', { default: 'medium' })
   /** The project chosen in the composer footer, one of `contexts`. */
   const contextKey = defineModel<string>('contextKey', { default: '' })

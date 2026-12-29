@@ -25,10 +25,10 @@ describe('SuggestionGroup', () => {
     ).toBeTruthy()
   })
 
-  it('draws a glyph only for an item that names one', () => {
+  it('draws the default glyph, or the one an item names', () => {
     const { getAllByRole } = render(SuggestionGroup, { props: { items } })
     const [plain, withIcon] = getAllByRole('button')
-    expect(plain?.querySelector('i')).toBeNull()
+    expect(plain?.querySelector('i.az-sparkles')).not.toBeNull()
     expect(withIcon?.querySelector('i.az-bolt')).not.toBeNull()
   })
 

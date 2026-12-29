@@ -112,22 +112,24 @@
       />
     </template>
     <template #end>
-      <PromptInputDictateButton />
-    </template>
-    <template #footer>
-      <PromptInputContextPicker
-        v-if="options.contexts.length"
-        v-model="contextKey"
-        :options="options.contexts"
-        :placeholder="copy.chooseProject"
-      />
       <PromptInputModelPicker
         v-if="options.models.length"
         v-model="modelKey"
         v-model:mode="modeKey"
         :models="options.models"
         :modes="options.modes"
-        :mode-label="copy.effort"
+        :mode-label="copy.thinkingLevel"
+      />
+      <PromptInputDictateButton />
+    </template>
+    <template
+      v-if="options.contexts.length"
+      #footer
+    >
+      <PromptInputContextPicker
+        v-model="contextKey"
+        :options="options.contexts"
+        :placeholder="copy.chooseProject"
       />
     </template>
   </PromptInput>

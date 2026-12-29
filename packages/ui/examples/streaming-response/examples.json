@@ -16,7 +16,7 @@
     {
       "name": "WithCitations",
       "group": "Content",
-      "summary": "Use `sources` when the answer cites the pages it read: each `[n]` becomes a chip with the site's mark and name, and a run such as `[2][3]` one chip with `+1`. A chip opens a card that lists every source it cites, each with its mark, linked title, and site, publisher and date; the Sources list under the response holds them all.",
+      "summary": "Use `sources` when the answer cites the pages it read: each `[n]` becomes a chip with the site's mark and name, and a run such as `[2][3]` one chip with `+1`. A chip opens a card that lists every source it cites, each with its mark, linked title, and site, publisher and date; the Sources pill under the response holds them all.",
       "file": "with-citations.vue"
     },
     {

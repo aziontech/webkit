@@ -3,10 +3,10 @@ name: doc-prose
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 12
-checksum: 84218fa36d7abd3001975ec2edfb37fa267e4bd8fb20fb3a1ff4076aa054b77e
+spec_version: 13
+checksum: 94edf253fdd0f781403e9c58119bef6c2bedc5f17803d663484699efe85a62bd
 created: 2026-08-21
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # DocProse — Component Spec
@@ -79,7 +79,7 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 - Visual states: `default`, plus `hover` and `focus-visible` on descendant links, and `hover` on an authored inline `code` chip (a ring, and a tooltip offering the copy)
 - No `data-state`: the container is static and holds no state of its own
-- Variant: `data-variant` mirrors `variant`. `answer` sets paragraphs and list items in `var(--text-default)` instead of `var(--text-muted)`; a paragraph inside a blockquote stays muted, and everything else (headings, code, links, tables, rules) is the same in both (`StreamingResponse` uses `answer`)
+- Variant: `data-variant` mirrors `variant`. `answer` sets paragraphs and list items in `var(--text-default)` instead of `var(--text-muted)`; a paragraph inside a blockquote stays muted, headings and `strong` are semibold (on a page `strong` keeps the weight of its text and stands out by colour), the first three heading levels open `var(--spacing-xl)` above instead of 56px, and everything else (code, links, tables, rules) is the same in both (`StreamingResponse` uses `answer`)
 - Size: `data-size` mirrors `size`. `small` sets paragraphs and list items in `.text-body-sm` (14px), the body size of the drawer, card or panel around it, so a README inside a drawer is not set larger than the drawer's own text; headings, code and tables keep their sizes
 - Reflow: an inline `code` chip wraps at any character (`wrap-anywhere`, with `box-decoration-clone` so each line keeps the chip's outline and padding), so a long path or URL never widens the column at 320px or at 200% zoom. Code inside `pre` keeps its lines
 - Inline code chip: `.text-label-code-md` (14px, one step under the 16px paragraph) in a paragraph or list item, `.text-label-code-sm` (12px) in a table cell and at `size="small"`, so the chip always reads one step under the text around it; 2px of block padding (`py-0.5`) around the 14px chip and 1px (`py-px`) around the 12px chip (0.5px in Firefox, whose 12px text box is 1px taller, so the chip is 18px tall in every browser), an inline padding of `var(--spacing-2xs)`, and its outline drawn inside the box (`inset-ring`, a real `border` only under `forced-colors`), so the chip sits inside the line box of the text around it and chips on consecutive wrapped lines keep at least a 1px gap. It wraps at any character (`wrap-anywhere` + `box-decoration-clone`, so each line keeps its own outline and padding). In a table cell the chip stays on one line (`whitespace-nowrap`), so a class or token name never breaks at its hyphens; the table scrolls sideways instead. The same chip renders in `DocProse`, `DocCallout` and `DocItem`. The chip is for inline code only: its selector excludes `code` inside `pre`, so a fenced code block never gets the outline, the fill, the per-line box or the copy ring and keeps the plain code-block look. `src/test/inline-code.test.ts` measures the gap and checks a `pre code` block stays plain, in a styled suite.
@@ -104,6 +104,7 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 | typography (h4, h5, h6)                    | `.text-heading-xs`                                                                                                                                                      |
 | typography (body, list item)               | `.text-body-prose-md`; `size="small"`: `.text-body-sm`                                                                                                                  |
 | typography (inline code)                   | `.text-label-code-md`; `.text-label-code-sm` in a table cell and at `small`                                                                                             |
+| weight (heading, strong at `answer`) | `var(--font-weight-semibold)` |
 | text (heading, strong, code)               | `var(--text-default)`                                                                                                                                                   |
 | text (body, list item)                     | `var(--text-muted)`; `var(--text-default)` at `variant="answer"`                                                                                                        |
 | text (blockquote, list marker)             | `var(--text-muted)`                                                                                                                                                     |

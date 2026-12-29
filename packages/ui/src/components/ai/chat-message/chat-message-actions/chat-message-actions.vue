@@ -272,7 +272,7 @@
       <div
         v-if="$slots['trailing']"
         :data-testid="`${testId}__trailing`"
-        class="ms-(--spacing-2xs) -my-(--spacing-2xs) flex min-w-0 shrink items-center overflow-hidden p-(--spacing-2xs)"
+        class="ms-(--spacing-2xs) -my-(--spacing-2xs) flex min-w-0 shrink items-center overflow-hidden p-(--spacing-2xs) pointer-coarse:-my-1.5 pointer-coarse:py-1.5"
       >
         <slot name="trailing" />
       </div>

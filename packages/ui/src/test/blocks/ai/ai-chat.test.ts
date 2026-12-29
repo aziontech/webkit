@@ -788,7 +788,12 @@ describe('ai/ai-chat', () => {
     const toggle = await waitFor(() => view.getByRole('button', { name: '1 source' }))
     const answer = view.getAllByRole('article').at(-1)!
     expect(answer.contains(toggle)).toBe(true)
-    expect(toggle.closest('[role="group"]')).toBeNull()
+    expect(toggle.closest('[role="group"]')).toBe(
+      within(answer).getByRole('button', { name: 'Copy' }).closest('[role="group"]')
+    )
+    await userEvent.click(toggle)
+    const row = await waitFor(() => view.getByRole('link', { name: /Billing plans/ }))
+    expect(answer.contains(row)).toBe(false)
   })
 
   it('draws a tool call with the title the tools prop gives it', () => {

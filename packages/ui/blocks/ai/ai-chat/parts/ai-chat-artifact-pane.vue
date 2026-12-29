@@ -5,16 +5,15 @@
   import ResizableHandle from '@aziontech/ui/resizable-handle'
   import ResizablePane from '@aziontech/ui/resizable-pane'
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+  import type { AiChatArtifact } from '../lib/ai-chat-artifacts'
   import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
-  import AiChatArtifact from './ai-chat-artifact.vue'
+  import AiChatArtifactView from './ai-chat-artifact.vue'
 
   export interface AiChatArtifactPaneProps {
-    /** The artifact file name, the canvas title. */
-    title: string
-    /** The code of each version of the artifact, oldest first. */
-    versions: string[]
+    /** The documents of the conversation, in the order they were written. */
+    artifacts: AiChatArtifact[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AiChatCopy>
   }
@@ -25,37 +24,60 @@
 
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
-  const version = ref(props.versions.length - 1)
-  const paneOpen = ref(true)
+  /** The open document, null while the panel is closed. */
+  const artifactKey = defineModel<string | null>('artifactKey', { required: true })
+
+  const current = computed(() => props.artifacts.find((item) => item.id === artifactKey.value))
+  const version = ref(0)
   const drawerOpen = ref(false)
   const width = ref(440)
-  const paneCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
-  const drawerCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
+  const paneCanvasEl = ref<InstanceType<typeof AiChatArtifactView> | null>(null)
+  const drawerCanvasEl = ref<InstanceType<typeof AiChatArtifactView> | null>(null)
 
   const narrow = useMediaQuery('(max-width: 1023px)')
   watch(narrow, (isNarrow) => {
     if (!isNarrow) drawerOpen.value = false
   })
 
+  function openNewest(): void {
+    const latest = props.artifacts.at(-1)
+    if (!latest) artifactKey.value = null
+    else if (!narrow.value) artifactKey.value = latest.id
+  }
+  onMounted(() => {
+    if (!current.value) openNewest()
+  })
+  watch(
+    () => props.artifacts.map((item) => `${item.id}:${item.versions.length}`).join(),
+    openNewest
+  )
+  watch(
+    () => [current.value?.id, current.value?.versions.length],
+    () => {
+      version.value = (current.value?.versions.length ?? 1) - 1
+    },
+    { immediate: true }
+  )
+
   let lastOpener: HTMLElement | null = null
-  const open = async (event: Event, next: number) => {
+  const open = async (event: Event, key: string, next: number) => {
+    const opener = event.currentTarget
+    artifactKey.value = key
+    await nextTick()
     version.value = next
-    lastOpener = (event.currentTarget ??
-      globalThis.document?.activeElement ??
-      null) as HTMLElement | null
+    lastOpener = (opener ?? globalThis.document?.activeElement ?? null) as HTMLElement | null
     if (narrow.value) {
       drawerOpen.value = true
       await nextTick()
       drawerCanvasEl.value?.focus()
       return
     }
-    paneOpen.value = true
     await nextTick()
     paneCanvasEl.value?.focus()
   }
   const onClose = async () => {
-    paneOpen.value = false
     drawerOpen.value = false
+    if (!narrow.value) artifactKey.value = null
     await nextTick()
     const opener =
       lastOpener?.isConnected && lastOpener.tagName === 'BUTTON'
@@ -71,7 +93,7 @@
 </script>
 
 <template>
-  <template v-if="paneOpen && !narrow">
+  <template v-if="current && !narrow">
     <ResizableHandle :aria-label="copy.resizeArtifact" />
     <ResizablePane
       v-model:basis="width"
@@ -79,11 +101,10 @@
       :max="880"
       :aria-label="copy.artifact"
     >
-      <AiChatArtifact
+      <AiChatArtifactView
         ref="paneCanvasEl"
         v-model:version="version"
-        :title="title"
-        :versions="versions"
+        :artifact="current"
         :downloadable="true"
         :labels="labels"
         @close="onClose"
@@ -100,11 +121,11 @@
       <div class="sr-only">
         <DrawerTitle>{{ copy.artifact }}</DrawerTitle>
       </div>
-      <AiChatArtifact
+      <AiChatArtifactView
+        v-if="current"
         ref="drawerCanvasEl"
         v-model:version="version"
-        :title="title"
-        :versions="versions"
+        :artifact="current"
         :downloadable="false"
         :labels="labels"
         @close="onClose"

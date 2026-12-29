@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 13
-checksum: 2a104b46997377d55accba2f075d7eabad8e41995bc5895753ef337ee8e27b29
+spec_version: 14
+checksum: 93b53fafea826500f62fab6008d07d053dbf880248cdf34a768e049ac60bf6d0
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Sources — Component Spec
@@ -16,10 +16,10 @@ last_updated: 2026-12-28
 ## Purpose
 
 The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI
-Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest
-and `Sources` with a chevron, that opens the list in place below it, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed
-under More, after the Citations. It sits in the message body, after the response and above
-`ChatMessage.Actions`. Each mark is the site's favicon (`image`), its icon,
+Elements Sources): a quiet pill on the response's action row, the stacked marks of up to three cited sources, `Sources`
+and `+N` for the rest, that opens the list in a panel over the page, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed
+under More, after the Citations. It sits in the `trailing` slot of
+`ChatMessage.Actions`, on the same line as Copy and Feedback; under a response with no action row it stands alone. Each mark is the site's favicon (`image`), its icon,
 or its first letter on a colour of its own, so three sources never look alike.
 
 ## When to use
@@ -35,8 +35,9 @@ or its first letter on a colour of its own, so three sources never look alike.
 
 - `citation`: the inline chip whose numbers point at these items.
 - `streaming-response`: renders the citations; pass it the same items.
-- `chat-message`: the toggle goes in the message body, after the response and before the action row.
-- `reasoning`: the same quiet toggle and in-place reveal.
+- `chat-message`: the pill goes in the `trailing` slot of `ChatMessage.Actions`.
+- `popover`: the panel the pill opens.
+- `reasoning`: the trace behind a response, opened in place.
 
 ## Best practices
 
@@ -81,21 +82,21 @@ or its first letter on a colour of its own, so three sources never look alike.
 | Prop          | Type            | Default | Required | JSDoc                                                                                                             |
 | ------------- | --------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | `items`       | `SourcesItem[]` | `[]`    | false    | The sources behind the response, in citation order; item `n` is what `[n]` points at.                             |
-| `title`       | `string`        | `''`    | false    | Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`). |
+| `title`       | `string`        | `''`    | false    | Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`). |
 | `defaultOpen` | `boolean`       | `false` | false    | Initial open state when uncontrolled.                                                                             |
 
 Data-driven: a source list is a record set the response already holds, like table rows.
 Exports: `"./sources"`; exported type `SourcesItem` (`title`, `href?`, `description?`, `site?`,
 `image?`, `icon?`, `publisher?`, `publishedAt?`, `cited?`) from `sources/types.ts`, shared with
 `StreamingResponse` and `Citation`. Private parts: `parts/sources-mark.vue` draws one round mark
-(stacked in the toggle and leading each row), and `parts/sources-link.vue` one row of the list, the same row the `Citation` card draws.
-Composed DS components: none.
+(stacked in the pill and leading each row), and `parts/sources-link.vue` one row of the list, the same row the `Citation` card draws.
+Composed DS components: `popover`.
 
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                                    |
 | -------------- | --------- | ----------- | ------------- | -------------------------------------------------------------------------------------------------------- |
-| `v-model:open` | `boolean` | `undefined` | `update:open` | The list's open state, toggled by the toggle. Unbound, the state is local and starts from `defaultOpen`. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | The panel's open state, toggled by the pill. Unbound, the state is local and starts from `defaultOpen`. |
 
 ## Events
 
@@ -107,27 +108,26 @@ _No slots._
 
 ## States
 
-- `data-state="open|closed"` on the root, the toggle and its chevron; renders nothing when `items` is empty.
+- `data-state="open|closed"` on the root and the pill; renders nothing when `items` is empty.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading`, `error` (the list is data the response already holds) and `empty` (it renders nothing).
-- The root is a full-width column: the toggle, then the list.
-- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron in a 16 px box that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
-- List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
-- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and a muted line under it, up to two lines tall: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). The title is cut with an ellipsis after one line, the text under it after two. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
+- The root is as wide as the pill and may shrink: in a narrow action row it leaves out the count, then the label, whole, so no word is cut; its name keeps them.
+- Pill: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `title` or `Sources`; `+N` (`sources.extra`) when more items follow. The pill keeps its hover fill while the panel is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
+- Panel: a `small` `Popover` centred on the pill and kept inside the screen, below or above it by the room there is, that scrolls inside when the list is long; the page under it does not move. It holds the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
+- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on up to two lines and a muted line under it, up to two lines tall: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). The title and the text under it are each cut with an ellipsis after two lines. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
 - Mark: favicon (`image`, a safe URL), else `icon`, else the first letter of the site on one of seven `--chart-series-*` colours picked by a stable hash of the host; a favicon that fails to load falls back to the letter.
 
 ## Motion & Animations
 
 | Trigger              | Animation / Transition                                                                                                                                                                                                                                                                                               | Token                                               | Reduced-motion fallback         |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| toggle and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                        | `fast-02`                                           | `motion-reduce:transition-none` |
-| list open/close      | Vue `Transition` on the list: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its child fading `opacity-0` ↔ `opacity-100` with `*:transition-opacity`; enter `transition-all duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| chevron              | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
+| pill and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                        | `fast-02`                                           | `motion-reduce:transition-none` |
+| panel open/close | the enter and leave animation of `Popover` | `popover` | `Popover`'s own |
 
 ## Tokens
 
 | Region      | Token                                                                                                                                                                                                                                  |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| toggle      | `.text-body-sm`, `var(--text-muted)`, hover `var(--text-default)`, `var(--shape-control)`, at least 32 px tall; `var(--spacing-xs)` between marks, count, label and chevron                                                            |
+| pill | `.text-label-md`, `var(--text-muted)`, hover and open `var(--text-default)` on `var(--bg-hover)`, `var(--shape-control)`, `var(--height-control-md)` tall; `var(--spacing-2xs)` before the marks, `var(--spacing-sm)` after the label, `var(--spacing-xs)` between marks, label and count |
 | mark        | 20 px circles; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-n)` mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour; overlap ring `var(--bg-canvas)` |
 | row         | `var(--spacing-2xs)` inline and `var(--spacing-xs)` block padding, `var(--spacing-xs)` gap, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`; line `.text-body-xs` `var(--text-muted)`    |
 | group label | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                                  |
@@ -138,15 +138,15 @@ _None._
 
 ## Accessibility (WCAG 2.2 AA)
 
-- Visible focus: the toggle shows the `focus-ring` theme utility; the rows show `focus-ring-inset`, so the ring is not clipped by the list's `overflow-hidden` reveal. Both draw the ring token `--ring-color`.
-- Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
-- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the toggle's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
-- WAI-ARIA patterns: `disclosure`.
-- Touch: the toggle grows to 44 px on coarse pointers.
+- Visible focus: the pill shows the `focus-ring` theme utility; the rows show `focus-ring-inset`, so the ring is not clipped by the panel's scroller. Both draw the ring token `--ring-color`.
+- Keyboard map: `Tab` reaches the pill, `Enter` / `Space` opens the panel and moves focus into it; `Tab` then walks the links in order; `Escape` or an outside click closes it and returns focus to the pill.
+- ARIA: the pill is a `button` with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` on the panel, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the pill's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
+- WAI-ARIA patterns: `popover` (a non-modal dialog), through `Popover`.
+- Touch: the pill takes a tap across 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
-- Contrast, documented pairs only: the toggle is `--text-muted` on the message surface (`--text-default` on hover); the title is `--text-default` and the line `--text-muted` on `--bg-surface` or `--bg-canvas`, with the row's `--bg-hover` fill; the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
-- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the toggle is `__trigger`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
+- Contrast, documented pairs only: the pill is `--text-muted` on the message surface (`--text-default` on hover and while open, over `--bg-hover`); the title is `--text-default` and the line `--text-muted` on `--bg-surface` or `--bg-canvas`, with the row's `--bg-hover` fill; the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
+- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the pill is `__trigger`, the panel `__list`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
 
 ## Internationalization
 
@@ -165,7 +165,7 @@ _None._
 ## Right-to-left
 
 - Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows start at the inline start.
-- Icons: site glyphs and favicons are not mirrored; the chevron is (it points to the inline end and turns down when open).
+- Icons: site glyphs and favicons are not mirrored.
 - Keyboard: none.
 - Hidden count: `+N` is `dir="ltr"`, so its plus stays before the number.
 - User data: site names, titles and snippets render with the document direction.
@@ -173,19 +173,19 @@ _None._
 ## Responsive
 
 - Container queries: none.
-- Narrow: titles and lines cut with an ellipsis on one line each.
-- Touch: the toggle grows to 44 px on coarse pointers.
+- Narrow: titles and lines wrap to two lines, then cut with an ellipsis; the panel keeps its margin from the screen edge.
+- Touch: the pill takes a tap across 44 px on coarse pointers.
 - Reflow: no horizontal scroll.
 
 ## Performance
 
 - Bundle budget: see `.size-limit.json` (`sources`).
-- Runtime budget: the list is rendered once and shown with `v-show`; favicons load lazily.
+- Runtime budget: the panel mounts when it opens; favicons load lazily.
 - Heavy parts: none.
 
 ## Examples
 
-_Examples in `packages/ui/examples/sources/`: Default (the toggle, closed, with `+N`, under an answer; a site icon, a colour favicon from the icon set and letter marks; one source under More), Open (the list open with `default-open`), WithTitle (justified: the only render of the `title` prop, which replaces the count name `Sources` and its `3 sources` accessible name, and of `v-model:open` bound to the parent)._
+_Examples in `packages/ui/examples/sources/`: Default (the pill, closed, with `+N`, under an answer; a site icon, a colour favicon from the icon set and letter marks; one source under More), Open (the panel open with `default-open`), WithTitle (justified: the only render of the `title` prop, which replaces the count name `Sources` and its `3 sources` accessible name, and of `v-model:open` bound to the parent)._
 
 ## Constraints — DO NOT
 

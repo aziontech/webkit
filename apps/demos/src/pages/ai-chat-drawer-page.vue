@@ -20,6 +20,7 @@
     sampleModels,
     sampleModes,
     sampleProviders,
+    sampleSpeeds,
     sampleSuggestions,
     sampleToggles,
     sampleTools,
@@ -150,6 +151,7 @@
     :models="sampleModels"
     :modes="sampleModes"
     :contexts="sampleContexts"
+    :speeds="sampleSpeeds"
     :toggles="sampleToggles"
     :access-modes="sampleAccessModes"
     :tool-options="sampleTools"

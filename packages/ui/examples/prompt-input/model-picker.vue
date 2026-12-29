@@ -1,11 +1,14 @@
 <script setup>
+  import Button from '@aziontech/ui/button'
   import PromptInput from '@aziontech/ui/prompt-input'
+  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { ref } from 'vue'
 
   const prompt = ref('')
   const model = ref('azion-auto')
   const favorites = ref(['azion-auto'])
-  const settings = ref(['fast'])
+  const speed = ref('standard')
+  const deep = ref(false)
   const access = ref('supervised')
 
   const providers = [
@@ -23,7 +26,10 @@
     { value: 'claude-sonnet-4', label: 'Claude Sonnet 4', provider: 'anthropic' },
     { value: 'gpt-5-2', label: 'GPT-5.2', provider: 'openai' }
   ]
-  const toggles = [{ value: 'fast', label: 'Fast mode' }]
+  const speeds = [
+    { value: 'standard', label: 'Standard' },
+    { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+  ]
   const accessModes = [
     {
       value: 'supervised',
@@ -65,12 +71,24 @@
         <PromptInput.ModelPicker
           v-model="model"
           v-model:favorite-keys="favorites"
-          v-model:toggle-keys="settings"
           :providers="providers"
           :models="models"
-          :toggles="toggles"
         >
           <template #footer>
+            <ToggleGroup
+              v-model="speed"
+              :options="speeds"
+              size="small"
+              aria-label="Response speed"
+            />
+            <Button
+              label="Deep thinking"
+              icon="az az-sparkles"
+              :variant="deep ? 'secondary' : 'ghost'"
+              size="small"
+              :aria-pressed="deep"
+              @click="deep = !deep"
+            />
             <PromptInput.AccessPicker
               v-model="access"
               title="Agent permissions"

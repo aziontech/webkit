@@ -124,6 +124,7 @@
         ref="triggerEl"
         :open="isOpen"
         :controls="panelId"
+        icon="az az-sparkles"
         :data-testid="`${testId}__trigger`"
         @click="toggle"
       >

@@ -4,11 +4,11 @@ category: ai
 structure: composition
 status: implemented
 stability: preview
-spec_version: 13
-checksum: e1eec39206e6aa45355c5f7b042b6892afa62136658792ebcbfc14ff1dd36f47
+spec_version: 14
+checksum: 0c6e0549956f323cd6af3c93eeac0306d0f1635fa0a1ff4190c5269cec5e4008
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # ChatMessage — Component Spec
@@ -17,8 +17,7 @@ last_updated: 2026-12-28
 
 One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the
 content and (once the response is complete) the action row a reader uses on it (copy, a
-Feedback menu with good / bad response, read aloud, share, try again, branch in new chat; the sources
-sit above it, under the answer), and on
+Feedback menu with good / bad response, read aloud, share, try again, branch in new chat, the sources), and on
 the reader's own prompt Copy and Edit. It owns the message lifecycle:
 `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no
 actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and
@@ -26,7 +25,7 @@ actions), `success` (actions shown; announced once to screen readers through the
 
 Assistant messages are plain text across the reading column at the prose reading size
 (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a
-filled bubble with a muted border at the inline end, at most 70 % wide; system
+grey filled bubble with no border at the inline end, at most 70 % wide; system
 messages a muted centered line. A user message opens for editing (`v-model:editing`)
 in the same `PromptInput` the chat uses, text only, and Submit emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on
 hover over the user's bubble). Alignment comes from the enclosing `Conversation`.
@@ -55,7 +54,7 @@ hover over the user's bubble). Alignment comes from the enclosing `Conversation`
 - Pass `status` from your request: `pending` until the first token, `streaming` while tokens arrive, then `success` or `error`.
 - Turn on the built-in actions with props instead of composing buttons: `copyable`, `show-feedback`, `show-read-aloud`, `shareable`, `retryable`, `branchable` on a response; `copyable`, `editable` on a prompt. The row keeps one order and moves Good response, Bad response and Try again into More when it is narrow.
 - Put a `ResponseBranches` pager in `#leading` once a response or prompt has versions.
-- Put `Sources` in the message content, under the answer and above the action row, never in the row: opened, its list would stretch the row and squeeze beside the actions.
+- Put `Sources` in the `trailing` slot of `ChatMessage.Actions`, on the same line as the answer's actions: its list opens in a panel over the page, so the row never moves.
 - Raise a toast after a rating, and open `FeedbackReasonDialog` after Bad response; the row itself shows no confirmation text.
 - Use `grouped` for a second message by the same author so stacked messages read as one turn.
 - Never put the feedback thumbs on non-AI content.
@@ -84,7 +83,6 @@ hover over the user's bubble). Alignment comes from the enclosing `Conversation`
       :content="answer"
       :sources="sources"
     />
-    <Sources :items="sources" />
     <template #actions>
       <ChatMessage.Actions
         v-model:feedback="feedback"
@@ -94,7 +92,11 @@ hover over the user's bubble). Alignment comes from the enclosing `Conversation`
         shareable
         retryable
         branchable
-      />
+      >
+        <template #trailing>
+          <Sources :items="sources" />
+        </template>
+      </ChatMessage.Actions>
     </template>
   </ChatMessage>
 </template>
@@ -110,7 +112,7 @@ Compound API through `index.ts` (`ChatMessage.Actions`, `ChatMessage.Feedback`);
   - Props: `ariaLabel?: string` (default `''`: empty uses `Message actions`); `copyable?: boolean` (default `false`: shows Copy, a `CopyButton`); `copyText?: string` (default `''`: what Copy copies; empty copies `contentText()`); `editable?: boolean` (default `false`: shows Edit on a user message, which opens the root's editor); `showFeedback?: boolean` (default `false`: shows Feedback, a `ChatMessage.Feedback` bound to `v-model:feedback`); `showReadAloud?: boolean` (default `false`: shows Read aloud); `readAloudText?: string` (default `''`: the text Read aloud speaks; empty reads `contentText()`); `shareable?: boolean` (default `false`: shows Share); `retryable?: boolean` (default `false`: shows Try again); `branchable?: boolean` (default `false`: adds Branch in new chat to More); `disabled?: boolean` (default `false`: locks Edit, Try again and Branch in new chat).
   - v-model: `v-model:feedback`: `'up' | 'down' | null` through `defineModel('feedback')` (default `null`; emits `update:feedback`). Choosing the chosen item again clears it, in Feedback and in More.
   - Events: `share`: `(event: MouseEvent)`, Share pressed; `retry`: `(event: MouseEvent | KeyboardEvent)`, Try again pressed or chosen in More; `branch`: `(event: MouseEvent | KeyboardEvent)`, Branch in new chat chosen.
-  - Slots: `leading`: before Copy, a `ResponseBranches` pager; `default`: app actions after the built-in ones; `trailing`: one compact control at the end of the same line (`__trailing`, which may shrink and clips past its end rather than widen the row; it keeps 4 px around the control for its focus ring). Never `Sources`: it opens a list, which belongs under the answer.
+  - Slots: `leading`: before Copy, a `ResponseBranches` pager; `default`: app actions after the built-in ones; `trailing`: one compact control at the end of the same line (`__trailing`, which may shrink and clips past its end rather than widen the row; it keeps 4 px around the control for its focus ring). This is the place of `Sources`.
   - Test ids: `__copy`, `__edit`, `__feedback`, `__read-aloud`, `__share`, `__retry`, `__more`, `__trailing`.
   - Read aloud (private part `parts/chat-message-read-aloud.vue`, test id `chat-message-actions__read-aloud`): a 32 px ghost `IconButton` (`size="medium"`, a 44 px target on a coarse pointer) that speaks the text with `speechSynthesis` in the active locale; while speaking it is `Stop reading` (`data-speaking`) with the filled stop glyph `az az-stop-fill`. Pressing it again, another message's Read aloud or unmounting stops it. Rendered after mount, only where the browser has speech synthesis.
   - `data-testid` fallback: `chat-message-actions`.
@@ -154,7 +156,7 @@ components: `button`, `response-loading`, `prompt-input` (the editor, a lazy chu
 
 | Slot      | Scope | Notes                                                                                                    |
 | --------- | ----- | -------------------------------------------------------------------------------------------------------- |
-| `default` | —     | The content: text, `StreamingResponse`, `Reasoning`, `Sources`, artifacts. Not rendered while `pending`. |
+| `default` | —     | The content: text, `StreamingResponse`, `Reasoning`, artifacts. Not rendered while `pending`. |
 | `actions` | —     | The action row, usually `ChatMessage.Actions`; shown only when `status` is `success`.                    |
 
 ## States
@@ -180,7 +182,7 @@ components: `button`, `response-loading`, `prompt-input` (the editor, a lazy chu
 
 | Region              | Token                                                                                                                                                                                                                             |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| user bubble surface | `var(--bg-surface-raised)` with a 1 px `var(--border-default)` border, `var(--shape-card)` (the radius of `PromptInput` and every card) with the inline-end bottom corner square, at most 70 % wide                                 |
+| user bubble surface | `var(--bg-selected)` with no border, `var(--shape-card)` on every corner (the radius of `PromptInput` and every card), at most 70 % wide                                 |
 | bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                                                                         |
 | content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-md)` apart                                                                                                                                                    |
 | system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                              |
@@ -201,7 +203,7 @@ _None._
 - ARIA: `<article aria-label="<author> at <time>">` so each message has a unique name (Cloudscape), repeated in a visually hidden line at its start for browse mode; `aria-busy` while loading or streaming; actions are a `role="group"` named `Message actions`; Feedback is a menu button (`aria-haspopup="menu"`, `aria-expanded`) whose chosen item is `aria-checked`, the feedback status is spoken through the page announcer, in a narrow row too, where the choice is made in More; the editor field is named `Edit your message`.
 - Announcement: when an assistant or system message turns `success` or `error` (or mounts finished after the conversation is ready), its text is read once through the `Conversation` live region.
 - Never rely on alignment alone: every message names its author in its accessible name and hidden line (or is `grouped` after one that does).
-- Contrast, documented pairs only (`rules/azion-ui-tokens.md`): `--text-default` on `--bg-surface-raised` (the user bubble), `--text-muted` on `--bg-canvas` or the host's `--bg-surface` (the system line, the hover time, the action icons: Lc 45 for the glyphs, 4.5:1 for the text), `--text-danger` on the same surface (the error line). Nothing muted sits on the bubble.
+- Contrast, documented pairs only (`rules/azion-ui-tokens.md`): `--text-default` on `--bg-selected` (the user bubble), `--text-muted` on `--bg-canvas` or the host's `--bg-surface` (the system line, the hover time, the action icons: Lc 45 for the glyphs, 4.5:1 for the text), `--text-danger` on the same surface (the error line). Nothing muted sits on the bubble.
 - Extension points (`CODE_QUALITY.md` § 3.5): the root `article` carries `data-slot="chat-message"` and the `data-testid` fallback `chat-message` (a consumer `data-testid` wins), and `Actions` and `Feedback` carry `data-slot="chat-message-actions"` and `"chat-message-feedback"`; a consumer `class` and every attribute reach the root through `$attrs`. `ChatMessageProps`, `ChatMessageActionsProps`, `ChatMessageFeedbackProps`, `ChatMessageFrom`, `ChatMessageStatus`, `ChatMessageFeedbackValue`, `ChatMessageContext` and `useChatMessageContext` are exported from `./chat-message`.
 
 ## Internationalization
@@ -253,7 +255,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the showcase of the `ChatMessage.Actions` part: the built-in row with every action prop on, `share` and `branch` handled, versions in `#leading`; justified: the only example of the row as the part it is), WithAppActions (justified: the only example of the `default` slot of `ChatMessage.Actions` holding the app's own controls, of a standalone `ChatMessage.Feedback` with `loading`, and of `read-aloud-text`; it also shows the Sources list under the answer and a named group), Edit (a prompt's Copy and Edit, the `PromptInput` editor bound with `v-model:editing`, its versions and the regenerated response with `loading-label`), Lifecycle (pending, streaming and success), Error with retry, Thread (grouped and system)._
+_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the showcase of the `ChatMessage.Actions` part: the built-in row with every action prop on, `share` and `branch` handled, versions in `#leading`; justified: the only example of the row as the part it is), WithAppActions (justified: the only example of the `default` slot of `ChatMessage.Actions` holding the app's own controls, of a standalone `ChatMessage.Feedback` with `loading`, and of `read-aloud-text`; it also shows Sources in the `trailing` slot and a named group), Edit (a prompt's Copy and Edit, the `PromptInput` editor bound with `v-model:editing`, its versions and the regenerated response with `loading-label`), Lifecycle (pending, streaming and success), Error with retry, Thread (grouped and system)._
 
 ## Constraints — DO NOT
 

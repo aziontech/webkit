@@ -1,14 +1,15 @@
 <script setup lang="ts">
   import ArtifactCanvas from '@aziontech/ui/artifact-canvas'
   import CodeBlock from '@aziontech/ui/code-block'
+  import StreamingResponse from '@aziontech/ui/streaming-response'
   import { computed, ref } from 'vue'
 
+  import type { AiChatArtifact } from '../lib/ai-chat-artifacts'
   import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
 
   const props = withDefaults(
     defineProps<{
-      title: string
-      versions: string[]
+      artifact: AiChatArtifact
       downloadable: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<AiChatCopy>
@@ -23,7 +24,7 @@
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const canvasEl = ref<InstanceType<typeof ArtifactCanvas> | null>(null)
-  const code = computed(() => props.versions[version.value] ?? '')
+  const code = computed(() => props.artifact.versions[version.value]?.content ?? '')
   const lines = computed(() => code.value.split('\n').length)
 
   defineExpose({ focus: () => canvasEl.value?.focus() })
@@ -33,18 +34,31 @@
   <ArtifactCanvas
     ref="canvasEl"
     v-model:version="version"
-    :title="title"
-    :meta="copy.artifactMeta(lines)"
-    type="code"
-    :versions="versions.length"
+    :title="artifact.title"
+    :meta="copy.artifactMeta(artifact.format ?? '', lines)"
+    :type="artifact.type ?? 'code'"
+    :versions="artifact.versions.length"
+    :streaming="artifact.streaming"
     :copy-value="code"
-    :download-href="
-      downloadable ? `data:application/sql;charset=utf-8,${encodeURIComponent(code)}` : ''
-    "
+    :download-href="downloadable ? `data:text/plain;charset=utf-8,${encodeURIComponent(code)}` : ''"
     @close="emit('close')"
   >
+    <div
+      v-if="artifact.type === 'document'"
+      class="p-(--spacing-md)"
+    >
+      <StreamingResponse :content="code" />
+    </div>
     <CodeBlock
-      :tabs="[{ label: 'SQL', value: 'sql', code, language: 'sql' }]"
+      v-else
+      :tabs="[
+        {
+          label: artifact.format ?? artifact.title,
+          value: artifact.id,
+          code,
+          language: artifact.language
+        }
+      ]"
       :copyable="false"
       :bordered="false"
     />

@@ -256,6 +256,7 @@
       v-model:mode-key="chatComposer.modeKey"
       v-model:context-key="chatComposer.contextKey"
       v-model:access-key="chatComposer.accessKey"
+      v-model:speed-key="chatComposer.speedKey"
       v-model:toggle-keys="chatComposer.toggleKeys"
       v-model:favorite-keys="chatComposer.favoriteKeys"
       @send="(_event, content) => send(content)"

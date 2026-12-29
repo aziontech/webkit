@@ -136,8 +136,8 @@ describe('AI text styles (styled)', () => {
     [440, true],
     [800, false]
   ])(
-    'lays the composer out for a %ipx host (stacked: %s), with attach and voice on one row and the model in the footer',
-    async (width, stacked) => {
+    'lays the composer out for a %ipx host (icon-only model: %s), with attach, the text and voice on one row',
+    async (width, iconOnly) => {
       await page.viewport(1280, 900)
       const view = render({
         render: () => h('div', { style: `width: ${width}px` }, [h(PromptInputDefault)])
@@ -150,10 +150,9 @@ describe('AI text styles (styled)', () => {
       const submit = view.getByTestId('prompt-input__voice')
       const top = (el: Element) => el.getBoundingClientRect().top
       expect(Math.abs(top(submit) - top(attach))).toBeLessThan(12)
-      if (stacked) expect(top(attach) - top(textarea)).toBeGreaterThanOrEqual(12)
-      else expect(Math.abs(top(attach) - top(textarea))).toBeLessThan(12)
+      expect(Math.abs(top(attach) - top(textarea))).toBeLessThan(12)
       const label = trigger.querySelector<HTMLElement>('.truncate')
-      if (stacked) expect(label?.getBoundingClientRect().width ?? 0).toBe(0)
+      if (iconOnly) expect(label?.getBoundingClientRect().width ?? 0).toBe(0)
       else {
         expect(label!.getBoundingClientRect().width).toBeGreaterThan(1)
         expect(trigger.textContent).toContain(label!.textContent!.trim())
@@ -161,13 +160,15 @@ describe('AI text styles (styled)', () => {
     }
   )
 
-  it('draws an answer table as a bordered DataTable that the prose table styles leave alone', async () => {
+  it('draws an answer table with open lines: no box and no header fill', async () => {
     await page.viewport(1280, 900)
     const view = await mount(StreamingResponseDefault)
     const table = await view.findByTestId('streaming-response__table')
     expect(table).toHaveAttribute('data-doc-chrome')
-    expect(px(table, 'borderTopWidth')).toBe(1)
+    expect(px(table, 'borderTopWidth')).toBe(0)
+    expect(getComputedStyle(table).borderInlineStartWidth).toBe('0px')
     const th = table.querySelector<HTMLElement>('th')!
+    expect(getComputedStyle(table.querySelector('thead')!).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     expect(getComputedStyle(th).borderInlineStartWidth).toBe('0px')
   })
 

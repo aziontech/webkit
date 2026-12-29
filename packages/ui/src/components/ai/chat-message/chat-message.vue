@@ -65,7 +65,7 @@
   const editing = defineModel<boolean>('editing', { default: false })
 
   const slots = defineSlots<{
-    /** The message content: text, a `StreamingResponse`, `Reasoning`, `Sources`, artifacts. Not rendered while `pending`. */
+    /** The message content: text, a `StreamingResponse`, `Reasoning`, artifacts. Not rendered while `pending`. */
     default?(): unknown
     /** The action row under the content, usually a `ChatMessage.Actions`; shown only when the message status is `success`. */
     actions?(): unknown
@@ -147,9 +147,8 @@
     'data-[from=user]:pointer-coarse:opacity-100'
 
   const CONTENT_CLASS =
-    'flex min-w-0 flex-col gap-(--spacing-sm) text-body-prose-md text-(--text-default) break-words ' +
-    'data-[from=user]:rounded-(--shape-card) data-[from=user]:rounded-ee-none data-[from=user]:border data-[from=user]:border-(--border-default) ' +
-    'data-[from=user]:bg-(--bg-surface-raised) ' +
+    'flex min-w-0 flex-col gap-(--spacing-md) text-body-prose-md text-(--text-default) break-words ' +
+    'data-[from=user]:gap-(--spacing-sm) data-[from=user]:rounded-(--shape-card) data-[from=user]:bg-(--bg-selected) ' +
     'data-[from=user]:px-(--spacing-md) data-[from=user]:py-(--spacing-sm) ' +
     'data-[from=system]:text-body-sm data-[from=system]:text-(--text-muted) data-[from=system]:text-center'
 </script>

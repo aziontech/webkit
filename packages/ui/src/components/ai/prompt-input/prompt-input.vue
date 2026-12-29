@@ -11,7 +11,7 @@
   import { usePromptInputRemoval } from './composables/use-prompt-input-removal'
   import { usePromptInputSubmit } from './composables/use-prompt-input-submit'
   import { focusFromBox } from './lib/box-focus'
-  import { BOX_CLASS, DROP_CLASS, FOOTER_CLASS, FRAME_CLASS, TEXTAREA_CLASS } from './lib/classes'
+  import { BOX_CLASS, DROP_CLASS, FOOTER_CLASS, TEXTAREA_CLASS } from './lib/classes'
   import PromptInputMenuList from './parts/prompt-input-menu-list.vue'
   import PromptInputSend from './parts/prompt-input-send.vue'
   import type {
@@ -242,8 +242,7 @@
   })
 
   const CONTROL_CLASS =
-    'ms-auto flex min-h-(--height-control-md) min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) ' +
-    '@max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4'
+    'ms-auto flex min-h-(--height-control-md) min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm)'
 
   defineExpose({ focus })
 </script>
@@ -260,178 +259,173 @@
     class="@container/prompt-input flex w-full flex-col gap-(--spacing-xs)"
   >
     <div
-      :data-testid="`${testId}__frame`"
-      :class="FRAME_CLASS"
+      :data-invalid="overBy > 0 || null"
+      :data-disabled="disabled || null"
+      :data-dragging="(dragging && !disabled) || null"
+      :data-multiline="expanded() || null"
+      ref="boxEl"
+      :data-testid="`${testId}__box`"
+      :class="BOX_CLASS"
+      @pointerdown="(event: PointerEvent) => focusFromBox(event, disabled, focus)"
     >
       <div
-        :data-invalid="overBy > 0 || null"
-        :data-disabled="disabled || null"
-        :data-dragging="(dragging && !disabled) || null"
-        :data-multiline="expanded() || null"
-        ref="boxEl"
-        :data-testid="`${testId}__box`"
-        :class="BOX_CLASS"
-        @pointerdown="(event: PointerEvent) => focusFromBox(event, disabled, focus)"
+        v-if="dragging && !disabled"
+        aria-hidden="true"
+        :data-testid="`${testId}__drop`"
+        :class="DROP_CLASS"
+      >
+        <span class="relative">{{ t('promptInput.drop') }}</span>
+      </div>
+      <div
+        v-if="slots.attachments || references.length || files.length"
+        ref="attachmentsEl"
+        :data-testid="`${testId}__attachments`"
+        class="flex flex-wrap gap-(--spacing-xs) px-(--spacing-xs) pt-(--spacing-2xs)"
+      >
+        <slot name="attachments" />
+        <PromptInputFiles
+          v-if="files.length"
+          :items="files"
+          :readonly="disabled"
+          :test-id="testId"
+          @remove="(_event: MouseEvent, index: number) => removeFile(index)"
+        />
+        <PromptInputReferences
+          v-if="references.length"
+          :references="references"
+          :label="t('promptInput.menuReferences')"
+          :disabled="disabled"
+          :test-id="testId"
+          @remove="
+            (_event: MouseEvent, reference: PromptInputReference) => removeReference(reference)
+          "
+        />
+      </div>
+      <Transition
+        enter-active-class="popup-enter"
+        leave-active-class="popup-leave"
+      >
+        <PromptInputMenuList
+          v-if="menuOpen && query"
+          :id="listId"
+          v-model:active-index="activeIndex"
+          :label="query.menu.label"
+          :trigger="query.menu.trigger"
+          :options="matches"
+          :test-id="testId"
+          @select="(_event: Event, option: PromptInputMenuOption) => choose(option)"
+        />
+      </Transition>
+      <div
+        class="flex flex-wrap items-center gap-(--spacing-2xs) group-data-[multiline]/prompt-input-box:items-end"
       >
         <div
-          v-if="dragging && !disabled"
-          aria-hidden="true"
-          :data-testid="`${testId}__drop`"
-          :class="DROP_CLASS"
+          v-if="slots.actions"
+          class="flex min-h-(--height-control-md) min-w-0 items-center"
         >
-          <span class="relative">{{ t('promptInput.drop') }}</span>
-        </div>
-        <div
-          v-if="slots.attachments || references.length || files.length"
-          ref="attachmentsEl"
-          :data-testid="`${testId}__attachments`"
-          class="flex flex-wrap gap-(--spacing-xs) px-(--spacing-xs) pt-(--spacing-2xs) @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-1"
-        >
-          <slot name="attachments" />
-          <PromptInputFiles
-            v-if="files.length"
-            :items="files"
-            :readonly="disabled"
-            :test-id="testId"
-            @remove="(_event: MouseEvent, index: number) => removeFile(index)"
-          />
-          <PromptInputReferences
-            v-if="references.length"
-            :references="references"
-            :label="t('promptInput.menuReferences')"
+          <fieldset
             :disabled="disabled"
-            :test-id="testId"
-            @remove="
-              (_event: MouseEvent, reference: PromptInputReference) => removeReference(reference)
-            "
-          />
+            class="m-0 flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) border-0 p-0"
+          >
+            <slot name="actions" />
+          </fieldset>
         </div>
-        <Transition
-          enter-active-class="popup-enter"
-          leave-active-class="popup-leave"
-        >
-          <PromptInputMenuList
-            v-if="menuOpen && query"
-            :id="listId"
-            v-model:active-index="activeIndex"
-            :label="query.menu.label"
-            :trigger="query.menu.trigger"
-            :options="matches"
-            :test-id="testId"
-            @select="(_event: Event, option: PromptInputMenuOption) => choose(option)"
-          />
-        </Transition>
+        <textarea
+          ref="textareaEl"
+          :value="model"
+          :rows="minRows"
+          :style="{ '--prompt-input-min-rows': minRows, '--prompt-input-max-rows': maxRows }"
+          :placeholder="placeholder || t('promptInput.placeholder')"
+          :aria-label="ariaLabel || t('promptInput.label')"
+          :aria-describedby="describedBy()"
+          :aria-invalid="overBy > 0 || undefined"
+          :aria-autocomplete="menus.length ? 'list' : undefined"
+          :aria-controls="menuOpen && query ? listId : undefined"
+          :aria-activedescendant="menuOpen && query ? `${listId}-${activeIndex}` : undefined"
+          :aria-keyshortcuts="
+            menus.length ? menus.map((menu) => menu.trigger).join(' ') : undefined
+          "
+          :disabled="disabled && !reasoned"
+          :readonly="reasoned || undefined"
+          :aria-disabled="reasoned || undefined"
+          :data-testid="`${testId}__textarea`"
+          :enterkeyhint="enterKeyHint"
+          :class="TEXTAREA_CLASS"
+          @input="onInput"
+          @keydown="onKeydown"
+          @click="disabled || readQuery()"
+          @blur="query = null"
+          @paste="paste"
+          @compositionstart="composing = true"
+          @compositionend="composing = false"
+        />
         <div
-          class="flex flex-wrap items-center gap-(--spacing-2xs) group-data-[multiline]/prompt-input-box:items-end @max-2xl/prompt-input:contents"
+          ref="controlEl"
+          :class="CONTROL_CLASS"
         >
-          <div
-            v-if="slots.actions"
-            class="flex min-h-(--height-control-md) min-w-0 items-center @max-2xl/prompt-input:col-start-1 @max-2xl/prompt-input:row-start-4"
+          <fieldset
+            v-if="slots.end"
+            :disabled="disabled"
+            class="m-0 flex min-w-0 items-center gap-(--spacing-2xs) border-0 p-0"
           >
-            <fieldset
-              :disabled="disabled"
-              class="m-0 flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) border-0 p-0"
-            >
-              <slot name="actions" />
-            </fieldset>
-          </div>
-          <textarea
-            ref="textareaEl"
-            :value="model"
-            :rows="minRows"
-            :style="{ '--prompt-input-min-rows': minRows, '--prompt-input-max-rows': maxRows }"
-            :placeholder="placeholder || t('promptInput.placeholder')"
-            :aria-label="ariaLabel || t('promptInput.label')"
-            :aria-describedby="describedBy()"
-            :aria-invalid="overBy > 0 || undefined"
-            :aria-autocomplete="menus.length ? 'list' : undefined"
-            :aria-controls="menuOpen && query ? listId : undefined"
-            :aria-activedescendant="menuOpen && query ? `${listId}-${activeIndex}` : undefined"
-            :aria-keyshortcuts="
-              menus.length ? menus.map((menu) => menu.trigger).join(' ') : undefined
-            "
-            :disabled="disabled && !reasoned"
-            :readonly="reasoned || undefined"
-            :aria-disabled="reasoned || undefined"
-            :data-testid="`${testId}__textarea`"
-            :enterkeyhint="enterKeyHint"
-            :class="TEXTAREA_CLASS"
-            @input="onInput"
-            @keydown="onKeydown"
-            @click="disabled || readQuery()"
-            @blur="query = null"
-            @paste="paste"
-            @compositionstart="composing = true"
-            @compositionend="composing = false"
+            <slot name="end" />
+          </fieldset>
+          <span
+            v-if="nearLimit"
+            :id="counterId"
+            :data-invalid="overBy > 0 || null"
+            :data-testid="`${testId}__counter`"
+            class="px-(--spacing-2xs) text-body-xs text-(--text-muted) tabular-nums data-[invalid]:text-(--text-danger)"
+          >
+            <bdi>{{ t('promptInput.count', { count: model.length, max: maxLength }) }}</bdi>
+          </span>
+          <PromptInputSend
+            :busy="busy"
+            :queueable="queueable"
+            :can-submit="canSubmit"
+            :show-voice="showVoice"
+            :voice-active="voiceActive"
+            :disabled="disabled"
+            :labels="{
+              stop: t('promptInput.stop'),
+              submit: t('promptInput.submit'),
+              voice: t('promptInput.voice'),
+              voiceEnd: t('promptInput.voiceEnd')
+            }"
+            :test-id="testId"
+            @stop="(event: MouseEvent) => emit('stop', event)"
+            @submit="submit"
+            @voice-start="(event: MouseEvent) => emit('voice-start', event)"
+            @voice-end="(event: MouseEvent) => emit('voice-end', event)"
           />
-          <div
-            ref="controlEl"
-            :class="CONTROL_CLASS"
-          >
-            <fieldset
-              v-if="slots.end"
-              :disabled="disabled"
-              class="m-0 flex min-w-0 items-center gap-(--spacing-2xs) border-0 p-0"
-            >
-              <slot name="end" />
-            </fieldset>
-            <span
-              v-if="nearLimit"
-              :id="counterId"
-              :data-invalid="overBy > 0 || null"
-              :data-testid="`${testId}__counter`"
-              class="px-(--spacing-2xs) text-body-xs text-(--text-muted) tabular-nums data-[invalid]:text-(--text-danger)"
-            >
-              <bdi>{{ t('promptInput.count', { count: model.length, max: maxLength }) }}</bdi>
-            </span>
-            <PromptInputSend
-              :busy="busy"
-              :queueable="queueable"
-              :can-submit="canSubmit"
-              :show-voice="showVoice"
-              :voice-active="voiceActive"
-              :disabled="disabled"
-              :labels="{
-                stop: t('promptInput.stop'),
-                submit: t('promptInput.submit'),
-                voice: t('promptInput.voice'),
-                voiceEnd: t('promptInput.voiceEnd')
-              }"
-              :test-id="testId"
-              @stop="(event: MouseEvent) => emit('stop', event)"
-              @submit="submit"
-              @voice-start="(event: MouseEvent) => emit('voice-start', event)"
-              @voice-end="(event: MouseEvent) => emit('voice-end', event)"
-            />
-          </div>
         </div>
       </div>
-      <div
-        v-if="reasoned"
-        :id="reasonId"
-        :data-testid="`${testId}__disabled-reason`"
-        class="px-(--spacing-xs) text-body-xs text-(--text-muted) @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-5"
-      >
-        {{ disabledReason }}
-      </div>
-      <div
-        :data-testid="`${testId}__rejected`"
-        class="px-(--spacing-xs) text-body-xs text-(--text-danger) empty:hidden @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-6"
-      >
-        {{ rejection }}
-      </div>
-      <fieldset
-        v-if="slots.footer"
-        ref="footerEl"
-        :disabled="disabled"
-        :data-testid="`${testId}__footer`"
-        data-slot="prompt-input-footer"
-        :data-overflow="footerOverflowing || null"
-        :class="FOOTER_CLASS"
-      >
-        <slot name="footer" />
-      </fieldset>
     </div>
+    <div
+      v-if="reasoned"
+      :id="reasonId"
+      :data-testid="`${testId}__disabled-reason`"
+      class="px-(--spacing-xs) text-body-xs text-(--text-muted)"
+    >
+      {{ disabledReason }}
+    </div>
+    <div
+      :data-testid="`${testId}__rejected`"
+      class="px-(--spacing-xs) text-body-xs text-(--text-danger) empty:hidden"
+    >
+      {{ rejection }}
+    </div>
+    <fieldset
+      v-if="slots.footer"
+      ref="footerEl"
+      :disabled="disabled"
+      :data-testid="`${testId}__footer`"
+      data-slot="prompt-input-footer"
+      :data-overflow="footerOverflowing || null"
+      :class="FOOTER_CLASS"
+    >
+      <slot name="footer" />
+    </fieldset>
     <div
       v-if="slots.hint"
       :id="hintId"

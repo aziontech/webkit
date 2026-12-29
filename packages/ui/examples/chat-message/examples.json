@@ -28,13 +28,13 @@
     {
       "name": "Actions",
       "group": "Content",
-      "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share (it says the link is copied), Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat (it says the new chat is open). The Sources list sits under the answer, above the row. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
+      "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share (it says the link is copied), Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat (it says the new chat is open). Sources sits at the end of the row, in the `trailing` slot, and opens its list in a panel. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
       "file": "actions.vue"
     },
     {
       "name": "WithAppActions",
       "group": "Content",
-      "summary": "Use the default slot of `ChatMessage.Actions` for the app's own controls. Copy and Read aloud (reading `read-aloud-text`), then the app's controls: a standalone `ChatMessage.Feedback` that shows its spinner while the choice is sent and a Save answer toggle. The Sources list sits under the answer, above the row. The group is named `Response actions`.",
+      "summary": "Use the default slot of `ChatMessage.Actions` for the app's own controls. Copy and Read aloud (reading `read-aloud-text`), then the app's controls: a standalone `ChatMessage.Feedback` that shows its spinner while the choice is sent and a Save answer toggle. Sources sits at the end of the row, in the `trailing` slot, and opens its list in a panel. The group is named `Response actions`.",
       "file": "with-app-actions.vue"
     },
     {

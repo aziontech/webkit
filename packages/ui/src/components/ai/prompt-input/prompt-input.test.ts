@@ -289,19 +289,20 @@ describe('PromptInput', () => {
     expect(textarea.getBoundingClientRect().height).toBe(capped)
   })
 
-  it('measures its height again when the text area changes width', async () => {
-    const { getByRole } = harness({
+  it('measures its height again when the composer changes width', async () => {
+    const { getByRole, getByTestId } = harness({
       placeholder: 'A long hint that wraps over several lines when the text area is narrow',
       maxRows: 6
     })
     const textarea = getByRole('textbox') as HTMLTextAreaElement
-    textarea.style.width = '600px'
+    const composer = getByTestId('prompt-input')
+    composer.style.width = '760px'
     await nextTick()
     const wide = textarea.getBoundingClientRect().height
-    textarea.style.width = '40px'
+    composer.style.width = '200px'
     await expect.poll(() => textarea.getBoundingClientRect().height).toBeGreaterThan(wide)
     const narrow = textarea.getBoundingClientRect().height
-    textarea.style.width = '600px'
+    composer.style.width = '760px'
     await expect.poll(() => textarea.getBoundingClientRect().height).toBeLessThan(narrow)
   })
 
@@ -1136,57 +1137,38 @@ describe('PromptInput', () => {
       await keys.keyboard('{Escape}')
     })
 
-    it('shows the mode description, the mode notes and the toggles in the settings column', async () => {
-      const { findByTestId, scope } = composer(
-        { model: 'sol', mode: 'low', toggles: [] },
-        (scope) => ({
-          slots: {
-            end: () =>
-              h(P.ModelPicker, {
-                ...bind(scope, 'model'),
-                ...bind(scope, 'mode', 'mode'),
-                ...bind(scope, 'toggles', 'toggleKeys'),
-                modeLabel: 'Effort',
-                modeDescription: 'More effort gives more complete answers.',
-                models: [{ value: 'sol', label: 'Sol 6.1' }],
-                modes: [
-                  { value: 'low', label: 'Low', description: 'Recommended' },
-                  {
-                    value: 'max',
-                    label: 'Max',
-                    description: '3.5× usage',
-                    severity: 'warning',
-                    icon: 'az az-triangle-alert'
-                  }
-                ],
-                toggles: [{ value: 'ultracode', label: 'Ultracode' }]
-              })
-          }
-        })
-      )
+    it('shows the modes under their title with the full model name', async () => {
+      const { findByTestId, scope } = composer({ model: 'sol', mode: 'low' }, (scope) => ({
+        slots: {
+          end: () =>
+            h(P.ModelPicker, {
+              ...bind(scope, 'model'),
+              ...bind(scope, 'mode', 'mode'),
+              modeLabel: 'Thinking Level',
+              models: [{ value: 'sol', label: 'Sol 6.1 Extended Preview' }],
+              modes: [
+                { value: 'low', label: 'Low' },
+                { value: 'max', label: 'Max' }
+              ]
+            })
+        }
+      }))
       await userEvent.click(await findByTestId('prompt-input-model-picker'))
       const panel = within(await screen.findByTestId('prompt-input-model-picker__panel'))
-      expect(panel.getByTestId('prompt-input-model-picker__mode-description')).toHaveTextContent(
-        'More effort gives more complete answers.'
-      )
-      expect(panel.getByRole('list', { name: 'Effort' })).toHaveAccessibleDescription(
-        'More effort gives more complete answers.'
-      )
-      expect(panel.getByText('3.5× usage').closest('[data-severity]')).toHaveAttribute(
-        'data-severity',
-        'warning'
-      )
-      const ultracode = panel.getByRole('switch', { name: 'Ultracode' })
-      expect(ultracode).toHaveAttribute('aria-checked', 'false')
-      await userEvent.click(ultracode)
-      expect(scope.toggles!.value).toEqual(['ultracode'])
+      const name = panel.getByTestId('prompt-input-model-picker__settings-model')
+      expect(name).toHaveTextContent('Sol 6.1 Extended Preview')
+      expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth)
+      const list = within(panel.getByRole('list', { name: 'Thinking Level' }))
+      expect(list.getByRole('button', { name: 'Low' })).toHaveAttribute('aria-pressed', 'true')
+      await userEvent.click(list.getByRole('button', { name: 'Max' }))
+      expect(scope.mode!.value).toBe('max')
       expect(screen.getByTestId('prompt-input-model-picker__panel')).toBeVisible()
       await keys.keyboard('{Escape}')
     })
 
     it('opens the phone dialog from the compact button with provider sections', async () => {
       const { findByTestId, scope } = composer(
-        { model: 'sol', mode: 'high', favorites: ['terra'], toggles: [] },
+        { model: 'sol', mode: 'high', favorites: ['terra'] },
         (scope) => ({
           slots: {
             end: () =>
@@ -1203,9 +1185,7 @@ describe('PromptInput', () => {
                   { value: 'low', label: 'Low' },
                   { value: 'high', label: 'High' }
                 ],
-                modeLabel: 'Effort',
-                toggles: [{ value: 'ultracode', label: 'Ultracode' }],
-                ...bind(scope, 'toggles', 'toggleKeys')
+                modeLabel: 'Thinking Level'
               })
           }
         })
@@ -1224,8 +1204,6 @@ describe('PromptInput', () => {
       expect(scope.favorites!.value).toEqual(['terra', 'sol'])
       await userEvent.click(sheet.getByRole('radio', { name: 'Low' }))
       expect(scope.mode!.value).toBe('low')
-      await userEvent.click(sheet.getByRole('switch', { name: 'Ultracode' }))
-      expect(scope.toggles!.value).toEqual(['ultracode'])
       await userEvent.type(sheet.getByRole('searchbox'), 'terra')
       expect(acme.queryByRole('button', { name: 'Sol 6.1' })).toBeNull()
       await keys.keyboard('{Escape}')

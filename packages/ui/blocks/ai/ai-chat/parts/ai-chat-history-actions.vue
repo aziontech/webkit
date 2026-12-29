@@ -82,7 +82,7 @@
         <IconButton
           icon="az az-ellipsis"
           :aria-label="copy.threadActions"
-          variant="outline"
+          variant="ghost"
           size="small"
         />
       </DropdownMenuTrigger>
