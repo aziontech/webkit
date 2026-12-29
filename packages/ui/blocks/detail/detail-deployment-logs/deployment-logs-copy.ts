@@ -30,6 +30,7 @@ export const DEPLOYMENT_LOGS_COPY = {
   visitLabel: 'Visit (opens in a new tab)',
   visitUnavailable: 'Available once the deployment is live',
   deploymentActions: 'Deployment actions',
+  logs: 'Logs',
   viewInEvents: 'View in Events',
   created: 'Created',
   status: 'Status',
