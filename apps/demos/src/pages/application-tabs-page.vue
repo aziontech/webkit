@@ -43,6 +43,7 @@
     settingsOf
   } from '../lib/application-tabs'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { addDeployment } from '../lib/products'
   import {
     addVersion,
@@ -205,6 +206,7 @@
     <ResourceTabBar
       v-model="tab"
       :heading="application.name"
+      :events-href="eventsOf('application', application.name)"
       :tabs="tabs"
     >
       <template #actions>

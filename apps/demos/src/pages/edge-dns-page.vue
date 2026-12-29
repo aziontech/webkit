@@ -23,6 +23,7 @@
     saveDnsZone
   } from '../lib/dns-zone'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
 
   const tab = ref<DnsZoneDetailTab>('main-settings')
   const { loading: saving, run: runSave } = useMockRequest(600)
@@ -84,6 +85,7 @@
   <DetailDnsZone
     v-model:tab="tab"
     :zone="dnsZone"
+    :events-href="eventsOf('zone', dnsZone.domain)"
     :records="dnsRecords"
     :saving="saving"
     :loading="loading"

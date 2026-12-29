@@ -270,25 +270,23 @@ for (const mode of [
   })
 }
 
-const DRAWER_MODES: Mode[] = [
-  { theme: 'light', width: 390 },
+const PANEL_MODES: Mode[] = [
+  { theme: 'light', width: 1440 },
   { theme: 'dark', width: 1280 }
 ]
 
-for (const mode of DRAWER_MODES) {
-  const phone = mode.width < 1024
-  test(`the drawer assistant draws and acts on a generated view in the ${phone ? 'modal sheet' : 'side drawer'} ${label(mode)}`, async ({
+for (const mode of PANEL_MODES) {
+  test(`the docked assistant draws and acts on a generated view ${label(mode)}`, async ({
     page
   }) => {
     const errors = watchErrors(page)
     await prepare(page, mode)
     await watchPlaceholders(page)
-    await page.goto(`${DEMOS}/console/workloads/storefront${query(mode)}`)
-    const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
+    await page.goto(`${DEMOS}/console/workloads/1020655${query(mode)}`)
+    const agent = page.getByRole('banner').getByRole('button', { name: 'Agent' })
     await agent.focus()
     await page.keyboard.press('Enter')
-    const drawer = page.getByRole('dialog', { name: /^Agent/ })
-    await expect(drawer).toHaveAttribute('aria-modal', phone ? 'true' : 'false')
+    const drawer = page.getByRole('region', { name: /^Agent/ })
     await drawer.getByRole('button', { name: CACHE_PROMPT }).click()
     const view = await expectCacheOverview(drawer)
     await expectStreamedPlaceholders(page)

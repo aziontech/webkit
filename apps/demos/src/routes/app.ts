@@ -525,15 +525,6 @@ const routes: RouteRecordRaw[] = [
         meta: { shell: 'copilot', title: 'Agent', indexTitle: 'Agent with an MCP app' }
       },
       {
-        path: 'workloads/storefront',
-        name: 'workload',
-        component: () => import('../pages/ai-chat-drawer-page.vue'),
-        meta: {
-          title: 'storefront - Workloads',
-          breadcrumbs: [{ label: 'Workloads' }, { label: 'storefront' }]
-        }
-      },
-      {
         path: 'settings/build-deployment',
         name: 'settings-build-deployment',
         component: () => import('../pages/settings-build-deployment-page.vue'),

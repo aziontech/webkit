@@ -160,39 +160,33 @@ for (const mode of MODES) {
   })
 }
 
-const DRAWER_MODES: Mode[] = [
-  { theme: 'light', width: 390 },
+const PANEL_MODES: Mode[] = [
+  { theme: 'light', width: 1440 },
   { theme: 'dark', width: 1280 }
 ]
 
-for (const mode of DRAWER_MODES) {
-  test.describe(`drawer assistant answers with components ${label(mode)}`, () => {
-    const phone = mode.width < 1024
-
+for (const mode of PANEL_MODES) {
+  test.describe(`docked assistant answers with components ${label(mode)}`, () => {
     test.beforeEach(async ({ page }) => {
       await prepare(page, mode)
     })
 
-    async function openDrawer(page: Page) {
-      await page.goto(`${DEMOS}/console/workloads/storefront${query(mode)}`)
-      const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
+    async function openPanel(page: Page) {
+      await page.goto(`${DEMOS}/console/workloads/1020655${query(mode)}`)
+      const agent = page.getByRole('banner').getByRole('button', { name: 'Agent' })
       await expect(agent).toHaveAttribute('aria-expanded', 'false')
       await agent.focus()
       await page.keyboard.press('Enter')
-      const drawer = page.getByRole('dialog', { name: /^Agent/ })
+      const drawer = page.getByRole('region', { name: /^Agent/ })
       await expect(drawer).toBeVisible()
-      await expect(drawer).toHaveAttribute('aria-modal', phone ? 'true' : 'false')
       await expect(drawer.getByRole('textbox', { name: 'Prompt' })).toBeFocused()
       return { agent, drawer }
     }
 
-    test(`get_metrics draws stat tiles in the ${phone ? 'modal sheet' : 'side drawer'}`, async ({
-      page
-    }) => {
+    test('get_metrics draws stat tiles in the panel', async ({ page }) => {
       const errors = watchErrors(page)
-      const { agent, drawer } = await openDrawer(page)
-      if (!phone)
-        await expect(page.getByRole('heading', { level: 1, name: 'storefront' })).toBeVisible()
+      const { agent, drawer } = await openPanel(page)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await drawer.getByRole('button', { name: 'How is shop.example.com doing?' }).click()
       await expectLoadingThenTiles(page)
       await expect(drawer.getByTestId('stat-tile')).toHaveCount(4)
@@ -205,12 +199,10 @@ for (const mode of DRAWER_MODES) {
       expect(errors).toEqual([])
     })
 
-    test(`a typed prompt streams a structured answer into the ${phone ? 'modal sheet' : 'side drawer'}`, async ({
-      page
-    }) => {
+    test('a typed prompt streams a structured answer into the panel', async ({ page }) => {
       const errors = watchErrors(page)
       await watchStructured(page)
-      const { drawer } = await openDrawer(page)
+      const { drawer } = await openPanel(page)
       await page.keyboard.type('Diagnose acme-store')
       await page.keyboard.press('Enter')
       const list = await expectDiagnosis(page)

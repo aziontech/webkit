@@ -7,9 +7,10 @@
   } from '@aziontech/ui/conversation-history'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { toast } from '@aziontech/ui/toast'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
+  import { computed, defineAsyncComponent, onScopeDispose, reactive, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import {
@@ -35,6 +36,7 @@
   import { useInAppLinks } from '../lib/in-app-links'
   import { reaches } from '../lib/leave'
   import { ACCOUNT_ROUTES, linkGroups, navigation } from '../lib/navigation'
+  import { eventsDocked, panels, setPanel, useEventsLinks } from '../lib/panels'
   import { settings } from '../lib/settings'
   import { account, resources } from '../lib/store'
   import {
@@ -55,6 +57,8 @@
   const AgentHistory = defineAsyncComponent(
     () => import('../blocks/shell-console-parts-agent-history.vue')
   )
+  const AssistantPanel = defineAsyncComponent(() => import('../components/assistant-panel.vue'))
+  const EventsPanel = defineAsyncComponent(() => import('../components/events-panel.vue'))
   const AiChatNameDialog = defineAsyncComponent(() => import('./ai-chat-name-dialog.vue'))
   const WorkspaceSwitchDialog = defineAsyncComponent(
     () => import('../components/workspace-switch-dialog.vue')
@@ -85,12 +89,27 @@
   const route = useRoute()
   const router = useRouter()
   useInAppLinks()
+  useEventsLinks()
 
   const copilot = computed(() => route.meta.shell === 'copilot')
   const breadcrumbs = computed<BreadcrumbItemData[]>(() => {
     const trail = route.meta.breadcrumbs
     return linkGroups(typeof trail === 'function' ? trail(route) : (trail ?? []))
   })
+  const wide = useMediaQuery('(min-width: 64rem)')
+  const assistantDocked = computed(() => wide.value && !copilot.value)
+  const EVENTS_ROUTES = ['real-time-events', 'observe-events']
+  watch(
+    () => wide.value && !EVENTS_ROUTES.includes(String(route.name)),
+    (docked) => (eventsDocked.value = docked),
+    { immediate: true, flush: 'sync' }
+  )
+  onScopeDispose(() => (eventsDocked.value = false))
+  const agentOpen = computed({
+    get: () => panels.assistant.open,
+    set: (open) => setPanel('assistant', open)
+  })
+
   const shellAccount = computed(() => ({ name: account.name, email: account.email }))
 
   const accountItems = computed<ShellConsoleAccountItem[]>(() => [
@@ -210,8 +229,18 @@
     switch: false,
     organization: false,
     group: false,
-    workspace: false
+    workspace: false,
+    assistant: panels.assistant.open,
+    events: panels.events.open
   })
+  watch(
+    () => panels.assistant.open,
+    (open) => open && (mounted.assistant = true)
+  )
+  watch(
+    () => panels.events.open,
+    (open) => open && (mounted.events = true)
+  )
   watch(projectOpen, (open) => open && (mounted.project = true))
   watch(workspaceSwitchOpen, (open) => open && (mounted.switch = true))
   watch(organizationCreateOpen, (open) => open && (mounted.organization = true))
@@ -259,6 +288,8 @@
     :create-items="CREATE_ITEMS"
     create-href="/console/resources/new"
     agent-href="/console/assistant"
+    :agent-panel="assistantDocked"
+    v-model:agent-open="agentOpen"
     :account-items="accountItems"
     docs-href="https://example.com/docs"
     :hierarchy="switchAccounts"
@@ -295,6 +326,11 @@
         @project-create="openProject(null)"
         @project-settings-open="(_event, entry) => openProject(entry)"
       />
+    </template>
+
+    <template #docked-panels>
+      <AssistantPanel v-if="assistantDocked && mounted.assistant" />
+      <EventsPanel v-if="eventsDocked && mounted.events" />
     </template>
 
     <template #search>

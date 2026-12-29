@@ -6,7 +6,7 @@
   } from '../blocks/dashboard-analytics.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
-  import { useShownPeriod } from '../lib/observe'
+  import { metricsEventsQuery, useShownPeriod } from '../lib/observe'
   import { analyticsFor } from '../lib/observe-periods'
 
   const { state, clear } = useDemoState()
@@ -26,6 +26,10 @@
     hosts: [],
     changes: { requests: null, statusCodes: null }
   }
+  const eventsHref = computed(
+    () =>
+      `/console/real-time-events?${new URLSearchParams(metricsEventsQuery('applications', shown.value))}`
+  )
   const data = computed<AnalyticsDashboardProps>(() =>
     state.value === 'empty' ? noTraffic : analyticsFor(shown.value)
   )
@@ -38,6 +42,7 @@
     :loading="loading"
     :refetching="refetching"
     :error="error"
+    :events-href="eventsHref"
     @retry="refresh(clear)"
   />
 </template>

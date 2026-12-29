@@ -21,6 +21,7 @@
   import ResourceVersionsTab from '../blocks/detail-resource-resource-versions-tab.vue'
   import { rememberOpened } from '../lib/home'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
+  import { eventsOf, type EventSubject } from '../lib/observe'
   import { avatarOf } from '../lib/people'
   import {
     addVersion,
@@ -71,6 +72,15 @@
       ...(record.deployed ? {} : { framework: '', frameworkIcon: '' })
     }
   })
+
+  const EVENT_SUBJECTS: Record<string, EventSubject> = {
+    workloads: 'workload',
+    projects: 'project'
+  }
+
+  const eventsHref = computed(() =>
+    eventsOf(EVENT_SUBJECTS[props.path.split('/')[2] ?? ''] ?? 'resource', props.record.name)
+  )
 
   const openSettings = () => {
     ensureResource(props.record)
@@ -136,6 +146,7 @@
   <ResourceDetail
     v-model:tab="activeTab"
     :resource="resource"
+    :events-href="eventsHref"
     :tab-href="(value) => `${path}/${value}`"
     @resource-action="onResourceAction"
     @connect-repository="activeTab = 'build'"

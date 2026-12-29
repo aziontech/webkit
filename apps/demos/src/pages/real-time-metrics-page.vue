@@ -10,6 +10,7 @@
   } from '../blocks/dashboard-analytics.sample-metrics'
   import MetricsPage from '../blocks/dashboard-analytics-metrics-page.vue'
   import { metricsEventsQuery } from '../lib/observe'
+  import { viewEvents } from '../lib/panels'
 
   const route = useRoute()
   const router = useRouter()
@@ -20,7 +21,7 @@
   const data = computed(() => sampleMetricsData(ANALYTICS_COPY, activeProduct.value, period.value))
 
   const onViewEvents = (_event: MouseEvent, { product, period: shown }: MetricsEventsFilters) =>
-    router.push({ path: '/console/real-time-events', query: metricsEventsQuery(product, shown) })
+    viewEvents(router, metricsEventsQuery(product, shown))
 </script>
 
 <template>

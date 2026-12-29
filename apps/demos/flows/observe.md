@@ -28,7 +28,7 @@ Read the real-user timings and their ratings. Pick another period to change ever
 
 ### /console/real-time-metrics
 
-Pick a product and a period. View in Events opens the log on the same source, and each card's menu has Copy query and Download CSV.
+Pick a product and a period. View in Events opens the log on the same source, in a panel on wide screens. Each card's menu has Copy query and Download CSV.
 
 ### /console/real-time-events
 

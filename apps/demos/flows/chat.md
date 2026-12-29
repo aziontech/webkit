@@ -12,7 +12,7 @@ A chat app with its own frame: a rail with the conversations on one side and the
 ## When not to use
 
 - The chat is one page of a console: start from `flow/assistant`.
-- The chat helps with one open resource: start from `flow/workload`.
+- The chat helps with one open resource: open the Agent beside the page with the Agent button of the header. It is in every console flow, through `src/components/assistant-panel.vue`.
 
 ## Steps
 

@@ -18,7 +18,7 @@
       ? 'The events could not load. The server did not answer.'
       : ''
   )
-  const events = computed(() => (state.value === 'empty' ? [] : logEvents))
+  const events = computed(() => (state.value === 'empty' ? [] : logEvents.value))
 </script>
 
 <template>

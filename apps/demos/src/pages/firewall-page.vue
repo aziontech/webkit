@@ -16,6 +16,7 @@
     saveFirewallRule
   } from '../lib/firewall-rules'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
 
   const sources = { ...FIREWALL_RULE_SOURCES, ...sampleFirewallSources }
 
@@ -63,6 +64,7 @@
   <ViewRuleList
     subject="firewall"
     :rules="listed"
+    :events-href="eventsOf('firewall', 'production-policy')"
     :loading="loading"
     :error="error"
     :saving="orderRequest.loading.value"

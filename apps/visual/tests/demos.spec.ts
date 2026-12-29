@@ -21,7 +21,6 @@ const ROUTES = [
   { name: 'onboarding-plan', path: '/console/onboarding/plan' },
   { name: 'onboarding-profile', path: '/console/onboarding/profile' },
   { name: 'assistant', path: '/console/assistant' },
-  { name: 'workload', path: '/console/workloads/storefront' },
   { name: 'api-keys', path: '/console/settings/api-keys' },
   { name: 'support', path: '/console/support' },
   { name: 'support-ticket-create', path: '/console/support/tickets/new' },

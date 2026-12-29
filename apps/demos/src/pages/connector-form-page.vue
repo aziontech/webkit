@@ -8,6 +8,7 @@
   } from '../blocks/view-connectors-connector-form.vue'
   import { useSettledLeave } from '../lib/leave'
   import { buckets } from '../lib/object-storage'
+  import { eventsOf } from '../lib/observe'
   import { connectorFormValues, findConnector, saveConnector } from '../lib/products'
   import NotFoundPage from './not-found-page.vue'
 
@@ -45,6 +46,7 @@
     :connector="values"
     :connector-id="creating ? '' : id"
     :buckets="bucketNames"
+    :events-href="eventsOf('connector', values?.name ?? id)"
     :saving="saving"
     @submit="onSubmit"
     @cancel="leave('/console/connectors')"

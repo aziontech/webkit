@@ -23,7 +23,7 @@ Filter the workloads and open one by its name. The row menu deploys, clones or d
 
 ### /console/workloads/:id
 
-Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions.
+Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. View in Events opens the workload's events in a panel under the page.
 
 ### /console/workloads/:id/versions
 

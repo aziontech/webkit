@@ -1,7 +1,7 @@
 import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
 import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
-import { readonly, type Ref, ref, watch } from 'vue'
-import type { LocationQuery } from 'vue-router'
+import { computed, reactive, readonly, type Ref, ref, watch } from 'vue'
+import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 
 import { sampleAlerts, sampleOpenByLevel } from '../blocks/dashboard-alerts.sample'
 import type {
@@ -130,14 +130,79 @@ const incidentEvents: EventsExplorerEvent[] = sampleIncidents.flatMap((incident,
     }))
 )
 
-export const logEvents: EventsExplorerEvent[] = [...sampleEvents, ...incidentEvents].sort(
+const recordedEvents: EventsExplorerEvent[] = [...sampleEvents, ...incidentEvents].sort(
   (first, second) => second.at.getTime() - first.at.getTime()
 )
 
 export const logFields: EventsExplorerField[] = [
   ...sampleFields,
+  { id: 'workload', label: 'Workload', category: 'identifiers', minWidth: 144 },
+  { id: 'application', label: 'Application', category: 'identifiers', minWidth: 144 },
+  { id: 'resource', label: 'Resource', category: 'identifiers', minWidth: 144 },
+  { id: 'project', label: 'Project', category: 'identifiers', minWidth: 144 },
+  { id: 'deployment', label: 'Deployment', category: 'identifiers', minWidth: 144, mono: true },
+  { id: 'function', label: 'Function', category: 'services', minWidth: 144, mono: true },
+  { id: 'firewall', label: 'Firewall', category: 'security', minWidth: 144 },
+  { id: 'connector', label: 'Connector', category: 'services', minWidth: 144 },
+  { id: 'zone', label: 'DNS zone', category: 'request', minWidth: 144 },
   { id: 'incident', label: 'Incident', category: 'identifiers', minWidth: 200 }
 ]
+
+export type EventSubject =
+  | 'workload'
+  | 'application'
+  | 'resource'
+  | 'project'
+  | 'deployment'
+  | 'function'
+  | 'serviceName'
+  | 'firewall'
+  | 'connector'
+  | 'zone'
+
+const subjects = reactive<Record<EventSubject, string>>({
+  workload: 'storefront',
+  application: 'acme-store',
+  resource: 'acme-store',
+  project: 'acme-store',
+  deployment: '',
+  function: '',
+  serviceName: '',
+  firewall: '',
+  connector: '',
+  zone: ''
+})
+
+const withSubjects = (event: EventsExplorerEvent, index: number): EventsExplorerEvent => {
+  const { workload, application, resource, project, deployment } = subjects
+  const { connector, firewall, zone } = subjects
+  const called = String(event.serviceName ?? '')
+  if (zone && event.source === 'http' && index % 5 === 0)
+    return {
+      id: event.id,
+      at: event.at,
+      source: 'DNS',
+      level: 'Info',
+      message: `Answered an ${index % 2 ? 'A' : 'AAAA'} query for www.${zone}`,
+      zone,
+      country: event.country,
+      remoteAddress: event.remoteAddress
+    }
+  const served = index % 3 < 2
+  const next: EventsExplorerEvent = {
+    ...event,
+    ...(served ? { workload, application, resource, project } : {}),
+    ...(served && deployment ? { deployment } : {}),
+    ...(served && !called && subjects.serviceName ? { serviceName: subjects.serviceName } : {}),
+    ...(connector && event.source === 'http' ? { connector } : {}),
+    ...(firewall && ['security', 'access'].includes(event.source) ? { firewall } : {})
+  }
+  if (!called) return next
+  const name = served && subjects.function ? subjects.function : called
+  return { ...next, function: name, message: event.message.replace(called, name) }
+}
+
+export const logEvents = computed(() => recordedEvents.map(withSubjects))
 
 const eventFilterKeys = ['period', 'level', 'source', ...logFields.map((field) => field.id)]
 
@@ -146,7 +211,7 @@ const incidentValue = (value: string) => {
   return incident ? incidentLabel(incident) : value
 }
 
-export const eventFilters = (query: LocationQuery): EventsExplorerFilters => {
+export const eventFilters = (query: LocationQueryRaw): EventsExplorerFilters => {
   const filters: EventsExplorerFilters = { period: ['24h'] }
   for (const key of new Set(eventFilterKeys)) {
     const values = [query[key]].flat().filter((value) => typeof value === 'string' && value !== '')
@@ -155,8 +220,35 @@ export const eventFilters = (query: LocationQuery): EventsExplorerFilters => {
         key === 'incident' ? incidentValue(String(value)) : String(value)
       )
   }
+  for (const key of Object.keys(subjects) as EventSubject[]) {
+    const [name] = filters[key] ?? []
+    if (typeof name === 'string') subjects[key] = name
+  }
   return filters
 }
+
+export const filteredEventsQuery = (query: LocationQueryRaw) =>
+  eventFilterKeys.some((key) => query[key])
+
+export const eventsQuery = (filters: EventsExplorerFilters): Record<string, string[]> =>
+  Object.fromEntries(
+    Object.entries(filters)
+      .map(([key, values]) => [
+        key,
+        (values ?? []).filter((value) => typeof value !== 'object').map(String)
+      ])
+      .filter(([, values]) => values.length)
+  )
+
+export const eventsAddress = (filters: EventsExplorerFilters) =>
+  new URLSearchParams(
+    Object.entries(eventsQuery(filters)).flatMap(([key, values]) =>
+      values.map((value) => [key, value])
+    )
+  ).toString()
+
+export const eventsOf = (subject: EventSubject, name: string) =>
+  `/console/real-time-events?${new URLSearchParams({ [subject]: name })}`
 
 export const withoutEventFilters = (query: LocationQuery): LocationQuery =>
   Object.fromEntries(Object.entries(query).filter(([key]) => !eventFilterKeys.includes(key)))

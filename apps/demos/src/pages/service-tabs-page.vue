@@ -34,6 +34,7 @@
   import DeployableAddDomainDrawer from '../blocks/edit-resource-deployable-add-domain-drawer.vue'
   import DeployableSettingsPage from '../blocks/edit-resource-deployable-settings-page.vue'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { deploymentRows, deploymentSeverity } from '../lib/resource-tabs'
   import {
     addServiceDomain,
@@ -254,6 +255,7 @@
     <ResourceTabBar
       v-model="tabModel"
       :heading="service.name"
+      :events-href="eventsOf('serviceName', service.name)"
       :tabs="TAB_ITEMS"
     >
       <template #actions>

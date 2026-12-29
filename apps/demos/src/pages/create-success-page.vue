@@ -69,7 +69,7 @@
       :deployment="deployment"
       :resources="sampleResources"
       :next-steps="nextSteps"
-      @manage="router.push('/console/workloads/storefront')"
+      @manage="router.push('/console/workloads')"
       @next-step="onNextStep"
     />
   </div>

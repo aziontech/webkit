@@ -39,7 +39,7 @@ export async function loadCatalog(locale: string) {
 
 const KEY = 'azion-ui-demos:'
 
-function read(name: string): string | null {
+export function readSetting(name: string): string | null {
   try {
     return globalThis.localStorage?.getItem(KEY + name) ?? null
   } catch {
@@ -47,7 +47,7 @@ function read(name: string): string | null {
   }
 }
 
-function write(name: string, value: string) {
+export function writeSetting(name: string, value: string) {
   try {
     globalThis.localStorage?.setItem(KEY + name, value)
   } catch {}
@@ -64,11 +64,11 @@ function apply() {
 export function restoreSettings() {
   const params = new URLSearchParams(globalThis.location?.search ?? '')
   const theme = params.get('theme')
-  const locale = params.get('lang') ?? read('locale')
-  const dir = params.get('dir') ?? read('dir')
-  const shortcuts = params.get('shortcuts') ?? read('shortcuts')
-  const motion = params.get('motion') ?? read('motion')
-  const agentSetup = read('agent-setup')
+  const locale = params.get('lang') ?? readSetting('locale')
+  const dir = params.get('dir') ?? readSetting('dir')
+  const shortcuts = params.get('shortcuts') ?? readSetting('shortcuts')
+  const motion = params.get('motion') ?? readSetting('motion')
+  const agentSetup = readSetting('agent-setup')
   if (theme === 'dark' || theme === 'light' || theme === 'system') colorMode.setMode(theme)
   if (locale && LOCALES.some((option) => option.value === locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
@@ -85,11 +85,11 @@ export function restoreSettings() {
       reduceMotion: settings.reduceMotion
     }),
     (value) => {
-      write('locale', value.locale)
-      write('dir', value.dir)
-      write('shortcuts', value.shortcuts ? 'on' : 'off')
-      write('motion', value.reduceMotion ? 'reduce' : 'full')
-      write('agent-setup', value.agentSetup ? 'on' : 'off')
+      writeSetting('locale', value.locale)
+      writeSetting('dir', value.dir)
+      writeSetting('shortcuts', value.shortcuts ? 'on' : 'off')
+      writeSetting('motion', value.reduceMotion ? 'reduce' : 'full')
+      writeSetting('agent-setup', value.agentSetup ? 'on' : 'off')
       loadCatalog(value.locale)
       apply()
     }

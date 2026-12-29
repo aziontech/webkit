@@ -65,7 +65,7 @@
       "flow": "open the chat → ask → answer",
       "path": "/console/resources",
       "steps": [
-        "click link \"Agent\"",
+        "click button \"Agent\"",
         "type textbox \"Prompt\" \"How do I purge one URL?\"",
         "press Enter",
         "expect text \"from the products menu\""
@@ -105,8 +105,8 @@
     },
     {
       "id": "workload-assistant",
-      "flow": "workload → Agent drawer → metrics tool → stat tiles",
-      "path": "/console/workloads/storefront",
+      "flow": "workloads → Agent panel → metrics tool → stat tiles",
+      "path": "/console/workloads/1020655",
       "steps": [
         "click button \"Agent\"",
         "click button \"How is shop.example.com doing?\"",

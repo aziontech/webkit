@@ -13,7 +13,7 @@ A chat page for the Agent inside the console. People ask about their resources, 
 ## When not to use
 
 - The chat is the whole product and needs its own frame: start from `flow/chat`.
-- People ask while they look at one resource: start from `flow/workload`.
+- People ask while they look at one resource: open the Agent beside the page with the Agent button of the header. It is in every console flow, through `src/components/assistant-panel.vue`.
 
 ## Steps
 

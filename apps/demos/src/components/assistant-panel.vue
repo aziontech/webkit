@@ -5,8 +5,8 @@
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { copyText } from '@aziontech/ui/utils/clipboard'
   import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
-  import { useChat } from '@tanstack/ai-vue'
-  import { computed, ref } from 'vue'
+  import { type UIMessage, useChat } from '@tanstack/ai-vue'
+  import { onBeforeUnmount } from 'vue'
   import { useRouter } from 'vue-router'
 
   import {
@@ -23,8 +23,7 @@
     sampleSpeeds,
     sampleSuggestions,
     sampleToggles,
-    sampleTools,
-    sampleWorkload
+    sampleTools
   } from '../blocks/ai-chat-drawer.sample'
   import AiChatDrawer from '../blocks/ai-chat-drawer.vue'
   import AiChatStructuredFields from '../blocks/ai-chat-drawer-ai-chat-structured-fields.vue'
@@ -38,7 +37,9 @@
     renderUiClient
   } from '../lib/assistant-model'
   import { branchChat, chatPath, findChat, saveChatThread, startChat } from '../lib/copilot-chats'
-  import { useDemoState } from '../lib/demo-state'
+  import { panelChat, panels, usePanelOpen } from '../lib/panels'
+
+  type ChatMessages = Parameters<ReturnType<typeof useChat>['setMessages']>[0]
 
   const {
     messages,
@@ -58,15 +59,16 @@
     cancelQueued
   } = useChat({
     connection: assistantConnection,
-    threadId: 'demo-workload-assistant',
+    threadId: 'demo-assistant-panel',
+    initialMessages: [...panelChat.messages] as unknown as UIMessage[],
     tools: [deployWorkload, getMetricsClient, renderUiClient, purgeCache]
   })
 
-  const { state } = useDemoState()
-  const restoring = computed(() => state.value === 'loading')
-  const open = ref(restoring.value)
-  const modelKey = ref('auto')
-  const toolKeys = ref<string[]>([])
+  onBeforeUnmount(() => {
+    panelChat.messages = messages.value as unknown as AiChatMessage[]
+  })
+
+  const open = usePanelOpen('assistant')
 
   const suggestions: SuggestionGroupItem[] = [
     { id: 'metrics', label: 'How is shop.example.com doing?', icon: 'az az-chart-line' },
@@ -79,29 +81,26 @@
     ...sampleSuggestions
   ]
 
-  type ChatMessages = Parameters<typeof setMessages>[0]
-
   function edit(message: AiChatMessage, text: string) {
     const at = messages.value.findIndex((entry) => entry.id === message.id)
     setMessages(messages.value.slice(0, at) as unknown as ChatMessages)
-    void sendMessage(text, { body: { model: modelKey.value, tools: toolKeys.value } })
+    void sendMessage(text, { body: { model: panelChat.model, tools: panelChat.tools } })
   }
 
   const router = useRouter()
-  const savedId = ref('')
 
   const saveConversation = () => {
     const list = messages.value as unknown as AiChatMessage[]
-    if (!findChat(savedId.value)) {
+    if (!findChat(panelChat.savedId)) {
       const question = list.find((message) => message.role === 'user')
       const title = question?.parts
         .map((part) => (part.type === 'text' ? part.content : ''))
         .join('')
         .trim()
-      savedId.value = startChat(title || 'storefront')
+      panelChat.savedId = startChat(title || 'New chat')
     }
-    saveChatThread(savedId.value, list)
-    return savedId.value
+    saveChatThread(panelChat.savedId, list)
+    return panelChat.savedId
   }
 
   const share = async () => {
@@ -117,7 +116,7 @@
   }
 
   const newChat = () => {
-    savedId.value = ''
+    panelChat.savedId = ''
     clear()
   }
 
@@ -128,14 +127,15 @@
       return
     }
     void whenSettled(isLoading).then(() =>
-      sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
+      sendMessage(outcome.prompt, { body: { model: panelChat.model, tools: panelChat.tools } })
     )
   }
+
   const LABELS = {
     heading: 'Agent',
     conversation: 'Conversation with the Agent',
     startDescription:
-      'The Agent reads this workload’s settings and metrics to answer. It cites the documentation it uses.',
+      'The Agent reads your settings and metrics to answer. It cites the documentation it uses.',
     disclaimer: 'The Agent can make mistakes. Check important information before you act on it.'
   }
 </script>
@@ -143,10 +143,11 @@
 <template>
   <AiChatDrawer
     v-model:open="open"
-    v-model:model-key="modelKey"
-    v-model:tool-keys="toolKeys"
+    v-model:dock="panels.assistant.dock"
+    v-model:model-key="panelChat.model"
+    v-model:tool-keys="panelChat.tools"
+    v-model:context-key="panelChat.context"
     :labels="LABELS"
-    :workload="sampleWorkload"
     :providers="sampleProviders"
     :models="sampleModels"
     :modes="sampleModes"
@@ -155,7 +156,6 @@
     :toggles="sampleToggles"
     :access-modes="sampleAccessModes"
     :tool-options="sampleTools"
-    context-key="storefront"
     :favorite-keys="['gemini-4-neon', 'claude-opus-4-5']"
     :messages="messages"
     :suggestions="suggestions"
@@ -166,10 +166,10 @@
     :interrupt-errors="interruptErrors"
     :queue="queue"
     :connection="connectionStatus"
-    :hydrating="restoring"
     :voice="false"
     @send="
-      (_event, content) => sendMessage(content, { body: { model: modelKey, tools: toolKeys } })
+      (_event, content) =>
+        sendMessage(content, { body: { model: panelChat.model, tools: panelChat.tools } })
     "
     @answer-tool="(_event, answer) => addToolResult(answer)"
     @retry-interrupts="retryInterrupts()"

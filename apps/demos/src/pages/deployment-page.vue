@@ -11,6 +11,7 @@
   } from '../blocks/detail-deployment-logs.sample'
   import DeploymentPage from '../blocks/detail-deployment-logs-deployment-page.vue'
   import type { Deployment } from '../blocks/view-table.deployments'
+  import { eventsOf } from '../lib/observe'
   import {
     deploymentSteps,
     findApplication,
@@ -35,7 +36,6 @@
 
   const onSelect = (_event: Event, value: unknown) => {
     if (value === 'redeploy') onRedeploy()
-    else void router.push('/console/real-time-events')
   }
 
   const ENVIRONMENT_NOUN: Record<string, string> = {
@@ -136,6 +136,7 @@
   <DeploymentPage
     v-if="page"
     v-bind="page"
+    :events-href="eventsOf('deployment', deployment?.id ?? '')"
     @redeploy="onRedeploy"
     @select="onSelect"
   />
