@@ -30,7 +30,7 @@ it stacks several panels over the text.
 ## Inline disclosures are not overlays
 
 Content that stays in the page flow may start open: an accordion, a sidebar group, `Reasoning`,
-`Sources`, `ToolCall` details, a tree node, a settings section, a resizable pane. They push the
+`ToolCall` details, a tree node, a settings section, a resizable pane. They push the
 content down instead of covering it.
 
 ## Block states

@@ -93,7 +93,7 @@ shape; a vertical disclosure is the `Accordion` component.
 ## The inline disclosure (show more, show less)
 
 Content folded inside a card, a message, a row or a form opens one way everywhere: the
-`Reasoning`, `Sources`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`,
+`Reasoning`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`,
 `Field.Group` and `SchemaForm` sections fold. The trigger is a 16px `az az-chevron-right` beside the
 label, turning 90° open (`data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90` with
 `transition-transform`), and the whole row is the button, with `aria-expanded` and `aria-controls`.

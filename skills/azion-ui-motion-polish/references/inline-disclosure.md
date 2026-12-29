@@ -3,10 +3,10 @@
 Part of [azion-ui-motion-polish](../SKILL.md), which holds the rules every motion follows (utilities, timing
 tokens, properties, reduced motion).
 
-Content folded inside a card, a message, a row or a form (a reasoning trace, a sources list, a
+Content folded inside a card, a message, a row or a form (a reasoning trace, a
 queued message, a subagent's steps, a trace span, tool details, a collapsible field set or form
 section) opens with one shape everywhere, never with a "Show more" text link. `Reasoning`,
-`Sources`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`, `Field.Group` and
+`Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`, `Field.Group` and
 the `SchemaForm` sections draw it; a new design copies it.
 
 - **The trigger is the chevron and the label, and the whole row.** A 16px box holds
