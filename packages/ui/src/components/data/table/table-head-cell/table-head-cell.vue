@@ -111,9 +111,10 @@
   )
 
   const labelledBy = computed<string | undefined>(() => {
-    if (attrs['aria-label'] || props.type === 'checkbox' || props.type === 'action')
-      return attrs['aria-labelledby'] as string | undefined
-    return (attrs['aria-labelledby'] as string | undefined) ?? labelId
+    const own = attrs['aria-labelledby']
+    if (typeof own === 'string') return own
+    const unnamed = props.type === 'checkbox' || props.type === 'action'
+    return attrs['aria-label'] || unnamed ? undefined : labelId
   })
 
   const ariaSort = computed<TableSortDirection | undefined>(() =>
