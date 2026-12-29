@@ -10,6 +10,8 @@
   export interface LogSummaryProps {
     /** Skeletons hold the numbers and the chart. */
     loading: boolean
+    /** There is no height for the chart: the numbers take one line. */
+    short?: boolean
     /** The numbers above the chart. */
     summary: EventsExplorerSummary
     /** The share of errors, as the Errors number reads it out. */
@@ -26,7 +28,10 @@
     labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = withDefaults(defineProps<LogSummaryProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<LogSummaryProps>(), {
+    short: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'select-range': [span: ChartRange | null]
@@ -39,18 +44,29 @@
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
+
+  const FACT_CLASS =
+    'flex flex-col group-data-short/summary:flex-row group-data-short/summary:items-baseline group-data-short/summary:gap-(--spacing-2xs)'
 </script>
 
 <template>
   <section
-    class="flex shrink-0 flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+    :data-short="short || null"
+    :class="[
+      'group/summary flex shrink-0 flex-col gap-(--spacing-xs)',
+      'border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm) in-data-contained:px-(--spacing-lg) data-short:py-(--spacing-2xs)'
+    ]"
   >
-    <div class="flex flex-wrap items-end gap-(--spacing-md)">
+    <div class="flex flex-wrap items-end gap-(--spacing-md) group-data-short/summary:items-center">
       <slot name="leading" />
-      <dl class="flex flex-wrap items-end gap-(--spacing-xl)">
-        <div class="flex flex-col">
+      <dl
+        class="flex flex-wrap items-end gap-(--spacing-xl) group-data-short/summary:gap-x-(--spacing-lg) group-data-short/summary:gap-y-0"
+      >
+        <div :class="FACT_CLASS">
           <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryEvents }}</dt>
-          <dd class="m-0 text-heading-xs tabular-nums text-(--text-default)">
+          <dd
+            class="m-0 text-heading-xs tabular-nums group-data-short/summary:text-label-md text-(--text-default)"
+          >
             <Skeleton
               v-if="loading"
               width="4rem"
@@ -59,10 +75,10 @@
             <template v-else><bdi>{{ formatNumber(summary.total) }}</bdi></template>
           </dd>
         </div>
-        <div class="flex flex-col">
+        <div :class="FACT_CLASS">
           <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryErrors }}</dt>
           <dd
-            class="m-0 text-heading-xs tabular-nums text-(--text-default) data-raised:text-(--text-danger)"
+            class="m-0 text-heading-xs tabular-nums group-data-short/summary:text-label-md text-(--text-default) data-raised:text-(--text-danger)"
             :data-raised="summary.errors ? true : null"
           >
             <Skeleton
@@ -78,9 +94,11 @@
             </template>
           </dd>
         </div>
-        <div class="flex flex-col">
+        <div :class="FACT_CLASS">
           <dt class="text-label-sm text-(--text-muted)">{{ copy.avgRequestTime }}</dt>
-          <dd class="m-0 text-heading-xs tabular-nums text-(--text-default)">
+          <dd
+            class="m-0 text-heading-xs tabular-nums group-data-short/summary:text-label-md text-(--text-default)"
+          >
             <Skeleton
               v-if="loading"
               width="4rem"
@@ -106,11 +124,11 @@
     </div>
 
     <Skeleton
-      v-if="loading"
+      v-if="loading && !short"
       height="5rem"
     />
     <Chart
-      v-else
+      v-else-if="!short"
       :range="null"
       :series="series"
       :labels="periods"

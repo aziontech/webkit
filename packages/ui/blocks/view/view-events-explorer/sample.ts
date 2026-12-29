@@ -377,6 +377,18 @@ const seedEvents = (): EventsExplorerEvent[] => {
 
 export const sampleEvents: EventsExplorerEvent[] = seedEvents()
 
+const sampleWorkloads = ['storefront', 'storefront', 'help-center']
+
+export const sampleWorkloadFields: EventsExplorerField[] = [
+  ...sampleFields,
+  { id: 'workload', label: 'Workload', category: 'identifiers', minWidth: 144 }
+]
+
+export const sampleWorkloadEvents: EventsExplorerEvent[] = sampleEvents.map((event, index) => ({
+  ...event,
+  workload: sampleWorkloads[index % sampleWorkloads.length]
+}))
+
 export const sampleQuery: PropertyFilterQuery = {
   tokens: [
     { propertyKey: 'level', operator: '=', value: 'Error' },

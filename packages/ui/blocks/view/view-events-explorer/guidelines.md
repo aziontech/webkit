@@ -7,6 +7,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## When to use
 
 - Events or logs explored over time, where the volume chart and the rows must agree on one period and one set of filters.
+- The events of the resource on screen (a workload, an application, a function), read without leaving its page: the Panel variant.
 - Users pivot on field values (level, source, status, host) to find a pattern, then read one event's full document.
 - The record has more fields than a table row can hold, so the full document opens beside the list instead of in a details page.
 
@@ -76,6 +77,18 @@ Variant EventDocument only; it adds `CopyButton` to the page and fills the block
 
 The document lists every field of the event. Search in this event narrows the list to fields whose name or value matches and highlights the match. Each filterable value has Filter by (keep only events with it) and Exclude (hide them) buttons that apply to the log; an exclusion shows as a `Host != legacy.example.com` token of the filter (the block draws one for any `v-model:exclusions`). Copy copies the fields shown as JSON; the full JSON document stays below.
 
+### L. Events panel — `DockedPanel`, `Button` (optional)
+
+Variants Panel and PanelSide only; `parts/events-panel.vue` wraps the block.
+
+The explorer in a panel of the console, for a reader who came from a resource and wants its events beside it. The app renders it once in the `docked-panels` slot of `ConsoleLayout` (or `shell/shell-console`), outside the page, so the filters, the open event and the place in the log stay while the reader changes page. It opens at the bottom, floating; the reader pins it, moves it to the side, resizes it or takes it to full screen (`v-model:placement`, `v-model:full-screen`; store `placement`).
+
+- Every resource screen, and Metrics, offers View in Events: a link to the full Events page with the filter in its query. On a desktop the app stops that link, sets `v-model:filters` to the same filter and opens the panel; below 1024 px, where there is no room for a panel, the link goes to the page.
+- The filter arrives as a token of the filter, such as `Workload = storefront`, which the reader can read and remove. A new View in Events replaces the filter; the panel keeps its place.
+- Open page, in the header, goes to the full Events page (`eventsHref`, with the filter applied now). On the Events page itself the app hides the panel.
+- Pass `contained` to the block inside it. The fields panel starts closed, an open event stays in the panel (beside the log when there are 828 px, else over it, with Close and Escape back to its row), and under 480 px the log shows the event alone, on two lines. With little height the numbers take one line and the chart gives its height to the rows.
+- The explorer keeps its own controls row; the panel's title is the only heading above the log. Use `paging="more"`, so the footer does not take rows from a low panel.
+
 ## Data
 
 The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the events, fields and clock the preview and the variants pass; the block never reads it. With `events` left out the log says No events yet; with `fields` left out it shows the four fields every event has: Time, Level, Source and Event. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
@@ -98,6 +111,7 @@ The block takes its events through props and emits every action; it fetches noth
 | `v-model:page`            | `number`                        | The table page, 1-based, back to `1` when the filters or the search change.                                                                                                                                                                                                                                                                                                                                                          |
 | `v-model:page-size`       | `number`                        | Rows per page, `25` by default.                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `timeZone`                | `string`                        | The IANA zone the times, the chart and the period are written in, and the zone the controls row names. `UTC` by default.                                                                                                                                                                                                                                                                                                             |
+| `contained`               | `boolean`                       | The explorer sits in a panel (section L): the fields panel starts closed and an open event stays inside the panel.                                                                                                                                                                                                                                                                                                                   |
 | `match`                   | `(event) => boolean`            | A test every event must pass besides the filters, such as a typed query (Query passes its `PropertyFilter` query here). Clear filters writes `v-model:filters` with the period alone; clear your query then.                                                                                                                                                                                                                         |
 | `v-model:exclusions`      | `EventsExplorerFilters`         | Values per field id the log hides; each shows as a removable `Field != value` token of the filter.                                                                                                                                                                                                                                                                                                                                   |
 | `v-model:selected-key`    | `string`                        | The id of the event whose document is open; empty for none.                                                                                                                                                                                                                                                                                                                                                                          |
@@ -185,12 +199,15 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - In query mode, keep the applied query text as the user typed it, and save and list that text.
 - Keep each investigation tab self-contained: its own filters, search and period.
 - Let the document act on the log (Filter by, Exclude), so a pivot is one click from the value.
+- Open the events of a resource in the panel on a desktop and on the Events page on a phone, from the same link.
 - Mark the page root with `data-layout-fill`, so the panes scroll on their own instead of the page.
 
 ## Don't
 
 - Don't navigate away to read one event; the document opens beside the log.
 - Don't add a second filter surface (a row of `Select`s, a filter bar in the fields panel) beside the property filter.
+- Don't open the panel with no filter from a resource, or hide the filter it came with.
+- Don't render the panel inside a page; a page unmounts when the route changes.
 - Don't hide the controls row or the summary when the log is empty.
 - Don't encode level by colour alone; the chart's legend names each level, its tooltip counts them, and the table shows level as text.
 - Don't let a wide log scroll the page sideways.
@@ -211,6 +228,7 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - **Query bar:** `aria-label` "Query events"; placeholder with one real example; the range "Events time range".
 - **Saved queries:** "Name the current query", Save, "Delete <name>"; empty "No saved queries yet. Name the current query to keep it."
 - **Tabs:** "New investigation", "Actions for <name>", Rename, Duplicate, "Close investigation"; limit "Up to 5 investigations stay open. Close one to start another."
+- **Panel:** title "Events", link "Open page"; every entry to it reads "View in Events".
 - **Document tools:** "Search in this event", "Filter by <field> <value>", "Exclude <field> <value>", "Copy the fields shown as JSON"; no match "No field matches “<text>”."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -237,6 +255,8 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
+- Panel: the events of the workload storefront at the bottom of the console, pinned, with the filter as a token.
+- PanelSide: the same panel at the side, where each event takes two lines and an open event covers the log.
 - NoMatch: `v-model:search` seeded with "kubernetes", a free-text token that matches no event in the period; the table says No events match these filters with Clear filters.
 
 ## Related
@@ -245,4 +265,5 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - `detail/detail-deployment-logs`: logs of one deployment run.
 - `dashboard/dashboard-analytics`: the metrics view for the same traffic.
 - `shell/shell-console`: the layout this explorer renders in.
+- `ai/ai-chat-drawer`: the AI assistant in the same kind of panel; both may be open, one per side.
 - `DataTable`: the log table; see `skills/azion-ui-tables`, `skills/azion-ui-data-viz` and `skills/azion-ui-states`.

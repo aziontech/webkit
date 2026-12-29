@@ -3,7 +3,7 @@
   "name": "ViewEventsExplorer",
   "title": "Blocks/View/ViewEventsExplorer",
   "surface": "app",
-  "summary": "A log people explore over time: a filter and a period drive the totals, a volume chart and the rows, and one event opens beside the log in full. Use it to find what happened in traffic or audit events. For the log of one build or deployment, use `detail/detail-deployment-logs`.",
+  "summary": "A log people explore over time: a filter and a period drive the totals, a volume chart and the rows, and one event opens beside the log in full. It is a page, or a panel of the console filtered to a resource. For the log of one build or deployment, use `detail/detail-deployment-logs`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -38,7 +38,14 @@
     "trace de requisição",
     "consulta de eventos",
     "buscas salvas",
-    "intervalo de datas"
+    "intervalo de datas",
+    "logs of a resource",
+    "events panel",
+    "view in events",
+    "docked logs",
+    "logs at the bottom",
+    "ver eventos do recurso",
+    "logs no rodapé"
   ],
   "products": ["Real-Time Events"],
   "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
@@ -72,10 +79,13 @@
     "parts/document-panel.vue",
     "parts/document-field-search.vue",
     "parts/event-document.vue",
+    "parts/events-panel.vue",
+    "parts/sample-console.vue",
     "parts/events-table.vue",
     "parts/events-toolbar.vue",
     "parts/field-row.vue",
     "parts/fields-panel.vue",
+    "parts/fields-toggle.vue",
     "parts/investigation-tabs.vue",
     "parts/query-toolbar.vue",
     "parts/log-summary.vue",
@@ -127,6 +137,18 @@
       "name": "EventDocument",
       "summary": "Use when people narrow the log from one event: search its fields, then filter by a value or exclude it.",
       "file": "variants/event-document.vue"
+    },
+    {
+      "name": "Panel",
+      "summary": "Use to show the events of a resource without leaving its page: the explorer in a panel at the bottom of the console, opened already filtered.",
+      "file": "variants/panel.vue",
+      "visual": true
+    },
+    {
+      "name": "PanelSide",
+      "summary": "Use to check the panel at the side: the rows take two lines and an open event covers the log.",
+      "file": "variants/panel-side.vue",
+      "visual": true
     }
   ]
 }

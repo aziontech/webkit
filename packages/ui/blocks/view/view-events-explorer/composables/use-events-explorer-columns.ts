@@ -41,7 +41,8 @@ const toColumn = (field: EventsExplorerField): TableColumn => ({
 
 export function useEventsExplorerColumns(
   source: EventsExplorerColumnSource,
-  compactLog: ComputedRef<boolean>
+  compactLog: ComputedRef<boolean>,
+  eventsOnly: ComputedRef<boolean>
 ): UseEventsExplorerColumnsReturn {
   const { eventFields, coreFields, optionalFields, eventField } = source
 
@@ -65,6 +66,11 @@ export function useEventsExplorerColumns(
       : [...shown.value, id]
   }
 
+  const messageColumn = (field: EventsExplorerField): TableColumn => ({
+    ...toColumn(field),
+    principal: field.principal && !eventsOnly.value
+  })
+
   const columns = computed<TableColumn[]>(() => [
     {
       id: 'detail',
@@ -76,9 +82,11 @@ export function useEventsExplorerColumns(
       resizable: false
     },
     ...(compactLog.value
-      ? coreFields.value.filter((field) => field.id === 'message').map(toColumn)
+      ? coreFields.value.filter((field) => field.id === 'message').map(messageColumn)
       : coreFields.value.map(toColumn)),
-    ...optionalFields.value.filter((field) => shown.value.includes(field.id)).map(toColumn)
+    ...optionalFields.value
+      .filter((field) => !eventsOnly.value && shown.value.includes(field.id))
+      .map(toColumn)
   ])
 
   const genericColumns = computed(() =>

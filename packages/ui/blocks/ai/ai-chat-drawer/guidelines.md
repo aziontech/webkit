@@ -26,7 +26,7 @@ Bind `v-model:open` and `v-model:placement`, and store them so the reader finds 
 
 The page stays usable and undimmed, because the support prompts and the answers talk about it. `parts/sample-console.vue` stands in for the console in the variants; delete it with `sample.ts`.
 
-### B. Entry point — `HighlightButton`
+### B. Entry point — `DockedPanel`
 
 Agent in the header of `shell/shell-console` opens it (`agent-panel` and `v-model:agent-open`), with `aria-expanded`. The full page of the assistant, `ai/ai-chat`, hides the panel: the conversation is already on screen.
 

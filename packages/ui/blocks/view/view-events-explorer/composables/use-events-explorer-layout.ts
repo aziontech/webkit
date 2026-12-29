@@ -3,13 +3,18 @@ import { computed, type ComputedRef, onMounted, onScopeDispose, type Ref, ref, w
 const logMinWidth = 480
 const documentMinWidth = 348
 const fieldsPanelWidth = 268
+const chartMinHeight = 420
 
 /** The panes of the explorer and the widths that fold them. */
 export interface UseEventsExplorerLayoutReturn {
   /** The fields panel fits beside the log. */
   showFieldsPanel: ComputedRef<boolean>
-  /** The document fits beside the fields panel and the log. */
+  /** The document fits beside the log. */
   isWide: ComputedRef<boolean>
+  /** The log in a panel has room for its events only, with no other column. */
+  isNarrow: ComputedRef<boolean>
+  /** The explorer is too low for the chart: the numbers take one line. */
+  isShort: ComputedRef<boolean>
 }
 
 /** The panel widths the layout reads and clamps. */
@@ -22,30 +27,42 @@ export interface EventsExplorerPanes {
   documentWidth: Ref<number>
   /** The element whose width decides the layout. */
   explorerEl: Ref<HTMLElement | null>
+  /** The explorer sits in a panel: the fields panel gives its room to an open document. */
+  contained: () => boolean
+  /** An event is open. */
+  documentOpen: () => boolean
 }
 
 export const defaultFieldsWidth = fieldsPanelWidth
 
 export function useEventsExplorerLayout(panes: EventsExplorerPanes): UseEventsExplorerLayoutReturn {
-  const { fieldsOpen, fieldsWidth, documentWidth, explorerEl } = panes
+  const { fieldsOpen, fieldsWidth, documentWidth, explorerEl, contained, documentOpen } = panes
   const explorerWidth = ref(0)
+  const explorerHeight = ref(0)
   let explorerObserver: ResizeObserver | null = null
 
-  const showFieldsPanel = computed(
-    () => explorerWidth.value === 0 || explorerWidth.value >= fieldsPanelWidth + logMinWidth
+  const holds = (width: number) => explorerWidth.value === 0 || explorerWidth.value >= width
+
+  const showFieldsPanel = computed(() =>
+    holds(fieldsPanelWidth + logMinWidth + (contained() && documentOpen() ? documentMinWidth : 0))
   )
 
-  const isWide = computed(
-    () =>
-      explorerWidth.value === 0 ||
-      explorerWidth.value >= fieldsPanelWidth + logMinWidth + documentMinWidth
+  const isWide = computed(() =>
+    holds((contained() ? 0 : fieldsPanelWidth) + logMinWidth + documentMinWidth)
   )
+
+  const isNarrow = computed(() => contained() && !holds(logMinWidth))
+
+  const isShort = computed(() => explorerHeight.value > 0 && explorerHeight.value < chartMinHeight)
 
   onMounted(() => {
     if (!explorerEl.value) return
     explorerWidth.value = explorerEl.value.offsetWidth
+    explorerHeight.value = explorerEl.value.offsetHeight
     explorerObserver = new ResizeObserver(([entry]) => {
-      if (entry) explorerWidth.value = entry.contentRect.width
+      if (!entry?.contentRect.width) return
+      explorerWidth.value = entry.contentRect.width
+      explorerHeight.value = entry.contentRect.height
     })
     explorerObserver.observe(explorerEl.value)
   })
@@ -68,5 +85,5 @@ export function useEventsExplorerLayout(panes: EventsExplorerPanes): UseEventsEx
     explorerObserver?.disconnect()
   })
 
-  return { showFieldsPanel, isWide }
+  return { showFieldsPanel, isWide, isNarrow, isShort }
 }

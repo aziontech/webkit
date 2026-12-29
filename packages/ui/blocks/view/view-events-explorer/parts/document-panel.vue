@@ -7,7 +7,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceView } from '@aziontech/ui/trace'
-  import { computed } from 'vue'
+  import { computed, nextTick, useTemplateRef, watch } from 'vue'
 
   import type { EventsExplorerDocumentRow } from '../composables/use-events-explorer-document'
   import type { EventRow } from '../lib/event-log'
@@ -19,8 +19,8 @@
   import EventDocument from './event-document.vue'
 
   export interface DocumentPanelProps {
-    /** `pane` docks the document beside the log; `drawer` opens it over the page on a narrow screen. */
-    variant: 'pane' | 'drawer'
+    /** `pane` docks the document beside the log; `cover` lays it over the log inside a panel; `drawer` opens it over the page on a narrow screen. */
+    variant: 'pane' | 'cover' | 'drawer'
     /** The open event, or null while none is open. */
     event: EventRow | null
     /** Every field of the event, for the document-fields slot. */
@@ -53,15 +53,44 @@
     }): unknown
   }>()
 
+  const asideEl = useTemplateRef<HTMLElement>('asideEl')
+  let opener: HTMLElement | null = null
+
+  const close = (event: MouseEvent) => {
+    open.value = false
+    emit('close', event)
+  }
+
+  const onEscape = (event: KeyboardEvent) => {
+    if (props.variant !== 'cover' || event.defaultPrevented) return
+    event.preventDefault()
+    open.value = false
+  }
+
+  watch(open, async (isOpen) => {
+    if (props.variant !== 'cover') return
+    if (isOpen) opener = document.activeElement as HTMLElement | null
+    const inside = isOpen || asideEl.value?.contains(document.activeElement)
+    await nextTick()
+    if (inside) (isOpen ? asideEl.value : opener)?.focus({ preventScroll: true })
+  })
+
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
   <aside
-    v-if="variant === 'pane'"
+    v-if="variant === 'pane' || (variant === 'cover' && open)"
+    ref="asideEl"
+    tabindex="-1"
+    :data-cover="variant === 'cover' || null"
     :inert="collapsed"
     aria-labelledby="event-document-title"
-    class="flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)"
+    :class="[
+      'flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)',
+      'outline-none focus-ring-inset data-cover:absolute data-cover:inset-0 data-cover:z-10 data-cover:border-s-0'
+    ]"
+    @keydown.esc="onEscape"
   >
     <div
       class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-lg"
@@ -78,7 +107,7 @@
           variant="ghost"
           size="small"
           :aria-label="copy.closeDocumentAriaLabel"
-          @click="(event: MouseEvent) => emit('close', event)"
+          @click="close"
         />
       </Tooltip>
     </div>
@@ -105,7 +134,7 @@
     </div>
   </aside>
   <Drawer
-    v-else
+    v-else-if="variant === 'drawer'"
     v-model:open="open"
     size="large"
     side="end"
