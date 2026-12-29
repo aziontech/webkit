@@ -68,15 +68,14 @@
 
   const LINE_CLASS =
     'absolute inset-0 z-20 cursor-col-resize touch-none select-none pointer-coarse:start-auto pointer-coarse:w-2 ' +
-    "before:absolute before:inset-y-0 before:end-3 before:w-[2px] before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
-    'pointer-coarse:before:end-0 group-data-[row-end]/head:before:end-0 @max-sm/table:group-data-[narrow-row-end]/head:before:end-0 before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
+    "before:absolute before:inset-y-0 before:end-(--resize-overhang) before:w-[2px] before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
+    'pointer-coarse:before:end-0 before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
     'data-[resizing]:before:bg-(--ring-color) data-[state=open]:before:bg-(--ring-color)'
 
   const BUTTON_CLASS =
-    'absolute inset-y-0 -end-3 z-20 flex w-6 shrink-0 items-center justify-center bg-transparent text-(--text-muted) focus-ring-inset ' +
+    'absolute inset-y-0 -end-(--resize-overhang) z-20 flex w-[calc(var(--resize-overhang)+0.75rem)] shrink-0 items-center justify-center bg-transparent text-(--text-muted) focus-ring-inset ' +
     'pointer-coarse:static pointer-coarse:size-(--height-control-sm) pointer-coarse:rounded-(--shape-button) ' +
-    'group-data-[row-end]/head:end-0 group-data-[row-end]/head:pointer-fine:w-3 ' +
-    '@max-sm/table:group-data-[narrow-row-end]/head:end-0 @max-sm/table:group-data-[narrow-row-end]/head:pointer-fine:w-3 ' +
+    '[--resize-overhang:0.75rem] group-data-[row-end]/head:[--resize-overhang:0rem] @max-sm/table:group-data-[narrow-row-end]/head:[--resize-overhang:0rem] ' +
     ROW_END_CLASS
 
   const ICON_CLASS = 'relative hidden size-full items-center justify-center pointer-coarse:flex'

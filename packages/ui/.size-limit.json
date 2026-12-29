@@ -109,7 +109,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "80.1 KB",
+    "limit": "80.25 KB",
     "entryOnly": true
   },
   {
@@ -514,7 +514,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "144.05 KB",
+    "limit": "144.1 KB",
     "entryOnly": true
   },
   {
@@ -718,7 +718,7 @@
   {
     "name": "listing-index-section",
     "path": "src/components/section/listing-index-section/listing-index-section.vue",
-    "limit": "61.7 KB",
+    "limit": "61.75 KB",
     "entryOnly": true
   },
   {
@@ -780,7 +780,7 @@
   {
     "name": "listing-table-section",
     "path": "src/components/section/listing-table-section/listing-table-section.vue",
-    "limit": "36 KB",
+    "limit": "36.05 KB",
     "entryOnly": true
   },
   {
@@ -1902,7 +1902,7 @@
   {
     "name": "table",
     "path": "src/components/data/table/index.ts",
-    "limit": "17.15 KB",
+    "limit": "17.2 KB",
     "entryOnly": true
   },
   {
