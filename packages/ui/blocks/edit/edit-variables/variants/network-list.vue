@@ -41,7 +41,7 @@
     class="layout-column layout-boundary flex flex-col"
   >
     <PageHeader
-      title="Network lists"
+      title="Network Lists"
       description="Lists of addresses, ASNs or countries that firewall rules allow or refuse."
     >
       <template #actions>

@@ -27,7 +27,7 @@ Upload or remove the picture, which applies at once. Change the name, bio, time 
 
 ### /console/profile/security
 
-Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens.
+Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens Personal Tokens.
 
 ### /console/profile/notifications
 

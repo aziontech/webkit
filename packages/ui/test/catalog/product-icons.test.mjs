@@ -28,7 +28,7 @@ const plateProducts = [
 
 const platformScreens = new Set([
   'Environment',
-  'Personal tokens',
+  'Personal Tokens',
   'Security and access',
   'Teams and permissions'
 ])

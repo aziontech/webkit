@@ -96,3 +96,30 @@ test('the team permissions visual names its resources with their capitals', () =
       key
     )
 })
+
+const HALF_NAME = new RegExp(
+  `(['"\`>])(${resourceNames()
+    .filter((name) => name.includes(' '))
+    .map((name) => name[0] + name.slice(1).toLowerCase())
+    .join('|')})(?=['"\`<]| - )`,
+  'g'
+)
+const halfNames = (text) => [...text.matchAll(HALF_NAME)].map((match) => match[2])
+
+test('the name check fires on a title that drops a capital and leaves items alone', () => {
+  assert.deepEqual(halfNames(`title: 'Personal tokens'`), ['Personal tokens'])
+  assert.deepEqual(halfNames('title: `Custom pages - ${NAME}`'), ['Custom pages'])
+  assert.deepEqual(halfNames(`label: 'Personal Tokens', empty: 'No personal tokens yet'`), [])
+})
+
+test('a resource name keeps its capitals where it stands alone', () => {
+  const sources = [
+    ...files,
+    join(ROOT, 'apps/demos/src/routes/app.ts'),
+    join(ROOT, 'packages/ui/messages/en/console-mockup.json')
+  ]
+  const found = sources.flatMap((file) =>
+    halfNames(readFileSync(file, 'utf8')).map((name) => `${relative(ROOT, file)}: "${name}"`)
+  )
+  assert.deepEqual(found, [], `See ${RULE}`)
+})

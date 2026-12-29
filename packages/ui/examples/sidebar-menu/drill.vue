@@ -63,7 +63,7 @@
             </SidebarMenuGroup>
             <SidebarMenuGroup label="Access">
               <SidebarMenuItem
-                label="Personal tokens"
+                label="Personal Tokens"
                 href="/settings/tokens"
               />
               <SidebarMenuItem

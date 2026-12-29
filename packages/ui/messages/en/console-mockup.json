@@ -640,7 +640,7 @@
   "consoleMockup.ruleCount": "{count} rules",
   "consoleMockup.variables": "Variables",
   "consoleMockup.filterVariables": "Filter variables",
-  "consoleMockup.personalTokens": "Personal tokens",
+  "consoleMockup.personalTokens": "Personal Tokens",
   "consoleMockup.createPersonalToken": "Create personal token",
   "consoleMockup.expires": "Expires",
   "consoleMockup.expired": "Expired",

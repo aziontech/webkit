@@ -407,7 +407,7 @@ describe('shell/shell-console organization row', () => {
     expect(names.slice(0, 4)).toEqual([
       'Your profile',
       'Account settings',
-      'Personal tokens',
+      'Personal Tokens',
       expect.stringContaining('Acme Inc. · Storefront EU')
     ])
     const trigger = within(document.body).getByRole('menuitem', { name: /Acme Inc\./ })

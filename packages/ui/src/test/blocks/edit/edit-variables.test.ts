@@ -96,7 +96,7 @@ describe('variables#NetworkList', () => {
 describe('variables states open on what they name', () => {
   it.each([
     ['PasteEnv', PasteEnv, 'Variables'],
-    ['NetworkList', NetworkList, 'Network lists']
+    ['NetworkList', NetworkList, 'Network Lists']
   ])('%s renders inside its page with the drawer open', async (_, state, title) => {
     const view = render(state)
     expect(view.getByRole('heading', { level: 1, name: title })).toBeTruthy()

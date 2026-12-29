@@ -37,13 +37,13 @@ describe('state/state-create-unavailable', () => {
         title: 'Create network list',
         emptyTitle: "Network lists can't be created here yet",
         backHref: '/network-lists',
-        backLabel: 'Back to Network lists',
+        backLabel: 'Back to Network Lists',
         command: 'azion link'
       }
     })
     expect(view.getByRole('heading', { level: 1, name: 'Create network list' })).toBeTruthy()
     expect((view.getByLabelText('Via CLI command') as HTMLInputElement).value).toBe('azion link')
-    const back = view.getByRole('link', { name: /Back to Network lists/ })
+    const back = view.getByRole('link', { name: /Back to Network Lists/ })
     back.addEventListener('click', (event) => event.preventDefault())
     await fireEvent.click(back)
     expect(view.emitted<unknown[]>('back')?.[0][0]).toBeInstanceOf(MouseEvent)
@@ -71,14 +71,14 @@ describe('state/state-create-unavailable', () => {
           title: 'New network list',
           emptyTitle: "Network lists can't be made here",
           emptyDescription: 'Use the CLI instead.',
-          backLabel: 'Back to Network lists'
+          backLabel: 'Back to Network Lists'
         }
       }
     })
     expect(view.getByRole('heading', { level: 1, name: 'New network list' })).toBeTruthy()
     expect(view.getByRole('heading', { name: "Network lists can't be made here" })).toBeTruthy()
     expect(view.container.textContent).toContain('Use the CLI instead.')
-    expect(view.getByRole('link', { name: /Back to Network lists/ })).toBeTruthy()
+    expect(view.getByRole('link', { name: /Back to Network Lists/ })).toBeTruthy()
   })
 
   it('NoEndpoint says no surface can create it and draws no CLI row', async () => {

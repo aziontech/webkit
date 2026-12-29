@@ -710,7 +710,7 @@ export const consoleMockup = {
   ruleCount: '{count} rules',
   variables: 'Variables',
   filterVariables: 'Filter variables',
-  personalTokens: 'Personal tokens',
+  personalTokens: 'Personal Tokens',
   createPersonalToken: 'Create personal token',
   expires: 'Expires',
   expired: 'Expired',

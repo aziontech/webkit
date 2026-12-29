@@ -130,7 +130,7 @@ export const USER_PROFILE_COPY = {
   mfaOffDescription:
     "You'll sign in with your password alone, and anyone who learns it can get into your account.",
   mfaOffConfirm: 'Turn off',
-  personalTokens: 'Personal tokens',
+  personalTokens: 'Personal Tokens',
   tokensSummary: (count: number, client: string) =>
     `${count} active. Last used {time} from ${client}.`,
   manageTokens: 'Manage tokens',

@@ -19,7 +19,7 @@ export const CONSOLE_COPY = {
 
   profile: 'Your profile',
   accountSettings: 'Account settings',
-  personalTokens: 'Personal tokens',
+  personalTokens: 'Personal Tokens',
   theme: 'Theme',
   docs: 'Docs',
   logOut: 'Log out',

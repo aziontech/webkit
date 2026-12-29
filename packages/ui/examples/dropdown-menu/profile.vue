@@ -62,7 +62,7 @@
       />
       <DropdownMenu.Item
         value="tokens"
-        label="Personal tokens"
+        label="Personal Tokens"
       />
       <DropdownMenu.Item
         value="billing"
