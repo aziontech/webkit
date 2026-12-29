@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 
+  import { useHasListener } from '../../../../composables/use-has-listener'
   import type { TutorialPanelFlatStep, TutorialPanelTutorial } from '../injection-key'
   import { TutorialPanelInjectionKey } from '../injection-key'
   import {
@@ -28,6 +29,8 @@
     start: [event: Event, id: string]
     exit: [event: Event, id: string]
     complete: [event: Event, id: string]
+    /** The reader asked for the page of the current step from the panel. The app opens it. */
+    'open-step': [event: Event, step: TutorialPanelFlatStep]
   }>()
 
   /** Id of the running tutorial; null when none runs. Use with v-model:active-key; unbound, the provider keeps it locally. */
@@ -41,6 +44,7 @@
     default(): unknown
   }>()
 
+  const hasListener = useHasListener()
   const dismissed = ref(false)
   const focusRequest = ref(0)
   const hotspots = ref<Record<string, number>>({})
@@ -116,6 +120,13 @@
     if (currentStep.value > 0) move(currentStep.value - 1)
   }
 
+  const openStep = (event: Event) => {
+    const current = steps.value[currentStep.value]
+    if (!current) return
+    move(current.index)
+    emit('open-step', event, current)
+  }
+
   onMounted(() => {
     if (activeTutorial.value) claimOpenStepIfFree(ownerId)
   })
@@ -144,6 +155,8 @@
     goTo,
     next,
     previous,
+    openStep,
+    canOpenStep: () => hasListener('openStep'),
     dismiss: () => {
       dismissed.value = true
     },

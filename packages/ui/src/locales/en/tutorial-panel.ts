@@ -16,6 +16,7 @@ export const tutorialPanel = {
   taskCurrent: 'Current task',
   taskNotStarted: 'Not started',
   stepElsewhere: 'This step is on another page.',
+  stepOpen: 'Take me to this step',
   progress: '{complete} of {total} complete',
   hotspotLabel: 'Tutorial step: {title}',
   hotspotStepOf: 'Step {current} of {total}',

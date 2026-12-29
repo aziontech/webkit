@@ -3,11 +3,11 @@ name: tutorial-panel
 category: content
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: f8ef78721b5e73ed982f04ba0de3644e3ac96a25f599141cb440aba8d2f6bee5
+checksum: 89cc5f32335ebcea8cf84439147e3615ee54cbc91080a821dcc04b6ecc5d666d
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # TutorialPanel — Component Spec
@@ -59,7 +59,8 @@ own and not attached to the compound.
 - Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.
 - One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.
 - Place every `TutorialPanelHotspot` a tutorial names on the page that holds its control. While the current step's hotspot is not on the page, the panel shows the step's instructions with Previous and Next (Finish on the last step), and focus moves to the step there.
-- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` is the signal, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
+- A reader who opened another page in the middle of a tutorial comes back with Take me to this step: listen for `open-step` on the provider and open the page of the step it carries. Without a listener the panel does not show the button.
+- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` and `open-step` are the signals, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
 - Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.
 - Bind `v-model:activeKey` and `v-model:step` and persist them when a tutorial must survive a navigation.
 
@@ -148,7 +149,7 @@ not hold it reports its step as dismissed, so its popover is closed and its mark
 - `tutorial-panel-provider/tutorial-panel-provider.vue`: Holds the tutorials, the running tutorial (`v-model:activeKey`), the current step (`v-model:step`, flat across tasks), whether the reader dismissed the current step, and the hotspots on the page. Renders only its slot (no element).
   - Props: `tutorials?: TutorialPanelTutorial[]` (default `[]`).
   - Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished). Setting `activeKey` from one tutorial to another opens the new one at step 0 with its popover open, unless `step` changes with it; from `null`, `step` is kept, so a saved run resumes where it was.
-  - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id second.
+  - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step), `open-step` (`(event: Event, step: TutorialPanelFlatStep)`, on Take me to this step in the panel: the app opens the page that holds the step, and the step's popover takes focus when its hotspot arrives). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id (the step, for `open-step`) second.
   - Slot: `default`: the page, with the panel and every hotspot inside.
 
 - `tutorial-panel-hotspot/tutorial-panel-hotspot.vue`: **companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good. When several steps name the same `hotspotId`, their one marker shows the current step while the tutorial is on one of them, and the first of them otherwise.
@@ -161,7 +162,7 @@ not hold it reports its step as dismissed, so its popover is closed and its mark
   - Touch: a 24 px marker with a `before:` pseudo-element that extends the hit area to 40 px, 44 px on a coarse pointer; the root reserves `--spacing-xs` on the marker's outer side (`--spacing-sm` on a coarse pointer, and as much between the marker and its control, so the two hit areas never overlap) so a hotspot flush with a narrow row does not scroll the page sideways.
 
 - `parts/tutorial-panel-tasks.vue`: internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it changes), the ordered task `<ol>` and an actions row. Provides the task registry (`TutorialPanelTasksInjectionKey`, built on the shared `useItemRegistry`, so tasks number in document order) to its tasks. `data-testid` fallback `tutorial-panel-tasks`; the panel passes `<testId>__tutorial`. `data-completed` mirrors its `completed` prop.
-- `parts/tutorial-panel-step-row.vue`: internal, not exported: one step in a task. An `<li data-slot="tutorial-step">` with the title; `active` gives it `aria-current="step"` and `tabindex="-1"`; `elsewhere` (the current step's hotspot is not on the page) adds the instructions, `This step is on another page.` and Previous (not on the first step) and Next (Finish on the last), which call the provider's `previous` and `next`. `data-testid` fallback `tutorial-panel-step-row`; the panel passes `<testId>__step`, with inner parts `__elsewhere`, `__previous` and `__next`.
+- `parts/tutorial-panel-step-row.vue`: internal, not exported: one step in a task. An `<li data-slot="tutorial-step">` with the title; `active` gives it `aria-current="step"` and `tabindex="-1"`; `elsewhere` (the current step's hotspot is not on the page) adds the instructions, `This step is on another page.` and Previous (not on the first step) and Next (Finish on the last), which call the provider's `previous` and `next`; `openable` (the app listens for `open-step`) adds Take me to this step above them as the primary button, and Next becomes an outline button. `data-testid` fallback `tutorial-panel-step-row`; the panel passes `<testId>__step`, with inner parts `__elsewhere`, `__open`, `__previous` and `__next`.
 - `parts/tutorial-panel-task.vue`: internal, not exported: one task, a numbered marker, a title and its steps. An `<li>` that registers with the task list on mount (ordinal + `status`), `data-status` mirrors `status` (`pending` / `success`), the `active` task (boolean prop) carries `data-active` and `aria-current="step"`, and an `sr-only` status word (`Not started`, `Current task`, `Complete`). Throws outside the task list. `data-testid` fallback `tutorial-panel-task`.
 
 Exported types: `TutorialPanelTutorial` (`id`, `title`, `description?`, `completed?`, `tasks`), `TutorialPanelTaskData` (`title`, `steps`), `TutorialPanelStep` (`title`, `content`, `hotspotId`), `TutorialPanelHotspotSide`.
@@ -181,7 +182,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## Events
 
-_No events on the panel: every action goes through the provider, which emits `start`, `exit`, `complete`, `update:activeKey` and `update:step`._
+_No events on the panel: every action goes through the provider, which emits `start`, `exit`, `complete`, `open-step`, `update:activeKey` and `update:step`._
 
 ## Slots
 
@@ -195,7 +196,7 @@ _No events on the panel: every action goes through the provider, which emits `st
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`. The current step's row carries `aria-current="step"`.
-- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.` and the moves. The moves leave the panel as soon as the hotspot is on the page.
+- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.`, Take me to this step (when the app listens for `open-step`) and the moves. They leave the panel as soon as the hotspot is on the page.
 - `complete` shows a completion section (check icon, `Tutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
 
 ## Motion & Animations
@@ -239,7 +240,7 @@ _None._
 ## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: the composed `Button`s carry the standard ring; focus targets that are not controls (the list heading, the completion heading, the current step row) take `tabindex="-1"` and `outline-none` because they receive focus only programmatically.
-- Keyboard map: `Tab` moves through Start / Restart, Previous and Next of a step on another page, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel, where `Tab` reaches Previous and Next; when the step's hotspot reaches the page and focus is still on that row, focus moves on to the step's popover. A page that loads with a saved run never moves focus. Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
+- Keyboard map: `Tab` moves through Start / Restart, Take me to this step, Previous and Next of a step on another page, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel, where `Tab` reaches Take me to this step, Previous and Next; Take me to this step moves focus the same way; when the step's hotspot reaches the page and focus is still on that row, focus moves on to the step's popover. A page that loads with a saved run never moves focus. Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
 - ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title. Each list item's Start button is described by its tutorial's heading (`aria-describedby`), so repeated buttons are distinct. The task progress line is plain text; its changes are spoken through the page announcer `useAnnouncer`. The current step row carries `aria-current="step"`.
 - Contrast ≥4.5:1 on muted ink over `--bg-surface` in both themes.
 - Touch target: the composed `Button`s (small) meet 24 px; the panel adds no other control.
@@ -265,6 +266,7 @@ _None._
 | `tutorialPanel.taskCurrent`          | `Current task`                                                | —             |
 | `tutorialPanel.taskNotStarted`       | `Not started`                                                 | —             |
 | `tutorialPanel.stepElsewhere`        | `This step is on another page.`                               | —             |
+| `tutorialPanel.stepOpen`             | `Take me to this step`                                        | —             |
 | `tutorialPanel.progress`             | `{complete} of {total} complete`                              | —             |
 | `tutorialPanel.hotspotLabel`         | `Tutorial step: {title}`                                      | —             |
 | `tutorialPanel.hotspotStepOf`        | `Step {current} of {total}`                                   | —             |
@@ -299,7 +301,7 @@ _None._
 - Default: the example page: the panel beside a page with hotspots (one with `side="start"`); nothing opens until the reader selects Start.
 - Completed: the completion screen with the `completion` slot. Justified because the completion view is a different state of the provider, not a prop change of the panel.
 - Loading: `loading` only.
-- StepElsewhere: the current step's control is on another page; the panel holds the moves and the app opens the page from `v-model:step`. Justified because the state depends on what is on the page, not on a prop of the panel.
+- StepElsewhere: the current step's control is on another page; the panel holds Take me to this step and the moves, and the app opens the page from `open-step` and `v-model:step`. Justified because the state depends on what is on the page, not on a prop of the panel.
 
 ## Constraints — DO NOT
 

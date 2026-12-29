@@ -8,9 +8,15 @@ import DefaultExample from '../../../../examples/tutorial-panel/default.vue'
 import LoadingExample from '../../../../examples/tutorial-panel/loading.vue'
 import StepElsewhereExample from '../../../../examples/tutorial-panel/step-elsewhere.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import HelpPanel from '../help-panel/help-panel.vue'
 import { useTutorialPanelTasksContext } from './composables/use-tutorial-panel-tasks-context'
-import TutorialPanel, { TutorialPanelProvider, type TutorialPanelTutorial } from './index'
+import TutorialPanel, {
+  type TutorialPanelFlatStep,
+  TutorialPanelProvider,
+  type TutorialPanelTutorial
+} from './index'
 import TutorialPanelTask from './parts/tutorial-panel-task.vue'
 import TutorialPanelTasks from './parts/tutorial-panel-tasks.vue'
 import TutorialPanelHotspot from './tutorial-panel-hotspot/tutorial-panel-hotspot.vue'
@@ -442,6 +448,79 @@ describe('TutorialPanel', () => {
       expect(openStep()?.textContent).toContain('Read the log')
       expect(document.activeElement).toBe(openStep())
       expect(elsewhereOf(container)).toBeNull()
+    })
+
+    it('takes the reader to the step they left, and the step takes focus there', async () => {
+      const user = userEvent.setup()
+      const { container, getByRole, getByTestId, queryByRole } = render(StepElsewhereExample)
+      await tick()
+      const open = getByRole('button', { name: 'Take me to this step' })
+      expect(open.getAttribute('data-variant')).toBe('primary')
+      expect(getByTestId('tutorial-panel__step__next').getAttribute('data-variant')).toBe('outline')
+      open.focus()
+      await user.keyboard('{Enter}')
+      await tick()
+      expect(getByRole('heading', { level: 1 }).textContent).toContain('Deployments')
+      expect(openStep()?.textContent).toContain('Select Deploy on the Deployments page.')
+      expect(document.activeElement).toBe(openStep())
+      expect(queryByRole('button', { name: 'Take me to this step' })).toBeNull()
+      expect(elsewhereOf(container)).toBeNull()
+    })
+
+    it('waits on the step in the panel while its page loads', async () => {
+      const asked: [Event, TutorialPanelFlatStep][] = []
+      const Slow = defineComponent({
+        components: { TutorialPanel, TutorialPanelProvider, TutorialPanelHotspot },
+        props: { arrived: { type: Boolean, default: false } },
+        setup: () => ({
+          tutorials,
+          ask: (event: Event, step: TutorialPanelFlatStep) => void asked.push([event, step])
+        }),
+        template: `
+          <TutorialPanelProvider :tutorials="tutorials" active-key="first-site" :step="2" @open-step="ask">
+            <TutorialPanelHotspot v-if="arrived" hotspot-id="deploy"><button type="button">Deploy</button></TutorialPanelHotspot>
+            <TutorialPanel />
+          </TutorialPanelProvider>
+        `
+      })
+      const view = render(Slow)
+      await tick()
+      view.getByRole('button', { name: 'Take me to this step' }).click()
+      await tick()
+      expect(asked).toHaveLength(1)
+      expect(asked[0]?.[0]).toBeInstanceOf(Event)
+      expect(asked[0]?.[1]).toMatchObject({ index: 2, taskIndex: 1, hotspotId: 'deploy' })
+      expect(document.activeElement).toBe(rowOf(view.container))
+      await view.rerender({ arrived: true })
+      await tick()
+      expect(document.activeElement).toBe(openStep())
+    })
+
+    it.each([
+      ['pt-BR', 'Ir para esta etapa'],
+      ['es', 'Llévame a este paso']
+    ] as const)('says it in %s', async (locale, name) => {
+      const view = render({
+        components: { ConfigProvider, StepElsewhereExample },
+        setup: () => ({ locale, catalogs: LOCALES }),
+        template: `<ConfigProvider :locale="locale" :catalogs="catalogs"><StepElsewhereExample /></ConfigProvider>`
+      })
+      await tick()
+      expect(view.getByRole('button', { name })).toBeTruthy()
+    })
+
+    it('offers no button when the app does not open pages', async () => {
+      const view = render(Page, { props: { withDeploy: false } })
+      view.getByRole('button', { name: 'Start tutorial' }).click()
+      await tick()
+      ;(markers()[1] as HTMLElement).click()
+      await tick()
+      openStep()
+        ?.querySelector<HTMLElement>('[data-testid="tutorial-panel-hotspot__next"]')
+        ?.click()
+      await tick()
+      expect(elsewhereOf(view.container)).toBeTruthy()
+      expect(view.queryByRole('button', { name: 'Take me to this step' })).toBeNull()
     })
 
     it('moves focus from the panel to the step when its page arrives later', async () => {

@@ -46,9 +46,11 @@
   const step = ref(1)
   const page = ref('services')
 
-  watch(step, (index) => {
+  const openPageOf = (index) => {
     page.value = pageOfStep[index] ?? page.value
-  })
+  }
+
+  watch(step, openPageOf)
 </script>
 
 <template>
@@ -56,6 +58,7 @@
     v-model:active-key="active"
     v-model:step="step"
     :tutorials="tutorials"
+    @open-step="(event, target) => openPageOf(target.index)"
   >
     <div class="@container flex w-full flex-wrap items-start gap-(--spacing-lg)">
       <main class="flex min-w-0 flex-1 basis-(--container-xs) flex-col gap-(--spacing-md)">

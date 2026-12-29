@@ -67,6 +67,10 @@ export interface TutorialPanelContext {
   next: (event: Event) => void
   /** Moves to the previous step. */
   previous: () => void
+  /** Asks the app to open the page that holds the current step; the step takes focus when it arrives. */
+  openStep: (event: Event) => void
+  /** True when the app listens for `open-step`, so asking for a step's page leads somewhere. */
+  canOpenStep: () => boolean
   /** Closes the current step's popover; its hotspot stays and reopens it. */
   dismiss: () => void
   /** Records that a `Hotspot` with this id is on the page. */

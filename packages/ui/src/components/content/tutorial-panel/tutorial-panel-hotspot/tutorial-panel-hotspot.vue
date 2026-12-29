@@ -88,7 +88,7 @@
     return (
       !focused ||
       focused === document.body ||
-      focused.matches('[data-slot="tutorial-step"][aria-current="step"]')
+      focused.closest('[data-slot="tutorial-step"][aria-current="step"]') !== null
     )
   }
 

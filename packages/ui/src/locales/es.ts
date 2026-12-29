@@ -1762,6 +1762,7 @@ export const es: Messages = {
     taskCurrent: 'Tarea actual',
     taskNotStarted: 'Sin iniciar',
     stepElsewhere: 'Este paso está en otra página.',
+    stepOpen: 'Llévame a este paso',
     progress: '{complete} de {total} completadas',
     hotspotLabel: 'Paso del tutorial: {title}',
     hotspotStepOf: 'Paso {current} de {total}',

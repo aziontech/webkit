@@ -281,9 +281,11 @@
                 :elsewhere="elsewhere && stepIndex(taskIndex, local) === context.step.value"
                 :first="stepIndex(taskIndex, local) === 0"
                 :last="stepIndex(taskIndex, local) === context.steps.value.length - 1"
+                :openable="context.canOpenStep()"
                 :data-testid="`${testId}__step`"
                 @next="(event: Event) => context.next(event)"
                 @previous="context.previous()"
+                @open="(event: Event) => context.openStep(event)"
               />
             </ol>
           </TutorialPanelTask>

@@ -23,6 +23,8 @@
     first?: boolean
     /** The tutorial's last step; Next reads Finish. */
     last?: boolean
+    /** The app opens the page of a step; offers the button that asks for it. */
+    openable?: boolean
   }
 
   withDefaults(defineProps<Props>(), {
@@ -30,12 +32,14 @@
     active: false,
     elsewhere: false,
     first: false,
-    last: false
+    last: false,
+    openable: false
   })
 
   const emit = defineEmits<{
     next: [event: Event]
     previous: [event: Event]
+    open: [event: Event]
   }>()
 
   const attrs = useAttrs()
@@ -68,6 +72,18 @@
     >
       <p v-if="content">{{ content }}</p>
       <p>{{ t('tutorialPanel.stepElsewhere') }}</p>
+      <div
+        v-if="openable"
+        class="flex"
+      >
+        <Button
+          :label="t('tutorialPanel.stepOpen')"
+          variant="primary"
+          size="small"
+          :data-testid="`${testId}__open`"
+          @click="(event: Event) => emit('open', event)"
+        />
+      </div>
       <div class="flex flex-wrap items-center gap-(--spacing-xs)">
         <Button
           v-if="!first"
@@ -79,7 +95,7 @@
         />
         <Button
           :label="last ? t('tutorialPanel.hotspotFinish') : t('tutorialPanel.hotspotNext')"
-          variant="primary"
+          :variant="openable ? 'outline' : 'primary'"
           size="small"
           :data-testid="`${testId}__next`"
           @click="(event: Event) => emit('next', event)"
