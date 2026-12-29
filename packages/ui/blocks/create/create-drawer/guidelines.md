@@ -161,7 +161,7 @@ An environment added to `environments` is selected only after the user chose Cre
 The drawer never lists the items it creates: the list lives on the screen the drawer opens over, and the drawer only adds or edits one row of it. Pair it with the list block that holds the item:
 
 - A version child or a resource's item (a domain, an origin, a record, a variable): `view/view-table` on the tab, a flush `Card` with a `DataTable`. Its heading action opens this drawer (`mode="create"`); a row's menu holds Edit, which opens the same drawer with `default-values` set to the row and `mode="edit"`, and Delete, which asks in a `ConfirmDialog` that names the item and what deleting it does, commits with `Delete <object>` (Delete origin) and removes the row with a toast "<name> deleted.". After a save the app updates the list's rows and closes the drawer.
-- An ordered program of rules: `view/view-rule-list` with `edit/edit-rule-builder` as its drawer (the EditRule state of that block).
+- An ordered program of rules: `view/view-rule-list` with `edit/edit-rule-builder` as its drawer.
 
 The Origins page (`parts/origins-page.vue`) takes `default-origins`, and the Custom Pages page (`parts/custom-pages-page.vue`) takes `default-pages` and `default-connectors`: the items each list starts with. Empty, each list, and the function instance list, shows an `EmptyState` that says there is none yet.
 

@@ -104,11 +104,6 @@ const WITH_ALTERNATIVE = {
     `${C}/input/attribute-editor/parts/attribute-editor-row.vue`,
     '__move-up'
   ],
-  [`${B}/view/view-rule-list/composables/use-behavior-drag.ts`]: [
-    'Move behavior up and Move behavior down buttons',
-    `${B}/view/view-rule-list/parts/rule-behaviors-card.vue`,
-    '@click="onMove(bIdx, -1'
-  ],
   [`${C}/input/slider/slider.vue`]: [
     'a click on the track sets the value',
     `${C}/input/slider/slider.vue`,

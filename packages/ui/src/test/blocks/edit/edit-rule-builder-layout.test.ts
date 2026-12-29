@@ -78,4 +78,18 @@ describe('edit-rule-builder layout', () => {
       }
     }
   )
+
+  it.each([1280, 390])('keeps whole behavior names inside the drawer at %i px', async (width) => {
+    const panel = await opened('application', width, 'ltr')
+    const rows = [...panel.querySelectorAll<HTMLElement>('[aria-label="Behaviors"] [data-row]')]
+    expect(rows).toHaveLength(2)
+    for (const row of rows) {
+      expect(box(row).right).toBeLessThanOrEqual(width)
+      const type = row.querySelector<HTMLElement>('button[role="combobox"]')!
+      const cut = [type, ...type.querySelectorAll('*')].filter(
+        (el) => getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth
+      )
+      expect(cut).toEqual([])
+    }
+  })
 })

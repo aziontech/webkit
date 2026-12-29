@@ -26,7 +26,7 @@
 
   import { RULE_BUILDER_COPY, type RuleBuilderCopy } from './lib/rule-builder-copy'
   import { createCatalog, phaseOptions } from './lib/rule-catalog'
-  import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
+  import { createIds, criteriaErrorsOf, isValid, keepInPhase, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
   import RuleGeneral from './parts/rule-general.vue'
@@ -161,6 +161,10 @@
     defaultOpen?: boolean
     /** The phases a rule can run in; one phase shows it locked and an empty list hides the phase. Left out, an application's request and response. */
     phases?: RuleBuilderPhase[]
+    /** The phase a new rule starts in, one of `phases`, such as the phase whose Add rule was pressed. Left out, the first one. */
+    defaultPhase?: string
+    /** Whether the rule carries a status the user can switch; off drops the Status group, for an API with no active field. */
+    showStatus?: boolean
     /** The option lists for select arguments, variables and network lists. */
     sources?: RuleBuilderSources
     /** Shows the rule without editing: every field is locked, Save and Delete rule are gone and Cancel reads Close. */
@@ -180,6 +184,8 @@
     error: '',
     defaultOpen: false,
     phases: undefined,
+    defaultPhase: undefined,
+    showStatus: true,
     sources: () => ({}),
     readonly: false,
     trigger: true,
@@ -193,7 +199,10 @@
 
   const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
   const phases = computed(() => props.phases ?? phaseOptions(copy.value))
-  const firstPhase = () => phases.value[0]?.value ?? ''
+  const startPhase = () => {
+    const offered = phases.value.map(({ value }) => value)
+    return offered.find((value) => value === props.defaultPhase) ?? offered[0] ?? ''
+  }
   const open = defineModel<boolean>('open', { default: false })
   if (props.defaultOpen && !open.value) open.value = true
   const editing = computed(() => props.rule !== null)
@@ -204,7 +213,7 @@
   )
   const { newCondition, newBehavior, blankForm, formFor } = createIds(catalog)
 
-  const form = reactive(blankForm(firstPhase()))
+  const form = reactive(blankForm(startPhase()))
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
   const locked = computed(() => submitting.value || props.readonly)
@@ -224,14 +233,14 @@
   }
   const requestOpen = async (next: boolean) => {
     if (next) open.value = true
-    else if (await leaveGuard.confirmLeave()) open.value = false
+    else if (!submitting.value && (await leaveGuard.confirmLeave())) open.value = false
   }
 
   watch(
     open,
     (isOpen) => {
       if (!isOpen) return
-      Object.assign(form, formFor(props.rule, firstPhase()))
+      Object.assign(form, formFor(props.rule, startPhase()))
       leaveGuard.commit()
       submitted.value = false
       pending.value = false
@@ -249,19 +258,7 @@
   watch(
     () => form.phase,
     (phase) => {
-      form.behaviors.forEach((behavior, index) => {
-        if (!catalog.allowedIn(behavior.type, phase)) {
-          form.behaviors[index] = { ...newBehavior(phase), id: behavior.id }
-          return
-        }
-        catalog.fieldsOf(behavior).forEach(({ field, source }) => {
-          if (!source || !catalog.offers(source)) return
-          const stillOffered = catalog
-            .behaviorOptions(source, phase)
-            .some((option) => option.value === behavior[field])
-          if (!stillOffered) behavior[field] = ''
-        })
-      })
+      if (!editing.value) keepInPhase(form, phase, catalog, newBehavior)
     }
   )
   const formEl = ref<HTMLFormElement | null>(null)
@@ -328,6 +325,8 @@
     :open="open"
     size="large"
     side="end"
+    :dismissible="!submitting"
+    :closable="!submitting"
     @update:open="requestOpen"
   >
     <DrawerTrigger v-if="trigger">
@@ -415,6 +414,7 @@
             />
 
             <SettingsGroup
+              v-if="showStatus"
               :label="copy.statusLabel"
               :hint="copy.statusHint"
             >

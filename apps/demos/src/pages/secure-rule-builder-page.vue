@@ -23,6 +23,8 @@
   const rule = secureRuleForm(route.params.id)
   const missing = route.name === 'secure-rule-edit' && !rule
 
+  const startPhase = route.query.phase === 'response' ? 'response' : 'request'
+
   const open = ref(false)
   const saving = ref(false)
   const deleteOpen = ref(false)
@@ -65,6 +67,7 @@
       v-model:open="open"
       :rule="rule"
       :sources="sampleRuleSources"
+      :default-phase="startPhase"
       :loading="saving"
       :readonly="listRule?.locked"
       :trigger="false"

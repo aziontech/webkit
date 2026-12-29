@@ -39,9 +39,9 @@ A Then list run top to bottom, drawn by a second `AttributeEditor` in list mode 
 
 A behavior with more than one field (Set Rate Limit, Set WAF) keeps the first in the row and shows the others, each with its label, under it (the `row-details` slot of `AttributeEditor`, two to a row where they fit); a field shows only when another field asks for it: Maximum burst size goes away on requests per minute.
 
-### F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
+### F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (optional)
 
-A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with a `Switch`. The hint says an inactive rule keeps its place in the order and is skipped at runtime.
+A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with a `Switch`. The hint says an inactive rule keeps its place in the order and is skipped at runtime. `:show-status="false"` drops the group.
 
 ### G. Footer — `PanelFooter`, `Button`, `Alert` (required)
 
@@ -57,7 +57,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept.
+The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept: a behavior, or a picked record, the lists no longer hold shows its id.
 
 | Prop           | Type                      | What it does                                                                                                                                                                                                                                                                                                                                           |
 | -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -67,6 +67,8 @@ The block takes the rule it edits through props and emits the values on Save; it
 | `defaultOpen`  | `boolean`                 | The drawer starts open when `v-model:open` is not bound.                                                                                                                                                                                                                                                                                               |
 | `v-model:open` | `boolean`                 | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger.                                                                                                                                                                                                                                                        |
 | `phases`       | `RuleBuilderPhase[]`      | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. `value` is `request` or `response`: it picks the behaviors and variables the phase offers. Left out, Request and Response.                                                                                                                                  |
+| `defaultPhase` | `string`                  | The phase a new rule starts in, one of `phases`, such as the phase whose Add rule was pressed. Left out, the first one.                                                                                                                                                                                                                                |
+| `showStatus`   | `boolean`                 | Default `true`; `false` drops the Status group, for an API with no active field. Pass the same value as the list's own.                                                                                                                                                                                                                                |
 | `sources`      | `RuleBuilderSources`      | What the resource offers: `behaviors`, `variables` (each with the operators and values it takes), and the option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. An account list left out is empty; the variables left out are the ones of the Rules Engine. |
 | `readonly`     | `boolean`                 | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close.                                                                                                                                                                                                                                                    |
 | `trigger`      | `boolean`                 | Renders the Add rule or Edit rule trigger (default `true`).                                                                                                                                                                                                                                                                                            |
@@ -150,7 +152,8 @@ With no `loading` set during the `submit` handler the block treats the save as d
 - SaveError: `error` set; the danger `Alert` with the reason sits at the top of the drawer over the kept form, and Save retries. An `error` already set when the drawer mounts open shows at once; one left from an earlier save does not show when the drawer opens again.
 - Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
 - SinglePhase: a firewall rule. `phases` is empty, so no Phase section shows, and `FIREWALL_RULE_SOURCES` of `lib/firewall-rules-copy.ts` gives the behaviors and variables of a firewall: a condition on `${network}` picks one of the account's network lists, and Set Rate Limit and Set WAF show their fields.
-- In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
+- In a list: `view/view-rule-list` opens this drawer, for an application and for a firewall, without its trigger: `v-model:open` from a rule's name and from Add rule, `defaultPhase` from the phase whose Add rule was pressed. The page writes the saved rule back to its row; see Rule builder in that block's guidelines.
+- While saving (`loading`): the form locks, the drawer's close button leaves, and Escape, a click outside and Cancel do nothing until the save ends.
 
 ## Related
 

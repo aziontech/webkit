@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import RevocationListsNoMatch from '../../../../blocks/view/view-revocation-lists/variants/no-match.vue'
-import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import RuleListPreview from '../../../../blocks/view/view-rule-list/variants/preview.vue'
 
 afterEach(async () => {
@@ -19,36 +18,8 @@ const cutParts = (root: Element) =>
   [root, ...root.querySelectorAll('*')].filter(
     (el) => getComputedStyle(el).textOverflow === 'ellipsis' && cut(el)
   )
-const behaviorRows = () => [...document.querySelectorAll<HTMLElement>('[data-behavior-id]')]
 
 describe('view-rule-list layout', () => {
-  it('shows whole behavior names and values in the rule drawer', async () => {
-    await page.viewport(1280, 900)
-    render(EditRule)
-    await waitFor(() => expect(behaviorRows().length).toBe(2))
-    await waitFor(() => {
-      for (const row of behaviorRows()) {
-        const type = row.querySelector<HTMLElement>('[data-control="type"]')!
-        expect(cutParts(type)).toEqual([])
-        for (const input of row.querySelectorAll('input')) expect(cut(input)).toBe(false)
-        const width = row.getBoundingClientRect().width
-        expect(width).toBeGreaterThan(400)
-        expect(type.getBoundingClientRect().width).toBeCloseTo(width, 0)
-        expect(row.scrollWidth).toBeLessThanOrEqual(Math.ceil(width))
-      }
-    })
-  })
-
-  it('keeps each behavior inside the drawer on a phone', async () => {
-    await page.viewport(390, 844)
-    render(EditRule)
-    await waitFor(() => expect(behaviorRows().length).toBe(2))
-    for (const row of behaviorRows()) {
-      expect(row.getBoundingClientRect().right).toBeLessThanOrEqual(390)
-      expect(cutParts(row.querySelector('[data-control="type"]')!)).toEqual([])
-    }
-  })
-
   it('fits the Move header on a phone', async () => {
     await page.viewport(390, 844)
     const view = render(RuleListPreview)

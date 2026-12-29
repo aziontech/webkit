@@ -20,9 +20,7 @@ const EXEMPT = {
   'view/view-events-explorer/composables/use-saved-queries.ts': 'deletes with Undo in the toast',
   'view/view-file-browser/parts/upload-drawer.vue': 'files not sent yet',
   'view/view-query-editor/composables/use-query-editor-deletes.ts': 'selection keys, not rows',
-  'view/view-rule-list/composables/use-rule-behaviors.ts': 'rows of an unsaved form',
   'view/view-rule-list/composables/use-rule-list-reorder.ts': 'moves a rule in the draft order',
-  'view/view-rule-list/lib/rule-builder.ts': 'moves a row of an unsaved form',
   'view/view-rule-list/lib/rule-list.ts': 'moves a rule in the draft order'
 }
 

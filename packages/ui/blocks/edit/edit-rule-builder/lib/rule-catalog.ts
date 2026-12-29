@@ -130,7 +130,7 @@ const behaviorCatalog = (read: () => RuleBuilderSources, copy: () => RuleBuilder
     const first = offered.find(({ value }) => value === 'deliver') ?? offered[0]
     return startOf(first?.value ?? '')
   }
-  const labelOf = (value: string) => behaviorOf(value)?.label ?? ''
+  const labelOf = (value: string) => behaviorOf(value)?.label ?? value
   const endsRule = (value: string | undefined) => Boolean(value && behaviorOf(value)?.ends)
 
   return {

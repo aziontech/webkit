@@ -13,7 +13,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## When not to use
 
 - Records whose order does not matter: use `view/view-table`.
-- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name; for a firewall pass it the firewall's behaviors and variables (its SinglePhase variant).
+- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name; for a firewall pass it the firewall's behaviors and variables (its SinglePhase state). Never write a second rule form for this list.
 - Fewer than two rules that can move: show the list without the Order controls.
 
 ## Building blocks
@@ -52,15 +52,15 @@ Loading: triggers read Loading, the filter and Add rule are disabled and each `D
 
 Read-only (`readonly`): the rules of a version that cannot change (a version that serves traffic, or one locked by its parent). The header keeps Documentation, drops Add rule and shows a small `Tag` "Read-only" with a lock beside the title; an info `Alert` with the lock icon says why, from `readonlyReason` ("Version 4 serves production traffic, so its rules can't change. Create a new version to edit them."), or a generic line. The Position column shows the plain number, with no field, grip or Move menu; each name is plain text, not a link; each status is a `StatusIndicator` (Active or Inactive) instead of a `Switch`; an empty phase says "No request rules in this version" with no Add rule. Nothing can raise the save bar, `defaultEdits` is ignored and ⌘ S does nothing. The filter still narrows the list, with no reordering notice. Do not disable the controls instead: a page of disabled switches and grips reads as broken, while the tag and the notice say once, plainly, that the version cannot change.
 
-In a tab (`scrollable`): the list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it. Leaving the page, or closing the rule builder, with unsaved changes asks first in the shared leave dialog (`useLeaveGuard`): Keep editing, Discard, or Save where a save is possible.
+In a tab (`scrollable`): the list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it. Leaving the page with unsaved changes asks first in the shared leave dialog (`useLeaveGuard`): Keep editing, Discard, or Save where a save is possible.
 
-A rule's name is a `Button variant="link"` named "Edit <rule>" that emits `edit` with the event and the rule; the page opens `edit/edit-rule-builder` from it, as EditRule shows.
+A rule's name is a `Button variant="link"` named "Edit <rule>" that emits `edit` with the event and the rule; the page opens `edit/edit-rule-builder` from it (see Rule builder below).
 
 Each phase renders every rule, unpaged: paging an ordered list would hide the neighbours a move lands between. A phase is sized for the tens of rules people manage by hand; past about 200 rules, split them across phases or rule sets rather than paging one phase.
 
 ### H. Shortcut keycap — `Kbd` (optional)
 
-A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
+A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to review and save, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
 ### I. Scroll container — `ScrollArea` (optional)
 
@@ -104,30 +104,63 @@ The block is a page body by default and scrolls with the page. In a tab or a pan
 
 ### Rule builder
 
-`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It sends no request: Save validates (focus goes to the first invalid field), then emits `apply` with the event and the form. The app saves it and drives `saving`; the drawer closes itself when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. While `saving` is set the form locks, the close button leaves, and Cancel, Escape and the overlay do nothing. A `saveError` shows in a danger `Alert` at the top of the form and the drawer stays open with its values. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`.
+The list holds the order and the status of the rules, never their criteria and behaviors. The drawer that adds and edits one rule is the `edit/edit-rule-builder` block, for an application and for a firewall: add both blocks (`npx @aziontech/ui add view/view-rule-list edit/edit-rule-builder`) and render them side by side in the page.
 
-What the builder offers comes from `catalog` (`RuleBuilderCatalog` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `variables`, `phaseVariables`, `policies` and `optionSources` (the cache settings and services the other selects pick from). Left out, `RULE_CATALOG` from `lib/rule-catalog-copy.ts` gives the behaviors and the variables of the platform, with no policy, cache setting or service to pick; pass the whole catalog from the API before going live. The phase names and descriptions and the operator labels come from the copy catalog.
+- `edit` hands over the rule of the pressed name: load its criteria and behaviors, pass the whole rule as the builder's `rule` and open it with `v-model:open`.
+- `create` hands over the phase when Add rule was pressed in an empty phase: pass it as the builder's `default-phase`, with `rule` left at `null`.
+- The builder's `submit` carries the whole rule. Save it, then update `rules`: an edited rule changes its row, a new one lands last in its phase. Neither is an order change, so the `SaveBar` still counts only moves and switches, and an unsaved move stays.
+- The builder's `delete` asks for nothing: confirm it with `edit/edit-delete-dialog`, as the builder's guidelines say.
+- For a firewall pass the builder `:phases="[]"` and the firewall's behaviors and variables.
+- With `show-status` `false` on the list, pass the same to the builder, which then drops its Status group.
 
-The props and the event of `parts/rule-builder-drawer.vue`:
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { fetchRule, useRules, useSaveRule } from '@/api'
+  import RuleBuilder, { type RuleBuilderRule } from './edit-rule-builder.vue'
+  import ViewRuleList, { type RuleListPhase, type RuleListRule } from './view-rule-list.vue'
 
-| Prop         | Type                       | What it does                                                                                                                                                                              |
-| ------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`       | `boolean` (`v-model:open`) | The drawer is open. It closes itself after a successful save.                                                                                                                             |
-| `seed`       | `RuleSeed \| null`         | The rule being edited, or nothing for Add rule.                                                                                                                                           |
-| `newPhase`   | `RuleListPhase`            | The phase a new rule starts in.                                                                                                                                                           |
-| `saving`     | `boolean`                  | The save is in flight: the form locks, the drawer cannot be closed and Save spins.                                                                                                        |
-| `saveError`  | `string`                   | Why the save was refused, in a danger `Alert` at the top of the form.                                                                                                                     |
-| `catalog`    | `RuleBuilderCatalog`       | The behaviors, variables, policies, cache settings and services the form offers; left out, the behaviors and variables of `lib/rule-catalog-copy.ts` with nothing of the account to pick. |
-| `showStatus` | `boolean`                  | Default `true`; `false` drops the Status group with its switch. Pass the same value as the list's own.                                                                                    |
-| `labels`     | `Partial<RuleListCopy>`    | Copy that replaces the English defaults, key by key.                                                                                                                                      |
+  const { data: rules } = useRules()
+  const { run: saveRule, pending: saving, error: saveError } = useSaveRule()
 
-| Event   | Payload         | When                                 |
-| ------- | --------------- | ------------------------------------ |
-| `apply` | `(event, form)` | Save (or ⌘ Enter) with a valid form. |
+  const open = ref(false)
+  const id = ref<string>()
+  const rule = ref<RuleBuilderRule | null>(null)
+  const phase = ref<RuleListPhase>()
 
-The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two (`useRuleEditing(copy, rules, details)`, the details being each rule's criteria and behaviors by rule id); it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule (its criteria and behaviors are kept, so opening the rule again shows them), and passes its own `saving` to the list and the drawer.
+  const edit = async (_event: MouseEvent, row: RuleListRule) => {
+    rule.value = await fetchRule(row.id)
+    id.value = row.id
+    open.value = true
+  }
+  const create = (_event: MouseEvent, startIn?: RuleListPhase) => {
+    rule.value = null
+    id.value = undefined
+    phase.value = startIn
+    open.value = true
+  }
+  const submit = (_event: Event, values: RuleBuilderRule) => saveRule(id.value, values)
+</script>
 
-To go live, render the block from a page that owns the requests and pass what they return:
+<template>
+  <ViewRuleList
+    :rules="rules ?? []"
+    @edit="edit"
+    @create="create"
+  />
+  <RuleBuilder
+    v-model:open="open"
+    :rule="rule"
+    :default-phase="phase"
+    :loading="saving"
+    :error="saveError ? 'Rule not saved. Check your connection and save again.' : ''"
+    :trigger="false"
+    @submit="submit"
+  />
+</template>
+```
+
+To go live, the page also owns the requests of the list, and passes what they return:
 
 ```vue
 <script setup lang="ts">
@@ -176,8 +209,8 @@ open on Save again.
 
 - **No on and off.** When the app cannot turn a rule off, pass `show-status` as `false`: it drops the
   Status column and the switch, the sentence about turning a rule off and every status line of the
-  review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to the
-  rule builder drawer, which then drops its Status group.
+  review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to
+  `edit/edit-rule-builder`, which then drops its Status group.
 - **No locked rule.** Pass every rule with `locked: false`: nothing is pinned first and every rule moves;
   the Default rule still leads the request phase because it comes first in the list (NoStatus).
 - **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names the
@@ -207,7 +240,7 @@ open on Save again.
 - **Disabled reasons:** "The default rule runs first and stays first.", "Clear the filters to change the order rules run in.", "There is no other rule in this phase to move it past.", "Wait for the save to finish." (only while saving), "This list is read-only."
 - **Read-only:** the description is "Rules run top to bottom within each phase, so their order is their behavior." (a firewall: "Rules run top to bottom on every request this firewall sees, until one of them refuses it."); without a `readonlyReason` the notice says "This version is read-only. Its rules keep this order and status, and none can be added or edited."; an empty phase says "No request rules in this version" with "This version runs no rule on a request, and it can't change."
 - **Firewall:** the same strings without the phase, from `FIREWALL_RULE_LIST_COPY` in `lib/rule-list-copy.ts`: "No rules yet", "Protect login moved to position 2 of 5.", "Position of Protect login. Type a number from 1 to 5 to move it." `labels` still replaces any of them.
-- **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Deliver moved to position 1 of 2.", "Changes discarded. The rules are back in their saved order."
+- **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Changes discarded. The rules are back in their saved order."
 - **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
 - **Translate or reword through `labels`:** every string lives in `lib/rule-list-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
@@ -225,7 +258,6 @@ open on Save again.
 - The review dialog traps focus, returns it to Review changes on close, and is not dismissible while saving; the failure `Alert` is read when it appears.
 - Drop targets show a 2 px accent line and the dragged row fades; transitions respect reduced motion.
 - `⌘ S` (`Ctrl S` off Apple) opens Review changes while the rules have unsaved changes, the same as the `SaveBar`'s primary button, so the save still goes through the review; with no changes it does nothing. Review changes carries `aria-keyshortcuts` and a `Kbd` keycap.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the rule builder drawer from any field, the same as Save, and does nothing while saving; Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -237,7 +269,6 @@ open on Save again.
 - Empty: `subject="firewall"` and `rules` `[]`: one `EmptyState`, "No rules yet", fills the card.
 - Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Try again replaces the phases.
-- EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
 - In a tab or a panel of fixed height (any variant): `scrollable` inside a parent with a height; the list fills it and scrolls in its own `ScrollArea`, named Rules.
@@ -245,7 +276,7 @@ open on Save again.
 
 ## Related
 
-- `edit/edit-rule-builder`: the drawer that adds or edits one rule.
+- `edit/edit-rule-builder`: the drawer that adds or edits one rule, of an application or a firewall.
 - `view/view-table`: lists whose order does not matter.
 - `state/state-form-validation` (SectionRejected): the failed-save `Alert` pattern the review dialog follows.
 - `view/view-waf-tuning`: the WAF tuning list a firewall's WAF rule links to.

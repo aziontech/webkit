@@ -1,7 +1,7 @@
 ---
 type: fixed
 package: ui
-names: AttributeEditor, EditRuleBuilder, ViewRuleList
+names: AttributeEditor, EditRuleBuilder
 for: Apps that show rule criteria in groups.
 do: In your copy of a rule block, rename the label `addOrGroup` to `addAndGroup`.
 ---

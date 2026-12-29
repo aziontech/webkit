@@ -16,6 +16,7 @@ import RuleBuilderComposed from '../../../../blocks/edit/edit-rule-builder/varia
 import RuleBuilderReadonly from '../../../../blocks/edit/edit-rule-builder/variants/readonly.vue'
 import RuleBuilderSaveError from '../../../../blocks/edit/edit-rule-builder/variants/save-error.vue'
 import RuleBuilderSinglePhase from '../../../../blocks/edit/edit-rule-builder/variants/single-phase.vue'
+import { installLeaveGuard, type LeaveGuardHook } from '../../../composables/use-leave-guard'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -259,6 +260,84 @@ describe('edit-rule-builder data contract', () => {
     const [[event, rule]] = view.emitted('delete') as [[Event, RuleBuilderRule]]
     expect(event).toBeInstanceOf(Event)
     expect(rule).toEqual(given)
+  })
+})
+
+describe('edit-rule-builder opened from a list', () => {
+  const ruleIn = (phase: string, ...types: string[]): RuleBuilderRule => ({
+    ...sampleRule,
+    phase,
+    behaviors: types.map((type) => ({ type }))
+  })
+  const opened = async () => {
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    return dialog() as HTMLElement
+  }
+
+  it('starts a new rule in the phase it is given, and in the first one when it is not offered', async () => {
+    const view = render(EditRuleBuilder, { props: { open: true, defaultPhase: 'response' } })
+    const chosen = (name: RegExp) =>
+      waitFor(() => within(dialog()!).getByRole('radio', { name, checked: true }))
+    await chosen(/Response phase/)
+    view.unmount()
+    render(EditRuleBuilder, { props: { open: true, defaultPhase: 'later' } })
+    await chosen(/Request phase/)
+  })
+
+  it('drops the Status group when the rules carry no status', async () => {
+    const view = render(EditRuleBuilder, { props: { rule: sampleRule, open: true } })
+    const panel = await opened()
+    expect(within(panel).getByRole('switch', { name: 'Active' })).toBeTruthy()
+    await view.rerender({ showStatus: false })
+    expect(within(panel).queryByRole('switch', { name: 'Active' })).toBeNull()
+    expect(panel.textContent).not.toContain('Status')
+  })
+
+  it('stays open on Escape, with no Close, while the app saves', async () => {
+    const view = render(EditRuleBuilder, {
+      props: { rule: sampleRule, open: true, loading: true }
+    })
+    const panel = await opened()
+    await fireEvent.keyDown(panel, { key: 'Escape' })
+    expect(within(panel).queryByRole('button', { name: 'Close' })).toBeNull()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(view.emitted('update:open')).toBeUndefined()
+    await view.rerender({ loading: false, error: 'The rule name is taken.' })
+    await waitFor(() => expect(panel.textContent).toContain('The rule name is taken.'))
+    await fireEvent.keyDown(panel, { key: 'Escape' })
+    await waitFor(() => expect(view.emitted('update:open')).toEqual([[false]]))
+  })
+
+  it('keeps the behaviors of a response rule opened after a request rule, even one outside the catalog', async () => {
+    const view = render(EditRuleBuilder, {
+      props: { rule: ruleIn('request', 'deliver'), open: true }
+    })
+    await opened()
+    await view.rerender({ open: false })
+    await view.rerender({ open: true, rule: ruleIn('response', 'bypass-cache', 'custom-step') })
+    await waitFor(() => expect(dialog()?.textContent).toContain('custom-step'))
+    await fireEvent.click(buttonIn(dialog()!, 'Save'))
+    const [[, values]] = view.emitted('submit') as [[Event, RuleBuilderRule]]
+    expect(values.behaviors.map(({ type }) => type)).toEqual(['bypass-cache', 'custom-step'])
+  })
+
+  it('blocks a guarded route change while the drawer is open and edited', async () => {
+    const hooks: LeaveGuardHook[] = []
+    const uninstall = installLeaveGuard({ beforeEach: (hook: LeaveGuardHook) => hooks.push(hook) })
+    try {
+      const view = render(EditRuleBuilder, { props: { rule: sampleRule, open: true } })
+      const panel = await opened()
+      const name = panel.querySelector('#rule-name') as HTMLInputElement
+      await fireEvent.update(name, 'Block crawlers')
+      const leaving = hooks[0]!({ path: '/applications/1/rules' }, { path: '/applications' })
+      await waitFor(() => expect(buttonIn(document, 'Keep editing')).toBeDefined())
+      await fireEvent.click(buttonIn(document, 'Keep editing'))
+      expect(await leaving).toBe(false)
+      expect(name.value).toBe('Block crawlers')
+      expect(view.emitted('update:open')).toBeUndefined()
+    } finally {
+      uninstall()
+    }
   })
 })
 

@@ -2,7 +2,7 @@
   import { ref } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import RuleList, { type RuleListRule } from '../blocks/view-rule-list.vue'
+  import RuleList, { type RuleListPhase, type RuleListRule } from '../blocks/view-rule-list.vue'
   import { commitSecureRules, secureRules } from '../lib/secure-rules'
 
   const router = useRouter()
@@ -29,6 +29,9 @@
     }, 900)
   }
 
+  const onCreate = (_event: MouseEvent, phase?: RuleListPhase) =>
+    router.push({ path: '/console/secure/rules/new', query: { phase } })
+
   const onEdit = (_event: MouseEvent, rule: RuleListRule) =>
     router.push(`/console/secure/rules/${encodeURIComponent(rule.id)}/edit`)
 </script>
@@ -38,7 +41,7 @@
     :rules="secureRules"
     :loading="loading"
     :saving="saving"
-    @create="router.push('/console/secure/rules/new')"
+    @create="onCreate"
     @edit="onEdit"
     @retry="refresh"
     @save="onSave"

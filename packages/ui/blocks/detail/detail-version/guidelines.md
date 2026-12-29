@@ -12,7 +12,7 @@ One version of a resource, opened from its Versions tab, to change a draft and s
 
 - The overview of the resource itself, its domains and deployments: use `detail/detail-resource`.
 - An unversioned resource whose settings save in place: use `edit/edit-resource` or `settings/settings-form`.
-- The Rules Engine tab content: use `edit/edit-rule-builder`.
+- The Rules Engine tab content: use `view/view-rule-list`, which opens `edit/edit-rule-builder`.
 - Deploying from a list without opening a version: use `create/create-deploy-drawer`.
 
 ## Building blocks
@@ -309,7 +309,7 @@ a `rulesNote` that says so; Revert still asks for confirmation.
 ## Related
 
 - `detail/detail-resource`: its Versions tab lists the versions opened here.
-- `edit/edit-rule-builder`: the content of the Rules Engine tab.
+- `view/view-rule-list` with `edit/edit-rule-builder`: the content of the Rules Engine tab.
 - `view/view-file-browser`: the full storage page the Source tab embeds.
 - `edit/edit-resource`: the CacheSettings rows the Cache Settings drawer reuses.
 - `create/create-drawer`: the add and edit drawers of the list tabs.

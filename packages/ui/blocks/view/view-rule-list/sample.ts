@@ -1,5 +1,3 @@
-import type { CatalogPolicy, RuleBuilderCatalog, RuleDetails } from './lib/rule-builder'
-import { RULE_CATALOG } from './lib/rule-catalog-copy'
 import type { RuleListRule } from './view-rule-list.vue'
 
 export const sampleApplicationRules: RuleListRule[] = [
@@ -141,73 +139,3 @@ export const sampleFirewallRules: RuleListRule[] = [
     locked: false
   }
 ]
-
-export const samplePolicies: CatalogPolicy[] = [
-  { value: '4021884', label: 'auth-check', scope: 'request' },
-  { value: '4021885', label: 'rate-limit', scope: 'request' },
-  { value: '4021886', label: 'geo-routing', scope: 'request' },
-  { value: '4021887', label: 'ab-test-split', scope: 'request' },
-  { value: '4021890', label: 'security-headers', scope: 'any' }
-]
-
-export const sampleOptionSources = {
-  'cache-settings': [
-    { value: 'cs-default', label: 'Default Cache' },
-    { value: 'cs-static', label: 'Static Assets' }
-  ],
-  services: [
-    { value: '7710021', label: 'api-primary' },
-    { value: '7710022', label: 'static-assets' },
-    { value: '7710023', label: 'api-failover' },
-    { value: '7710024', label: 'uploads' },
-    { value: '7710025', label: 'live-events' },
-    { value: '7710026', label: 'legacy-cms' },
-    { value: '7710027', label: 'docs-static' }
-  ]
-}
-
-export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
-  're-docs': {
-    criteria: [
-      {
-        conditions: [
-          { join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' },
-          { join: 'or', variable: '${uri}', operator: 'starts-with', argument: '/documentation/' }
-        ]
-      },
-      {
-        conditions: [
-          { join: null, variable: '${request_method}', operator: 'is-equal', argument: 'GET' }
-        ]
-      }
-    ],
-    behaviors: [
-      { type: 'rewrite-request', target: '/documentation${uri}' },
-      { type: 'set-cache-policy', cacheId: 'cs-static' }
-    ]
-  },
-  're-www': {
-    criteria: [
-      {
-        conditions: [
-          { join: null, variable: '${host}', operator: 'is-equal', argument: 'www.example.com' }
-        ]
-      }
-    ],
-    behaviors: [{ type: 'redirect-301', target: 'https://example.com${uri}' }]
-  },
-  're-cache-bypass': {
-    criteria: [
-      {
-        conditions: [{ join: null, variable: '${uri}', operator: 'starts-with', argument: '/api/' }]
-      }
-    ],
-    behaviors: [{ type: 'add-response-header', target: 'Cache-Control: no-store' }]
-  }
-}
-
-export const sampleRuleCatalog: RuleBuilderCatalog = {
-  ...RULE_CATALOG,
-  policies: samplePolicies,
-  optionSources: sampleOptionSources
-}
