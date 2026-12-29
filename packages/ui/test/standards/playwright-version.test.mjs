@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +28,7 @@ const TEXT = /\.(md|mdx|ya?ml|json|mjs|cjs|js|ts|sh|txt)$/
 const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
   .split('\n')
   .filter((file) => file && TEXT.test(file) && !HISTORY.some((pattern) => pattern.test(file)))
+  .filter((file) => existsSync(join(ROOT, file)))
 const read = (file) => readFileSync(join(ROOT, file), 'utf8')
 const imageRefs = (text) =>
   [...text.matchAll(/mcr\.microsoft\.com\/playwright:([\w.-]+)(@sha256:[0-9a-f]+)?/g)].map((m) => ({
