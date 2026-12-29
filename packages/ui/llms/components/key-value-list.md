@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/key-value-list.json
 
 # Key Value List
 
-> Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows. A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyButton` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces.
+> Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows. A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyText` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces.
 
 - Import (dot notation): `import KeyValueList from '@aziontech/ui/key-value-list'`
 - Root only (tree-shakeable): `import KeyValueListRoot from '@aziontech/ui/key-value-list-root'`
@@ -26,7 +26,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 ```vue
 <script setup>
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import Hint from '@aziontech/ui/hint'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -39,10 +39,11 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
   >
     <KeyValueList.Group label="General">
       <KeyValueList.Item label="Workload ID">
-        <span>1752167890</span>
-        <CopyButton
+        <CopyText
           value="1752167890"
           aria-label="Copy workload ID"
+          size="small"
+          :bordered="false"
         />
       </KeyValueList.Item>
       <KeyValueList.Item label="Status">
@@ -107,7 +108,7 @@ Tree-shaking alternative: the standalone root plus each sub-component from its o
 }
 ```
 
-A value composed of other components (a `CopyButton`) and the `info` slot stay Vue. `DocMarkdown` and the scene registry load the list and its parts as async chunks.
+A value composed of other components (a `CopyText`) and the `info` slot stay Vue. `DocMarkdown` and the scene registry load the list and its parts as async chunks.
 
 ## When to use
 
@@ -134,7 +135,7 @@ A value composed of other components (a `CopyButton`) and the `info` slot stay V
 - Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.
 - Do not mix bare Items and Groups at the same level; pick one shape per instance.
 - Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible "Not set". Do not type your own "-", "N/A" or "None".
-- Put a `CopyButton` after an ID or key, never in place of the visible value.
+- Show an ID, a key or an address people copy as a `CopyText`, never a copy button in place of the visible value and never text with a `CopyButton` placed by hand.
 - Use the `info` slot for a short `Hint` that explains the key; long explanations belong in the page, not in a tooltip.
 - Drive `loading` from the data request so the labels stay in place and only the values shimmer.
 
@@ -148,7 +149,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - [table](table.md): many subjects, one row each; KeyValueList describes one subject.
 - [card](card.md): the surface a KeyValueList usually sits in; KeyValueList brings no surface of its own.
-- [copy-button](copy-button.md): the trailing copy affordance for IDs and keys inside a value.
+- [copy-text](copy-text.md): an ID, a key or an address with its copy button inside a value (`bordered` off for a fact, the box for a value to paste elsewhere).
 - [status-indicator](status-indicator.md), `tag`: status and category values.
 - `table-cell-link`: a value that opens another page or resource (a domain, a linked resource, an ID): `var(--text-default)` with no underline at rest, underlined on hover only, never the link colour, led by the muted glyph of its resource type (`icon`), with its own tooltip and the external-link glyph for an absolute address. Never a blue `Link` or a `Button variant="link"` as a value.
 - [link](link.md): a standalone call to action beside the list (View all, Open in Deployments), never a value.

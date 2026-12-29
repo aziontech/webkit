@@ -122,7 +122,7 @@ The frame is static apart from its resize handles.
   - the **corner handle** at the bottom-right writes both at once. Pointer drags use pointer capture. A width drag moves the right edge under the pointer (the frame is centered, so the width changes by twice the pointer's travel) and is clamped to `minWidth` and the container width; a height drag follows the pointer's travel divided by the current scale and is clamped to `minHeight`…`maxHeight`. The keyboard reaches up to `maxWidth` / `maxHeight`. While any handle is dragged the root sets `data-resizing` and the content ignores the pointer.
 - **Size readout.** While any handle is dragged or focused, the chrome shows the viewport size (`768 × 1024`) at its trailing end; it is hidden otherwise.
 - **Scaled.** The root sets `data-scaled` while the viewport is scaled below 1.
-- **Address.** Rendered only when `address` is non-empty, centered in the chrome as a compact, fully rounded pill up to `--container-xs` wide and exactly as tall as the small copy button (28px), which sits flush at its trailing end, never overlapping the window dots or the readout. The pill is filled with the skeleton placeholder fill (static: no sweep) and edged with a muted hairline. Its text is set in the monospace code label and centered in the space left of the copy button; long addresses truncate in the middle: a leading part ellipsizes and the last 12 characters always stay visible.
+- **Address.** Rendered only when `address` is non-empty, centered in the chrome as a compact, fully rounded pill up to `--container-xs` wide and exactly as tall as the small copy button (28px), which sits flush at its trailing end, never overlapping the window dots or the readout. The pill is filled with the skeleton placeholder fill (static: no sweep) and edged with a muted hairline. Its text is set in the monospace code label and centered in the space left of the copy button and stays on one line: a long address scrolls sideways inside the pill, under a fade on the edge that hides more, while the copy button stays still (the `CopyTextValue` part of CopyText).
 - **Copy.** The address bar's trailing end composes the package's `CopyButton` (`variant="ghost"`, `size="small"`) with `value` = the full `address`; its copied feedback is the `CopyButton`'s own.
 - **Test ids.** Root fallback `browser-frame` (consumer override wins); `${testId}__address`, `${testId}__viewport` (the `iframe`), `${testId}__copy`, `${testId}__width-handle`, `${testId}__height-handle`, `${testId}__corner-handle`.
 - **Composable.** The document mirroring and teleport target live in a co-located lifecycle composable, `composables/use-frame-document.ts`, that disconnects every observer on scope dispose.
@@ -139,7 +139,7 @@ The frame is static apart from its resize handles.
 - ARIA:
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;
-  - the corner handle, the window dots, the address text and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the copy button stays reachable, named by `copyAriaLabel`;
+  - the corner handle, the window dots and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the address reads as text and the copy button stays reachable, named by `copyAriaLabel`; an address longer than the pill is one more tab stop, a `group` named by the address, that the arrow keys scroll;
   - the `iframe` carries `title` from `ariaLabel` → `address` → `Preview`.
 
 ## Right-to-left
@@ -173,6 +173,6 @@ File: `examples/browser-frame/breakpoints.vue`
 
 #### Long address
 
-Use when the address is a long URL in a narrow column, such as a deep documentation page. The leading part ellipsizes and the last 12 characters always stay visible.
+Use when the address is a long URL in a narrow column, such as a deep documentation page. The address stays on one line and scrolls sideways inside the pill; the copy button stays still.
 
 File: `examples/browser-frame/long-address.vue`

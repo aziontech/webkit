@@ -2239,7 +2239,7 @@ Descriptions, groups and keywords: foundations/icons.md.
 - Surface: app
 - Source: `blocks/account/account-activity-history/account-activity-history.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-activity-history")`
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, CopyButton, DataTable, `DataTablePagination`, DateRangePicker, EmptyState, IconButton, ListState, PageHeader, PropertyFilter, ScrollArea, Table, `TableCellCategory`, `TableCellTime`, Tag, Timeline, Tooltip, `use-collection`, `use-locale`, `utils/csv`, `utils/resource-error`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, CopyButton, CopyText, DataTable, `DataTablePagination`, DateRangePicker, EmptyState, IconButton, ListState, PageHeader, PropertyFilter, ScrollArea, Table, `TableCellCategory`, `TableCellTime`, Tag, Timeline, Tooltip, `use-collection`, `use-locale`, `utils/csv`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3455,7 +3455,7 @@ On the block page: [blocks/account/account-usage.md](blocks/account/account-usag
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, `janeDoeAvatar`, Avatar, Button, Card, ConfirmDialog, ContributionGraph, CopyButton, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, LanguageSelect, ListState, PageTabs, PasswordInput, PasswordRequirements, PasswordRequirements, PhoneInput, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatTile, StatTileGroup, StatusIndicator, Switch, `TableCellLink`, Tabs, Tag, Textarea, ThemePicker, Timeline, Timestamp, ToggleGroup, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, `janeDoeAvatar`, Avatar, Button, Card, ConfirmDialog, ContributionGraph, CopyText, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, LanguageSelect, ListState, PageTabs, PasswordInput, PasswordRequirements, PasswordRequirements, PhoneInput, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatTile, StatTileGroup, StatusIndicator, Switch, `TableCellLink`, Tabs, Tag, Textarea, ThemePicker, Timeline, Timestamp, ToggleGroup, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3501,7 +3501,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 ## Do
 
 - Keep the avatar small and the facts short: one line under the name.
-- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID with a `CopyButton`, and the sign-in summary in the card below it.
+- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID in a `CopyText`, and the sign-in summary in the card below it.
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
@@ -4097,7 +4097,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
 - MCP: `get_block("auth/auth-sign-in")`
-- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-content-height`, `use-entry-focus`, `use-locale`
+- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, CopyText, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-content-height`, `use-entry-focus`, `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4232,7 +4232,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
   - `rate-limited`, a 429: a warning with Try again, credentials kept.
 - Locked: `error="locked"`: a danger notice that says how to unlock the account, no Try again, credentials kept.
 - In flight (no variant): `loading` on any step, the in-flight lock above.
-- MfaSetup: three numbered steps: a `QrCode` of the `otpauth://` URI from `account` and `setupKey` (issuer, account, secret), the setup key with its `CopyButton`, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; after `loading`, the `error` cases of MfaCode. On `verified` the app passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so MfaCode's recovery path always has codes. The card decides nothing on its own.
+- MfaSetup: three numbered steps: a `QrCode` of the `otpauth://` URI from `account` and `setupKey` (issuer, account, secret), the setup key in a `CopyText` that copies it without its spaces, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; after `loading`, the `error` cases of MfaCode. On `verified` the app passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so MfaCode's recovery path always has codes. The card decides nothing on its own.
 - MfaCode: the challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`); Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with anot…
 - OauthConsent: fed by `client`, `account` and `scopes`: the app (square `Avatar` with its initials), the account in an outlined `Item`, the redirect URL as a link and where to revoke (`authorizedAppsHref` links the Authorized apps page; pass it only when the app has that route; empty, the page is named in plain text), then Deny / Allow. Allow emits `allow` `(event, scopes)`, Deny `deny` `(event)`; with `loading` the pressed answer spins. The app records `result` (`allowed` a `success` notice, `denied` an `info` one) or sets `error`, a danger notice whose Try again resends the answer.
 - DeviceAuthorization: fed by `request`, `account` and `scopes`: the code (`WDJB-MJHT`), the request details in a split `KeyValueList`, the account and the two scopes, then Cancel / Confirm (`cancel`, `confirm` `(event, code)`). `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4 that emits `verify` `(event, code)`, with `error` `rejected` and `unreachable` as in MfaCode; a check that ends without an error returns to the confirm step with the `request` the app passes back. `result`: `connected` reports `success`, `canceled` `info`.
@@ -6849,7 +6849,7 @@ On the block page: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/das
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, `janeDoeAvatar`, `alexMorganAvatar`, Avatar, Button, Card, ConfigProvider, CopyButton, Countdown, DataTable, DropdownMenu, EmptyState, Field, IconButton, Kbd, KeyValueList, MessageThread, PageHeader, PriorityTag, Rating, Skeleton, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Alert, `janeDoeAvatar`, `alexMorganAvatar`, Avatar, Button, Card, ConfigProvider, CopyText, Countdown, DataTable, DropdownMenu, EmptyState, Field, IconButton, Kbd, KeyValueList, MessageThread, PageHeader, PriorityTag, Rating, Skeleton, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Tooltip, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
 ## Asked as
@@ -6876,7 +6876,7 @@ The page a support agent opens to learn who is asking: how to reach the customer
 - A. Page heading — `PageHeader`, `Avatar`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip`
 - B. Fixed clock — `ConfigProvider`
 - C. States — `Skeleton`, `Alert`
-- D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
+- D. Details — `Card`, `KeyValueList`, `CopyText`, `TableCellLink`, `Tag`
 - E. Satisfaction — `Card`, `Rating`
 - F. Sections — `Tabs`
 - G. Tickets — `DataTable`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
@@ -7529,7 +7529,7 @@ On the block page: [blocks/detail/detail-get-started.md](blocks/detail/detail-ge
 - Surface: app
 - Source: `blocks/detail/detail-invocations/detail-invocations.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-invocations")`
-- Components: Alert, Button, Card, CopyButton, DropdownMenu, EmptyState, FlowDiagram, IconButton, `LogViewerContent`, LogViewer, PageHeader, Skeleton, StatusIndicator, Subheader, `TableCellLink`, Tooltip, Trace, `use-locale`
+- Components: Alert, Button, Card, CopyText, DropdownMenu, EmptyState, FlowDiagram, IconButton, `LogViewerContent`, LogViewer, PageHeader, Skeleton, StatusIndicator, Subheader, `TableCellLink`, Tooltip, Trace, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`
 
 ## Asked as
@@ -7555,7 +7555,7 @@ The page a user opens to understand one run of a function: did it work, how long
 ## Building blocks
 
 - A. Page heading — `PageHeader` (required)
-- B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyButton`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
+- B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyText`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
 - C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 - D. Trace — `Trace` (required)
 - E. Logs — `Subheader`, `StatusIndicator`, `LogViewer`, `LogViewerContent` (required)
@@ -7595,7 +7595,7 @@ On the block page: [blocks/detail/detail-invocations.md](blocks/detail/detail-in
 ## Accessibility
 
 - The body renders no landmark of its own; the Request path, Trace and Logs are sections named by their headings.
-- The invocation ID and the request each have a `CopyButton` with an `aria-label` that names what is copied.
+- The invocation ID and the request are each a `CopyText` with an `aria-label` that names what is copied.
 - Status uses `StatusIndicator` with words, never color alone; decorative glyphs are `aria-hidden`.
 - The request path node facts are a description list; each jump `IconButton` has an `aria-label` and a matching `Tooltip`.
 - The trace is the `Trace` grid, named "Trace of <id>", operable with the keyboard; selecting from the path moves its selection, and the scroll respects `prefers-reduced-motion`.
@@ -7725,7 +7725,7 @@ On the block page: [blocks/detail/detail-production-checklist.md](blocks/detail/
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
+- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, CopyText, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -8107,7 +8107,7 @@ On the block page: [blocks/detail/detail-ticket.md](blocks/detail/detail-ticket.
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `placeholderAvatar4`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileSize, IconButton, Input, Item, Kbd, Link, ListState, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusCode, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Toast, Tooltip, `use-announcer`, `use-bottom-bar-inset`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-reference-labels`, `use-shortcuts`, `utils/focus-invalid`, `utils/resource-error`
+- Components: Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `placeholderAvatar4`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileSize, IconButton, Input, Item, Kbd, Link, ListState, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusCode, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Toast, Tooltip, `use-announcer`, `use-bottom-bar-inset`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-reference-labels`, `use-shortcuts`, `utils/focus-invalid`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -8375,7 +8375,7 @@ On the block page: [blocks/edit/edit-delete-dialog.md](blocks/edit/edit-delete-d
 - Surface: app
 - Source: `blocks/edit/edit-function/edit-function.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-function")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, CopyButton, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, `LogViewerContent`, LogViewer, PageTabs, RadioGroup, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, SaveBar, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Tabs, Toast, ToggleGroup, Trace, `use-enter-from`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, CopyText, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, `LogViewerContent`, LogViewer, PageTabs, RadioGroup, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, SaveBar, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Tabs, Toast, ToggleGroup, Trace, `use-enter-from`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-form`
 
 ## Asked as
@@ -9625,7 +9625,7 @@ On the block page: [blocks/settings/settings-canned-responses.md](blocks/setting
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: Alert, Button, Card, ConfirmDialog, CopyButton, Field, Input, Item, Kbd, LanguageSelect, Link, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, ThemePicker, Toast, `use-color-mode`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
+- Components: Alert, Button, Card, ConfirmDialog, CopyText, Field, Input, Item, Kbd, LanguageSelect, Link, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, ThemePicker, Toast, `use-color-mode`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -10473,7 +10473,7 @@ On the block page: [blocks/state/state-create-unavailable.md](blocks/state/state
 - Surface: edge
 - Source: `blocks/state/state-edge-error-page/state-edge-error-page.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-edge-error-page")`
-- Components: Brand, Button, CopyButton, FlowDiagram, KeyValueList, StatusCode, Timestamp
+- Components: Brand, Button, CopyText, FlowDiagram, KeyValueList, StatusCode, Timestamp
 - Skills: `azion-ui-errors`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -10508,7 +10508,7 @@ Words: the docs say **Azion's infrastructure**; the page itself says just **Azio
 - A. Status line — `StatusCode`
 - B. Request path — `FlowDiagram`
 - C. Next steps — `Button`
-- D. Request details — `KeyValueList`, `CopyButton`, `Timestamp`
+- D. Request details — `KeyValueList`, `CopyText`, `Timestamp`
 - E. Footer — `Brand`
 
 What each part takes: [blocks/state/state-edge-error-page.md](blocks/state/state-edge-error-page.md).
@@ -10581,7 +10581,7 @@ On the block page: [blocks/state/state-edge-error-page.md](blocks/state/state-ed
 - Surface: app
 - Source: `blocks/state/state-error-page/state-error-page.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-error-page")`
-- Components: Button, CopyButton, EmptyState, StatusCode, Timestamp
+- Components: Button, CopyText, EmptyState, StatusCode, Timestamp
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -10621,7 +10621,7 @@ The block is a page body: render it in the default slot of `ConsoleLayout` (`she
 - A. Code — `StatusCode`
 - B. Message — `EmptyState`
 - C. Actions — `Button`
-- D. Reference line — `CopyButton`, `Timestamp`
+- D. Reference line — `CopyText`, `Timestamp`
 
 What each part takes: [blocks/state/state-error-page.md](blocks/state/state-error-page.md).
 
@@ -13410,7 +13410,7 @@ Next to a value the person pastes elsewhere, such as a URL: `variant="ghost"` at
 </template>
 ```
 
-6 more example(s) in [components/copy-button.md](components/copy-button.md).
+5 more example(s) in [components/copy-button.md](components/copy-button.md).
 
 ---
 
@@ -20603,7 +20603,7 @@ The frame is static apart from its resize handles.
 - ARIA:
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;
-  - the corner handle, the window dots, the address text and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the copy button stays reachable, named by `copyAriaLabel`;
+  - the corner handle, the window dots and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the address reads as text and the copy button stays reachable, named by `copyAriaLabel`; an address longer than the pill is one more tab stop, a `group` named by the address, that the arrow keys scroll;
   - the `iframe` carries `title` from `ariaLabel` → `address` → `Preview`.
 
 ## Examples
@@ -20943,7 +20943,7 @@ Use to show a console screen, such as the workloads list, in a panel the host si
 
 # Copy Text
 
-> CopyText shows one code value (a CSS custom property, a utility class, a CNAME, a key ID, a one-line command) in monospace inside a quiet bordered box, with an always-visible `CopyButton` at its inline end that copies the value. It composes `CopyButton` for the clipboard write, the copied confirmation, the live announcement and the manual-copy fallback, so it re-implements none of them.
+> CopyText shows one code value (a CSS custom property, a utility class, a CNAME, a key ID, a one-line command) in monospace on one line inside a quiet bordered box, with an always-visible `CopyButton` still at its inline end that copies the value. A value longer than the box scrolls sideways inside it.
 
 - Import: `import CopyText from '@aziontech/ui/copy-text'`
 - Category: content · Surface: app · Structure: monolithic
@@ -20951,13 +20951,16 @@ Use to show a console screen, such as the workloads list, in a panel the host si
 ## When to use
 
 - Show a short code value the reader will paste elsewhere, next to its label: a design token (`--spacing-2xl`), a class (`p-(--spacing-2xl)`), a CNAME, an API key ID, a one-line CLI command.
+- With `bordered` off, a fact in a details list or a value inside a line of text: the value takes the type around it.
 - Token tables, key/value rows, setup steps and cards outside a data table.
 
 ## Do
 
 - Pass the exact text in `value`; CopyText shows and copies the same string.
-- Keep values to one line. A long value truncates in the middle: the start ends in an ellipsis and its last characters (up to 12, a third of the value at most) stay visible, so `acme-store-pr…example.com` still shows how the value ends. The full value stays in the `title`, in the accessible name of the copy button and in the clipboard.
-- Set `wrapLines` where the reader must see the whole value to choose it (an asset name, an import path in a reference list), so it wraps instead of losing its middle.
+- The value never wraps and is never cut with an ellipsis: what does not fit scrolls sideways, under a fade on the edge that hides more. One click or long press on the value selects all of it.
+- Values stacked in one form or drawer fill the same column (`w-full`; `KeyValueList` does it for a boxed value), so the boxes and their copy buttons line up.
+- Keep the box for a value to paste elsewhere (a form, a drawer, setup steps, a reference). Turn `bordered` off for a fact beside other facts.
+- Set `copyValue` when the text shown is grouped for reading (`JBSW Y3DP`) and the clipboard needs it without the spaces.
 - Pass `ariaLabel` when the value alone does not say what it is (`Copy CNAME`); the default reads `Copy {value}`.
 - Listen to `copy` for analytics or a toast; it fires only after the clipboard write succeeds.
 - Use `size="small"` in dense tables and lists.
@@ -20980,8 +20983,10 @@ Use to show a console screen, such as the workloads list, in a panel the host si
 | --- | --- | --- | --- |
 | `value` | `string` |  | **Required.** The code value shown and copied to the clipboard. |
 | `ariaLabel` | `string` | `''` | Accessible name of the copy button. Empty uses the locale catalog (`Copy {value}`). |
-| `size` | `'small' \| 'medium'` | `'medium'` | Size token; sets the code typography and the size of the copy button (28 px or 32 px). |
-| `wrapLines` | `boolean` | `false` | Wraps a long value onto more lines, breaking anywhere, instead of truncating it in the middle. |
+| `copiedLabel` | `string` | `''` | Accessible name of the copy button while the copied state shows. Empty uses the locale catalog (`Copied`). |
+| `copyValue` | `string` | `''` | Text the copy button copies, when it differs from the text shown (a key grouped in fours); defaults to `value`. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token; sets the code typography and the height of the box and its copy button (28 px or 32 px). |
+| `bordered` | `boolean` | `true` | Draws the box. Turn off for a fact or a line of text: the value takes the type around it and the copy button its own border. |
 
 ## Events
 
@@ -20993,7 +20998,8 @@ Use to show a console screen, such as the workloads list, in a panel the host si
 
 - Visual states: `idle`, `copied` (owned by the composed `CopyButton`: check glyph, tooltip and polite announcement for 2 s), `focus-visible` on the copy button.
 - `data-size` mirrors `size` on the root.
-- `data-wrap` is present while `wrapLines` is on; the copy button then stays level with the first line.
+- `data-bordered` is present while the box is drawn.
+- The value carries `data-overflow-start` and `data-overflow-end` while text is hidden past that edge.
 - The composed `CopyButton` carries `data-state` (`idle` | `copied`).
 - Clipboard blocked: the composed `CopyButton` opens its manual-copy popover; CopyText adds nothing.
 - Empty `value`: the box renders empty and the copy click is a no-op (CopyButton ignores an empty value).
@@ -21002,8 +21008,9 @@ Use to show a console screen, such as the workloads list, in a panel the host si
 ## Accessibility
 
 - Pattern: static text plus a native `button` (WAI-ARIA APG Button pattern, provided by `CopyButton`).
+- A value that does not fit is a second tab stop, before the button: a `group` named by the value, `tabindex="0"`, with an inset focus ring, that the left and right arrow keys scroll.
 - Keyboard map: `Tab` focuses the copy button; `Enter` / `Space` copies; `Esc` closes the manual-copy popover when the clipboard is blocked (owned by `CopyButton`).
-- ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even when the visible text truncates); `Copied` replaces it for 2 s and is announced through CopyButton (`useAnnouncer`).
+- ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even while part of the text is hidden); `Copied` replaces it for 2 s and is announced through CopyButton (`useAnnouncer`).
 - Attributes: consumer `class`, `id` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
 
 ## Examples
@@ -22203,7 +22210,7 @@ Use the default `combined` keycap to show one shortcut in a single cap, such as 
 
 # Key Value List
 
-> Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows. A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyButton` or `StatusIndicator`.
+> Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows. A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyText` or `StatusIndicator`.
 
 - Import (dot notation): `import KeyValueList from '@aziontech/ui/key-value-list'`
 - Root only (tree-shakeable): `import KeyValueListRoot from '@aziontech/ui/key-value-list-root'`
@@ -22227,7 +22234,7 @@ Use the default `combined` keycap to show one shortcut in a single cap, such as 
 - Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.
 - Do not mix bare Items and Groups at the same level; pick one shape per instance.
 - Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible "Not set". Do not type your own "-", "N/A" or "None".
-- Put a `CopyButton` after an ID or key, never in place of the visible value.
+- Show an ID, a key or an address people copy as a `CopyText`, never a copy button in place of the visible value and never text with a `CopyButton` placed by hand.
 - Use the `info` slot for a short `Hint` that explains the key; long explanations belong in the page, not in a tooltip.
 - Drive `loading` from the data request so the labels stay in place and only the values shimmer.
 
@@ -22240,7 +22247,7 @@ Use the default `combined` keycap to show one shortcut in a single cap, such as 
 
 ## Related
 
-`table`, `card`, `copy-button`, `status-indicator`, `tag`, `table-cell-link`, `link`, `hint`, `skeleton`.
+`table`, `card`, `copy-text`, `status-indicator`, `tag`, `table-cell-link`, `link`, `hint`, `skeleton`.
 
 ## Props
 
@@ -22313,7 +22320,7 @@ Use the default `stacked` list for the facts band of a resource detail page: an 
 
 ```vue
 <script setup>
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -22322,11 +22329,11 @@ Use the default `stacked` list for the facts band of a resource detail page: an 
 <template>
   <KeyValueList aria-label="Workload details">
     <KeyValueList.Item label="Workload ID">
-      <span>1752167890</span>
-      <CopyButton
+      <CopyText
         value="1752167890"
         aria-label="Copy workload ID"
         size="small"
+        :bordered="false"
       />
     </KeyValueList.Item>
     <KeyValueList.Item label="Status">
@@ -23126,7 +23133,7 @@ Use for a ticket or task that should be handled soon, ahead of routine work: `pr
 ## When to use
 
 - A phone has to pick up a value the screen shows: an authenticator `otpauth://` URI, a pairing link, a short download URL.
-- Next to a typed alternative: the same value (or its secret) as text with a `CopyButton`, for people who cannot scan.
+- Next to a typed alternative: the same value (or its secret) in a `CopyText` (`copyValue` when the secret shows grouped), for people who cannot scan.
 
 ## Do
 
@@ -23136,13 +23143,13 @@ Use for a ticket or task that should be handled soon, ahead of routine work: `pr
 
 ## When not to use
 
-- The value is only for reading or copying on the same device: show it as text with `CopyButton`.
+- The value is only for reading or copying on the same device: show it in a `CopyText`.
 - A brand or partner logo: use `Brand` or the partner's asset.
 - A long payload (over a few hundred characters): link to it; a dense code is hard to scan from a screen.
 
 ## Related
 
-`copy-button`, `otp-input`.
+`copy-text`, `otp-input`.
 
 ## Props
 
@@ -23173,7 +23180,7 @@ Use to hand a link or a secret to a phone, such as adding an account to an authe
 
 ```vue
 <script setup>
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import QrCode from '@aziontech/ui/qr-code'
 
   const account = 'jane.doe@example.com'
@@ -23189,19 +23196,13 @@ Use to hand a link or a secret to a phone, such as adding an account to an authe
     />
     <div class="flex flex-col gap-(--spacing-2xs)">
       <p class="text-label-sm text-(--text-default)">Can't scan the code?</p>
-      <div class="flex items-center gap-(--spacing-xs)">
-        <code
-          class="text-label-code-sm text-(--text-default)"
-          dir="ltr"
-          >{{ secret.match(/.{1,4}/g).join(' ') }}</code
-        >
-        <CopyButton
-          :value="secret"
-          aria-label="Copy setup key"
-          copied-label="Setup key copied"
-          size="small"
-        />
-      </div>
+      <CopyText
+        :value="secret.match(/.{1,4}/g).join(' ')"
+        :copy-value="secret"
+        aria-label="Copy setup key"
+        copied-label="Setup key copied"
+        size="small"
+      />
     </div>
   </div>
 </template>
@@ -26138,8 +26139,9 @@ Use it when a person picks rows in a table and needs actions for the picked set.
   - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see `data-table`), and a composed table that sets `movable` answers the three events itself.
   - `checkbox` and `action` head cells never draw a grip.
   - On a coarse pointer the grip is hidden (the drag is a mouse gesture; a touch screen reorders through the app's column controls).
-  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the handle menu (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is an invisible strip on the edge that shows when it takes focus; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area.
-  - `resizing` and `resizeHandler` are internal plumbing DataTable passes to its own head cells; they are not part of the composition API (a composed table resizes nothing).
+  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the handle menu (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is an invisible strip on the edge that shows when it takes focus; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area. `resizeStop` (default `true`) puts that button in the Tab order; `Arrow Left` / `Arrow Right` (they swap under `rtl`), `Home` and `End` on it move focus to the width button of the next shown column, as its `tableHeadCell.resizeHint` description says.
+  - A header is named by its label alone (`aria-labelledby`), never by the grip, sort or width buttons inside it; an `aria-label` or `aria-labelledby` of the consumer wins.
+  - `resizing`, `resizeHandler` and `resizeStop` are internal plumbing DataTable passes to its own head cells; they are not part of the composition API (a composed table resizes nothing).
 - `table-cell/table-cell.vue`: `td`, min height 48px.
   - Props `type?: 'default' | 'checkbox' | 'action'`, `align?: 'start' | 'center' | 'end'`, `grow?: 1 | 2 | 3`, `principal?: boolean` (defaults the weight to `grow: 2` when `grow` is unset: the principal/emphasized column), `frozen?: 'start' | 'end'`, `clickable?: boolean` (underlines the cell text), `divided?: boolean` (default `false`; draws a `var(--border-default)` line on the cell's end edge, never on the last cell of the row; `data-divided`; set it on every cell of a column and on its head cell to rule the column).
   - Cell text stays on one line and truncates, unless the root sets `wrapLines`.

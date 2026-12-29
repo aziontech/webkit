@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "A command or agent prompt with a copy button, under hero or section copy (\"npm create azion\", \"Ask your agent to …\"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command; both wrap between words (`npm create azion@latest` breaks at its spaces, never inside a token), and only a single token wider than the whole field breaks inside it.",
+ "purpose": "A command or agent prompt with a copy button, under hero or section copy (\"npm create azion\", \"Ask your agent to …\"). Both are a read-only block. With `shell` a decorative `$` prompt leads the command, which keeps one line and scrolls sideways when it does not fit, with the copy button still at the end (the `CopyTextValue` part of CopyText). A prompt (`shell` off) is prose: it wraps between words, so the reader sees every word they copy.",
  "setup": null,
  "useWhen": [
   "Use CopyCommandSection for a one-line command or agent prompt with a copy button on a marketing page.",
@@ -21,6 +21,7 @@
  ],
  "related": [
   "`CopyButton`: the part.",
+  "`CopyText`: a value to copy inside a page, a card or a form; the command uses its one-line scroller.",
   "`CliTerminalSection`: a full terminal session."
  ],
  "bestPractices": [

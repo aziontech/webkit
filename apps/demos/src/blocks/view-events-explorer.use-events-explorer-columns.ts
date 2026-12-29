@@ -66,7 +66,15 @@ export function useEventsExplorerColumns(
   }
 
   const columns = computed<TableColumn[]>(() => [
-    { id: 'detail', header: '', width: 52, minWidth: 52, align: 'center', hideable: false },
+    {
+      id: 'detail',
+      header: '',
+      width: 52,
+      minWidth: 52,
+      align: 'center',
+      hideable: false,
+      resizable: false
+    },
     ...(compactLog.value
       ? coreFields.value.filter((field) => field.id === 'message').map(toColumn)
       : coreFields.value.map(toColumn)),

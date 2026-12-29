@@ -1927,11 +1927,19 @@
       "type": "string",
       "maxLength": 300
      },
+     "copiedLabel": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "copyValue": {
+      "type": "string",
+      "maxLength": 300
+     },
      "size": {
       "type": "string",
       "enum": ["small","medium"]
      },
-     "wrapLines": {
+     "bordered": {
       "type": "boolean"
      }
     },

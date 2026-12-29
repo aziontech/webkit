@@ -176,11 +176,3 @@ File: `examples/copy-button/disabled-reason.vue`
 Use when the value is a link to a section, such as a heading anchor: `icon="az az-link"` replaces the copy glyph. The check glyph still confirms a copy.
 
 File: `examples/copy-button/with-link-icon.vue`
-
-### Compositions
-
-#### Beside value
-
-A value with its copy action in a key-value row or a table cell: the value in the code body style, then a `small` CopyButton named after what it copies.
-
-File: `examples/copy-button/beside-value.vue`

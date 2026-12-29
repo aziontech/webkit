@@ -18,11 +18,11 @@ A `CodeEditor` with `fill` and `pad-line-numbers` takes the pane: zero-padded li
 
 ### D. Test run — `ResizableRoot`, `ResizablePane` (optional)
 
-Variant TestRun only: it renders the block and fills its `editor-actions` and `code-panel` slots, adding `ResizableHandle`, `StatusIndicator`, `CopyButton`, `KeyValueList`, `Trace`, `LogViewer` and `LogViewerContent` to the page.
+Variant TestRun only: it renders the block and fills its `editor-actions` and `code-panel` slots, adding `ResizableHandle`, `StatusIndicator`, `CopyText`, `KeyValueList`, `Trace`, `LogViewer` and `LogViewerContent` to the page.
 
 In TestRun the Code document becomes a vertical `ResizableRoot`: the editor is the flexible pane, and the Test run pane under it has a `basis`, a minimum and a maximum height and collapses past its minimum, so the editor can take the whole height back. The pane scrolls on its own and reads top to bottom like `detail/detail-invocations`. Below `md` the split is dropped: the handle hides, the editor keeps 60% of the screen height and the pane takes its full content height, so the editor and the whole result read in one scroll instead of a pane the user must find a scroll in:
 
-1. The heading Test run, a `StatusIndicator` (Completed, or Running with its loading dot), the run ID in code type with a `CopyButton`.
+1. The heading Test run, a `StatusIndicator` (Completed, or Running with its loading dot), the run ID in code type in a `CopyText`.
 2. The request that triggered the run and one line on its outcome (the status code and what happened).
 3. A four-column `KeyValueList` of Started, Duration, Data center and Memory, in skeletons while the run is in flight.
 4. Trace: one sentence on how to read it, then the `Trace` waterfall bound with `v-model:selected-key`, so the selected span's details (service, start, duration, share, attributes) open under it. While running, a status line says the trace appears when the run finishes.

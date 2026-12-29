@@ -573,6 +573,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/plates.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/console-mockup/registry.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/copy-text/copy-text.vue";
+@source "../node_modules/@aziontech/ui/src/components/content/copy-text/parts/copy-text-value.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/countdown/countdown.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/countdown/lib/countdown-phrase.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/currency-amount/currency-amount.vue";

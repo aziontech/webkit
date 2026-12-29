@@ -36,11 +36,11 @@ json_url: https://design.azion.run/components/qr-code.json
 ## When to use
 
 - A phone has to pick up a value the screen shows: an authenticator `otpauth://` URI, a pairing link, a short download URL.
-- Next to a typed alternative: the same value (or its secret) as text with a `CopyButton`, for people who cannot scan.
+- Next to a typed alternative: the same value (or its secret) in a `CopyText` (`copyValue` when the secret shows grouped), for people who cannot scan.
 
 ## When not to use
 
-- The value is only for reading or copying on the same device: show it as text with `CopyButton`.
+- The value is only for reading or copying on the same device: show it in a `CopyText`.
 - A brand or partner logo: use `Brand` or the partner's asset.
 - A long payload (over a few hundred characters): link to it; a dense code is hard to scan from a screen.
 
@@ -58,7 +58,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Related
 
-- [copy-button](copy-button.md): the typed alternative beside the code.
+- [copy-text](copy-text.md): the typed alternative beside the code.
 - [otp-input](otp-input.md): the 6-digit code the app shows after the scan.
 
 ## API

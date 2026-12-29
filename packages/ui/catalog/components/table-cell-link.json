@@ -40,7 +40,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Adds a copy button right after the name and its count."
+   "doc": "Adds a copy button right after the name and its count. In a fact (`<dd>`) the name then keeps one line and scrolls sideways when it does not fit."
   },
   {
    "name": "copyValue",

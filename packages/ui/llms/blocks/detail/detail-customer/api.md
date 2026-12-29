@@ -16,9 +16,9 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Could not load this customer" with Try again in place of the details and tabs.
 
-### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
+### D. Details — `Card`, `KeyValueList`, `CopyText`, `TableCellLink`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the preview opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each a small `CopyText`, Local time (the time where the customer is, then the zone), Language, Organization (a `TableCellLink` to the organization's tickets with `destination` Tickets, so it reads as text and underlines on hover like every value that opens something; plain text without a link: the preview opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 

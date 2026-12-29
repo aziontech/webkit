@@ -1,6 +1,6 @@
 ---
 title: "Copy Text"
-description: "CopyText shows one code value in monospace inside a quiet bordered box, with an always-visible `CopyButton` at its inline end that copies the value."
+description: "CopyText shows one code value in monospace on one line inside a quiet bordered box, with an always-visible `CopyButton` still at its inline end that copies the value."
 import: "@aziontech/ui/copy-text"
 structure: monolithic
 stability: ga
@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/copy-text.json
 
 # Copy Text
 
-> CopyText shows one code value (a CSS custom property, a utility class, a CNAME, a key ID, a one-line command) in monospace inside a quiet bordered box, with an always-visible `CopyButton` at its inline end that copies the value. It composes `CopyButton` for the clipboard write, the copied confirmation, the live announcement and the manual-copy fallback, so it re-implements none of them. Unlike `CopyButton` (icon only, no visible value) and `TableCellId` (an identifier laid out for a table cell), CopyText is the inline "show this value and let me copy it" pattern for prose, key/value lists, token tables and cards.
+> CopyText shows one code value (a CSS custom property, a utility class, a CNAME, a key ID, a one-line command) in monospace on one line inside a quiet bordered box, with an always-visible `CopyButton` still at its inline end that copies the value. A value longer than the box scrolls sideways inside it. It composes `CopyButton` for the clipboard write, the copied confirmation, the live announcement and the manual-copy fallback, so it re-implements none of them. Unlike `CopyButton` (icon only, no visible value) and `TableCellId` (an identifier laid out for a table cell), CopyText is the inline "show this value and let me copy it" pattern for prose, key/value lists, token tables and cards.
 
 - Import: `import CopyText from '@aziontech/ui/copy-text'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -33,6 +33,7 @@ json_url: https://design.azion.run/components/copy-text.json
 ## When to use
 
 - Show a short code value the reader will paste elsewhere, next to its label: a design token (`--spacing-2xl`), a class (`p-(--spacing-2xl)`), a CNAME, an API key ID, a one-line CLI command.
+- With `bordered` off, a fact in a details list or a value inside a line of text: the value takes the type around it.
 - Token tables, key/value rows, setup steps and cards outside a data table.
 
 ## When not to use
@@ -46,8 +47,10 @@ json_url: https://design.azion.run/components/copy-text.json
 ## Do
 
 - Pass the exact text in `value`; CopyText shows and copies the same string.
-- Keep values to one line. A long value truncates in the middle: the start ends in an ellipsis and its last characters (up to 12, a third of the value at most) stay visible, so `acme-store-pr…example.com` still shows how the value ends. The full value stays in the `title`, in the accessible name of the copy button and in the clipboard.
-- Set `wrapLines` where the reader must see the whole value to choose it (an asset name, an import path in a reference list), so it wraps instead of losing its middle.
+- The value never wraps and is never cut with an ellipsis: what does not fit scrolls sideways, under a fade on the edge that hides more. One click or long press on the value selects all of it.
+- Values stacked in one form or drawer fill the same column (`w-full`; `KeyValueList` does it for a boxed value), so the boxes and their copy buttons line up.
+- Keep the box for a value to paste elsewhere (a form, a drawer, setup steps, a reference). Turn `bordered` off for a fact beside other facts.
+- Set `copyValue` when the text shown is grouped for reading (`JBSW Y3DP`) and the clipboard needs it without the spaces.
 - Pass `ariaLabel` when the value alone does not say what it is (`Copy CNAME`); the default reads `Copy {value}`.
 - Listen to `copy` for analytics or a toast; it fires only after the clipboard write succeeds.
 - Use `size="small"` in dense tables and lists.
@@ -67,8 +70,10 @@ json_url: https://design.azion.run/components/copy-text.json
 | --- | --- | --- | --- |
 | `value` | `string` |  | **Required.** The code value shown and copied to the clipboard. |
 | `ariaLabel` | `string` | `''` | Accessible name of the copy button. Empty uses the locale catalog (`Copy {value}`). |
-| `size` | `'small' \| 'medium'` | `'medium'` | Size token; sets the code typography and the size of the copy button (28 px or 32 px). |
-| `wrapLines` | `boolean` | `false` | Wraps a long value onto more lines, breaking anywhere, instead of truncating it in the middle. |
+| `copiedLabel` | `string` | `''` | Accessible name of the copy button while the copied state shows. Empty uses the locale catalog (`Copied`). |
+| `copyValue` | `string` | `''` | Text the copy button copies, when it differs from the text shown (a key grouped in fours); defaults to `value`. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token; sets the code typography and the height of the box and its copy button (28 px or 32 px). |
+| `bordered` | `boolean` | `true` | Draws the box. Turn off for a fact or a line of text: the value takes the type around it and the copy button its own border. |
 
 ### Events
 
@@ -80,7 +85,8 @@ json_url: https://design.azion.run/components/copy-text.json
 
 - Visual states: `idle`, `copied` (owned by the composed `CopyButton`: check glyph, tooltip and polite announcement for 2 s), `focus-visible` on the copy button.
 - `data-size` mirrors `size` on the root.
-- `data-wrap` is present while `wrapLines` is on; the copy button then stays level with the first line.
+- `data-bordered` is present while the box is drawn. In the box the copy button is `ghost`; without it, `outline`, as in the table cells.
+- The value carries `data-overflow-start` and `data-overflow-end` while text is hidden past that edge.
 - The composed `CopyButton` carries `data-state` (`idle` | `copied`).
 - Clipboard blocked: the composed `CopyButton` opens its manual-copy popover; CopyText adds nothing.
 - Empty `value`: the box renders empty and the copy click is a no-op (CopyButton ignores an empty value).
@@ -88,9 +94,10 @@ json_url: https://design.azion.run/components/copy-text.json
 
 ## Accessibility
 
-- Pattern: static text plus a native `button` (WAI-ARIA APG Button pattern, provided by `CopyButton`). The value is plain text, readable and selectable; only the copy button is interactive, so there is one tab stop.
+- Pattern: static text plus a native `button` (WAI-ARIA APG Button pattern, provided by `CopyButton`). The value is plain text, readable and selectable; the copy button is the only tab stop while the value fits.
+- A value that does not fit is a second tab stop, before the button: a `group` named by the value, `tabindex="0"`, with an inset focus ring, that the left and right arrow keys scroll. The tab stop goes away when the value fits.
 - Keyboard map: `Tab` focuses the copy button; `Enter` / `Space` copies; `Esc` closes the manual-copy popover when the clipboard is blocked (owned by `CopyButton`).
-- ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even when the visible text truncates); `Copied` replaces it for 2 s and is announced through CopyButton (`useAnnouncer`). The value has `title` set to the full value.
+- ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even while part of the text is hidden); `Copied` replaces it for 2 s and is announced through CopyButton (`useAnnouncer`).
 - Attributes: consumer `class`, `id` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
 
 ## Right-to-left
@@ -101,18 +108,17 @@ json_url: https://design.azion.run/components/copy-text.json
 ## Responsive
 
 - Container queries: none; the box is inline and as wide as its value, capped at `max-w-full`.
-- Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-pre`, so every space shows, also where the value splits; a line break shows as a space) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead, and resets `white-space` so it still wraps inside a `nowrap` ancestor such as a table cell.
-- The truncating value keeps 2 px of block padding (`py-0.5`) inside its clip, because the code typography sets a line height of 1: without it the clip cuts descenders (`g` in `--bg-canvas` reads as `q`).
-- The wrapped value pads its block sides (4 px at `small`, 9 px at `medium`), so its first line is centred on the copy button and no line touches the border.
+- Every width: the value never wraps (`whitespace-pre`, so every space shows; a line break shows as a space). What does not fit scrolls sideways natively, by finger, trackpad and keyboard, with no scrollbar drawn; `useScrollEdges` measures the hidden part and fades that edge.
+- The box carries the height of a control of its size (28 px or 32 px, on touch too), borders included; the copy button overlaps the border by 1 px, so its middle is the middle of the box.
 - Touch: the copy button is always visible (no hover-only affordance); 28 / 32 px with a 44 px hit area on `pointer: coarse`.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom, the value truncates instead.
+- Reflow: no horizontal page scroll at 320 px and 200 % zoom; only the value scrolls, inside its own box.
 
 ## Internationalization
 
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `copyText.copy` | `Copy {value}` | `ariaLabel` |
-| `common.copied` | `Copied` | — (from `CopyButton`) |
+| `common.copied` | `Copied` | `copiedLabel` (from `CopyButton`) |
 
 - Formatting: none; the value is user data and is never translated.
 
@@ -126,6 +132,14 @@ Use for a value a person copies, such as a design token: the value in monospace 
 
 File: `examples/copy-text/default.vue`
 
+### Variants
+
+#### Plain
+
+Use `bordered` off for a fact or a line of text, such as a request ID in a details list: the value takes the type around it, and the copy button draws its own border.
+
+File: `examples/copy-text/plain.vue`
+
 ### Sizes
 
 #### Sizes
@@ -138,12 +152,6 @@ File: `examples/copy-text/sizes.vue`
 
 #### Long value
 
-Use for a long value in a narrow container, such as a CNAME in a details panel: the value stays on one line and truncates in the middle, so its end stays visible. Name the copy button with `aria-label` when the value has a label of its own; without one the button is named `Copy` and the full value.
+Use for a long value in a narrow container, such as a CNAME in a details panel: the value stays on one line and scrolls sideways inside the box, a fade shows that more is hidden, and the copy button stays still. Name the copy button with `aria-label` when the value has a label of its own; without one the button is named `Copy` and the full value.
 
 File: `examples/copy-text/long-value.vue`
-
-#### Wrap lines
-
-Use `wrap-lines` when the person must read the whole value, such as a CNAME they type into a DNS provider: the value breaks onto more lines instead of truncating, and the copy button sits at the top of the first line.
-
-File: `examples/copy-text/wrap-lines.vue`

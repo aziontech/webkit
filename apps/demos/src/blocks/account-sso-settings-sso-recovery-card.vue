@@ -54,7 +54,7 @@
               <CopyText
                 :value="recoveryUrl"
                 :aria-label="copy.copyRecoveryLink"
-                wrap-lines
+                class="w-full"
               />
             </SettingsRow>
           </Item.List>

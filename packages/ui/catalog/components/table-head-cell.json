@@ -90,6 +90,13 @@
    "default": "undefined",
    "required": "false",
    "doc": "Starts the resize drag on mousedown or touchstart; called with a `step` in pixels when the width menu asks for a wider (positive) or narrower (negative) column."
+  },
+  {
+   "name": "resizeStop",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Puts the width button in the Tab order; DataTable gives it to one column, and the arrow keys reach the others."
   }
  ]
 }

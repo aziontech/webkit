@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import ListState from '@aziontech/ui/list-state'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Timeline from '@aziontech/ui/timeline'
@@ -117,17 +117,14 @@
               >
                 <span class="text-body-xs text-(--text-muted)">{{ event.category }}</span>
                 <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                  <span
-                    class="min-w-0 truncate text-body-xs text-(--text-muted) tabular-nums"
-                    dir="ltr"
-                    >{{ event.ip }}</span
-                  >
-                  <CopyButton
-                    variant="ghost"
-                    :value="event.ip"
-                    :aria-label="copy.copyIp"
-                    size="small"
-                  />
+                  <span class="flex min-w-0 text-body-xs text-(--text-muted) tabular-nums">
+                    <CopyText
+                      :value="event.ip"
+                      :aria-label="copy.copyIp"
+                      size="small"
+                      :bordered="false"
+                    />
+                  </span>
                 </span>
               </div>
             </Timeline.Item>

@@ -8005,7 +8005,7 @@ Use it for the Contact page band: Sales and Support lanes, Support with its syst
 
 # Copy Command Section
 
-> A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command; both wrap between words (`npm create azion@latest` breaks at its spaces, never inside a token), and only a single token wider than the whole field breaks inside it.
+> A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block.
 
 - Import: `import CopyCommandSection from '@aziontech/ui/copy-command-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -8028,7 +8028,7 @@ Use it for the Contact page band: Sales and Support lanes, Support with its syst
 
 ## Related
 
-`CopyButton`, `CliTerminalSection`.
+`CopyButton`, `CopyText`, `CliTerminalSection`.
 
 ## Props
 
@@ -8045,7 +8045,7 @@ Use it for the Contact page band: Sales and Support lanes, Support with its syst
 
 - The read-only block is a group named "Command" or "Prompt"; the copy button is named "Copy command" or "Copy prompt".
 - The `$` is decorative (`aria-hidden`).
-- Keyboard: `Tab` reaches the copy button only.
+- Keyboard: `Tab` reaches the copy button; a command longer than its line is a tab stop before it, a `group` named by the command, that the arrow keys scroll.
 
 ## Examples
 

@@ -12,7 +12,7 @@
 - [Card](components/card.md): Use Card for one bordered box of related content in product UI.
 - [Carousel](components/carousel.md): A horizontally scrollable track of cards with snap points and a pair of step controls.
 - [ConsoleMockup](components/console-mockup.md): Draws one of the **official console widgets**.
-- [CopyText](components/copy-text.md): CopyText shows one code value in monospace inside a quiet bordered box, with an always-visible `CopyButton` at its inline end that copies the value.
+- [CopyText](components/copy-text.md): CopyText shows one code value in monospace on one line inside a quiet bordered box, with an always-visible `CopyButton` still at its inline end that copies the value.
 - [Countdown](components/countdown.md): Preview. Countdown shows the time left until a deadline as a compact tag.
 - [CurrencyAmount](components/currency-amount.md): Use CurrencyAmount to typeset one money amount anywhere; a money metric with a delta and a sparkline is a StatTile.
 - [Embed](components/embed.md): A responsive `iframe` for third-party content that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs.

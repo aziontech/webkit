@@ -1493,12 +1493,14 @@
     },
     "copy-text": {
       "ariaLabel": null,
+      "bordered": null,
+      "copiedLabel": null,
+      "copyValue": null,
       "size": [
         "medium",
         "small"
       ],
-      "value": null,
-      "wrapLines": null
+      "value": null
     },
     "search-trigger": {
       "collapsible": null,
@@ -2775,6 +2777,7 @@
       "principal": null,
       "resizable": null,
       "resizeHandler": null,
+      "resizeStop": null,
       "resizing": null,
       "sortable": null,
       "sortDirection": null,

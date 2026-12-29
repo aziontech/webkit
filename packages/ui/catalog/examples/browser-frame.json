@@ -17,7 +17,7 @@
    "name": "LongAddress",
    "title": "Long address",
    "group": "Content",
-   "summary": "Use when the address is a long URL in a narrow column, such as a deep documentation page. The leading part ellipsizes and the last 12 characters always stay visible.",
+   "summary": "Use when the address is a long URL in a narrow column, such as a deep documentation page. The address stays on one line and scrolls sideways inside the pill; the copy button stays still.",
    "file": "examples/browser-frame/long-address.vue"
   }
  ]

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item-root'
@@ -245,16 +245,14 @@
         </SummaryFact>
 
         <SummaryFact :label="copy.serviceId">
-          <span class="min-w-0 text-body-sm tabular-nums text-(--text-default)">
-            <bdi>{{ service.id }}</bdi>
+          <span class="flex min-w-0 text-body-sm tabular-nums text-(--text-default)">
+            <CopyText
+              :value="service.id"
+              :aria-label="copy.copyServiceId"
+              size="small"
+              :bordered="false"
+            />
           </span>
-          <CopyButton
-            variant="outline"
-            :value="service.id"
-            :aria-label="copy.copyServiceId"
-            class="shrink-0"
-            size="small"
-          />
         </SummaryFact>
 
         <SummaryFact :label="copy.created">

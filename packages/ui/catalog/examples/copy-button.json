@@ -41,13 +41,6 @@
    "group": "Icons",
    "summary": "Use when the value is a link to a section, such as a heading anchor: `icon=\"az az-link\"` replaces the copy glyph. The check glyph still confirms a copy.",
    "file": "examples/copy-button/with-link-icon.vue"
-  },
-  {
-   "name": "BesideValue",
-   "title": "Beside value",
-   "group": "Compositions",
-   "summary": "A value with its copy action in a key-value row or a table cell: the value in the code body style, then a `small` CopyButton named after what it copies.",
-   "file": "examples/copy-button/beside-value.vue"
   }
  ]
 }

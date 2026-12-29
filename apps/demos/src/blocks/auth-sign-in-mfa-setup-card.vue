@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Checkbox from '@aziontech/ui/checkbox'
   import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import Field from '@aziontech/ui/field'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
@@ -115,10 +116,6 @@
       ? { severity: 'warning', label: copy.value.mfaKeyMissing }
       : codeNotice(props.verified ? enabledCopy.value : '', notice.value, props.error)
   )
-
-  const SETUP_KEY_CLASS =
-    'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
-    'py-(--spacing-2xs)'
 </script>
 
 <template>
@@ -164,19 +161,13 @@
         <div class="flex flex-col gap-(--spacing-2xs)">
           <p class="text-label-sm text-(--text-default)">{{ copy.cantScan }}</p>
           <p class="text-body-sm text-(--text-muted)">{{ copy.enterSetupKey }}</p>
-          <div :class="SETUP_KEY_CLASS">
-            <code
-              class="text-label-code-sm text-(--text-default)"
-              dir="ltr"
-              >{{ setupKey }}</code
-            >
-            <CopyButton
-              :value="setupKey.replaceAll(' ', '')"
-              :aria-label="copy.copySetupKey"
-              :copied-label="copy.setupKeyCopied"
-              size="small"
-            />
-          </div>
+          <CopyText
+            :value="setupKey"
+            :copy-value="setupKey.replaceAll(' ', '')"
+            :aria-label="copy.copySetupKey"
+            :copied-label="copy.setupKeyCopied"
+            class="w-full"
+          />
         </div>
 
         <form
