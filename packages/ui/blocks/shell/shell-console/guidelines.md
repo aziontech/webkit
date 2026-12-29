@@ -25,7 +25,7 @@ In the `actions` slot: Create (`primary`, `medium`, with its icon) while not com
 
 ### C. Agent — `HighlightButton` (required)
 
-The AI assistant entry in the `actions` slot, after Create, while not compact. Its data source is the app's assistant: a console without one passes an empty `agent-href`, which leaves Agent out (both forms), and nothing else moves (NoAgent). It goes to the assistant page, so it is a link (`agent-href`, `/assistant` by default, followed with the app's router), not a button; an Agent that opens a panel in place (the workload drawer of `ai/ai-chat-drawer`) is a button with `aria-expanded` and `aria-controls` instead.
+The AI assistant entry in the `actions` slot, after Create, while not compact. Its data source is the app's assistant: a console without one passes an empty `agent-href`, which leaves Agent out (both forms), and nothing else moves (NoAgent). It goes to the assistant page, so it is a link (`agent-href`, `/assistant` by default, followed with the app's router), not a button. With `agent-panel` it opens the assistant beside the page instead: a button with `aria-expanded` that toggles `v-model:agent-open`, which the app binds to the `ai/ai-chat-drawer` it renders in `docked-panels`; while the header is compact, and on the assistant's own page (where the app turns `agent-panel` off), it stays the link.
 
 ### D. Hints — `Tooltip` (required)
 
@@ -97,6 +97,7 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 | `search`            | `{ query }`                        | The app's palette groups, before Recents.                                                                                       |
 | `notifications`     |                                    | Flash messages above the page body.                                                                                             |
 | `tools`             |                                    | The tools region beside the content (the notification list, a `HelpPanel`).                                                     |
+| `docked-panels`     |                                    | The panels that stay while the page changes: the assistant and Events, each a `DockedPanel`.                                    |
 | `default`           |                                    | The page body (`<RouterView />` in the app); a stand-in list page when empty.                                                   |
 
 | Prop                      | Type                               | What it does                                                                                                                                |
@@ -107,6 +108,7 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 | `navigation`              | `ConsoleLayoutNavGroup[]`          | The rail's navigation tree; empty leaves the rail without rows.                                                                             |
 | `createHref`              | `string`                           | Where Create links when it has no menu; empty keeps it a button that only emits `create`.                                                   |
 | `agentHref`               | `string`                           | Where Agent links; empty leaves Agent out, for a console with no assistant.                                                                 |
+| `agentPanel`              | `boolean`                          | Agent toggles `v-model:agent-open` while the header is not compact, for an assistant in `docked-panels`.                                    |
 | `createItems`             | `ShellConsoleCreateItem[]`         | Entries of the Create menu; empty keeps Create a single link to `createHref`.                                                               |
 | `accountItems`            | `ShellConsoleAccountItem[]`        | The account menu's first group. Left out, Account settings and Personal Tokens render.                                                      |
 | `docsHref`                | `string`                           | Where the account menu's Docs item links; empty keeps it a plain item.                                                                      |
@@ -121,6 +123,7 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 | `hierarchy`               | `ShellConsoleSwitchAccount[]`      | The account tree (organizations, groups and workspaces) behind the account menu's Organization row; empty hides the row.                    |
 | `labels`                  | `ShellConsoleLabels`               | Copy that replaces the English defaults, key by key.                                                                                        |
 | `v-model:tools-open`      | `boolean`                          | Whether the tools region beside the content is open.                                                                                        |
+| `v-model:agent-open`      | `boolean`                          | Whether the assistant's panel is open; Agent toggles it with `agentPanel`.                                                                  |
 | `v-model:navigation-open` | `boolean`                          | Whether the rail is expanded; `false` leaves its icon rail. Persist it, it is the person's choice.                                          |
 | `v-model:activity-key`    | `string`                           | The navigation group open beside the activity bar (`ai` for the chats); empty follows the current page.                                     |
 | `v-model:active-chat-key` | `string \| null`                   | The chat open in the AI panel; `null` starts a new one.                                                                                     |
@@ -163,6 +166,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
 - Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
+- Render the assistant and Events once, in `docked-panels`, and store where the reader keeps them; a panel inside a page closes with it.
 - Put an agent page's chats in the `activity-panel` slot with the `AgentHistory` part, for the AI group.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 

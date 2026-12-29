@@ -24,6 +24,7 @@ import PageHelp from '../../../../blocks/shell/shell-console/variants/page-help.
 import PlanUsageRail from '../../../../blocks/shell/shell-console/variants/plan-usage-rail.vue'
 import type { ConversationHistoryItem } from '../../../components/ai/conversation-history/conversation-history.vue'
 import { toast } from '../../../components/feedback/toast'
+import DockedPanel from '../../../components/layout/docked-panel/docked-panel.vue'
 import { COLOR_MODE_STORAGE_KEY, setColorMode } from '../../../composables/use-color-mode'
 import { expectNoA11yViolations } from '../../axe'
 import { expectDeleteWaits } from '../../delete-waits'
@@ -1127,5 +1128,48 @@ describe('shell/shell-console#navigation', () => {
     await waitFor(() => expect(panel().getByText('Purge the cache after a deploy')).toBeTruthy())
     expect(panel().queryByRole('link', { name: 'Applications' })).toBeNull()
     await expectNoA11yViolations(view.container)
+  })
+
+  it('opens the assistant beside the page from Agent, and links to its page while compact', async () => {
+    const open = ref(false)
+    const console = () =>
+      h(
+        ConsoleShell,
+        {
+          ...sampleShellConsole,
+          agentHref: '/assistant',
+          agentPanel: true,
+          agentOpen: open.value,
+          'onUpdate:agentOpen': (value: boolean) => (open.value = value)
+        },
+        {
+          'docked-panels': () =>
+            h(DockedPanel, {
+              title: 'AI assistant',
+              open: open.value,
+              'onUpdate:open': (value: boolean) => (open.value = value)
+            })
+        }
+      )
+    const wide = at(console, 1280)
+    const agent = await wide.findByRole('button', { name: 'Agent' })
+    expect(agent).toHaveAttribute('aria-expanded', 'false')
+    agent.focus()
+    await userEvent.click(agent)
+    expect(await wide.findByRole('region', { name: 'AI assistant' })).toHaveAttribute(
+      'data-state',
+      'open'
+    )
+    expect(agent).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(wide.getByRole('button', { name: 'Close AI assistant' }))
+    await waitFor(() => expect(agent).toHaveFocus())
+    expect(agent).toHaveAttribute('aria-expanded', 'false')
+    wide.unmount()
+
+    const narrow = at(console, 800)
+    await waitFor(() =>
+      expect(narrow.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/assistant')
+    )
+    expect(narrow.queryByRole('button', { name: 'Agent' })).toBeNull()
   })
 })
