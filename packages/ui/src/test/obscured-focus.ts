@@ -55,6 +55,11 @@ export function coverOf(target: Element): Element | null {
   return cover
 }
 
+const pinnedAtRest = async (stop: Element): Promise<void> => {
+  const moves = coverOf(stop)?.getAnimations() ?? []
+  await Promise.all(moves.map((move) => move.finished.catch(() => undefined)))
+}
+
 /** Focuses every tab stop forward, then backward, and lists the ones a pinned box hides completely. */
 export async function obscuredStops(root: Element): Promise<ObscuredFocus[]> {
   const out = new Map<Element, ObscuredFocus>()
@@ -67,6 +72,7 @@ export async function obscuredStops(root: Element): Promise<ObscuredFocus[]> {
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))
     )
+    await pinnedAtRest(stop)
     if (document.activeElement !== stop) continue
     const cover = coverOf(stop)
     if (cover) out.set(stop, { control: nameOf(stop), under: nameOf(cover).slice(0, 60) })

@@ -9,6 +9,7 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import OutcomeIcon from '../outcome-icon/outcome-icon.vue'
   import Progress from '../progress/progress.vue'
+  import { useUploadClearance } from './composables/use-upload-clearance'
   import { useUploadFocus } from './composables/use-upload-focus'
 
   defineOptions({ name: 'UploadProgress', inheritAttrs: false })
@@ -73,6 +74,7 @@
   const rootEl = ref<HTMLElement | null>(null)
   const toggleEl = ref<InstanceType<typeof IconButton> | null>(null)
   useUploadFocus(rootEl, toggleEl)
+  useUploadClearance(rootEl, () => props.floating)
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'upload-progress'
@@ -170,7 +172,7 @@
 
   const ROOT_CLASS =
     'group/up z-40 flex w-full flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md) shadow-(--shadow-sm) ' +
-    'animate-fade-in motion-reduce:animate-none ' +
+    'animate-fade-in transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:animate-none motion-reduce:transition-none ' +
     'data-[floating]:fixed data-[floating]:w-auto data-[floating]:inset-x-(--spacing-md) data-[floating]:bottom-(--spacing-md) ' +
     'sm:data-[floating]:inset-x-auto sm:data-[floating]:end-(--spacing-md) sm:data-[floating]:w-(--container-xs)'
 </script>

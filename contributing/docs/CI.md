@@ -179,7 +179,7 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 | A11Y5 | Forced colours, 400% reflow, right-to-left, reduced motion and the screen-reader snapshots pass. | existing suites in `src/test` | PR | have |
 | A11Y6 | Every interactive element in every example is at least 40 by 40 px or has a 40 px hit area. | `touch-targets.test.ts`, the `tap-target` rules of the audit probe | PR | have |
 | A11Y7 | The Lighthouse accessibility score is 100 on the docs home, one component page and one demo; a failing node counts only when no `a11y-accepted.json` entry (rule, theme, selector) covers it. | `check:lighthouse` (`apps/docs/scripts/check-lighthouse.mjs`, Lighthouse 12.8.2), `site` job | PR | have |
-| A11Y8 | No sticky or fixed bar hides the focused control of a block, on a phone at every pull request and on a desktop too at night (WCAG 2.4.11). | `focus-not-obscured.test.ts` | PR, night | have |
+| A11Y8 | No sticky or fixed bar, toast or transfers panel hides the focused control of a block, on a phone at every pull request and on a desktop too at night (WCAG 2.4.11). | `focus-not-obscured.test.ts` | PR, night | have |
 | A11Y9 | Every drag has a single-click way to do the same or is a listed gap, sign-in takes a password manager and a paste, and a page set keeps help in one place (WCAG 2.5.7, 3.2.6, 3.3.7, 3.3.8). | `wcag-22.test.mjs` | PR | have |
 
 ### 3.6 Performance

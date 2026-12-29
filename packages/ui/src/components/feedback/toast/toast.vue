@@ -27,6 +27,7 @@
   import { actionsOf, percentLabel, progressOf } from './lib/toast-entry'
   import {
     ITEM_CLASS,
+    REGION_CLASS,
     shownCount,
     toastItemStyle,
     type ToastRegion,
@@ -98,11 +99,9 @@
   const testId = computed(() =>
     typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : 'toast'
   )
-  const regionAttrs = computed(() => {
-    const rest = { ...attrs }
-    delete rest['data-testid']
-    return rest
-  })
+  const regionAttrs = computed(() =>
+    Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'data-testid'))
+  )
 
   const percentOf = (entry: ToastEntry) => percentLabel(entry, portalLocale.value.lang)
 
@@ -277,6 +276,7 @@
         :aria-label="region.all.length ? regionLabel : undefined"
         :ref="(el) => setRegionEl(region.position, el)"
         :style="regionStyle(region)"
+        :class="REGION_CLASS"
       >
         <div
           v-for="(item, indexInAll) in region.all"

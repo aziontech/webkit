@@ -14,14 +14,6 @@ const blocks = import.meta.glob<{ default: Component }>([
   '!../../blocks/**/parts/**'
 ])
 
-const FLOATING_PANELS: Record<string, string> = {
-  toast__: 'a toast leaves by itself or with its close button',
-  'upload-progress': 'the transfers panel folds and closes with its own buttons'
-}
-
-const isFloatingPanel = (under: string) =>
-  Object.keys(FLOATING_PANELS).some((id) => under.includes(`[${id}`))
-
 const shell = () => {
   const host = document.createElement('div')
   host.className = 'flex min-h-dvh flex-col'
@@ -79,8 +71,7 @@ for (const [width, height] of [
           await nextTick()
           await frame()
           await frame()
-          const stops = await obscuredStops(document.body)
-          expect(stops.filter((stop) => !isFloatingPanel(stop.under))).toEqual([])
+          expect(await obscuredStops(document.body)).toEqual([])
         }
       )
     }

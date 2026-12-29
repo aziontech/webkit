@@ -12,6 +12,7 @@ import { useTranslate } from '../../../../composables/use-translate'
 import { useWindowInactive } from '../../../../composables/use-window-inactive'
 import * as en from '../../../../locales/en'
 import { tabbableIn } from '../../../../utils/tabbable'
+import { yieldToFocus } from '../../../../utils/yield-to-focus'
 import type { ToastRegion } from '../lib/toast-layout'
 import type { ToastPosition, ToastStore } from './use-toast-store'
 
@@ -35,7 +36,9 @@ const listenToRegion = (
   el.addEventListener('focusin', onFocusin)
   el.addEventListener('focusout', onFocusout)
   el.addEventListener('keydown', onKeydown)
+  const stopYielding = yieldToFocus(el)
   return () => {
+    stopYielding()
     el.removeEventListener('mouseenter', onMouseenter)
     el.removeEventListener('mouseleave', onLeave)
     el.removeEventListener('focusin', onFocusin)

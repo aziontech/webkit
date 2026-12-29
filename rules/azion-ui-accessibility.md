@@ -63,7 +63,7 @@ accessible name on every icon-only `IconButton`.
   covers the heading the link jumps to.
 - Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as
   tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do
-  it themselves.
+  it themselves, and a toast or the transfers panel moves off the focused control.
 - Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not
   count.
 - Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked

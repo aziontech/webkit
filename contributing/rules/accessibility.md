@@ -65,14 +65,15 @@ The target is **WCAG 2.2 level AA**. It keeps every criterion of 2.1 AA except 4
 
 | Criterion | What it asks here | Held by |
 | --- | --- | --- |
-| 2.4.11 Focus Not Obscured (Minimum) | A pinned bar never hides the whole of the focused control. | `focus-not-obscured.test.ts` focuses every control of every block at 390 × 844 on a pull request, and at 1280 × 720 as well at night. `useScrollClearance` pads the scroll region under a sticky bar; `revealFocus` on `focusin` scrolls a control out from under it where the browser does not (Firefox, Safari); `useScrollEdges` scrolls focus clear of frozen columns. |
+| 2.4.11 Focus Not Obscured (Minimum) | A pinned bar or a floating panel never hides the whole of the focused control. | `focus-not-obscured.test.ts` focuses every control of every block at 390 × 844 on a pull request, and at 1280 × 720 as well at night. `useScrollClearance` pads the scroll region under a sticky bar; `revealFocus` on `focusin` scrolls a control out from under it where the browser does not (Firefox, Safari); `useScrollEdges` scrolls focus clear of frozen columns. `yieldToFocus` moves a toast stack or the transfers panel off the focused control (`floating-yields-to-focus.test.ts`). |
 | 2.5.7 Dragging Movements | Whatever a drag does, a single click or tap does too. Keys alone do not count. | `wcag-22.test.mjs` finds every drag in the source and asks for its alternative. The open gaps are listed below. |
 | 2.5.8 Target Size (Minimum) | Every hit area is at least 24 × 24 px. | axe `target-size` in the styled harness, `touch-targets.test.ts` and the `tap-target` rules of the audit probe. |
 | 3.2.6 Consistent Help | Help sits in the same place on every page of a set. | One shared layout per set (`ConsoleLayout`, the site header and footer, the docs layout); `wcag-22.test.mjs` checks that the site and docs demos use it. Console pages in review. |
 | 3.3.7 Redundant Entry | A step takes what an earlier step already asked. A repeated new password is allowed. | `wcag-22.test.mjs` for the reset email and the billing address. Other flows in review. |
 | 3.3.8 Accessible Authentication (Minimum) | Sign-in takes a password manager and a paste, and asks no puzzle. | `wcag-22.test.mjs`: the `autocomplete` tokens, no blocked paste, no captcha. |
 
-- **A component that pins itself over a scroll region calls `useScrollClearance`** with the element it draws. Two floating panels are outside the test: a toast and the upload transfers panel, because a person can fold or close them.
+- **A component that pins itself over a scroll region calls `useScrollClearance`** with the element it draws.
+- **A panel that floats over the page calls `yieldToFocus`** (`src/utils/yield-to-focus.ts`) with the fixed element it draws, and gives it `transition-transform` with its `motion-reduce:transition-none`. It moves to the opposite block edge (or, when that does not clear the control, the opposite inline side) while keyboard focus is under it and comes back after; a mouse never moves it. No panel is outside the test.
 - **Open gaps of 2.5.7** (a single click does not do it; keys do, except for DataTable column width and the folder deploy): ChartCard move and resize, DataTable row order, DataTable column width, DataGrid column width, Resizable panel size, AppLayout split panel size, Sidebar width, BrowserFrame preview size, FlowDiagram node position, Trace time window, Folder deploy on the build page. Do not add one; closing one removes it here and in `wcag-22.test.mjs`.
 
 ### Contrast — WCAG 2.2 AA and APCA, both

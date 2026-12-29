@@ -3,15 +3,15 @@ name: toast
 category: feedback
 structure: composition
 status: implemented
-spec_version: 23
+spec_version: 24
 template: 2
 setup: "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region."
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: 5bac3858777fa9a3c9189192f767c5caf8caab2fe3024de856b0300b746540ce
+checksum: c0ce97969176a4870594696e4b2ee1efc395e2d16b54f44d3f40af4bc91ca630
 created: 2026-06-23
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Toast — Component Spec
@@ -221,6 +221,7 @@ The imperative API is backed by a small reactive store composable, declared here
 - `data-position` on the `Toaster` container: one of the six `position` values; drives the fixed anchoring (`top`/`bottom` × `start`/`center`/`end`, where `start` is the left edge under `ltr` and the right edge under `rtl`) and the enter/leave translate direction.
 - Safe areas: every inset is `max(var(--spacing-md), env(safe-area-inset-<edge>))`, so on a phone with a notch or a home indicator (`viewport-fit=cover`) the stack stays clear of the status bar, the indicator and a landscape notch.
 - Bottom offset: a `bottom-*` region sits that inset above the viewport bottom plus `--toast-offset-bottom` (set by the app for its own bottom chrome) plus the larger of `--save-bar-height` (published by a mounted `SaveBar`) and `--bottom-bar-height` (published through `useBottomBarInset` by any bar pinned to the viewport bottom, such as a version bar, and set by the package stylesheet to the footer height while a drawer with a `PanelFooter` is open), so a toast never covers a Save, Discard, Deploy or footer button. Test: `src/test/save-bar-toast.test.ts`, `src/composables/use-bottom-bar-inset/use-bottom-bar-inset.test.ts`.
+- Focus in sight: when keyboard focus lands on a control under a stack, the stack moves to the opposite block edge, on the same side, and comes back once nothing is under its own place (`yieldToFocus`, shared with `UploadProgress`). A toast raised by a control in its corner appears at the other edge from the start. The stack stays where it is for a mouse or touch, and while focus is inside it. It lands beside another floating piece already at that edge. When neither block edge clears the control, it moves to the opposite inline side; when there is no room there either (a phone), the page scrolls the control clear. Test: `src/test/floating-yields-to-focus.test.ts`.
 - `data-state="open|closed"` on each `Toaster` region: `open` while the stack is laid out expanded (the `expand` prop, hover or focus), `closed` while it overlaps into a peek.
 - The dismiss control (`ToastClose`) renders, and is **always visible**, only when `closable` is set: the per-toast `closable` option, or the Toaster's `closable` default (the per-toast option overrides). When unset, no close control is shown.
 - Announcements go through the two hidden live regions: `danger` to `__live-assertive`, every other severity to `__live-polite`; items inside a Toaster carry no role of their own and the visible regions are not live, so each toast is announced once and never twice. A `ToastItem` rendered outside a Toaster keeps `role="status"` (or `role="alert"` for `danger`). Focus is never stolen (the region is not focused on mount). Tests: `toast.test.ts` › live region (spec), Escape dismisses the focused toast.
@@ -236,6 +237,7 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 | toast enters the stack | `transition` on `transform` + `opacity`: slides in from the anchored edge (off-edge `translateY` → `0`) while fading in | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
 | toast leaves the stack                                   | `data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit` on `transform` + `opacity`: slides back off the anchored edge while fading out; DOM unmount deferred (`TOAST_UNMOUNT_MS`) until the exit finishes | `duration['slow-01']` + `curve['productive-exit']`         | `motion-reduce:transition-none` (instant) |
 | stack reflows when a toast is added / removed / expanded | `transition` on each resting card; card and region heights change at once (no layout transition)                                                                                                                          | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none`           |
+| stack makes way for the focused control, and comes back  | `transition-transform` on the region (`translate` to the opposite block edge)                                                                                                                                             | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
 
 <!-- Enter/leave/reflow apply the foundation `duration`/`curve` tokens as utilities (the
      geometry (directional translate + scale + height) is computed inline so the slide reads correctly from
@@ -277,6 +279,7 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 ## Accessibility (WCAG 2.2 AA)
 
 - Visible focus: `focus-ring-offset` on the action and close controls (inherited from `Button` / `IconButton`).
+- Focus not obscured (WCAG 2.4.11, and 2.4.12): a stack never stays over the control that has keyboard focus, in the page or in an open dialog; it moves without taking focus.
 - Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T` (the close control, a custom slot's `dismiss`, and an action that dismisses its own toast do the same when focus is inside the toast that leaves, unless the action moved focus itself); a toast queued behind `max` and a toast that is leaving are `inert`, except that a toast holding focus stays shown when newer ones push it past `max`; `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region, or on a toast without controls (which `Alt+T` focuses itself), returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
 - Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › auto-dismiss pauses while the window is blurred and resumes when it is back; a toast with an action stays at least 10 s unless it sets its own `duration`.
 - ARIA: `danger` toasts are announced assertively (`__live-assertive`, `role="alert"`), every other severity politely (`__live-polite`, `role="status"`); items inside a Toaster have no role (a standalone `ToastItem` is `role="status"`, or `role="alert"` for `danger`); the close control has an `aria-label`; the severity icon is `aria-hidden="true"`.

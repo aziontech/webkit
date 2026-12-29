@@ -3,11 +3,11 @@ name: upload-progress
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 2fc4729e25fbc2d4e52ce7b162bc9a36c0f488d55c988baf49081f410203fdc2
+checksum: deacead2cec5826dc8d9b38bf081bc7fd06b93daf9f36c0add556d690b757644
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # UploadProgress — Component Spec
@@ -101,6 +101,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 - Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed, at least one succeeded) | `canceled` (all finished and every file canceled: a neutral mark and the header `Canceled`, never a success) | `error` (all finished, at least one error).
 - The overall percentage is the average over every file: a succeeded or canceled file counts as 100, a running or failed one as its last `progress` (0 when unknown), so a failure never moves the bar forward.
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
+- Floating, the card moves to the opposite block edge, on the same side, when keyboard focus lands on a control under it, and comes back once nothing is under its own place (`yieldToFocus`, shared with `Toast`). It stays where it is for a mouse or touch, while focus is inside it, and behind an open dialog. When neither block edge clears the control, it moves to the opposite inline side; when there is no room there either (a phone), the page scrolls the control clear. Test: `src/test/floating-yields-to-focus.test.ts`.
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
 ## Motion & Animations
@@ -108,6 +109,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | Trigger        | Animation / Transition                                                                                                       | Token                  | Reduced-motion fallback      |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------- |
 | card appears   | `animate-fade-in` (in place; the consumer that unmounts the card owns its exit, with a Vue `<Transition>` that fades it out) | `fade-in`              | `motion-reduce:animate-none` |
+| card makes way for the focused control, and comes back | `transition-transform` (`translate` to the opposite block edge) | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | progress moves | inherited from `progress` (`transition-all`)                                                                                 | duration `moderate-02` | inherited                    |
 | finished mark  | `OutcomeIcon` `animated`                                                                                                     | as in `outcome-icon`   | static under reduced motion  |
 
@@ -131,6 +133,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
 - Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list) and Close once finished, then each row's Cancel or Try again, then Cancel all or Try failed again and the `actions` buttons. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer. When the focused button goes away because its file or the transfer changed (Cancel, Try again, Cancel all, Try failed again), focus moves to the button that replaced it in the row, else to the collapse toggle.
+- Focus not obscured (WCAG 2.4.11, and 2.4.12): the floating card never stays over the control that has keyboard focus; it moves without taking focus.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text (`Failed` when `error` is empty; `error` shows only while the row's status is `error`), and an `OutcomeIcon` in the header when finished.
 - Contrast: text ≥ 4.5:1 on `--bg-surface-raised` in both themes.
 
