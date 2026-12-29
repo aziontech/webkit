@@ -57,6 +57,10 @@ Add, replace, test or remove the keys the account uses with other providers.
 
 Require MFA for everyone, reset a person's MFA or send a setup reminder.
 
+### /console/settings/sso
+
+Connect an identity provider, prove the email domain and test the sign-in, then require it for everyone.
+
 ### /console/settings/sessions
 
 Look through the sign-in history of the account.

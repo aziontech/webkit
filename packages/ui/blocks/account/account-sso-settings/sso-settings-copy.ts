@@ -1,0 +1,151 @@
+export const SSO_SETTINGS_COPY = {
+  title: 'Single sign-on',
+  description: "Let people sign in with your company's identity provider.",
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  loading: 'Loading single sign-on settings',
+  retry: 'Try again',
+
+  emptyTitle: 'Single sign-on is not set up',
+  emptyDescription:
+    'Connect Okta, Microsoft Entra, Google or any SAML or OIDC provider. Nobody signs in differently until you test it and require it.',
+  setUp: 'Set up single sign-on',
+  unavailableTitle: "Your plan doesn't include single sign-on",
+  unavailableDescription:
+    'With it, people sign in with the company account they already have. Until then, everyone keeps signing in as they do today.',
+  requestAccess: 'Request single sign-on',
+  permissionTitle: "You can't manage single sign-on",
+  permissionDescription: 'Only account owners can change how people sign in. Ask one of them.',
+  notFoundTitle: 'Account not found',
+  notFoundDescription: 'This account no longer exists or you followed an old link.',
+
+  connectionLabel: 'Identity provider',
+  connectionHint: 'The service that checks who a person is, such as Okta or Microsoft Entra.',
+  protocolSaml: 'SAML 2.0',
+  protocolOidc: 'OpenID Connect',
+  editDetails: 'Edit details',
+  stateConnected: 'Connected',
+  stateNotTested: 'Not tested',
+  stateTesting: 'Testing',
+  stateFailed: 'Test failed',
+  certificateExpires: 'Certificate expires',
+  saved: 'Saved',
+  testTitle: 'Test sign-in',
+  testDescription:
+    'Opens your identity provider in a new tab and signs you in. It changes nothing for other people.',
+  testedAt: 'Last successful test',
+  runTest: 'Test connection',
+  testFailedTitle: "The test sign-in didn't work.",
+  requiredFailedTitle: 'People may not be able to sign in.',
+  requiredFailedHelp: 'Fix the details, or stop requiring SSO so everyone can use their password.',
+
+  domainLabel: 'Email domain',
+  domainHint: 'People with an email on this domain are sent to your identity provider.',
+  domainVerified: 'Verified',
+  domainPending: 'Waiting for the DNS record',
+  domainChecking: 'Checking',
+  domainFailed: 'Record not found',
+  domainInstructions: (domain: string) =>
+    `Add this record where the DNS of ${domain} is managed, to prove the domain is yours. It can take up to 48 hours to show.`,
+  recordType: 'Type',
+  recordTypeValue: 'TXT',
+  recordName: 'Name',
+  recordValue: 'Value',
+  copyRecordName: 'Copy record name',
+  copyRecordValue: 'Copy record value',
+  checkAgain: 'Check again',
+
+  policyLabel: 'Sign-in policy',
+  policyHint: 'Decides whether people can still sign in without the identity provider.',
+  requireTitle: 'Require SSO for everyone',
+  requireDescription: 'Passwords and social sign-in stop working for everyone but account owners.',
+  requireNeedsDomain: 'Verify the email domain first.',
+  requireNeedsTest: 'Run a successful test sign-in first.',
+  requireNeedsOwner: 'Needs one account owner with MFA, so somebody can always get in.',
+  requireDialogTitle: 'Require SSO for everyone?',
+  requireDialogDescription: (people: number, provider: string) =>
+    people > 0
+      ? `${people} ${people === 1 ? 'person signs' : 'people sign'} in with ${provider} from the next sign-in. Their passwords and social sign-in stop working.`
+      : `Everyone but account owners signs in with ${provider} from the next sign-in. Passwords and social sign-in stop working for them.`,
+  requireConfirm: 'Require SSO',
+  requireRecovery: (names: string, count: number) =>
+    `${names} ${count === 1 ? 'keeps' : 'keep'} a password and MFA, and can turn this off if the identity provider stops.`,
+  requireOneOwner: 'Add a second owner, so one lost device does not lock the account.',
+  relaxDialogTitle: 'Stop requiring SSO?',
+  relaxDialogDescription:
+    'Everyone can sign in with a password or social sign-in again. Single sign-on keeps working.',
+  relaxConfirm: 'Stop requiring SSO',
+
+  recoveryLabel: 'Owner recovery',
+  recoveryHint: 'Account owners are never forced through SSO. This cannot be turned off.',
+  recoveryDescription:
+    'If the identity provider stops, these owners sign in with their password and MFA, and turn SSO off here.',
+  recoveryLink: 'Recovery sign-in page',
+  copyRecoveryLink: 'Copy recovery sign-in page',
+  ownersAriaLabel: 'Owners who can recover the account',
+  ownerReady: 'Can recover',
+  ownerNoMfa: 'No MFA yet',
+
+  disconnectLabel: 'Remove single sign-on',
+  disconnectTitle: 'Disconnect identity provider',
+  disconnectDescription: 'Deletes these details. People sign in with their password again.',
+  disconnect: 'Disconnect',
+  disconnectBlocked: 'Stop requiring SSO first.',
+  disconnectDialogTitle: (name: string) => `Disconnect ${name}?`,
+  disconnectDialogDescription:
+    'The details are deleted and people sign in with their password. To use single sign-on again you set it up from the start.',
+
+  setUpTitle: 'Set up single sign-on',
+  editTitle: 'Edit identity provider',
+  drawerDescription: 'Saving changes nothing for people signing in. You test it next.',
+  saveFailedTitle: "The details weren't saved.",
+  generalSection: 'General',
+  nameLabel: 'Name',
+  nameHelp: 'People see it on the sign-in page, such as Okta.',
+  domainFieldLabel: 'Email domain',
+  domainFieldHelp: 'The part of the work email after the @.',
+  domainPlaceholder: 'example.com',
+  protocolSection: 'Protocol',
+  protocolSamlDescription: 'The usual choice for Okta, Microsoft Entra and Google.',
+  protocolOidcDescription: 'For providers that give a client ID and a secret.',
+  giveSection: 'Copy these to your identity provider',
+  takeSection: 'Paste what your identity provider gives you',
+  valuesAfterSave: 'These values appear here after the first save.',
+  acsUrl: 'Assertion consumer service URL',
+  spEntityId: 'Service provider entity ID',
+  redirectUri: 'Redirect URI',
+  copyValue: (label: string) => `Copy ${label}`,
+  entityId: 'Identity provider entity ID',
+  entityIdHelp: 'Okta calls it Issuer.',
+  signInUrl: 'Sign-in URL',
+  certificate: 'X.509 certificate',
+  certificatePlaceholder: '-----BEGIN CERTIFICATE-----',
+  certificateHelp: 'Include the BEGIN CERTIFICATE and END CERTIFICATE lines.',
+  clientId: 'Client ID',
+  clientSecret: 'Client secret',
+  clientSecretHelp: 'Encrypted when you save it, and never shown again.',
+  clientSecretKept: 'A secret is saved. Leave this empty to keep it.',
+  authorizationUrl: 'Authorization URL',
+  tokenUrl: 'Token URL',
+  userInfoUrl: 'UserInfo URL',
+  scopes: 'Scopes',
+  scopesHelp: 'Separate them with a space.',
+  required: (label: string) => `Enter the ${label}.`,
+  invalidUrl: 'Enter a URL that starts with https://.',
+  invalidDomain: 'Enter a domain, such as example.com.',
+  invalidCertificate: 'Paste the whole certificate, with its BEGIN and END lines.',
+  cancel: 'Cancel',
+  save: 'Save details',
+  shortcutGroup: 'Drawer',
+
+  saveRequiredTitle: 'Save and stop requiring SSO?',
+  saveRequiredDescription:
+    'New details are not tested yet, so SSO becomes optional until a test sign-in works. Then you can require it again.',
+  saveRequiredConfirm: 'Save and stop requiring'
+}
+
+export type SsoSettingsCopy = typeof SSO_SETTINGS_COPY
+
+export type SsoSettingsTextKey = {
+  [K in keyof SsoSettingsCopy]: SsoSettingsCopy[K] extends string ? K : never
+}[keyof SsoSettingsCopy]

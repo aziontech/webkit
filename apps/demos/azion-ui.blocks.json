@@ -1031,6 +1031,109 @@
         }
       ]
     },
+    "account/account-sso-settings": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/account-sso-settings-sso-connection-card.vue",
+          "source": "blocks/account/account-sso-settings/parts/sso-connection-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-sso-settings.vue": "./account-sso-settings.vue",
+            "../lib/sso-form": "./account-sso-settings.sso-form",
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:17a53e409cd8c6ad3b6cc675d880bd5e67fdadad204d234c85db2542e7e9dc0a"
+        },
+        {
+          "path": "src/blocks/account-sso-settings-sso-connection-drawer.vue",
+          "source": "blocks/account/account-sso-settings/parts/sso-connection-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-sso-settings.vue": "./account-sso-settings.vue",
+            "../lib/sso-form": "./account-sso-settings.sso-form",
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:df918d3a5a4000d256d60c9fc13e8b6873c31310555e3aeeb41a0ec4a9148b2c"
+        },
+        {
+          "path": "src/blocks/account-sso-settings-sso-domain-card.vue",
+          "source": "blocks/account/account-sso-settings/parts/sso-domain-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-sso-settings.vue": "./account-sso-settings.vue",
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:e965e923be900b17ac88afc5592734c1b43b6a86328400316167458b834bf4a2"
+        },
+        {
+          "path": "src/blocks/account-sso-settings-sso-page-state.vue",
+          "source": "blocks/account/account-sso-settings/parts/sso-page-state.vue",
+          "variant": "Data",
+          "imports": {
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:fa485794a0ebd0379c26157042724b8685e2fd94e2cf103e3fc261b9b05210ed"
+        },
+        {
+          "path": "src/blocks/account-sso-settings-sso-policy-card.vue",
+          "source": "blocks/account/account-sso-settings/parts/sso-policy-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-sso-settings.vue": "./account-sso-settings.vue",
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:e6637a015f2ce968fbbde0ea9abc030f10c3eaaa4c0c81c928abb1b726120865"
+        },
+        {
+          "path": "src/blocks/account-sso-settings-sso-recovery-card.vue",
+          "source": "blocks/account/account-sso-settings/parts/sso-recovery-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-sso-settings.vue": "./account-sso-settings.vue",
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:d89685f33fccfb0ae2bf82a6f76f277cf58b2d17ef844e17ac6b48620949ad27"
+        },
+        {
+          "path": "src/blocks/account-sso-settings.sample.ts",
+          "source": "blocks/account/account-sso-settings/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:b0d3cac516918eaf0d3bc64f42ba118bd0adf465020f3c14cb8ffb5d1ac1dca6"
+        },
+        {
+          "path": "src/blocks/account-sso-settings.sso-form.ts",
+          "source": "blocks/account/account-sso-settings/lib/sso-form.ts",
+          "variant": "Data",
+          "imports": {
+            "../account-sso-settings.vue": "./account-sso-settings.vue",
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:bae049740a458bb7f66a82407c5953817f51e8948956cb86ab3487e6a765f9c6"
+        },
+        {
+          "path": "src/blocks/account-sso-settings.sso-settings-copy.ts",
+          "source": "blocks/account/account-sso-settings/sso-settings-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:73a2905243656648d1954e544d962a88e4621b05174abfe6bedbd09bd74fa42e"
+        },
+        {
+          "path": "src/blocks/account-sso-settings.vue",
+          "source": "blocks/account/account-sso-settings/account-sso-settings.vue",
+          "variant": "Default",
+          "imports": {
+            "./parts/sso-connection-card.vue": "./account-sso-settings-sso-connection-card.vue",
+            "./parts/sso-connection-drawer.vue": "./account-sso-settings-sso-connection-drawer.vue",
+            "./parts/sso-domain-card.vue": "./account-sso-settings-sso-domain-card.vue",
+            "./parts/sso-page-state.vue": "./account-sso-settings-sso-page-state.vue",
+            "./parts/sso-policy-card.vue": "./account-sso-settings-sso-policy-card.vue",
+            "./parts/sso-recovery-card.vue": "./account-sso-settings-sso-recovery-card.vue",
+            "./sso-settings-copy": "./account-sso-settings.sso-settings-copy"
+          },
+          "checksum": "sha256:63494be017c1d99412e43f6232b93ba834aadd93dd0d7dcc85f2a584da64feb9"
+        }
+      ]
+    },
     "account/account-team-permissions": {
       "version": "5.13.0",
       "files": [

@@ -33,6 +33,7 @@
     "src/lib/sql-engine.ts": "Runs the common SQL statements over the mock tables and answers with rows, a message or an error; no UI.",
     "src/lib/auth.ts": "The fake auth backend: route paths, sign-in answers by account and invitations from the auth/auth-sign-in block sample; no UI.",
     "src/lib/account.ts": "Mock account settings store: the teams, users, MFA rule, billing records, deployment settings, environment and provider keys, seeded from the block samples; no UI.",
+    "src/lib/sso.ts": "Mock single sign-on store: the identity provider, its test, the email domain and the requirement, and what a save changes; no UI.",
     "src/lib/profile.ts": "Mock store of the signed-in person: profile, notifications, preferences, MFA and personal tokens, seeded from the block samples; no UI.",
     "src/lib/assistant-actions.ts": "The app's allow-list for agent actions and when an action settles; no UI.",
     "src/lib/assistant-model.ts": "The fake useChat connection that stands in for the model server; no UI.",

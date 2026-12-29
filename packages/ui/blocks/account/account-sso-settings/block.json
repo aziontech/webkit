@@ -1,0 +1,111 @@
+{
+  "id": "account/account-sso-settings",
+  "name": "AccountSsoSettings",
+  "title": "Blocks/Account/AccountSsoSettings",
+  "stability": "preview",
+  "surface": "app",
+  "summary": "Single sign-on for an account. An owner connects a SAML or OIDC identity provider, verifies the email domain, tests the sign-in and only then requires it for everyone, while owners keep a way back in. For the sign-in screen use `auth/auth-sign-in`; for a second factor use `account/account-mfa-settings`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "single sign-on settings",
+    "sso settings",
+    "configure saml",
+    "configure oidc",
+    "identity provider",
+    "require sso",
+    "verify email domain",
+    "configurar sso",
+    "login único",
+    "provedor de identidade",
+    "exigir sso"
+  ],
+  "skills": [
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-errors",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "Connected and tested, still optional for people. Start here.",
+    "file": "account-sso-settings.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "lib/sso-form.ts",
+    "parts/sso-connection-card.vue",
+    "parts/sso-connection-drawer.vue",
+    "parts/sso-domain-card.vue",
+    "parts/sso-page-state.vue",
+    "parts/sso-policy-card.vue",
+    "parts/sso-recovery-card.vue",
+    "sample.ts",
+    "sso-settings-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "NotSetUp",
+      "summary": "Use before anyone connects a provider: leave `connection` out.",
+      "file": "variants/not-set-up.vue",
+      "visual": true
+    },
+    {
+      "name": "SamlDetails",
+      "summary": "Use while an owner sets up SAML: open the drawer with `v-model:editing`.",
+      "file": "variants/saml-details.vue",
+      "visual": true
+    },
+    {
+      "name": "OidcDetails",
+      "summary": "Use while an owner edits an OIDC provider: the saved secret is never shown.",
+      "file": "variants/oidc-details.vue",
+      "visual": true
+    },
+    {
+      "name": "DomainPending",
+      "summary": "Use after the first save: the DNS record to add, and SSO that cannot be required yet.",
+      "file": "variants/domain-pending.vue",
+      "visual": true
+    },
+    {
+      "name": "TestError",
+      "summary": "Use when the test sign-in failed: pass `test` with `error` and the reason.",
+      "file": "variants/test-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Required",
+      "summary": "Use when everyone must use SSO: pass `required`. Owners still get in with a password and MFA.",
+      "file": "variants/required.vue",
+      "visual": true
+    },
+    {
+      "name": "Unavailable",
+      "summary": "Use when the plan has no SSO: pass `available` as false, and answer `request-access`.",
+      "file": "variants/unavailable.vue",
+      "visual": true
+    },
+    {
+      "name": "NoAccess",
+      "summary": "Use when the reader is not an owner: pass the 403 in `error`.",
+      "file": "variants/no-access.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the settings did not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

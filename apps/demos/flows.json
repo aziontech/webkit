@@ -82,7 +82,7 @@
     {
       "name": "settings",
       "title": "Account settings",
-      "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity, billing and usage.",
+      "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, single sign-on, sessions, activity, billing and usage.",
       "routes": [
         "/console/settings",
         "/console/settings/build-deployment",
@@ -94,6 +94,7 @@
         "/console/settings/tokens",
         "/console/settings/credentials",
         "/console/settings/mfa",
+        "/console/settings/sso",
         "/console/settings/sessions",
         "/console/settings/activity",
         "/console/settings/billing",

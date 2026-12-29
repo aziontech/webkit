@@ -574,8 +574,8 @@ const routes: RouteRecordRaw[] = [
         name: 'settings-tokens',
         component: () => import('../pages/settings-tokens-page.vue'),
         meta: {
-          title: `Personal tokens - ${ACCOUNT_SETTINGS}`,
-          breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Personal tokens' }]
+          title: `Personal Tokens - ${ACCOUNT_SETTINGS}`,
+          breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Personal Tokens' }]
         }
       },
       {
@@ -594,6 +594,15 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: `Multi-factor auth - ${ACCOUNT_SETTINGS}`,
           breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Multi-factor auth' }]
+        }
+      },
+      {
+        path: 'settings/sso',
+        name: 'settings-sso',
+        component: () => import('../pages/settings-sso-page.vue'),
+        meta: {
+          title: `Single sign-on - ${ACCOUNT_SETTINGS}`,
+          breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Single sign-on' }]
         }
       },
       {

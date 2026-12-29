@@ -209,7 +209,7 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
       },
       {
         id: 'settings-tokens',
-        label: 'Personal tokens',
+        label: 'Personal Tokens',
         icon: 'az az-key',
         href: '/settings/tokens'
       },
@@ -224,6 +224,12 @@ export const sampleNavigation: ConsoleLayoutNavGroup[] = [
         label: 'Multi-factor auth',
         icon: 'az az-lock',
         href: '/settings/mfa'
+      },
+      {
+        id: 'settings-sso',
+        label: 'Single sign-on',
+        icon: 'az az-shield-check',
+        href: '/settings/sso'
       },
       {
         id: 'settings-sessions',
