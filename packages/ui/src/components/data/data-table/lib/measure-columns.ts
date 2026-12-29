@@ -18,6 +18,7 @@ const contentClone = (cellEl: HTMLElement): HTMLElement => {
   clone.removeAttribute('data-grow')
   clone.removeAttribute('data-frozen')
   clone.removeAttribute('data-row-end')
+  clone.removeAttribute('data-narrow-row-end')
   clone.querySelectorAll('[role="separator"]').forEach((handle) => handle.remove())
   for (const [name, value] of HIDDEN_CLONE_STYLE) clone.style.setProperty(name, value, 'important')
   return clone

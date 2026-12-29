@@ -50,6 +50,13 @@ export const narrowSoleColumnOf = (headers: DataTableHeader[]): string | null =>
   return hidesTheRest ? headers[index]!.column.id : null
 }
 
+export const narrowColumnIdsOf = (headers: DataTableHeader[]): Set<string> =>
+  new Set(
+    headers
+      .filter((header) => metaOf(header.column).narrow !== false)
+      .map((header) => header.column.id)
+  )
+
 const stacksLines = (headers: DataTableHeader[]): boolean =>
   headers.some(({ column }) => (metaOf(column).stackedLabel ?? 'leading') !== 'leading')
 

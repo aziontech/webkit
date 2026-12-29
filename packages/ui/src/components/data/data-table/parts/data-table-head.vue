@@ -8,6 +8,7 @@
   import TableRow from '../../table/table-row/table-row.vue'
   import { useDataTableColumnMove } from '../composables/use-data-table-column-move'
   import { useDataTableContext } from '../composables/use-data-table-context'
+  import { narrowColumnIdsOf } from '../lib/column-view-classes'
 
   defineOptions({ name: 'DataTableHead' })
 
@@ -53,13 +54,16 @@
   const leadDivided = computed<boolean>(() =>
     headers.value.some((header) => isDivided(header.column.id))
   )
-  const rowEndId = computed<string | undefined>(
-    () =>
-      [...headers.value].reverse().find((header) => {
-        const column = viewOf(header.column.id)
-        return column.type !== 'action' && !column.frozen
-      })?.column.id
+  const scrollingIds = computed<string[]>(() =>
+    headers.value
+      .map((header) => header.column.id)
+      .filter((id) => viewOf(id).type !== 'action' && !viewOf(id).frozen)
   )
+  const rowEndId = computed<string | undefined>(() => scrollingIds.value.at(-1))
+  const narrowRowEndId = computed<string | undefined>(() => {
+    const shown = narrowColumnIdsOf(headers.value)
+    return scrollingIds.value.filter((id) => shown.has(id)).at(-1)
+  })
   const resizeFocusId = ref<string>()
   const resizeStopId = computed<string | undefined>(() => {
     const ids = headers.value.filter(isResizable).map((header) => header.column.id)
@@ -125,6 +129,7 @@
         :resizing="resizingColumnId === header.column.id"
         :resize-stop="resizeStopId === header.column.id"
         :data-row-end="rowEndId === header.column.id || undefined"
+        :data-narrow-row-end="narrowRowEndId === header.column.id || undefined"
         :resize-handler="(event, step) => onResize(header, event, step)"
         @focusin="(event: FocusEvent) => onHeadFocusin(event, header.column.id)"
         @move-start="(event) => onMoveStart(header, event)"
