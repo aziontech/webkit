@@ -58,7 +58,12 @@ follows the nearest container.
   default: two short facts share a row on a phone and in a drawer, a long one takes the whole row.
   Ask for 3 or 4 columns only when the list spans the page.
 - Let a long name (service, resource, domain, bucket) wrap in full: `TableCellLink` inside the
-  item does it. A long text takes `expandable`, a key or a token `CopyText`.
+  item does it. A long text takes `expandable`.
+- Keep a value people copy (a URL, an ID, a key, a hostname, a command) on one line with its copy
+  button in the middle: `CopyText`, which scrolls sideways when the value does not fit. Give it
+  `:bordered="false"` for a fact, `class="w-full"` when several boxes stack; a fact that opens
+  something is `TableCellLink copyable`. Never place text and a `CopyButton` by hand, and never
+  break or shorten the value.
 - Put one container class on each band. A tab with a table is `.layout-column` even when the tab
   next to it is a form.
 - Use the same class on everything in a band that must line up: the scrolling body **and** its

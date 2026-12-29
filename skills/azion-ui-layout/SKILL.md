@@ -234,7 +234,7 @@ rows, a list's items, a chat message's parts, a label over its own field.
 ### Don't
 
 - Cut the value of a fact with `truncate` or `line-clamp-*`: a long name wraps, a long text takes
-  `expandable`, a key takes `CopyText`.
+  `expandable`, a value people copy takes `CopyText`, on one line.
 - Hand-roll a page cap: no `mx-auto max-w-(--container-*)`, no `max-w-[…]`, no `max-w-5xl`
   on a page root. Carry a column class.
 - Use `w-full` to mean full-bleed. Full-bleed is the absence of a column class.

@@ -146,11 +146,11 @@ decision A10-FACT-1, 2026-12-26). The same rule for every value, on every screen
 | fits half a row | shares the row with the next fact |
 | does not fit half a row | takes the whole row |
 | a name longer than the row (service, resource, domain, storage…) | breaks onto the next line, in full |
-| a name with a glyph, an external mark or a copy button | the glyph stays on the first line, the mark follows the last letter, the button is always there and copies the whole name |
+| a name with a glyph or an external mark | the glyph stays on the first line, the mark follows the last letter |
 | a name with a tag (a bucket and its version) | the tag moves under the name when both do not fit |
 | several names | the first and `+N` (`TableCellLink` `more`) |
 | a sentence or longer | three lines and Show more (`expandable` on the Item) |
-| a key, a token, a hash | `CopyText`: the middle is shortened, the copy is whole |
+| anything with a copy button (a key, an ID, a URL, an email) | one line that scrolls sideways, never broken: see [A value to copy keeps one line](#a-value-to-copy-keeps-one-line) |
 
 `KeyValueList` and `TableCellLink` do the first five by themselves, so a block only leaves `columns` at
 its default (2; ask for 3 or 4 when the list spans a page) and never puts `truncate` on a value. In 3 or 4
@@ -171,8 +171,43 @@ row keeps one line. `examples/key-value-list/long-values.vue` shows every case.
 <KeyValueList.Item label="Domain"><span class="truncate">{{ domain }}</span></KeyValueList.Item>
 ```
 
+## A value to copy keeps one line
+
+A value beside a copy button (a URL, an ID, a token, a key, a hostname, a DNS record, a command) shows on
+**one line, always**, with the copy button centred on it at the inline end (owner decision, 2026-12-29).
+Broken onto a second line it reads as two values, and the button drifts to the first line. What does not fit
+stays in the box and scrolls sideways, by finger, trackpad and arrow keys, under a fade that shows there is
+more; one long press or click selects all of it. The part that does it depends on the kind of element, never
+on the page:
+
+| The kind of element | What to use |
+| --- | --- |
+| a value to paste elsewhere, in a form, a drawer, setup steps or a reference | `CopyText`, the box; `class="w-full"` when several stack, so the boxes and the buttons line up (`KeyValueList` does it by itself) |
+| a fact beside other facts, or a value inside a line of text | `CopyText :bordered="false"`: it takes the type around it |
+| a fact that also opens something | `TableCellLink copyable` |
+| a value that sits among fields | a `readonly` `Input` in an `InputGroup` that ends with a `CopyButton`: the field scrolls by itself |
+| a secret | a `readonly` `PasswordInput` with a `CopyButton` of the same size |
+| a table cell | `TableCellId` or `TableCellLink copyable`: the row keeps one line, the cell may cut the value, the table's tooltip shows it whole and the button copies all of it |
+| a command on a marketing page | `CopyCommandSection` |
+| several lines (code, a prompt, a PEM key) | `CodeBlock`, `CopyPromptButton` or a prompt block: they are text, not a value |
+
+### Do
+
+```html
+<CopyText :value="acsUrl" aria-label="Copy the assertion consumer service URL" class="w-full" />
+<KeyValueList.Item label="Request ID"><CopyText :value="id" size="small" :bordered="false" /></KeyValueList.Item>
+```
+
+### Don't
+
+```html
+<!-- the text wraps or loses its end, and nothing keeps the button in the middle -->
+<div class="flex items-start"><span class="break-all">{{ acsUrl }}</span><CopyButton :value="acsUrl" /></div>
+```
+
 ## Hard prohibitions
 
+- Do not place text and a `CopyButton` side by side by hand, and do not break, shorten or end with "…" a value people copy: `CopyText` or the part of its kind above.
 - Do not cut the value of a fact: no `truncate`, `line-clamp-*` or `text-ellipsis` inside a `KeyValueList.Item` or a `<dd>`.
 
 - Do not ship an interactive component whose spec omits its state matrix.
@@ -191,6 +226,7 @@ row keeps one line. `examples/key-value-list/long-values.vue` shows every case.
 - **[`validate-tokens.mjs`](../hooks/validate-tokens.mjs)** + `azion-ui/no-style-override` keep state styling on `data-*` + tokens.
 - **`disabled-pointer-events`** (the shared token-checks engine, so the write-time hook and the `check-authoring` CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks `pointer-events-none` under a disabled variant (`disabled:`, `data-[disabled]:`, `aria-disabled:`, `group-data-[disabled]/…:`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs). A disabled part that lacks `cursor-not-allowed` is held in review (`ui-craft`): no static check can tell which element a pointer reaches.
 - **A fact shows its whole value**: [`fact-values.test.mjs`](../../packages/ui/test/standards/fact-values.test.mjs) (the toolkit tests) fails `truncate`, `line-clamp-*` or `text-ellipsis` on the value of a `KeyValueList.Item`, a `SummaryFact` or a `<dd>` in components, blocks, examples and the docs and demos apps, pinned both ways; `key-value-list.test.ts` measures the long-values example at a phone, a drawer and a desktop width.
+- **A value to copy keeps one line**: [`copy-values.test.mjs`](../../packages/ui/test/standards/copy-values.test.mjs) (the toolkit tests) fails a `CopyButton` placed by hand after a plain text value in blocks, examples and the docs and demos apps, outside a table cell. [`copy-value-line.test.ts`](../../packages/ui/src/test/copy-value-line.test.ts) and its examples twin render every block and example at 390 and 1280 px, find each value beside a copy button and fail one that takes two lines or whose button is more than 1px off its middle.
 - **ListState for every list** is held in review (`ui-craft`) and by `check:contracts` for the nine list components above; a hand-placed `EmptyState` around a list in an app is a review finding.
 - **`idle-scroll-arrow`** in the styled visual suite: [`apps/visual/tests/scroll-arrows.ts`](../../apps/visual/tests/scroll-arrows.ts) fails a visible, disabled previous or next arrow on the row of a sideways scroller or inside a carousel. [`probes.spec.ts`](../../apps/visual/tests/probes.spec.ts) runs it on the first example of every component and the primary state of every block at 390 and 1280, [`demos.spec.ts`](../../apps/visual/tests/demos.spec.ts) on every demo route, and [`scroll-arrows-detector.spec.ts`](../../apps/visual/tests/scroll-arrows-detector.spec.ts) pins it both ways. `tabs.test.ts` and `carousel.test.ts` hold the two components.
 - Examples: each mutually-exclusive state is shown in an example (`examples/<name>/`, Loading / Disabled / Empty / Invalid), so the docs page and the visual suite show it.

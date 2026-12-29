@@ -18,7 +18,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | A category, a label or a result word | `Tag`, also for a result word (Allowed, Blocked, Clean) | a `Chip` (a chip is removable or selectable) |
 | A count attached to something (unread, items in a section) | `Badge` | a `Tag` with a number |
 | The first value of a list and "+3" for the rest | `OverflowCount` | a truncated string |
-| A short value the reader pastes elsewhere (ID, CNAME, token name) | `CopyText` (the value shown) or `CopyButton` beside your own markup | a hand-written clipboard call |
+| A short value the reader pastes elsewhere (ID, CNAME, token name) | `CopyText` (one line that scrolls; `:bordered="false"` for a fact) | a hand-written clipboard call, text with a `CopyButton` placed by hand |
 | A secret shown once at creation (token, access key, password) | The `SecretOnce` part of `account/account-personal-tokens` (below) | a toast holding the value, a masked `CopyText`, a dialog Escape closes |
 | Code, config or JSON to read or copy | `CodeBlock` | a `pre` element, a read-only `Textarea` |
 | Build, deploy or runtime log lines | `LogViewer` | a `CodeBlock` |
@@ -56,7 +56,7 @@ guidelines). **The facts of one resource** sit on its own detail page, in the su
 | `Button` / `IconButton` | the action has a text label | the action is an icon alone (it needs `aria-label`) |
 | `Button` / `HighlightButton` | every action | the one AI entry point of the screen |
 | `ButtonGroup` / `ToggleGroup` | several separate actions sit joined in one bar | one of several views or modes is chosen and stays selected |
-| `CopyButton` / `CopyText` | you already show the value and need only the copy control | the component should show the value and copy it |
+| `CopyButton` / `CopyText` | the value is not shown as text: a file, a code pane, a field that already holds it | the component should show the value and copy it |
 | `Tabs` / `Accordion` | one of a few peer views is visible at a time | sections expand and collapse in place, several may be open |
 | `Tabs` / `PageTabs` | the views switch inside a page region | the tabs are the second-level strip of a resource page, under its header, with the resource's actions |
 | `Tree` / `SidebarMenu` | the person browses or picks from nested data (files, folders) | the rows are the app's navigation |

@@ -40,7 +40,8 @@ its resource type in `icon`, the same glyph the resource carries in the topology
 `az az-server` for a service, `az az-box` for a resource, `az az-inbox` for a storage bucket,
 `az az-globe` for a domain, `az az-github` for a repository. A domain there keeps its external
 mark and takes `copyable` instead of a hand-placed `CopyButton`. A name too long for the row wraps
-in full there (a fact is never cut), while in a table cell it stays on one line.
+in full there (a fact is never cut); with `copyable` it keeps one line and scrolls sideways, and in a
+table cell it stays on one line.
 
 ## Versions, glyphs and names that open in place
 
