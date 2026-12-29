@@ -4,11 +4,11 @@
 
 The design rules for every Azion web page: the marketing site, campaign landing pages and any page an app renders with `SitePage` and the page sections. They hold for web pages only; product UI (the console, sign-in screens, settings, create flows) follows the product screen guidance. Each rule has a stable ID, and a retired ID is never reused. How a section is found, imported and fed is in the sections guidance, how the column is measured in the page layout guidance; this page says what a page may put on that column, and why.
 
-Each rule is written the same way: the rule, **Don't**, **Do**, **Why** and **Exceptions**. A rule with no **Exceptions** line has none.
+Each rule gives the rule, **Don't**, **Do**, **Why** and **Exceptions**. A rule with no **Exceptions** line has none.
 
 ## Where the content comes from
 
-Azion UI owns the design: the sections, the hero, the frame, the assets, the action labels. Marketing owns the content, in its own toolkit, and Azion UI only points there:
+Azion UI owns the design: the sections, the hero, the frame, the assets, the action labels. Marketing owns the content, in its own toolkit, and Azion UI only points there. With no access, ask the person who requested the work; never invent a name, a price, a number or a claim:
 
 | Content | Source (marketing) |
 | --- | --- |
@@ -18,9 +18,9 @@ Azion UI owns the design: the sections, the hero, the frame, the assets, the act
 | Required, forbidden and deprecated terms; editorial style | `azion-kb` `brand-guidelines/terminology.md`, `editorial-style.md` |
 | Translation into pt-BR and es | the `translate-content` skill |
 
-When another design document disagrees with this rule about a design decision, this rule wins and the other document is fixed.
+When another design document disagrees with this rule on design, this rule wins and that one is fixed.
 
-Four parts are the marketing site's own decisions: the action labels (SD-04), the product and Solution page patterns (SD-22, SD-23), the line budgets (SD-24) and Photography and generated art. The site's documentation decides them and wins for the site; Azion UI keeps them here as the sample its examples, blocks and demos follow, and updates them when that documentation changes.
+Four parts are the marketing site's own decisions: the action labels (SD-04), the product and Solution page patterns (SD-22, SD-23), the line budgets (SD-24) and Photography and generated art. The site's documentation decides them; Azion UI keeps them here as the sample its examples, blocks and demos follow, and updates them when it changes.
 
 ## Index
 

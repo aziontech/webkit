@@ -709,10 +709,25 @@
           "checksum": "sha256:3550057c7a0ae7e757fba5b44e630c4f3b959d9a44c226c97a7b134b22bc3d3f"
         },
         {
+          "path": "src/blocks/account-mfa-settings-mfa-request-dialog.vue",
+          "source": "blocks/account/account-mfa-settings/parts/mfa-request-dialog.vue",
+          "variant": "Data",
+          "checksum": "sha256:5f0b4e4fb0ba228da006201a4d85b9c8c251687a0d8a57b77f25e6f289ec851a"
+        },
+        {
           "path": "src/blocks/account-mfa-settings.mfa-settings-copy.ts",
           "source": "blocks/account/account-mfa-settings/mfa-settings-copy.ts",
           "variant": "Data",
           "checksum": "sha256:10876510f5994e4cd601222d5f94e892fb19424c3ba816331e6d42b3cfc3be8d"
+        },
+        {
+          "path": "src/blocks/account-mfa-settings.sample-requests.ts",
+          "source": "blocks/account/account-mfa-settings/sample-requests.ts",
+          "variant": "Data",
+          "imports": {
+            "./sample": "./account-mfa-settings.sample"
+          },
+          "checksum": "sha256:a1ecff87161214df7097965d4c801744f15623dca02cf80b3b3dd7b74ba8f629"
         },
         {
           "path": "src/blocks/account-mfa-settings.sample.ts",
@@ -726,9 +741,10 @@
           "variant": "Default",
           "imports": {
             "./mfa-settings-copy": "./account-mfa-settings.mfa-settings-copy",
-            "./parts/mfa-members-panel.vue": "./account-mfa-settings-mfa-members-panel.vue"
+            "./parts/mfa-members-panel.vue": "./account-mfa-settings-mfa-members-panel.vue",
+            "./parts/mfa-request-dialog.vue": "./account-mfa-settings-mfa-request-dialog.vue"
           },
-          "checksum": "sha256:46a1d48325794d1484a490fa6626683a712df48baf90e9ef852a9dfd78600bc2"
+          "checksum": "sha256:f906205089155cca510a3aaf16bba53efe82ae92fac1cc79508a5c8ca6b71ea3"
         }
       ]
     },
@@ -1520,6 +1536,12 @@
           "checksum": "sha256:d2d93bca026321fadb63bbf1a93c29af20a0595293c456977edb0e93351f1e99"
         },
         {
+          "path": "src/blocks/account-users-users-request-dialog.vue",
+          "source": "blocks/account/account-users/parts/users-request-dialog.vue",
+          "variant": "Data",
+          "checksum": "sha256:08c27dc1a2d48a33b6d161d5d4873f201effa7b2490229512a7f88ae6f8b6709"
+        },
+        {
           "path": "src/blocks/account-users-users-table.vue",
           "source": "blocks/account/account-users/parts/users-table.vue",
           "variant": "Data",
@@ -1560,7 +1582,7 @@
           "path": "src/blocks/account-users.users-copy.ts",
           "source": "blocks/account/account-users/users-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:0cae29fd7d12b445d813f62697313b7aa0baa7ca5877458cad66ef00b0c0a0fe"
+          "checksum": "sha256:a2e41a83e54684d26bf9d7b71131b0599d9eddb3301ad3675c608368740c4687"
         },
         {
           "path": "src/blocks/account-users.vue",
@@ -1572,10 +1594,11 @@
             "./parts/user-profile-dialog.vue": "./account-users-user-profile-dialog.vue",
             "./parts/user-role-drawer.vue": "./account-users-user-role-drawer.vue",
             "./parts/users-load-error.vue": "./account-users-users-load-error.vue",
+            "./parts/users-request-dialog.vue": "./account-users-users-request-dialog.vue",
             "./parts/users-table.vue": "./account-users-users-table.vue",
             "./users-copy": "./account-users.users-copy"
           },
-          "checksum": "sha256:3eec83afec1b36f2b13c00fcfb497e6dd88abb949f904c5e5c8b700fb1c8de0e"
+          "checksum": "sha256:28b74407625da79189d2b7c11f4f49bd1a480142241b1652e3d238075636ec9e"
         }
       ]
     },

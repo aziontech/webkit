@@ -1,6 +1,6 @@
 # AccountUsers API (`account/account-users`)
 
-> The sections of [AccountUsers](../account-users.md) this page holds in full: Building blocks.
+> The sections of [AccountUsers](../account-users.md) this page holds in full: Building blocks, Copy.
 
 ## Building blocks
 
@@ -22,7 +22,7 @@ The Teams cell is a small `MultiSelect` named `Teams of <person>` whose value re
 
 ### E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person: they can no longer sign in and keep their role and teams; emits `deactivate` and confirms with a toast) or `Reactivate` (an inactive one; emits `reactivate`), and `Remove from account`. Both removals ask in a `ConfirmDialog` that says what the person loses and what stays. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again.
+`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person) or `Reactivate` (an inactive one; it acts at once and emits `reactivate`), and `Remove from account`. Deactivate, Remove and Cancel invitation ask in a `ConfirmDialog` that says what the person loses and what stays, then wait for your page. The row does not change until your data does: the dialog stays open while `deleting` (`deactivating`) is set, closes when it ends with no `deleteError` (`deactivateError`) or when the row leaves the data (reads Inactive), and shows the error in a danger `Alert` so the admin can try again.
 
 ### F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
 
@@ -38,4 +38,14 @@ With only the owner, a small `EmptyState` under the table invites the first team
 
 ### Outcomes — through `toast`
 
-A role, team or access change shows at once; a removal waits for your page. The block only emits: your page toasts once each request resolves (with Undo on a role or team change), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+A role or team change and a reactivation show at once; a deactivation and a removal wait for your page. The block only emits: your page toasts once each request resolves (with Undo on a role or team change), so nothing claims success before the server does. They are not deploys, so no toast carries Edit or Redeploy. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `users-copy.ts`; pass `labels` with any key (`{ inviteUser: 'Convidar usuário' }`) to replace it. The role and status names have keys too (`roleAdmin`, `statusActive`): they reword the tags, the role pickers, the filter options and what the search matches, while the data, the events and the filter values keep `Admin` and `Active`.
+- **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
+- **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the drawer `Edit role` with `Save role`.
+- **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
+- **Errors:** `Enter the email address to invite.`, `Enter an email address like name@example.com.`, `This person is already in the account.`, `Choose at least one team, or they get no access.`
+- **Toasts:** `Invitation sent to sam.okafor@example.com.`, `Teams updated for Priya Nair.`, `Jordan Reyes is now Developer.`, `Invitation sent again to sam.okafor@example.com.`, `Jordan Reyes removed from the account.`, `Jordan Reyes is deactivated.`
+- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.

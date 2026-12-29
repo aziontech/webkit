@@ -245,6 +245,13 @@
     },
     {
      "type": "improved",
+     "names": ["AccountUsers","AccountMfaSettings"],
+     "text": "Deactivating a user now asks first, and both this and Stop requiring MFA wait for your server. The dialog explains a refusal, so nobody loses access and no policy changes before it is really saved.",
+     "who": "Apps that copy one of these blocks again.",
+     "todo": "Set `deactivating` and `deactivateError` around the request that deactivates a user. In the MFA page, answer the new `relax` event to stop requiring MFA, with `relaxing` and `relaxError`; `update:required` now only turns it on."
+    },
+    {
+     "type": "improved",
      "names": ["AccountPersonalTokens","SettingsApiKey","AccountBilling","AccountDeploymentSettings","AccountTeamPermissions","SettingsForm"],
      "text": "Deleting or revoking now waits for your server. The dialog stays open with a spinner until the answer arrives, and a refusal is explained inside it, so nothing disappears before it is really gone.",
      "who": "Apps that copy one of these blocks again.",

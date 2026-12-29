@@ -58,6 +58,9 @@ export const USERS_COPY = {
   removeUser: 'Remove user',
   removeUserDescription: (name: string) =>
     `${name} can no longer sign in to this account. Their teams and the resources they created stay.`,
+  deactivateUser: 'Deactivate user',
+  deactivateUserDescription: (name: string) =>
+    `${name} can no longer sign in to this account. They keep their role and teams, and you can reactivate them later.`,
 
   inviteDescription:
     'They get an email with a link to join this account. Their role decides what they can do on the account; their teams decide which resources they reach.',

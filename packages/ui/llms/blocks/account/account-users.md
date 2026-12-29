@@ -10,7 +10,7 @@
 
 ## Asked as
 
-users; users management; invite user; invite teammates; members; account members; assign teams; resend invitation; remove user; usuários; gerenciar usuários; convidar usuário; membros da conta; atribuir times; edit role; change role; user roles; view profile; alterar papel; papel do usuário
+users; users management; invite user; invite teammates; members; account members; assign teams; resend invitation; remove user; deactivate user; usuários; gerenciar usuários; convidar usuário; membros da conta; atribuir times; desativar usuário; edit role; change role; user roles; view profile; alterar papel; papel do usuário
 
 Who can sign in to the account, with which role and through which teams. An admin invites a teammate by email, chooses their teams, sees who has not accepted yet, resends or cancels an invitation, changes a person's role, moves a person between teams and removes people who left. The role decides what a person can do on the account itself (Admin manages people, teams and billing; Developer and Viewer do not); resource permissions come only from teams (`account/account-team-permissions`), so this page never grants a single permission to a person. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -56,6 +56,8 @@ The block takes its records through props and emits every action; it fetches not
 | `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and the confirm button spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `deactivating` | `boolean` | The deactivate request is in flight: the dialog stays open and Deactivate user spins; when it ends with no `deactivateError`, the dialog closes. |
+| `deactivateError` | `string` | Why the deactivation was refused, shown in the dialog, which stays open for another try. |
 | `labels` | `UsersLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
@@ -66,7 +68,7 @@ The block takes its records through props and emits every action; it fetches not
 | `role-change` | `(event, { user, role })` | Save role, or Undo in its toast; the row already shows the new role. |
 | `teams-change` | `({ user, teams })` | A row's Teams picker closed with a different set of teams, or Undo in its toast. |
 | `resend-invitation` | `(event, user)` | Resend invitation in the row menu. |
-| `deactivate` | `(event, user)` | Deactivate in the row menu; the row already reads Inactive. |
+| `deactivate` | `(event, user)` | Deactivate user was confirmed; the row stays Active until your page changes it. |
 | `reactivate` | `(event, user)` | Reactivate in the row menu; the row already reads Active. |
 | `remove` | `(event, user)` | Remove user or Cancel invitation was confirmed; the row stays until your page removes it. |
 
@@ -78,7 +80,8 @@ To go live, render the block from a page that owns the request and pass what it 
   import { useUsers } from '@/api'
   import AccountUsers, { type UsersUser } from './account-users.vue'
 
-  const { data, teams, pending, error, refresh, invite, setRole, setTeams, remove } = useUsers()
+  const { data, teams, pending, error, refresh, invite, setRole, setTeams, remove, setActive } =
+    useUsers()
   const loadError = 'The users could not be loaded. Nothing was changed; try again.'
   const deleting = ref(false)
   const deleteError = ref('')
@@ -92,6 +95,19 @@ To go live, render the block from a page that owns the request and pass what it 
       deleteError.value = 'Could not remove the user. Try again.'
     }
     deleting.value = false
+  }
+  const deactivating = ref(false)
+  const deactivateError = ref('')
+  const onDeactivate = async (_event: Event, user: UsersUser) => {
+    deactivating.value = true
+    deactivateError.value = ''
+    try {
+      await setActive(user.id, false)
+      await refresh()
+    } catch {
+      deactivateError.value = 'Could not deactivate the user. Try again.'
+    }
+    deactivating.value = false
   }
 </script>
 
@@ -109,6 +125,10 @@ To go live, render the block from a page that owns the request and pass what it 
     :deleting="deleting"
     :delete-error="deleteError"
     @remove="onDelete"
+    :deactivating="deactivating"
+    :deactivate-error="deactivateError"
+    @deactivate="onDeactivate"
+    @reactivate="(_event, user) => setActive(user.id, true)"
   />
 </template>
 ```
@@ -120,7 +140,7 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 - Guard unsaved entries: while the Invite user or Edit role drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show pending invitations in the same list, marked Invited, with Resend and Cancel.
 - Name the teams in the invitation toast and in every team change, and offer Undo for a team change.
-- Say what stays when a person is removed (their teams and the resources they created).
+- Say what stays when a person is removed (their teams and the resources they created) or deactivated (their role and teams).
 - Keep the owner's row visible, with its controls locked and the reason on the tooltip; the owner keeps View profile.
 - Say in the role drawer what the chosen role allows, and that teams still decide the resources.
 
@@ -133,13 +153,7 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `users-copy.ts`; pass `labels` with any key (`{ inviteUser: 'Convidar usuário' }`) to replace it. The role and status names have keys too (`roleAdmin`, `statusActive`): they reword the tags, the role pickers, the filter options and what the search matches, while the data, the events and the filter values keep `Admin` and `Active`.
-- **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
-- **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the drawer `Edit role` with `Save role`.
-- **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
-- **Errors:** `Enter the email address to invite.`, `Enter an email address like name@example.com.`, `This person is already in the account.`, `Choose at least one team, or they get no access.`
-- **Toasts:** `Invitation sent to sam.okafor@example.com.`, `Teams updated for Priya Nair.`, `Jordan Reyes is now Developer.`, `Invitation sent again to sam.okafor@example.com.`, `Jordan Reyes removed from the account.`
-- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
+In full on the API page: [account-users/api.md](account-users/api.md#copy).
 
 ## Accessibility
 
@@ -155,7 +169,7 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## States
 
-- Default: six people (the owner, four active or inactive, one invited) with the property filter, Refresh, Download CSV, preferences, inline team changes, View profile, Edit role, resend, cancel and remove wired.
+- Default: six people (the owner, four active or inactive, one invited) with the property filter, Refresh, Download CSV, preferences, inline team changes, View profile, Edit role, resend, cancel, deactivate and remove wired.
 - Invite: the invite drawer open (`defaultInviteOpen`).
 - EditRole: the Edit role drawer open for Jordan Reyes (`defaultEditRoleId`).
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
@@ -197,4 +211,5 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-users/parts/user-role-field.vue`
 - `blocks/account/account-users/parts/users-table.vue`
 - `blocks/account/account-users/parts/users-load-error.vue`
+- `blocks/account/account-users/parts/users-request-dialog.vue`
 - `blocks/account/account-users/parts/users-leave-dialog.vue`

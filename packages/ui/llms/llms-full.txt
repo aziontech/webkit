@@ -1515,7 +1515,7 @@ Do, Don't, the Vue samples and what enforces each key, in full: `foundations/key
 
 ## Where the content comes from
 
-Azion UI owns the design: the sections, the hero, the frame, the assets, the action labels. Marketing owns the content, in its own toolkit, and Azion UI only points there:
+Azion UI owns the design: the sections, the hero, the frame, the assets, the action labels. Marketing owns the content, in its own toolkit, and Azion UI only points there. With no access, ask the person who requested the work; never invent a name, a price, a number or a claim:
 
 | Content | Source (marketing) |
 | --- | --- |
@@ -1525,9 +1525,9 @@ Azion UI owns the design: the sections, the hero, the frame, the assets, the act
 | Required, forbidden and deprecated terms; editorial style | `azion-kb` `brand-guidelines/terminology.md`, `editorial-style.md` |
 | Translation into pt-BR and es | the `translate-content` skill |
 
-When another design document disagrees with this rule about a design decision, this rule wins and the other document is fixed.
+When another design document disagrees with this rule on design, this rule wins and that one is fixed.
 
-Four parts are the marketing site's own decisions: the action labels (SD-04), the product and Solution page patterns (SD-22, SD-23), the line budgets (SD-24) and Photography and generated art. The site's documentation decides them and wins for the site; Azion UI keeps them here as the sample its examples, blocks and demos follow, and updates them when that documentation changes.
+Four parts are the marketing site's own decisions: the action labels (SD-04), the product and Solution page patterns (SD-22, SD-23), the line budgets (SD-24) and Photography and generated art. The site's documentation decides them; Azion UI keeps them here as the sample its examples, blocks and demos follow, and updates them when it changes.
 
 Each rule in full, with Incorrect, Correct, Why and Exceptions: `foundations/site-pages.md`.
 
@@ -2789,11 +2789,11 @@ What each part takes: [blocks/account/account-mfa-settings.md](blocks/account/ac
 
 ## Data
 
-The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes. With `members` left out the list is empty, never a sample.
+The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes; `sample-requests.ts` answers its events the way your app does. With `members` left out the list is empty, never a sample.
 
-Prop: `members`, `loading`, `error`, `required`, `resetting`, `resetError`, `labels`.
+Prop: `members`, `loading`, `error`, `required`, `resetting`, `resetError`, `relaxing`, `relaxError`, `labels`.
 
-Event: `update:required`, `refresh`, `retry`, `remind`, `reset`.
+Event: `update:required`, `relax`, `refresh`, `retry`, `remind`, `reset`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-mfa-settings.md](blocks/account/account-mfa-settings.md).
 
@@ -2817,7 +2817,7 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 
 - The Switch is named Require MFA and the setting description explains the effect.
 - The row menu is named `Actions for <person>`; status is text, not color.
-- Both confirmations are dialogs that return focus to their trigger.
+- The three confirmations are dialogs that return focus to their trigger.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 
 ## States
@@ -3597,7 +3597,7 @@ What each part takes: [blocks/account/account-users.md](blocks/account/account-u
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the preview passes. The page never imports it: with no `users` the table shows No users yet. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `users`, `teams`, `loading`, `error`, `inviteTeams`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`, `deleting`, `deleteError`, `labels`.
+Prop: `users`, `teams`, `loading`, `error`, `inviteTeams`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`, `deleting`, `deleteError`, `deactivating`, `deactivateError`, `labels`.
 
 Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `deactivate`, `reactivate`, `remove`.
 
@@ -3608,7 +3608,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - Guard unsaved entries: while the Invite user or Edit role drawer is open and differs from how it opened, it registers with `useLeaveGuard` from `@aziontech/ui/use-leave-guard`, so Cancel, Escape, the overlay and a route change ask before discarding (the unsaved-changes `ConfirmDialog`, as `edit/edit-rule-builder` does). A submit that the page answers by closing the drawer never asks.
 - Show pending invitations in the same list, marked Invited, with Resend and Cancel.
 - Name the teams in the invitation toast and in every team change, and offer Undo for a team change.
-- Say what stays when a person is removed (their teams and the resources they created).
+- Say what stays when a person is removed (their teams and the resources they created) or deactivated (their role and teams).
 - Keep the owner's row visible, with its controls locked and the reason on the tooltip; the owner keeps View profile.
 - Say in the role drawer what the chosen role allows, and that teams still decide the resources.
 
@@ -3637,7 +3637,7 @@ On the block page: [blocks/account/account-users.md](blocks/account/account-user
 
 ## States
 
-- Default: six people (the owner, four active or inactive, one invited) with the property filter, Refresh, Download CSV, preferences, inline team changes, View profile, Edit role, resend, cancel and remove wired.
+- Default: six people (the owner, four active or inactive, one invited) with the property filter, Refresh, Download CSV, preferences, inline team changes, View profile, Edit role, resend, cancel, deactivate and remove w…
 - Invite: the invite drawer open (`defaultInviteOpen`).
 - EditRole: the Edit role drawer open for Jordan Reyes (`defaultEditRoleId`).
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
@@ -26139,7 +26139,7 @@ Use it when a person picks rows in a table and needs actions for the picked set.
   - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see `data-table`), and a composed table that sets `movable` answers the three events itself.
   - `checkbox` and `action` head cells never draw a grip.
   - On a coarse pointer the grip is hidden (the drag is a mouse gesture; a touch screen reorders through the app's column controls).
-  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the handle menu (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is the divider itself, which shows the focus ring; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area. `resizeStop` (default `true`) puts that button in the Tab order; `Arrow Left` / `Arrow Right` (they swap under `rtl`), `Home` and `End` on it move focus to the width button of the next shown column, as its `tableHeadCell.resizeHint` description says.
+  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the handle menu (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is the divider itself, 24 px wide across the edge, and it shows the focus ring; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area. `resizeStop` (default `true`) puts that button in the Tab order; `Arrow Left` / `Arrow Right` (they swap under `rtl`), `Home` and `End` on it move focus to the width button of the next shown column, as its `tableHeadCell.resizeHint` description says.
   - A header is named by its label alone (`aria-labelledby`), never by the grip, sort or width buttons inside it; an `aria-label` or `aria-labelledby` of the consumer wins.
   - `resizing`, `resizeHandler` and `resizeStop` are internal plumbing DataTable passes to its own head cells; they are not part of the composition API (a composed table resizes nothing).
 - `table-cell/table-cell.vue`: `td`, min height 48px.
@@ -39837,7 +39837,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 > The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.
 
-- Install: `npx @aziontech/ui add flow/onboarding` (186 files)
+- Install: `npx @aziontech/ui add flow/onboarding` (188 files)
 - Open: https://design.azion.run/demos/console/onboarding
 - MCP: `search_demos("onboarding")`
 
@@ -39877,7 +39877,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Files
 
-The command writes 186 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 188 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40137,7 +40137,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (269 files)
+- Install: `npx @aziontech/ui add flow/settings` (271 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -40215,7 +40215,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 269 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 271 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

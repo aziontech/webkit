@@ -42,7 +42,7 @@ Positioning, claims, metrics, use cases, personas and proof are read from `azion
 
 ## SD-17 · Product names and terms follow the knowledge base
 
-Product names and terms follow the two `azion-kb` files listed under Where the content comes from. No deprecated name, no forbidden term.
+Both follow the two `azion-kb` files listed under Where the content comes from. No deprecated name, no forbidden term.
 
 - **Don't:** "edge application", "edge firewall", "edge location".
 - **Do:** "Applications", "Firewall", "data center".

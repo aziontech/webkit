@@ -1,8 +1,6 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import CollectionControls from '@aziontech/ui/collection-controls'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
@@ -25,6 +23,7 @@
   import UserProfileDialog from './account-users-user-profile-dialog.vue'
   import UserRoleDrawer from './account-users-user-role-drawer.vue'
   import UsersLoadError from './account-users-users-load-error.vue'
+  import UsersRequestDialog from './account-users-users-request-dialog.vue'
   import UsersTable from './account-users-users-table.vue'
 
   /** Whether a person can sign in yet. */
@@ -96,6 +95,10 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
     deleteError?: string
+    /** The deactivate request is in flight: the dialog stays open and Deactivate user spins; when it ends with no `deactivateError`, the dialog closes. */
+    deactivating?: boolean
+    /** Why the deactivation was refused, shown in the dialog, which stays open for another try. */
+    deactivateError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: UsersLabels
   }
@@ -107,6 +110,8 @@
     error: '',
     deleting: false,
     deleteError: '',
+    deactivating: false,
+    deactivateError: '',
     inviteTeams: () => [],
     defaultInviteOpen: false,
     defaultEditRoleId: '',
@@ -186,18 +191,15 @@
 
   const pending = ref<UsersUser | null>(null)
   const removeOpen = ref(false)
-  const deleteFailure = ref('')
-  const pendingListed = computed(() => props.users.some((item) => item.id === pending.value?.id))
-  watch(removeOpen, (isOpen) => {
-    if (isOpen) deleteFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
-    deleteFailure.value = busy || !removeOpen.value ? '' : failure
-    if (wasBusy && !busy && !failure) removeOpen.value = false
-  })
-  watch(pendingListed, (listed) => {
-    if (!listed) removeOpen.value = false
-  })
+  const deactivateOpen = ref(false)
+  const removed = computed(
+    () => pending.value !== null && !props.users.some((item) => item.id === pending.value?.id)
+  )
+  const deactivated = computed(
+    () =>
+      pending.value !== null &&
+      !items.value.some((item) => item.id === pending.value?.id && item.status !== 'Inactive')
+  )
   const profileOpen = ref(false)
   const roleOpen = ref(false)
   const nextRole = ref<UsersRole>('Developer')
@@ -216,13 +218,9 @@
     if (user) emit('role-change', event, { user, role })
   }
 
-  const setAccess = (event: Event, user: UsersUser, action: 'deactivate' | 'reactivate') => {
-    const updated = replaceUser(user.id, {
-      status: action === 'deactivate' ? 'Inactive' : 'Active'
-    })
-    if (!updated) return
-    if (action === 'deactivate') emit('deactivate', event, updated)
-    else emit('reactivate', event, updated)
+  const reactivate = (event: Event, user: UsersUser) => {
+    const updated = replaceUser(user.id, { status: 'Active' })
+    if (updated) emit('reactivate', event, updated)
   }
 
   const editOnStart = props.defaultEditRoleId
@@ -250,7 +248,11 @@
       pending.value = user
       removeOpen.value = true
     }
-    if (value === 'deactivate' || value === 'reactivate') setAccess(event, user, value)
+    if (value === 'deactivate') {
+      pending.value = user
+      deactivateOpen.value = true
+    }
+    if (value === 'reactivate') reactivate(event, user)
   }
   const onRowOpen = (event: MouseEvent | KeyboardEvent, user: UsersUser) => {
     if (fromRowControl(event)) return
@@ -261,9 +263,10 @@
     if (!user.owner) onAction(event, 'remove', user)
   }
   const remove = (event: Event) => {
-    const user = pending.value
-    if (!user || props.deleting) return
-    emit('remove', event, user)
+    if (pending.value) emit('remove', event, pending.value)
+  }
+  const deactivate = (event: Event) => {
+    if (pending.value) emit('deactivate', event, pending.value)
   }
 
   const inviteOpen = ref(props.defaultInviteOpen)
@@ -390,7 +393,7 @@
       @save="saveRole"
     />
 
-    <ConfirmDialog
+    <UsersRequestDialog
       v-model:open="removeOpen"
       :title="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       :description="
@@ -399,19 +402,21 @@
           : copy.removeUserDescription(pending ? displayName(pending) : '')
       "
       :confirm-label="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
-      size="small"
       :loading="deleting"
+      :error="deleteError"
+      :settled="removed"
       @confirm="remove"
-    >
-      <template
-        v-if="deleteFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="deleteFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
+
+    <UsersRequestDialog
+      v-model:open="deactivateOpen"
+      :title="copy.deactivateUser"
+      :description="copy.deactivateUserDescription(pending ? displayName(pending) : '')"
+      :confirm-label="copy.deactivateUser"
+      :loading="deactivating"
+      :error="deactivateError"
+      :settled="deactivated"
+      @confirm="deactivate"
+    />
   </div>
 </template>
