@@ -1192,7 +1192,8 @@ TypeScript 6.0.2 or later on 6.x is the supported range, declared as an optional
 On an app with TypeScript 5.x, `npm install` stops with `ERESOLVE` and pnpm warns; upgrade TypeScript in the same
 install (`npm i -D typescript@^6.0.3`). TypeScript 6 turns `strict` on by default and deprecates
 some old compiler options, so run `vue-tsc -b` once after the upgrade. Do not move to TypeScript 7
-yet: `vue-tsc` does not start on it, and `vite build` stops in Vue's compiler.
+yet: `vue-tsc` does not start on it, and `vite build` stops in Vue's compiler. Azion UI supports it
+when `vue-tsc` does.
 
 Keep `vue-tsc` off 3.3.12 to 3.3.14: in those releases a static attribute containing `//` on a
 component (`href="https://…"`) inside a `v-for` drops the loop variable from type-checking

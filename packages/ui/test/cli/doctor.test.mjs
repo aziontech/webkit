@@ -371,6 +371,7 @@ test('doctor warns when @aziontech/ui is installed and TypeScript is not', () =>
       const outside = detailOf(planDoctor(dir), 'typescript')
       assert.equal(outside.status, 'warn')
       assert.match(outside.detail, /supports \^6\.0\.2/)
+      assert.match(outside.detail, /TypeScript 7 is supported when vue-tsc runs on it/)
     }
   } finally {
     rmSync(dir, { recursive: true, force: true })

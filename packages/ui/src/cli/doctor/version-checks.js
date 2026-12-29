@@ -87,7 +87,7 @@ export function typescriptCheck({ projectDir, add }) {
     add(
       'typescript',
       'warn',
-      `typescript ${typescript} is installed, but Azion UI supports ${range}. Install it: \`npm i -D typescript@${TYPESCRIPT_RANGE}\`.`
+      `typescript ${typescript} is installed, but Azion UI supports ${range}. Install it: \`npm i -D typescript@${TYPESCRIPT_RANGE}\`. TypeScript 7 is supported when vue-tsc runs on it.`
     )
     return
   }
