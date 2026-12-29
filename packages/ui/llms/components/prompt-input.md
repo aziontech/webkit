@@ -91,6 +91,9 @@ Tree-shaking: import the root from `@aziontech/ui/prompt-input-root` and each pa
 Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
 
 - `state` is now `status`; values: `submitted` → `pending`.
+- On `PromptInputModelPicker`: `modeDescription` was removed: delete it.
+- On `PromptInputModelPicker`: `toggleKeys` was removed: put these controls in the footer slot.
+- On `PromptInputModelPicker`: `toggles` was removed: put these controls in the footer slot.
 
 ## Related
 
