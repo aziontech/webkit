@@ -40,6 +40,7 @@
 
   const side = computed(() => ctx?.side ?? 'end')
   const drawerSize = computed(() => unref(ctx?.size) ?? 'large')
+  const fullScreen = computed(() => ctx?.fullScreen || null)
 
   const PANEL_SHELL_CLASS =
     'pointer-events-auto flex h-full min-h-0 flex-col max-md:h-fit max-md:max-h-(--drawer-content-max-height) max-md:w-full max-md:max-w-none ' +
@@ -53,7 +54,8 @@
     'transition-transform duration-moderate-02 ease-productive-exit data-[stacked]:ease-productive-entrance motion-reduce:transition-none ' +
     'ltr:data-[side=end]:md:data-[stacked]:-translate-x-(--spacing-lg) rtl:data-[side=end]:md:data-[stacked]:translate-x-(--spacing-lg) ' +
     'ltr:data-[side=start]:md:data-[stacked]:translate-x-(--spacing-lg) rtl:data-[side=start]:md:data-[stacked]:-translate-x-(--spacing-lg) ' +
-    'data-[side=bottom]:data-[stacked]:-translate-y-(--spacing-lg)'
+    'data-[side=bottom]:data-[stacked]:-translate-y-(--spacing-lg) ' +
+    'data-full-screen:h-full! data-full-screen:max-h-full! data-full-screen:rounded-none! data-full-screen:border-0!'
 
   const BACKDROP_CLASS =
     'fixed inset-0 z-1001 bg-(--bg-backdrop) opacity-0 data-[state=open]:opacity-100 ' +
@@ -79,7 +81,8 @@
     'data-[side=bottom]:inset-x-0 data-[side=bottom]:top-auto data-[side=bottom]:mx-auto ' +
     'data-[side=bottom]:h-fit ' +
     'data-[side=bottom]:max-h-(--drawer-content-max-height) data-[side=bottom]:justify-center data-[side=bottom]:data-[state=closed]:translate-y-full ' +
-    'data-[side=bottom]:data-[state=open]:translate-y-0'
+    'data-[side=bottom]:data-[state=open]:translate-y-0 ' +
+    'data-full-screen:h-[var(--drawer-viewport-height,100dvh)]! data-full-screen:max-h-dvh! data-full-screen:max-w-full!'
 </script>
 
 <template>
@@ -114,6 +117,7 @@
         :data-state="motionState"
         :data-side="side"
         :data-size="drawerSize"
+        :data-full-screen="fullScreen"
         :data-testid="testId"
         tabindex="-1"
       >
@@ -121,6 +125,7 @@
           data-fluid
           :data-side="side"
           :data-stacked="stacked || null"
+          :data-full-screen="fullScreen"
           :class="PANEL_SHELL_CLASS"
           :data-testid="`${testId}__panel-shell`"
         >

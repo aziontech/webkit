@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 17
-checksum: 17aa6c1a15bbe114fff2ae9d7e6bbcd543b4ed20d3a99190d69a3ec45ca2fe42
+spec_version: 18
+checksum: a2e1c0a21550546a79472d7912283d32bf615acc10c20a77888b751a2815e580
 created: 2026-05-22
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Drawer — Component Spec
@@ -38,6 +38,7 @@ A panel that slides in from an edge of the screen and keeps the page behind it i
 
 - Pick the edge (side) intentionally and keep it consistent across the app.
 - The first drawer of a flow is `large`, the default and the widest: 40% of the screen. A nested drawer stacked on it is `size="medium"`, at most one, never a third. The AI assistant drawer is the one `medium` first drawer.
+- A drawer the reader may enlarge (the AI assistant) binds `:full-screen` to a header `IconButton` that swaps `az-maximize` (`Enter full screen`) for `az-minimize` (`Exit full screen`), and centers its content in a readable column. Never open a form or a detail in full screen: that is a page.
 - Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).
 - Keep the drawer modal (the default). Use `:modal="false"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.
 - While an action is in flight, set `:dismissible="false"` and `:closable="false"` together so nothing can close it.
@@ -118,9 +119,11 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 | `modal`       | `boolean`    | `true`    | false    | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work.        |
 | `side`        | `DrawerSide` | `'end'`   | false    | Edge the drawer panel slides from: `start` or `end` in reading direction, or `bottom`, which rises from the foot of the screen at the height of its content.                                                                                                                                 |
 | `size`        | `DrawerSize` | `'large'` | false    | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. A `start` or `end` drawer is the full viewport height; a `bottom` drawer the height of its content. |
+| `fullScreen`  | `boolean`    | `false`   | false    | Covers the whole screen instead of the `size` width, with the same content still mounted, for a panel the reader may enlarge and shrink again. It hides the page, so the drawer is modal meanwhile. |
 
 - Two close paths: `dismissible` gates the light-dismiss paths (`Esc`, overlay click); `closable` shows or removes the close (X) button, as Radix and the prop vocabulary separate them. `Drawer.Close` and the context `close()` always close. Tests: `drawer.test.ts` › closable.
 - `modal` (default `true`) is the only way to drop the overlay. Tests: `drawer.test.ts` › modal.
+- `fullScreen` changes the box of an open drawer and nothing else: the slotted content is not mounted again, so its text, scroll and focus stay. While it is set the drawer is modal even with `:modal="false"`, because the page is covered; clearing it gives the page back. Tests: `drawer.test.ts` › fullScreen.
 
 ## v-model
 
@@ -145,6 +148,7 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 - Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (as tall as the visible screen, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions. When the on-screen keyboard covers part of the screen, the shared `useKeyboardInset` composable writes `--drawer-keyboard-inset` and `--drawer-viewport-height` on the `role="dialog"` element: the drawer ends above the keyboard, its height cap follows the visible screen, and the focused field scrolls into view, so the field and the footer actions stay reachable. Without a keyboard the variables are unset.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
+- Full screen: `data-full-screen` on the `role="dialog"` element and on the panel shell mirrors `fullScreen`. From `sm` up the panel fills the visible screen with no radius and no border, whatever its `side` and `size`; below `sm` a side drawer already does. The switch is instant, with no transition, so the text reflows once.
 - Stacked: while a drawer opened after this one is still open, this drawer's panel shell carries `data-stacked` (set by `useDrawerStack`, a shared list of open drawers), and from `md` up it shifts `--spacing-lg` away from its edge (toward the start for an `end` drawer, mirrored under `dir="rtl"`; up for a `bottom` drawer), so the drawer underneath reads as a second plane. Closing the top drawer drops the attribute and the panel moves back.
 - Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a drawer opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 - Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Drawer.Trigger`, `Drawer.Close` (a consumer `@click` runs beside the close), `Drawer.Title`, `Drawer.Description`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="drawer"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
@@ -197,6 +201,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 - Default
 - Sizes
 - Nested: a `large` Add domain drawer whose Certificate `Select` offers Create certificate in its action row (`actionLabel` and `@action` on `Select.Content`); a `medium` drawer opens over it with its own overlay while the one underneath shifts back, and saving selects the new certificate in the parent.
+- FullScreen: `full-screen` bound to a button in the header; a draft in the field stays through the switch.
 - Bottom: `side="bottom"`, a short choice in a sheet that rises from the foot of the screen.
 - ScrollContent: long `PanelBody` scrolls inside `ScrollArea`; header and footer stay in the panel flex layout (not sticky).
 

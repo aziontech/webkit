@@ -30,6 +30,11 @@
      * default. A start or end drawer is the full viewport height; a bottom drawer the height of its content.
      */
     size?: DrawerSize
+    /**
+     * Covers the whole screen instead of the `size` width, with the same content still mounted, for a
+     * panel the reader may enlarge and shrink again. It hides the page, so the drawer is modal meanwhile.
+     */
+    fullScreen?: boolean
   }
 
   const props = withDefaults(defineProps<DrawerProps>(), {
@@ -38,7 +43,8 @@
     closable: true,
     modal: true,
     side: 'end',
-    size: 'large'
+    size: 'large',
+    fullScreen: false
   })
 
   /** Controlled open state. Use with v-model:open; while unbound the drawer starts at defaultOpen. */
@@ -68,7 +74,10 @@
       return props.closable
     },
     get modal() {
-      return props.modal
+      return props.modal || props.fullScreen
+    },
+    get fullScreen() {
+      return props.fullScreen
     },
     size: toRef(props, 'size'),
     get side() {

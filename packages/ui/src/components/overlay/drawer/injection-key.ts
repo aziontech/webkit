@@ -13,6 +13,8 @@ export interface DrawerContext {
   /** Overlay, focus trap and scroll lock; false leaves the page usable. */
   modal: boolean
   size: Readonly<Ref<DrawerSize>>
+  /** The panel covers the whole screen, whatever its side and size. */
+  fullScreen: boolean
   open: () => void
   close: () => void
   /** Light-dismiss path (Escape, overlay click); closes only when dismissible. */

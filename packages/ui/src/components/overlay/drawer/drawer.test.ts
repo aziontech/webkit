@@ -341,6 +341,40 @@ describe('Drawer', () => {
       )
     })
 
+    describe('fullScreen', () => {
+      it('covers the screen, turns modal, and keeps the content and focus through the switch', async () => {
+        const fullScreen = ref(false)
+        render(
+          defineComponent({
+            components: { Drawer, DrawerContent },
+            setup: () => ({ fullScreen }),
+            template: `
+              <Drawer default-open size="medium" :modal="false" :full-screen="fullScreen">
+                <DrawerContent><textarea data-testid="draft" /></DrawerContent>
+              </Drawer>`
+          })
+        )
+        await settle()
+        const draft = byTestId('draft') as HTMLTextAreaElement
+        draft.value = 'half a thought'
+        draft.focus()
+
+        fullScreen.value = true
+        await settle()
+        expect(panel()!.hasAttribute('data-full-screen')).toBe(true)
+        expect(panel()!.getAttribute('aria-modal')).toBe('true')
+        expect(byTestId('drawer-content__panel-shell')!.hasAttribute('data-full-screen')).toBe(true)
+        expect(byTestId('draft')).toBe(draft)
+        expect(draft.value).toBe('half a thought')
+        expect(document.activeElement).toBe(draft)
+
+        fullScreen.value = false
+        await settle()
+        expect(panel()!.hasAttribute('data-full-screen')).toBe(false)
+        expect(panel()!.getAttribute('aria-modal')).toBe('false')
+      })
+    })
+
     describe('defaultOpen (uncontrolled)', () => {
       it('mounts already open when defaultOpen is set', async () => {
         const { getByTestId } = render(composed({ defaultOpen: true }))
