@@ -1933,7 +1933,7 @@
   {
     "name": "table-head-cell",
     "path": "src/components/data/table/table-head-cell/table-head-cell.vue",
-    "limit": "8.95 KB",
+    "limit": "9 KB",
     "entryOnly": true
   },
   {

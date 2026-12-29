@@ -55,10 +55,12 @@
     headers.value.some((header) => isDivided(header.column.id))
   )
   const lastScrollingId = (narrow: boolean): string | undefined =>
-    headers.value.findLast(({ column }) => {
-      const { type, frozen } = viewOf(column.id)
-      return type !== 'action' && !frozen && !(narrow && metaOf(column).narrow === false)
-    })?.column.id
+    headers.value
+      .filter(({ column }) => {
+        const { type, frozen } = viewOf(column.id)
+        return type !== 'action' && !frozen && !(narrow && metaOf(column).narrow === false)
+      })
+      .at(-1)?.column.id
   const rowEndId = computed<string | undefined>(() => lastScrollingId(false))
   const narrowRowEndId = computed<string | undefined>(() => lastScrollingId(true))
   const resizeFocusId = ref<string>()
