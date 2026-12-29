@@ -1426,7 +1426,7 @@ These docs pages still show a "Coming soon" notice (`PlannedNotice`, from `PLANN
 
 | # | Item | Status |
 | --- | --- | --- |
-| 2 | Product UI › Releases (`/product-ui/releases`): what changed in each version of Azion UI. Built (OD-1217-11): the page lists `apps/docs/content/releases/<version>.md`, newest first, and `release-notes.yml` writes each file with Claude after a release and opens a pull request. Notes for all 120 published versions (1.0.1 to 5.14.0) were written on 2026-12-18 with `node scripts/release-notes.mjs <version> --claude-code`, which runs the local Claude Code session and needs no key, and are live. Left: the owner adds the `ANTHROPIC_API_KEY` secret ([`RELEASE_RUNBOOK.md`](./contributing/docs/RELEASE_RUNBOOK.md) step 2); the 6.0 migration guide stays in `packages/ui/MIGRATION_V6.md` | In progress |
+| 2 | Releases (`/releases`): what changed in each version of Azion UI. Built (OD-1217-11): the page lists `apps/docs/content/releases/<version>.md`, newest first, and `release-notes.yml` writes each file with Claude after a release and opens a pull request. Notes for all 120 published versions (1.0.1 to 5.14.0) were written on 2026-12-18 with `node scripts/release-notes.mjs <version> --claude-code`, which runs the local Claude Code session and needs no key, and are live. Left: the owner adds the `ANTHROPIC_API_KEY` secret ([`RELEASE_RUNBOOK.md`](./contributing/docs/RELEASE_RUNBOOK.md) step 2); the 6.0 migration guide stays in `packages/ui/MIGRATION_V6.md` | In progress |
 | 3 | Marketing › Social (`/marketing/social`), team only: post and banner sizes for each social network, and the email signature. Needs the sizes and files from the brand team, and the SSO gate for team pages | Open: brand team, SSO gate |
 | 4 | Marketing › Events (`/marketing/events`), team only: event badges, booth banners, stage backdrops and the screens shown between talks. Needs the templates from the brand team, and the SSO gate for team pages | Open: brand team, SSO gate |
 
@@ -1457,6 +1457,19 @@ component pages): twelve sources were tightened to fit, each checked against the
 | # | Item | Owner | Status |
 | --- | --- | --- | --- |
 | 1 | Apply the practices in [`contributing/docs/SKILL_PRACTICES.md`](./contributing/docs/SKILL_PRACTICES.md) to all other Azion skills | Rafael | Open |
+
+## Open after the approvals of 2026-12-29
+
+| # | Item | Owner |
+| --- | --- | --- |
+| 1 | Confirm against the backend how a rule joins its groups of conditions. The screens now say "and", as the Azion docs do; the API must do the same (A11-RULE-2) | Rafael Garbinatto |
+| 2 | Turn off the old icons site on Azion: the workload, application, connector and bucket of `icons-gallery`. The Icons page of the docs replaces it. It cannot be undone; keep the shared deploy token (A11-ICON-1) | Rafael Garbinatto |
+| 3 | Decide the future of Proto Mono: replace it with an open font (Kode Mono is the closest; Monaspace Krypton is the next) or get a license that covers our use. Ask Rafael Umann about the current license first (A11-FONT-1) | Gabriel Lisboa |
+| 4 | Decide where the guidance for the Azion team only lives. It should stay with this project, but whatever is in this repository is public (A11-PRIV-1) | Rafael Umann |
+| 5 | Accessibility statement: approved text, waits for a contact email, a response time and a legal reading (A11-WCAG-2) | Rafael Umann |
+| 6 | A click path for every drag. The example (table rows, column width, "Choose folder") waits for approval; then the other places follow and the gaps leave the accessibility rule (A11-WCAG-2) | Rafael Umann, then an agent |
+| 7 | Removals outside A11-DEL-1 that act at once or ask nothing: reset and turn off MFA, cache settings, device groups and function instances of `detail-version`, topology and repository of `detail-resource`, the avatar. Decide which ask and wait | Rafael Umann, then an agent |
+| 8 | `edit-rule-builder` lets a rule repeat Set WAF or Run Function, which the API refuses; and `view-rule-list` has its own older drawer for application rules, which `edit-rule-builder` could replace | Rafael Umann, then an agent |
 
 ## How to keep it current
 
