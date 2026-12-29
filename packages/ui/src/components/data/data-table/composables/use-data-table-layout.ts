@@ -31,6 +31,7 @@ export interface DataTableLayoutOptions {
   resizeWidths: Ref<Record<string, number>>
   shareWidths: Readonly<Ref<Record<string, number>>>
   resizingColumnId: Readonly<Ref<string | null>>
+  keepsWidths: Readonly<Ref<boolean>>
   autoWidths: Readonly<Ref<Record<string, number>>>
   floorWidths: Readonly<Ref<Record<string, number>>>
 }
@@ -175,9 +176,11 @@ const pinnedStyleOf = (
   const floorWidth = o.floorWidths.value[column.id] ?? 0
   const grow = everyWidthChosen(o) ? spareWeightOf(o, column, fixed, sharesRow) : 0
   style['contain'] = 'inline-size'
-  const shrink = o.resizingColumnId.value == null ? 1 : 0
+  const kept = o.keepsWidths.value && o.resizeWidths.value[column.id] != null
+  const shrink = o.resizingColumnId.value == null && !kept ? 1 : 0
   style['flex'] = `${grow} ${shrink} ${fixed}px !important`
-  style['minWidth'] = `${shareFloorOf(fixed, declaredMinOf(o, column.id), floorWidth)}px`
+  style['minWidth'] =
+    `${kept ? fixed : shareFloorOf(fixed, declaredMinOf(o, column.id), floorWidth)}px`
 }
 
 const shareStyleOf = (
@@ -190,7 +193,8 @@ const shareStyleOf = (
   const grow = spareWeightOf(o, column, metaOf(column).grow ?? 1, isShared(o))
   style['contain'] = 'inline-size'
   style['flex'] = `${grow} 1 ${share}px !important`
-  style['minWidth'] = `${shareFloorOf(share, declaredMinOf(o, column.id), floorWidth)}px`
+  style['minWidth'] =
+    `${o.keepsWidths.value ? share : shareFloorOf(share, declaredMinOf(o, column.id), floorWidth)}px`
 }
 
 const measuredStyleOf = (

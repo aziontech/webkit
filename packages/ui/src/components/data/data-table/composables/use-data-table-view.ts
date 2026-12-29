@@ -157,6 +157,7 @@ export function useDataTableView(host: DataTableViewHost): DataTableView {
     resizeWidths: resize.resizeWidths,
     shareWidths: resize.shareWidths,
     resizingColumnId: resize.resizingColumnId,
+    keepsWidths: resize.keepsWidths,
     autoWidths: resize.autoWidths,
     floorWidths: resize.floorWidths
   })

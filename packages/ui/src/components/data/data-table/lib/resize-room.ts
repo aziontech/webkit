@@ -46,6 +46,11 @@ const scrollBoxOf = (el: HTMLElement): HTMLElement | null => {
   return null
 }
 
+export const rowOverflows = (headerRow: HTMLElement): boolean => {
+  const box = scrollBoxOf(headerRow)
+  return box != null && box.scrollWidth > box.clientWidth + 1
+}
+
 const maxWidthOf = (
   o: ResizeRoomHost,
   headerRow: HTMLElement,
@@ -55,7 +60,7 @@ const maxWidthOf = (
   floors: Record<string, number>
 ): number => {
   const box = scrollBoxOf(headerRow)
-  if (!box || box.scrollWidth > box.clientWidth + 1) return Number.POSITIVE_INFINITY
+  if (!box || rowOverflows(headerRow)) return Number.POSITIVE_INFINITY
   const ids = new Map(o.headers.value.map((header, i) => [i + o.leadingCells(), header.column.id]))
   const taken = Array.from(headerRow.querySelectorAll<HTMLElement>('th')).reduce((sum, cell, i) => {
     const id = ids.get(i)

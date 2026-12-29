@@ -19,7 +19,7 @@ import {
   contentWidths,
   RESIZE_FALLBACK_MIN_WIDTH
 } from '../lib/measure-columns'
-import { renderedShares, roomFor } from '../lib/resize-room'
+import { renderedShares, roomFor, rowOverflows } from '../lib/resize-room'
 import { watchDeclaredWidths } from './use-data-table-declared-widths'
 
 type PointerLike = MouseEvent | TouchEvent
@@ -44,6 +44,7 @@ export interface UseDataTableResizeReturn {
   autoWidths: ComputedRef<Record<string, number>>
   floorWidths: ComputedRef<Record<string, number>>
   resizingColumnId: ComputedRef<string | null>
+  keepsWidths: ComputedRef<boolean>
   startResize: (column: ColumnLike, event: MouseEvent | TouchEvent) => void
 }
 
@@ -241,6 +242,7 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
   const floors = columnFloors(o)
   const resizingColumnId = ref<string | null>(null)
   const shareWidths = ref<Record<string, number>>({})
+  const keepsWidths = ref(false)
   const dragged = new Set<string>()
   let stopDrag: (() => void) | null = null
   watchAutoFit(o, () => {
@@ -259,7 +261,13 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
       ? roomFor(o, headerRow, column.id, dragged, floors.floorWidths.value)
       : undefined
     const { maxWidth, fillWidth } = dragBounds(room, minWidthOf(headEl))
-    if (room) {
+    const before = {
+      widths: resizeWidths.value,
+      shares: shareWidths.value,
+      kept: keepsWidths.value
+    }
+    if (room && headerRow) {
+      keepsWidths.value = rowOverflows(headerRow)
       resizeWidths.value = room.pins
       shareWidths.value = room.shares
     }
@@ -275,12 +283,18 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
         resizeWidths.value = { ...resizeWidths.value, [column.id]: next }
       },
       (end) => {
-        if (headerRow) shareWidths.value = renderedShares(o, headerRow, shareWidths.value)
         resizingColumnId.value = null
         stopDrag = null
+        if (!moved) {
+          resizeWidths.value = before.widths
+          shareWidths.value = before.shares
+          keepsWidths.value = before.kept
+          return
+        }
+        if (headerRow) shareWidths.value = renderedShares(o, headerRow, shareWidths.value)
         const width = resizeWidths.value[column.id]
-        if (moved) dragged.add(column.id)
-        if (moved && width !== undefined) o.commit(end, { id: column.id, width })
+        dragged.add(column.id)
+        if (width !== undefined) o.commit(end, { id: column.id, width })
       }
     )
     event.preventDefault()
@@ -292,6 +306,7 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
     autoWidths: computed(() => autoWidths.value),
     floorWidths: floors.floorWidths,
     resizingColumnId: computed(() => resizingColumnId.value),
+    keepsWidths: computed(() => keepsWidths.value),
     startResize
   }
 }

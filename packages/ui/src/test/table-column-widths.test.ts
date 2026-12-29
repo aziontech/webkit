@@ -240,6 +240,60 @@ describe('DataTable column resize inside its box', () => {
   })
 })
 
+describe('DataTable column resize on a table wider than its box', () => {
+  const mountNarrow = () => {
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h('div', { style: { width: '390px' } }, [
+            h(DataTable, { data: rows, columns: wide, rowKey: 'id', ariaLabel: 'Workloads' })
+          ])
+      })
+    )
+    const heads = () => Array.from(view.container.querySelectorAll<HTMLElement>('th'))
+    const widths = () => heads().map((th) => Math.round(th.getBoundingClientRect().width))
+    const drag = async (index: number, by: number) => {
+      const handle = heads()[index]!.querySelector('[class*="cursor-col-resize"]')!
+      const from = handle.getBoundingClientRect().left
+      await fireEvent.mouseDown(handle, { clientX: from })
+      if (by !== 0) await fireEvent.mouseMove(document, { clientX: from + by })
+      await fireEvent.mouseUp(document)
+      await settle()
+    }
+    return { widths, drag }
+  }
+
+  const wide: TableColumn[] = [
+    { accessorKey: 'name', header: 'Name' },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
+    { accessorKey: 'id', header: 'ID', minWidth: 96, sortable: false },
+    { accessorKey: 'editor', header: 'Last Editor', sortable: false, grow: 2 },
+    { accessorKey: 'modified', header: 'Last Modified', grow: 2 },
+    { id: 'actions', header: '', type: 'action', sortable: false }
+  ]
+
+  it('widens the dragged column and leaves the others as they were', async () => {
+    const { widths, drag } = mountNarrow()
+    await settle()
+    const before = widths()
+    await drag(3, 60)
+    const after = widths()
+
+    expect(Math.abs(after[3]! - before[3]! - 60)).toBeLessThanOrEqual(2)
+    for (const index of [0, 1, 2, 4])
+      expect(Math.abs(after[index]! - before[index]!)).toBeLessThanOrEqual(2)
+  })
+
+  it('changes nothing when the divider is pressed without a drag', async () => {
+    const { widths, drag } = mountNarrow()
+    await settle()
+    const before = widths()
+    await drag(3, 0)
+
+    expect(widths()).toEqual(before)
+  })
+})
+
 describe('DataTable with few columns fills its row', () => {
   const few: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', principal: true },
