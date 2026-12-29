@@ -3172,6 +3172,16 @@
       ]
     },
     {
+      "name": "panel-bottom",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "A framed window with a panel along the bottom",
+      "means": "Move a panel to the bottom of the screen",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "panel-left",
       "set": "mono",
       "group": "interface",
@@ -3198,6 +3208,16 @@
       "category": "layout",
       "shows": "A framed window with a side panel on the left and a chevron pointing right",
       "means": "Show the side panel",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "panel-right",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "A framed window with a side panel on the right",
+      "means": "Move a panel to the right side of the screen",
       "status": "stable",
       "legacy": []
     },
