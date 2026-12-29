@@ -2,6 +2,8 @@ export const CHAT_DRAWER_COPY = {
   heading: 'AI assistant',
   preview: 'Preview',
   newChat: 'New chat',
+  enterFullScreen: 'Enter full screen',
+  exitFullScreen: 'Exit full screen',
   conversation: 'Conversation with the AI assistant',
   loadingConversation: 'Loading the conversation',
   connectionInterrupted: 'The connection was interrupted before the response finished.',

@@ -28,6 +28,12 @@ Use `side="bottom"` for a short choice on a phone: the panel rises from the foot
 
 File: `examples/drawer/bottom.vue`
 
+### Full screen
+
+Use `full-screen` when the reader may want the whole screen for what the drawer holds, such as a conversation: a button in the header switches it, the content stays mounted, and a centered column keeps the text readable. Hide the button below `sm`, where the drawer already covers the screen.
+
+File: `examples/drawer/full-screen.vue`
+
 ### Scroll content
 
 Use it when the content is longer than the panel: `PanelBody` scrolls inside `ScrollArea`, while the header and the footer stay at the top and the bottom of the panel flex layout. Only the body scrolls.

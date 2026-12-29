@@ -52,6 +52,10 @@
     saving: boolean
     /** Why the save failed; the edits stay. */
     saveError?: string
+    /** The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `disconnectError`, the dialog closes. */
+    disconnecting?: boolean
+    /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
+    disconnectError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -62,6 +66,8 @@
     connecting: false,
     token: '',
     saveError: '',
+    disconnecting: false,
+    disconnectError: '',
     labels: () => ({})
   })
 
@@ -74,7 +80,7 @@
     discard: []
     /** The save shortcut ran. */
     'save-shortcut': []
-    /** Disconnect was pressed on the connected repository. */
+    /** The disconnect was confirmed in its dialog. */
     disconnect: [event: MouseEvent]
     /** Continue with GitHub was pressed on the connect card. */
     connect: [event: MouseEvent]
@@ -123,6 +129,8 @@
             :connected="connected"
             :connecting="connecting"
             :saving="saving"
+            :disconnecting="disconnecting"
+            :disconnect-error="disconnectError"
             :connected-hint="copy.applicationRepositoryHint"
             :connect-hint="connectHint || copy.applicationConnectHint"
             :connect-title="copy.applicationConnectTitle"

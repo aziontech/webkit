@@ -60,7 +60,7 @@ File: `examples/flow-diagram/request-path.vue`
 
 ### Arrange
 
-Use `movable` to let people arrange the diagram: they drag a node to a new place, or focus its move handle and use the arrow keys, and the connectors follow. Most examples here set it; the request path leaves it out. `v-model:positions` holds the places, so the page can keep them; this example also saves them in the browser's localStorage and draws them again on the next visit. Reset the layout from the controls.
+Use `movable` to let people arrange the diagram: they drag a node to a new place, click its move handle for the four directions, or focus it and use the arrow keys, and the connectors follow. Most examples here set it; the request path leaves it out. `v-model:positions` holds the places, so the page can keep them; this example also saves them in the browser's localStorage and draws them again on the next visit. Reset the layout from the controls.
 
 File: `examples/flow-diagram/arrange.vue`
 

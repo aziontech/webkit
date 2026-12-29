@@ -483,6 +483,7 @@
 @source "../node_modules/@aziontech/ui/src/components/code/log-viewer/log-viewer.vue";
 @source "../node_modules/@aziontech/ui/src/components/code/trace/composables/use-trace-detail.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/trace/composables/use-trace-navigation.ts";
+@source "../node_modules/@aziontech/ui/src/components/code/trace/composables/use-trace-zoom-menu.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/trace/lib/trace-model.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/trace/lib/trace-text.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/trace/parts/trace-detail.vue";
@@ -677,6 +678,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/lib/grid-values.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/parts/data-grid-editor.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/parts/data-grid-header.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/data-grid/parts/data-grid-resize-handle.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-announce.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-column-move.ts";
@@ -689,6 +691,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-layout.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-lazy-rows.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-live.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-measured-widths.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-paging.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-provide.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-reorder-pointer.ts";
@@ -729,6 +732,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-pagination-bar.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-pagination-outlet.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-row-checkbox.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-row-grip.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-rows.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-states.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-viewport.vue";
@@ -783,6 +787,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/parts/flow-diagram-map.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/parts/flow-diagram-menu.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/parts/flow-diagram-minimap.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/parts/flow-diagram-move-button.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/parts/flow-diagram-pending.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/pagination/injection-key.ts";
@@ -817,6 +822,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/table/lib/lazy-head-cell-grip.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/table/parts/slot-outlet.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/table/parts/table-head-cell-grip.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/table/parts/table-resize-handle.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/parts/table-toolbar-band.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/parts/table-truncated-hint.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-body/table-body.vue";
@@ -1178,6 +1184,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-mode.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-rail-motion.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-rail.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-resize-menu.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-settled.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-style.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/injection-key.ts";
@@ -1245,9 +1252,11 @@
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/lib/item-sections.ts";
+@source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/lib/lazy-handle-menu.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/dropdown-menu-items.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/dropdown-menu-panel.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/dropdown-menu-sections.vue";
+@source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/handle-menu.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/link/link.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/navigation-menu/composables/use-navigation-menu-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/navigation-menu/composables/use-navigation-menu-keyboard.ts";
@@ -1594,6 +1603,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-file-picker/use-file-picker.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-focus-trap/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-focus-trap/use-focus-trap.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-handle-menu/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-handle-menu/use-handle-menu.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-has-listener/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-has-listener/use-has-listener.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-heading-navigation/index.ts";

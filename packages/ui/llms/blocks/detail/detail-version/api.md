@@ -93,7 +93,7 @@ The block takes its versions and settings through props and emits every action; 
 | `save` | `(event, { action, settings })` | The split button on a draft; `action` is the picked action's `value` (`build`, `save`, or `deploy`). |
 | `cancel-build` | `(event)` | Cancel build in the bar while `building`. |
 | `item-submit` | `(event, { list, record })` | A valid list drawer submit; `list` is the tab (`device-groups`, `cache-settings`, `functions-instances`). |
-| `item-remove` | `(event, { list, record })` | Remove in a list edit drawer. |
+| `item-remove` | `(event, { list, record })` | Remove in a list edit drawer was confirmed; the record stays until the page removes it. |
 | `open-version` | `(event, versionId)` | A history link or a version option was picked; cancelable: route and `preventDefault()` to own it. |
 | `action` | `(event, { action, versionId })` | Deploy (after its confirm on a ready version), Archive or Delete version from the bar. |
 | `refresh` | `(event, list)` | Refresh in a built-in list tab's controls row (`source` for the Source tab). |
@@ -178,9 +178,9 @@ To go live, render the block from the version route and pass what the API return
 </template>
 ```
 
-`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. `removeItem` sets `lists.<list>.deleting` while it runs, then the `records` without the removed one, or `deleteError` to keep the dialog open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
-Then delete `sample.ts` and `variants/`.
+Then delete `sample.ts`, `sample-requests.ts` and `variants/`.
 
 ## Version states
 
@@ -205,7 +205,7 @@ An empty `name`, `comment`, `author` or `createdAt` renders empty text, and the 
 - **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
 - **Built version actions:** "New version", "Redeploy", "Deploy", "Archive", "Delete version"; on an earlier version "Revert to <id>"; with no known live version "Deploy" behind a confirm.
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
-- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add function instance"; drawer titles "Add …" or "Edit …"; the drawer submit reads Add (Save when editing), so it never repeats the tab's Add trigger, and Remove sits in an edit drawer; the app's success toasts read "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add function instance"; drawer titles "Add …" or "Edit …"; the drawer submit reads Add (Save when editing), so it never repeats the tab's Add trigger, and Remove sits in an edit drawer, behind a dialog titled "Remove device group", "Remove cache settings" or "Remove function instance"; the app's success toasts read "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
 - **Building:** "Building <id>…", "The draft is read-only until the build ends.", "Cancel build".
 - **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
 - **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "New version".

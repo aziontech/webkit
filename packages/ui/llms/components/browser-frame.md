@@ -135,6 +135,7 @@ The frame is static apart from its resize handles.
   - the corner handle is pointer-only and not focusable: both of its axes are already reachable through the two keyboard handles;
   - the copy button is a normal tab stop before the handles and keeps `CopyButton`'s own keyboard behavior (`Enter` / `Space` copy);
   - the viewport's content is reached with `Tab` as part of the page's normal order.
+- Single clicks (WCAG 2.5.7): a click on a handle, or `Space` on an edge handle, opens the [handle menu](dropdown-menu.md) (`<testid>__resize-menu`), 100 px a click: Wider, Narrower and Fit the space (back to the width of the container) on the width handle, Taller and Shorter on the height handle, all five on the corner. Fit the space leaves `width` undefined.
 - ARIA:
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;

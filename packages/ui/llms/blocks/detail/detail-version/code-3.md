@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-version`.
 
+- `blocks/detail/detail-version/parts/list-controls.vue`
 - `blocks/detail/detail-version/parts/list-tab-header.vue`
 - `blocks/detail/detail-version/parts/modified-by.vue`
 - `blocks/detail/detail-version/parts/table-empty.vue`

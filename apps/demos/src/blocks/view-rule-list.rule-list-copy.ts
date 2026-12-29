@@ -32,16 +32,6 @@ export const RULE_LIST_COPY = {
   phaseRequestNoun: 'request',
   phaseResponseNoun: 'response',
   phaseTitle: (phase: string) => `${phase} phase`,
-  phaseRequestDescription: 'Configure the requests the service receives.',
-  phaseResponseDescription: 'Configure the responses sent back to clients.',
-  operatorIsEqual: 'is equal',
-  operatorIsNotEqual: 'is not equal',
-  operatorStartsWith: 'starts with',
-  operatorDoesNotStartWith: 'does not start with',
-  operatorMatches: 'matches',
-  operatorDoesNotMatch: 'does not match',
-  operatorExists: 'exists',
-  operatorDoesNotExist: 'does not exist',
   loading: 'Loading',
   phaseCountShown: (shown: number, total: number) => `${shown} of ${total}`,
   phaseCount: (total: number) => `${total} ${total === 1 ? 'rule' : 'rules'}`,
@@ -109,69 +99,7 @@ export const RULE_LIST_COPY = {
   positionAriaLabel: (name: string, phase: string, first: number, last: number) =>
     `Position of ${name} in the ${phase} phase. Type a number from ${first} to ${last} to move it.`,
   moveRuleUp: (name: string) => `Move ${name} up`,
-  moveRuleDown: (name: string) => `Move ${name} down`,
-
-  editRule: 'Edit rule',
-  builderAddRule: 'Add rule',
-  builderDescription: 'Choose when this rule runs and what it does.',
-  general: 'General',
-  generalHint: 'Names the rule in the list and in the deployment log.',
-  name: 'Name',
-  namePlaceholder: 'My rule',
-  nameRequired: 'Name is required.',
-  description: 'Description',
-  descriptionPlaceholder: 'Optional',
-  descriptionHint: 'For whoever reads this rule next. It never affects what the rule does.',
-  phase: 'Phase',
-  phaseHint:
-    'When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave.',
-  phaseFixed:
-    'A rule’s phase is set when it is created. Create a rule in the other phase to run these behaviors there.',
-  criteria: 'Criteria',
-  criteriaHint:
-    'The conditions that decide whether the rule runs. Each condition joins the one before it with “and” or “or”, and every group must match.',
-  behaviors: 'Behaviors',
-  behaviorsHint: 'What the rule does when its criteria are met, run top to bottom in this order.',
-  status: 'Status',
-  statusHint:
-    'An inactive rule stays in the list and in its place in the order, but is skipped at runtime.',
-  activeDescription: 'Turn the rule on right after it is created.',
-  saveRuleShortcut: 'Save rule',
-  drawerShortcutGroup: 'Drawer',
-
-  criteriaVariable: 'Variable',
-  criteriaOperator: 'Operator',
-  criteriaArgument: 'Argument',
-  variablePlaceholder: '${uri}',
-  addCondition: 'Add condition',
-  addAndGroup: 'Add AND group',
-  removeCondition: 'Remove condition',
-  noVariableMatch: 'No variable matches. Type the one you need.',
-  noArgument: 'No argument',
-  variableRequired: 'Enter the variable to compare.',
-
-  then: 'Then',
-  behavior: 'Behavior',
-  searchBehaviors: 'Search behaviors',
-  noBehaviorMatch: (query: string) => `No behavior matches “${query}”.`,
-  policiesResponseNote: 'Only policies scoped to any phase run in the response phase.',
-  dragBehavior: 'Drag to reorder behavior, or use arrow keys',
-  moveBehaviorUp: 'Move behavior up',
-  moveBehaviorDown: 'Move behavior down',
-  behaviorMoved: (behavior: string, position: number, total: number) =>
-    `${behavior} moved to position ${position} of ${total}.`,
-  removeBehavior: 'Remove behavior',
-  addBehavior: 'Add behavior',
-  behaviorLimit: 'A rule holds up to 10 behaviors.',
-  behaviorEndsRule: (behavior: string) => `${behavior} ends the rule. Nothing after it runs.`,
-
-  ruleSaved: (name: string) => `${name} saved.`,
-  ruleSavedDescription: 'The rule runs with its new criteria and behaviors.',
-  ruleAdded: (name: string) => `${name} added.`,
-  ruleAddedDescription: (phase: string) =>
-    `It runs last in the ${phase} phase. Move it to change when it runs.`,
-  edit: 'Edit',
-  you: 'You'
+  moveRuleDown: (name: string) => `Move ${name} down`
 }
 
 export type RuleListCopy = typeof RULE_LIST_COPY

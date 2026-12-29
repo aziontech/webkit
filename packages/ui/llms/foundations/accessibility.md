@@ -20,7 +20,7 @@ Azion UI components are accessible by construction: drop in a `Dialog` or `Table
 - Announce async results politely: inline validation and status updates go to an `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
 - Give in-page link targets a scroll offset (`scroll-mt-(--spacing-2xl)`) so a sticky header never covers the heading the link jumps to.
 - Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do it themselves, and a toast or the transfers panel moves off the focused control.
-- Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not count.
+- Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not count. The Azion UI handles do it themselves: a click on a column divider, a row grip, a pane handle, a chart card or a diagram node opens a menu with the same steps.
 - Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked (3.3.7), and let sign-in take a password manager and a paste (3.3.8).
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does not rewrite them.
 

@@ -116,8 +116,8 @@ Two-way values (`v-model:layout`) are in [v-model](#v-model).
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `item-move` | `(event: KeyboardEvent \| DragEvent, payload: { id: string; from: number; to: number })` | An item moved, by drop or by the keyboard; zero-based. The drop or key event comes first. |
-| `item-resize` | `(event: PointerEvent \| KeyboardEvent, payload: { id: string; span: number; height: number \| undefined })` | A resize ended (pointer up or a resize key on the corner); that event comes first. |
+| `item-move` | `(event: MouseEvent \| KeyboardEvent, payload: { id: string; from: number; to: number })` | An item moved, by drop, by the keyboard or from its handle's menu; zero-based. The drop or key event comes first. |
+| `item-resize` | `(event: MouseEvent \| KeyboardEvent, payload: { id: string; span: number; height: number \| undefined })` | A resize ended (pointer up, a resize key or a menu step on the corner); that event comes first. |
 
 ### Slots
 
@@ -195,6 +195,6 @@ File: `examples/dashboard-grid/default.vue`
 
 ### Editing
 
-Use when people arrange their own dashboard. Edit layout turns on the drag handle and resize corner of every card. Drag a card onto another to move it, or drag its corner to resize it; on the keyboard, the arrows on a handle move the card and the arrows on a corner resize it. Each change is announced, and Reset layout restores the default.
+Use when people arrange their own dashboard. Edit layout turns on the drag handle and resize corner of every card. Drag a card onto another to move it, or drag its corner to resize it; a click on either opens the same steps in a menu; on the keyboard, the arrows on a handle move the card and the arrows on a corner resize it. Each change is announced, and Reset layout restores the default.
 
 File: `examples/dashboard-grid/editing.vue`

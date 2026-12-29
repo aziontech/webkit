@@ -65,9 +65,30 @@ export const createIds = (catalog: RuleCatalog) => {
   return { newCondition, newBehavior, blankForm, formFor }
 }
 
+export const keepInPhase = (
+  form: RuleForm,
+  phase: string,
+  catalog: RuleCatalog,
+  newBehavior: (phase: string) => RuleBehavior
+) => {
+  form.behaviors.forEach((behavior, index) => {
+    if (!catalog.allowedIn(behavior.type, phase)) {
+      form.behaviors[index] = { ...newBehavior(phase), id: behavior.id }
+      return
+    }
+    catalog.fieldsOf(behavior).forEach(({ field, source }) => {
+      if (!source || !catalog.offers(source)) return
+      const stillOffered = catalog
+        .behaviorOptions(source, phase)
+        .some((option) => option.value === behavior[field])
+      if (!stillOffered) behavior[field] = ''
+    })
+  })
+}
+
 export const valuesOf = (form: RuleForm, catalog: RuleCatalog): RuleBuilderRule => ({
   name: form.name.trim(),
-  description: form.description,
+  description: form.description.trim(),
   phase: form.phase,
   criteria: form.criteria.map((group) =>
     group.map(({ join, variable, operator, argument }, index) => ({

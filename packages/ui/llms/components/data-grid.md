@@ -163,6 +163,7 @@ Props, events and slots, with their types and defaults: [data-grid/api.md](data-
 - Empty: when the rows go from some to none, `ListState` announces the empty title through the same live region; it draws no `role="status"` or `aria-live` node of its own.
 - Paste result: the page's one live region announces `Pasted {count} cells`, `Pasted {count} cells, 2 skipped`, or `Read-only, nothing pasted`.
 - Row checkboxes are named after the row: `dataGrid.selectRow` (`Select row {row}`) filled with the first column's text, else the row key.
+- Single clicks (WCAG 2.5.7): a click on a resize handle, or `Space` on it, opens the [handle menu](dropdown-menu.md) (`<testid>__resize-menu`) with Wider and Narrower, 48 px a click.
 - Resize handles are `role="separator"` with `aria-orientation="vertical"`, `aria-valuenow` (the width in px), `aria-valuemin` (`minWidth`, 64 by default), `aria-valuemax` (960) and a name (`dataGrid.resize`: `Resize Name`); they are reached with Enter from their header cell, `Arrow Left` / `Arrow Right` change the width by 16 px, and `Escape` or `Enter` return focus to the header cell.
 - Touch: cells and headers are 40 px high, 44 px under `pointer: coarse`; tapping a cell moves the cursor there, a second tap opens the editor when the finger lifts, so a scroll that starts on the active cell edits nothing, and a tap on a row checkbox toggles it once; the resize handle has a 24 px hit area, 44 px under `pointer: coarse`.
 - WAI-ARIA patterns: `grid`.

@@ -117,7 +117,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - `data-layout` mirrors `layout`; each message carries it as `data-alignment`.
 - `data-loading-more` on the root and `aria-busy` on the log while `loadingMore`; the button is in its `loading` state.
 - With `moreMessages` or `loadingMore` the first row (`__older`, observed by an `IntersectionObserver`) holds the button (`__load-more`).
-- Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. Native `overflow-anchor` is off.
+- Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. When that message starts above the top edge, the anchor is its first paragraph, row or block in view, so a new width (a drawer that goes full screen, a resized panel) keeps the reader on the same text. Native `overflow-anchor` is off.
 - Load failure: `loadingMore` returns to `false` with nothing prepended; the idle button is the retry path, nothing is announced, the error is the app's (an `Alert`).
 - Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `error` (the empty state is the app's `EmptyState` in the default slot; a failed load is the app's `Alert`); `loading` is `loadingMore`.
 - No `data-state`: nothing opens or closes.

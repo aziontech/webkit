@@ -21,6 +21,13 @@
    "file": "examples/drawer/bottom.vue"
   },
   {
+   "name": "FullScreen",
+   "title": "Full screen",
+   "group": "Layout",
+   "summary": "Use `full-screen` when the reader may want the whole screen for what the drawer holds, such as a conversation: a button in the header switches it, the content stays mounted, and a centered column keeps the text readable. Hide the button below `sm`, where the drawer already covers the screen.",
+   "file": "examples/drawer/full-screen.vue"
+  },
+  {
    "name": "ScrollContent",
    "title": "Scroll content",
    "group": "Layout",

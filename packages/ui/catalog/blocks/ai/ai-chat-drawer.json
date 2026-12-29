@@ -16,6 +16,11 @@
    "file": "blocks/ai/ai-chat-drawer/variants/long-thread.vue"
   },
   {
+   "name": "FullScreen",
+   "summary": "Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.",
+   "file": "blocks/ai/ai-chat-drawer/variants/full-screen.vue"
+  },
+  {
    "name": "ToolViews",
    "summary": "Use to show the result of a tool, or a structured answer, with the app's own components.",
    "file": "blocks/ai/ai-chat-drawer/variants/tool-views.vue"
@@ -28,5 +33,5 @@
  ],
  "sfcFile": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
  "guidelinesFile": "blocks/ai/ai-chat-drawer/guidelines.md",
- "fileSources": ["sample.ts","parts/ai-chat-connection-status.vue","parts/ai-chat-media-segment.vue","parts/ai-chat-structured-fields.vue","parts/ai-chat-tool-segment.vue","parts/ai-chat-turn.vue","parts/drawer-chat-composer.vue","parts/drawer-chat-header.vue","parts/drawer-chat-start.vue","parts/workload-overview.vue","chat-drawer-copy.ts","chat-drawer-workload.ts","composables/use-drawer-composer-focus.ts"]
+ "fileSources": ["sample.ts","parts/ai-chat-connection-status.vue","parts/ai-chat-media-segment.vue","parts/ai-chat-structured-fields.vue","parts/ai-chat-tool-segment.vue","parts/ai-chat-turn.vue","parts/drawer-chat-composer.vue","parts/drawer-chat-header.vue","parts/drawer-chat-start.vue","parts/workload-overview.vue","chat-drawer-copy.ts","chat-drawer-workload.ts","composables/use-drawer-composer-focus.ts","composables/use-drawer-full-screen.ts"]
 }

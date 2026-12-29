@@ -72,13 +72,13 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 | `connect-repository` | `(event)` | Connect Git repository under Source. |
 | `retry` | `(event)` | Try again in the error state. |
 
-`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `providersHref` (where Manage connected providers leads; empty hides it), `repository`, `framework` and `token` (an empty `framework` or `token` hides its row or band) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
+`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `disconnecting`, `disconnectError`, `providersHref` (where Manage connected providers leads; empty hides it), `repository`, `framework` and `token` (an empty `framework` or `token` hides its row or band) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild, with a required `name`, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `disconnect` | `(event)` | Disconnect beside the connected repository. Confirm in a `ConfirmDialog`: pushes stop deploying. |
+| `disconnect` | `(event)` | The disconnect was confirmed in its dialog; the repository stays until the page changes `connected`. |
 
 `parts/application-build-page.vue` also takes `application` (required), `versions`, `deployments`, `settings`, `token`, `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. `saveError` shows in a danger `Alert` at the top of the Build form, scrolled into view and announced, until the next save starts. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
 

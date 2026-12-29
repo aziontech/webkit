@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/sidebar.json
 
 # Sidebar
 
-> Helps users move between views or sections. Composable application sidebar with optional header and footer regions; navigation content scrolls inside a built-in `ScrollArea`. It also owns **the rail gesture**: sizing the sidebar by dragging its trailing edge, and collapsing it out of the layout entirely.
+> Helps users move between views or sections. Composable application sidebar with optional header and footer regions; navigation content scrolls inside a built-in `ScrollArea`.
 
 - Import (dot notation): `import Sidebar from '@aziontech/ui/sidebar'`
 - Root only (tree-shakeable): `import SidebarRoot from '@aziontech/ui/sidebar-root'`
@@ -218,6 +218,7 @@ Both models are inert unless `resizable` or `collapsible` is set; with neither, 
 
 - Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`); header, scrolling navigation, footer and resize handle all sit inside it, so axe's `region` rule finds nothing outside. The scroll region (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the `inert` rail leaves the tree).
 - Keyboard map: `Tab` moves through the header, the rows, the footer and the drag handle; `Enter` / `Space` activates the focused control. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): it holds focusable rows, so `Tab` reaches the first row directly. It keeps `var(--spacing-2xs)` of padding (and `scroll-padding`) inside the clip, because the first row's ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row. The **drag handle is a focusable `role="separator"`** (ring inset because the rail clips past its edge): `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` at the minimum width collapses, `ArrowRight` from the collapsed splitter restores. That splitter also restores on a click, so the edge is never drag-only; on an icon rail a click on the handle expands, and a press that moves under 3px is a click, not a drag.
+- Single clicks (WCAG 2.5.7): on an open rail a click or `Space` on the drag handle opens a [menu](dropdown-menu.md) with Wider, Narrower (48 px) and Collapse. A double-click still collapses.
 - **Focus follows the rail**: when a collapse makes the focused control `inert`, or an expand removes it, focus moves to its counterpart (`useSidebarFocus`): from the collapse trigger or a row to the expand button, from the drag handle to the collapsed splitter, and back. In column mode it moves to the collapsed separator. A pointer press on a trigger or a handle, and focus outside the sidebar, move nothing.
 - **Shortcut** (`shortcut`): Ctrl+B / Cmd+B toggles `open` page-wide, except while focus is in an input, a textarea, a select or a contenteditable host, or when another handler already called `preventDefault`. The collapse and expand triggers carry `aria-keyshortcuts="Control+B Meta+B"`.
 - **Icon rail** (`collapsible="icon"`): every row keeps its label as its accessible name (visually hidden), shown in a `Tooltip` on hover and focus toward the inline end. Activating a drill row in the rail expands the sidebar first.

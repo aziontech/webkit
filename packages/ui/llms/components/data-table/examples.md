@@ -106,19 +106,19 @@ File: `examples/data-table/with-checkboxes.vue`
 
 ### Resizable columns
 
-Use it to keep the width people choose. Every column resizes by default: drag a header divider and only that column changes, the table grows. `@column-resize` saves the width to localStorage and the column `width` restores it. Frozen and action columns never resize.
+Use it to keep the width people choose. Every column resizes by default: drag a header divider and only that column changes, the table grows. A click on the divider opens a menu with Wider and Narrower; on a touch screen the header shows a button for it. `@column-resize` saves the width to localStorage and the column `width` restores it. Frozen and action columns never resize.
 
 File: `examples/data-table/resizable-columns.vue`
 
 ### Movable columns
 
-Use it when people order the columns themselves. Columns that set `movable` draw a grip in their header: drag it, or focus it and press Arrow Left or Arrow Right, to move the column among its neighbours. `@column-move` hands back the new order, which the example passes back through `columns`. The frozen Name column never moves.
+Use it when people order the columns themselves. Columns that set `movable` draw a grip in their header: drag it, click it for Move left and Move right, or focus it and press Arrow Left or Arrow Right, to move the column among its neighbours. `@column-move` hands back the new order, which the example passes back through `columns`. The frozen Name column never moves.
 
 File: `examples/data-table/movable-columns.vue`
 
 ### Reorderable rows
 
-Use it when the order of the rows means something, such as rules that run in order. `reorderable` adds a leading grip to every row: drag it, or focus it and press Arrow Up, Arrow Down, Home or End. The table emits `update:data` with the new order (bind `v-model:data`) and `reorder` with `{ from, to, row }`, announces each move in a polite status region, and locks the grips while a sort is applied.
+Use it when the order of the rows means something, such as rules that run in order. `reorderable` adds a leading grip to every row: drag it, click it for a menu with the moves, or focus it and press Arrow Up, Arrow Down, Home or End. The table emits `update:data` with the new order (bind `v-model:data`) and `reorder` with `{ from, to, row }`, announces each move in a polite status region, and locks the grips while a sort is applied.
 
 File: `examples/data-table/reorderable-rows.vue`
 

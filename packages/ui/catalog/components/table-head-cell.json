@@ -57,6 +57,13 @@
    "doc": "Renders the grip that asks to move this column; the grip reports the gesture and the table moves the column."
   },
   {
+   "name": "moveDirections",
+   "type": "TableHeadCellMoveDirection[]",
+   "default": "['start', 'end']",
+   "required": "false",
+   "doc": "Sides the column can still move to; the grip's menu shows the other side disabled."
+  },
+  {
    "name": "divided",
    "type": "boolean",
    "default": "false",
@@ -68,7 +75,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Renders a drag-to-resize handle on the right edge."
+   "doc": "Renders a handle on the end edge: a drag sets the width, a click opens a menu that steps it."
   },
   {
    "name": "resizing",
@@ -79,10 +86,10 @@
   },
   {
    "name": "resizeHandler",
-   "type": "(event: MouseEvent | globalThis.TouchEvent) => void",
+   "type": "( event: MouseEvent | globalThis.TouchEvent | KeyboardEvent, step?: number ) => void",
    "default": "undefined",
    "required": "false",
-   "doc": "Pointer handler (mousedown/touchstart) that starts the resize drag."
+   "doc": "Starts the resize drag on mousedown or touchstart; called with a `step` in pixels when the width menu asks for a wider (positive) or narrower (negative) column."
   }
  ]
 }

@@ -154,6 +154,13 @@
     },
     {
      "type": "new",
+     "names": ["ai-chat-drawer","Drawer"],
+     "text": "A button in the header of the assistant drawer takes the chat to full screen and back. The conversation, the text being written and a running answer stay as they were.",
+     "who": "Apps with the AI assistant in a drawer.",
+     "todo": "Copy the block again to get the button. On your own Drawer, set `full-screen` where the person may enlarge it."
+    },
+    {
+     "type": "new",
      "names": ["AttributeEditor"],
      "text": "A row can open extra fields under it, such as the rate and burst of a limit, in line with the row's own fields.",
      "who": "Forms where one choice in a row asks for more values.",
@@ -224,10 +231,45 @@
     },
     {
      "type": "improved",
+     "names": ["ApplicationBuild"],
+     "text": "The build page has a Choose folder button beside the command line hint, so a folder can be deployed without dragging it onto the page.",
+     "who": "Apps built from the application build page.",
+     "todo": "Copy the block again to get the button."
+    },
+    {
+     "type": "improved",
      "names": ["AccountPersonalTokens","SettingsApiKey","AccountBilling","AccountDeploymentSettings","AccountTeamPermissions","SettingsForm"],
      "text": "Deleting or revoking now waits for your server. The dialog stays open with a spinner until the answer arrives, and a refusal is explained inside it, so nothing disappears before it is really gone.",
      "who": "Apps that copy one of these blocks again.",
      "todo": "Set `deleting` while your request runs and `deleteError` when it fails; for revoking a token, `revoking` and `revokeError`. Billing and deployment no longer use `pending` and `actionError` for a delete. The item leaves when your data does."
+    },
+    {
+     "type": "improved",
+     "names": ["DataTable","DataGrid","Resizable","AppLayout","Sidebar","ChartCard","DashboardGrid","BrowserFrame","FlowDiagram","Trace"],
+     "text": "A click on any drag handle now opens a small menu with the same steps, such as Wider and Narrower or Move up and Move down. A size step keeps the menu open for the next click. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header.",
+     "who": "People who cannot drag, or would rather click.",
+     "todo": "Nothing for most apps. A handler of `reorder`, `column-move`, `column-resize`, `move`, `item-move`, `item-resize` or `resize-end` now also gets a click event, so widen the type if you wrote one."
+    },
+    {
+     "type": "improved",
+     "names": ["ViewRuleList","EditRuleBuilder"],
+     "text": "There is now one screen to add and edit a rule, for applications and firewalls: EditRuleBuilder. It stays open while a rule is saving and keeps behaviors it does not know.",
+     "who": "Apps that copied the rules list with its own rule drawer.",
+     "todo": "Add EditRuleBuilder beside the list and open it from `edit` and `create`. Pass `default-phase` for the phase whose Add rule was pressed, and `show-status` as `false` when your rules have no status. The list no longer brings a drawer."
+    },
+    {
+     "type": "improved",
+     "names": ["AccountMfaSettings","AccountUserProfile","DetailVersion","DetailResource"],
+     "text": "Resetting or turning off MFA, removing a version setting, a topology binding or a repository now asks first and waits for your server. The dialog explains a refusal, so nothing disappears before it is really gone.",
+     "who": "Apps that copy one of these blocks again.",
+     "todo": "Set the busy prop while your request runs and the error prop when it fails. `resetting` and `resetError` for MFA, `disablingMfa` and `disableMfaError` in the profile, `deleting` and `deleteError` in a version list, `disconnecting` and `disconnectError` for the repository, `removing` and `removeError` in the topology."
+    },
+    {
+     "type": "fixed",
+     "names": ["Conversation"],
+     "text": "When the chat gets wider or narrower, the text the person was reading stays where it was. Before, a long answer moved under them.",
+     "who": "Apps where a chat changes width, such as a resizable panel or a phone turned on its side.",
+     "todo": "Nothing."
     },
     {
      "type": "fixed",
@@ -238,7 +280,7 @@
     },
     {
      "type": "fixed",
-     "names": ["AttributeEditor","EditRuleBuilder","ViewRuleList"],
+     "names": ["AttributeEditor","EditRuleBuilder"],
      "text": "Groups of conditions that choose their own “and” or “or” are now joined by “and”, as a rule really runs: every group must match. The box around a group has the same space on all four sides.",
      "who": "Apps that show rule criteria in groups.",
      "todo": "In your copy of a rule block, rename the label `addOrGroup` to `addAndGroup`."

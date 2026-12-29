@@ -3,6 +3,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Tag from '@aziontech/ui/tag'
+  import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
@@ -39,6 +40,10 @@
     saveError?: string
     /** A deploy is in flight; Deploy on the tab row shows its loading state. */
     deploying?: boolean
+    /** The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `disconnectError`, the dialog closes. */
+    disconnecting?: boolean
+    /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
+    disconnectError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -51,11 +56,13 @@
     saving: false,
     saveError: '',
     deploying: false,
+    disconnecting: false,
+    disconnectError: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** Disconnect was pressed on the connected repository. */
+    /** The disconnect was confirmed in its dialog. */
     disconnect: [event: MouseEvent]
     /** Save was pressed or the save shortcut ran, with the settings to store. */
     save: [event: Event | undefined, settings: ApplicationBuildSettings]
@@ -161,14 +168,24 @@
 
   const deployOpen = ref(false)
 
+  const reviewDeploy = ([first]: File[]) => {
+    dropped.value =
+      first?.webkitRelativePath.split('/')[0] || first?.name || copy.value.droppedFiles
+    deployOpen.value = true
+  }
+
   const onDrop = (event: DragEvent) => {
     if (!hasFiles(event)) return
     event.preventDefault()
     dragDepth.value = 0
-    const [first] = Array.from(event.dataTransfer?.files ?? [])
-    const path = (first as (File & { webkitRelativePath?: string }) | undefined)?.webkitRelativePath
-    dropped.value = path?.split('/')[0] || first?.name || copy.value.droppedFiles
-    deployOpen.value = true
+    reviewDeploy(Array.from(event.dataTransfer?.files ?? []))
+  }
+
+  const picker = useFilePicker({ directory: true })
+
+  const chooseFolder = async () => {
+    const files = await picker.open()
+    if (files.length > 0) reviewDeploy(files)
   }
 
   const dropZoneEl = ref<HTMLElement | null>(null)
@@ -239,6 +256,8 @@
         :dirty="dirty"
         :saving="saving"
         :save-error="saveError"
+        :disconnecting="disconnecting"
+        :disconnect-error="disconnectError"
         @save="(event: Event) => void commitSave(event)"
         @save-shortcut="onSaveShortcut"
         @discard="guard.discard()"
@@ -263,6 +282,7 @@
           :branch="build.productionBranch"
           :labels="labels"
           @select="(event, value) => emit('application-action', event, value)"
+          @choose-folder="chooseFolder"
         />
 
         <ApplicationVersionsTab

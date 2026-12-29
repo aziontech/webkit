@@ -20,3 +20,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat-drawer/chat-drawer-copy.ts`
 - `blocks/ai/ai-chat-drawer/chat-drawer-workload.ts`
 - `blocks/ai/ai-chat-drawer/composables/use-drawer-composer-focus.ts`
+- `blocks/ai/ai-chat-drawer/composables/use-drawer-full-screen.ts`

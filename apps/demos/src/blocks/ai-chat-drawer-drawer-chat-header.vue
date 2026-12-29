@@ -10,6 +10,8 @@
   const props = withDefaults(
     defineProps<{
       empty: boolean
+      /** The drawer can take the whole screen: false on a phone, where it already does. */
+      expandable: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ChatDrawerCopy>
     }>(),
@@ -17,6 +19,9 @@
   )
 
   const emit = defineEmits<{ 'new-chat': [event: MouseEvent] }>()
+
+  /** The chat covers the whole screen; the button switches it. */
+  const fullScreen = defineModel<boolean>('fullScreen', { required: true })
 
   const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
@@ -39,6 +44,14 @@
         size="medium"
         :disabled="empty"
         @click="emit('new-chat', $event)"
+      />
+      <IconButton
+        v-if="expandable"
+        :icon="fullScreen ? 'az az-minimize' : 'az az-maximize'"
+        :aria-label="fullScreen ? copy.exitFullScreen : copy.enterFullScreen"
+        variant="ghost"
+        size="medium"
+        @click="fullScreen = !fullScreen"
       />
     </div>
   </PanelHeader>

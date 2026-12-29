@@ -24,7 +24,7 @@ One version of a resource, opened from its Versions tab, to change a draft and s
 
 - The overview of the resource itself, its domains and deployments: use `detail/detail-resource`.
 - An unversioned resource whose settings save in place: use `edit/edit-resource` or `settings/settings-form`.
-- The Rules Engine tab content: use `edit/edit-rule-builder`.
+- The Rules Engine tab content: use `view/view-rule-list`, which opens `edit/edit-rule-builder`.
 - Deploying from a list without opening a version: use `create/create-deploy-drawer`.
 
 ## Building blocks
@@ -47,7 +47,7 @@ Source, Device Groups, Cache Settings and Functions Instances are lists inside t
 - The name cell is a button opening the edit `Drawer` (the add action's drawer), built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings: the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect` with the names of the version's own `lists.deviceGroups`).
 - Functions Instances draws the arguments as a `SchemaForm` when the function has a schema, else a JSON `CodeEditor`; its function `Select` ends on Create function. The Function column resolves the id through `useReferenceLabels` with the loaded function options; a deleted function reads `Unknown function (ID n)` as a warning `StatusIndicator`, never a link to nothing.
 - Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Upload files emits `upload` and raises a note; call `event.preventDefault()` to open your own upload instead. On a read-only version Upload files is gone.
-- Controlled: each tab reads `lists` (`source` as `{ bucket, files }`; `deviceGroups`, `cacheSettings` and `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing. A submit with an invalid field emits nothing and moves focus to the first one. A valid submit emits `item-submit` with `(event, { list, record })` (`id` empty when new), Remove in an edit drawer `item-remove`, Refresh and Columns `refresh` and `columns` with `(event, list)`; the page saves, raises its toast and passes the records back.
+- Controlled: each tab reads `lists` (`source` as `{ bucket, files }`; `deviceGroups`, `cacheSettings` and `functionInstances`, each `{ records, loading, saving, error, deleting, deleteError }`, plus `functions` for the instances drawer) and changes nothing. A submit with an invalid field emits nothing and moves focus to the first one. A valid submit emits `item-submit` with `(event, { list, record })` (`id` empty when new), Remove in an edit drawer asks in a `ConfirmDialog` and its confirm emits `item-remove`, Refresh and Columns `refresh` and `columns` with `(event, list)`; the page saves, raises its toast and passes the records back. A remove waits for the page: the dialog stays open while the list's `deleting` is set, shows `deleteError` in a danger `Alert`, and closes with the drawer when `deleting` ends with no `deleteError` or the record leaves `records`.
 - While `saving` the drawer buttons load; when it clears with no `error` the drawer closes; while `error` is set it stays open with the error in an `Alert` above the fields. `records` left out or empty shows the tab's empty state.
 - Saving a drawer changes the draft only; the version bar deploys it. On a built or building version the add actions are gone and a row opens its drawer read-only.
 
@@ -67,9 +67,9 @@ Event: `save`, `cancel-build`, `item-submit`, `item-remove`, `open-version`, `ac
 
 Slot: `source`, `device-groups`, `cache-settings`, `functions-instances`, `rules-engine`.
 
-`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. `removeItem` sets `lists.<list>.deleting` while it runs, then the `records` without the removed one, or `deleteError` to keep the dialog open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
-Then delete `sample.ts` and `variants/`.
+Then delete `sample.ts`, `sample-requests.ts` and `variants/`.
 
 Every prop, event and type, with the go-live code: [detail-version/api.md](detail-version/api.md#data).
 
@@ -146,7 +146,7 @@ In full on the API page: [detail-version/api.md](detail-version/api.md#copy).
 ## Related
 
 - `detail/detail-resource`: its Versions tab lists the versions opened here.
-- `edit/edit-rule-builder`: the content of the Rules Engine tab.
+- `view/view-rule-list` with `edit/edit-rule-builder`: the content of the Rules Engine tab.
 - `view/view-file-browser`: the full storage page the Source tab embeds.
 - `edit/edit-resource`: the CacheSettings rows the Cache Settings drawer reuses.
 - `create/create-drawer`: the add and edit drawers of the list tabs.

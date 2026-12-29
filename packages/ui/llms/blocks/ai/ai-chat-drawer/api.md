@@ -6,7 +6,7 @@ On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [D
 
 ## Asked as
 
-ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
+ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; full screen chat; expand chat drawer; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 ## Building blocks
 
@@ -22,9 +22,13 @@ An outlined Agent `Button` with the assistant mark in the page header actions, `
 
 A medium end-side `Drawer` with no backdrop (`:modal="false"`), so the resource page beside it stays undimmed and readable while the reader asks about it. From the `lg` breakpoint the page reserves the drawer's width while it is open (`data-drawer-open` on the block root sets `padding-inline-end` to the medium drawer width), so nothing on the page sits under the conversation; below `lg` the drawer covers the page, so it turns modal there (`:modal="!wide"`): focus stays in the conversation and Tab never reaches the hidden page. Escape and the close button dismiss it. Inside `ConsoleLayout` on a wide screen, put the same conversation in the layout's tools region (`v-model:tools-open`, as the console Notifications do) and keep the drawer for narrow screens; the conversation survives closing and reopening during the visit.
 
+#### Full screen: `v-model:full-screen`
+
+The button in the header sets `v-model:full-screen` and the same `Drawer` takes the whole screen (`:full-screen`): nothing mounts again, so the conversation, the draft and its files, the place in the log and a running response stay. The log and the composer keep the reading column of the full page (`Conversation`) in the middle. The page behind is covered, so the drawer is modal meanwhile at every width. Escape returns to the drawer first, and a second Escape closes it; the close button closes from either. The drawer opens again as the reader left it; an app that wants it to open as a drawer every time sets the model to `false`. Full screen shows no documents panel and no history: when a conversation needs those, open `ai/ai-chat`.
+
 ### D. Header — `PanelHeader`, `DrawerTitle`, `Tag`, `IconButton`
 
-A `PanelHeader` on the drawer's surface over the canvas of the thread: `DrawerTitle` with the assistant's name, a Preview `Tag`, New chat as an `IconButton`, then the drawer's own close button. The drawer has no history panel; the full-page `ai/ai-chat` keeps the history.
+A `PanelHeader` on the drawer's surface over the canvas of the thread: `DrawerTitle` with the assistant's name, a Preview `Tag`, New chat as an `IconButton`, the full screen button, then the drawer's own close button. The full screen button is always there from `sm` up (`az az-maximize`, Enter full screen; `az az-minimize`, Exit full screen) and is one element, so focus stays on it. On a phone the drawer already covers the screen, so the button would change nothing and does not show. The drawer has no history panel; the full-page `ai/ai-chat` keeps the history.
 
 ### E. Empty state — `EmptyState`, `SuggestionGroup`
 
@@ -117,6 +121,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `accessModes` | `PromptInputMenuOption[]` | The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. The choice is `v-model:accessKey`. |
 | `workload` | `AiChatDrawerWorkload` | The resource the page behind the drawer shows; left out, the page says the workload was not found. |
 | `v-model:open` | `boolean` | Whether the drawer is open (open by default); Agent opens it and its close button closes it. |
+| `v-model:full-screen` | `boolean` | The conversation covers the whole screen; the button in the header and Escape switch it back. Off by default; no effect below `sm`. |
 | `labels` | `AiChatDrawerLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:model-key` | `string` | The model chosen in the composer, one of `models`. |
 | `v-model:mode-key` | `string` | The thinking level chosen in the composer, one of `modes`. |
@@ -240,6 +245,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
 - **Drawer title:** `AI assistant`, with the Preview tag while in preview.
+- **Full screen:** `Enter full screen` and `Exit full screen`, as on the video player.
 - **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
 - **Placeholder:** "Ask about <resource>".
 - **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
@@ -253,6 +259,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.
 - `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
 - `LongThread` — Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.
+- `FullScreen` — Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.
 - `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
 - `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.
 

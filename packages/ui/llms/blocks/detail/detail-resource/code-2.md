@@ -25,5 +25,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-resource/parts/first-deploy-service-card.vue`
 - `blocks/detail/detail-resource/parts/project-drop-target.vue`
 - `blocks/detail/detail-resource/parts/resource-build-page.vue`
-- `blocks/detail/detail-resource/parts/resource-build-tab.vue`
-- `blocks/detail/detail-resource/parts/resource-build-git-mark.vue`

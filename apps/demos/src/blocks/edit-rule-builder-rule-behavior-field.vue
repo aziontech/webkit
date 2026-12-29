@@ -27,7 +27,7 @@
   const model = defineModel<string>()
 
   const labelOf = (value: unknown) =>
-    props.options?.find((option) => option.value === value)?.label ?? ''
+    props.options?.find((option) => option.value === value)?.label ?? String(value ?? '')
 </script>
 
 <template>

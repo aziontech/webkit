@@ -1,11 +1,13 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import { computed } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
   import BuildBranchRow, { type BuildBranchRowMatch } from './detail-resource-build-branch-row.vue'
@@ -45,6 +47,10 @@
     bordered?: boolean
     /** Where Manage connected providers leads; empty hides the link. */
     providersHref?: string
+    /** The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `disconnectError`, the dialog closes. */
+    disconnecting?: boolean
+    /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
+    disconnectError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -58,11 +64,13 @@
     connectDescription: '',
     bordered: false,
     providersHref: '',
+    disconnecting: false,
+    disconnectError: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** Disconnect was pressed on the connected repository. */
+    /** The disconnect was confirmed in its dialog. */
     disconnect: [event: MouseEvent]
     /** Continue with GitHub was pressed on the connect card. */
     connect: [event: MouseEvent]
@@ -71,6 +79,25 @@
   const settings = defineModel<ResourceBuildBranches>('settings', { required: true })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const disconnectOpen = ref(false)
+  const disconnectFailure = ref('')
+  const disconnect = (event: MouseEvent) => {
+    if (!props.disconnecting) emit('disconnect', event)
+  }
+  watch(disconnectOpen, (isOpen) => {
+    if (isOpen) disconnectFailure.value = ''
+  })
+  watch([() => props.disconnecting, () => props.disconnectError], ([busy, message], [wasBusy]) => {
+    disconnectFailure.value = busy || !disconnectOpen.value ? '' : message
+    if (wasBusy && !busy && !message) disconnectOpen.value = false
+  })
+  watch(
+    () => props.connected,
+    (connected) => {
+      if (!connected) disconnectOpen.value = false
+    }
+  )
 </script>
 
 <template>
@@ -98,7 +125,7 @@
             <BuildRepositoryRow
               :repository="repository"
               :labels="labels"
-              @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+              @disconnect="disconnectOpen = true"
             />
 
             <BuildBranchRow
@@ -184,5 +211,24 @@
         </div>
       </template>
     </Card>
+
+    <ConfirmDialog
+      v-model:open="disconnectOpen"
+      :title="copy.disconnectTitle"
+      :description="copy.disconnectDescription"
+      :confirm-label="copy.disconnect"
+      :loading="disconnecting"
+      @confirm="disconnect"
+    >
+      <template
+        v-if="disconnectFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="disconnectFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </SettingsGroup>
 </template>

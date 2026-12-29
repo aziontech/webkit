@@ -69,6 +69,10 @@
     labels?: UserProfileLabels
     /** Why the profile could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger Alert with Try again. */
     error?: ResourceErrorInput
+    /** The request that turns multi-factor off is in flight: the dialog stays open and Turn off spins; when it ends with no `disableMfaError`, the dialog closes. */
+    disablingMfa?: boolean
+    /** Why turning multi-factor off was refused, shown in the dialog, which stays open for another try. */
+    disableMfaError?: string
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
@@ -79,6 +83,8 @@
     preferences: () => initialPreferences,
     loading: false,
     error: '',
+    disablingMfa: false,
+    disableMfaError: '',
     labels: () => ({})
   })
   const user = computed(() => props.profile ?? blankProfile)
@@ -298,6 +304,8 @@
                 v-else-if="activeTab === 'security'"
                 v-model:form="securityForm"
                 :policy="securityPolicy"
+                :disabling-mfa="disablingMfa"
+                :disable-mfa-error="disableMfaError"
                 @manage-tokens="emit('manage-tokens', $event)"
                 @change-password="(event, change) => emit('change-password', event, change)"
                 @mfa-change="emit('mfa-change', $event)"

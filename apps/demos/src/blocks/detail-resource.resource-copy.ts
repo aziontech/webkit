@@ -60,6 +60,7 @@ export const RESOURCE_COPY = {
   buildHint:
     'Every push to {branch} deploys this application to Production. To ship from your machine, {drop}run {command} via the CLI.',
   buildHintDrop: 'drop your project anywhere on this page or ',
+  chooseFolder: 'Choose folder',
   openVersionHint:
     'Settings, cache and rules live on a version. Open the active version to change them, then deploy it.',
   openActiveVersion: 'Open active version',
@@ -169,6 +170,8 @@ export const RESOURCE_COPY = {
   gitRepositoryHint: 'The repository this resource builds from, and the branches a push deploys.',
   gitRepositoryConnectHint: 'Connect a provider to build this resource from a repository.',
   disconnect: 'Disconnect',
+  disconnectTitle: 'Disconnect repository',
+  disconnectDescription: 'New pushes stop deploying. The version in Production keeps running.',
   productionBranch: 'Production branch',
   productionBranchDescription: 'Pushes to the matching branches build and deploy to Production.',
   previewBranch: 'Preview branch',
@@ -251,6 +254,10 @@ export const RESOURCE_COPY = {
   draft: 'Draft',
   notBound: 'Not bound',
   removed: 'Removed',
+  removeBinding: 'Remove',
+  removeBindingTitle: (kind: string) => `Remove ${kind}`,
+  removeBindingDescription: (name: string) =>
+    `${name} leaves this topology. Production keeps using it until you deploy.`,
   deployToRemove: (noun: string) => `Deploy to remove this ${noun}.`,
   deployToApply: (noun: string) => `Deploy to apply this ${noun}.`,
   stagedOn: (value: string, noun: string) => `${value} staged on ${noun}.`,

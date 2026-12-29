@@ -1,6 +1,6 @@
 # AiChatDrawer (`ai/ai-chat-drawer`)
 
-> The AI assistant in a drawer beside a resource page, so people ask about what they are looking at and keep it in view. On a phone the drawer covers the page. Use it for help with one resource. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.
+> The AI assistant in a drawer beside a resource page, so people ask about what they see and keep it in view; a button takes it to full screen and back. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.
 
 - Surface: app
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
@@ -11,7 +11,7 @@
 
 ## Asked as
 
-23 request phrases: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#asked-as).
+25 request phrases: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#asked-as).
 
 The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -109,7 +109,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `workload`, `v-model:open`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `workload`, `v-model:open`, `v-model:full-screen`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
@@ -141,6 +141,7 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 ## Accessibility
 
 - On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`). When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
+- Focus stays on the full screen button when it switches, and it names what it does next. In full screen the page behind is `inert`, Tab stays in the conversation, and Escape goes back to the drawer; an open menu or dialog takes Escape first.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.
@@ -155,6 +156,7 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with `AiChatStructuredFields` in place of its JSON (`#tool`, `#structured`).
 - Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
+- FullScreen: `full-screen`; the conversation covers the screen in a centered reading column, over a page that is `inert`.
 - LongThread: six earlier turns as `messages` that overflow the drawer's log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
 
@@ -167,7 +169,7 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 
 ## Variants
 
-`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `ToolViews` · `Generative`. What each one shows: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#variants).
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `FullScreen` · `ToolViews` · `Generative`. What each one shows: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#variants).
 
 ## Files
 

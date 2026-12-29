@@ -87,6 +87,7 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 - Pick the edge (side) intentionally and keep it consistent across the app.
 - The first drawer of a flow is `large`, the default and the widest: 40% of the screen. A nested drawer stacked on it is `size="medium"`, at most one, never a third. The AI assistant drawer is the one `medium` first drawer.
+- A drawer the reader may enlarge (the AI assistant) binds `:full-screen` to a header `IconButton` that swaps `az-maximize` (`Enter full screen`) for `az-minimize` (`Exit full screen`), and centers its content in a readable column. Never open a form or a detail in full screen: that is a page.
 - Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).
 - Keep the drawer modal (the default). Use `:modal="false"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.
 - While an action is in flight, set `:dismissible="false"` and `:closable="false"` together so nothing can close it.
@@ -116,6 +117,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `modal` | `boolean` | `true` | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work. |
 | `side` | `'start' \| 'end' \| 'bottom'` | `'end'` | Edge the drawer panel slides from: `start` or `end` in reading direction, or `bottom`, which rises from the foot of the screen at the height of its content. |
 | `size` | `'small' \| 'medium' \| 'large'` | `'large'` | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. A `start` or `end` drawer is the full viewport height; a `bottom` drawer the height of its content. |
+| `fullScreen` | `boolean` | `false` | Covers the whole screen instead of the `size` width, with the same content still mounted, for a panel the reader may enlarge and shrink again. It hides the page, so the drawer is modal meanwhile. |
 
 Two-way values (`v-model:open`) are in [v-model](#v-model).
 
@@ -188,6 +190,7 @@ Import: `import DrawerFooter from '@aziontech/ui/drawer-footer'` (companion part
 - Visual states: `open`, `closed`. The surface has no hover, pressed or disabled look; the controls inside keep their own.
 - `data-state` values: `open` | `closed`, on the root, the overlay and the panel
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
+- Full screen: `data-full-screen` on the `role="dialog"` element and on the panel shell mirrors `fullScreen`. From `sm` up the panel fills the visible screen with no radius and no border, whatever its `side` and `size`; below `sm` a side drawer already does. The switch is instant, with no transition, so the text reflows once.
 - Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a drawer opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 
 ## Accessibility
@@ -201,4 +204,4 @@ Import: `import DrawerFooter from '@aziontech/ui/drawer-footer'` (companion part
 
 ## Examples
 
-5 examples: Default, Sizes, Bottom, Scroll content, Nested. Each one with its summary and code: [drawer/examples.md](drawer/examples.md).
+6 examples: Default, Sizes, Bottom, Full screen, Scroll content, Nested. Each one with its summary and code: [drawer/examples.md](drawer/examples.md).

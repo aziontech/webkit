@@ -38,6 +38,7 @@
  "bestPractices": [
   "Pick the edge (side) intentionally and keep it consistent across the app.",
   "The first drawer of a flow is `large`, the default and the widest: 40% of the screen. A nested drawer stacked on it is `size=\"medium\"`, at most one, never a third. The AI assistant drawer is the one `medium` first drawer.",
+  "A drawer the reader may enlarge (the AI assistant) binds `:full-screen` to a header `IconButton` that swaps `az-maximize` (`Enter full screen`) for `az-minimize` (`Exit full screen`), and centers its content in a readable column. Never open a form or a detail in full screen: that is a page.",
   "Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).",
   "Keep the drawer modal (the default). Use `:modal=\"false\"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.",
   "While an action is in flight, set `:dismissible=\"false\"` and `:closable=\"false\"` together so nothing can close it.",
@@ -88,6 +89,13 @@
    "doc": "Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. A `start` or `end` drawer is the full viewport height; a `bottom` drawer the height of its content."
   },
   {
+   "name": "fullScreen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Covers the whole screen instead of the `size` width, with the same content still mounted, for a panel the reader may enlarge and shrink again. It hides the page, so the drawer is modal meanwhile."
+  },
+  {
    "name": "open",
    "type": "boolean",
    "default": "undefined",
@@ -125,6 +133,13 @@
    "group": "Layout",
    "summary": "Use `side=\"bottom\"` for a short choice on a phone: the panel rises from the foot of the screen at the height of its content (at most 80% of it), centred at its `size` width from `md` up.",
    "file": "examples/drawer/bottom.vue"
+  },
+  {
+   "name": "FullScreen",
+   "title": "Full screen",
+   "group": "Layout",
+   "summary": "Use `full-screen` when the reader may want the whole screen for what the drawer holds, such as a conversation: a button in the header switches it, the content stays mounted, and a centered column keeps the text readable. Hide the button below `sm`, where the drawer already covers the screen.",
+   "file": "examples/drawer/full-screen.vue"
   },
   {
    "name": "ScrollContent",

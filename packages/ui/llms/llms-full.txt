@@ -1382,7 +1382,7 @@ Azion UI components are accessible by construction: drop in a `Dialog` or `Table
 - Announce async results politely: inline validation and status updates go to an `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
 - Give in-page link targets a scroll offset (`scroll-mt-(--spacing-2xl)`) so a sticky header never covers the heading the link jumps to.
 - Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do it themselves, and a toast or the transfers panel moves off the focused control.
-- Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not count.
+- Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not count. The Azion UI handles do it themselves: a click on a column divider, a row grip, a pane handle, a chart card or a diagram node opens a menu with the same steps.
 - Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked (3.3.7), and let sign-in take a password manager and a paste (3.3.8).
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does not rewrite them.
 
@@ -2791,7 +2791,7 @@ What each part takes: [blocks/account/account-mfa-settings.md](blocks/account/ac
 
 The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes. With `members` left out the list is empty, never a sample.
 
-Prop: `members`, `loading`, `error`, `required`, `labels`.
+Prop: `members`, `loading`, `error`, `required`, `resetting`, `resetError`, `labels`.
 
 Event: `update:required`, `refresh`, `retry`, `remind`, `reset`.
 
@@ -3492,7 +3492,7 @@ What each part takes: [blocks/account/account-user-profile.md](blocks/account/ac
 
 The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` holds the person the preview passes, and the page never imports it: with no `profile` it shows its not-found state. `sample-requests.ts` answers Save and the multi-factor switch in the preview the way your app does. The types live in `user-profile-model.ts`.
 
-Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `labels`, `v-model:active-tab`, `v-model:selected-year`, `v-model:theme`.
+Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `disablingMfa`, `disableMfaError`, `labels`, `v-model:active-tab`, `v-model:selected-year`, `v-model:theme`.
 
 Event: `save`, `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `change-password`, `mfa-change`, `view-watched`.
 
@@ -3918,7 +3918,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 
 # AiChatDrawer (`ai/ai-chat-drawer`)
 
-> The AI assistant in a drawer beside a resource page, so people ask about what they are looking at and keep it in view.
+> The AI assistant in a drawer beside a resource page, so people ask about what they see and keep it in view; a button takes it to full screen and back.
 
 - Surface: app
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
@@ -4027,7 +4027,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `workload`, `v-model:open`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `workload`, `v-model:open`, `v-model:full-screen`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
@@ -4059,6 +4059,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 ## Accessibility
 
 - On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing.
+- Focus stays on the full screen button when it switches, and it names what it does next.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.
@@ -4073,6 +4074,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with `AiChatStructuredFields` in place of its JSON (`#tool`, `#structured`).
 - Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
+- FullScreen: `full-screen`; the conversation covers the screen in a centered reading column, over a page that is `inert`.
 - LongThread: six earlier turns as `messages` that overflow the drawer's log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
 
@@ -4082,7 +4084,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 
 ## Variants
 
-`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `ToolViews` · `Generative`. Code: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md), `get_block("ai/ai-chat-drawer", { variant })`.
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `FullScreen` · `ToolViews` · `Generative`. Code: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md), `get_block("ai/ai-chat-drawer", { variant })`.
 
 ---
 
@@ -4806,7 +4808,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 The drawer never lists the items it creates: the list lives on the screen the drawer opens over, and the drawer only adds or edits one row of it. Pair it with the list block that holds the item:
 
 - A version child or a resource's item (a domain, an origin, a record, a variable): `view/view-table` on the tab, a flush `Card` with a `DataTable`. Its heading action opens this drawer (`mode="create"`); a row's menu holds Edit, which opens the same drawer with `default-values` set to the row and `mode="edit"`, and Delete, which asks in a `ConfirmDialog` that names the item and what deleting it does, commits with `Delete <object>` (Delete origin) and removes the row with a toast "<name> deleted.". After a save the app updates the list's rows and closes the drawer.
-- An ordered program of rules: `view/view-rule-list` with `edit/edit-rule-builder` as its drawer (the EditRule state of that block).
+- An ordered program of rules: `view/view-rule-list` with `edit/edit-rule-builder` as its drawer.
 
 The Origins page (`parts/origins-page.vue`) takes `default-origins`, and the Custom Pages page (`parts/custom-pages-page.vue`) takes `default-pages` and `default-connectors`: the items each list starts with. Empty, each list, and the function instance list, shows an `EmptyState` that says there is none yet.
 
@@ -7723,7 +7725,7 @@ On the block page: [blocks/detail/detail-production-checklist.md](blocks/detail/
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
+- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -7760,7 +7762,7 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 
 ## Build tab
 
-- **The connected repository is a provider row** (`parts/build-repository-row.vue`, like the Source control rows of `settings/settings-form`): an `Item`, the provider glyph in a bordered tile, the repository as plain title over `Connected with <account>` (its owner), an outline medium Disconnect, never a danger fill (its confirmation dialog carries the danger).
+- **The connected repository is a provider row** (`parts/build-repository-row.vue`, like the Source control rows of `settings/settings-form`): an `Item`, the provider glyph in a bordered tile, the repository as plain title over `Connected with <account>` (its owner), an outline medium Disconnect, never a danger fill: it opens a `ConfirmDialog` that says pushes stop deploying. The dialog stays open while `disconnecting` is set, closes when it ends with no `disconnectError` or `connected` turns false, and shows `disconnectError` in a danger `Alert`.
 - **A branch is a rule, not a name.** Production branch and Preview branch (`parts/build-branch-row.vue`) are one `InputGroup`: the `az az-git-branch` glyph in an `InputGroup.Addon`, a `Select` of Branch is, Branch starts with, Branch matches (`v-model:match`, default `is`), a monospace branch `Input`. Every matching branch's pushes deploy.
 - **A command keeps its default until overridden.** Build command and Deploy command (`parts/build-command-row.vue`) stay disabled and empty, the CLI default as placeholder, until their Override `Switch` (`v-model:override`); an empty override still runs the default. Sans face: a command is typed, not copied.
 - Both rows are `SettingsRow variant="stacked"` with the explanation in `hint` (the help glyph beside the title), not a description line, so the field spans the card. Set `BUILD_COMMAND_DEFAULTS` (`resource-defaults.ts`) to the defaults the project's preset resolves to.
@@ -7775,6 +7777,7 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 
 - It sits on the Overview under the summary card; resource, service and application keep the five tabs (Overview, Versions, Build, Deployments, Settings), never a Topology tab. `FlowDiagram` (`nodes` + `edges`, `FlowDiagramBind` in its `actions` slot) draws the request path (Application, ServiceOverview): `orientation="horizontal"` from a 64rem viewport, so the branches (Policy to Error Page, Resource to Origin and Storage) keep their connectors and the row scrolls sideways when wider than the page; `responsive` (stacked) below.
 - A bind-menu pick stays pending on the node until its Apply control confirms it (Cancel or Escape drops it). Bind, create and remove only stage: a confirmed `bind`, change or removal is marked on the node, counted beside Deploy on the tab row (seen from every tab) and listed in the deploy `Drawer` before it runs; nothing reaches Production until Deploy.
+- Remove on a binding that is in Production asks in a `ConfirmDialog` before it emits `remove`; dropping a pick that is only staged does not ask. With `useTopologyStaging` the confirmed remove is staged and the dialog closes at once. An app that removes the binding on the server sets `removing` on `parts/topology-panel.vue` while the request runs, and `removeError` to keep the dialog open with the reason.
 - A detail-production-checklist step that binds a slot (Bind Policy, Bind Error Page) scrolls to the topology and expands that node, never a separate form.
 - A node collecting many resources adds through the `actions` slot (never a hand-drawn node card): the ServiceOverview Domains node (`node.key === 'domains'`) carries an outlined small `IconButton` (`az az-plus`) named Add domain in a `Tooltip`.
 - The `+N` popover, its heading and the Domains node count one `serviceDomains`; aliases are generated hostnames, so Custom domains stays None until the user adds one.
@@ -7795,7 +7798,7 @@ Slot: `versions`, `build`, `deployments`, `settings`.
 
 Event: `resource-action`, `connect-repository`, `retry`.
 
-`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `providersHref` (where Manage connected providers leads; empty hides it), `repository`, `framework` and `token` (an empty `framework` or `token` hides its row or band) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
+`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `disconnecting`, `disconnectError`, `providersHref` (where Manage connected providers leads; empty hides it), `repository`, `framework` and `token` (an empty `framework` or `token` hides its row or band) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild, with a required `name`, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -7877,7 +7880,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 ### Application
 
 - Application: a whole application page, five tabs; `application` (`ApplicationOverviewApplication`: name, host, deployment, version, and optional framework, source and creation; a fact left out is hidden) feeds heading, summary card, topology node and deploy drawer; key it by the application: it reads the name once for its toasts. Overview: summary card, then the `FlowDiagram` topology (domain, workload, firewall, application, function instance); Versions and Deployments: a small `Subheader` over a flush `DataTable`; Build and Settings open their own routes. Binding or removing the firewall or function stages it: dashed node, Staged status, a polite status line naming it, the count as a warning `Tag` beside Deploy. Deploy opens a `Drawer` listing each change from and to, then a loading toast, then the state-async-submit toast with **Edit** (back to the Overview topology) and **Redeploy**, never View deployments.
-- ApplicationBuild: an application page, five tabs. Dragged files raise the dashed drop target of `state/state-project-intake`; a drop or Deploy opens a deploy `Drawer` naming the source, reported by the state-async-submit toast with Edit and Redeploy. Leaving the Build tab unsaved asks first in a `ConfirmDialog`. With no repository the Git repository band holds the application's connect card: a bordered `EmptyState`, Connect your repository, Continue with GitHub centred under it (`ResourceBuildRepository` `bordered`).
+- ApplicationBuild: an application page, five tabs. Dragged files raise the dashed drop target of `state/state-project-intake`; a drop, the Choose folder button of the deploy band or Deploy opens a deploy `Drawer` naming the source, reported by the state-async-submit toast with Edit and Redeploy. Leaving the Build tab unsaved asks first in a `ConfirmDialog`. With no repository the Git repository band holds the application's connect card: a bordered `EmptyState`, Connect your repository, Continue with GitHub centred under it (`ResourceBuildRepository` `bordered`).
 
 ## Related
 
@@ -8123,7 +8126,7 @@ One version of a resource, opened from its Versions tab, to change a draft and s
 
 - The overview of the resource itself, its domains and deployments: use `detail/detail-resource`.
 - An unversioned resource whose settings save in place: use `edit/edit-resource` or `settings/settings-form`.
-- The Rules Engine tab content: use `edit/edit-rule-builder`.
+- The Rules Engine tab content: use `view/view-rule-list`, which opens `edit/edit-rule-builder`.
 - Deploying from a list without opening a version: use `create/create-deploy-drawer`.
 
 ## Building blocks
@@ -8146,7 +8149,7 @@ Source, Device Groups, Cache Settings and Functions Instances are lists inside t
 - The name cell is a button opening the edit `Drawer` (the add action's drawer), built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings: the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect` with the names of the version's own `lists.deviceGroups`).
 - Functions Instances draws the arguments as a `SchemaForm` when the function has a schema, else a JSON `CodeEditor`; its function `Select` ends on Create function. The Function column resolves the id through `useReferenceLabels` with the loaded function options; a deleted function reads `Unknown function (ID n)` as a warning `StatusIndicator`, never a link to nothing.
 - Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Upload files emits `upload` and raises a note; call `event.preventDefault()` to open your own upload instead. On a read-only version Upload files is gone.
-- Controlled: each tab reads `lists` (`source` as `{ bucket, files }`; `deviceGroups`, `cacheSettings` and `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing. A submit with an invalid field emits nothing and moves focus to the first one. A valid submit emits `item-submit` with `(event, { list, record })` (`id` empty when new), Remove in an edit drawer `item-remove`, Refresh and Columns `refresh` and `columns` with `(event, list)`; the page saves, raises its toast and passes the records back.
+- Controlled: each tab reads `lists` (`source` as `{ bucket, files }`; `deviceGroups`, `cacheSettings` and `functionInstances`, each `{ records, loading, saving, error, deleting, deleteError }`, plus `functions` for the instances drawer) and changes nothing. A submit with an invalid field emits nothing and moves focus to the first one. A valid submit emits `item-submit` with `(event, { list, record })` (`id` empty when new), Remove in an edit drawer asks in a `ConfirmDialog` and its confirm emits `item-remove`, Refresh and Columns `refresh` and `columns` with `(event, list)`; the page saves, raises its toast and passes the records back. A remove waits for the page: the dialog stays open while the list's `deleting` is set, shows `deleteError` in a danger `Alert`, and closes with the drawer when `deleting` ends with no `deleteError` or the record leaves `records`.
 - While `saving` the drawer buttons load; when it clears with no `error` the drawer closes; while `error` is set it stays open with the error in an `Alert` above the fields. `records` left out or empty shows the tab's empty state.
 - Saving a drawer changes the draft only; the version bar deploys it. On a built or building version the add actions are gone and a row opens its drawer read-only.
 
@@ -8166,9 +8169,9 @@ Event: `save`, `cancel-build`, `item-submit`, `item-remove`, `open-version`, `ac
 
 Slot: `source`, `device-groups`, `cache-settings`, `functions-instances`, `rules-engine`.
 
-`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. `removeItem` sets `lists.<list>.deleting` while it runs, then the `records` without the removed one, or `deleteError` to keep the dialog open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
-Then delete `sample.ts` and `variants/`.
+Then delete `sample.ts`, `sample-requests.ts` and `variants/`.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
 
@@ -8255,7 +8258,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## Related
 
-`detail/detail-resource`, `edit/edit-rule-builder`, `view/view-file-browser`, `edit/edit-resource`, `create/create-drawer`, `state/state-page-skeleton`, `create/create-deploy-drawer`, `state/state-async-submit`, `SettingsRow`.
+`detail/detail-resource`, `view/view-rule-list` with `edit/edit-rule-builder`, `view/view-file-browser`, `edit/edit-resource`, `create/create-drawer`, `state/state-page-skeleton`, `create/create-deploy-drawer`, `state/state-async-submit`, `SettingsRow`.
 
 ## Variants
 
@@ -8685,7 +8688,7 @@ A drawer where the user writes one rule of a rules engine: when it runs (the pha
 - C. Phase — `SettingsGroup`, `Card`, `RadioGroup`, `FieldDescription` (optional)
 - D. Criteria — `SettingsGroup`, `AttributeEditor` (grouped), `Combobox`, `Select`, `Input` (required)
 - E. Behaviors — `SettingsGroup`, `Card`, `AttributeEditor`, `Select`, `Input`, `FieldDescription` (required)
-- F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
+- F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (optional)
 - G. Footer — `PanelFooter`, `Button`, `Alert` (required)
 - H. Leaving with changes — `ConfirmDialog`, `Button` (required)
 - I. Shortcut keycap — `Kbd` (optional)
@@ -8694,9 +8697,9 @@ What each part takes: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-b
 
 ## Data
 
-The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept.
+The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept: a behavior, or a picked record, the lists no longer hold shows its id.
 
-Prop: `rule`, `loading`, `error`, `defaultOpen`, `v-model:open`, `phases`, `sources`, `readonly`, `trigger`, `labels`.
+Prop: `rule`, `loading`, `error`, `defaultOpen`, `v-model:open`, `phases`, `defaultPhase`, `showStatus`, `sources`, `readonly`, `trigger`, `labels`.
 
 Event: `submit`, `delete`.
 
@@ -8746,7 +8749,8 @@ On the block page: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-buil
 - SaveError: `error` set; the danger `Alert` with the reason sits at the top of the drawer over the kept form, and Save retries.
 - Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
 - SinglePhase: a firewall rule.
-- In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
+- In a list: `view/view-rule-list` opens this drawer, for an application and for a firewall, without its trigger: `v-model:open` from a rule's name and from Add rule, `defaultPhase` from the phase whose Add rule was pre…
+- While saving (`loading`): the form locks, the drawer's close button leaves, and Escape, a click outside and Cancel do nothing until the save ends.
 
 ## Related
 
@@ -12439,7 +12443,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, ConfirmDialog, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-leave-guard`, `use-media-query`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Accordion, Alert, Button, Card, ConfirmDialog, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, ScrollArea, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-leave-guard`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -12459,7 +12463,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## When not to use
 
 - Records whose order does not matter: use `view/view-table`.
-- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name; for a firewall pass it the firewall's behaviors and variables (its SinglePhase variant).
+- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name; for a firewall pass it the firewall's behaviors and variables (its SinglePhase state). Never write a second rule form for this list.
 - Fewer than two rules that can move: show the list without the Order controls.
 
 ## Building blocks
@@ -12494,17 +12498,14 @@ The block is a page body by default and scrolls with the page. In a tab or a pan
 
 ### Rule builder
 
-`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It sends no request: Save validates (focus goes to the first invalid field), then emits `apply` with the event and the form. The app saves it and drives `saving`; the drawer closes itself when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. While `saving` is set the form locks, the close button leaves, and Cancel, Escape and the overlay do nothing. A `saveError` shows in a danger `Alert` at the top of the form and the drawer stays open with its values. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`.
+The list holds the order and the status of the rules, never their criteria and behaviors. The drawer that adds and edits one rule is the `edit/edit-rule-builder` block, for an application and for a firewall: add both blocks (`npx @aziontech/ui add view/view-rule-list edit/edit-rule-builder`) and render them side by side in the page.
 
-What the builder offers comes from `catalog` (`RuleBuilderCatalog` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `variables`, `phaseVariables`, `policies` and `optionSources` (the cache settings and services the other selects pick from). Left out, `RULE_CATALOG` from `lib/rule-catalog-copy.ts` gives the behaviors and the variables of the platform, with no policy, cache setting or service to pick; pass the whole catalog from the API before going live. The phase names and descriptions and the operator labels come from the copy catalog.
-
-The props and the event of `parts/rule-builder-drawer.vue`:
-
-Prop: `open`, `seed`, `newPhase`, `saving`, `saveError`, `catalog`, `showStatus`, `labels`.
-
-Event: `apply`.
-
-The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two (`useRuleEditing(copy, rules, details)`, the details being each rule's criteria and behaviors by rule id); it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule (its criteria and behaviors are kept, so opening the rule again shows them), and passes its own `saving` to the list and the drawer.
+- `edit` hands over the rule of the pressed name: load its criteria and behaviors, pass the whole rule as the builder's `rule` and open it with `v-model:open`.
+- `create` hands over the phase when Add rule was pressed in an empty phase: pass it as the builder's `default-phase`, with `rule` left at `null`.
+- The builder's `submit` carries the whole rule. Save it, then update `rules`: an edited rule changes its row, a new one lands last in its phase. Neither is an order change, so the `SaveBar` still counts only moves and switches, and an unsaved move stays.
+- The builder's `delete` asks for nothing: confirm it with `edit/edit-delete-dialog`, as the builder's guidelines say.
+- For a firewall pass the builder `:phases="[]"` and the firewall's behaviors and variables.
+- With `show-status` `false` on the list, pass the same to the builder, which then drops its Status group.
 
 ### Rules from two lists
 
@@ -12514,7 +12515,7 @@ The block takes one `rules` list with a `phase` per rule. When the app holds the
 
 Block field (`RuleListRule`): `description`, `modified`, `active`.
 
-- **No on and off.** When the app cannot turn a rule off, pass `show-status` as `false`: it drops the Status column and the switch, the sentence about turning a rule off and every status line of the review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to the rule builder drawer, which then drops its Status group.
+- **No on and off.** When the app cannot turn a rule off, pass `show-status` as `false`: it drops the Status column and the switch, the sentence about turning a rule off and every status line of the review, instead of showing switches that save nothing (NoStatus). Pass the same `show-status` to `edit/edit-rule-builder`, which then drops its Status group.
 - **No locked rule.** Pass every rule with `locked: false`: nothing is pinned first and every rule moves; the Default rule still leads the request phase because it comes first in the list (NoStatus).
 - **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names the version and what to do instead (Readonly). Which versions cannot change is the app's call.
 
@@ -12551,7 +12552,6 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - The review dialog traps focus, returns it to Review changes on close, and is not dismissible while saving; the failure `Alert` is read when it appears.
 - Drop targets show a 2 px accent line and the dragged row fades; transitions respect reduced motion.
 - `⌘ S` (`Ctrl S` off Apple) opens Review changes while the rules have unsaved changes, the same as the `SaveBar`'s primary button, so the save still goes through the review; with no changes it does nothing.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the rule builder drawer from any field, the same as Save, and does nothing while saving; Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -12563,7 +12563,6 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Empty: `subject="firewall"` and `rules` `[]`: one `EmptyState`, "No rules yet", fills the card.
 - Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Try again replaces the phases.
-- EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
 - In a tab or a panel of fixed height (any variant): `scrollable` inside a parent with a height; the list fills it and scrolls in its own `ScrollArea`, named Rules.
@@ -12575,7 +12574,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `EditRule` · `Readonly` · `NoStatus`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
+`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `Readonly` · `NoStatus`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
 
 ---
 
@@ -17999,11 +17998,11 @@ Start here for a measure over time: the Threats vs requests chart, with allowed 
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `move` | `(event: KeyboardEvent, direction: 'up' \| 'down' \| 'left' \| 'right')` | An arrow key on the drag handle; the page moves the card in its own order. |
+| `move` | `(event: MouseEvent \| KeyboardEvent, direction: 'up' \| 'down' \| 'left' \| 'right')` | An arrow key on the drag handle, or a step picked in its menu (`up` for earlier, `down` for later); the page moves the card in its own order. |
 | `drag-start` | `(event: DragEvent)` | Native drag began from the handle; the page records the source. |
 | `drag-end` | `(event: DragEvent)` | Native drag ended, dropped or cancelled. |
-| `resize-start` | `(event: PointerEvent)` | A pointer resize began on the handle. |
-| `resize-end` | `(event: PointerEvent \| KeyboardEvent)` | A resize finished: pointer released, or a keyboard nudge committed. A keyboard step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step. |
+| `resize-start` | `(event: PointerEvent)` | A pointer resize began on the handle: the press moved at least 4 px. |
+| `resize-end` | `(event: MouseEvent \| KeyboardEvent)` | A resize finished: pointer released, or a keyboard nudge or a menu step committed. A keyboard or menu step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step. |
 
 ## Slots
 
@@ -18081,6 +18080,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 - The drag and resize handles draw 24 px but take pointer input over 40 px (a transparent `before:` hit area 8 px around them), 44 px on a coarse pointer (10 px around the drag handle; the resize handle grows inward onl…
 - Drag handle: a real `<button>` named "Move" plus the card title ("Move card" without a title), described by the arrow-key hint.
 - Resize handle: `role="separator"`, one tab stop, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` on the span and `aria-valuetext` such as "6 of 12 columns, 552 pixels tall".
+- Single clicks (WCAG 2.5.7): a click on the drag handle opens the handle menu (`<testid>__menu`) with Move earlier and Move later, disabled at the ends of the board (among the card's siblings outs…
 - Both handles are at least 24px with a visible focus ring (`focus-ring`).
 
 ## Examples
@@ -19801,6 +19801,7 @@ A deploy or request log to read and search: `LogViewer.Header` over `LogViewer.C
 - Timeline: a named `listbox` of `option`s in start order, one in the tab order (roving `tabindex`); `ArrowRight`/`ArrowDown` move to the next span, `ArrowLeft`/`ArrowUp` to the previous (the inline arrows swap under `d…
 - Keyboard map (waterfall and tree): one row is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows; `Home`/`End` go to the first and last row; `ArrowRight` expands a collapsed parent,…
 - ARIA: the waterfall is a named `treegrid` of `row`s with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (parents only) and `aria-selected`; each row is named with its span, service, start, duration and…
+- Single clicks (WCAG 2.5.7): a click on the minimap, or `Space` on a window edge, opens the handle menu (`<testid>__zoom-menu`) with Zoom in (half the window, centred on the clicked time), Zoom ou…
 - Minimap: the two window edges are `role="slider"` thumbs named Zoom start and Zoom end, with `aria-valuemin` / `aria-valuemax` / `aria-valuenow` in milliseconds and the formatted time as `aria-valuetext`.
 - Each window edge is a 24 px wide target that reaches out from the window, so the two never overlap (WCAG 2.5.8); 44 px on `pointer: coarse`.
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time.
@@ -20598,6 +20599,7 @@ The frame is static apart from its resize handles.
   - the corner handle is pointer-only and not focusable: both of its axes are already reachable through the two keyboard handles;
   - the copy button is a normal tab stop before the handles and keeps `CopyButton`'s own keyboard behavior (`Enter` / `Space` copy);
   - the viewport's content is reached with `Tab` as part of the page's normal order.
+- Single clicks (WCAG 2.5.7): a click on a handle, or `Space` on an edge handle, opens the handle menu (`<testid>__resize-menu`), 100 px a click: Wider, Narrower and Fit the space (back to the widt…
 - ARIA:
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;
@@ -24675,6 +24677,7 @@ The default `container="dialog"`, for a table toolbar where people set several p
 - Empty: when the rows go from some to none, `ListState` announces the empty title through the same live region; it draws no `role="status"` or `aria-live` node of its own.
 - Paste result: the page's one live region announces `Pasted {count} cells`, `Pasted {count} cells, 2 skipped`, or `Read-only, nothing pasted`.
 - Row checkboxes are named after the row: `dataGrid.selectRow` (`Select row {row}`) filled with the first column's text, else the row key.
+- Single clicks (WCAG 2.5.7): a click on a resize handle, or `Space` on it, opens the handle menu (`<testid>__resize-menu`) with Wider and Narrower, 48 px a click.
 - Resize handles are `role="separator"` with `aria-orientation="vertical"`, `aria-valuenow` (the width in px), `aria-valuemin` (`minWidth`, 64 by default), `aria-valuemax` (960) and a name (`dataGrid.resize`: `Resize Na…
 - Touch: cells and headers are 40 px high, 44 px under `pointer: coarse`; tapping a cell moves the cursor there, a second tap opens the editor when the finger lifts, so a scroll that starts on the active cell edits noth…
 - WAI-ARIA patterns: `grid`.
@@ -24808,9 +24811,9 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
 | `refresh` | `(event: Event)` | Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called, or the click of the Try again button of the default failed state when the app listens to `refresh` and not to `retry`. |
 | `retry` | `(event: MouseEvent)` | Try again in the default failed state was pressed. Try again shows when the app listens to `retry` or `refresh`; with a `retry` listener the click emits `retry` only. |
 | `export` | `(event: Event, rows: TRow[])` | Export requested with the resolved rows; `event` is the click of `TableExportButton`, or `new Event('export')` when `exportCsv()` is called; a consumer may handle it server-side (otherwise the built-in CSV util downloads). |
-| `reorder` | `(event: KeyboardEvent \| PointerEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
-| `column-resize` | `(event: MouseEvent \| TouchEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session, until the column's `width` changes to another value or is taken away (Reset columns); to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
-| `column-move` | `(event: KeyboardEvent \| PointerEvent, column: { id: string; from: number; to: number; order: string[] })` | A `movable` column was dropped in a new place, or moved with the keyboard. `id` is the column, `from` and `to` its positions among the visible columns before and after, and `order` every column id in the new order. The table keeps the order for the session, until `columns` arrives with another set or order of ids; to keep it across reloads save `order` and pass `columns` back in it (`useCollection` does, through its preferences). |
+| `reorder` | `(event: MouseEvent \| KeyboardEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
+| `column-resize` | `(event: MouseEvent \| TouchEvent \| KeyboardEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving, or a step was picked in its menu; `column` is the column id and its new width in px. The table keeps the width for the session, until the column's `width` changes to another value or is taken away (Reset columns); to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
+| `column-move` | `(event: MouseEvent \| KeyboardEvent, column: { id: string; from: number; to: number; order: string[] })` | A `movable` column was dropped in a new place, or moved with the keyboard or its grip's menu. `id` is the column, `from` and `to` its positions among the visible columns before and after, and `order` every column id in the new order. The table keeps the order for the session, until `columns` arrives with another set or order of ids; to keep it across reloads save `order` and pass `columns` back in it (`useCollection` does, through its preferences). |
 
 ## Slots
 
@@ -24882,7 +24885,8 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
   - Row links and buttons leave the `Tab` order (WAI-ARIA grid model): the table is one stop. `Arrow Right` or `F2` on a row (or `Enter` without `row-click`) focuses its first visible control; `Arrow Right` / `Arrow Left` cross its controls (`Arrow Left` from the first returns to the row); `Arrow Down` / `Arrow Up` reach the same place in the next / previous row (or that row); `Esc` returns to the row. Tree rows use `F2` (arrows expand). Keys a control handles (`preventDefault`: the reorder grip, a menu trigger), and all but `Esc` in a text field, are its own.
   - A removed row hands the tab stop, in the same render, to the row now at its index (else the last), where a dialog restoring focus to its removed trigger lands. If the focused row leaves `data` while focus is on the page (a dialog closed, or the row had it) or the footer (last row gone), focus goes to the row at its index, else the previous, else the table (`tabindex="-1"`, `focus-visible` ring), after any open modal layer, never taking focus moved elsewhere.
 - ARIA and markup as on Table; passed `aria-*` go on the grid `table` (`<testid>__table`), `role="treegrid"` for tree rows; the root, not the `table`, holds the applied filters, stacked select-all, empty state and pagination (`DataTablePagination`'s `TableFooter` region). The `caption` slot is the table's `caption`.
-- Grips (reorderable rows, movable columns) are buttons named `Reorder <row name>, position <n> of <total>` / `Move <column>`, with a visually hidden hint `Drag, or press Arrow Up or Arrow Down to move.` (or the lock re…
+- Grips (reorderable rows, movable columns) are buttons named `Reorder <row name>, position <n> of <total>` / `Move <column>`, with a hidden hint (or the lock reason).
+- A click on a column divider opens Wider and Narrower, as on Table.
 - Tree rows (APG treegrid row focus) take the row keys, but `Arrow Right` (inline end) opens a closed row or goes to its first child, `Arrow Left` closes an open row or goes to the parent, `Enter` toggles.
 - Names: a row checkbox is `table.selectRow` with the principal column's value, else the row key.
 - Announcements: `useAnnouncer` speaks a new or cleared sort (`tableSortButton.ascending` / `descending` / `cleared`) and the selected count (`table.selectedCount`); `DataTablePagination`'s bar…
@@ -26130,11 +26134,11 @@ Use it when a person picks rows in a table and needs actions for the picked set.
   - Emits `sort: [direction: 'none' | 'ascending' | 'descending']`, the next state of a three-step cycle: unsorted → ascending → descending → unsorted (`none` asks to clear the sort, so a sort is never one-way).
   - Renders `table-sort-button` when `sortable`; the header cell itself is not a tab stop (a pointer click anywhere on it still toggles the sort), and the button is named with the column through `aria-labelledby` (`tableHeadCell.sortBy` + the header text: `Sort by Name`), so the direction is read from the header's `aria-sort`.
   - The sort glyph of a sortable column is always shown (muted while unsorted), so a column that sorts reads as one before the pointer reaches it, and the whole header takes the hover fill and the default text colour under the pointer.
-  - When `movable`, a grip button (`az-grip-vertical`, testid `<testid>__grip`, `data-column-grip`) leads the label: it is named `Move <header text>` (`tableHeadCell.move` + the label, through `aria-labelledby`) and described by `tableHeadCell.moveHint`; it emits `move-start: [event: PointerEvent]` on a primary-button press of a mouse or pen and `move-keydown: [event: KeyboardEvent]` on Arrow Left, Arrow Right, Home and End, and a click on it never sorts.
-  - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see `data-table`), and a composed table that sets `movable` answers the two events itself.
+  - When `movable`, a grip button (`az-grip-vertical`, testid `<testid>__grip`, `data-column-grip`) leads the label: it is named `Move <header text>` (`tableHeadCell.move` + the label, through `aria-labelledby`) and described by `tableHeadCell.moveHint`; it emits `move-start: [event: PointerEvent]` on a primary-button press of a mouse or pen and `move-keydown: [event: KeyboardEvent]` on Arrow Left, Arrow Right, Home and End, and a click on it never sorts: it opens the handle menu (testid `<testid>__move-menu`) with Move left and Move right, which emits `move-step: [event: MouseEvent | KeyboardEvent, direction: 'start' | 'end']`, the inline side, so Move left is `end` under `rtl`. `moveDirections?: ('start' | 'end')[]` (default both) says which steps are enabled.
+  - The head cell only draws the grip and reports the gesture: DataTable moves the column (`TableColumn.movable`, see `data-table`), and a composed table that sets `movable` answers the three events itself.
   - `checkbox` and `action` head cells never draw a grip.
   - On a coarse pointer the grip is hidden (the drag is a mouse gesture; a touch screen reorders through the app's column controls).
-  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the pointer handler DataTable supplies).
+  - When `resizable`, renders a drag-to-resize handle on the right edge, its divider line running the full height of the cell, top to bottom (`resizing` reflects the active drag; `resizeHandler` is the handler DataTable supplies). With a `resizeHandler`, a click on the divider opens the handle menu (testid `<testid>__resize-menu`) with Wider and Narrower, 48 px a click. The same menu has a button of its own, named `Column width` plus the header text (testid `<testid>__resize`): on a fine pointer it is an invisible strip on the edge that shows when it takes focus; on a coarse pointer it is a visible ellipsis button at the end of the header, with a 44 px hit area.
   - `resizing` and `resizeHandler` are internal plumbing DataTable passes to its own head cells; they are not part of the composition API (a composed table resizes nothing).
 - `table-cell/table-cell.vue`: `td`, min height 48px.
   - Props `type?: 'default' | 'checkbox' | 'action'`, `align?: 'start' | 'center' | 'end'`, `grow?: 1 | 2 | 3`, `principal?: boolean` (defaults the weight to `grow: 2` when `grow` is unset: the principal/emphasized column), `frozen?: 'start' | 'end'`, `clickable?: boolean` (underlines the cell text), `divided?: boolean` (default `false`; draws a `var(--border-default)` line on the cell's end edge, never on the last cell of the row; `data-divided`; set it on every cell of a column and on its head cell to rule the column).
@@ -32426,6 +32430,7 @@ Each two-way value is a named `defineModel`, so its `update:*` event is generate
 - Skip link: the first focusable element is a `SkipLink` (`Skip to content`, from its locale catalog), visually hidden until focused; activating it moves focus to the content region (`app-layout__content`, which takes `…
 - Focus when a region closes: when the tools region or the split panel closes with focus inside it, focus returns to the control that was focused when it opened, or to the content region (`tabindex="-1"` until it blurs,…
 - Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools).
+- Single clicks (WCAG 2.5.7): a click on the split separator, or `Space` on it, opens the handle menu (`app-layout__split-menu`) with Wider and Narrower for a side panel, Taller and Shorter for a b…
 - ARIA: the tools region and the split panel are `<section aria-labelledby>` their header title (`<h2>`); the separator is `role="separator"` with `aria-orientation`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` in pixels, `aria-controls` the split panel and an accessible name from the catalog. The compact drawers are named by `navigationAriaLabel` and `toolsLabel`. The layout adds no landmark of its own around the content; the consumer's `<main>` and `Sidebar` `<nav>` are the landmarks.
 
 ## Examples
@@ -33211,8 +33216,8 @@ Start every console screen from this: the chrome around a list page. Navigation 
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `item-move` | `(event: KeyboardEvent \| DragEvent, payload: { id: string; from: number; to: number })` | An item moved, by drop or by the keyboard; zero-based. The drop or key event comes first. |
-| `item-resize` | `(event: PointerEvent \| KeyboardEvent, payload: { id: string; span: number; height: number \| undefined })` | A resize ended (pointer up or a resize key on the corner); that event comes first. |
+| `item-move` | `(event: MouseEvent \| KeyboardEvent, payload: { id: string; from: number; to: number })` | An item moved, by drop, by the keyboard or from its handle's menu; zero-based. The drop or key event comes first. |
+| `item-resize` | `(event: MouseEvent \| KeyboardEvent, payload: { id: string; span: number; height: number \| undefined })` | A resize ended (pointer up, a resize key or a menu step on the corner); that event comes first. |
 
 ## Slots
 
@@ -33777,13 +33782,14 @@ The root provides that context (`injection-key.ts`, `ResizableInjectionKey = Sym
 ## Accessibility
 
 - Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press from the pane's rendered length (a sized pane…
+- Single clicks (WCAG 2.5.7): a click on the handle, or `Space` on it, opens the handle menu (`<testid>__menu`) with Wider and Narrower (Taller and Shorter between stacked panes) for the pane it mo…
 - ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis: a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves (a collapsible pane's range starts at `0`, and a collapsed pane reports `0`, so the collapsed position is inside the range), `aria-valuetext` saying the value with its unit from the locale catalog (`resizable.pixels`, `{value} pixels`, the only sizing mode a pane has, since `basis`, `min` and `max` are pixels; `resizable.collapsed`, `Collapsed`, for a collapsed pane; in `en`, `es` and `pt-BR`), `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`; a collapsed pane is `inert`, so its content leaves the Tab order and the accessibility tree while it stays mounted. says the value with its unit in aria-valuetext.
 
 ## Examples
 
 ### Default
 
-Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation="horizontal"`, the default, divides the panes with a vertical rail.
+Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, click it for Wider and Narrower, or focus it and use the arrow keys. `orientation="horizontal"`, the default, divides the panes with a vertical rail.
 
 ```vue
 <script setup>
@@ -34582,6 +34588,7 @@ Both models are inert unless `resizable` or `collapsible` is set; with neither, 
 
 - Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`); header, scrolling navigation, footer and resize handle all sit inside it, so axe's `region` rule finds nothing outside.
 - Keyboard map: `Tab` moves through the header, the rows, the footer and the drag handle; `Enter` / `Space` activates the focused control. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): it holds focusable rows, so `Tab` reaches the first row directly. It keeps `var(--spacing-2xs)` of padding (and `scroll-padding`) inside the clip, because the first row's ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row. The **drag handle is a focusable `role="separator"`** (ring inset because the rail clips past its edge): `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` at the minimum width collapses, `ArrowRight` from the collapsed splitter restores. That splitter also restores on a click, so the edge is never drag-only; on an icon rail a click on the handle expands, and a press that moves under 3px is a click, not a drag.
+- Single clicks (WCAG 2.5.7): on an open rail a click or `Space` on the drag handle opens a menu with Wider, Narrower (48 px) and Collapse. A double-click still collapses.
 - **Focus follows the rail**: when a collapse makes the focused control `inert`, or an expand removes it, focus moves to its counterpart (`useSidebarFocus`): from the collapse trigger or a row to the expand button, from the drag handle to the collapsed splitter, and back. In column mode it moves to the collapsed separator. A pointer press on a trigger or a handle, and focus outside the sidebar, move nothing.
 - **Shortcut** (`shortcut`): Ctrl+B / Cmd+B toggles `open` page-wide, except while focus is in an input, a textarea, a select or a contenteditable host, or when another handler already called `preventDefault`. The collapse and expand triggers carry `aria-keyshortcuts="Control+B Meta+B"`.
 - **Icon rail** (`collapsible="icon"`): every row keeps its label as its accessible name (visually hidden), shown in a `Tooltip` on hover and focus toward the inline end.
@@ -35394,6 +35401,7 @@ Use it to give each row of a list its own actions without a visible button. Wrap
 
 The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it.
 
+- `parts/handle-menu.vue` (private, loaded on the first click through `lib/lazy-handle-menu.ts`): the handle menu, the single-click path of every drag (WCAG 2.5.7).
 - `parts/dropdown-menu-panel.vue` (private, shared with `context-menu`): the floating panel: the optional header, the `role="menu"` body (with `aria-busy` while the list loads), the list state (a `ListState` of size `sm…
 - `dropdown-menu-trigger/dropdown-menu-trigger.vue`: as-child trigger.
   - Props: _none_.
@@ -37582,6 +37590,7 @@ Use it for a short task or a decision that needs the whole attention of the read
 
 - Pick the edge (side) intentionally and keep it consistent across the app.
 - The first drawer of a flow is `large`, the default and the widest: 40% of the screen. A nested drawer stacked on it is `size="medium"`, at most one, never a third. The AI assistant drawer is the one `medium` first drawer.
+- A drawer the reader may enlarge (the AI assistant) binds `:full-screen` to a header `IconButton` that swaps `az-maximize` (`Enter full screen`) for `az-minimize` (`Exit full screen`), and centers its content in a readable column. Never open a form or a detail in full screen: that is a page.
 - Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).
 - Keep the drawer modal (the default). Use `:modal="false"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.
 - While an action is in flight, set `:dismissible="false"` and `:closable="false"` together so nothing can close it.
@@ -37609,6 +37618,7 @@ Use it for a short task or a decision that needs the whole attention of the read
 | `modal` | `boolean` | `true` | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work. |
 | `side` | `DrawerSide` | `'end'` | Edge the drawer panel slides from: `start` or `end` in reading direction, or `bottom`, which rises from the foot of the screen at the height of its content. |
 | `size` | `DrawerSize` | `'large'` | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. A `start` or `end` drawer is the full viewport height; a `bottom` drawer the height of its content. |
+| `fullScreen` | `boolean` | `false` | Covers the whole screen instead of the `size` width, with the same content still mounted, for a panel the reader may enlarge and shrink again. It hides the page, so the drawer is modal meanwhile. |
 | `open` | `boolean` | `undefined` | Two-way value (`v-model:open`). |
 
 ## Slots
@@ -37654,6 +37664,7 @@ Use it for a short task or a decision that needs the whole attention of the read
 - Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (as tall as the visible screen, no radius, no border).
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it…
+- Full screen: `data-full-screen` on the `role="dialog"` element and on the panel shell mirrors `fullScreen`.
 - Stacked: while a drawer opened after this one is still open, this drawer's panel shell carries `data-stacked` (set by `useDrawerStack`, a shared list of open drawers), and from `md` up it shifts `--spacing-lg` away fr…
 - Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a drawer opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before…
 - Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Drawer.Trigger`, `Drawer.Close` (a consumer `@click` runs beside the close), `Drawer.Title`, `Drawer.Description`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="drawer"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
@@ -37835,7 +37846,7 @@ Use it for a detail or an edit form beside the page, here a `large` Cache settin
 </template>
 ```
 
-4 more example(s) in [components/drawer.md](components/drawer.md).
+5 more example(s) in [components/drawer.md](components/drawer.md).
 
 ---
 
@@ -40545,7 +40556,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 > The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.
 
-- Install: `npx @aziontech/ui add flow/workload` (131 files)
+- Install: `npx @aziontech/ui add flow/workload` (132 files)
 - Open: https://design.azion.run/demos/console/workloads/storefront
 - MCP: `search_demos("workload with an agent drawer")`
 
@@ -40578,12 +40589,12 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 - [`account/account-hierarchy`](blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
 - [`ai/ai-chat`](blocks/ai/ai-chat.md): The full-page chat with an AI assistant: the past conversations at the side, a welcome with prompts to start from, then the thread with its composer.
-- [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md): The AI assistant in a drawer beside a resource page, so people ask about what they are looking at and keep it in view.
+- [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md): The AI assistant in a drawer beside a resource page, so people ask about what they see and keep it in view; a button takes it to full screen and back.
 - [`shell/shell-console`](blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 
 ## Files
 
-The command writes 131 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 132 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40815,7 +40826,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (215 files)
+- Install: `npx @aziontech/ui add flow/secure` (213 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -40880,7 +40891,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Files
 
-The command writes 215 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 213 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

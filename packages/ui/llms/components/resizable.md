@@ -177,6 +177,7 @@ one region of the group. Sized along the axis by `basis`, or flexible when `basi
 ## Accessibility
 
 - Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press from the pane's rendered length (a sized pane the group squeezes below its `basis` moves at the first press), ten steps with `Shift`; `Home` sets the pane to its minimum, `End` to its maximum; `Enter` toggles a collapsible pane. On a collapsed pane only the growing arrow opens it; the shrinking arrow does nothing.
+- Single clicks (WCAG 2.5.7): a click on the handle, or `Space` on it, opens the [handle menu](dropdown-menu.md) (`<testid>__menu`) with Wider and Narrower (Taller and Shorter between stacked panes) for the pane it moves, 48 px a click, plus Collapse or Expand when that pane is `collapsible`. A `disabled` handle opens nothing.
 - ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis: a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves (a collapsible pane's range starts at `0`, and a collapsed pane reports `0`, so the collapsed position is inside the range), `aria-valuetext` saying the value with its unit from the locale catalog (`resizable.pixels`, `{value} pixels`, the only sizing mode a pane has, since `basis`, `min` and `max` are pixels; `resizable.collapsed`, `Collapsed`, for a collapsed pane; in `en`, `es` and `pt-BR`), `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`; a collapsed pane is `inert`, so its content leaves the Tab order and the accessibility tree while it stays mounted. says the value with its unit in aria-valuetext.
 
 ## Right-to-left
@@ -198,7 +199,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation="horizontal"`, the default, divides the panes with a vertical rail.
+Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, click it for Wider and Narrower, or focus it and use the arrow keys. `orientation="horizontal"`, the default, divides the panes with a vertical rail.
 
 File: `examples/resizable/default.vue`
 

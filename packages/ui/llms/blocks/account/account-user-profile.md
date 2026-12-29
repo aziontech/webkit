@@ -52,6 +52,8 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `preferences` | `UserProfilePreferences` | Keyboard shortcuts and Reduce motion. Left out, shortcuts are on and motion is not reduced. |
 | `loading` | `boolean` | Skeletons in the header, metrics, graph, history and settings tabs. |
 | `error` | `ResourceErrorInput` | A danger `Alert` with Try again replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `disablingMfa` | `boolean` | The request that turns multi-factor off is in flight: the dialog stays open and Turn off spins; when it ends with no `disableMfaError`, the dialog closes. |
+| `disableMfaError` | `string` | Why turning multi-factor off was refused, shown in the dialog, which stays open for another try. |
 | `labels` | `UserProfileLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`. |
 | `v-model:active-tab` | `UserProfileTab` | The open tab. |
 | `v-model:selected-year` | `number` | The year of the overview; moves to the newest year when it has none. |
@@ -65,10 +67,10 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `remove-avatar` | `(event)` | Remove in the picture row. |
 | `manage-tokens` | `(event)` | Manage tokens in the security tab. |
 | `change-password` | `(event, change)` | The new password passed validation; `change` carries the current and the new one. |
-| `mfa-change` | `(enabled)` | Multi-factor authentication was turned on or off, after the confirmation. |
+| `mfa-change` | `(enabled)` | Multi-factor authentication was turned on, or turning it off was confirmed in its dialog. |
 | `view-watched` | `(event)` | The link to the watched items was pressed. |
 
-To go live, pass the user's records from the Azion API, store the picture on `@upload-avatar` and `@remove-avatar` and pass the new `profile.avatar` (unsaved edits in the other fields stay), persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), and pass a fresh `securityPolicy` on `@mfa-change` (with the new `mfaEnabled` when the change worked, or a copy with the old one when it failed, which puts the switch back):
+To go live, pass the user's records from the Azion API, store the picture on `@upload-avatar` and `@remove-avatar` and pass the new `profile.avatar` (unsaved edits in the other fields stay), persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), and pass a fresh `securityPolicy` on `@mfa-change` (with the new `mfaEnabled` when the change worked, or a copy with the old one when turning it on failed, which puts the switch back):
 
 ```vue
 <script setup lang="ts">
@@ -80,11 +82,25 @@ To go live, pass the user's records from the Azion API, store the picture on `@u
     uploadAvatar,
     useUserProfile
   } from '@/api'
+  import { ref } from 'vue'
   import { useRouter } from 'vue-router'
   import AccountUserProfile from './account-user-profile.vue'
 
   const router = useRouter()
   const { data, pending, error, refresh } = useUserProfile()
+  const disablingMfa = ref(false)
+  const disableMfaError = ref('')
+  const onMfaChange = async (enabled: boolean) => {
+    disablingMfa.value = !enabled
+    disableMfaError.value = ''
+    try {
+      await setMfa(enabled)
+    } catch {
+      if (!enabled) disableMfaError.value = 'Could not turn it off. Try again.'
+    }
+    await refresh()
+    disablingMfa.value = false
+  }
 </script>
 
 <template>
@@ -96,13 +112,15 @@ To go live, pass the user's records from the Azion API, store the picture on `@u
     :preferences="data?.preferences"
     :loading="pending"
     :error="error"
+    :disabling-mfa="disablingMfa"
+    :disable-mfa-error="disableMfaError"
     @save="saveProfile"
     @retry="refresh"
     @upload-avatar="uploadAvatar"
     @remove-avatar="removeAvatar"
     @manage-tokens="router.push('/account/personal-tokens')"
     @change-password="(_event, change) => changePassword(change)"
-    @mfa-change="setMfa"
+    @mfa-change="onMfaChange"
     @view-watched="router.push('/account/watched')"
   />
 </template>

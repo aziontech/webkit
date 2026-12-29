@@ -13,7 +13,7 @@
 
   const props = withDefaults(defineProps<SummaryStateBandProps>(), { labels: () => ({}) })
 
-  defineSlots<{ default(): unknown }>()
+  defineSlots<{ default(): unknown; actions(): unknown }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -25,7 +25,10 @@
   <div :class="STATE_BAND_CLASS">
     <slot />
 
-    <div class="w-full shrink-0 @lg/band:ms-auto @lg/band:w-fit">
+    <div
+      class="grid w-full shrink-0 gap-(--spacing-xs) @lg/band:ms-auto @lg/band:w-fit @lg/band:grid-flow-col"
+    >
+      <slot name="actions" />
       <Button
         class="w-full"
         :label="copy.documentation"

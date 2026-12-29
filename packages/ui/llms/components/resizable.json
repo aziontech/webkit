@@ -67,7 +67,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation=\"horizontal\"`, the default, divides the panes with a vertical rail.",
+   "summary": "Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, click it for Wider and Narrower, or focus it and use the arrow keys. `orientation=\"horizontal\"`, the default, divides the panes with a vertical rail.",
    "file": "examples/resizable/default.vue"
   },
   {

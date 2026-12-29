@@ -42,7 +42,7 @@
   }
 
   export interface ResourceBuildEmits {
-    /** Disconnect was pressed on the connected repository. */
+    /** The disconnect was confirmed in its dialog. */
     disconnect: [event: MouseEvent]
     /** Continue with GitHub was pressed on the connect card. */
     connect: [event: MouseEvent]
@@ -67,6 +67,10 @@
     saving?: boolean
     /** Where Manage connected providers leads; empty hides the link. */
     providersHref?: string
+    /** The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `disconnectError`, the dialog closes. */
+    disconnecting?: boolean
+    /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
+    disconnectError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -79,6 +83,8 @@
     token: '',
     saving: false,
     providersHref: '',
+    disconnecting: false,
+    disconnectError: '',
     labels: () => ({})
   })
 
@@ -163,6 +169,8 @@
               :repository="repository"
               :connected="connected"
               :saving="saving"
+              :disconnecting="disconnecting"
+              :disconnect-error="disconnectError"
               :providers-href="providersHref"
               :labels="labels"
               @disconnect="(event: MouseEvent) => emit('disconnect', event)"

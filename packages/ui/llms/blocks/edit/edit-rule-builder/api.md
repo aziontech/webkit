@@ -26,9 +26,9 @@ A Then list run top to bottom, drawn by a second `AttributeEditor` in list mode 
 
 A behavior with more than one field (Set Rate Limit, Set WAF) keeps the first in the row and shows the others, each with its label, under it (the `row-details` slot of `AttributeEditor`, two to a row where they fit); a field shows only when another field asks for it: Maximum burst size goes away on requests per minute.
 
-### F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
+### F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (optional)
 
-A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with a `Switch`. The hint says an inactive rule keeps its place in the order and is skipped at runtime.
+A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with a `Switch`. The hint says an inactive rule keeps its place in the order and is skipped at runtime. `:show-status="false"` drops the group.
 
 ### G. Footer — `PanelFooter`, `Button`, `Alert` (required)
 

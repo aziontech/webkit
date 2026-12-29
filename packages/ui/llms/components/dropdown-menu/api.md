@@ -45,6 +45,8 @@ Two-way values (`v-model:open`) are in [v-model](../dropdown-menu.md#v-model).
 
 The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it.
 
+- `parts/handle-menu.vue` (private, loaded on the first click through `lib/lazy-handle-menu.ts`): the handle menu, the single-click path of every drag (WCAG 2.5.7). It is this menu, opened at the pointer by a click on a drag handle, with the steps the drag can take. State and the click-or-drag test live in the internal composable `composables/use-handle-menu`: a press that moves less than 4 px is a click, a longer one is a drag and opens nothing. A step that changes a size or a place leaves the menu open for the next click, and one that ends the job (`closes`) closes it. A step that cannot go further is disabled. `Escape`, a press outside or a second click on the handle closes it, and focus returns to the handle. Each new size is announced politely. Used by DataTable, Table, DataGrid, Resizable, AppLayout, Sidebar, ChartCard, DashboardGrid, BrowserFrame, FlowDiagram and Trace.
+
 - `parts/dropdown-menu-panel.vue` (private, shared with `context-menu`): the floating panel: the optional header, the `role="menu"` body (with `aria-busy` while the list loads), the list state (a `ListState` of size `small`, outside the `role="menu"` element because its buttons are not menu items) and the optional footer.
 
 ## DropdownMenu.Trigger

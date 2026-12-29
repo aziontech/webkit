@@ -109,8 +109,8 @@
  "events": [
   {
    "name": "move",
-   "payload": "(event: KeyboardEvent, direction: 'up' | 'down' | 'left' | 'right')",
-   "notes": "An arrow key on the drag handle; the page moves the card in its own order."
+   "payload": "(event: MouseEvent | KeyboardEvent, direction: 'up' | 'down' | 'left' | 'right')",
+   "notes": "An arrow key on the drag handle, or a step picked in its menu (`up` for earlier, `down` for later); the page moves the card in its own order."
   },
   {
    "name": "drag-start",
@@ -125,12 +125,12 @@
   {
    "name": "resize-start",
    "payload": "(event: PointerEvent)",
-   "notes": "A pointer resize began on the handle."
+   "notes": "A pointer resize began on the handle: the press moved at least 4 px."
   },
   {
    "name": "resize-end",
-   "payload": "(event: PointerEvent | KeyboardEvent)",
-   "notes": "A resize finished: pointer released, or a keyboard nudge committed. A keyboard step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step."
+   "payload": "(event: MouseEvent | KeyboardEvent)",
+   "notes": "A resize finished: pointer released, or a keyboard nudge or a menu step committed. A keyboard or menu step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step."
   }
  ],
  "slots": [
@@ -167,14 +167,14 @@
    "name": "Resizable",
    "title": "Resizable",
    "group": "Behavior",
-   "summary": "Use when a person sizes the cards of their own dashboard. Drag the corner to change the span and the height, or focus it: Left and Right change the span by one column, Up and Down the height by 24 pixels. The description reports the span.",
+   "summary": "Use when a person sizes the cards of their own dashboard. Drag the corner to change the span and the height, click it for the same steps in a menu, or focus it: Left and Right change the span by one column, Up and Down the height by 24 pixels. The description reports the span.",
    "file": "examples/chart-card/resizable.vue"
   },
   {
    "name": "Draggable",
    "title": "Draggable",
    "group": "Behavior",
-   "summary": "Use when a person arranges the cards of their own dashboard: three cards on a 12-column grid. Drag a card by its handle to drop it on another, or focus the handle and use the arrow keys. The page owns the order; the card only reports the gesture.",
+   "summary": "Use when a person arranges the cards of their own dashboard: three cards on a 12-column grid. Drag a card by its handle to drop it on another, click the handle for Move earlier and Move later, or focus the handle and use the arrow keys. The page owns the order; the card only reports the gesture.",
    "file": "examples/chart-card/draggable.vue"
   }
  ],

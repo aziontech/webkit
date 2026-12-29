@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/table.json
 
 # Table
 
-> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header.
+> The table's parts and its markup-only root.
 
 - Import (dot notation): `import Table from '@aziontech/ui/table'`
 - Root only (tree-shakeable): `import TableRoot from '@aziontech/ui/table-root'`
@@ -198,6 +198,7 @@ Props, events and slots, with their types and defaults: [table/api.md](table/api
 | `listState.errorTitle` / `listState.retry` | `Could not load the list` · `Try again` (the root's `error` message shows under it) | — |
 | `listState.emptyTitle` / `listState.noMatch` | `No items` · `No matches` | `emptyTitle`, `noMatch` |
 | `listState.loadMore`, `listState.count` | `Load more` · `{count} result` / `{count} results` (spoken) | — |
+| `tableHeadCell.resize`, `tableHeadCell.moveHint` | `Column width` · `Drag, click for the move menu, or press Arrow Left or Arrow Right to move.` | — |
 | `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column` | — |
 | `tableSearch.placeholder` / `label` / `focusShortcut` | `Search` · `Search the table` · `Focus search` | `placeholder`, `aria-label` |
 | `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label` | `Download CSV` · `Refresh` · `Live` | — |
