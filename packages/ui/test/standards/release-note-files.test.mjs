@@ -59,6 +59,7 @@ const inTemp = (run) => {
 
 test('a note says its type, its names, who it affects and what to do', () => {
   assert.deepEqual(noteProblems(note()), [])
+  assert.deepEqual(noteProblems(note({ package: 'theme, icons, ui-mcp, brand, templates' })), [])
   const bad = (over) => noteProblems(note(over)).join('\n')
   assert.match(bad({ type: 'feature' }), /not one of breaking, new, improved, fixed/)
   assert.match(bad({ package: 'docs' }), /not one of ui, theme/)

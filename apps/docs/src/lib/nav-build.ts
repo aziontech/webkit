@@ -20,6 +20,7 @@ import {
   PAGE_FRAME_COMPONENTS,
   PLANNED_PAGES,
   RELEASES_PATH,
+  SITE_PATHS,
   VISUAL_CATEGORIES,
   visualCategoryPath,
   WEBSITE_BLOCKS,
@@ -185,8 +186,8 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
     text: t.planned.productUiDemos.summary
   }),
   [RELEASES_PATH]: (t) => ({
-    title: t.planned.productUiReleases.title,
-    text: t.planned.productUiReleases.summary
+    title: t.planned.releases.title,
+    text: t.planned.releases.summary
   }),
   '/components': (t) => ({ title: t.components, text: '' }),
   '/blocks': (t) => ({ title: t.blocks, text: '' }),
@@ -265,6 +266,8 @@ function areaCard(t: AreaLabels, to: string): AreaCard {
 export const areaCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
   AREA_MENUS[area].map((to) => areaCard(t, to))
 
+export const siteCards = (t: AreaLabels): AreaCard[] => SITE_PATHS.map((to) => areaCard(t, to))
+
 const UNLISTED_IN_SEARCH = new Set([
   ...PLANNED_PAGES.map((page) => page.path),
   ...AREA_PAGES.filter((page) => page.team).map((page) => page.path)
@@ -311,7 +314,8 @@ export function startGroups(t: AreaLabels): NavGroup[] {
       label: t.start,
       items: [
         { label: t.homeNav, to: '/' },
-        ...AREAS.map((area) => ({ label: t[AREA_NAV_LABEL[area.id]], to: area.to }))
+        ...AREAS.map((area) => ({ label: t[AREA_NAV_LABEL[area.id]], to: area.to })),
+        ...siteCards(t).map(({ title, to }) => ({ label: title, to }))
       ]
     }
   ]

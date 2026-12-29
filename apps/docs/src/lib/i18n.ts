@@ -317,6 +317,7 @@ const en = {
   pathBuildTitle: 'Start building',
   pathBuildBody:
     'Start from the demos with npx @aziontech/ui create, then build every screen from a demo flow, a block or existing components. The prompt sets your AI agent up with the MCP server, the guidance and the checks.',
+  homeReleases: 'See what is new',
   pathBuildLink: 'Get started',
   pathContributeTitle: 'Start contributing',
   pathContributeBody:
@@ -384,7 +385,7 @@ const en = {
   comingSoon: 'Coming soon',
   releasesEmptyTitle: 'No release notes yet',
   releasesEmptyDescription:
-    'Each version of Azion UI gets its notes here when it is published. Until then, the changelog on GitHub lists every change.',
+    'Each version gets its notes here when it is published. Until then, the changelog on GitHub lists every change.',
   releasesChangelog: 'Read the changelog on GitHub',
   releasedOn: 'Released on {date}',
   releasesPending: 'Not released yet',
@@ -517,10 +518,11 @@ const en = {
       summary: 'Whole Console, website and docs flows on sample data, ready to open or install.',
       lead: 'Every demo is a flow of real pages built from Azion UI blocks, on sample data: the Console, the marketing website and the docs site. Open one to click through it, or install it into your app.'
     },
-    productUiReleases: {
+    releases: {
       title: 'Releases',
-      summary: 'What is new in each version, who it affects and what to do.',
-      lead: 'What is new in each version of Azion UI, newest first. Each line says what changed, who it affects and what to do about it.'
+      summary:
+        'What is new in each version: components, theme tokens, icons, the MCP server, brand pages and templates.',
+      lead: 'Newest version first. Each line says what changed, who it affects and what to do about it.'
     },
     templatesSlides: {
       title: 'Slide decks',

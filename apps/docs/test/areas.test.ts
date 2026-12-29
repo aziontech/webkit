@@ -28,7 +28,9 @@ import {
   PAGE_FRAME_COMPONENTS,
   PAGE_SOURCES,
   PLANNED_PAGES,
-  plannedBody
+  plannedBody,
+  RELEASES_PATH,
+  SITE_PATHS
 } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import { MOVED_FROM_FOUNDATIONS, PATTERN_REFERENCES, PATTERN_SLUGS } from '../src/lib/patterns.ts'
@@ -63,6 +65,20 @@ test('the header carries the five areas in order', () => {
   assert.equal(areaHome('marketing'), '/marketing/website')
   assert.equal(areaHome('product-ui'), '/product-ui')
   assert.equal(areaHome('brand'), '/brand')
+})
+
+test('Releases belongs to the whole site: every area reaches it, and its old address forwards', () => {
+  assert.equal(RELEASES_PATH, '/releases')
+  assert.deepEqual(SITE_PATHS, [RELEASES_PATH])
+  assert.ok(prerendered.has(RELEASES_PATH))
+  assert.equal(area(RELEASES_PATH), '')
+  assert.ok(!Object.values(AREA_MENUS).flat().includes(RELEASES_PATH))
+  assert.equal(MOVED['/product-ui/releases'], RELEASES_PATH)
+  const shell = read('src/components/docs-shell.vue')
+  assert.match(shell, /\{ to: RELEASES_PATH, label: t\.planned\.releases\.title \}/)
+  assert.match(read('src/components/site-footer.vue'), /:href="RELEASES_PATH"/)
+  assert.match(read('src/pages/home-page.vue'), /:href="RELEASES_PATH"/)
+  assert.match(read('src/components/search-command.vue'), /siteCards\(t\)/)
 })
 
 test('Marketing has no overview: its old overviews and the page-files page forward', () => {
@@ -227,8 +243,7 @@ const PROPOSAL = {
     '/components',
     '/blocks',
     '/patterns',
-    '/product-ui/demos',
-    '/product-ui/releases'
+    '/product-ui/demos'
   ],
   marketing: [
     '/marketing/website',

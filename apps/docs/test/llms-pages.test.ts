@@ -7,6 +7,7 @@ import { buildLlms } from '../../../packages/ui/scripts/build-llms.mjs'
 import {
   brandContentLlms,
   inlineLlmsPages,
+  MOVED_MARKDOWN,
   siteLlmsTxt,
   siteMarkdown,
   siteMarkdownPaths
@@ -61,6 +62,11 @@ test('the site mirrors the package llms tree at its root, with no llms prefix', 
   assert.ok(paths.some((path) => path.startsWith('content/')))
   assert.ok(!paths.some((path) => path.startsWith('llms/')))
   assert.equal(siteMarkdown('/llms/components/button.md'), null)
+  for (const [from, to] of Object.entries(MOVED_MARKDOWN)) {
+    assert.equal(paths.filter((path) => path === from).length, 1, from)
+    assert.ok(siteMarkdown(from), from)
+    assert.equal(siteMarkdown(from), siteMarkdown(to), from)
+  }
   assert.equal(siteMarkdown('/components/../../package.json'), null)
   assert.equal(siteMarkdown('/components/button'), null)
   assert.match(siteMarkdown('/llms.txt') ?? '', /^## Brand and content$/m)

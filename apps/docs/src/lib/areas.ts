@@ -363,7 +363,7 @@ export type PlannedKey =
   | 'aiGenerativeUiChat'
   | 'aiGenerativeUiA2ui'
   | 'productUiDemos'
-  | 'productUiReleases'
+  | 'releases'
   | 'templatesSlides'
   | 'templatesDocuments'
   | 'templatesSpreadsheets'
@@ -377,7 +377,9 @@ export const demoCardPath = (flow: string) => `${DEMOS_PATH}#flow-${flow}`
 
 export const demoPagePath = (flow: string) => `${DEMOS_PATH}/${flow}`
 
-export const RELEASES_PATH = '/product-ui/releases'
+export const RELEASES_PATH = '/releases'
+
+export const SITE_PATHS = [RELEASES_PATH]
 
 export type PlannedPage = {
   path: string
@@ -571,15 +573,7 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
   ],
   'product-ui': [
     {
-      paths: [
-        '/product-ui',
-        '/product-ui/build',
-        '/components',
-        '/blocks',
-        '/patterns',
-        DEMOS_PATH,
-        RELEASES_PATH
-      ]
+      paths: ['/product-ui', '/product-ui/build', '/components', '/blocks', '/patterns', DEMOS_PATH]
     }
   ],
   marketing: [
@@ -630,11 +624,12 @@ export const AREA_ROUTES = [
   ...AREA_PAGES.map((page) => page.path),
   ...PLANNED_PAGES.map((page) => page.path),
   DEMOS_PATH,
-  RELEASES_PATH,
+  ...SITE_PATHS,
   ...WEBSITE_INDEX_PATHS
 ]
 
 export const MOVED: Record<string, string> = {
+  '/product-ui/releases': RELEASES_PATH,
   '/product-ui/ways-to-use': '/foundations/surfaces',
   '/gallery/components/button': '/components/button',
   '/gallery/components/tag': '/components/tag',

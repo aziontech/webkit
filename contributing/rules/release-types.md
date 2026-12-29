@@ -49,13 +49,16 @@ A commit title is written for the changelog, not for the person who updates the 
 a `fix` or a breaking change that touches what a published package ships adds one file in
 [`release-notes/`](../../release-notes/README.md) with what changed, who it affects and what to do.
 `check:release-note` (the `release-note` gate, blocking on a pull request) asks for it and checks its
-format. At the release the notes are collected into `CHANGELOG.md`, the page `/product-ui/releases`
+format. At the release the notes are collected into `CHANGELOG.md`, the page `/releases`
 and, on the next `pnpm sync:base`, the catalog the MCP reads.
 
 - **None needed:** when nobody who uses the package can notice the change, write
   `Release-note: none, <reason>` in the commit message or in the pull request body. The reason is
   required.
 - **Never for a breaking change:** it always has a note, and its `do:` says what to change.
+- **Never asked for, always welcome:** a change to a brand page or a template ships in no package, so the
+  gate does not ask for a note. Add one, with `package: brand` or `package: templates`, when the people
+  who use it should hear about it.
 - **The version written ahead:** while a page in `apps/docs/content/releases/` has no date, an edit
   to that page counts as the note.
 

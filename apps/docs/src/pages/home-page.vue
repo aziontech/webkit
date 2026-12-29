@@ -8,6 +8,7 @@
   import index from 'virtual:docs-nav'
   import { computed } from 'vue'
 
+  import { RELEASES_PATH } from '../lib/areas'
   import { format, messages, pageTitle } from '../lib/i18n'
   import { buildPrompt, contributePrompt } from '../lib/role-prompts'
 
@@ -135,6 +136,12 @@
           variant="primary"
           size="large"
           href="/product-ui"
+        />
+        <Button
+          :label="t.homeReleases"
+          variant="outline"
+          size="large"
+          :href="RELEASES_PATH"
         />
       </template>
     </DocHero>

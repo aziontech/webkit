@@ -24,6 +24,7 @@ import {
   type NavGroup,
   type NavItem,
   patternGroups,
+  siteCards,
   startGroups
 } from './nav-build.ts'
 
@@ -213,7 +214,13 @@ function areaNodes(nav: Nav, t: Messages): AreaNodes {
     return { id: entry.id, node, drilled: drillOnly(node) }
   })
   const groups: SidebarMenuGroupNode[] = [
-    { items: [{ id: '/', label: t.homeNav, href: '/' }, ...nodes.map(({ drilled }) => drilled)] }
+    {
+      items: [
+        { id: '/', label: t.homeNav, href: '/' },
+        ...nodes.map(({ drilled }) => drilled),
+        ...siteCards(t).map(({ title, to }) => leaf(t, { label: title, to }))
+      ]
+    }
   ]
   const built = { nodes, groups }
   byMessages.set(t, built)

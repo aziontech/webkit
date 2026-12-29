@@ -106,6 +106,8 @@ export function inlineLlmsPages(): Record<string, string> {
   return pages
 }
 
+export const MOVED_MARKDOWN: Record<string, string> = { 'product-ui/releases.md': 'releases.md' }
+
 const SITE_FILE = /\.(md|txt|json)$/
 const CONTENT_PAGE = /^[a-z-]+\.md$/
 
@@ -153,15 +155,18 @@ function llmsPaths(): string[] {
 }
 
 export function siteMarkdownPaths(): string[] {
+  const pages = llmsPaths()
   return [
-    ...llmsPaths(),
+    ...pages,
+    ...Object.keys(MOVED_MARKDOWN).filter((from) => !pages.includes(from)),
     ...(existsSync(CATALOG) ? ['catalog.json'] : []),
     ...CONTENT_GROUPS.flatMap((group) => contentPages(group).map((name) => `${group}/${name}`))
   ]
 }
 
 export function siteMarkdown(path: string): string | null {
-  const clean = path.replace(/^\/+/, '')
+  const asked = path.replace(/^\/+/, '')
+  const clean = MOVED_MARKDOWN[asked] ?? asked
   if (!clean || clean.split('/').includes('..')) return null
   if (clean === 'catalog.json') return existsSync(CATALOG) ? readFileSync(CATALOG, 'utf8') : null
   const [group = '', name = '', ...rest] = clean.split('/')

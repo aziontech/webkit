@@ -9,7 +9,7 @@ import { whatsNew } from '../../src/catalog/index.js'
 
 const item = (type, names) => ({ type, names, text: 'x', who: 'Every app.', todo: 'Nothing.' })
 const history = {
-  page: 'https://design.azion.run/product-ui/releases',
+  page: 'https://design.azion.run/releases',
   releases: [
     { version: 'next', date: null, items: [item('fixed', ['Table'])] },
     {
@@ -80,5 +80,5 @@ test('the catalog part and the Markdown page come from the same pages and notes'
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
-  assert.match(WHATS_NEW_LINE, /\(product-ui\/releases\.md\)/)
+  assert.match(WHATS_NEW_LINE, /\(releases\.md\)/)
 })

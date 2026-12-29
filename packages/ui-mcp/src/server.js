@@ -432,15 +432,16 @@ async function main() {
     {
       title: 'What is new in Azion UI',
       description:
-        'The release notes of Azion UI, newest version first: each item has its type (breaking, new, ' +
-        'improved, fixed), the names it touches, what changed, `who` it affects and what `todo`. ' +
+        'The release notes of Azion UI, its theme, icons and MCP server, and of the brand pages and ' +
+        'templates, newest version first: each item has its type (breaking, new, improved, fixed), ' +
+        'the names it touches, what changed, `who` it affects and what `todo`. ' +
         'Call it before you update the package or when code that worked stops working. A version ' +
         'with released: false has no release date yet.',
       inputSchema: {
         name: z
           .string()
           .optional()
-          .describe('Only the notes that name this component, block or package, e.g. "Button".'),
+          .describe('Only the notes that name this component, block or feature, e.g. "Button".'),
         since: z
           .string()
           .optional()

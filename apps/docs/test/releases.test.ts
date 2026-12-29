@@ -6,16 +6,14 @@ import { test } from 'node:test'
 
 import { parseNote } from '../../../scripts/lib/release-note-files.mjs'
 import { buildReleases, frontMatter, releaseFiles } from '../plugins/releases.ts'
-import { AREA_MENUS, AREA_ROUTES, PLANNED_PAGES, RELEASES_PATH } from '../src/lib/areas.ts'
+import { AREA_ROUTES, PLANNED_PAGES, RELEASES_PATH } from '../src/lib/areas.ts'
 import type { DocPart } from '../src/lib/types.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
-test('Product UI › Releases is a real page in its menu place, no longer Coming soon', () => {
+test('Releases is a real page at the root of the site, no longer Coming soon', () => {
   assert.ok(!PLANNED_PAGES.some((page) => page.path === RELEASES_PATH))
   assert.ok(AREA_ROUTES.includes(RELEASES_PATH))
-  const menu = AREA_MENUS['product-ui']
-  assert.equal(menu.indexOf(RELEASES_PATH), menu.indexOf('/product-ui/demos') + 1)
   assert.match(
     read('src/router.ts'),
     /path: RELEASES_PATH,\s+name: 'releases',\s+component: \(\) => import\('\.\/pages\/releases-page\.vue'\)/
@@ -23,6 +21,7 @@ test('Product UI › Releases is a real page in its menu place, no longer Coming
   const page = read('src/pages/releases-page.vue')
   assert.match(page, /from 'virtual:docs-releases'/)
   assert.match(page, /<MarkdownParts/)
+  assert.match(page, /type: 'text\/markdown', href: '\/releases\.md'/)
   assert.match(page, /t\.releasesEmptyTitle/)
   assert.match(page, /github\.com\/aziontech\/webkit\/blob\/main\/CHANGELOG\.md/)
   assert.doesNotMatch(page, /PlannedNotice/)

@@ -72,7 +72,7 @@ const ROUTES = [
   '/foundations/messages',
   '/foundations/sample-data',
   '/product-ui',
-  '/product-ui/releases',
+  '/releases',
   '/components',
   '/blocks',
   '/patterns',
@@ -206,7 +206,8 @@ test('the phone menu holds every area as a level, and opens on the page that is 
       'level:/foundations',
       'level:/product-ui',
       'level:/marketing',
-      'level:/ai'
+      'level:/ai',
+      '/releases'
     ]
   )
   assert.deepEqual(full('/').path, [])
@@ -217,7 +218,7 @@ test('the phone menu holds every area as a level, and opens on the page that is 
   for (const route of ROUTES) {
     const { path, activeKey } = full(route)
     assert.equal(activeKey, route.replace(/\/$/, '') || '/', route)
-    if (route !== '/') assert.ok(path.length > 0, route)
+    if (route !== '/' && route !== '/releases') assert.ok(path.length > 0, route)
   }
   for (const node of root.filter((row) => row.groups))
     assert.deepEqual(

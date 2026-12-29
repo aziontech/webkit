@@ -9,7 +9,7 @@ const NOTE_TYPES = {
   improved: 'Improved',
   fixed: 'Fixed'
 }
-const NOTE_PACKAGES = ['ui', 'theme', 'icons', 'ui-mcp']
+const NOTE_PACKAGES = ['ui', 'theme', 'icons', 'ui-mcp', 'brand', 'templates']
 const TEXT_MAX = 400
 const FIELDS = ['type', 'package', 'names', 'for', 'do']
 const WHO = '**Who:**'

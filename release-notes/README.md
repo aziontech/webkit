@@ -1,7 +1,8 @@
 # Release notes
 
-One small file per change that people who use the packages will notice. At a release the files become
-the page of that version on [Product UI, Releases](https://design.azion.run/product-ui/releases), a
+One small file per change that people will notice: in a component, a block, a demo or a pattern, in the
+theme tokens and fonts, the icons, the MCP server, a brand page or a template. At a release the files
+become the page of that version on [Releases](https://design.azion.run/releases), a
 section of `CHANGELOG.md` and the answer of the MCP tool `list_releases`. Commit titles say what we did;
 a note says what it means for the person who uses it.
 
@@ -20,6 +21,10 @@ Release-note: none, the fix only touches a component that was never released
 ```
 
 A breaking change always needs its note.
+
+Brand pages and templates ship in no package, so the gate never asks for a note about them. Add one
+all the same when the people who use them should hear about the change, such as a new slide layout or a
+new rule for the logo. It goes out with the next version.
 
 ## How to write one
 
@@ -40,8 +45,8 @@ A ghost look with no border and no fill until the pointer is over it.
 | Line | What goes there |
 | --- | --- |
 | `type` | `breaking`, `new`, `improved` or `fixed` |
-| `package` | `ui`, `theme`, `icons` or `ui-mcp`; more than one with commas |
-| `names` | The components, blocks or features, as people know them, with commas |
+| `package` | `ui`, `theme` (tokens and fonts), `icons`, `ui-mcp` (the MCP server), `brand` (brand pages) or `templates` (slides, documents, spreadsheets); more than one with commas |
+| `names` | The components, blocks, tokens, icons, tools, pages or templates, as people know them, with commas |
 | `for` | Who the change affects |
 | `do` | What that person has to do; `Nothing.` when it is nothing |
 | text | What changed, in one or two short sentences (400 characters at most) |

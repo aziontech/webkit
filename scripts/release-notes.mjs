@@ -22,8 +22,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 export const MODEL = 'claude-opus-5-5'
 export const REPOSITORY = 'aziontech/webkit'
-export const NOTHING_CHANGED =
-  'Nothing changed in the components, blocks, demos or patterns in this version.'
+export const NOTHING_CHANGED = 'Nothing that people use changed in this version.'
 
 const COMPONENTS = 'packages/ui/src/components/'
 const BLOCKS = 'packages/ui/blocks/'
@@ -33,6 +32,16 @@ const SHARED_BEHAVIOUR = ['packages/ui/src/composables/', 'packages/ui/src/utils
 const LOCALES = 'packages/ui/src/locales/'
 export const SHARED_BEHAVIOUR_AREA = 'Shared component behaviour'
 export const DEFAULT_TEXT_AREA = 'Component default text'
+const OTHER_AREAS = [
+  [/^packages\/theme\/(?:src|fonts)\//, { kind: 'theme', name: 'Theme' }],
+  [/^packages\/icons\/src\//, { kind: 'icons', name: 'Icons' }],
+  [/^packages\/ui-mcp\/(?:src|app)\//, { kind: 'mcp', name: 'MCP server' }],
+  [
+    /^apps\/docs\/content\/(?:brand|content(?!\/messages))\/[^/]+\.md$/,
+    { kind: 'brand', name: 'Brand pages' }
+  ],
+  [/^apps\/docs\/content\/templates\/[^/]+\.md$/, { kind: 'templates', name: 'Templates' }]
+]
 const TEST_FILE = /(\.test\.|\.spec\.|\/test\/|\/__tests__\/|\.figma\.ts$)/
 
 export function readSources(root = ROOT) {
@@ -120,7 +129,7 @@ export function userFacingArea(path, sources) {
     const name = patternName(file, sources.patterns)
     return name ? { kind: 'pattern', name } : null
   }
-  return null
+  return OTHER_AREAS.find(([pattern]) => pattern.test(file))?.[1] ?? null
 }
 
 export function userFacingAreas(files, sources) {
@@ -258,13 +267,13 @@ export async function collectChanges(commits, sources, options = {}) {
   return changes
 }
 
-export const SYSTEM_PROMPT = `You write the release notes of Azion UI, a Vue design system, for the people who build apps and sites with it.
+export const SYSTEM_PROMPT = `You write the release notes of Azion UI, a Vue design system, and of what ships with it, for the people who build apps, sites, slides and documents with it.
 
-Write only about components, blocks, demos and patterns. Leave out anything about tooling, CI, tests, the docs site, tokens or dependencies unless it changes what a user of a component, block, demo or pattern sees or can do.
+Write only about components, blocks, demos and patterns, theme tokens and fonts, icons, the MCP server, brand pages and templates. Leave out anything about tooling, CI, tests, how the docs site is built or dependencies unless it changes what a user of one of those sees or can do.
 
 Format, in Markdown:
 - Use these level-3 headings, in this order, and only the ones that have items: "### Breaking", "### New", "### Improved", "### Fixed". "### Breaking" appears only when the version is a major or a change is marked breaking.
-- Under each heading, a bulleted list. Each item starts with the component, block, demo or pattern name in bold, then says in plain words what a user can now do or what changed for them. For a breaking item, say what to change in an app.
+- Under each heading, a bulleted list. Each item starts with the name of the component, block, demo, pattern, token, icon, tool, brand page or template in bold, then says in plain words what a user can now do or what changed for them. For a breaking item, say what to change in an app.
 - Merge items that describe the same change. Drop changes with nothing a user would notice.
 - "Shared component behaviour" and "Component default text" are code that many components share. Name the components the description says a user sees the change in; when it names none, start the item with the area name.
 
@@ -282,7 +291,7 @@ export function buildPrompt({ version, previous, major, changes }) {
     `Previous version: ${previous}`,
     `Major version: ${major ? 'yes' : 'no'}`,
     '',
-    'Changes merged in this version, each with the components, blocks, demos or patterns it touched:',
+    'Changes merged in this version, each with what it touched:',
     ''
   ]
   changes.forEach((change, index) => {

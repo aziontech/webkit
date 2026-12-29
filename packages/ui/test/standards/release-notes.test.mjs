@@ -34,10 +34,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const sources = readSources(ROOT)
 const workflow = readFileSync(resolve(ROOT, '.github/workflows/release-notes.yml'), 'utf8')
 
-test('only components, blocks, demos and patterns count as user-facing', () => {
+test('only what people use counts: components, theme, icons, the MCP server, brand and templates', () => {
   for (const file of [
     'packages/ui/scripts/check-naming.mjs',
-    'packages/theme/src/tokens/semantic/colors.js',
+    'packages/theme/scripts/build.mjs',
+    'apps/docs/content/README.md',
+    'apps/docs/content/releases/6.0.0.md',
     'apps/docs/src/pages/home-page.vue',
     'apps/visual/tests/probes.spec.ts',
     '.github/workflows/governance.yml',
@@ -48,6 +50,15 @@ test('only components, blocks, demos and patterns count as user-facing', () => {
     'skills/azion-ui-adoption/SKILL.md'
   ])
     assert.equal(userFacingArea(file, sources), null, file)
+  for (const [file, name] of [
+    ['packages/theme/src/tokens/semantic/colors.js', 'Theme'],
+    ['packages/icons/src/icons.json', 'Icons'],
+    ['packages/ui-mcp/src/server.js', 'MCP server'],
+    ['apps/docs/content/brand/logo.md', 'Brand pages'],
+    ['apps/docs/content/content/messaging.md', 'Brand pages'],
+    ['apps/docs/content/templates/slides.md', 'Templates']
+  ])
+    assert.equal(userFacingArea(file, sources)?.name, name, file)
   assert.deepEqual(userFacingArea('packages/ui/src/components/action/button/button.vue', sources), {
     kind: 'component',
     name: 'Button'
@@ -211,7 +222,10 @@ test('the prompt names every change and the areas it touched', () => {
   assert.match(prompt, /Adds a ghost look\./)
   for (const heading of ['### Breaking', '### New', '### Improved', '### Fixed'])
     assert.ok(SYSTEM_PROMPT.includes(heading), heading)
-  assert.match(SYSTEM_PROMPT, /components, blocks, demos and patterns/)
+  assert.match(
+    SYSTEM_PROMPT,
+    /components, blocks, demos and patterns, theme tokens and fonts, icons, the MCP server, brand pages and templates/
+  )
   assert.match(SYSTEM_PROMPT, /No em dashes/)
 })
 

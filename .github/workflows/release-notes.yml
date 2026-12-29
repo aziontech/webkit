@@ -3,9 +3,9 @@ name: Release notes
 # Writes the release notes of one version (scripts/release-notes.mjs). The notes people wrote with
 # each change (release-notes/*.md at the release tag) become apps/docs/content/releases/<version>.md
 # and a section of CHANGELOG.md, and their files are deleted, in one pull request to main;
-# deploy-docs.yml publishes the page on /product-ui/releases once that pull request merges. A
+# deploy-docs.yml publishes the page on /releases once that pull request merges. A
 # release with no note file falls back to Claude, which writes them from the merged pull requests
-# (components, blocks, demos and patterns only). release-please.yml dispatches this workflow after
+# (what people use, never tooling). release-please.yml dispatches this workflow after
 # it cuts a release (its own release event does not reach other workflows); a release published by
 # hand fires it through `release: published`.
 #
@@ -180,5 +180,5 @@ jobs:
             gh api -X DELETE "repos/$GH_REPO/contents/$path" -f message="$title" -f branch="$branch" -f sha="$sha" >/dev/null
           done < "$NOTES/removed-notes.txt"
           if [ -z "$open" ]; then
-            gh pr create --base main --head "$branch" --title "$title" --body "The release notes of @aziontech/ui $VERSION, collected from the notes each change carried (or written by Claude from the merged pull requests when none did). Read them, edit the file if a line is wrong, and merge: the docs site publishes them on /product-ui/releases."
+            gh pr create --base main --head "$branch" --title "$title" --body "The release notes of @aziontech/ui $VERSION, collected from the notes each change carried (or written by Claude from the merged pull requests when none did). Read them, edit the file if a line is wrong, and merge: the docs site publishes them on /releases."
           fi

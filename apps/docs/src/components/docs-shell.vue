@@ -27,7 +27,7 @@
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
   import { afterIdle } from '../lib/after-idle'
-  import { AREA_LABEL, areaHome, AREAS } from '../lib/areas'
+  import { AREA_LABEL, areaHome, AREAS, RELEASES_PATH } from '../lib/areas'
   import { messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
   import { settings } from '../lib/settings'
@@ -66,12 +66,10 @@
   const t = messages
   const navOpen = ref(false)
 
-  const sections = computed(() =>
-    AREAS.map((area) => ({
-      to: areaHome(area.id),
-      label: t[AREA_LABEL[area.id]]
-    }))
-  )
+  const sections = computed(() => [
+    ...AREAS.map((area) => ({ to: areaHome(area.id), label: t[AREA_LABEL[area.id]] })),
+    { to: RELEASES_PATH, label: t.planned.releases.title }
+  ])
 
   const COPY_ROUTES = new Set([
     'component',
@@ -89,7 +87,8 @@
 
   const activeSection = computed(() => {
     const id = activeArea(route.path)
-    return id ? areaHome(id) : ''
+    if (id) return areaHome(id)
+    return route.path.replace(/\/+$/, '') === RELEASES_PATH ? RELEASES_PATH : ''
   })
 
   const announcement = useRouteFocus()

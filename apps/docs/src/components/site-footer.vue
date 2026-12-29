@@ -3,6 +3,7 @@
   import Brand from '@aziontech/ui/brand'
   import Footer from '@aziontech/ui/footer'
 
+  import { RELEASES_PATH } from '../lib/areas'
   import { messages } from '../lib/i18n'
 
   const t = messages
@@ -14,6 +15,7 @@
     :aria-label="t.footer"
   >
     <Footer.Column :title="t.footerAzionUi">
+      <Footer.Link :href="RELEASES_PATH">{{ t.planned.releases.title }}</Footer.Link>
       <Footer.Link href="https://github.com/aziontech/webkit">{{ t.footerGithub }}</Footer.Link>
       <Footer.Link href="https://www.npmjs.com/package/@aziontech/ui">{{
         t.footerNpm

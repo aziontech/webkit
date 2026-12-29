@@ -20,7 +20,9 @@ pnpm lint:docs
 Nothing is copied into this app. Add a file in the package and its page appears on the next build.
 
 The header has five areas, defined in `src/lib/areas.ts`: Brand, Foundations, Product UI,
-Marketing and For AI. Each area has its own sidebar (`src/lib/nav.ts`), in sections
+Marketing and For AI, and then Releases, the one page of the site that belongs to no area
+(`SITE_PATHS`): it is also in the menu after the areas, on the home page, in the footer of every page
+and in search. Each area has its own sidebar (`src/lib/nav.ts`), in sections
 (`AREA_SECTIONS`): Brand lists the visual brand, then a Content section (voice and tone,
 messaging, writing style, interface text); Marketing has no overview and opens on Building a
 website, with three sections: Website (the website pages and the docs-site pieces), Assets (one

@@ -13,7 +13,7 @@ import {
   visualCategoryPath
 } from '../src/lib/areas.ts'
 import { messages } from '../src/lib/i18n.ts'
-import { createNav, searchableCards, searchableDemos } from '../src/lib/nav-build.ts'
+import { createNav, searchableCards, searchableDemos, siteCards } from '../src/lib/nav-build.ts'
 import { searchKeywords } from '../src/lib/search.ts'
 import { groupLabel, spacedTitle, tokenGroupTitle } from '../src/lib/words.ts'
 
@@ -91,7 +91,8 @@ test('every page of the Product UI and Marketing menus is in the docs search', (
   const cards = [
     ...searchableCards(messages, 'product-ui'),
     ...searchableDemos(messages, createNav(index)),
-    ...searchableCards(messages, 'marketing')
+    ...searchableCards(messages, 'marketing'),
+    ...siteCards(messages)
   ]
   const paths = cards.map((card) => card.to)
   assert.equal(new Set(paths).size, paths.length, 'a page is listed twice')
@@ -113,7 +114,7 @@ test('every page of the Product UI and Marketing menus is in the docs search', (
       }))
       .sort((a, b) => b.score - a.score)[0]?.to
   assert.equal(first('demos'), '/product-ui/demos')
-  assert.equal(first('releases'), '/product-ui/releases')
+  assert.equal(first('releases'), '/releases')
   assert.equal(first('product visuals'), '/marketing/assets/product-visuals')
 
   const search = readFileSync(

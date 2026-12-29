@@ -5,10 +5,16 @@
   import { computed, shallowRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { AREA_PAGES, type AreaId, isWebsiteCategory, type MenuArea } from '../lib/areas'
+  import {
+    AREA_PAGES,
+    type AreaId,
+    isWebsiteCategory,
+    type MenuArea,
+    RELEASES_PATH
+  } from '../lib/areas'
   import { FOUNDATIONS } from '../lib/foundations'
   import { messages } from '../lib/i18n'
-  import { nav, searchableCards, searchableDemos } from '../lib/nav'
+  import { nav, searchableCards, searchableDemos, siteCards } from '../lib/nav'
   import { PATTERN_HOMES, PATTERN_REFERENCES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
   import type { DocsIndex } from '../lib/types'
@@ -32,6 +38,7 @@
 
   const ALIASES: Record<string, string[]> = {
     '/brand': ['brand'],
+    [RELEASES_PATH]: ['changelog', 'release notes', 'version', 'what is new'],
     '/brand/logo': ['brand', 'lockup', 'tagline'],
     '/brand/color': ['palette', 'pantone', 'cmyk'],
     '/brand/voice-and-tone': ['voice', 'tone', 'writing']
@@ -90,6 +97,10 @@
           page('/ai', m.forAi, m.aiPageSummary, ['mcp', 'agent', 'llms', 'contribute']),
           ...areaPages('ai')
         ]
+      },
+      {
+        heading: m.siteName,
+        items: siteCards(t).map((card) => page(card.to, card.title, card.text, ALIASES[card.to]))
       }
     ]
   })
