@@ -3,7 +3,7 @@ name: azion-ui-site-pages
 description: Design, compose or audit an Azion web page (the marketing site, a product or Solution page, a campaign landing page) with @aziontech/ui page sections and SitePage, under the Web Design Guide (rule azion-ui-site-pages, SD-01 to SD-25). Runs the page task end to end — check the project is wired, classify the request, write a sourced brief, compose the page JSON from the sections' own site JSON, set the hero, pick bank assets by render, touch copy only when asked, verify the rendered page at four widths in both themes, and report findings by rule ID. Use when asked to create, lay out, rework or review a page, hero or band of an Azion web page. Product UI (console screens, sign-in, settings, create flows) uses azion-ui-product-screens instead.
 scope: general
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-29
 enforced_by:
   [azion-ui-site-pages, azion-ui-sections, azion-ui-page-layout, azion-ui-tokens, ui-verify, review]
 ---
@@ -23,7 +23,8 @@ never apply to product UI.
 
 Azion UI owns the design; marketing owns the content and keeps it in its own toolkit, which is not part
 of the package. Where the sources below are available, read the content there and never copy it into
-the page's repo or into Azion UI. Where they are not, ask the person for the source and never fill the gap:
+the page's repo or into Azion UI. With no access to them, ask the person who requested the work and
+never invent a name, a price, a number or a claim:
 
 | Need | Where |
 | --- | --- |

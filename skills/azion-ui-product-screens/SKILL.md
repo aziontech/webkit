@@ -3,7 +3,7 @@ name: azion-ui-product-screens
 description: Design, build or review Azion product UI on @aziontech/ui end to end — console screens and flows, signed-out pages (sign in, sign up, password reset, onboarding), settings, lists, create and edit flows, drawers and dialogs, the Marketplace and internal tools. Routes each design problem to the skill or rule that owns it, then runs the stages — check the wiring, classify, start each screen from a block, decide structure, build, copy, polish, verify, report. Its reference console-screens.md maps each Azion console screen (Workload, Application, Firewall, WAF, Function, Deployments, Object Storage, SQL Database, DNS, account and the rest) to the block and variant that draws it. Use for any product screen task, when a request names an Azion product, an API resource or a console route, or when a layout, screenshot or Figma frame of product UI has to be built. Azion web pages use azion-ui-site-pages.
 scope: general
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-29
 enforced_by:
   [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, ui-verify, review]
 ---
@@ -122,8 +122,8 @@ Run the stages in order; ask the person at every fork the owning files leave ope
 4. **Build** with components the installed catalog has, tokens only, no restyling of a shipped
    component.
 5. **Copy** every string under [Interface text](../azion-ui-microcopy/SKILL.md). Product names, terms, limits, plans
-   and prices come from the `azion-kb` knowledge base when it is available, otherwise from the person,
-   never from invention.
+   and prices come from the `azion-kb` knowledge base. With no access to it, ask the person who
+   requested the work and never invent a name, a price, a number or a claim.
 6. **Foundation and polish:** `/azion-ui-quick-cleanup`, `/azion-ui-theming-dark-mode`,
    `/azion-ui-motion-polish`, then `/azion-ui-final-polish`.
 7. **Verify:** lint and `azion-ui check`, then `/azion-ui-verify` (or the `azion-ui-verifier`
