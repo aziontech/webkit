@@ -1007,7 +1007,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 706 entries.
+`v6-props.json`, 707 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1717,6 +1717,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | prompt-input-model-picker | `modeDescription` | (removed) |
 | prompt-input-model-picker | `toggleKeys` | (removed) |
 | prompt-input-model-picker | `toggles` | (removed) |
+| copy-text | `wrapLines` | (removed) |
 
 ## Block ids
 

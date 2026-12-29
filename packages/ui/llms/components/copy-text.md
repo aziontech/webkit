@@ -55,6 +55,12 @@ json_url: https://design.azion.run/components/copy-text.json
 - Listen to `copy` for analytics or a toast; it fires only after the clipboard write succeeds.
 - Use `size="small"` in dense tables and lists.
 
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `wrapLines` was removed: delete it: the value scrolls on one line.
+
 ## Related
 
 - [copy-button](copy-button.md): the control CopyText composes; use it alone when the value is not displayed.
