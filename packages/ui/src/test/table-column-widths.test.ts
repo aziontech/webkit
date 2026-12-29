@@ -1,7 +1,8 @@
 import './reflow.css'
 
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { commands, page, server } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import DataTableRoot from '../components/data/data-table/data-table.vue'
@@ -99,6 +100,31 @@ describe('DataTable column widths at 390px', () => {
     data.value = rows
     await settle()
     expect(widths()).toEqual(loaded)
+  })
+})
+
+describe.skipIf(server.browser !== 'chromium')('DataTable headers on a touch screen', () => {
+  afterEach(async () => {
+    await commands.emulateTouch(false)
+    await page.viewport(414, 896)
+  })
+
+  it('shows every label whole beside the width button, the last column included', async () => {
+    await commands.emulateTouch(true)
+    await page.viewport(390, 844)
+    const { heads } = mount(rows)
+    await settle()
+    const labels = heads().map((head) => head.querySelector<HTMLElement>(':scope > .truncate'))
+    const widthButtons = heads().filter((head) =>
+      head.querySelector('[data-slot="table-resize-menu"]')?.checkVisibility()
+    )
+
+    expect(widthButtons).toHaveLength(5)
+    expect(
+      labels
+        .filter((label) => label && label.scrollWidth > label.clientWidth)
+        .map((label) => label?.textContent)
+    ).toEqual([])
   })
 })
 

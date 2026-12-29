@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
 
   import Checkbox from '../../../input/checkbox/checkbox.vue'
   import SlotOutlet from '../../table/parts/slot-outlet'
@@ -60,6 +60,16 @@
         return column.type !== 'action' && !column.frozen
       })?.column.id
   )
+  const resizeFocusId = ref<string>()
+  const resizeStopId = computed<string | undefined>(() => {
+    const ids = headers.value.filter(isResizable).map((header) => header.column.id)
+    const inner = ids.filter((id) => id !== rowEndId.value)
+    return inner.find((id) => id === resizeFocusId.value) ?? inner[0] ?? ids[0]
+  })
+  const onHeadFocusin = (event: FocusEvent, id: string): void => {
+    if (event.target instanceof Element && event.target.matches('[data-slot="table-resize-menu"]'))
+      resizeFocusId.value = id
+  }
 </script>
 
 <template>
@@ -113,8 +123,10 @@
         :data-column-id="header.column.id"
         :resizable="isResizable(header) && !view.stacked.value"
         :resizing="resizingColumnId === header.column.id"
+        :resize-stop="resizeStopId === header.column.id"
         :data-row-end="rowEndId === header.column.id || undefined"
         :resize-handler="(event, step) => onResize(header, event, step)"
+        @focusin="(event: FocusEvent) => onHeadFocusin(event, header.column.id)"
         @move-start="(event) => onMoveStart(header, event)"
         @move-step="(event, direction) => onMoveStep(header, event, direction)"
         @move-keydown="(event) => onMoveKeydown(header, event)"

@@ -55,6 +55,8 @@
       event: MouseEvent | globalThis.TouchEvent | KeyboardEvent,
       step?: number
     ) => void
+    /** Puts the width button in the Tab order; DataTable gives it to one column, and the arrow keys reach the others. */
+    resizeStop?: boolean
   }
 
   const props = withDefaults(defineProps<TableHeadCellProps>(), {
@@ -70,7 +72,8 @@
     divided: false,
     resizable: false,
     resizing: false,
-    resizeHandler: undefined
+    resizeHandler: undefined,
+    resizeStop: true
   })
 
   const emit = defineEmits<{
@@ -106,6 +109,12 @@
       ? null
       : (props.grow ?? (props.principal ? 2 : 1))
   )
+
+  const labelledBy = computed<string | undefined>(() => {
+    if (attrs['aria-label'] || props.type === 'checkbox' || props.type === 'action')
+      return attrs['aria-labelledby'] as string | undefined
+    return (attrs['aria-labelledby'] as string | undefined) ?? labelId
+  })
 
   const ariaSort = computed<TableSortDirection | undefined>(() =>
     props.sortable ? props.sortDirection : undefined
@@ -182,6 +191,7 @@
     :data-principal="(growAttr !== null && principal) || null"
     :data-compact="compact || null"
     :aria-sort="ariaSort"
+    :aria-labelledby="labelledBy"
     :class="ROOT_CLASS"
   >
     <span
@@ -248,6 +258,7 @@
       :label-id="labelId"
       :resizing="resizing"
       :resize-handler="resizeHandler"
+      :tab-stop="resizeStop"
     />
   </th>
 </template>

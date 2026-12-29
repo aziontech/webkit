@@ -205,7 +205,10 @@ const mount = async (item: Case, dir = 'ltr', locale?: string) => {
 const names = Object.entries(CASES).map(([name, item]) => ({ name, ...item }))
 
 describe.skipIf(server.browser !== 'chromium')('every drag can be done with single clicks', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    localStorage.clear()
+  })
 
   it.each(names)('$name: a click opens the steps and a click picks one', async (item) => {
     const handle = await mount(item)
@@ -275,6 +278,46 @@ describe.skipIf(server.browser !== 'chromium')('every drag can be done with sing
     await userEvent.click(target)
     await waitFor(() => expect(item.value(handle)).not.toBe(before))
   })
+
+  it.each(['ltr', 'rtl'])(
+    'DataTable column width: the header has one tab stop and the arrows reach every column (%s)',
+    async (dir) => {
+      await mount(CASES['DataTable column width']!, dir)
+      const buttons = [
+        ...document.querySelectorAll<HTMLElement>('[data-testid="table-head-cell__resize"]')
+      ].filter((button) => button.checkVisibility())
+      const stops = () => buttons.filter((button) => button.tabIndex === 0)
+      const [next, previous] =
+        dir === 'rtl' ? ['{ArrowLeft}', '{ArrowRight}'] : ['{ArrowRight}', '{ArrowLeft}']
+      expect(buttons.length).toBeGreaterThan(2)
+      expect(stops()).toEqual([buttons[0]])
+      const headerCell = buttons[0]!.closest('th')!
+      expect(headerCell).toHaveAccessibleName('Name')
+      expect(buttons[0]).toHaveAccessibleName('Column width Name')
+      expect(buttons[0]).toHaveAttribute(
+        'aria-description',
+        'Press Arrow Left or Arrow Right for another column.'
+      )
+
+      buttons[0]!.focus()
+      await userEvent.keyboard(next!)
+      expect(document.activeElement).toBe(buttons[1])
+      await waitFor(() => expect(stops()).toEqual([buttons[1]]))
+      await userEvent.keyboard('{End}')
+      expect(document.activeElement).toBe(buttons.at(-1))
+      await userEvent.keyboard('{Home}')
+      await userEvent.keyboard(previous!)
+      expect(document.activeElement).toBe(buttons[0])
+
+      const width = headerCell.offsetWidth
+      await userEvent.keyboard('{Enter}')
+      await opened()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(headerCell.offsetWidth).toBeGreaterThan(width))
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(document.activeElement).toBe(buttons[0]))
+    }
+  )
 
   it('Sidebar width: a double click still collapses the rail', async () => {
     const handle = await mount(CASES['Sidebar width']!)

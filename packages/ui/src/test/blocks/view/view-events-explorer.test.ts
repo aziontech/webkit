@@ -529,7 +529,7 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
         .find((head) => head.hasAttribute('data-sortable'))!
     const isAscending = () => timeHead().ariaSort
     for (let step = 0; step < 2 && isAscending() !== 'ascending'; step += 1)
-      await fireEvent.click(within(timeHead()).getByRole('button'))
+      await fireEvent.click(within(timeHead()).getByRole('button', { name: /^Sort by/ }))
     expect(isAscending()).toBe('ascending')
     expect(openNames(view).map((name) => name.includes('First'))).toEqual([true, false])
     await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))

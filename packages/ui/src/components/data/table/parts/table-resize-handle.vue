@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref } from 'vue'
 
+  import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
   import {
     type HandleMenuAction,
     type HandleMenuItem,
@@ -21,6 +22,8 @@
     resizing: boolean
     /** Starts the drag, or changes the width by `step` pixels when it is given. */
     resizeHandler?: (event: MouseEvent | TouchEvent | KeyboardEvent, step?: number) => void
+    /** Whether Tab reaches the button; the arrow keys reach it either way. */
+    tabStop: boolean
   }>()
 
   const STEP = 48
@@ -32,6 +35,24 @@
   const width = ref<number>()
   const buttonId = computed(() => `${props.labelId}-resize`)
   const panelId = computed(() => `${props.labelId}-resize-menu`)
+
+  const TARGET_OF: Record<string, (at: number, last: number) => number> = {
+    ArrowLeft: (at) => at - 1,
+    ArrowRight: (at) => at + 1,
+    Home: () => 0,
+    End: (_at, last) => last
+  }
+
+  const onKeydown = (event: KeyboardEvent): void => {
+    const target = TARGET_OF[logicalArrowKey(event.key, eventDirection(event))]
+    if (!target || !buttonEl.value) return
+    event.preventDefault()
+    const row = buttonEl.value.closest('tr')
+    const shown = [
+      ...(row?.querySelectorAll<HTMLElement>('[data-slot="table-resize-menu"]') ?? [])
+    ].filter((button) => button.getClientRects().length > 0)
+    shown[target(shown.indexOf(buttonEl.value), shown.length - 1)]?.focus()
+  }
 
   const onLineClick = (event: MouseEvent): void => {
     if (props.resizeHandler) menu.onClick(event, buttonEl.value)
@@ -72,12 +93,15 @@
     data-slot="table-resize-menu"
     :aria-label="t('tableHeadCell.resize')"
     :aria-labelledby="`${buttonId} ${labelId}`"
+    :aria-description="t('tableHeadCell.resizeHint')"
+    :tabindex="tabStop ? undefined : -1"
     aria-haspopup="menu"
     :aria-expanded="menu.open.value"
     :aria-controls="menu.open.value ? panelId : undefined"
     :data-testid="`${testId}__resize`"
     :class="BUTTON_CLASS"
     @click.stop="(event: MouseEvent) => menu.onClick(event)"
+    @keydown="onKeydown"
   >
     <span
       aria-hidden="true"

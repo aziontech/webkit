@@ -1510,7 +1510,8 @@ export const es: Messages = {
     move: 'Mover',
     moveHint:
       'Arrastra, haz clic para ver el menú, o pulsa Flecha izquierda o Flecha derecha para mover.',
-    resize: 'Ancho de la columna'
+    resize: 'Ancho de la columna',
+    resizeHint: 'Pulsa Flecha izquierda o Flecha derecha para ir a otra columna.'
   },
   tableRefreshButton: {
     label: 'Actualizar'

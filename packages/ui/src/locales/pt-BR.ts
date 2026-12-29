@@ -1512,7 +1512,8 @@ export const ptBR: Messages = {
     move: 'Mover',
     moveHint:
       'Arraste, clique para ver o menu, ou pressione Seta para a esquerda ou Seta para a direita para mover.',
-    resize: 'Largura da coluna'
+    resize: 'Largura da coluna',
+    resizeHint: 'Pressione Seta para a esquerda ou Seta para a direita para ir a outra coluna.'
   },
   tableRefreshButton: {
     label: 'Atualizar'
