@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import MfaManagement from '../../../../blocks/account/account-mfa-settings/account-mfa-settings.vue'
 import { sampleMembers } from '../../../../blocks/account/account-mfa-settings/sample'
+import Required from '../../../../blocks/account/account-mfa-settings/variants/required.vue'
 import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
@@ -50,10 +51,33 @@ describe('account/account-mfa-settings', () => {
     await waitFor(() => expect(dialog()).toBeNull())
     expect(view.emitted('update:required')).toBeUndefined()
     expect(toggle.getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('keeps requiring MFA until the server confirms, and shows why it was refused', async () => {
+    const view = renderPage({ props: { required: true } })
+    const toggle = view.getByRole('switch', { name: 'Require MFA', hidden: true })
+    await expectDeleteWaits({
+      view,
+      event: 'relax',
+      request: { busy: 'relaxing', error: 'relaxError' },
+      ask: () => fireEvent.click(toggle),
+      confirm: 'Stop requiring MFA',
+      listed: () => toggle.getAttribute('aria-checked') === 'true',
+      removed: { required: false }
+    })
+    expect(view.emitted('update:required')).toBeUndefined()
+  })
+
+  it('answers the stop on the required page: the dialog waits, then the Switch turns off', async () => {
+    const view = render(Required)
+    const toggle = view.getByRole('switch', { name: 'Require MFA' })
     await fireEvent.click(toggle)
     await waitFor(() => expect(dialog()).not.toBeNull())
     await fireEvent.click(button(dialog()!, 'Stop requiring MFA'))
-    await waitFor(() => expect(view.emitted<unknown[]>('update:required')).toEqual([[false]]))
+    await waitFor(() => expect(dialog()?.querySelector('[data-loading]')).toBeTruthy())
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => expect(dialog()).toBeNull(), { timeout: 3000 })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
   })
 
   it('renders the people it is given instead of the sample and emits the row actions', async () => {

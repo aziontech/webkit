@@ -28,7 +28,13 @@
     "file": "account-mfa-settings.vue",
     "preview": "variants/preview.vue"
   },
-  "files": ["parts/mfa-members-panel.vue", "sample.ts", "mfa-settings-copy.ts"],
+  "files": [
+    "parts/mfa-members-panel.vue",
+    "parts/mfa-request-dialog.vue",
+    "sample.ts",
+    "sample-requests.ts",
+    "mfa-settings-copy.ts"
+  ],
   "variants": [
     {
       "name": "Required",

@@ -12,10 +12,12 @@
   } from '../blocks/account-users.vue'
   import { users as accountUsers } from '../lib/account'
   import { useDemoState } from '../lib/demo-state'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
 
   const { state, clear } = useDemoState()
   const { loading: requesting, run } = useMockRequest(600)
+  const { loading: deactivating, run: runDeactivate } = useMockSave()
+  const { loading: deleting, run: runRemove } = useMockSave()
   const loading = computed(() => state.value === 'loading' || requesting.value)
   const error = computed(() =>
     state.value === 'error' && !requesting.value ? 'The server did not answer.' : ''
@@ -95,13 +97,14 @@
     })
   }
 
-  const onDeactivate = (_event: Event, user: UsersUser) => {
-    update(user.id, { status: 'Inactive' })
-    toast.success(USERS_COPY.deactivated(displayName(user)), {
-      description: USERS_COPY.deactivatedDescription,
-      closable: true
+  const onDeactivate = (_event: Event, user: UsersUser) =>
+    runDeactivate(() => {
+      update(user.id, { status: 'Inactive' })
+      toast.success(USERS_COPY.deactivated(displayName(user)), {
+        description: USERS_COPY.deactivatedDescription,
+        closable: true
+      })
     })
-  }
 
   const onReactivate = (_event: Event, user: UsersUser) => {
     update(user.id, { status: 'Active' })
@@ -111,15 +114,16 @@
     })
   }
 
-  const onRemove = (_event: Event, user: UsersUser) => {
-    users.value = users.value.filter((item) => item.id !== user.id)
-    toast.success(
-      user.status === 'Invited'
-        ? USERS_COPY.invitationCancelled(user.email)
-        : USERS_COPY.userRemoved(displayName(user)),
-      { closable: true }
-    )
-  }
+  const onRemove = (_event: Event, user: UsersUser) =>
+    runRemove(() => {
+      users.value = users.value.filter((item) => item.id !== user.id)
+      toast.success(
+        user.status === 'Invited'
+          ? USERS_COPY.invitationCancelled(user.email)
+          : USERS_COPY.userRemoved(displayName(user)),
+        { closable: true }
+      )
+    })
 </script>
 
 <template>
@@ -128,6 +132,8 @@
     :teams="sampleTeams"
     :loading="loading"
     :error="error"
+    :deactivating="deactivating"
+    :deleting="deleting"
     @refresh="onRefresh"
     @retry="onRefresh"
     @invite="onInvite"

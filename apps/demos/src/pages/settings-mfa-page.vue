@@ -8,6 +8,7 @@
 
   const { loading, run } = useMockRequest(600)
   const { loading: resetting, run: runReset } = useMockSave()
+  const { loading: relaxing, run: runRelax } = useMockSave()
 
   watch(mfaRequired, (now) => {
     toast.success(
@@ -29,6 +30,11 @@
       )
       toast.success(`MFA was reset for ${member.name}.`, { closable: true })
     })
+
+  const onRelax = () =>
+    runRelax(() => {
+      mfaRequired.value = false
+    })
 </script>
 
 <template>
@@ -37,9 +43,11 @@
     :members="mfaMembers"
     :loading="loading"
     :resetting="resetting"
+    :relaxing="relaxing"
     @refresh="run()"
     @retry="run()"
     @remind="onRemind"
     @reset="onReset"
+    @relax="onRelax"
   />
 </template>

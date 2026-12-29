@@ -8,10 +8,11 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from './mfa-settings-copy'
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
+  import MfaRequestDialog from './parts/mfa-request-dialog.vue'
 
   /** One person of the account and their second factor. */
   export interface MfaSettingsMember {
@@ -45,6 +46,10 @@
     resetting?: boolean
     /** Why the reset was refused, shown in the dialog, which stays open for another try. */
     resetError?: string
+    /** The request that stops requiring MFA is in flight: the dialog stays open and Stop requiring MFA spins; when it ends with no `relaxError`, the dialog closes. */
+    relaxing?: boolean
+    /** Why the account still requires MFA, shown in the dialog, which stays open for another try. */
+    relaxError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: MfaSettingsLabels
   }
@@ -55,6 +60,8 @@
     error: '',
     resetting: false,
     resetError: '',
+    relaxing: false,
+    relaxError: '',
     labels: () => ({})
   })
 
@@ -63,6 +70,7 @@
     retry: [event: MouseEvent]
     remind: [event: Event, member: MfaSettingsMember]
     reset: [event: MouseEvent, member: MfaSettingsMember]
+    relax: [event: MouseEvent]
   }>()
 
   const required = defineModel<boolean>('required', { default: false })
@@ -97,10 +105,6 @@
     if (value) requireOpen.value = true
     else relaxOpen.value = true
   }
-  const confirmRelax = () => {
-    required.value = false
-    relaxOpen.value = false
-  }
   const confirmRequire = () => {
     required.value = true
     requireOpen.value = false
@@ -108,23 +112,11 @@
 
   const pending = ref<MfaSettingsMember | null>(null)
   const resetOpen = ref(false)
-  const resetFailure = ref('')
   const pendingSettled = computed(
     () =>
       pending.value !== null &&
       !items.value.some((item) => item.id === pending.value?.id && item.enabled)
   )
-
-  watch(resetOpen, (isOpen) => {
-    if (isOpen) resetFailure.value = ''
-  })
-  watch([() => props.resetting, () => props.resetError], ([busy, message], [wasBusy]) => {
-    resetFailure.value = busy || !resetOpen.value ? '' : message
-    if (wasBusy && !busy && !message) resetOpen.value = false
-  })
-  watch(pendingSettled, (settled) => {
-    if (settled) resetOpen.value = false
-  })
 
   const onReset = (_event: Event, id: string) => {
     const member = items.value.find((item) => item.id === id)
@@ -137,9 +129,7 @@
     if (member) emit('remind', event, member)
   }
   const reset = (event: MouseEvent) => {
-    const member = pending.value
-    if (!member || props.resetting) return
-    emit('reset', event, member)
+    if (pending.value) emit('reset', event, pending.value)
   }
 </script>
 
@@ -217,34 +207,26 @@
       @confirm="confirmRequire"
     />
 
-    <ConfirmDialog
+    <MfaRequestDialog
       v-model:open="relaxOpen"
-      variant="danger"
       :title="copy.relaxDialogTitle"
       :description="relaxDescription"
       :confirm-label="copy.relaxConfirm"
-      size="small"
-      @confirm="confirmRelax"
+      :loading="relaxing"
+      :error="relaxError"
+      :settled="!required"
+      @confirm="(event: MouseEvent) => emit('relax', event)"
     />
 
-    <ConfirmDialog
+    <MfaRequestDialog
       v-model:open="resetOpen"
       :title="copy.resetDialogTitle"
       :description="copy.resetDescription(pending?.name ?? '')"
       :confirm-label="copy.resetConfirm"
-      size="small"
       :loading="resetting"
+      :error="resetError"
+      :settled="pendingSettled"
       @confirm="reset"
-    >
-      <template
-        v-if="resetFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="resetFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </div>
 </template>

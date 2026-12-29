@@ -21,7 +21,7 @@ Title `Multi-factor authentication` and one sentence on what the page holds. Act
 
 ### B. Require MFA — `Card`, `Item`, `SettingsRow`, `Switch`, `ConfirmDialog` (required)
 
-One compact `SettingsRow` in an `Item.List` in a flush `Card`. Turning the `Switch` on opens a `ConfirmDialog` (`variant="primary"`) that names the people without a factor and says they cannot use the account until they set one up; turning it off weakens a security policy, the riskier direction, so it asks too: a `ConfirmDialog` (`variant="danger"`, `Stop requiring MFA`) that says how many people without a factor can sign in again and that new people may sign in with a password only. Nothing changes until it is confirmed. Either way the block updates `v-model:required` and the page saves it. While data loads or failed, the switch is disabled.
+One compact `SettingsRow` in an `Item.List` in a flush `Card`. Turning the `Switch` on opens a `ConfirmDialog` (`variant="primary"`) that names the people without a factor and says they cannot use the account until they set one up; turning it off weakens a security policy, the riskier direction, so it asks too: a `ConfirmDialog` (`variant="danger"`, `Stop requiring MFA`) that says how many people without a factor can sign in again and that new people may sign in with a password only. Nothing changes until it is confirmed. Turning it on updates `v-model:required` and the page saves it. Turning it off emits `relax` and waits for your page: the Switch stays on and the dialog stays open while `relaxing` is set, closes when `relaxing` ends with no `relaxError` or `required` turns false, and shows `relaxError` in a danger `Alert` so the admin can try again. While data loads or failed, the switch is disabled.
 
 ### C. Password-only warning — `Alert` (conditional)
 
@@ -45,7 +45,7 @@ When the list fails to load, a danger `Alert` with Try again takes the table's p
 
 ## Data
 
-The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes. With `members` left out the list is empty, never a sample.
+The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes; `sample-requests.ts` answers its events the way your app does. With `members` left out the list is empty, never a sample.
 
 | Prop         | Type                  | What it does                                                                                                                                                                                                                                                                                               |
 | ------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,15 +55,18 @@ The block takes its people through props and emits every action; it fetches noth
 | `required`   | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                                                                                                                                                                                  |
 | `resetting`  | `boolean`             | The reset request is in flight: the dialog stays open and Reset MFA spins; when it ends with no `resetError`, the dialog closes.                                                                                                                                                                           |
 | `resetError` | `string`              | Why the reset was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                                          |
+| `relaxing`   | `boolean`             | The request that stops requiring MFA is in flight: the dialog stays open and Stop requiring MFA spins; when it ends with no `relaxError`, the dialog closes.                                                                                                                                               |
+| `relaxError` | `string`              | Why the account still requires MFA, shown in the dialog, which stays open for another try.                                                                                                                                                                                                                 |
 | `labels`     | `MfaSettingsLabels`   | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                                       |
 
-| Event             | Payload           | When                                                                                   |
-| ----------------- | ----------------- | -------------------------------------------------------------------------------------- |
-| `update:required` | `boolean`         | The require dialog was confirmed (`true`), or the stop dialog was confirmed (`false`). |
-| `refresh`         | `(event)`         | Refresh.                                                                               |
-| `retry`           | `(event)`         | Try again in the error alert.                                                          |
-| `remind`          | `(event, member)` | Send setup reminder in the row menu.                                                   |
-| `reset`           | `(event, member)` | The reset dialog was confirmed; the row stays Enabled until your page changes it.      |
+| Event             | Payload           | When                                                                               |
+| ----------------- | ----------------- | ---------------------------------------------------------------------------------- |
+| `update:required` | `boolean`         | The require dialog was confirmed; always `true`.                                   |
+| `relax`           | `(event)`         | The stop dialog was confirmed; `required` stays `true` until your page changes it. |
+| `refresh`         | `(event)`         | Refresh.                                                                           |
+| `retry`           | `(event)`         | Try again in the error alert.                                                      |
+| `remind`          | `(event, member)` | Send setup reminder in the row menu.                                               |
+| `reset`           | `(event, member)` | The reset dialog was confirmed; the row stays Enabled until your page changes it.  |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -88,6 +91,19 @@ To go live, render the block from a page that owns the requests and pass what th
     }
     resetting.value = false
   }
+  const relaxing = ref(false)
+  const relaxError = ref('')
+  const onRelax = async () => {
+    relaxing.value = true
+    relaxError.value = ''
+    try {
+      await saveRequired(false)
+      await refresh()
+    } catch {
+      relaxError.value = 'Could not stop requiring MFA. Try again.'
+    }
+    relaxing.value = false
+  }
   const loadError = 'The MFA status could not be loaded. Nothing was changed; try again.'
 </script>
 
@@ -99,7 +115,10 @@ To go live, render the block from a page that owns the requests and pass what th
     :error="error ? loadError : ''"
     :resetting="resetting"
     :reset-error="resetError"
+    :relaxing="relaxing"
+    :relax-error="relaxError"
     @update:required="saveRequired"
+    @relax="onRelax"
     @refresh="refresh"
     @retry="refresh"
     @remind="(_event, member) => sendReminder(member.id)"
@@ -108,7 +127,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts`; the page never imports it.
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Do
 
@@ -136,7 +155,7 @@ Then delete `sample.ts`; the page never imports it.
 
 - The Switch is named Require MFA and the setting description explains the effect.
 - The row menu is named `Actions for <person>`; status is text, not color.
-- Both confirmations are dialogs that return focus to their trigger.
+- The three confirmations are dialogs that return focus to their trigger.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 
 ## States

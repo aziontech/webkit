@@ -18,11 +18,13 @@
     "assign teams",
     "resend invitation",
     "remove user",
+    "deactivate user",
     "usuários",
     "gerenciar usuários",
     "convidar usuário",
     "membros da conta",
     "atribuir times",
+    "desativar usuário",
     "edit role",
     "change role",
     "user roles",
@@ -54,6 +56,7 @@
     "parts/user-role-field.vue",
     "parts/users-table.vue",
     "parts/users-load-error.vue",
+    "parts/users-request-dialog.vue",
     "parts/users-leave-dialog.vue"
   ],
   "variants": [

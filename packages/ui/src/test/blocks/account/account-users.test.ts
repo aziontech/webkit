@@ -353,17 +353,61 @@ describe('account/account-users', () => {
     })
   })
 
-  it('deactivates and reactivates a person from the row menu, and leaves the toast to the page', async () => {
+  it('keeps the person active until the server confirms the deactivation, and shows why it was refused', async () => {
     const success = vi.spyOn(toast, 'success')
-    const view = renderPage({
-      props: {
-        labels: { deactivate: 'Desativar' }
+    const view = renderPage({ props: { labels: { deactivate: 'Desativar' } } })
+    const row = () => view.getByText('Jordan Reyes', { selector: 'td span' }).closest('tr')!
+    await expectDeleteWaits({
+      view,
+      event: 'deactivate',
+      request: { busy: 'deactivating', error: 'deactivateError' },
+      ask: async () => {
+        await userEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
+        await userEvent.click(await view.findByRole('menuitem', { name: 'Desativar' }))
+      },
+      confirm: 'Deactivate user',
+      listed: () => !row().textContent!.includes('Inactive'),
+      removed: {
+        users: sampleUsers.map((user) =>
+          user.id === 'u-2' ? { ...user, status: 'Inactive' as const } : user
+        )
       }
     })
-    await fireEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
-    await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Desativar' })))
-    await waitFor(() => expect(view.emitted('deactivate')?.length).toBe(1))
+    expect(view.emitted<unknown[]>('deactivate')![0][1]).toMatchObject({
+      id: 'u-2',
+      status: 'Active'
+    })
     expect(success).not.toHaveBeenCalled()
     success.mockRestore()
+  })
+
+  it('reactivates a person at once from the row menu, with no dialog', async () => {
+    const view = renderPage({
+      props: {
+        users: sampleUsers.map((user) =>
+          user.id === 'u-2' ? { ...user, status: 'Inactive' as const } : user
+        )
+      }
+    })
+    await userEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
+    await userEvent.click(await view.findByRole('menuitem', { name: 'Reactivate' }))
+    await waitFor(() => expect(view.emitted('reactivate')).toHaveLength(1))
+    expect(dialog()).toBeNull()
+    expect(
+      view.getByText('Jordan Reyes', { selector: 'td span' }).closest('tr')!.textContent
+    ).not.toContain('Inactive')
+  })
+
+  it('answers a deactivation on the preview page: the dialog waits, then the row reads Inactive', async () => {
+    const view = render(Preview)
+    const row = () => view.getByText('Jordan Reyes', { selector: 'td span' }).closest('tr')!
+    await userEvent.click(view.getByRole('button', { name: 'Actions for Jordan Reyes' }))
+    await userEvent.click(await view.findByRole('menuitem', { name: 'Deactivate' }))
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await userEvent.click(button(dialog()!, 'Deactivate user'))
+    await waitFor(() => expect(dialog()?.querySelector('[data-loading]')).toBeTruthy())
+    expect(row().textContent).not.toContain('Inactive')
+    await waitFor(() => expect(dialog()).toBeNull(), { timeout: 3000 })
+    expect(row().textContent).toContain('Inactive')
   })
 })
