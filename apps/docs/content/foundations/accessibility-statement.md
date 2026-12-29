@@ -33,7 +33,7 @@ Automated checks find only part of the problems, so we also want to hear from yo
 
 ## Report a barrier
 
-Write to [legal@azion.com](mailto:legal@azion.com?subject=Accessibility%20of%20Azion%20UI). Tell us the page, what you tried to do, and the browser and assistive technology you use.
+Write to [accessibility@azion.com](mailto:accessibility@azion.com?subject=Accessibility%20of%20Azion%20UI). Tell us the page, what you tried to do, and the browser and assistive technology you use.
 
 We aim to answer within 10 business days.
 
