@@ -17,7 +17,8 @@ const sources = (...patterns) =>
     .filter((file) => !/\.test\.ts$/.test(file))
     .sort()
 
-const DRAG = /setPointerCapture|startDrag\(|pointermove|\.dataTransfer\b/
+const DRAG =
+  /setPointerCapture|startDrag\(|pointermove|Listener\('(?:mouse|touch)move'|\.dataTransfer\b/
 
 const NOT_A_DRAG = {
   [`${C}/chart/chart/composables/use-chart-pointer.ts`]: 'hover readout',
@@ -27,7 +28,57 @@ const NOT_A_DRAG = {
   [`${C}/section/feature-widgets-section/feature-widgets-section.vue`]: 'hover highlight'
 }
 
+const handleMenu = (proof) => [
+  'a click on the handle opens a menu with the same steps',
+  `${C}/${proof}`,
+  '<LazyHandleMenu'
+]
+
 const WITH_ALTERNATIVE = {
+  [`${C}/content/browser-frame/browser-frame.vue`]: handleMenu(
+    'content/browser-frame/browser-frame.vue'
+  ),
+  [`${C}/data/data-table/lib/resize-drag.ts`]: handleMenu(
+    'data/table/parts/table-resize-handle.vue'
+  ),
+  [`${C}/chart/chart-card/chart-card.vue`]: handleMenu(
+    'chart/chart-card/chart-card-drag-handle/chart-card-drag-handle.vue'
+  ),
+  [`${C}/chart/chart-card/chart-card-resize-handle/chart-card-resize-handle.vue`]: handleMenu(
+    'chart/chart-card/chart-card-resize-handle/chart-card-resize-handle.vue'
+  ),
+  [`${C}/layout/dashboard-grid/dashboard-grid-item/dashboard-grid-item.vue`]: handleMenu(
+    'chart/chart-card/chart-card-drag-handle/chart-card-drag-handle.vue'
+  ),
+  [`${C}/code/trace/parts/trace-minimap.vue`]: handleMenu('code/trace/parts/trace-minimap.vue'),
+  [`${C}/content/browser-frame/composables/use-frame-resize.ts`]: handleMenu(
+    'content/browser-frame/browser-frame.vue'
+  ),
+  [`${C}/data/data-grid/composables/use-data-grid-resize.ts`]: handleMenu(
+    'data/data-grid/parts/data-grid-header.vue'
+  ),
+  [`${C}/data/data-table/composables/use-data-table-reorder-pointer.ts`]: handleMenu(
+    'data/data-table/parts/data-table-row-grip.vue'
+  ),
+  [`${C}/data/data-table/parts/data-table-row-grip.vue`]: handleMenu(
+    'data/data-table/parts/data-table-row-grip.vue'
+  ),
+  [`${C}/data/data-table/lib/column-drag.ts`]: handleMenu(
+    'data/table/parts/table-head-cell-grip.vue'
+  ),
+  [`${C}/data/flow-diagram/composables/use-flow-diagram-node-move.ts`]: handleMenu(
+    'data/flow-diagram/parts/flow-diagram-move-button.vue'
+  ),
+  [`${C}/data/flow-diagram/parts/flow-diagram-card.vue`]: handleMenu(
+    'data/flow-diagram/parts/flow-diagram-move-button.vue'
+  ),
+  [`${C}/layout/app-layout/app-layout.vue`]: handleMenu(
+    'layout/app-layout/parts/app-layout-split-panel.vue'
+  ),
+  [`${C}/layout/resizable/resizable-handle/resizable-handle.vue`]: handleMenu(
+    'layout/resizable/resizable-handle/resizable-handle.vue'
+  ),
+  [`${C}/layout/sidebar/lib/rail-pointer.ts`]: handleMenu('layout/sidebar/sidebar.vue'),
   [`${C}/content/carousel/carousel.vue`]: [
     'Previous and Next buttons',
     `${C}/content/carousel/carousel.vue`,
@@ -71,6 +122,11 @@ const WITH_ALTERNATIVE = {
 }
 
 const FILE_DROPS = {
+  [`${B}/detail/detail-resource/parts/application-build-page.vue`]: [
+    'the Choose folder button opens the folder picker',
+    `${B}/detail/detail-resource/parts/application-build-page.vue`,
+    '@choose-folder="'
+  ],
   [`${C}/ai/prompt-input/prompt-input-attach-button/prompt-input-attach-button.vue`]: [
     'the attach button opens the file picker',
     `${C}/ai/prompt-input/prompt-input-attach-button/prompt-input-attach-button.vue`,
@@ -88,26 +144,7 @@ const FILE_DROPS = {
   ]
 }
 
-const OPEN_GAPS = {
-  [`${B}/detail/detail-resource/parts/application-build-page.vue`]:
-    'Folder deploy on the build page',
-  [`${C}/chart/chart-card/chart-card.vue`]: 'ChartCard move and resize',
-  [`${C}/chart/chart-card/chart-card-resize-handle/chart-card-resize-handle.vue`]:
-    'ChartCard move and resize',
-  [`${C}/layout/dashboard-grid/dashboard-grid-item/dashboard-grid-item.vue`]:
-    'ChartCard move and resize',
-  [`${C}/code/trace/parts/trace-minimap.vue`]: 'Trace time window',
-  [`${C}/content/browser-frame/browser-frame.vue`]: 'BrowserFrame preview size',
-  [`${C}/data/data-grid/composables/use-data-grid-resize.ts`]: 'DataGrid column width',
-  [`${C}/data/data-table/composables/use-data-table-reorder-pointer.ts`]: 'DataTable row order',
-  [`${C}/data/data-table/parts/data-table-rows.vue`]: 'DataTable row order',
-  [`${C}/data/data-table/lib/column-drag.ts`]: 'DataTable column width',
-  [`${C}/data/flow-diagram/composables/use-flow-diagram-node-move.ts`]: 'FlowDiagram node position',
-  [`${C}/data/flow-diagram/parts/flow-diagram-card.vue`]: 'FlowDiagram node position',
-  [`${C}/layout/app-layout/app-layout.vue`]: 'AppLayout split panel size',
-  [`${C}/layout/resizable/resizable-handle/resizable-handle.vue`]: 'Resizable panel size',
-  [`${C}/layout/sidebar/lib/rail-pointer.ts`]: 'Sidebar width'
-}
+const OPEN_GAPS = {}
 
 test('every drag has a way to do it with single clicks, or is a recorded gap (WCAG 2.5.7)', () => {
   const found = sources(`${C}/**/*.{vue,ts}`, `${B}/**/*.{vue,ts}`).filter((file) =>

@@ -65,7 +65,8 @@ accessible name on every icon-only `IconButton`.
   tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do
   it themselves, and a toast or the transfers panel moves off the focused control.
 - Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not
-  count.
+  count. The Azion UI handles do it themselves: a click on a column divider, a row grip, a pane
+  handle, a chart card or a diagram node opens a menu with the same steps.
 - Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked
   (3.3.7), and let sign-in take a password manager and a paste (3.3.8).
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does
