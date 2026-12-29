@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { checkBody } from '../../scripts/check-reading-list.mjs'
 import {
   consumerSkills,
   entryPath,
@@ -18,7 +19,9 @@ import {
   readingListProblems,
   readingPage,
   readLine,
-  reviewProblems
+  REVIEW_RECORD_BLOCKS_FROM,
+  reviewProblems,
+  reviewRecordBlocks
 } from '../../scripts/lib/reading-list.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
@@ -135,6 +138,25 @@ test('the pull request names every skill of the row, outside a comment', () => {
     /does not name .*azion-ui-data-viz/
   )
   assert.deepEqual(reviewProblems('', [], list), [])
+})
+
+test('a pull request without its lines passes with a warning until the date, and fails from it', () => {
+  assert.equal(REVIEW_RECORD_BLOCKS_FROM, '2027-01-29')
+  const before = new Date('2027-01-28T23:59:59Z')
+  const after = new Date('2027-01-29T00:00:00Z')
+  assert.equal(reviewRecordBlocks(before), false)
+  assert.equal(reviewRecordBlocks(after), true)
+  const paths = ['packages/ui/src/components/chart/chart/chart.vue']
+  const body = readLine('component/chart', list)
+  assert.equal(checkBody({ body: '', paths, today: before }), 0)
+  assert.equal(checkBody({ body: '', paths, today: after }), 1)
+  assert.equal(checkBody({ body, paths, today: after }), 0)
+  assert.equal(checkBody({ body: '', paths: ['README.md'], today: after }), 0)
+  const step = read('.github/workflows/governance.yml')
+    .split('- name: ')
+    .find((text) => text.includes('check:review-record'))
+  assert.doesNotMatch(step, /continue-on-error/)
+  assert.match(read('contributing/rules/review-reading.md'), new RegExp(REVIEW_RECORD_BLOCKS_FROM))
 })
 
 test('the command prints what to read for a kind, and the line for the pull request', () => {

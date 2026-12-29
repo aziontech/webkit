@@ -538,9 +538,8 @@ jobs:
       - name: Reading list — every kind of piece says what its ui-craft review reads
         run: pnpm --filter @aziontech/ui run check:reading-list
 
-      - name: Review record (advisory) — the pull request names what was read for the pieces it changes
+      - name: Review record — the pull request names what was read for the pieces it changes
         if: github.head_ref != 'feat/webkit-ai-ready'
-        continue-on-error: true
         run: pnpm --filter @aziontech/ui run check:review-record
         env:
           PR_BODY: ${{ github.event.pull_request.body }}

@@ -294,8 +294,9 @@ the `reading-list` gate fails ([`review-reading`](../rules/review-reading.md)).
 - **Don't:** open the pull request with an open blocker, or drop a finding without its reason.
 
 **Checked by:** the `reading-list` gate (every kind has a row, every skill in it exists, every visual
-skill has a reader), `check:review-record` on the pull request text (it warns when a line is
-missing), and review: the report is a required section of the pull request template.
+skill has a reader), `check:review-record` on the pull request text (a missing line is a
+warning until 2027-01-29 and blocks from that day), and review: the report is a required section of
+the pull request template.
 
 ### 10. Usage check
 

@@ -231,7 +231,7 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 | DOC3 | The docs site and demos build, and every internal link resolves. | `build:docs`, `check:docs:links` | PR | have |
 | DOC4 | Every external link in the built docs resolves; only npm, Reddit and Instagram, which block automated clients, may answer 403 or 429. | `check:external-links` (`lychee` 0.24.2, `apps/docs/lychee.toml`, `lychee-bot-blocked.toml`), `site` job | PR | have |
 | DOC5 | Skills, rules and blocks cite only exports that exist; blocks have intents and pass the consumer lint. | `check:cited-names`, `check:blocks`, `check:examples-lint` | PR | have |
-| DOC8 | Every kind of piece has its review reading list, and every visual skill has a reader. The pull request text names what was read (warns only). | `check:reading-list`, `check:review-record` | PR | have |
+| DOC8 | Every kind of piece has its review reading list, and every visual skill has a reader. The pull request text names what was read (a warning until 2027-01-29, blocks from that day). | `check:reading-list`, `check:review-record` | PR | have |
 | REL9 | A `feat`, a `fix` or a breaking change of a published package carries a release note, or says why it needs none. | `check:release-note` | PR | have |
 | DOC6 | The MCP server answers its tests over stdio. | `@aziontech/ui-mcp` tests | PR | have |
 | DOC7 | A fresh agent picks a sample of 10 components and blocks through the MCP and passes `azion-ui doctor`. | `check-usage.mjs` (needs the API key) | night | tighten |

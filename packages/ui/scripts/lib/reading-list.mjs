@@ -7,6 +7,7 @@ import { isDerived } from './derived-paths.mjs'
 
 export const READING_LIST = 'contributing/skills/ui-craft/reading-list.json'
 export const READING_PAGE = 'contributing/skills/ui-craft/reading-list.md'
+export const REVIEW_RECORD_BLOCKS_FROM = '2027-01-29'
 const READ_MIN = 3
 const READ_MAX = 6
 const OTHER_KINDS = ['example', 'demo', 'docs-page']
@@ -124,6 +125,9 @@ export function reviewProblems(body, kinds, list) {
       return missing.length ? [`"Read for ${kind}" does not name ${missing.join(', ')}.`] : []
     })
 }
+
+export const reviewRecordBlocks = (today = new Date()) =>
+  today.toISOString().slice(0, 10) >= REVIEW_RECORD_BLOCKS_FROM
 
 export const notRead = (kind, list) => {
   const read = new Set(list.kinds[kind].read.map(skillOf))

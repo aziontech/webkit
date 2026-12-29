@@ -17,7 +17,9 @@ import {
   readLine,
   READING_LIST,
   READING_PAGE,
-  reviewProblems
+  REVIEW_RECORD_BLOCKS_FROM,
+  reviewProblems,
+  reviewRecordBlocks
 } from './lib/reading-list.mjs'
 
 const USAGE = `check-reading-list.mjs [mode]
@@ -27,7 +29,8 @@ const USAGE = `check-reading-list.mjs [mode]
   --files <path>...   print what to read for these files
   --kind <kind>...    print what to read for these kinds (component/chart, block/view, demo)
   --pr                with one of the three above, print only the lines the pull request needs
-  --body              check that PR_BODY names what was read for the changed files`
+  --body              check that PR_BODY names what was read for the changed files
+                      (a warning before ${REVIEW_RECORD_BLOCKS_FROM}, an error from that day)`
 
 export function checkTable(root = REPO_ROOT) {
   const list = loadReadingList(root)
@@ -81,10 +84,10 @@ function printKinds(argv) {
   return 0
 }
 
-function checkBody() {
+export function checkBody({ body, paths, today = new Date() }) {
   const list = loadReadingList()
-  const kinds = kindsOf(changedFiles()?.paths ?? [])
-  const problems = reviewProblems(process.env.PR_BODY, kinds, list)
+  const kinds = kindsOf(paths)
+  const problems = reviewProblems(body, kinds, list)
   if (!problems.length) {
     process.stdout.write(
       kinds.length
@@ -93,11 +96,18 @@ function checkBody() {
     )
     return 0
   }
+  const blocks = reviewRecordBlocks(today)
+  if (!blocks && process.env.GITHUB_ACTIONS)
+    process.stdout.write(
+      `::warning title=Review record::The pull request does not say what the ui-craft review read. This blocks from ${REVIEW_RECORD_BLOCKS_FROM}.\n`
+    )
   process.stderr.write(
     `The pull request does not say what the ui-craft review read:\n  ${problems.join('\n  ')}\n` +
-      `Read them, then paste under "ui-craft review" (a skill you left out stays on its line, with the reason):\n${kinds.map((kind) => `- ${readLine(kind, list)}`).join('\n')}\n`
+      `Read them, then paste under "ui-craft review" (a skill you left out stays on its line, with the reason):\n${kinds.map((kind) => `- ${readLine(kind, list)}`).join('\n')}\n` +
+      'Then push, or close and reopen the pull request: a new run reads the new text.\n' +
+      (blocks ? '' : `A warning for now. It blocks from ${REVIEW_RECORD_BLOCKS_FROM}.\n`)
   )
-  return 1
+  return blocks ? 1 : 0
 }
 
 export function main(argv) {
@@ -105,7 +115,8 @@ export function main(argv) {
     process.stdout.write(`${USAGE}\n`)
     return 0
   }
-  if (argv.includes('--body')) return checkBody()
+  if (argv.includes('--body'))
+    return checkBody({ body: process.env.PR_BODY, paths: changedFiles()?.paths ?? [] })
   if (['--changed', '--files', '--kind'].some((flag) => argv.includes(flag)))
     return printKinds(argv)
   if (argv.includes('--write')) {

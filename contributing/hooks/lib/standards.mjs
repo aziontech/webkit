@@ -389,7 +389,7 @@ export const STANDARDS = [
       { surface: 'ci', by: 'check-reading-list' },
       { surface: 'review', by: 'required-approval' }
     ],
-    note: 'contributing/skills/ui-craft/reading-list.json gives each kind of piece (component category, block group, example, demo, docs page) the 3 to 6 skills its ui-craft review reads and the questions it answers. check-reading-list fails a category or group without a row, a row that names a missing skill, a visual consumer skill no row reads, and a stale reading-list.md. The same script with --body (check:review-record) warns on a pull request whose text does not name what was read for the pieces it changes.'
+    note: 'contributing/skills/ui-craft/reading-list.json gives each kind of piece (component category, block group, example, demo, docs page) the 3 to 6 skills its ui-craft review reads and the questions it answers. check-reading-list fails a category or group without a row, a row that names a missing skill, a visual consumer skill no row reads, and a stale reading-list.md. The same script with --body (check:review-record) reports a pull request whose text does not name what was read for the pieces it changes: a warning before REVIEW_RECORD_BLOCKS_FROM (2027-01-29, in packages/ui/scripts/lib/reading-list.mjs), an error from that day.'
   }
 ]
 

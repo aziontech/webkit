@@ -42,8 +42,10 @@ tables. Now one table says what to read for each kind of piece:
 ## Enforcement
 
 `check:reading-list` is the `reading-list` gate: it blocks on the branch and on the pull request.
-`check:review-record` reads the pull request text for rule 5. On a pull request it warns and does not
-block, like the other check that reads the pull request text (`check:size-ratchet`).
+`check:review-record` reads the pull request text for rule 5. It warns until 2027-01-29 and blocks
+from that day, by itself: the date is `REVIEW_RECORD_BLOCKS_FROM` in
+[`reading-list.mjs`](../../packages/ui/scripts/lib/reading-list.mjs), the one place to change it. After
+you fix the text, push, or close and reopen the pull request, so a new run reads it.
 
 - **Do:** change the row when a review keeps finding something its skills do not cover.
 - **Don't:** add a skill to every row to be safe. Six is the limit; a row that lists everything is
