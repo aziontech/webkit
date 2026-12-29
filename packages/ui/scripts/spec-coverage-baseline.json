@@ -72,7 +72,6 @@
   "carousel::slot:default",
   "carousel::state:data-can-scroll-next",
   "carousel::state:data-can-scroll-prev",
-  "chart-card::event:resize-start",
   "chart-card::prop:maxHeight",
   "chart-card::prop:minHeight",
   "chart-card::prop:minSpan",

@@ -9332,46 +9332,6 @@
       "version": "5.13.0",
       "files": [
         {
-          "path": "src/blocks/view-rule-list-rule-behaviors-card.vue",
-          "source": "blocks/view/view-rule-list/parts/rule-behaviors-card.vue",
-          "variant": "Data",
-          "imports": {
-            "../composables/use-behavior-drag": "./view-rule-list.use-behavior-drag",
-            "../composables/use-rule-behaviors": "./view-rule-list.use-rule-behaviors",
-            "../lib/rule-builder": "./view-rule-list.rule-builder",
-            "../lib/rule-list-copy": "./view-rule-list.rule-list-copy"
-          },
-          "checksum": "sha256:5dd1e705a899af7d3ab8b65b8e1e7c876a6bbbdcc3d04ab21e29c9bf1b33587d"
-        },
-        {
-          "path": "src/blocks/view-rule-list-rule-builder-drawer.vue",
-          "source": "blocks/view/view-rule-list/parts/rule-builder-drawer.vue",
-          "variant": "Data",
-          "imports": {
-            "../composables/use-behavior-drag": "./view-rule-list.use-behavior-drag",
-            "../composables/use-rule-behaviors": "./view-rule-list.use-rule-behaviors",
-            "../composables/use-rule-builder-form": "./view-rule-list.use-rule-builder-form",
-            "../lib/rule-builder": "./view-rule-list.rule-builder",
-            "../lib/rule-catalog-copy": "./view-rule-list.rule-catalog-copy",
-            "../lib/rule-list-copy": "./view-rule-list.rule-list-copy",
-            "../view-rule-list.vue": "./view-rule-list.vue",
-            "./rule-behaviors-card.vue": "./view-rule-list-rule-behaviors-card.vue",
-            "./rule-criteria-editor.vue": "./view-rule-list-rule-criteria-editor.vue",
-            "./rule-list-leave-dialog.vue": "./view-rule-list-rule-list-leave-dialog.vue"
-          },
-          "checksum": "sha256:307e79a9d90ceaa95bcd7e06c7cbe92fae97430c52cd9747cc0c40da4c727928"
-        },
-        {
-          "path": "src/blocks/view-rule-list-rule-criteria-editor.vue",
-          "source": "blocks/view/view-rule-list/parts/rule-criteria-editor.vue",
-          "variant": "Data",
-          "imports": {
-            "../lib/rule-builder": "./view-rule-list.rule-builder",
-            "../lib/rule-list-copy": "./view-rule-list.rule-list-copy"
-          },
-          "checksum": "sha256:6455b7422c294ade69f7b1abe47f38f3496697065bb23bba2f650806fc41b1f8"
-        },
-        {
           "path": "src/blocks/view-rule-list-rule-list-leave-dialog.vue",
           "source": "blocks/view/view-rule-list/parts/rule-list-leave-dialog.vue",
           "variant": "Data",
@@ -9457,26 +9417,6 @@
           "checksum": "sha256:1011ff10444586d8407ed435f8f34a226fcb676ef371565f32108c6c3c971bc0"
         },
         {
-          "path": "src/blocks/view-rule-list.rule-builder.ts",
-          "source": "blocks/view/view-rule-list/lib/rule-builder.ts",
-          "variant": "Data",
-          "imports": {
-            "../view-rule-list.vue": "./view-rule-list.vue",
-            "./rule-list-copy": "./view-rule-list.rule-list-copy"
-          },
-          "checksum": "sha256:a63bbb2caf8878578cb1e0a45e68c55fd05c2301016166f0bef39d9261392ca1"
-        },
-        {
-          "path": "src/blocks/view-rule-list.rule-catalog-copy.ts",
-          "source": "blocks/view/view-rule-list/lib/rule-catalog-copy.ts",
-          "variant": "Data",
-          "imports": {
-            "../view-rule-list.vue": "./view-rule-list.vue",
-            "./rule-builder": "./view-rule-list.rule-builder"
-          },
-          "checksum": "sha256:c116a6f2f3686441bd80e63e119e6e44cfae142105901ef28b236bf0852fa62a"
-        },
-        {
           "path": "src/blocks/view-rule-list.rule-list-copy.ts",
           "source": "blocks/view/view-rule-list/lib/rule-list-copy.ts",
           "variant": "Data",
@@ -9501,47 +9441,6 @@
             "./lib/rule-catalog-copy": "./view-rule-list.rule-catalog-copy"
           },
           "checksum": "sha256:88d1335b8b0cfc06e121c5fb2f5a8af44a2f64d77e5183d41536f790ad1e1157"
-        },
-        {
-          "path": "src/blocks/view-rule-list.use-behavior-drag.ts",
-          "source": "blocks/view/view-rule-list/composables/use-behavior-drag.ts",
-          "variant": "Data",
-          "imports": {
-            "../lib/rule-builder": "./view-rule-list.rule-builder"
-          },
-          "checksum": "sha256:c3005c00f511663492ba0ee32fefb56fb8e3522a8f1ab56210a043238204e9a9"
-        },
-        {
-          "path": "src/blocks/view-rule-list.use-rule-behaviors.ts",
-          "source": "blocks/view/view-rule-list/composables/use-rule-behaviors.ts",
-          "variant": "Data",
-          "imports": {
-            "../lib/rule-builder": "./view-rule-list.rule-builder"
-          },
-          "checksum": "sha256:c304c81ba292c69abea27fa73c1884a76bfee1f55a478fe3e5c603c08c63aab9"
-        },
-        {
-          "path": "src/blocks/view-rule-list.use-rule-builder-form.ts",
-          "source": "blocks/view/view-rule-list/composables/use-rule-builder-form.ts",
-          "variant": "Data",
-          "imports": {
-            "../lib/rule-builder": "./view-rule-list.rule-builder",
-            "../lib/rule-list-copy": "./view-rule-list.rule-list-copy",
-            "../view-rule-list.vue": "./view-rule-list.vue"
-          },
-          "checksum": "sha256:46113d965a7ae86ececa9d54b55439884d57c8b5a3f7e5aae79b2b7a5cd598e4"
-        },
-        {
-          "path": "src/blocks/view-rule-list.use-rule-editing.ts",
-          "source": "blocks/view/view-rule-list/composables/use-rule-editing.ts",
-          "variant": "Data",
-          "imports": {
-            "../lib/rule-builder": "./view-rule-list.rule-builder",
-            "../lib/rule-list": "./view-rule-list.rule-list",
-            "../lib/rule-list-copy": "./view-rule-list.rule-list-copy",
-            "../view-rule-list.vue": "./view-rule-list.vue"
-          },
-          "checksum": "sha256:b0447218b20c62a417a8b0b428413d5146cae4968a2ba3597ec21424b1709a57"
         },
         {
           "path": "src/blocks/view-rule-list.use-rule-list-announcement.ts",

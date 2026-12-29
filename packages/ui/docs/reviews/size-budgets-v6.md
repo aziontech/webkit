@@ -9249,3 +9249,38 @@ Budget-raise: toast 13.8 KB → 15.55 KB (measured 15.47 KB): it moves off the c
 Budget-raise: toast-root 13.55 KB → 15.25 KB (measured 15.17 KB): it moves off the control with keyboard focus (A11-WCAG-1).
 Budget-raise: css-button 12.3 KB → 12.35 KB (measured 12.34 KB): Tailwind also reads `utils/yield-to-focus.ts` and emits `resize` and `transition` from its code (A11-WCAG-1).
 Budget-raise: css-icons 16.9 KB → 16.95 KB (measured 16.92 KB): the same two rules (A11-WCAG-1).
+Budget-raise: app-layout 28.25 KB → 30.1 KB (measured 30.05 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: console-layout-root 114.55 KB → 118.4 KB (measured 118.37 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: site-layout 109.4 KB → 109.55 KB (measured 109.48 KB): the drawer it holds can cover the whole screen (A12-CHAT-1).
+Budget-raise: doc-layout 97.6 KB → 99.45 KB (measured 99.42 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: browser-frame 11.25 KB → 13.3 KB (measured 13.24 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: data-table 76.55 KB → 79.65 KB (measured 79.59 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: data-grid 16.3 KB → 17.7 KB (measured 17.62 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: collection-preferences 37.25 KB → 37.35 KB (measured 37.29 KB): the drawer it holds can cover the whole screen (A12-CHAT-1).
+Budget-raise: console-application-scene 140.4 KB → 143.6 KB (measured 143.55 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: console-trace-scene 83.3 KB → 85.1 KB (measured 85.06 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: site-header-section 73.7 KB → 73.85 KB (measured 73.79 KB): the drawer it holds can cover the whole screen (A12-CHAT-1).
+Budget-raise: listing-index-section 58.7 KB → 61.25 KB (measured 61.19 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: cli-terminal-section 48.85 KB → 48.9 KB (measured 48.87 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: listing-table-section 33.6 KB → 35.4 KB (measured 35.36 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: chart-card 6.05 KB → 7.65 KB (measured 7.61 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: chart-card-root 2.15 KB → 2.2 KB (measured 2.17 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: chart-card-drag-handle 2.85 KB → 4.15 KB (measured 4.11 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: chart-card-resize-handle 2.9 KB → 4.2 KB (measured 4.14 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: dashboard-grid 4.15 KB → 4.2 KB (measured 4.16 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: config-provider 18.4 KB → 18.55 KB (measured 18.48 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: locales-pt-BR 16.85 KB → 17 KB (measured 16.94 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: locales-es 16.9 KB → 17.15 KB (measured 17.08 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: trace 39.05 KB → 40.6 KB (measured 40.52 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: streaming-response 39.25 KB → 39.4 KB (measured 39.34 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: table 14.75 KB → 16.55 KB (measured 16.49 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: table-head-cell 6.5 KB → 8.4 KB (measured 8.35 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: flow-diagram 25.65 KB → 25.9 KB (measured 25.86 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: flow-diagram-root 22.5 KB → 22.65 KB (measured 22.60 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: console-layout 115.15 KB → 119 KB (measured 118.96 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: dashboard-grid-root 2.9 KB → 2.95 KB (measured 2.91 KB): the words and events of the handle menus (A11-WCAG-2).
+Budget-raise: resizable 4.6 KB → 5.95 KB (measured 5.92 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: resizable-handle 3.45 KB → 4.8 KB (measured 4.75 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: sidebar 35.55 KB → 37.25 KB (measured 37.18 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: sidebar-root 35.3 KB → 36.95 KB (measured 36.89 KB): its drag handles open a menu of steps on a click; the menu itself loads on the first click (A11-WCAG-2).
+Budget-raise: css-console 30.8 KB → 31.1 KB (measured 31.03 KB): the width button in a phone column header and the full-screen drawer (A11-WCAG-2, A12-CHAT-1).
