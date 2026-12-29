@@ -2059,14 +2059,14 @@
   },
   "prompt-input-model-picker": {
     "modeDescription": {
-      "removed": "delete it: the menu shows no sentence under Thinking Level.",
+      "removed": "delete it.",
       "drop": true
     },
     "toggleKeys": {
-      "removed": "put speed, Ultracode and the access picker in the footer slot of PromptInputModelPicker."
+      "removed": "put these controls in the footer slot."
     },
     "toggles": {
-      "removed": "put speed, Ultracode and the access picker in the footer slot of PromptInputModelPicker."
+      "removed": "put these controls in the footer slot."
     }
   }
 }

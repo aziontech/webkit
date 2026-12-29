@@ -9247,3 +9247,5 @@ Budget-raise: schema-form 83.8 KB → 84 KB (measured 83.94 KB): it holds Attrib
 Budget-raise: upload-progress 11.05 KB → 13.05 KB (measured 12.97 KB): it moves off the control with keyboard focus (A11-WCAG-1).
 Budget-raise: toast 13.8 KB → 15.55 KB (measured 15.47 KB): it moves off the control with keyboard focus (A11-WCAG-1).
 Budget-raise: toast-root 13.55 KB → 15.25 KB (measured 15.17 KB): it moves off the control with keyboard focus (A11-WCAG-1).
+Budget-raise: css-button 12.3 KB → 12.35 KB (measured 12.34 KB): Tailwind also reads `utils/yield-to-focus.ts` and emits `resize` and `transition` from its code (A11-WCAG-1).
+Budget-raise: css-icons 16.9 KB → 16.95 KB (measured 16.92 KB): the same two rules (A11-WCAG-1).
