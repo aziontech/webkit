@@ -405,13 +405,13 @@ await check(
 
 for (const width of [1280, 1440]) {
   await check(
-    `the five areas fit the header at ${width}px`,
+    `the five areas and Releases fit the header at ${width}px`,
     { width, height: 800 },
     async (page, open) => {
       await open('/foundations')
       const links = page.locator('header nav a')
       const count = await links.count()
-      if (count !== 5) return `${count} header links`
+      if (count !== 6) return `${count} header links`
       const last = await links.last().boundingBox()
       const search = await page
         .locator('header [data-testid="search-trigger"]')
