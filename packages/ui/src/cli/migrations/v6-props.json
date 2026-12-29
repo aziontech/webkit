@@ -2068,5 +2068,11 @@
     "toggles": {
       "removed": "put these controls in the footer slot."
     }
+  },
+  "copy-text": {
+    "wrapLines": {
+      "removed": "delete it: the value scrolls on one line.",
+      "drop": true
+    }
   }
 }

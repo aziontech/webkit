@@ -9304,3 +9304,4 @@ Budget-raise: copy-text 6.65 KB → 8.15 KB (measured 8.10 KB): a value to copy 
 Budget-raise: table 16.55 KB → 17.15 KB (measured 17.10 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
 Budget-raise: table-head-cell 8.4 KB → 8.95 KB (measured 8.91 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
 Budget-raise: css-console 31.1 KB → 31.65 KB (measured 31.60 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
+Budget-raise: ui-mcp generative view app 1,420,000 bytes → 1,430,000 bytes (measured 1,427,131): the one-line values to copy and the table width menu it bundles (A12-COPY-1, A12-TBL-1).
