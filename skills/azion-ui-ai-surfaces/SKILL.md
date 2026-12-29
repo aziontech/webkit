@@ -39,7 +39,7 @@ key there does not exist.
 | The surface | Copy |
 | --- | --- |
 | The assistant as a page of its own | `ai/ai-chat` |
-| The assistant beside a resource page, about what is on screen | `ai/ai-chat-drawer` |
+| The assistant beside the console page, floating or pinned, about what is on screen | `ai/ai-chat-drawer` in `docked-panels` of `ConsoleLayout` |
 | The assistant proposes a change the reader must allow | `ai/ai-action-approval` |
 
 Each block has the empty, streaming, error and long-thread states (or pending, approved, denied,

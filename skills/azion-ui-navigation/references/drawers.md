@@ -94,9 +94,13 @@ The large and medium widths are shares of the screen, so the page behind a drawe
 every desktop width, and large is always the widest. Below the `md` breakpoint every size becomes a
 full-width sheet.
 
-**One drawer is not an item drawer: the AI assistant.** The `ai/ai-chat-drawer` block opens
-a conversation beside the page, not an item of it, so it stays `medium`: a chat reads as a narrow
-column, and the page it talks about must stay visible. It never opens a nested drawer.
+**A companion is not a drawer.** The AI assistant (`ai/ai-chat-drawer`) and the Events of a resource
+(`view/view-events-explorer`, `parts/events-panel.vue`) are about the page, not an item of it, and
+the reader keeps them while moving between pages. They are a `DockedPanel` in the `docked-panels`
+slot of `ConsoleLayout`: at the side or at the bottom, floating or pinned, as the reader chooses.
+Below 1024 px a `DockedPanel` is a `medium` drawer. A drawer is for one item: it opens, the reader
+finishes, it closes. When the content should survive a page change, use `DockedPanel`; otherwise use
+`Drawer`. A companion never opens a drawer over itself.
 
 - **The standard drawer is the widest.** Every form drawer carries the shared form anatomy (Section
   bands over a flush card of rows, label and control side by side), and the row keeps label and

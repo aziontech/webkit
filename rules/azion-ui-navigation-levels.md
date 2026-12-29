@@ -62,8 +62,8 @@ the row's own page.
   resource (Configure, Settings, Edit), on the tab that holds it (`/settings`).
 - Open a drawer only over the screen that owns its item: a tab of the resource, or the list that
   holds it. The first drawer is `size="large"`; a nested drawer is `size="medium"`, and there is at
-  most one. The AI assistant drawer (`ai/ai-chat-drawer`) is the one first drawer that
-  stays `medium`.
+  most one. A companion the reader keeps while moving between pages (the AI assistant, the Events of
+  a resource) is a `DockedPanel` in the `docked-panels` slot of `ConsoleLayout`, not a drawer.
 - Offer `Create <noun>` on every field that needs a resource that may not exist yet. It opens a
   drawer with that resource's create form over the form that needs it (`large` from a page, `medium`
   from a drawer), and saving selects the new resource. This holds for first-level resources too.
