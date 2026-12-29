@@ -45,6 +45,19 @@ function firstVisible(items: HTMLCollection, low: number, top: number): Element 
   return items[found]
 }
 
+export function lineAt(anchor: Element, top: number): Element {
+  let line = anchor
+  while (line.getBoundingClientRect().top < top) {
+    const inner = Array.from(line.children).find((child) => {
+      const box = child.getBoundingClientRect()
+      return box.height > 1 && box.bottom > top
+    })
+    if (!inner) break
+    line = inner
+  }
+  return line
+}
+
 export function pickAnchor(
   el: HTMLElement | null,
   content: HTMLElement | null,

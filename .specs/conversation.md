@@ -3,12 +3,12 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
-checksum: 00536dcfe9fa28aff9f3fdd476d5832a6c13d12fe498f12b994df415e659022d
+checksum: b6076828df1a165a010ff087615d1594c55d379c50633efad13a382c0d662dd9
 stability: preview
-spec_version: 18
+spec_version: 19
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Conversation — Component Spec
@@ -139,7 +139,7 @@ never read as new.
 - With the `composer` slot, the root sets `--conversation-composer-height` (the measured height of the composer area, its fade included); the thread's bottom padding and the Scroll to latest button's offset read it. `--conversation-scroll-top` (unset: `var(--spacing-md)`) is where a sent prompt stops below the top of the log; a host whose header floats over the log sets it on any ancestor. `--conversation-composer-fade` is the colour the fade blends into; the root does not set it and falls back to `var(--bg-canvas)`, so a host on another surface sets it on any ancestor (a panel or a drawer body: `class="[--conversation-composer-fade:var(--bg-surface)]"`) and the fade matches that surface.
 - `data-loading-more` on the root and `aria-busy` on the log while `loadingMore`; the button is in its `loading` state.
 - With `moreMessages` or `loadingMore` the first row (`__older`, observed by an `IntersectionObserver`) holds the button (`__load-more`).
-- Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. Native `overflow-anchor` is off.
+- Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. When that message starts above the top edge, the anchor is its first paragraph, row or block in view, so a new width (a drawer that goes full screen, a resized panel) keeps the reader on the same text. Native `overflow-anchor` is off.
 - Load failure: `loadingMore` returns to `false` with nothing prepended; the idle button is the retry path, nothing is announced, the error is the app's (an `Alert`).
 - Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `error` (the empty state is the app's `EmptyState` in the default slot; a failed load is the app's `Alert`); `loading` is `loadingMore`.
 - No `data-state`: nothing opens or closes.
@@ -219,7 +219,7 @@ The `--conversation-*` names in Tokens are component-local custom properties the
 ## Performance
 
 - Bundle budget: the `conversation` entry in `.size-limit.json` (it includes the composed `Button`, which shares `Spinner` with `IconButton`, and the scroll anchoring).
-- Runtime budget: one `ResizeObserver` on the thread and one `MutationObserver` on its direct children (a new turn); no per-token work beyond a scroll assignment while pinned, or one measurement of the runway during a turn. With `moreMessages`, one `IntersectionObserver` on the top row; the scroll anchor is found with a binary search over the thread's children on each scroll event.
+- Runtime budget: one `ResizeObserver` on the thread and one `MutationObserver` on its direct children (a new turn); no per-token work beyond a scroll assignment while pinned, or one measurement of the runway during a turn. With `moreMessages`, one `IntersectionObserver` on the top row; the scroll anchor is found with a binary search over the thread's children on each scroll event, then a walk down that one message.
 - Heavy parts: none; long threads are the owner's to window (keep the last N turns rendered).
 
 ## Examples

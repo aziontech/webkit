@@ -309,6 +309,43 @@ describe('Conversation', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('keeps the paragraph at the top edge in place when the thread changes width', async () => {
+    const width = ref('360px')
+    const Host = defineComponent({
+      setup: () => () =>
+        h(
+          'div',
+          {
+            'data-testid': 'box',
+            style: `height: 240px; width: ${width.value}; display: flex; flex-direction: column`
+          },
+          [
+            h(Conversation, null, {
+              default: () =>
+                h(ChatMessage, { from: 'assistant', status: 'success' }, () =>
+                  Array.from({ length: 20 }, (_, i) => h('p', { key: i }, `Line ${i} `.repeat(30)))
+                )
+            })
+          ]
+        )
+    })
+    const { getByTestId, getAllByText } = render(Host)
+    await frame()
+    const log = getByTestId('conversation__viewport')
+    const lines = getAllByText(/^Line/)
+    const topOf = (el: Element) => el.getBoundingClientRect().top - log.getBoundingClientRect().top
+    log.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }))
+    log.scrollTop += topOf(lines[10]) + 20
+    await frame()
+    expect(topOf(lines[10])).toBeCloseTo(-20, 0)
+    for (const next of ['900px', '360px']) {
+      width.value = next
+      await frame()
+      await frame()
+      expect(Math.abs(topOf(lines[10]) + 20)).toBeLessThan(2)
+    }
+  })
+
   it('shows no load control unless older messages exist', () => {
     const { queryByTestId } = thread(many(2))
     expect(queryByTestId('conversation__older')).toBeNull()

@@ -1,6 +1,13 @@
 import type { Ref } from 'vue'
 
-import { answered, lastPrompt, pickAnchor, reducedMotion, turnTop } from './conversation-dom'
+import {
+  answered,
+  lastPrompt,
+  lineAt,
+  pickAnchor,
+  reducedMotion,
+  turnTop
+} from './conversation-dom'
 
 export interface ConversationScroll {
   viewportEl: Readonly<Ref<HTMLElement | null>>
@@ -14,6 +21,9 @@ export interface ConversationScroll {
   smoothTimer?: ReturnType<typeof setTimeout>
   anchor: Element | null
   anchorTop: number
+  /** The paragraph, row or block of the anchor at the top edge: a new width moves it inside the message. */
+  line: Element | null
+  lineTop: number
   turn: HTMLElement | null
   runway: number
   prompt: HTMLElement | null
@@ -45,18 +55,24 @@ export function findAnchor(s: ConversationScroll): void {
   if (el && s.turn?.isConnected && Math.abs(promptOffset(el, s.turn)) < 1) {
     s.anchor = s.turn
     s.anchorTop = s.turn.getBoundingClientRect().top - el.getBoundingClientRect().top
+    s.line = null
     return
   }
   const found = pickAnchor(el, s.contentEl.value, s.olderEl.value)
   s.anchor = found ? found[0] : null
-  if (found) s.anchorTop = found[1]
+  s.line = null
+  if (!el || !found) return
+  s.anchorTop = found[1]
+  const top = el.getBoundingClientRect().top
+  s.line = lineAt(found[0], top)
+  s.lineTop = s.line.getBoundingClientRect().top - top
 }
 
 function holdAnchor(s: ConversationScroll): void {
   const el = s.viewportEl.value
-  if (el && s.anchor?.isConnected) {
-    const delta =
-      s.anchor.getBoundingClientRect().top - el.getBoundingClientRect().top - s.anchorTop
+  const [held, heldTop] = s.line?.isConnected ? [s.line, s.lineTop] : [s.anchor, s.anchorTop]
+  if (el && held?.isConnected) {
+    const delta = held.getBoundingClientRect().top - el.getBoundingClientRect().top - heldTop
     if (Math.abs(delta) >= 1) el.scrollTop += delta
   }
   findAnchor(s)
