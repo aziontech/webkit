@@ -20,6 +20,7 @@ import Loading from '../../../../blocks/account/account-deployment-settings/vari
 import Preview from '../../../../blocks/account/account-deployment-settings/variants/preview.vue'
 import UnsavedChanges from '../../../../blocks/account/account-deployment-settings/variants/unsaved-changes.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -250,12 +251,29 @@ describe('account/account-deployment-settings', () => {
     expect(document.body.textContent).not.toContain('acme-store deleted.')
     expect(success).not.toHaveBeenCalled()
     expect(warning).not.toHaveBeenCalled()
-    await view.rerender({ settings, services, pending: true })
-    await view.rerender({ settings: settings.slice(0, 1), services, pending: false })
+    await view.rerender({ settings, services, deleting: true })
+    expect(dialog()).not.toBeNull()
+    await view.rerender({ settings: settings.slice(0, 1), services, deleting: false })
     await waitFor(() => expect(document.body.textContent).toContain('acme-store deleted.'))
     expect(view.container.querySelector('table')?.textContent).not.toContain('acme-store')
     success.mockRestore()
     warning.mockRestore()
+  })
+
+  it('keeps a setting until the server confirms the delete, and shows why it was refused', async () => {
+    const view = render(BuildDeployment, {
+      props: { settings: sampleSettings, services: sampleServices }
+    })
+    await expectDeleteWaits({
+      view,
+      ask: async () => {
+        await fireEvent.click(view.getByRole('button', { name: 'Actions for legacy-rollout' }))
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete' }))
+      },
+      confirm: 'Delete',
+      listed: () => view.container.querySelector('table')!.textContent!.includes('legacy-rollout'),
+      removed: { settings: sampleSettings.filter((setting) => setting.name !== 'legacy-rollout') }
+    })
   })
 
   it('toasts a failed row action with Try again, which sends the same action again', async () => {

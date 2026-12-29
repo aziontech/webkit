@@ -7,7 +7,7 @@
     type PersonalTokensSecret,
     type PersonalTokensToken
   } from '../blocks/account-personal-tokens.vue'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
   import { tokens, updateToken } from '../lib/profile'
   import { account } from '../lib/store'
 
@@ -37,13 +37,16 @@
     }, 700)
   }
 
-  const onRevoke = (_event: MouseEvent, token: PersonalTokensToken) => {
-    updateToken(token.id, { revoked: true })
-  }
+  const { loading: revoking, run: runRevoke } = useMockSave()
+  const { loading: deleting, run: runDelete } = useMockSave()
 
-  const onDelete = (_event: MouseEvent, token: PersonalTokensToken) => {
-    tokens.value = tokens.value.filter((item) => item.id !== token.id)
-  }
+  const onRevoke = (_event: MouseEvent, token: PersonalTokensToken) =>
+    runRevoke(() => updateToken(token.id, { revoked: true }))
+
+  const onDelete = (_event: MouseEvent, token: PersonalTokensToken) =>
+    runDelete(() => {
+      tokens.value = tokens.value.filter((item) => item.id !== token.id)
+    })
 </script>
 
 <template>
@@ -52,6 +55,8 @@
     :tokens="tokens"
     :now="sampleNow"
     :creating="creating"
+    :revoking="revoking"
+    :deleting="deleting"
     :loading="loading"
     @refresh="run()"
     @retry="run()"

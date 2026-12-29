@@ -28,18 +28,23 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find(
     (button) => labelOf(button) === text
   ) as HTMLButtonElement
+const rowNamed = (name: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-focus-row]')).find((row) =>
+    row.textContent?.includes(name)
+  )!
+
 describe('account/tokens', () => {
   it('rewords the page and the statuses through labels', () => {
     const view = renderPage({
       props: {
         labels: {
-          title: 'Tokens pessoais',
+          title: 'Tokens Pessoais',
           createToken: 'Criar token pessoal',
           statusActive: 'Ativo'
         }
       }
     })
-    expect(view.getByText('Tokens pessoais')).toBeTruthy()
+    expect(view.getByText('Tokens Pessoais')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Criar token pessoal' })).toBeTruthy()
     expect(view.getAllByText('Ativo').length).toBeGreaterThan(0)
     expect(view.getAllByText('Revoked').length).toBeGreaterThan(0)
@@ -233,13 +238,34 @@ describe('account/tokens', () => {
     })
     expect(confirm.textContent).toContain('stop working right away')
     await fireEvent.click(buttonByText('Revoke token', confirm))
-    const shown = () =>
-      view.getAllByText('Revoked').filter((node) => !node.closest('[data-slot="narrow-summary"]'))
-    await waitFor(() => expect(shown().length).toBe(2))
     expect(view.emitted<unknown[]>('revoke')![0][1]).toMatchObject({
       id: 'tok-7c1e',
       name: 'Local CLI'
     })
+  })
+
+  it('reads Revoked only when the server confirms, and shows why it was refused', async () => {
+    const view = renderPage()
+    const live = () => rowNamed('Local CLI').textContent!.includes('Active')
+    await waitFor(() => expect(live()).toBe(true))
+    await expectDeleteWaits({
+      view,
+      event: 'revoke',
+      request: { busy: 'revoking', error: 'revokeError' },
+      ask: async () => {
+        rowNamed('Local CLI').dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true })
+        )
+      },
+      confirm: 'Revoke token',
+      listed: live,
+      removed: {
+        tokens: sampleTokens.map((token) =>
+          token.name === 'Local CLI' ? { ...token, revoked: true } : token
+        )
+      }
+    })
+    expect(rowNamed('Local CLI').textContent).toContain('Revoked')
   })
 
   it('says a live credential stops working when Delete is what cuts access', async () => {

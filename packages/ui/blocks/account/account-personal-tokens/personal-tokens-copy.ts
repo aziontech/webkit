@@ -1,5 +1,5 @@
 export const PERSONAL_TOKENS_COPY = {
-  title: 'Personal tokens',
+  title: 'Personal Tokens',
   description:
     'Tokens let scripts and tools call the API as you. Each one is shown only once, right after you create it.',
   documentation: 'Documentation',
@@ -8,7 +8,7 @@ export const PERSONAL_TOKENS_COPY = {
   filterAriaLabel: 'Filter tokens',
   retry: 'Try again',
   permissionTitle: "You can't view tokens",
-  permissionDescription: 'Ask an account owner for access to personal tokens.',
+  permissionDescription: 'Ask an account owner for access to Personal Tokens.',
   notFoundTitle: 'Account not found',
   notFoundDescription: 'This account no longer exists or you followed an old link.',
   emptyTitle: 'No personal tokens yet',
@@ -36,7 +36,7 @@ export const PERSONAL_TOKENS_COPY = {
     `Scripts and tools that use “${name}” stop working right away. You cannot undo this.`,
   deleteConfirm: 'Delete token',
 
-  tableAriaLabel: 'Personal tokens',
+  tableAriaLabel: 'Personal Tokens',
   noDescription: 'No description',
   neverUsed: 'Never used',
   actions: 'Actions',

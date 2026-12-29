@@ -34,6 +34,10 @@ export interface UseSettingActionsOptions {
   pending: MaybeRefOrGetter<boolean>
   /** Why the last action failed; empty when it succeeded. */
   error: MaybeRefOrGetter<string>
+  /** The app is carrying out the delete. */
+  deleting: MaybeRefOrGetter<boolean>
+  /** Why the delete was refused; empty when it succeeded. */
+  deleteError: MaybeRefOrGetter<string>
   /** Hands an action to the app. */
   send: (event: Event, action: DeploymentSettingAction) => void
   /** Opens the drawer on a setting to edit. */
@@ -41,12 +45,12 @@ export interface UseSettingActionsOptions {
 }
 
 export interface UseSettingActionsReturn {
-  /** The row the delete dialog asks about. */
-  deleting: ComputedRef<SettingsRowData | null>
   /** The delete dialog is open. */
   deleteOpen: WritableComputedRef<boolean>
   /** The delete dialog's text. */
   deleteDescription: ComputedRef<string>
+  /** Why the last delete was refused, for the dialog; empty again when the dialog opens. */
+  deleteFailure: Readonly<Ref<string>>
   /** Sends the drawer's create or edit. */
   commitDraft: (event: Event, editingId: string, draft: DeploymentSettingDraftValues) => void
   /** Sends the confirmed delete. */
@@ -65,7 +69,6 @@ const toastSuccess = (text: DeploymentSettingsCopy, action: DeploymentSettingAct
     toast.success(text.settingCloned(name, action.source.name), {
       description: text.settingClonedDescription
     })
-  else toast.success(text.settingDeleted(name))
 }
 
 const watchOutcome = (
@@ -111,6 +114,44 @@ const describeDelete = (text: DeploymentSettingsCopy, row: SettingsRowData | nul
   return count === 0 ? text.deleteUnusedDescription(name) : text.deleteBoundDescription(name, count)
 }
 
+const useDeleteDialog = (options: UseSettingActionsOptions) => {
+  const target = ref<SettingsRowData | null>(null)
+  const dialogOpen = ref(false)
+  const deleteOpen = computed({
+    get: () => dialogOpen.value,
+    set: (open: boolean) => {
+      dialogOpen.value = open
+    }
+  })
+  const failure = ref('')
+  const gone = computed(
+    () =>
+      target.value !== null &&
+      !toValue(options.settings).some((item) => item.id === target.value?.id)
+  )
+
+  watch(gone, (isGone) => {
+    if (isGone) deleteOpen.value = false
+  })
+  watch(
+    [() => toValue(options.deleting), () => toValue(options.deleteError)],
+    ([busy, message], [wasBusy]) => {
+      failure.value = busy || !deleteOpen.value ? '' : message
+      if (!wasBusy || busy || message) return
+      deleteOpen.value = false
+      if (target.value) toast.success(toValue(options.copy).settingDeleted(target.value.name))
+    }
+  )
+
+  const ask = (row: SettingsRowData) => {
+    target.value = row
+    failure.value = ''
+    deleteOpen.value = true
+  }
+
+  return { target, deleteOpen, deleteFailure: computed(() => failure.value), ask }
+}
+
 export function useSettingActions(options: UseSettingActionsOptions): UseSettingActionsReturn {
   const copy = () => toValue(options.copy)
   const settingById = (id: string) => toValue(options.settings).find((item) => item.id === id)
@@ -130,20 +171,12 @@ export function useSettingActions(options: UseSettingActionsOptions): UseSetting
     else send(event, { type: 'create', setting: { ...values, id: '', system: false } })
   }
 
-  const deleting = ref<SettingsRowData | null>(null)
-  const dialogOpen = ref(false)
-  const deleteOpen = computed({
-    get: () => dialogOpen.value,
-    set: (open: boolean) => {
-      dialogOpen.value = open
-    }
-  })
-  const deleteDescription = computed(() => describeDelete(copy(), deleting.value))
+  const { target, deleteOpen, deleteFailure, ask } = useDeleteDialog(options)
+  const deleteDescription = computed(() => describeDelete(copy(), target.value))
 
   const remove = (event: Event) => {
-    const setting = deleting.value ? settingById(deleting.value.id) : undefined
-    deleteOpen.value = false
-    if (setting) send(event, { type: 'delete', setting })
+    const setting = target.value ? settingById(target.value.id) : undefined
+    if (setting && !toValue(options.deleting)) options.send(event, { type: 'delete', setting })
   }
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
@@ -151,16 +184,13 @@ export function useSettingActions(options: UseSettingActionsOptions): UseSetting
     if (!source) return
     if (value === 'edit') options.edit(source)
     else if (value === 'clone') send(event, cloneOf(source, toValue(options.author)))
-    else if (value === 'delete') {
-      deleting.value = row
-      deleteOpen.value = true
-    }
+    else if (value === 'delete') ask(row)
   }
 
   return {
-    deleting: computed(() => deleting.value),
     deleteOpen,
     deleteDescription,
+    deleteFailure,
     commitDraft,
     remove,
     onAction

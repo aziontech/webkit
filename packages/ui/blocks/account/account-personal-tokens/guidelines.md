@@ -1,6 +1,6 @@
 # AccountPersonalTokens
 
-The Personal tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The Personal Tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -17,7 +17,7 @@ The Personal tokens page of the account settings. A person creates a token for a
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for a fixed set of tokens, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
+Title `Personal Tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for a fixed set of tokens, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Controls row — `CollectionControls` (required)
 
@@ -73,7 +73,7 @@ It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secr
 
 ### J. Confirmations and outcomes — `ConfirmDialog` (required)
 
-Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then marks the row revoked and emits `revoke`. Delete asks the same way and emits `delete`. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then emits `revoke`. Delete asks the same way and emits `delete`. Both wait for the server: the row reads Revoked, or leaves, when your page changes its data. The dialog stays open while `revoking` or `deleting` is set, closes when it ends with no error or the data shows the change, and shows `revokeError` or `deleteError` in a danger `Alert` so the person can try again. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -91,24 +91,31 @@ The block takes its tokens through props and emits every action; it fetches noth
 | `now`         | `Date`                         | The moment Status and the expiry hint count from; left out, the real time.                                                                                                                                                                                                            |
 | `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                                                                                                                                        |
 | `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                                       |
+| `revoking`    | `boolean`                      | The revoke request is in flight: the dialog stays open and Revoke token spins; when it ends with no `revokeError`, the dialog closes.                                                                                                                                                 |
+| `revokeError` | `string`                       | Why the revoke was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
 | `deleting`    | `boolean`                      | The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes.                                                                                                                                                 |
 | `deleteError` | `string`                       | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
 | `labels`      | `PersonalTokensLabels`         | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key.                                                                                                                                                                                                     |
 
-| Event     | Payload                                                            | When                                                                       |
-| --------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `refresh` | `(event)`                                                          | Refresh.                                                                   |
-| `retry`   | `(event)`                                                          | Try again in the error alert.                                              |
-| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                            |
-| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row already reads Revoked.            |
-| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row stays until your page removes it. |
+| Event     | Payload                                                            | When                                                                           |
+| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `refresh` | `(event)`                                                          | Refresh.                                                                       |
+| `retry`   | `(event)`                                                          | Try again in the error alert.                                                  |
+| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                                |
+| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row reads Revoked when your page says so. |
+| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row stays until your page removes it.     |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
-  import { createPersonalToken, deletePersonalToken, usePersonalTokens } from '@/api'
+  import {
+    createPersonalToken,
+    deletePersonalToken,
+    revokePersonalToken,
+    usePersonalTokens
+  } from '@/api'
   import AccountPersonalTokens, {
     type PersonalTokensCreateValues,
     type PersonalTokensSecret,
@@ -125,6 +132,20 @@ To go live, render the block from a page that owns the requests and pass what th
     secret.value = await createPersonalToken(values)
     creating.value = false
     refresh()
+  }
+
+  const revoking = ref(false)
+  const revokeError = ref('')
+  const onRevoke = async (_event: Event, token: PersonalTokensToken) => {
+    revoking.value = true
+    revokeError.value = ''
+    try {
+      await revokePersonalToken(token.id)
+      await refresh()
+    } catch {
+      revokeError.value = 'Could not revoke the token. Try again.'
+    }
+    revoking.value = false
   }
 
   const deleting = ref(false)
@@ -150,11 +171,14 @@ To go live, render the block from a page that owns the requests and pass what th
     :error="error ? loadError : ''"
     :creating="creating"
     :now="new Date()"
-    @refresh="refresh"
-    @retry="refresh"
+    :revoking="revoking"
+    :revoke-error="revokeError"
     :deleting="deleting"
     :delete-error="deleteError"
+    @refresh="refresh"
+    @retry="refresh"
     @create="create"
+    @revoke="onRevoke"
     @delete="onDelete"
   />
 </template>
@@ -180,7 +204,7 @@ Then delete `sample.ts`; the page never imports it.
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `personal-tokens-copy.ts`; pass `labels` with any key (`{ createToken: 'Criar token pessoal' }`) to replace it.
-- **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
+- **Title:** `Personal Tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
 - **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`

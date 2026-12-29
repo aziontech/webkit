@@ -3,7 +3,7 @@
   "name": "AccountPersonalTokens",
   "title": "Blocks/Account/AccountPersonalTokens",
   "surface": "app",
-  "summary": "The Personal tokens page of the account settings. A person creates a credential for a script or the CLI, copies its secret the one time it shows, and revokes the ones that leaked or are no longer needed. Use it for secrets shown once; for values shown again use `edit/edit-variables`.",
+  "summary": "The Personal Tokens page of the account settings. A person creates a credential for a script or the CLI, copies its secret the one time it shows, and revokes the ones that leaked or are no longer needed. Use it for secrets shown once; for values shown again use `edit/edit-variables`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -45,7 +45,7 @@
   "files": [
     "sample.ts",
     "personal-tokens-copy.ts",
-    "parts/delete-token-dialog.vue",
+    "parts/confirm-token-dialog.vue",
     "parts/create-token-drawer.vue",
     "parts/secret-once.vue",
     "parts/token-secret-dialog.vue",

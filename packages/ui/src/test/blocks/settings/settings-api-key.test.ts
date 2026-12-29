@@ -12,6 +12,7 @@ import Saving from '../../../../blocks/settings/settings-api-key/variants/saving
 import Testing from '../../../../blocks/settings/settings-api-key/variants/testing.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { expectDeleteWaits } from '../../delete-waits'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
   render(SettingsApiKey, {
@@ -249,11 +250,27 @@ describe('settings/settings-api-key', () => {
     const [event, provider] = view.emitted<unknown[]>('remove')![0]
     expect(event).toBeInstanceOf(MouseEvent)
     expect(provider).toBe('github')
-    await waitFor(() => expect(openPanel()).toBeNull())
+    expect(openPanel()).not.toBeNull()
     await view.rerender({ groups, savedKeys: [] })
+    await waitFor(() => expect(openPanel()).toBeNull())
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Add key for GitHub')
     )
+  })
+
+  it('keeps the key until the server confirms the remove, and shows why it was refused', async () => {
+    const view = render(SettingsApiKey, { props: { groups, savedKeys: [githubKey] } })
+    await expectDeleteWaits({
+      view,
+      event: 'remove',
+      ask: async () => {
+        const menu = await openMenu(view.container, 'GitHub')
+        await userEvent.click(within(menu).getByRole('menuitem', { name: 'Remove key' }))
+      },
+      confirm: 'Remove key',
+      listed: () => row(view.container, 'github').textContent!.includes('••••3f9a'),
+      removed: { savedKeys: [] }
+    })
   })
 
   it('supports custom heading and description for specific integrations', () => {

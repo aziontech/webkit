@@ -16,29 +16,27 @@
     type DeploymentSettingsSetting
   } from '../blocks/account-deployment-settings.vue'
   import { deploymentDefaults, deploymentServices, deploymentSettings } from '../lib/account'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
   import { account } from '../lib/store'
 
   type SettingChange = Parameters<typeof applySettingAction>[2]
 
   const saving = ref(false)
-  const pending = ref(false)
   const { loading, run } = useMockRequest(600)
 
   const apply = (type: SettingChange, setting: DeploymentSettingsSetting) => {
-    pending.value = true
-    setTimeout(() => {
-      const done = applySettingAction(
-        deploymentSettings.value,
-        deploymentServices.value,
-        type,
-        setting
-      )
-      deploymentSettings.value = done.settings
-      deploymentServices.value = done.services
-      pending.value = false
-    }, 700)
+    const done = applySettingAction(
+      deploymentSettings.value,
+      deploymentServices.value,
+      type,
+      setting
+    )
+    deploymentSettings.value = done.settings
+    deploymentServices.value = done.services
   }
+
+  const { loading: pending, run: runChange } = useMockSave()
+  const { loading: deleting, run: runDelete } = useMockSave()
 
   const onSave = (_event: MouseEvent | KeyboardEvent, values: DeploymentSettingsDefaultsValues) => {
     const { applyToExisting, ...defaults } = values
@@ -91,13 +89,14 @@
     :loading="loading"
     :saving="saving"
     :pending="pending"
+    :deleting="deleting"
     @save="onSave"
     @bind="onBind"
     @refresh="run()"
     @retry="run()"
-    @create="(_event, setting) => apply('create', setting)"
-    @update="(_event, setting) => apply('update', setting)"
-    @clone="(_event, payload) => apply('clone', payload.copy)"
-    @delete="(_event, setting) => apply('delete', setting)"
+    @create="(_event, setting) => runChange(() => apply('create', setting))"
+    @update="(_event, setting) => runChange(() => apply('update', setting))"
+    @clone="(_event, payload) => runChange(() => apply('clone', payload.copy))"
+    @delete="(_event, setting) => runDelete(() => apply('delete', setting))"
   />
 </template>

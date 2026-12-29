@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import PageHeader from '@aziontech/ui/page-header'
@@ -128,10 +129,14 @@
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
-    /** The app is carrying out the last create, edit, clone or delete; its toast waits for it. */
+    /** The app is carrying out the last create, edit or clone; its toast waits for it. */
     pending?: boolean
-    /** Why the last create, edit, clone or delete failed, shown in a danger toast with Try again. */
+    /** Why the last create, edit or clone failed, shown in a danger toast with Try again. */
     actionError?: string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes and a toast names the setting. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** The address of a service's page; without it the service name is plain text. */
     serviceHref?: (service: DeploymentSettingsService) => string
     /** Copy that replaces the English defaults, key by key. */
@@ -150,6 +155,8 @@
     error: '',
     pending: false,
     actionError: '',
+    deleting: false,
+    deleteError: '',
     serviceHref: undefined,
     labels: () => ({})
   })
@@ -295,15 +302,18 @@
     else emit('delete', event, action.setting)
   }
 
-  const { deleteOpen, deleteDescription, commitDraft, remove, onAction } = useSettingActions({
-    settings: settingList,
-    author: () => props.currentUser,
-    copy,
-    pending: () => props.pending,
-    error: () => props.actionError,
-    send: sendAction,
-    edit: (setting) => drawerEl.value?.openEdit(setting)
-  })
+  const { deleteOpen, deleteDescription, deleteFailure, commitDraft, remove, onAction } =
+    useSettingActions({
+      settings: settingList,
+      author: () => props.currentUser,
+      copy,
+      pending: () => props.pending,
+      error: () => props.actionError,
+      deleting: () => props.deleting,
+      deleteError: () => props.deleteError,
+      send: sendAction,
+      edit: (setting) => drawerEl.value?.openEdit(setting)
+    })
 </script>
 
 <template>
@@ -424,7 +434,18 @@
       :description="deleteDescription"
       :confirm-label="copy.delete"
       size="small"
+      :loading="deleting"
       @confirm="remove"
-    />
+    >
+      <template
+        v-if="deleteFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="deleteFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

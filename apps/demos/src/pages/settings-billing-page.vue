@@ -25,7 +25,7 @@
   import { billing, type BillingRecords, freeSubscription } from '../lib/account'
   import { useDemoState } from '../lib/demo-state'
   import { pdfHref } from '../lib/download'
-  import { useMockRequest } from '../lib/mock-request'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
 
   const { state, clear } = useDemoState()
   const { loading: requesting, run } = useMockRequest(600)
@@ -98,20 +98,18 @@
       if (state.value === 'error') clear()
     })
 
-  const methodPending = ref(false)
-  const changeMethods = (next: (list: BillingPaymentMethod[]) => BillingPaymentMethod[]) => {
-    methodPending.value = true
-    setTimeout(() => {
-      change({ methods: next(methods.value) })
-      methodPending.value = false
-    }, 600)
-  }
+  const { loading: methodPending, run: runDefault } = useMockSave(600)
+  const { loading: deleting, run: runDelete } = useMockSave()
 
   const onSetDefault = (_event: Event, picked: BillingPaymentMethod) =>
-    changeMethods((list) => list.map((method) => ({ ...method, default: method.id === picked.id })))
+    runDefault(() =>
+      change({
+        methods: methods.value.map((method) => ({ ...method, default: method.id === picked.id }))
+      })
+    )
 
   const onRemove = (_event: Event, removed: BillingPaymentMethod) =>
-    changeMethods((list) => list.filter((method) => method.id !== removed.id))
+    runDelete(() => change({ methods: methods.value.filter((method) => method.id !== removed.id) }))
 
   const onPlanSelect = (_event: MouseEvent, plan: ChangePlanDrawerPlan) => {
     if (plan.action === 'upgrade') chosenPlan.value = plan.name
@@ -192,6 +190,7 @@
     :loading="loading"
     :error="error"
     :pending="methodPending"
+    :deleting="deleting"
     :saving="saving"
     @refresh="onRefresh"
     @retry="onRefresh"

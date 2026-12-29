@@ -40,8 +40,10 @@
     saving?: boolean
     /** Why the save failed, shown in the error toast with Try again; the edits are kept. */
     saveError?: string
-    /** The account deletion is in flight; the dialog closes when it ends. */
+    /** The account deletion is in flight: Delete account spins; when it ends with no `deleteError`, the dialog closes. */
     deleting?: boolean
+    /** Why the deletion was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FormCopy>
     /** The Country choices; left out, every ISO 3166 country named in the page locale. */
@@ -57,6 +59,7 @@
     saving: false,
     saveError: '',
     deleting: false,
+    deleteError: '',
     labels: () => ({}),
     countries: undefined,
     sourceControls: undefined
@@ -113,6 +116,7 @@
   })
 
   const deleteOpen = ref(false)
+  const deleteFailure = ref('')
   const savedName = computed(() => baseline.value.accountName)
   const openDelete = () => {
     deleteOpen.value = true
@@ -121,12 +125,13 @@
     if (props.deleting) return
     emit('delete', event)
   }
-  watch(
-    () => props.deleting,
-    (now, before) => {
-      if (before && !now) deleteOpen.value = false
-    }
-  )
+  watch(deleteOpen, (isOpen) => {
+    if (isOpen) deleteFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
+    deleteFailure.value = busy || !deleteOpen.value ? '' : message
+    if (wasBusy && !busy && !message) deleteOpen.value = false
+  })
 
   const discard = () => {
     restore()
@@ -346,6 +351,14 @@
     >
       <div class="flex flex-col gap-(--spacing-md)">
         <Alert
+          v-if="deleteFailure"
+          key="delete-error"
+          severity="danger"
+          :label="deleteFailure"
+        />
+        <Alert
+          v-else
+          key="delete-warning"
           severity="warning"
           :label="copy.deleteWarning"
         />

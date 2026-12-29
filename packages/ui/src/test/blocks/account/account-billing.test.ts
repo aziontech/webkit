@@ -19,6 +19,7 @@ import NoMatch from '../../../../blocks/account/account-billing/variants/no-matc
 import PaymentMethods from '../../../../blocks/account/account-billing/variants/payment-methods.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { ptBR } from '../../../locales/pt-BR'
+import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
 
 const renderPage = (options: { props?: Record<string, unknown> } = {}) =>
@@ -173,36 +174,29 @@ describe('account/account-billing', () => {
     expect(visaRow().textContent).toContain('Default')
   })
 
-  it('removes a card only after confirmation, and toasts a failure with Try again', async () => {
+  it('keeps a card until the server confirms the removal, and shows why it was refused', async () => {
+    const success = vi.spyOn(toast, 'success')
     const view = render(AccountBilling, {
       props: { tab: 'payment-methods', paymentMethods: samplePaymentMethods }
     })
-    expect(view.container.textContent).toContain('John Smith')
-    await fireEvent.click(
-      view.getByRole('button', { name: /Actions for American Express •••• 9008/ })
-    )
-    const option = await waitFor(() => view.getByRole('menuitem', { name: 'Remove' }))
-    await fireEvent.click(option)
-    const confirm = await waitFor(() => {
-      expect(dialog()?.textContent).toContain('Remove payment method')
-      return dialog() as HTMLElement
+    await expectDeleteWaits({
+      view,
+      event: 'remove',
+      ask: async () => {
+        await fireEvent.click(
+          view.getByRole('button', { name: /Actions for American Express •••• 9008/ })
+        )
+        await fireEvent.click(await view.findByRole('menuitem', { name: 'Remove' }))
+      },
+      confirm: 'Remove',
+      listed: () => view.container.textContent!.includes('John Smith'),
+      removed: { paymentMethods: samplePaymentMethods.filter((method) => method.id !== 'pm-3') }
     })
-    expect(view.container.textContent).toContain('John Smith')
-    await fireEvent.click(buttonByText('Remove', confirm))
     expect(view.emitted<unknown[]>('remove')?.[0]?.[1]).toMatchObject({ id: 'pm-3' })
-    expect(view.container.textContent).toContain('John Smith')
-    await view.rerender({ tab: 'payment-methods', pending: true })
-    await view.rerender({
-      tab: 'payment-methods',
-      pending: false,
-      actionError: 'The card is on an open invoice.'
-    })
-    await waitFor(() =>
-      expect(document.body.textContent).toContain('The card is on an open invoice.')
-    )
-    expect(document.body.textContent).not.toContain('removed.')
-    await fireEvent.click(buttonByText('Try again'))
-    expect(view.emitted<unknown[]>('remove')).toHaveLength(2)
+    expect(success.mock.calls.map(([title]) => title)).toEqual([
+      'American Express •••• 9008 removed.'
+    ])
+    success.mockRestore()
   })
 
   it("shows amounts, statuses and cycles in the reader's language, and downloads only a given PDF", async () => {

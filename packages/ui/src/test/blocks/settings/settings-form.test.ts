@@ -126,6 +126,12 @@ describe('settings/settings-form · Profile', () => {
     expect(view.emitted('delete')).toHaveLength(1)
     await view.rerender({ deleting: true })
     expect(view.queryByRole('alertdialog')).toBeTruthy()
+    await view.rerender({ deleting: false, deleteError: 'Transfer your projects first.' })
+    await waitFor(() =>
+      expect(view.getByRole('alertdialog').textContent).toContain('Transfer your projects first.')
+    )
+    await view.rerender({ deleting: true, deleteError: '' })
+    expect(view.getByRole('alertdialog').textContent).not.toContain('Transfer your projects first.')
     await view.rerender({ deleting: false })
     await waitFor(() => expect(view.queryByRole('alertdialog')).toBeNull())
   })

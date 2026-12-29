@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -49,8 +50,10 @@
     users?: EditTeamUser[]
     /** The save is in flight: the form locks and Save spins. */
     saving?: boolean
-    /** The delete is in flight: Delete team spins; the dialog closes when it ends. */
+    /** The delete is in flight: Delete team spins; when it ends with no `deleteError`, the dialog closes. */
     deleting?: boolean
+    /** Why the delete was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TeamPermissionsCopy>
   }
@@ -60,6 +63,7 @@
     users: () => [],
     saving: false,
     deleting: false,
+    deleteError: '',
     labels: () => ({})
   })
 
@@ -112,12 +116,17 @@
   const guard = useLeaveGuard(() => dirty.value, { enabled: () => !submitting.value })
 
   const deleteOpen = ref(false)
+  const deleteFailure = ref('')
   const deleting = computed(() => props.deleting)
   const deleteTeam = () => {
     if (!deleting.value) emit('delete')
   }
-  watch(deleting, (now, before) => {
-    if (before && !now) deleteOpen.value = false
+  watch(deleteOpen, (isOpen) => {
+    if (isOpen) deleteFailure.value = ''
+  })
+  watch([deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
+    deleteFailure.value = busy || !deleteOpen.value ? '' : message
+    if (wasBusy && !busy && !message) deleteOpen.value = false
   })
 
   const submit = () => {
@@ -360,7 +369,17 @@
       :loading="deleting"
       size="small"
       @confirm="deleteTeam"
-    />
+    >
+      <template
+        v-if="deleteFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="deleteFailure"
+        />
+      </template>
+    </ConfirmDialog>
     <TeamLeaveDialog :guard="guard" />
   </div>
 </template>

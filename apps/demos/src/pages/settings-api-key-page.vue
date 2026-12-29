@@ -8,6 +8,7 @@
     type SettingsApiKeyStatus
   } from '../blocks/settings-api-key.vue'
   import { providerKeys } from '../lib/account'
+  import { useMockSave } from '../lib/mock-request'
 
   const route = useRoute()
   const queryProvider = () => (typeof route.query.provider === 'string' ? route.query.provider : '')
@@ -47,9 +48,12 @@
 
   const onTest = (_event: MouseEvent | KeyboardEvent, provider: string) => runTest(provider)
 
-  const onRemove = (_event: MouseEvent, provider: string) => {
-    providerKeys.value = providerKeys.value.filter((entry) => entry.provider !== provider)
-  }
+  const { loading: deleting, run: runDelete } = useMockSave()
+
+  const onRemove = (_event: MouseEvent, provider: string) =>
+    runDelete(() => {
+      providerKeys.value = providerKeys.value.filter((entry) => entry.provider !== provider)
+    })
 </script>
 
 <template>
@@ -59,6 +63,7 @@
     :groups="sampleGroups"
     :saved-keys="providerKeys"
     :loading="saving"
+    :deleting="deleting"
     @save="onSave"
     @test="onTest"
     @remove="onRemove"

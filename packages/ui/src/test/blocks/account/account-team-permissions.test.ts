@@ -401,6 +401,17 @@ describe('account/account-team-permissions parts are props in, events out (A7-R6
     expect(document.body.textContent).not.toMatch(/updated\.|deleted\./)
   })
 
+  it('EditTeam keeps the dialog while the delete runs, and shows why it was refused', async () => {
+    const view = render(EditTeamPage, { props: { team: sampleEditedTeam } })
+    await expectDeleteWaits({
+      view,
+      ask: async () => userEvent.click(view.getByRole('button', { name: 'Delete team' })),
+      confirm: 'Delete team',
+      listed: () => !view.container.textContent!.includes('Team not found'),
+      removed: { team: undefined }
+    })
+  })
+
   it('CreateTeam emits the values instead of announcing a team it never created', async () => {
     const view = render(CreateTeamPage)
     await userEvent.type(view.getByLabelText(/^Name/), 'Support')
