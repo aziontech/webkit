@@ -29,11 +29,13 @@
     "preview": "variants/preview.vue"
   },
   "files": [
+    "lib/firewall-rules-copy.ts",
     "lib/rule-builder-copy.ts",
     "sample.ts",
     "lib/rule-behavior-data.ts",
     "lib/rule-catalog.ts",
     "lib/rule-form.ts",
+    "parts/rule-behavior-field.vue",
     "parts/rule-behaviors.vue",
     "parts/rule-criteria.vue",
     "parts/rule-general.vue",
@@ -47,7 +49,7 @@
     },
     {
       "name": "SinglePhase",
-      "summary": "Use for a product with one phase, such as a firewall: pass one entry in `phases`.",
+      "summary": "Use for a firewall: pass an empty `phases` and `FIREWALL_RULE_SOURCES` in `sources`, and only the lists change.",
       "file": "variants/single-phase.vue",
       "visual": true
     },

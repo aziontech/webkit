@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { useRuleEditing } from '../../../../blocks/view/view-rule-list/composables/use-rule-editing'
 import type { RuleSeed } from '../../../../blocks/view/view-rule-list/lib/rule-builder'
+import { RULE_LIST_COPY } from '../../../../blocks/view/view-rule-list/lib/rule-list-copy'
 import RuleBuilderDrawer from '../../../../blocks/view/view-rule-list/parts/rule-builder-drawer.vue'
 import {
   sampleApplicationRules,
@@ -13,6 +14,7 @@ import {
   sampleRuleDetails
 } from '../../../../blocks/view/view-rule-list/sample'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
+import Firewall from '../../../../blocks/view/view-rule-list/variants/firewall.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import NoStatus from '../../../../blocks/view/view-rule-list/variants/no-status.vue'
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
@@ -260,6 +262,40 @@ describe('view/view-rule-list block', () => {
     expect(calls[0][0]).toBeInstanceOf(MouseEvent)
     expect(calls[0][1]).toBeUndefined()
     expect(calls[1][1]).toBe('request')
+    expect(view.getByText('No rules yet')).toBeTruthy()
+  })
+
+  it('lists the rules of a firewall in one table that never names a phase', async () => {
+    const view = render(Firewall)
+    expect(requestNames(view.container as HTMLElement)).toEqual(
+      sampleFirewallRules.map((rule) => rule.name)
+    )
+    expect(view.getByRole('table', { name: 'Firewall rules, in the order they run' })).toBeTruthy()
+    expect(view.queryByRole('heading', { level: 2 })).toBeNull()
+    expect(view.container.innerHTML).not.toMatch(/phase/i)
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('moves a firewall rule, says so with no phase and reviews it', async () => {
+    const view = render(Firewall)
+    const field = view.getByRole('textbox', {
+      name: 'Position of Check bots. Type a number from 1 to 5 to move it.'
+    })
+    await fireEvent.update(field, '1')
+    await fireEvent.keyDown(field, { key: 'Enter' })
+    expect(requestNames(view.container as HTMLElement)[0]).toBe('Check bots')
+    await waitFor(() => expect(announced()).toContain('Check bots moved to position 1 of 5.'))
+    await fireEvent.click(view.getByRole('button', { name: /^Review changes/ }))
+    const dialog = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    expect(dialog.textContent).toMatch(/Check bots\s*moves from position 3 to 1\./)
+    expect(dialog.textContent).not.toMatch(/phase/i)
+  })
+
+  it('lets labels replace the firewall copy', () => {
+    const view = render(RulesList, {
+      props: { subject: 'firewall', rules: [], labels: { phaseEmptyTitle: () => 'Nenhuma regra' } }
+    })
+    expect(view.getByText('Nenhuma regra')).toBeTruthy()
   })
 
   it('moves a rule to the position typed in its Order cell and keeps focus in the field', async () => {
@@ -392,8 +428,14 @@ describe('view/view-rule-list block', () => {
       phase: 'request',
       criteria: [
         [
-          { id: 1, variable: '${uri}', operator: 'starts-with', argument: '/admin' },
-          { id: 2, variable: '${request_method}', operator: 'is-equal', argument: 'POST' }
+          { id: 1, join: null, variable: '${uri}', operator: 'starts-with', argument: '/admin' },
+          {
+            id: 2,
+            join: 'or',
+            variable: '${request_method}',
+            operator: 'is-equal',
+            argument: 'POST'
+          }
         ]
       ],
       behaviors: [{ id: 3, type: 'deny' }],
@@ -404,7 +446,7 @@ describe('view/view-rule-list block', () => {
       {
         conditions: [
           { join: null, variable: '${uri}', operator: 'starts-with', argument: '/admin' },
-          { join: 'and', variable: '${request_method}', operator: 'is-equal', argument: 'POST' }
+          { join: 'or', variable: '${request_method}', operator: 'is-equal', argument: 'POST' }
         ]
       }
     ])
@@ -715,7 +757,7 @@ describe('view/view-rule-list block', () => {
     expect(edited.getByText(/This version is read-only/)).toBeTruthy()
     edited.unmount()
     const empty = render(RulesList, { props: { readonly: true, subject: 'firewall', rules: [] } })
-    expect(empty.getByText('No request rules in this version')).toBeTruthy()
+    expect(empty.getByText('No rules in this version')).toBeTruthy()
     expect(empty.queryByRole('button', { name: 'Add rule' })).toBeNull()
   })
 })
@@ -815,7 +857,7 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
   })
 
   it('focuses the missing variable, not the filled name (A9-B07-6)', async () => {
-    const condition = { join: null, variable: '', operator: 'starts-with' as const, argument: '/' }
+    const condition = { join: null, variable: '', operator: 'starts-with', argument: '/' }
     render(RuleBuilderDrawer, {
       props: {
         ...ruleBuilderDrawerProps,
@@ -915,6 +957,27 @@ describe('view/view-rule-list rule behaviors (A9-B07-7, A9-B07-8)', () => {
     await fireEvent.click(within(document.body).getByRole('button', { name: /^Save/ }))
     const [[, form]] = view.emitted<[Event, { behaviors: { type: string }[] }]>('apply')!
     expect(form.behaviors.map((behavior) => behavior.type)).toEqual(['bypass-cache', 'custom-step'])
+  })
+
+  it('joins the condition groups by and, and keeps the or of a condition', async () => {
+    const view = render(RuleBuilderDrawer, {
+      props: {
+        ...ruleBuilderDrawerProps,
+        open: true,
+        seed: { ...seedWith('request', 'deliver'), ...sampleRuleDetails['re-docs'] }
+      }
+    })
+    const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    expect(within(drawer).getByTestId('attribute-editor__connector').textContent).toBe('and')
+    expect(within(drawer).getByRole('button', { name: 'or, change combinator' })).toBeTruthy()
+    expect(within(drawer).getByRole('button', { name: 'Add AND group' })).toBeTruthy()
+    expect(RULE_LIST_COPY.criteriaHint).toContain('every group must match')
+    await fireEvent.click(within(drawer).getByRole('button', { name: /^Save/ }))
+    const [[, form]] = view.emitted<[Event, { criteria: { join: string | null }[][] }]>('apply')!
+    expect(form.criteria.map((group) => group.map(({ join }) => join))).toEqual([
+      [null, 'or'],
+      [null]
+    ])
   })
 
   it('drops the argument when the operator takes none', async () => {

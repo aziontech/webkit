@@ -1,7 +1,16 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
-import type { RuleBuilderPhase, RuleBuilderSources } from '../edit-rule-builder.vue'
+import type {
+  RuleBuilderBehavior,
+  RuleBuilderBehaviorDefinition,
+  RuleBuilderBehaviorField,
+  RuleBuilderPhase,
+  RuleBuilderSources,
+  RuleBuilderVariable
+} from '../edit-rule-builder.vue'
 import {
+  type ArgumentInput,
+  type BehaviorArgument,
   catalog,
   LIST_OPERATORS,
   OPERATORS,
@@ -9,9 +18,7 @@ import {
   phaseVariables,
   variables
 } from './rule-behavior-data'
-import type { RuleBuilderCopy, RuleBuilderTextKey } from './rule-builder-copy'
-
-const byValue = Object.fromEntries(catalog.map((behavior) => [behavior.value, behavior]))
+import type { RuleBuilderCopy } from './rule-builder-copy'
 
 export const phaseOptions = (copy: RuleBuilderCopy): RuleBuilderPhase[] =>
   PHASES.map(({ value, labelKey, descriptionKey }) => ({
@@ -19,7 +26,7 @@ export const phaseOptions = (copy: RuleBuilderCopy): RuleBuilderPhase[] =>
     label: copy[labelKey],
     description: copy[descriptionKey]
   }))
-export const operatorOptions = (copy: RuleBuilderCopy): SelectOptionItem[] =>
+const operatorOptions = (copy: RuleBuilderCopy): SelectOptionItem[] =>
   OPERATORS.map(({ value, labelKey }) => ({ value, label: copy[labelKey] }))
 export const operatorLabel = (copy: RuleBuilderCopy, value: string) => {
   const operator = OPERATORS.find((o) => o.value === value)
@@ -28,45 +35,62 @@ export const operatorLabel = (copy: RuleBuilderCopy, value: string) => {
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
 export const takesNetworkList = (operator: string) => LIST_OPERATORS.includes(operator)
-export const behaviorLabel = (copy: RuleBuilderCopy, value: string) => {
-  const behavior = byValue[value]
-  return behavior ? copy[behavior.labelKey] : ''
+const ENDS = ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302']
+
+const fieldsFrom = (
+  copy: RuleBuilderCopy,
+  argument: BehaviorArgument | null
+): RuleBuilderBehaviorField[] => {
+  if (!argument) return []
+  const parts: (ArgumentInput & { source?: string })[] =
+    argument.kind === 'group' ? argument.fields : [argument]
+  return parts.map((part) => ({
+    field: part.field,
+    label: copy[part.labelKey],
+    placeholder: copy[part.placeholderKey],
+    source: part.source
+  }))
 }
-export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
-export const behaviorArgumentText = (copy: RuleBuilderCopy, value: string) => {
-  const argument = behaviorArgument(value)
-  if (!argument) return null
-  if (argument.kind === 'select') {
-    return {
-      kind: argument.kind,
-      field: argument.field,
-      source: argument.source,
-      label: copy[argument.labelKey],
-      placeholder: copy[argument.placeholderKey]
-    }
-  }
-  const resolve = (part: {
-    field: string
-    placeholderKey: RuleBuilderTextKey
-    labelKey: RuleBuilderTextKey
-  }) => ({ field: part.field, label: copy[part.labelKey], placeholder: copy[part.placeholderKey] })
-  if (argument.kind === 'group')
-    return { kind: argument.kind, fields: argument.fields.map(resolve) }
-  return { kind: argument.kind, ...resolve(argument) }
-}
-export const behaviorsFor = (copy: RuleBuilderCopy, phase: string) =>
-  catalog
-    .filter((behavior) => behavior.phases.includes(phase))
-    .map(({ value, labelKey }) => ({ value, label: copy[labelKey] }))
-export const behaviorAllowedIn = (value: string, phase: string) =>
-  Boolean(byValue[value]?.phases.includes(phase))
-export const isTerminalBehavior = (value: string | undefined) =>
-  ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value ?? '')
+
+const applicationBehaviors = (copy: RuleBuilderCopy): RuleBuilderBehaviorDefinition[] =>
+  catalog.map(({ value, labelKey, phases, argument }) => ({
+    value,
+    label: copy[labelKey],
+    phases,
+    ends: ENDS.includes(value),
+    fields: fieldsFrom(copy, argument)
+  }))
+
 export const behaviorArgumentNote = (copy: RuleBuilderCopy, source: string, phase: string) =>
   source === 'policies' && phase === 'response' ? copy.responsePoliciesNote : ''
-export type RuleCatalog = ReturnType<typeof createCatalog>
 
-export const createCatalog = (read: () => RuleBuilderSources) => {
+const criteriaCatalog = (read: () => RuleBuilderSources, copy: () => RuleBuilderCopy) => {
+  const variablesFor = (phase: string) =>
+    [
+      ...(read().variables ?? variables),
+      ...((read().phaseVariables ?? phaseVariables)[phase] ?? [])
+    ]
+      .map((variable) => ({ value: typeof variable === 'string' ? variable : variable.value }))
+      .sort((a, b) => a.value.localeCompare(b.value))
+  const networkListOptions = () => read().networkLists ?? []
+
+  const variableOf = (value: string): RuleBuilderVariable | undefined =>
+    (read().variables ?? []).find(
+      (variable): variable is RuleBuilderVariable =>
+        typeof variable !== 'string' && variable.value === value
+    )
+  const operatorsFor = (variable: string) => {
+    const taken = variableOf(variable)?.operators
+    return operatorOptions(copy()).filter(({ value }) => !taken || taken.includes(value))
+  }
+  const argumentOptions = (variable: string, operator: string) => {
+    if (takesNetworkList(operator)) return networkListOptions()
+    return takesArgument(operator) ? variableOf(variable)?.options : undefined
+  }
+  return { variablesFor, operatorsFor, argumentOptions }
+}
+
+const behaviorCatalog = (read: () => RuleBuilderSources, copy: () => RuleBuilderCopy) => {
   const offers = (source: string) =>
     source === 'policies' ? Boolean(read().policies) : Boolean(read().options?.[source])
   const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
@@ -77,13 +101,56 @@ export const createCatalog = (read: () => RuleBuilderSources) => {
     }
     return read().options?.[source] ?? []
   }
-  const variablesFor = (phase: string) =>
-    [
-      ...(read().variables ?? variables),
-      ...((read().phaseVariables ?? phaseVariables)[phase] ?? [])
-    ]
-      .sort((a, b) => a.localeCompare(b))
-      .map((value) => ({ value }))
-  const networkListOptions = () => read().networkLists ?? []
-  return { offers, behaviorOptions, variablesFor, networkListOptions }
+  const behaviors = () => read().behaviors ?? applicationBehaviors(copy())
+  const behaviorOf = (value: string) => behaviors().find((behavior) => behavior.value === value)
+  const behaviorsFor = (phase: string) =>
+    behaviors().filter(({ phases }) => !phases || phases.includes(phase))
+  const allowedIn = (value: string, phase: string) =>
+    behaviorsFor(phase).some((behavior) => behavior.value === value)
+  const isShown = ({ when }: RuleBuilderBehaviorField, behavior: RuleBuilderBehavior) =>
+    !when || behavior[when.field] === when.value
+  const fieldsOf = (behavior: RuleBuilderBehavior) =>
+    (behaviorOf(behavior.type)?.fields ?? []).filter((field) => isShown(field, behavior))
+  const hiddenFieldsOf = (behavior: RuleBuilderBehavior) =>
+    (behaviorOf(behavior.type)?.fields ?? [])
+      .filter((field) => !isShown(field, behavior))
+      .map(({ field }) => field)
+  const fieldOptions = (field: RuleBuilderBehaviorField, phase: string) =>
+    field.source ? behaviorOptions(field.source, phase) : field.options
+  const startOf = (type: string): RuleBuilderBehavior => ({
+    type,
+    ...Object.fromEntries(
+      (behaviorOf(type)?.fields ?? [])
+        .filter(({ initial }) => initial !== undefined)
+        .map(({ field, initial }) => [field, initial ?? ''])
+    )
+  })
+  const firstBehavior = (phase: string) => {
+    const offered = behaviorsFor(phase)
+    const first = offered.find(({ value }) => value === 'deliver') ?? offered[0]
+    return startOf(first?.value ?? '')
+  }
+  const labelOf = (value: string) => behaviorOf(value)?.label ?? ''
+  const endsRule = (value: string | undefined) => Boolean(value && behaviorOf(value)?.ends)
+
+  return {
+    offers,
+    behaviorOptions,
+    behaviorsFor,
+    allowedIn,
+    fieldsOf,
+    hiddenFieldsOf,
+    fieldOptions,
+    startOf,
+    firstBehavior,
+    labelOf,
+    endsRule
+  }
 }
+
+export const createCatalog = (read: () => RuleBuilderSources, copy: () => RuleBuilderCopy) => ({
+  ...criteriaCatalog(read, copy),
+  ...behaviorCatalog(read, copy)
+})
+
+export type RuleCatalog = ReturnType<typeof createCatalog>

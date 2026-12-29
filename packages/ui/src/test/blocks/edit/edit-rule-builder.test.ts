@@ -5,7 +5,13 @@ import { userEvent } from 'vitest/browser'
 import EditRuleBuilder, {
   type RuleBuilderRule
 } from '../../../../blocks/edit/edit-rule-builder/edit-rule-builder.vue'
-import { sampleRule, sampleRuleSources } from '../../../../blocks/edit/edit-rule-builder/sample'
+import { FIREWALL_RULE_SOURCES } from '../../../../blocks/edit/edit-rule-builder/lib/firewall-rules-copy'
+import { RULE_BUILDER_COPY } from '../../../../blocks/edit/edit-rule-builder/lib/rule-builder-copy'
+import {
+  sampleFirewallRule,
+  sampleRule,
+  sampleRuleSources
+} from '../../../../blocks/edit/edit-rule-builder/sample'
 import RuleBuilderComposed from '../../../../blocks/edit/edit-rule-builder/variants/composed.vue'
 import RuleBuilderReadonly from '../../../../blocks/edit/edit-rule-builder/variants/readonly.vue'
 import RuleBuilderSaveError from '../../../../blocks/edit/edit-rule-builder/variants/save-error.vue'
@@ -324,6 +330,25 @@ describe('edit-rule-builder criteria checks', () => {
   })
 })
 
+describe('edit-rule-builder condition groups', () => {
+  it('joins the groups by and, keeps the joins of each condition and says every group must match', async () => {
+    const view = render(EditRuleBuilder, { props: { rule: sampleRule, open: true } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    const panel = dialog() as HTMLElement
+    const criteria = within(panel).getByRole('list', { name: 'Criteria' })
+    expect(within(criteria).getByTestId('attribute-editor__connector').textContent).toBe('and')
+    expect(within(criteria).getByRole('button', { name: 'or, change combinator' })).toBeTruthy()
+    expect(buttonIn(panel, 'Add AND group')).toBeTruthy()
+    expect(RULE_BUILDER_COPY.criteriaHint).toContain('every group must match')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    const [[, values]] = view.emitted('submit') as [[Event, RuleBuilderRule]]
+    expect(values.criteria.map((group) => group.map(({ join }) => join))).toEqual([
+      [null, 'or'],
+      [null]
+    ])
+  })
+})
+
 describe('edit-rule-builder account lists', () => {
   const cachePolicy = (panel: HTMLElement) =>
     within(panel).getByRole('combobox', { name: 'Cache policy' })
@@ -372,10 +397,62 @@ describe('edit-rule-builder account lists', () => {
     expect(panel.textContent).toContain('Static Assets')
   })
 
-  it('SinglePhase: states the phase and names the network list', async () => {
+  it('SinglePhase: a firewall has no phase and names the network list', async () => {
     render(RuleBuilderSinglePhase)
     const panel = await opened()
-    expect(within(panel).getByTestId('edit-rule-builder__phase').textContent).toContain('Firewall')
+    expect(within(panel).queryByTestId('edit-rule-builder__phase')).toBeNull()
+    expect(panel.textContent).not.toContain('Phase')
     expect(panel.textContent).toContain('blocked-countries')
+  })
+
+  it('offers a firewall its own behaviors, variables and comparisons', async () => {
+    render(EditRuleBuilder, { props: { open: true, phases: [], sources: FIREWALL_RULE_SOURCES } })
+    const panel = await opened()
+    await userEvent.click(within(panel).getByRole('combobox', { name: 'Behavior' }))
+    const offered = within(document.body)
+      .getAllByRole('option')
+      .map((option) => option.textContent?.trim())
+    expect(offered).toEqual([
+      'Deny (403 Forbidden)',
+      'Drop (Close Without Response)',
+      'Set Rate Limit',
+      'Set WAF',
+      'Run Function',
+      'Set Custom Response'
+    ])
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(within(panel).getByRole('combobox', { name: 'Variable' }))
+    await userEvent.click(await within(document.body).findByRole('option', { name: '${network}' }))
+    await waitFor(() => expect(panel.textContent).toContain('is in network list'))
+    expect(within(document.body).queryByRole('option', { name: '${uri}' })).toBeNull()
+  })
+
+  it('sends a rate limit per minute with no burst size, and checks its numbers', async () => {
+    const rule: RuleBuilderRule = {
+      ...sampleFirewallRule,
+      behaviors: [
+        {
+          type: 'set-rate-limit',
+          period: 'minute',
+          limitBy: 'client_ip',
+          averageRateLimit: 'many',
+          maximumBurstSize: '10'
+        }
+      ]
+    }
+    const view = render(EditRuleBuilder, {
+      props: { rule, open: true, phases: [], sources: FIREWALL_RULE_SOURCES }
+    })
+    const panel = await opened()
+    expect(within(panel).queryByLabelText(/Maximum burst size/)).toBeNull()
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    expect(view.emitted('submit')).toBeUndefined()
+    const rate = panel.querySelector<HTMLInputElement>('input[aria-label="Average rate limit"]')!
+    await fireEvent.update(rate, '30')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    const [[, values]] = view.emitted('submit') as [[Event, RuleBuilderRule]]
+    expect(values.behaviors).toEqual([
+      { type: 'set-rate-limit', period: 'minute', limitBy: 'client_ip', averageRateLimit: '30' }
+    ])
   })
 })

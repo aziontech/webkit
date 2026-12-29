@@ -31,9 +31,9 @@ export const RULE_BUILDER_COPY = {
 
   criteriaLabel: 'Criteria',
   criteriaHint:
-    'The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough. A variable reads a request value, for example ${uri}.',
+    'The conditions that decide whether the rule runs. Each condition joins the one before it with “and” or “or”, and every group must match. A variable reads a request value, for example ${uri}.',
   addCondition: 'Add condition',
-  addOrGroup: 'Add OR group',
+  addAndGroup: 'Add AND group',
   removeCondition: 'Remove condition',
   variableColumn: 'Variable',
   operatorColumn: 'Operator',
@@ -45,6 +45,8 @@ export const RULE_BUILDER_COPY = {
   networkListLabel: 'Network list',
   networkListPlaceholder: 'Select a network list',
   networkListRequired: 'Select the network list to compare with.',
+  valuePlaceholder: 'Select a value',
+  valueRequired: 'Select the value to compare with.',
 
   operatorIsEqual: 'is equal',
   operatorIsNotEqual: 'is not equal',

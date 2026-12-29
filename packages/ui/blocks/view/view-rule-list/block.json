@@ -58,6 +58,7 @@
     "parts/rule-list-leave-dialog.vue",
     "parts/rule-list-save-bar.vue",
     "parts/rule-move-cell.vue",
+    "parts/rule-phase-body.vue",
     "parts/rule-phase-table.vue",
     "parts/rule-review-dialog.vue",
     "parts/rule-phases-card.vue",
@@ -66,8 +67,9 @@
   "variants": [
     {
       "name": "Firewall",
-      "summary": "Use for a firewall: set `subject=\"firewall\"`. One phase, and no locked rule.",
+      "summary": "Use for a firewall: set `subject=\"firewall\"`. One list with no phases, and no locked rule.",
       "file": "variants/firewall.vue",
+      "visual": true,
       "products": ["Firewall"]
     },
     {

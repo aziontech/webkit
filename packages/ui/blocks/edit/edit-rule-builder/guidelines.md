@@ -1,11 +1,11 @@
 # EditRuleBuilder
 
-A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
+A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, and every group must match), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
 
 ## When to use
 
 - A resource runs an ordered list of rules, each made of conditions and actions (request and response rules, firewall rules, routing).
-- Conditions combine with And inside a group and Or across groups, and the order of behaviors matters.
+- Conditions combine with And and Or inside a group, every group must match, and the order of behaviors matters.
 - The rule is edited from a list inside the resource, so the drawer opens as `Add rule` or `Edit rule` and keeps the list in view behind it.
 
 ## When not to use
@@ -27,15 +27,17 @@ A `SettingsGroup` with a hint, holding two `Field`s with large `Input`s: Name, w
 
 ### C. Phase — `SettingsGroup`, `Card`, `RadioGroup`, `FieldDescription` (optional)
 
-The `phases` prop as choice cards (an application's Request and Response by default): a flush `Card` holding a `RadioGroup` with `variant="card"`, each option with a title and a one-line description. When editing, the phase is locked and a `FieldDescription` explains why. A product with one phase (a firewall) passes one, and the card states it as text instead of a choice.
+The `phases` prop as choice cards (an application's Request and Response by default): a flush `Card` holding a `RadioGroup` with `variant="card"`, each option with a title and a one-line description. When editing, the phase is locked and a `FieldDescription` explains why. A product with one phase passes one, and the card states it as text instead of a choice. A product with none (a firewall) passes an empty list, and the section is gone.
 
 ### D. Criteria — `SettingsGroup`, `AttributeEditor` (grouped), `Combobox`, `Select`, `Input` (required)
 
-An `AttributeEditor` in grouped mode (`v-model:groups`), large, named "Criteria": with `join-key="join"`, as the Azion Rules Engine builds criteria: the first condition reads "if", every condition after it joins the one before by its own `join` (`and` or `or`, `null` on the first condition of a group, the API's `conditional`), switched on its connector, groups are joined by "or", and the editor draws the labels, an And and an Or button under each group that add a condition with that join, Add OR group at the end, Remove condition per row, the limits (10 conditions per group, 5 groups), focus after add and remove, and the polite "Item n added" and "Item n removed" announcements. Its cells are replaced through `cell-<key>` slots: the variable is a `Combobox` of the variables of the chosen phase that also takes a typed one, the operator a `Select`, and the argument an `Input` that turns into a disabled "No argument" field for exists and does not exist, and into a network-list `Select` (from `sources.networkLists`) for is in network list and is not in network list. `min-items="1"` keeps one condition. A missing variable shows "Enter the variable to compare." under it, only after Save, through the editor's `errors`, and a network-list condition with no list picked shows "Select the network list to compare with.". Changing the operator keeps the argument between text comparisons and clears it when the kind of argument changes. `reorderable` lets conditions and whole OR groups move by their grip, with Move up and Move down, or with Alt+Arrow Up and Alt+Arrow Down inside a row; the editor announces each move. Conditions are evaluated in the order shown, so the cheapest or most selective one goes first.
+An `AttributeEditor` in grouped mode (`v-model:groups`), large, named "Criteria": with `join-key="join"`, as the Azion Rules Engine builds criteria: the first condition reads "if", every condition after it joins the one before by its own `join` (`and` or `or`, `null` on the first condition of a group, the API's `conditional`), switched on its connector, groups are joined by "and", so a request must match every group, and the editor draws the labels, an And and an Or button under each group that add a condition with that join, Add AND group at the end, Remove condition per row, the limits (10 conditions per group, 5 groups), focus after add and remove, and the polite "Item n added" and "Item n removed" announcements. Its cells are replaced through `cell-<key>` slots: the variable is a `Combobox` of the variables of the chosen phase that also takes a typed one, the operator a `Select`, and the argument an `Input` that turns into a disabled "No argument" field for exists and does not exist, and into a network-list `Select` (from `sources.networkLists`) for is in network list and is not in network list. `min-items="1"` keeps one condition. A missing variable shows "Enter the variable to compare." under it, only after Save, through the editor's `errors`, and a network-list condition with no list picked shows "Select the network list to compare with.". Changing the operator keeps the argument between text comparisons and clears it when the kind of argument changes. `reorderable` lets conditions and whole groups move by their grip, with Move up and Move down, or with Alt+Arrow Up and Alt+Arrow Down inside a row; the editor announces each move. Inside a group `and` is read before `or`: a rule that needs A or B, and also C, puts A or B in one group and C in a second one.
 
 ### E. Behaviors — `SettingsGroup`, `Card`, `AttributeEditor`, `Select`, `Input`, `FieldDescription` (required)
 
 A Then list run top to bottom, drawn by a second `AttributeEditor` in list mode (`v-model:items`, large, `reorderable`, `limit` 10, `min-items` 1) named "Behaviors" with Behavior and Argument columns. The `cell-type` slot is a behavior `Select` with its own search `Input`, listing only behaviors valid in the chosen phase; the `cell-argument` slot is the `Input`, `Select` or group of `Input`s that the behavior takes (a disabled "No argument" field when it takes none), with a `FieldDescription` where the argument needs one. The editor owns the grip, Move up and Move down, Alt+Arrow keys, Remove behavior, the limit text, focus and announcements; Add behavior is disabled while the last behavior ends the rule, and the `info` slot says so ("Deliver ends the rule. Nothing after it runs.").
+
+A behavior with more than one field (Set Rate Limit, Set WAF) keeps the first in the row and shows the others, each with its label, under it (the `row-details` slot of `AttributeEditor`, two to a row where they fit); a field shows only when another field asks for it: Maximum burst size goes away on requests per minute.
 
 ### F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
 
@@ -57,23 +59,25 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the rules and the option lists the variants pass. The account's lists (policies, cache policies, services, network lists) come from `sources`; one left out shows an empty select, never a sample, and a value the rule already holds is kept.
 
-| Prop           | Type                      | What it does                                                                                                                                                                                                                                     |
-| -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `rule`         | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule.                                                                                                                                      |
-| `loading`      | `boolean`                 | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes.                                                                                                                                      |
-| `error`        | `string`                  | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries.                                                                                                                                           |
-| `defaultOpen`  | `boolean`                 | The drawer starts open when `v-model:open` is not bound.                                                                                                                                                                                         |
-| `v-model:open` | `boolean`                 | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger.                                                                                                                                                  |
-| `phases`       | `RuleBuilderPhase[]`      | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. `value` is `request` or `response`: it picks the behaviors and variables the phase offers. Left out, Request and Response.                            |
-| `sources`      | `RuleBuilderSources`      | The option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. An account list left out is empty; the variables left out are the ones of the Rules Engine. |
-| `readonly`     | `boolean`                 | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close.                                                                                                                                              |
-| `trigger`      | `boolean`                 | Renders the Add rule or Edit rule trigger (default `true`).                                                                                                                                                                                      |
-| `labels`       | `RuleBuilderLabels`       | Copy that replaces the English defaults, key by key.                                                                                                                                                                                             |
+| Prop           | Type                      | What it does                                                                                                                                                                                                                                                                                                                                           |
+| -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rule`         | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule.                                                                                                                                                                                                                                            |
+| `loading`      | `boolean`                 | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes.                                                                                                                                                                                                                                            |
+| `error`        | `string`                  | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries.                                                                                                                                                                                                                                                 |
+| `defaultOpen`  | `boolean`                 | The drawer starts open when `v-model:open` is not bound.                                                                                                                                                                                                                                                                                               |
+| `v-model:open` | `boolean`                 | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger.                                                                                                                                                                                                                                                        |
+| `phases`       | `RuleBuilderPhase[]`      | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. `value` is `request` or `response`: it picks the behaviors and variables the phase offers. Left out, Request and Response.                                                                                                                                  |
+| `sources`      | `RuleBuilderSources`      | What the resource offers: `behaviors`, `variables` (each with the operators and values it takes), and the option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. An account list left out is empty; the variables left out are the ones of the Rules Engine. |
+| `readonly`     | `boolean`                 | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close.                                                                                                                                                                                                                                                    |
+| `trigger`      | `boolean`                 | Renders the Add rule or Edit rule trigger (default `true`).                                                                                                                                                                                                                                                                                            |
+| `labels`       | `RuleBuilderLabels`       | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                                                                                   |
 
 | Event    | Payload           | When                                                                             |
 | -------- | ----------------- | -------------------------------------------------------------------------------- |
 | `submit` | `(event, values)` | Save passed validation; `values` is the whole rule, without internal ids.        |
 | `delete` | `(event, rule)`   | Delete rule on an edited rule; the page confirms, deletes and closes the drawer. |
+
+For a firewall, only the data changes: `:phases="[]"` and `:sources="{ ...FIREWALL_RULE_SOURCES, networkLists, options }"`, where `options` holds the account's `wafs` and `function-instances`.
 
 To go live, render the block from a page that owns the save request:
 
@@ -102,7 +106,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 ## Do
 
 - Show the Name error only after a failed Save, never on first render, and move focus to the first field in error.
-- Read the logic aloud in the layout: each condition's and or or inside a group, or between groups, then the behaviors in order.
+- Read the logic aloud in the layout: each condition's and or or inside a group, and between groups, then the behaviors in order.
 - Make every argument field follow what was picked before it, so the user never types a value the operator or behavior cannot take.
 - Offer both drag and buttons to reorder behaviors and criteria; the buttons are the keyboard path.
 - Filter variables and behaviors by phase, and lock the phase on an existing rule.
@@ -111,7 +115,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 ## Don't
 
 - Don't drop Cancel from the drawer footer or put it after Save; every create and edit drawer has Cancel first and the primary action last.
-- Don't nest groups inside groups; one level of Or over And is the whole model.
+- Don't nest groups inside groups; groups joined by And, each with its own And and Or, are the whole model.
 - Don't draw criteria rows by hand; `AttributeEditor` grouped mode owns their labels, errors, limits and announcements.
 - Don't let the user switch an existing rule's phase; tell them to create a rule in the other phase.
 - Don't open the drawer in a medium size; condition rows need three columns side by side.
@@ -124,7 +128,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 - **Drawer title and trigger:** `Add rule` for a new rule, `Edit rule` for an existing one.
 - **Section hints:** one sentence saying what the section decides, e.g. "The conditions that decide whether the rule runs."
 - **Logic labels:** single words, e.g. "and", "or", "Then".
-- **Add buttons:** verb first, e.g. "Add condition", "Add OR group", "Add behavior".
+- **Add buttons:** verb first, e.g. "Add condition", "Add AND group", "Add behavior".
 - **Errors:** "Name is required.", "Enter the variable to compare."
 - **Reorder controls:** the editor names them with the row number ("Move item 2 up", "Remove behavior 2", "Reorder group 1").
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
@@ -142,10 +146,10 @@ With no `loading` set during the `submit` handler the block treats the save as d
 ## States
 
 - Default: `rule` left out; Add rule with an empty Name, the Request phase, one empty condition and one empty behavior, Active on.
-- Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, one URI condition and two behaviors.
+- Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, two groups (one URI or the other, and the GET method) and two behaviors.
 - SaveError: `error` set; the danger `Alert` with the reason sits at the top of the drawer over the kept form, and Save retries. An `error` already set when the drawer mounts open shows at once; one left from an earlier save does not show when the drawer opens again.
 - Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
-- SinglePhase: `phases` with one entry (a firewall); the Phase card states it as text, and a condition on a network list picks one of the account's lists.
+- SinglePhase: a firewall rule. `phases` is empty, so no Phase section shows, and `FIREWALL_RULE_SOURCES` of `lib/firewall-rules-copy.ts` gives the behaviors and variables of a firewall: a condition on `${network}` picks one of the account's network lists, and Set Rate Limit and Set WAF show their fields.
 - In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
 
 ## Related

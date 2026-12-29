@@ -10,7 +10,6 @@
   import { RULE_BUILDER_COPY, type RuleBuilderCopy } from '../lib/rule-builder-copy'
   import {
     operatorLabel,
-    operatorOptions,
     type RuleCatalog,
     takesArgument,
     takesNetworkList
@@ -33,11 +32,20 @@
   const criteria = defineModel<Condition[][]>('criteria', { required: true })
 
   const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
-  const operators = computed(() => operatorOptions(copy.value))
   const columns = computed(() => criteriaColumns(copy.value))
   const variablesForPhase = computed(() => props.catalog.variablesFor(props.phase))
-  const networkListLabel = (value: unknown) =>
-    props.catalog.networkListOptions().find((option) => option.value === value)?.label ?? ''
+  const optionsOf = (item: Condition) => props.catalog.argumentOptions(item.variable, item.operator)
+  const optionLabelIn = (item: Condition, value: unknown) =>
+    optionsOf(item)?.find((option) => option.value === value)?.label ?? ''
+  const setVariable = (item: Condition, variable: string, update: (value: unknown) => void) => {
+    const hadOptions = Boolean(optionsOf(item))
+    const operators = props.catalog.operatorsFor(variable)
+    if (!operators.some(({ value }) => value === item.operator)) {
+      item.operator = String(operators[0]?.value ?? item.operator)
+    }
+    if (hadOptions || props.catalog.argumentOptions(variable, item.operator)) item.argument = ''
+    update(variable)
+  }
   const setOperator = (item: Condition, operator: string, update: (value: unknown) => void) => {
     if (clearsArgument(item.operator, operator)) item.argument = ''
     update(operator)
@@ -62,11 +70,11 @@
       reorderable
       size="large"
       :add-button-label="copy.addCondition"
-      :add-group-label="copy.addOrGroup"
+      :add-group-label="copy.addAndGroup"
       :remove-button-label="copy.removeCondition"
       :aria-label="copy.criteriaLabel"
     >
-      <template #cell-variable="{ value, update, invalid }">
+      <template #cell-variable="{ item, value, update, invalid }">
         <div class="contents">
           <Combobox
             :model-value="value"
@@ -77,13 +85,13 @@
             required
             :invalid="invalid"
             :disabled="disabled"
-            @update:model-value="update"
+            @update:model-value="(next) => setVariable(item, String(next ?? ''), update)"
           />
         </div>
       </template>
       <template #cell-operator="{ item, value, update }">
         <Select
-          :options="operators"
+          :options="catalog.operatorsFor(item.variable)"
           :model-value="value"
           size="large"
           class="w-full"
@@ -97,20 +105,26 @@
       </template>
       <template #cell-argument="{ item, value, update, invalid }">
         <Select
-          v-if="takesNetworkList(item.operator)"
-          key="network-list"
-          :options="catalog.networkListOptions()"
+          v-if="optionsOf(item)"
+          key="choice"
+          :options="optionsOf(item)"
           :model-value="value"
           size="large"
           class="w-full"
-          :placeholder="copy.networkListPlaceholder"
+          :placeholder="
+            takesNetworkList(item.operator) ? copy.networkListPlaceholder : copy.valuePlaceholder
+          "
           required
           :invalid="invalid"
           :disabled="disabled"
-          :display-value="networkListLabel"
+          :display-value="(value) => optionLabelIn(item, value)"
           @update:model-value="update"
         >
-          <Select.Trigger :aria-label="copy.networkListLabel" />
+          <Select.Trigger
+            :aria-label="
+              takesNetworkList(item.operator) ? copy.networkListLabel : copy.argumentColumn
+            "
+          />
           <Select.Content />
         </Select>
         <Input

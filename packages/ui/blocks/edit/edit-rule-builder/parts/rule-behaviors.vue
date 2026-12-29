@@ -1,23 +1,19 @@
 <script setup lang="ts">
   import AttributeEditor from '@aziontech/ui/attribute-editor'
   import Card from '@aziontech/ui/card'
+  import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { computed, reactive } from 'vue'
 
+  import type { RuleBuilderBehaviorField } from '../edit-rule-builder.vue'
   import type { RuleBehavior } from '../lib/rule-behavior-data'
   import { RULE_BUILDER_COPY, type RuleBuilderCopy } from '../lib/rule-builder-copy'
-  import {
-    behaviorArgumentNote,
-    behaviorArgumentText,
-    behaviorLabel,
-    behaviorsFor,
-    isTerminalBehavior,
-    type RuleCatalog
-  } from '../lib/rule-catalog'
-  import { behaviorColumns } from '../lib/rule-form'
+  import { behaviorArgumentNote, type RuleCatalog } from '../lib/rule-catalog'
+  import { behaviorColumns, fieldInvalid } from '../lib/rule-form'
+  import RuleBehaviorField from './rule-behavior-field.vue'
 
   const props = withDefaults(
     defineProps<{
@@ -36,7 +32,7 @@
 
   const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
   const columns = computed(() => behaviorColumns(copy.value))
-  const behaviorsForPhase = computed(() => behaviorsFor(copy.value, props.phase))
+  const behaviorsForPhase = computed(() => props.catalog.behaviorsFor(props.phase))
   const behaviorQuery = reactive<Record<string, string>>({})
   const behaviorMatches = (id: string) => {
     const query = (behaviorQuery[id] ?? '').trim().toLowerCase()
@@ -46,18 +42,19 @@
   const onBehaviorPanel = (id: string, isOpen: boolean) => {
     if (!isOpen) behaviorQuery[id] = ''
   }
-  const optionsFor = (source: string) => props.catalog.behaviorOptions(source, props.phase)
-  const optionLabelIn = (source: string, value: unknown) =>
-    optionsFor(source).find((option) => option.value === value)?.label ?? ''
+  const optionsFor = (field: RuleBuilderBehaviorField) =>
+    props.catalog.fieldOptions(field, props.phase)
+  const noteFor = (item: RuleBehavior) =>
+    behaviorArgumentNote(copy.value, props.catalog.fieldsOf(item)[0]?.source ?? '', props.phase)
   const setBehaviorType = (index: number, type: string) => {
     const current = behaviors.value[index]
     if (!current || current.type === type) return
-    behaviors.value[index] = { type, id: current.id }
+    behaviors.value[index] = { ...props.catalog.startOf(type), id: current.id }
   }
-  const argumentMissing = (behavior: RuleBehavior, field: string) =>
-    props.submitted && !String(behavior[field] ?? '').trim()
+  const invalidIn = (behavior: RuleBehavior, field: RuleBuilderBehaviorField) =>
+    props.submitted && fieldInvalid(field, behavior[field.field])
   const lastBehaviorEnds = computed(() =>
-    isTerminalBehavior(behaviors.value[behaviors.value.length - 1]?.type)
+    props.catalog.endsRule(behaviors.value[behaviors.value.length - 1]?.type)
   )
 </script>
 
@@ -97,7 +94,7 @@
                   size="large"
                   class="w-full"
                   :disabled="disabled"
-                  :display-value="(value) => behaviorLabel(copy, String(value))"
+                  :display-value="(value) => catalog.labelOf(String(value))"
                   @update:model-value="setBehaviorType(index, $event)"
                   @update:open="onBehaviorPanel(item.id, $event)"
                 >
@@ -136,77 +133,56 @@
                 </Select>
               </template>
               <template #cell-argument="{ item }">
-                <template
-                  v-for="argument in [behaviorArgumentText(copy, item.type)]"
+                <RuleBehaviorField
+                  v-if="catalog.fieldsOf(item)[0]"
                   :key="item.type"
+                  v-model="item[catalog.fieldsOf(item)[0]!.field]"
+                  :field="catalog.fieldsOf(item)[0]!"
+                  :options="optionsFor(catalog.fieldsOf(item)[0]!)"
+                  :disabled="disabled"
+                  :invalid="invalidIn(item, catalog.fieldsOf(item)[0]!)"
+                />
+                <Input
+                  v-else
+                  key="no-argument"
+                  model-value=""
+                  size="large"
+                  class="w-full"
+                  :placeholder="copy.noArgument"
+                  disabled
+                />
+              </template>
+              <template #row-details="{ item, update }">
+                <div
+                  v-if="catalog.fieldsOf(item).length > 1 || noteFor(item)"
+                  class="grid min-w-0 grid-cols-1 gap-(--spacing-sm) @md/attribute-editor:grid-cols-2"
                 >
-                  <Input
-                    key="input-1"
-                    v-if="argument?.kind === 'text'"
-                    v-model="item[argument.field]"
-                    size="large"
-                    class="w-full"
-                    :aria-label="argument.label"
-                    :placeholder="argument.placeholder"
+                  <Field
+                    v-for="field in catalog.fieldsOf(item).slice(1)"
+                    :key="field.field"
                     :disabled="disabled"
-                    required
-                    :invalid="argumentMissing(item, argument.field)"
-                  />
-                  <div
-                    v-else-if="argument?.kind === 'select'"
-                    class="flex w-full flex-col gap-(--spacing-2xs)"
+                    :required="!field.optional"
+                    :invalid="invalidIn(item, field)"
                   >
-                    <Select
-                      :options="optionsFor(argument.source)"
-                      v-model="item[argument.field]"
-                      size="large"
-                      class="w-full"
+                    <Field.Label :for="`${item.id}-${field.field}`">{{ field.label }}</Field.Label>
+                    <RuleBehaviorField
+                      :id="`${item.id}-${field.field}`"
+                      :model-value="item[field.field]"
+                      :field="field"
+                      :options="optionsFor(field)"
                       :disabled="disabled"
-                      :placeholder="argument.placeholder"
-                      required
-                      :invalid="argumentMissing(item, argument.field)"
-                      :display-value="(value) => optionLabelIn(argument.source, value)"
-                    >
-                      <Select.Trigger :aria-label="argument.label" />
-                      <Select.Content />
-                    </Select>
-                    <FieldDescription v-if="behaviorArgumentNote(copy, argument.source, phase)">
-                      {{ behaviorArgumentNote(copy, argument.source, phase) }}
-                    </FieldDescription>
-                  </div>
-                  <div
-                    v-else-if="argument?.kind === 'group'"
-                    class="flex w-full flex-col gap-(--spacing-xs)"
-                  >
-                    <Input
-                      v-for="part in argument.fields"
-                      :key="part.field"
-                      v-model="item[part.field]"
-                      size="large"
-                      class="w-full"
-                      :aria-label="part.label"
-                      :placeholder="part.placeholder"
-                      :disabled="disabled"
-                      required
-                      :invalid="argumentMissing(item, part.field)"
+                      :invalid="invalidIn(item, field)"
+                      @update:model-value="(value) => update(field.field, value)"
                     />
-                  </div>
-                  <Input
-                    key="input-2"
-                    v-else
-                    model-value=""
-                    size="large"
-                    class="w-full"
-                    :placeholder="copy.noArgument"
-                    disabled
-                  />
-                </template>
+                  </Field>
+                  <FieldDescription v-if="noteFor(item)">{{ noteFor(item) }}</FieldDescription>
+                </div>
               </template>
               <template
                 v-if="lastBehaviorEnds"
                 #info
               >
-                {{ copy.endsRule(behaviorLabel(copy, behaviors.at(-1)?.type ?? '')) }}
+                {{ copy.endsRule(catalog.labelOf(behaviors.at(-1)?.type ?? '')) }}
               </template>
             </AttributeEditor>
           </div>

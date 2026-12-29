@@ -129,7 +129,7 @@ export const RULE_LIST_COPY = {
     'A rule’s phase is set when it is created. Create a rule in the other phase to run these behaviors there.',
   criteria: 'Criteria',
   criteriaHint:
-    'The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough.',
+    'The conditions that decide whether the rule runs. Each condition joins the one before it with “and” or “or”, and every group must match.',
   behaviors: 'Behaviors',
   behaviorsHint: 'What the rule does when its criteria are met, run top to bottom in this order.',
   status: 'Status',
@@ -144,7 +144,7 @@ export const RULE_LIST_COPY = {
   criteriaArgument: 'Argument',
   variablePlaceholder: '${uri}',
   addCondition: 'Add condition',
-  addOrGroup: 'Add OR group',
+  addAndGroup: 'Add AND group',
   removeCondition: 'Remove condition',
   noVariableMatch: 'No variable matches. Type the one you need.',
   noArgument: 'No argument',
@@ -175,3 +175,23 @@ export const RULE_LIST_COPY = {
 }
 
 export type RuleListCopy = typeof RULE_LIST_COPY
+
+export const FIREWALL_RULE_LIST_COPY: Partial<RuleListCopy> = {
+  listAriaLabel: 'Firewall rules',
+  phaseTitle: () => 'Rules',
+  phaseEmptyTitle: () => 'No rules yet',
+  phaseEmptyDescription: () => 'Add a rule to act on the requests this firewall sees.',
+  phaseEmptyReadonlyTitle: () => 'No rules in this version',
+  phaseEmptyReadonlyDescription: () => "This version runs no rule, and it can't change.",
+  noMatchTitle: () => 'No rule matches these filters',
+  lockAlone: 'There is no other rule to move it past.',
+  movedAnnouncement: (name, position, total) =>
+    `${name} moved to position ${position} of ${total}.`,
+  reviewDescriptionFirewall:
+    'Rules run top to bottom. Saving applies this order to every request the firewall handles.',
+  tableAriaLabel: () => 'Firewall rules, in the order they run',
+  positionLockedAriaLabel: (position, name, _phase, reason) =>
+    `Position ${position} of ${name}. ${reason}`,
+  positionAriaLabel: (name, _phase, first, last) =>
+    `Position of ${name}. Type a number from ${first} to ${last} to move it.`
+}

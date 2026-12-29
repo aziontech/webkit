@@ -39,6 +39,7 @@
 <template>
   <AttributeEditor
     v-model:groups="groups"
+    join-key="join"
     :definition="definition"
     :new-item="newCondition"
     :errors="errors"
@@ -48,7 +49,7 @@
     :disabled="submitting"
     size="large"
     :add-button-label="copy.addCondition"
-    :add-group-label="copy.addOrGroup"
+    :add-group-label="copy.addAndGroup"
     :remove-button-label="copy.removeCondition"
     :aria-label="copy.criteria"
   >
