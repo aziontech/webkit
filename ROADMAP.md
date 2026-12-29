@@ -1470,6 +1470,8 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 6 | The chat that stays open across console pages: pinned beside the page or below it, with its own size. A prototype waits for the owner's choices (A12-CHAT-2) | Rafael Umann, then an agent |
 | 7 | "Deactivate" on a user acts at once, and "Stop requiring MFA" asks but does not wait for the server. Decide whether both follow A11-DEL-1 | Rafael Umann, then an agent |
 | 8 | A legal reading of the accessibility statement, which is live with `legal@azion.com` and 10 business days (A11-WCAG-2) | Rafael Umann |
+| 9 | Read a whole value on touch where it is still cut: the fields of a FlowDiagram card and long table cells. Copying works; reading does not (A12-COPY-1) | An agent |
+| 10 | Two speed checks depend on how busy the machine is: the restyle count of the table scroll and "Command with 1k composed items", which goes over its budget on the base too. Make the first independent of load and set a new budget for the second | An agent |
 
 ## How to keep it current
 
