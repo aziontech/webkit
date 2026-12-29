@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
@@ -82,16 +82,14 @@
         </SummaryFact>
 
         <SummaryFact :label="copy.serviceId">
-          <span class="min-w-0 text-body-sm tabular-nums text-(--text-default)"
-            ><bdi>{{ service.id }}</bdi></span
-          >
-          <CopyButton
-            variant="outline"
-            :value="service.id"
-            :aria-label="copy.copyServiceId"
-            class="shrink-0"
-            size="small"
-          />
+          <span class="flex min-w-0 text-body-sm tabular-nums text-(--text-default)">
+            <CopyText
+              :value="service.id"
+              :aria-label="copy.copyServiceId"
+              size="small"
+              :bordered="false"
+            />
+          </span>
         </SummaryFact>
 
         <SummaryFact :label="copy.created">

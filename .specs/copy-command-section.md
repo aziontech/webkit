@@ -3,18 +3,18 @@ name: copy-command-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: c3cfb77cd52bd547d1826a477bc8e4417e052d80d00bfee6f95220e6385e6da4
+checksum: cb766aae34f6c1b453fb52cd2d1a7a37b8043ed67215ac4978af7e157bb27a2e
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # CopyCommandSection — Component Spec
 
 ## Purpose
 
-A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command; both wrap between words (`npm create azion@latest` breaks at its spaces, never inside a token), and only a single token wider than the whole field breaks inside it.
+A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block. With `shell` a decorative `$` prompt leads the command, which keeps one line and scrolls sideways when it does not fit, with the copy button still at the end (the `CopyTextValue` part of CopyText). A prompt (`shell` off) is prose: it wraps between words, so the reader sees every word they copy.
 
 ## When to use
 
@@ -30,6 +30,7 @@ A command or agent prompt with a copy button, under hero or section copy ("npm c
 ## Related
 
 - `CopyButton`: the part.
+- `CopyText`: a value to copy inside a page, a card or a form; the command uses its one-line scroller.
 - `CliTerminalSection`: a full terminal session.
 
 ## Best practices
@@ -89,8 +90,8 @@ _none_
 ## Accessibility (WCAG 2.2 AA)
 
 - The read-only block is a group named "Command" or "Prompt"; the copy button is named "Copy command" or "Copy prompt".
-- The `$` is decorative (`aria-hidden`). The text is a plain paragraph inside the group, not a field, so it takes no focus; it can still be selected.
-- Keyboard: `Tab` reaches the copy button only.
+- The `$` is decorative (`aria-hidden`). The text is not a field; it can be selected.
+- Keyboard: `Tab` reaches the copy button; a command longer than its line is a tab stop before it, a `group` named by the command, that the arrow keys scroll.
 
 ## Internationalization
 
@@ -112,7 +113,7 @@ _none_
 ## Responsive
 
 - Fills its column up to `--container-md`; a command is fixed at that width from large, a prompt keeps the width of its column and grows in height.
-- Touch: the copy button is large; the text is not a field, so it takes no focus and stays at its code size on a phone, wrapping instead of being cut.
+- Touch: the copy button is large; the text is not a field, so it stays at its code size on a phone: a command scrolls under the finger, a prompt wraps.
 
 ## Performance
 

@@ -14,6 +14,7 @@ import Split from '../../../../examples/key-value-list/split.vue'
 import WithHint from '../../../../examples/key-value-list/with-hint.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import CopyButton from '../../action/copy-button/copy-button.vue'
+import CopyText from '../copy-text/copy-text.vue'
 import { useKeyValueListContext } from './composables/use-key-value-list-context'
 import KeyValueList, {
   type KeyValueListColumns,
@@ -428,7 +429,7 @@ describe('KeyValueList', () => {
       const [status, duration] = itemsOf(view)
       expect(status!.getBoundingClientRect().top).toBe(duration!.getBoundingClientRect().top)
 
-      for (const label of ['Service', 'Resource', 'Storage', 'Domain']) {
+      for (const label of ['Service', 'Resource', 'Storage']) {
         const fact = factOf(view, label)
         for (const part of fact.querySelectorAll('dd *')) {
           if (part.closest('[data-slot="touch-target"], .sr-only')) continue
@@ -448,17 +449,59 @@ describe('KeyValueList', () => {
       expect(resource.top).toBeGreaterThan(service.bottom)
     })
 
-    it('keeps the glyph on the first line and the copy button beside a wrapped name', () => {
+    it('keeps the glyph on the first line of a wrapped name', () => {
       const view = render(LongValues, { container: boxOf(324) })
-      const domain = factOf(view, 'Domain')
-      const label = domain.querySelector('a [dir="auto"]')!
+      const service = factOf(view, 'Service')
+      const label = service.querySelector('a [dir="auto"]')!
       const first = lineOf(label)
-      const glyph = domain.querySelector('i.az-globe')!.getBoundingClientRect()
-      const copy = domain.querySelector('[data-slot="copy-button"]')!.getBoundingClientRect()
+      const glyph = service.querySelector('i.az-server')!.getBoundingClientRect()
       expect(label.getBoundingClientRect().height).toBeGreaterThan(first.height * 1.5)
       expect(Math.abs(glyph.top + glyph.height / 2 - first.top - first.height / 2)).toBeLessThan(3)
-      expect(copy.left).toBeGreaterThan(glyph.right)
-      expect(copy.top).toBeLessThan(first.bottom)
+    })
+
+    it.each(['ltr', 'rtl'])(
+      'keeps a copyable name on one line that scrolls under a still, centred copy button (%s)',
+      async (dir) => {
+        const box = boxOf(324)
+        box.dir = dir
+        const view = render(LongValues, { container: box })
+        const domain = factOf(view, 'Domain')
+        const label = domain.querySelector('a [dir="auto"]')!
+        const scroller = view
+          .getAllByTestId('table-cell-link__text')
+          .find((el) => el.contains(label))!
+        const copy = domain.querySelector('[data-slot="copy-button"]')!
+        const middle = (el: Element) => {
+          const rect = el.getBoundingClientRect()
+          return rect.top + rect.height / 2
+        }
+        await waitFor(() => expect(scroller.hasAttribute('data-overflow-end')).toBe(true))
+        expect(lineOf(label).height).toBeGreaterThan(label.getBoundingClientRect().height * 0.6)
+        expect(Math.abs(middle(copy) - middle(label))).toBeLessThanOrEqual(1)
+        expect(scroller.scrollHeight).toBeLessThanOrEqual(scroller.clientHeight + 1)
+        expect(scroller.hasAttribute('tabindex')).toBe(false)
+        const before = copy.getBoundingClientRect().left
+        scroller.scrollLeft = scroller.scrollWidth
+        await waitFor(() => expect(scroller.hasAttribute('data-overflow-end')).toBe(false))
+        expect(copy.getBoundingClientRect().left).toBe(before)
+      }
+    )
+
+    it('makes boxed values stacked in one list share both edges', () => {
+      const view = render(
+        {
+          components: { KeyValueList, KeyValueListItem, CopyText },
+          template: `
+            <KeyValueList :columns="1" aria-label="Provider">
+              <KeyValueListItem label="URL"><CopyText value="https://sso.example.com/saml/acme-store-production/acs" /></KeyValueListItem>
+              <KeyValueListItem label="ID"><CopyText value="acme" /></KeyValueListItem>
+            </KeyValueList>`
+        },
+        { container: boxOf(324) }
+      )
+      const [url, id] = view.getAllByTestId('copy-text').map((el) => el.getBoundingClientRect())
+      expect([url!.left, url!.width]).toEqual([id!.left, id!.width])
+      expect(url!.width).toBe(324)
     })
 
     it('keeps a copy button beside a plain value that wraps', () => {

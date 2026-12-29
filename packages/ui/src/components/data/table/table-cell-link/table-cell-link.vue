@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { type Component, computed, getCurrentInstance, useAttrs } from 'vue'
+  import { type Component, computed, getCurrentInstance, ref, useAttrs } from 'vue'
 
+  import { useScrollEdges } from '../../../../composables/use-scroll-edges'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { safeHref } from '../../../../utils/safe-href'
@@ -31,7 +32,7 @@
     destination?: string
     /** Glyph class drawn before the name, muted (the provider or resource type: `az az-git-branch`, `az az-workloads`). */
     icon?: string
-    /** Adds a copy button right after the name and its count. */
+    /** Adds a copy button right after the name and its count. In a fact (`<dd>`) the name then keeps one line and scrolls sideways when it does not fit. */
     copyable?: boolean
     /** Text the copy button copies; defaults to `label`. */
     copyValue?: string
@@ -117,16 +118,36 @@
     emit('click', event)
   }
 
+  const textEl = ref<HTMLElement | null>(null)
+  const { start, end, measure } = useScrollEdges(() =>
+    props.copyable && textEl.value?.closest('dd') ? textEl.value : null
+  )
+  const scrolls = computed<boolean>(() => start.value > 0 || end.value > 0)
+
+  const TEXT_CLASS =
+    'flex min-w-0 shrink flex-col items-start ' +
+    'data-[copyable]:in-[dd]:-m-(--spacing-2xs) data-[copyable]:in-[dd]:p-(--spacing-2xs) ' +
+    'pointer-coarse:data-[copyable]:in-[dd]:-my-(--spacing-sm) pointer-coarse:data-[copyable]:in-[dd]:py-(--spacing-sm) ' +
+    'data-[copyable]:in-[dd]:overflow-x-auto data-[copyable]:in-[dd]:overflow-y-hidden data-[copyable]:in-[dd]:overscroll-x-contain ' +
+    'data-[copyable]:in-[dd]:[scrollbar-width:none] data-[copyable]:in-[dd]:[&::-webkit-scrollbar]:hidden'
+
+  const FADE_CLASS =
+    'focus-ring-inset [--table-cell-link-fade-start:0%] [--table-cell-link-fade-end:0%] ' +
+    'data-[overflow-start]:[--table-cell-link-fade-start:var(--spacing-lg)] data-[overflow-end]:[--table-cell-link-fade-end:var(--spacing-lg)] ' +
+    'not-focus-visible:not-has-focus-visible:mask-[linear-gradient(to_right,transparent,black_var(--table-cell-link-fade-start),black_calc(100%-var(--table-cell-link-fade-end)),transparent)] ' +
+    'rtl:not-focus-visible:not-has-focus-visible:mask-[linear-gradient(to_left,transparent,black_var(--table-cell-link-fade-start),black_calc(100%-var(--table-cell-link-fade-end)),transparent)]'
+
   const LINK_CLASS =
     'group/link relative inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-button) text-start text-body-sm text-(--text-default) no-underline outline-none ' +
     'data-[link]:cursor-pointer ' +
     'focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-canvas) ' +
-    'in-[dd]:block'
+    'not-data-[copyable]:in-[dd]:block'
 
   const LABEL_CLASS =
     'truncate underline-offset-2 data-[link]:group-hover/link:underline ' +
     'data-[wrap]:line-clamp-2 data-[wrap]:whitespace-normal data-[wrap]:break-words ' +
-    'in-[dd]:inline! in-[dd]:whitespace-normal in-[dd]:wrap-anywhere'
+    'data-[copyable]:in-[dd]:overflow-visible data-[copyable]:in-[dd]:whitespace-nowrap ' +
+    'not-data-[copyable]:in-[dd]:inline! not-data-[copyable]:in-[dd]:whitespace-normal not-data-[copyable]:in-[dd]:wrap-anywhere'
 </script>
 
 <template>
@@ -134,7 +155,8 @@
     data-slot="table-cell-link"
     v-bind="$attrs"
     :data-testid="testId"
-    class="flex max-w-full min-w-0 items-center gap-(--spacing-xs) in-[dd]:items-start"
+    :data-copyable="copyable || null"
+    class="flex max-w-full min-w-0 items-center gap-(--spacing-xs) not-data-[copyable]:in-[dd]:items-start"
   >
     <i
       v-if="icon"
@@ -144,18 +166,29 @@
       aria-hidden="true"
     />
     <div
+      ref="textEl"
+      :dir="copyable ? 'ltr' : undefined"
       :data-testid="`${testId}__text`"
-      class="flex min-w-0 shrink flex-col items-start"
+      :data-copyable="copyable || null"
+      :data-overflow-start="start > 0 || null"
+      :data-overflow-end="end > 0 || null"
+      :role="scrolls && !isLink ? 'group' : undefined"
+      :tabindex="scrolls && !isLink ? 0 : undefined"
+      :aria-label="scrolls && !isLink ? label : undefined"
+      :class="[TEXT_CLASS, scrolls && FADE_CLASS]"
+      @scroll.passive="measure"
     >
       <LazyTooltip
         :content="tooltip"
         :disabled="!isLink"
-        class="min-w-0 max-w-full shrink!"
+        :data-copyable="copyable || null"
+        class="min-w-0 max-w-full shrink! data-[copyable]:in-[dd]:max-w-none data-[copyable]:in-[dd]:shrink-0!"
       >
         <component
           :is="tag"
           v-bind="linkAttrs"
           :data-link="isLink || null"
+          :data-copyable="copyable || null"
           :aria-current="active ? 'true' : undefined"
           :data-testid="`${testId}__link`"
           :class="LINK_CLASS"
@@ -164,6 +197,7 @@
           <span
             dir="auto"
             :data-link="isLink || null"
+            :data-copyable="copyable || null"
             :data-wrap="wrapLines || null"
             :class="LABEL_CLASS"
             >{{ label }}</span
@@ -182,7 +216,8 @@
             v-if="isLink"
             aria-hidden="true"
             data-slot="touch-target"
-            class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
+            :data-copyable="copyable || null"
+            class="data-[copyable]:in-[dd]:inset-x-0! absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
           />
         </component>
       </LazyTooltip>

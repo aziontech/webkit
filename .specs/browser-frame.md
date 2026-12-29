@@ -3,10 +3,10 @@ name: browser-frame
 category: content
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-10-20
 last_updated: 2026-12-29
-checksum: 254170b86c8db45d0f70ec6cb0e802d3174874b67e91fc6985252448dc6a439d
+checksum: 5d2f4e426cdb02031a0f2fede75e0e0b1fea60018cc116a21beaf78e98d9f69f
 ---
 
 # BrowserFrame — Component Spec
@@ -119,7 +119,7 @@ The frame is static apart from its resize handles.
     Pointer drags use pointer capture. A width drag moves the right edge under the pointer (the frame is centered, so the width changes by twice the pointer's travel) and is clamped to `minWidth` and the container width; a height drag follows the pointer's travel divided by the current scale and is clamped to `minHeight`…`maxHeight`. The keyboard reaches up to `maxWidth` / `maxHeight`. While any handle is dragged the root sets `data-resizing` and the content ignores the pointer.
 - **Size readout.** While any handle is dragged or focused, the chrome shows the viewport size (`768 × 1024`) at its trailing end; it is hidden otherwise.
 - **Scaled.** The root sets `data-scaled` while the viewport is scaled below 1.
-- **Address.** Rendered only when `address` is non-empty, centered in the chrome as a compact, fully rounded pill up to `--container-xs` wide and exactly as tall as the small copy button (28px), which sits flush at its trailing end, never overlapping the window dots or the readout. The pill is filled with the skeleton placeholder fill (static: no sweep) and edged with a muted hairline. Its text is set in the monospace code label and centered in the space left of the copy button; long addresses truncate in the middle: a leading part ellipsizes and the last 12 characters always stay visible.
+- **Address.** Rendered only when `address` is non-empty, centered in the chrome as a compact, fully rounded pill up to `--container-xs` wide and exactly as tall as the small copy button (28px), which sits flush at its trailing end, never overlapping the window dots or the readout. The pill is filled with the skeleton placeholder fill (static: no sweep) and edged with a muted hairline. Its text is set in the monospace code label and centered in the space left of the copy button and stays on one line: a long address scrolls sideways inside the pill, under a fade on the edge that hides more, while the copy button stays still (the `CopyTextValue` part of CopyText).
 - **Copy.** The address bar's trailing end composes the package's `CopyButton` (`variant="ghost"`, `size="small"`) with `value` = the full `address`; its copied feedback is the `CopyButton`'s own.
 - **Test ids.** Root fallback `browser-frame` (consumer override wins); `${testId}__address`, `${testId}__viewport` (the `iframe`), `${testId}__copy`, `${testId}__width-handle`, `${testId}__height-handle`, `${testId}__corner-handle`.
 - **Composable.** The document mirroring and teleport target live in a co-located lifecycle composable, `composables/use-frame-document.ts`, that disconnects every observer on scope dispose.
@@ -175,7 +175,7 @@ Resizing itself is not animated: the size follows the pointer or key press immed
 - ARIA:
   - width handle: focusable `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` (effective width), `aria-valuemin` (`minWidth`), `aria-valuemax` (`maxWidth`), `aria-valuetext` (`768 pixels wide`), `aria-controls` (the viewport id, from `useId()`), `aria-label` from `widthHandleAriaLabel`;
   - height handle: focusable `role="separator"`, `aria-orientation="horizontal"`, `aria-valuenow` (`height`), `aria-valuemin` (`minHeight`), `aria-valuemax` (`maxHeight`), `aria-valuetext` (`1024 pixels tall`), `aria-controls` (the viewport id), `aria-label` from `heightHandleAriaLabel`;
-  - the corner handle, the window dots, the address text and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the copy button stays reachable, named by `copyAriaLabel`;
+  - the corner handle, the window dots and the size readout are `aria-hidden="true"`; the chrome bar itself is not hidden, so the address reads as text and the copy button stays reachable, named by `copyAriaLabel`; an address longer than the pill is one more tab stop, a `group` named by the address, that the arrow keys scroll;
   - the `iframe` carries `title` from `ariaLabel` → `address` → `Preview`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): `var(--text-muted)` on `var(--bg-placeholder)` over `var(--bg-surface)` for the address and on `var(--bg-surface)` for the readout; the handle grips at rest `var(--border-strong)` meet 3:1 against `var(--bg-canvas)` as non-text controls.
 - `motion-reduce:transition-none` on the handles' color transition; nothing else moves.
@@ -195,7 +195,7 @@ Resizing itself is not animated: the size follows the pointer or key press immed
 
 - Default: a composed screen of real components filling the container width at the default height, with an address.
 - Breakpoints: one comparison file rendering the same composed screen at `375 × 812`, `768 × 1024` and `1280 × 800`, each pinned with `width` and `height`. Justified addition: showing device sizes is the component's purpose, and there is no `variant`/`size` axis that would otherwise demonstrate it.
-- LongAddress: a single frame whose `address` is a long URL in a narrow container. Justified addition: middle truncation is the chrome's only behavior and nothing else shows it.
+- LongAddress: a single frame whose `address` is a long URL in a narrow container. Justified addition: the sideways scroll of the address is the chrome's only behavior and nothing else shows it.
 
 <!-- No value or size examples: BrowserFrame has no `variant` or `size` axis. Loading/Disabled omitted: it declares neither prop. -->
 

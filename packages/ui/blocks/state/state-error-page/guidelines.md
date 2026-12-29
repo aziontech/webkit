@@ -42,9 +42,9 @@ The title says what happened in the user's words (`Page not found`, `Your sessio
 
 Two at most, side by side, wrapping on narrow screens. The way out is secondary (`Go to home`, `Sign in`, `Request access`, `Try again`, `Back to services`), never primary: an error page carries no orange button; the help is outlined (`Docs`, `Switch account`, `About rate limits`, `System status`, `Status page`). Links that leave the app open in a new tab. The 404 renders Go to home and Docs; a variant passes its own buttons in the `actions` slot.
 
-### D. Reference line — `CopyButton`, `Timestamp`
+### D. Reference line — `CopyText`, `Timestamp`
 
-Under the actions, in muted text and centred: `Code` and the machine-readable error code, then on its own line `ID` and the request ID with a `CopyButton` (a UUID stays whole, never broken mid-value, and no separator is left hanging), and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state. Each piece shows only when the app passes it: no request ID hides the ID and its copy button, no `time` hides the time, and with neither and no `errorCode` the line is gone. The block never invents a reference.
+Under the actions, in muted text and centred: `Code` and the machine-readable error code, then on its own line `ID` and the request ID in a `CopyText` (a UUID stays whole, never broken mid-value, and no separator is left hanging), and under them the time as a `Timestamp` in UTC. It is what support asks for, on every state. Each piece shows only when the app passes it: no request ID hides the ID and its copy button, no `time` hides the time, and with neither and no `errorCode` the line is gone. The block never invents a reference.
 
 ## Data
 
@@ -114,7 +114,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
 - **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).
-- **Reference line:** `Code NOT_FOUND` over `ID req_7f3c91ab`, with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, with a `CopyButton` (`Copy the request ID`).
+- **Reference line:** `Code NOT_FOUND` over `ID req_7f3c91ab`, with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, in a `CopyText` (`Copy the request ID`).
 
 ## Accessibility
 

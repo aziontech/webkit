@@ -1,5 +1,5 @@
 <script setup>
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import QrCode from '@aziontech/ui/qr-code'
 
   const account = 'jane.doe@example.com'
@@ -15,19 +15,13 @@
     />
     <div class="flex flex-col gap-(--spacing-2xs)">
       <p class="text-label-sm text-(--text-default)">Can't scan the code?</p>
-      <div class="flex items-center gap-(--spacing-xs)">
-        <code
-          class="text-label-code-sm text-(--text-default)"
-          dir="ltr"
-          >{{ secret.match(/.{1,4}/g).join(' ') }}</code
-        >
-        <CopyButton
-          :value="secret"
-          aria-label="Copy setup key"
-          copied-label="Setup key copied"
-          size="small"
-        />
-      </div>
+      <CopyText
+        :value="secret.match(/.{1,4}/g).join(' ')"
+        :copy-value="secret"
+        aria-label="Copy setup key"
+        copied-label="Setup key copied"
+        size="small"
+      />
     </div>
   </div>
 </template>

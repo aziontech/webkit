@@ -224,6 +224,7 @@
             <SettingsGroup :label="copy.giveSection">
               <KeyValueList
                 v-if="given.length"
+                :columns="1"
                 :aria-label="copy.giveSection"
               >
                 <KeyValueList.Item
@@ -234,7 +235,6 @@
                   <CopyText
                     :value="entry.value"
                     :aria-label="copy.copyValue(entry.label)"
-                    wrap-lines
                   />
                 </KeyValueList.Item>
               </KeyValueList>

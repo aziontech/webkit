@@ -1,7 +1,7 @@
 <script setup lang="ts">
+  import CopyText from '@aziontech/ui/copy-text'
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
@@ -108,12 +108,14 @@
           label="Domain ID"
           class="lg:col-span-2"
         >
-          <span class="min-w-0 text-body-sm text-(--text-default)">{{ record.id }}</span>
-          <CopyButton
-            :value="record.id"
-            aria-label="Copy domain ID"
-            size="small"
-          />
+          <span class="flex min-w-0 text-body-sm text-(--text-default)">
+            <CopyText
+              :value="record.id"
+              aria-label="Copy domain ID"
+              size="small"
+              :bordered="false"
+            />
+          </span>
         </SummaryFact>
 
         <SummaryFact

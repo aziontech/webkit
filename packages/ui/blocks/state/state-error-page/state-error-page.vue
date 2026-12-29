@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusCode from '@aziontech/ui/status-code'
   import Timestamp from '@aziontech/ui/timestamp'
@@ -110,18 +110,18 @@
               </span>
               <span
                 v-if="requestId"
-                class="inline-flex max-w-full flex-wrap items-center justify-center gap-(--spacing-2xs)"
+                class="inline-flex max-w-full flex-wrap items-baseline justify-center gap-(--spacing-2xs)"
               >
                 {{ copy.requestId }}
-                <bdi class="text-label-code-sm whitespace-nowrap text-(--text-default)">{{
-                  requestId
-                }}</bdi>
-                <CopyButton
-                  :value="requestId"
-                  :aria-label="copy.copyRequestId"
-                  :copied-label="copy.requestIdCopied"
-                  size="small"
-                />
+                <span class="flex min-w-0 text-label-code-sm text-(--text-default)">
+                  <CopyText
+                    :value="requestId"
+                    :aria-label="copy.copyRequestId"
+                    :copied-label="copy.requestIdCopied"
+                    size="small"
+                    :bordered="false"
+                  />
+                </span>
               </span>
             </p>
             <Timestamp

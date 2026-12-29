@@ -24,11 +24,11 @@ A 48 px `Avatar` (`size="large"`), the name as the page `h1`, the role `Tag` in 
 
 Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and access, Notifications, Preferences. The `PageTabs` sits under the header: flush, full width, sticky while the page scrolls, with `column="data"` so the first tab lines up with the content column below. It never sits inside the column: the strip already brings the page inset, and a second inset pushes the tabs off the content edge.
 
-#### Rail — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
+#### Rail — `Card`, `KeyValueList`, `CopyText`, `TableCellLink`, `Timestamp`, `StatusIndicator`, `Button` (required)
 
 From `@3xl` (876px) the tab content and a `--container-2xs` (300px) rail sit side by side, the content first; the rail sticks under the tabs while the page scrolls. Narrower, the rail follows the content. On every tab the rail holds two cards:
 
-- **Account details:** a `KeyValueList` of the facts that identify the account: the User ID and the email, each with a `CopyButton`, the time zone, the website (a `TableCellLink` with the absolute address: text with the external-link glyph, opening in a new tab), the join year, the last sign-in and the last profile change (`Timestamp`, relative).
+- **Account details:** a `KeyValueList` of the facts that identify the account: the User ID and the email, each a `CopyText`, the time zone, the website (a `TableCellLink` with the absolute address: text with the external-link glyph, opening in a new tab), the join year, the last sign-in and the last profile change (`Timestamp`, relative).
 - **Sign-in and security:** how the user signs in, whether multi-factor is on (`StatusIndicator`) and how many personal tokens are active, with a Review security button that opens the Security and access tab. The button hides on that tab.
 
 The rail only shows saved values, so it never repeats a field being edited. The content column fills the rest of the width on every tab, so the rail keeps one place as the tabs change. Everything under the tabs (the content and the rail) is one region that slides in together when the tab changes (`content-enter-from-end` for a later tab, `content-enter-from-start` for an earlier one, picked with `useEnterFrom`); a load resolving inside one tab only settles in place (`content-enter`).
@@ -150,7 +150,7 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 ## Do
 
 - Keep the avatar small and the facts short: one line under the name.
-- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID with a `CopyButton`, and the sign-in summary in the card below it.
+- Keep identifiers and timestamps in the rail's `KeyValueList`, each ID in a `CopyText`, and the sign-in summary in the card below it.
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.

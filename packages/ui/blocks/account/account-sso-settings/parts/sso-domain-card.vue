@@ -71,6 +71,7 @@
                   {{ copy.domainInstructions(domain.name) }}
                 </p>
                 <KeyValueList
+                  :columns="1"
                   :aria-label="copy.domainLabel"
                   class="w-full"
                 >
@@ -81,14 +82,12 @@
                     <CopyText
                       :value="domain.recordName"
                       :aria-label="copy.copyRecordName"
-                      wrap-lines
                     />
                   </KeyValueList.Item>
                   <KeyValueList.Item :label="copy.recordValue">
                     <CopyText
                       :value="domain.recordValue"
                       :aria-label="copy.copyRecordValue"
-                      wrap-lines
                     />
                   </KeyValueList.Item>
                 </KeyValueList>

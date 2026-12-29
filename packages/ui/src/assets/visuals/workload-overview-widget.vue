@@ -2,7 +2,6 @@
   import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
   import Button from '../../components/action/button/button.vue'
-  import CopyButton from '../../components/action/copy-button/copy-button.vue'
   import IconButton from '../../components/action/icon-button/icon-button.vue'
   import Avatar from '../../components/content/avatar/avatar.vue'
   import Card from '../../components/content/card/card.vue'
@@ -21,6 +20,7 @@
   } from '../../components/content/console-mockup/parts/console-mockup-shell.vue'
   import ConsoleMockupShellItem from '../../components/content/console-mockup/parts/console-mockup-shell-item.vue'
   import WorkloadDeployDrawer from '../../components/content/console-mockup/parts/workload-deploy-drawer.vue'
+  import CopyText from '../../components/content/copy-text/copy-text.vue'
   import type { TextureVariant } from '../../components/content/texture/texture.vue'
   import FlowDiagram from '../../components/data/flow-diagram/flow-diagram.vue'
   import StatusIndicator from '../../components/feedback/status-indicator/status-indicator.vue'
@@ -207,14 +207,12 @@
                       t('consoleMockup.workloadId')
                     }}</span>
                     <div class="flex min-h-7 items-center gap-(--spacing-xs)">
-                      <span class="text-body-sm tabular-nums text-(--text-default)"
-                        ><bdi>{{ WORKLOAD_OVERVIEW_FACTS.id }}</bdi></span
-                      >
-                      <CopyButton
-                        variant="outline"
+                      <CopyText
                         :value="WORKLOAD_OVERVIEW_FACTS.id"
                         :aria-label="t('consoleMockup.copyWorkloadId')"
                         size="small"
+                        class="text-body-sm tabular-nums text-(--text-default)"
+                        :bordered="false"
                       />
                     </div>
                   </div>

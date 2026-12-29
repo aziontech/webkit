@@ -242,13 +242,11 @@
                   <CopyText
                     :value="row.name"
                     size="small"
-                    wrap-lines
                   />
                   <CopyText
                     v-if="tailwindClass(row.name, kind)"
                     :value="tailwindClass(row.name, kind)"
                     size="small"
-                    wrap-lines
                   />
                 </span>
               </Table.Cell>

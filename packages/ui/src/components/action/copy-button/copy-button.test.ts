@@ -2,7 +2,6 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-import BesideValue from '../../../../examples/copy-button/beside-value.vue'
 import Default from '../../../../examples/copy-button/default.vue'
 import Disabled from '../../../../examples/copy-button/disabled.vue'
 import DisabledReason from '../../../../examples/copy-button/disabled-reason.vue'
@@ -385,14 +384,6 @@ describe('CopyButton', () => {
       const button = render(WithLinkIcon).getByRole('button', { name: 'Copy link to this section' })
       expect(button.querySelector('i.az-link')).toBeTruthy()
       expect(button.querySelector('i.az-copy')).toBeNull()
-    })
-
-    it('copies the value it shows in the BesideValue example', async () => {
-      const write = stubClipboardResolved()
-      const view = render(BesideValue)
-      expect(view.getByText('acme-store.example.com')).toBeTruthy()
-      await fireEvent.click(view.getByRole('button', { name: 'Copy domain' }))
-      await waitFor(() => expect(write).toHaveBeenCalledWith('acme-store.example.com'))
     })
   })
 })

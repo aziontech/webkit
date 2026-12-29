@@ -3,11 +3,11 @@ name: qr-code
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: ac21494f087951e7030efa3a806f236d74a50f9f9f1c7fe57c9a4143988d379f
+checksum: c19a4a687b8aad03df87d4e6c7665c6a8ba146283579e57a4f2d97e929cb21b7
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # QrCode — Component Spec
@@ -19,17 +19,17 @@ A QR code drawn as SVG from a string, with no image request and no dependency: A
 ## When to use
 
 - A phone has to pick up a value the screen shows: an authenticator `otpauth://` URI, a pairing link, a short download URL.
-- Next to a typed alternative: the same value (or its secret) as text with a `CopyButton`, for people who cannot scan.
+- Next to a typed alternative: the same value (or its secret) in a `CopyText` (`copyValue` when the secret shows grouped), for people who cannot scan.
 
 ## When NOT to use
 
-- The value is only for reading or copying on the same device: show it as text with `CopyButton`.
+- The value is only for reading or copying on the same device: show it in a `CopyText`.
 - A brand or partner logo: use `Brand` or the partner's asset.
 - A long payload (over a few hundred characters): link to it; a dense code is hard to scan from a screen.
 
 ## Related
 
-- `copy-button`: the typed alternative beside the code.
+- `copy-text`: the typed alternative beside the code.
 - `otp-input`: the 6-digit code the app shows after the scan.
 
 ## Best practices

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -53,27 +53,19 @@
         :loading="loading"
       >
         <KeyValueList.Item :label="copy.userId">
-          <span
-            dir="ltr"
-            class="min-w-0 font-mono"
-            >{{ profile.id }}</span
-          >
-          <CopyButton
+          <CopyText
             :value="profile.id"
             :aria-label="copy.copyUserId"
             size="small"
+            :bordered="false"
           />
         </KeyValueList.Item>
         <KeyValueList.Item :label="copy.email">
-          <bdi
-            dir="ltr"
-            class="min-w-0"
-            >{{ profile.email }}</bdi
-          >
-          <CopyButton
+          <CopyText
             :value="profile.email"
             :aria-label="copy.copyEmail"
             size="small"
+            :bordered="false"
           />
         </KeyValueList.Item>
         <KeyValueList.Item :label="copy.timeZone">{{ timezone }}</KeyValueList.Item>

@@ -120,8 +120,7 @@ describe('BrowserFrame', () => {
     const address = getByTestId('browser-frame__address')
     const dots = address.parentElement?.firstElementChild
     expect(dots?.getAttribute('aria-hidden')).toBe('true')
-    expect(getByText('https://www.azion.co').closest('[aria-hidden="true"]')).toBeTruthy()
-    expect(getByText('m/en/pricing').closest('[aria-hidden="true"]')).toBeTruthy()
+    expect(getByText('https://www.azion.com/en/pricing').closest('[aria-hidden="true"]')).toBeNull()
     expect(getByTestId('browser-frame__copy').closest('[aria-hidden="true"]')).toBeNull()
 
     await fireEvent.focus(getByTestId('browser-frame__width-handle'))
@@ -294,13 +293,11 @@ describe('BrowserFrame', () => {
     expect(sizes('browser-frame__height-handle')).toEqual(['812', '1024', '800'])
   })
 
-  it('keeps the last 12 characters of the address visible in the LongAddress example', () => {
+  it('keeps a long address whole in the LongAddress example', () => {
     const { getByTestId } = render(LongAddress)
-    const head = getByTestId('browser-frame__address').querySelector('.truncate')
-    const tail = head?.nextElementSibling
-
-    expect(head?.textContent).toMatch(/^https:\/\/www\.azion\.com\/en\/documentation/)
-    expect(tail?.textContent).toBe('nfiguration/')
-    expect(tail?.classList.contains('shrink-0')).toBe(true)
+    const value = getByTestId('browser-frame__address').querySelector('[data-slot=copy-text-value]')
+    expect(value?.textContent).toMatch(
+      /^https:\/\/www\.azion\.com\/en\/documentation.*nfiguration\/$/
+    )
   })
 })

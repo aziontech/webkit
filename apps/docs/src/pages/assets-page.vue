@@ -255,7 +255,6 @@
               <CopyText
                 :value="name"
                 size="small"
-                wrap-lines
               />
               <p class="flex flex-wrap items-center gap-(--spacing-2xs) text-body-sm">
                 <Tag

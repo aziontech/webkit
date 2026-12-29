@@ -2,7 +2,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
-  import CopyButton from '../../../action/copy-button/copy-button.vue'
+  import CopyText from '../../../content/copy-text/copy-text.vue'
   import Tag from '../../../content/tag/tag.vue'
   import type { TraceSpan } from '../types'
 
@@ -48,9 +48,13 @@
         class="shrink-0 text-[0.9em] leading-none text-(--text-muted)"
         aria-hidden="true"
       />
-      <span class="truncate text-body-code-sm text-(--text-default)"
-        ><bdi>{{ detail.name }}</bdi></span
-      >
+      <CopyText
+        :value="detail.name"
+        :aria-label="t('trace.copyName')"
+        size="small"
+        class="text-body-code-sm text-(--text-default)"
+        :bordered="false"
+      />
       <Tag
         v-if="detail.status === 'error'"
         key="failed"
@@ -80,13 +84,6 @@
         :label="t('trace.criticalPath')"
         size="small"
         :data-testid="`${testId}__critical-tag`"
-      />
-      <CopyButton
-        :value="detail.name"
-        :aria-label="t('trace.copyName')"
-        variant="outline"
-        class="shrink-0"
-        size="small"
       />
       <span class="ms-auto flex">
         <Button

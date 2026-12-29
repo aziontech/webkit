@@ -4,6 +4,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import CopyButton from '../../action/copy-button/copy-button.vue'
+  import CopyTextValue from '../../content/copy-text/parts/copy-text-value.vue'
 
   defineOptions({ name: 'CopyCommandSection', inheritAttrs: false })
 
@@ -26,7 +27,11 @@
   const label = computed(() =>
     t(props.shell ? 'copyCommandSection.command' : 'copyCommandSection.prompt')
   )
-  const TEXT_CLASS =
+
+  const COMMAND_CLASS =
+    'min-h-(--height-control-lg) flex-1 text-body-code-sm text-(--text-default) *:px-(--spacing-md)'
+
+  const PROMPT_CLASS =
     'm-0 flex min-h-(--height-control-lg) min-w-0 flex-1 items-center px-(--spacing-md) py-(--spacing-xs) text-start text-body-code-sm whitespace-pre-wrap text-(--text-default) ' +
     'break-words'
 
@@ -56,10 +61,17 @@
       >
         <span class="flex min-h-(--height-control-lg) items-center">$</span>
       </span>
-      <p
-        :dir="shell ? 'ltr' : 'auto'"
+      <CopyTextValue
+        v-if="shell"
+        :value="value"
         :data-testid="`${testId}__text`"
-        :class="TEXT_CLASS"
+        :class="COMMAND_CLASS"
+      />
+      <p
+        v-else
+        dir="auto"
+        :data-testid="`${testId}__text`"
+        :class="PROMPT_CLASS"
       >
         {{ value }}
       </p>

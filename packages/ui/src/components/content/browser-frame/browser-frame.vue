@@ -6,6 +6,7 @@
   import * as en from '../../../locales/en'
   import CopyButton from '../../action/copy-button/copy-button.vue'
   import { LazyHandleMenu } from '../../navigation/dropdown-menu/lib/lazy-handle-menu'
+  import CopyTextValue from '../copy-text/parts/copy-text-value.vue'
   import { useFrameDocument } from './composables/use-frame-document'
   import { useFrameResize } from './composables/use-frame-resize'
 
@@ -90,10 +91,6 @@
   const heightNow = computed(() => Math.round(height.value))
 
   const frameTitle = computed(() => props.ariaLabel || props.address || t('browserFrame.preview'))
-
-  const addressHead = computed(() => props.address.slice(0, -12))
-
-  const addressTail = computed(() => props.address.slice(-12))
 
   const frameStyle = computed(() =>
     width.value === undefined ? undefined : { width: `${displayedWidth.value}px` }
@@ -222,13 +219,11 @@
           :data-testid="`${testId}__address`"
           class="flex h-7 w-full min-w-0 max-w-(--container-xs) items-center rounded-(--radius-full) border border-(--border-default) bg-(--bg-placeholder) ps-(--spacing-sm)"
         >
-          <span
-            aria-hidden="true"
-            dir="ltr"
-            class="flex min-w-0 flex-1 items-center justify-center text-body-code-sm text-(--text-muted)"
-          >
-            <span class="min-w-0 truncate">{{ addressHead }}</span>
-            <span class="shrink-0 whitespace-nowrap">{{ addressTail }}</span>
+          <span class="flex min-w-0 flex-1 items-center justify-center self-stretch">
+            <CopyTextValue
+              :value="address"
+              class="text-body-code-sm text-(--text-muted)"
+            />
           </span>
           <span class="-my-px -me-px flex shrink-0">
             <CopyButton

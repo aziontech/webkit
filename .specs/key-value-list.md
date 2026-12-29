@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 909af63c9c5fa07d3940548612d812d02241f84321251fae186003cd5d2610de
-spec_version: 12
+checksum: 9b2f65cca91dae58b1050fafa0104c68bf93231651d3af6fa0085abb4d9d2685
+spec_version: 13
 created: 2026-11-10
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # KeyValueList — Component Spec
@@ -15,7 +15,7 @@ last_updated: 2026-12-28
 
 Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows.
 
-A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyButton` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces.
+A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyText` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces.
 
 ## When to use
 
@@ -36,7 +36,7 @@ A grid of labelled facts about one subject: each pair is a key (the term) and it
 
 - `table`: many subjects, one row each; KeyValueList describes one subject.
 - `card`: the surface a KeyValueList usually sits in; KeyValueList brings no surface of its own.
-- `copy-button`: the trailing copy affordance for IDs and keys inside a value.
+- `copy-text`: an ID, a key or an address with its copy button inside a value (`bordered` off for a fact, the box for a value to paste elsewhere).
 - `status-indicator`, `tag`: status and category values.
 - `table-cell-link`: a value that opens another page or resource (a domain, a linked resource, an ID): `var(--text-default)` with no underline at rest, underlined on hover only, never the link colour, led by the muted glyph of its resource type (`icon`), with its own tooltip and the external-link glyph for an absolute address. Never a blue `Link` or a `Button variant="link"` as a value.
 - `link`: a standalone call to action beside the list (View all, Open in Deployments), never a value.
@@ -53,7 +53,7 @@ A grid of labelled facts about one subject: each pair is a key (the term) and it
 - Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.
 - Do not mix bare Items and Groups at the same level; pick one shape per instance.
 - Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible "Not set". Do not type your own "-", "N/A" or "None".
-- Put a `CopyButton` after an ID or key, never in place of the visible value.
+- Show an ID, a key or an address people copy as a `CopyText`, never a copy button in place of the visible value and never text with a `CopyButton` placed by hand.
 - Use the `info` slot for a short `Hint` that explains the key; long explanations belong in the page, not in a tooltip.
 - Drive `loading` from the data request so the labels stay in place and only the values shimmer.
 
@@ -63,12 +63,12 @@ One rule for every value. It holds for every `<dd>` of a detail page, a card or 
 
 1. **Fits half a row:** two facts share the row.
 2. **Does not fit half a row:** the fact takes the whole row.
-3. **A name longer than the row** (service, resource, domain, storage, email, ID) breaks onto the next line and shows in full, never cut with "…": the end is often the only part that tells two names apart, and touch has no hover to read the rest.
-4. **Icon and buttons:** the leading glyph stays on the first line; the copy button stays beside the name and copies all of it.
+3. **A name longer than the row** (service, resource, domain, storage) breaks onto the next line and shows in full, never cut with "…": the end is often the only part that tells two names apart, and touch has no hover to read the rest.
+4. **Icon and buttons:** the leading glyph stays on the first line.
 5. **A name with a mark** (a bucket and its version `Tag`): the mark moves to the next line when both do not fit.
 6. **Several values:** the first one and `+N` (`TableCellLink` `more`).
 7. **A sentence or longer text:** `expandable` on the Item, three lines and Show more.
-8. **A key, token or hash:** `CopyText`, which shortens the middle and copies the whole value.
+8. **A value with a copy button** (an ID, a key, a URL, an email, a `TableCellLink` with `copyable`): one line, never broken. What does not fit scrolls sideways under a fade, and the copy button stays still in the middle of the line. `CopyText` and `TableCellLink` do it.
 
 In 3 or 4 columns the columns stay aligned, so a long value wraps inside its own column.
 
@@ -77,7 +77,7 @@ In 3 or 4 columns the columns stay aligned, so a long value wraps inside its own
 ```vue
 <script setup>
   import KeyValueList from '@aziontech/ui/key-value-list'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import Hint from '@aziontech/ui/hint'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -90,10 +90,11 @@ In 3 or 4 columns the columns stay aligned, so a long value wraps inside its own
   >
     <KeyValueList.Group label="General">
       <KeyValueList.Item label="Workload ID">
-        <span>1752167890</span>
-        <CopyButton
+        <CopyText
           value="1752167890"
           aria-label="Copy workload ID"
+          size="small"
+          :bordered="false"
         />
       </KeyValueList.Item>
       <KeyValueList.Item label="Status">
@@ -158,7 +159,7 @@ Tree-shaking alternative: the standalone root plus each sub-component from its o
 }
 ```
 
-A value composed of other components (a `CopyButton`) and the `info` slot stay Vue. `DocMarkdown` and the scene registry load the list and its parts as async chunks.
+A value composed of other components (a `CopyText`) and the `info` slot stay Vue. `DocMarkdown` and the scene registry load the list and its parts as async chunks.
 
 ## Sub-components
 
@@ -235,7 +236,7 @@ The loading shimmer belongs to the composed `Skeleton`, which already suppresses
 | info slot gap after label                     | `var(--spacing-2xs)`                       |
 | `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`   |
 
-Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. A `TableCellLink` inside the value drops its one-line cut and wraps. On a fine pointer a `CopyButton` placed directly in the value keeps its 28px box but takes a 20px line (a `--spacing-2xs` negative block margin), so its row lines up with its neighbours. No surface, border or shape tokens: the container (`card`, a page band) supplies them.
+Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. A `TableCellLink` inside the value drops its one-line cut and wraps, unless it is `copyable`: then it keeps one line and scrolls. A bordered `CopyText` placed directly in the value fills it, so the boxes stacked in one list share their edges. On a fine pointer a `CopyButton` in the value keeps its 28px box but takes a 20px line (a `--spacing-2xs` negative block margin), so its row lines up with its neighbours. No surface, border or shape tokens: the container (`card`, a page band) supplies them.
 
 ## Theme gaps
 

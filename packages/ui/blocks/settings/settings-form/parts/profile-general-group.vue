@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -53,23 +53,11 @@
             :title="copy.clientId"
             :description="copy.clientIdDescription"
           >
-            <div
-              class="flex w-full min-w-0 items-center gap-(--spacing-2xs)"
+            <CopyText
+              :value="form.clientId"
+              :aria-label="copy.copyClientId"
               data-testid="profile-general-group__client-id"
-            >
-              <span
-                dir="ltr"
-                class="min-w-0 truncate text-body-code-sm text-(--text-default)"
-                >{{ form.clientId }}</span
-              >
-              <CopyButton
-                :value="form.clientId"
-                :aria-label="copy.copyClientId"
-                size="medium"
-                variant="ghost"
-                class="shrink-0"
-              />
-            </div>
+            />
           </SettingsRow>
         </Item.List>
       </template>

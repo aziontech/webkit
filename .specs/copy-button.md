@@ -3,11 +3,11 @@ name: copy-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: 68a86c13f87768355d50e5b7210c3ff49311a5d4f9fb6551fc1e9ea3f74be0de
+checksum: f64a5bded534a80efb2fe5d752290bfc4cf1bae30975a8d3a13c1a8a6f1b37b2
 created: 2026-06-02
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # CopyButton — Component Spec
@@ -163,7 +163,6 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 - Disabled
 - DisabledReason: `disabled-reason` says why copying is unavailable: the button stays focusable, carries the reason as its title, and the reason is also shown beside it so keyboard and touch users can read it.
 - WithLinkIcon: use when the value is a link to a section, such as a heading anchor: `icon="az az-link"` replaces the copy glyph.
-- BesideValue: a value with its copy action in a key-value row or a table cell: the value in the code body style, then a `small` CopyButton named after what it copies.
 
 ## Constraints — DO NOT
 

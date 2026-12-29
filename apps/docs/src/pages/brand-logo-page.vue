@@ -97,7 +97,6 @@
             <CopyText
               :value="snippet(lockup.variant)"
               size="small"
-              wrap-lines
             />
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2">
@@ -172,7 +171,6 @@
             <CopyText
               :value="treatmentSnippet(item.treatment)"
               size="small"
-              wrap-lines
             />
           </div>
         </li>

@@ -800,7 +800,7 @@ export const CHAT_COMPONENTS = {
     folder: 'content/copy-text',
     description:
       'A value shown in mono with a copy button beside it, such as an ID or a domain; the copy stays in the browser.',
-    props: ['value', 'ariaLabel', 'size', 'wrapLines'],
+    props: ['value', 'ariaLabel', 'copiedLabel', 'copyValue', 'size', 'bordered'],
     limits: { value: { maxLength: 2000 } },
     children: 'none'
   },

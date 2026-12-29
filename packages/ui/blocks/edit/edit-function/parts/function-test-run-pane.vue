@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import LogViewerContent from '@aziontech/ui/log-viewer-content'
   import LogViewer, { type LogViewerLine } from '@aziontech/ui/log-viewer-root'
@@ -82,13 +82,14 @@
           :loading="running"
         />
         <template v-if="run">
-          <span class="truncate text-body-code-sm text-(--text-muted)">{{ run.id }}</span>
-          <CopyButton
-            :value="run.id"
-            :aria-label="copy.copyRunId"
-            variant="outline"
-            size="small"
-          />
+          <span class="flex min-w-0 text-body-code-sm text-(--text-muted)">
+            <CopyText
+              :value="run.id"
+              :aria-label="copy.copyRunId"
+              size="small"
+              :bordered="false"
+            />
+          </span>
         </template>
       </div>
 

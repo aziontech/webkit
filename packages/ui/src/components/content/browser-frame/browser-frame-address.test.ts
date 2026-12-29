@@ -7,12 +7,21 @@ import BrowserFrame from './browser-frame.vue'
 
 describe('BrowserFrame', () => {
   describe('address', () => {
-    it('gives the truncated address a line box taller than its glyphs', () => {
-      const { getByTestId } = render(BrowserFrame, { props: { address: 'https://www.azion.com' } })
+    it('keeps a long address on one line inside its pill, clear of the copy button', () => {
+      const address = 'https://www.azion.com/en/documentation/products/build/applications/rules'
+      const { getByTestId } = render(BrowserFrame, {
+        props: { address },
+        attrs: { style: { width: '320px' } }
+      })
       const pill = getByTestId('browser-frame__address')
-      const head = pill.querySelector('.truncate') as HTMLElement
-      const fontSize = Number.parseFloat(getComputedStyle(head).fontSize)
-      expect(head.clientHeight).toBeGreaterThanOrEqual(fontSize * 1.4)
+      const value = pill.querySelector('[data-slot=copy-text-value]') as HTMLElement
+      const fontSize = Number.parseFloat(getComputedStyle(value).fontSize)
+      expect(value.clientHeight).toBeGreaterThanOrEqual(fontSize * 1.4)
+      expect(value.firstElementChild!.getClientRects()).toHaveLength(1)
+      expect(value.scrollWidth).toBeGreaterThan(value.clientWidth)
+      expect(value.getBoundingClientRect().right).toBeLessThanOrEqual(
+        getByTestId('browser-frame__copy').getBoundingClientRect().left + 1
+      )
       expect(pill.getBoundingClientRect().height).toBe(28)
     })
   })

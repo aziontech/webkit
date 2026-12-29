@@ -39,9 +39,9 @@ What happened? and What can I do? sit side by side (stacked on a phone), each an
 
 Under them, two `Button`s at most. The first is Try again (reloads the address) when waiting can fix it (5xx, 429), or Go to home page (the site's root) when it cannot (403, 404), a secondary button, never primary: an error page carries no orange button; the second is always Go back. Both emit an event first (`retry`, `back`); call `preventDefault` to handle them yourself.
 
-### D. Request details — `KeyValueList`, `CopyButton`, `Timestamp`
+### D. Request details — `KeyValueList`, `CopyText`, `Timestamp`
 
-Four facts in a two-column `KeyValueList` (a value that does not fit half a row takes the whole row): the request ID with a `CopyButton`, the time as a `Timestamp` in UTC, the Azion data center and the host. These are what the site owner needs to find the request in their logs.
+Four facts in a two-column `KeyValueList` (a value that does not fit half a row takes the whole row): the request ID in a `CopyText`, the time as a `Timestamp` in UTC, the Azion data center and the host. These are what the site owner needs to find the request in their logs.
 
 ### E. Footer — `Brand`
 

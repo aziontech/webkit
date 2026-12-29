@@ -31,15 +31,13 @@ describe('CopyCommandSection', () => {
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('npm create azion@latest'))
   })
 
-  it('shows the whole command as wrapping text after a decorative prompt', () => {
+  it('keeps the command on one line after a decorative prompt', () => {
     const { getByRole, getByTestId, getByText } = render(Default)
     const group = getByRole('group', { name: 'Command' })
     const text = getByTestId('copy-command-section__text')
     expect(group).toContainElement(text)
     expect(text.textContent?.trim()).toBe('npm create azion@latest')
-    expect(text.className).toContain('break-words')
-    expect(text.className).not.toContain('break-all')
-    expect(text.className).not.toContain('mask-image')
+    expect(text).toHaveAttribute('data-slot', 'copy-text-value')
     expect(getByText('$').closest('[aria-hidden="true"]')).toBe(
       getByTestId('copy-command-section__prompt')
     )

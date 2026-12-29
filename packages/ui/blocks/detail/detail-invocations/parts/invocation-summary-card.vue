@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
@@ -82,14 +82,14 @@
             aria-hidden="true"
             >/</span
           >
-          <span class="min-w-16 truncate text-body-code-sm text-(--text-muted)">{{ run.id }}</span>
-          <CopyButton
-            variant="outline"
-            :value="run.id"
-            :aria-label="copy.copyInvocationId"
-            class="shrink-0"
-            size="small"
-          />
+          <span class="flex min-w-24 text-body-code-sm text-(--text-muted)">
+            <CopyText
+              :value="run.id"
+              :aria-label="copy.copyInvocationId"
+              size="small"
+              :bordered="false"
+            />
+          </span>
           <StatusIndicator
             :severity="severity"
             :loading="running"
@@ -210,14 +210,14 @@
             class="az az-arrow-right shrink-0 text-(--text-muted) data-[severity=danger]:text-(--danger-mark) rtl:-scale-x-100"
             aria-hidden="true"
           />
-          <span class="truncate text-body-code-sm text-(--text-muted)">{{ run.trigger }}</span>
-          <CopyButton
-            variant="outline"
-            :value="run.trigger"
-            :aria-label="copy.copyTrigger"
-            class="shrink-0"
-            size="small"
-          />
+          <span class="flex min-w-0 text-body-code-sm text-(--text-muted)">
+            <CopyText
+              :value="run.trigger"
+              :aria-label="copy.copyTrigger"
+              size="small"
+              :bordered="false"
+            />
+          </span>
         </div>
         <span
           :data-severity="severity"

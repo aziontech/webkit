@@ -1,5 +1,5 @@
 <script setup>
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import Hint from '@aziontech/ui/hint'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import StatusIndicator from '@aziontech/ui/status-indicator'
@@ -13,11 +13,11 @@
   >
     <KeyValueList.Group label="General">
       <KeyValueList.Item label="Workload ID">
-        <span>1752167890</span>
-        <CopyButton
+        <CopyText
           value="1752167890"
           aria-label="Copy workload ID"
           size="small"
+          :bordered="false"
         />
       </KeyValueList.Item>
       <KeyValueList.Item label="Status">

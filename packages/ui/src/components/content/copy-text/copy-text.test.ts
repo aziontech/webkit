@@ -1,13 +1,15 @@
 import '../../../test/reflow.css'
 
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import userEvent from '@testing-library/user-event'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { commands, page, server } from 'vitest/browser'
 import { h } from 'vue'
 
 import Default from '../../../../examples/copy-text/default.vue'
 import LongValue from '../../../../examples/copy-text/long-value.vue'
+import Plain from '../../../../examples/copy-text/plain.vue'
 import Sizes from '../../../../examples/copy-text/sizes.vue'
-import WrapLines from '../../../../examples/copy-text/wrap-lines.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -23,41 +25,13 @@ afterEach(() => {
 
 describe('CopyText', () => {
   describe('rendering & testid', () => {
-    it('renders the value as left-to-right text with its full value in the title', () => {
+    it('renders the value as left-to-right text', () => {
       const { getByTestId } = render(Default)
-      const root = getByTestId('copy-text')
       const value = getByTestId('copy-text__value')
-      expect(root.contains(value)).toBe(true)
+      expect(getByTestId('copy-text').contains(value)).toBe(true)
       expect(value.textContent).toBe('--spacing-2xl')
       expect(value.getAttribute('dir')).toBe('ltr')
-      expect(value.getAttribute('title')).toBe('--spacing-2xl')
     })
-
-    it('keeps the end of a long value visible and truncates its middle', () => {
-      const { getByTestId } = render(LongValue)
-      const value = getByTestId('copy-text__value')
-      const [head, tail] = Array.from(value.children)
-      expect(value.textContent).toBe('acme-store-production.example.com')
-      expect(tail?.textContent).toBe('example.com')
-      expect(tail?.classList.contains('shrink-0')).toBe(true)
-      expect(head?.classList.contains('text-ellipsis')).toBe(true)
-    })
-
-    it.each(['My site prod', 'docker run nginx', 'abcdef hij'])(
-      'shows every space of %j, also where the value splits',
-      (value) => {
-        const { getByTestId } = render(CopyText, { props: { value } })
-        const shown = getByTestId('copy-text__value')
-        const width = shown.getBoundingClientRect().width
-        const whole = document.createElement('span')
-        whole.style.whiteSpace = 'pre'
-        whole.style.position = 'absolute'
-        whole.textContent = value
-        shown.parentElement!.append(whole)
-        expect(Math.abs(width - whole.getBoundingClientRect().width)).toBeLessThan(1)
-        whole.remove()
-      }
-    )
 
     it('shows a value with a line break on one line', () => {
       const { getByTestId } = render(CopyText, { props: { value: 'first line\nsecond line' } })
@@ -71,54 +45,6 @@ describe('CopyText', () => {
       )
     })
 
-    it('shows the whole value on more lines with wrapLines, never truncating it', () => {
-      const value = 'acme-store-production-europe-west.example.com'
-      const { getByTestId } = render(CopyText, { props: { value, wrapLines: true } })
-      const root = getByTestId('copy-text')
-      const shown = getByTestId('copy-text__value')
-      expect(root.hasAttribute('data-wrap')).toBe(true)
-      expect(shown.textContent).toBe(value)
-      expect(shown.children).toHaveLength(0)
-      expect(shown.classList.contains('wrap-anywhere')).toBe(true)
-      expect(shown.getAttribute('dir')).toBe('ltr')
-    })
-
-    it.each(['small', 'medium'] as const)(
-      'centres the first wrapped line on the copy button and keeps every line off the border (%s)',
-      (size) => {
-        const wrapped = (value: string) => {
-          const view = render({
-            components: { CopyText },
-            setup: () => ({ value, size }),
-            template:
-              '<div style="width: 160px"><CopyText :value="value" :size="size" wrap-lines /></div>'
-          })
-          const root = view.getByTestId('copy-text')
-          const range = document.createRange()
-          range.selectNodeContents(view.getByTestId('copy-text__value'))
-          const lines = Array.from(range.getClientRects())
-          const box = root.getBoundingClientRect()
-          const button = root.querySelector('button')!.getBoundingClientRect()
-          view.unmount()
-          return { lines, box, button }
-        }
-
-        const one = wrapped('--spacing')
-        expect(one.lines).toHaveLength(1)
-        expect(
-          Math.abs(
-            (one.lines[0].top + one.lines[0].bottom) / 2 - (one.button.top + one.button.bottom) / 2
-          )
-        ).toBeLessThanOrEqual(1.5)
-        expect(one.box.height).toBeLessThanOrEqual(one.button.height + 2)
-
-        const many = wrapped('acme-store-production-europe-west.example.com')
-        expect(many.lines.length).toBeGreaterThan(1)
-        expect(many.lines[0].top - many.box.top).toBeGreaterThanOrEqual(4)
-        expect(many.box.bottom - many.lines[many.lines.length - 1].bottom).toBeGreaterThanOrEqual(4)
-      }
-    )
-
     it('renders the whole scale in the Sizes example', () => {
       const { getAllByTestId } = render(Sizes)
       expect(getAllByTestId('copy-text').map((root) => root.getAttribute('data-size'))).toEqual([
@@ -127,30 +53,15 @@ describe('CopyText', () => {
       ])
     })
 
-    it('wraps the whole value in the WrapLines example', () => {
-      const { getByTestId, getByRole } = render(WrapLines)
-      expect(getByTestId('copy-text').hasAttribute('data-wrap')).toBe(true)
-      expect(getByTestId('copy-text__value').textContent).toBe(
-        'acme-store-production-europe-west.example.com'
+    it('drops the box and gives the copy button its own border in the Plain example', () => {
+      const { getByTestId, getByRole } = render(Plain)
+      const root = getByTestId('copy-text')
+      expect(root.hasAttribute('data-bordered')).toBe(false)
+      expect(getComputedStyle(root).borderTopWidth).toBe('0px')
+      expect(getByRole('button', { name: 'Copy request ID' }).getAttribute('data-variant')).toBe(
+        'outline'
       )
-      expect(getByRole('button', { name: 'Copy CNAME' })).toBeTruthy()
     })
-
-    it.each(['ltr', 'rtl'])(
-      'wraps with wrapLines inside a nowrap ancestor such as a table cell, clear of the copy button (%s)',
-      (dir) => {
-        const { getByTestId } = render({
-          components: { CopyText },
-          template: `<div dir="${dir}" style="white-space: nowrap; width: 160px"><CopyText value="bg-(--bg-surface-overlay)" wrap-lines /></div>`
-        })
-        const shown = getByTestId('copy-text__value')
-        const button = getByTestId('copy-text').querySelector('button')!.getBoundingClientRect()
-        expect(shown.scrollWidth).toBeLessThanOrEqual(shown.clientWidth)
-        const box = shown.getBoundingClientRect()
-        if (dir === 'ltr') expect(box.right).toBeLessThanOrEqual(button.left + 0.5)
-        else expect(box.left).toBeGreaterThanOrEqual(button.right - 0.5)
-      }
-    )
 
     it('honors a consumer data-testid and derives the part testids from it', () => {
       const { getByTestId } = render(CopyText, {
@@ -170,6 +81,130 @@ describe('CopyText', () => {
       const root = getByTestId('copy-text')
       expect(root.id).toBe('token')
       expect(root.classList.contains('ms-auto')).toBe(true)
+    })
+  })
+
+  describe('one line', () => {
+    const LONG = 'https://sso.example.com/saml/acme-store-production-europe-west/acs'
+    const middle = (el: Element) => {
+      const box = el.getBoundingClientRect()
+      return (box.top + box.bottom) / 2
+    }
+    const settle = async () => {
+      for (let tick = 0; tick < 3; tick++)
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+    }
+    const mount = async (
+      props: InstanceType<typeof CopyText>['$props'],
+      width = 200,
+      dir = 'ltr'
+    ) => {
+      const view = render({
+        render: () => h('div', { dir, style: { width: `${width}px` } }, [h(CopyText, props)])
+      })
+      await settle()
+      const root = view.getByTestId('copy-text')
+      return {
+        root,
+        value: view.getByTestId('copy-text__value'),
+        copy: root.querySelector('button')!
+      }
+    }
+
+    afterEach(async () => {
+      cleanup()
+      await commands.emulateTouch(false)
+    })
+
+    it.each([
+      ['small', 28, 390],
+      ['medium', 32, 390],
+      ['small', 28, 1280],
+      ['medium', 32, 1280]
+    ] as const)(
+      'draws the %s box %ipx high with the copy button in the middle at %ipx',
+      async (size, height, width) => {
+        await page.viewport(width, 800)
+        if (width === 390 && server.browser === 'chromium') await commands.emulateTouch(true)
+        const { root, value, copy } = await mount({ value: LONG, size })
+        expect(root.getBoundingClientRect().height).toBe(height)
+        expect(Math.abs(middle(copy) - middle(root))).toBeLessThanOrEqual(1)
+        expect(Math.abs(middle(value.firstElementChild!) - middle(root))).toBeLessThanOrEqual(1)
+        expect(value.firstElementChild!.getClientRects()).toHaveLength(1)
+        expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(200)
+      }
+    )
+
+    it('scrolls the hidden part to its last letter while the copy button stays still', async () => {
+      const { root, value, copy } = await mount({ value: LONG })
+      const before = copy.getBoundingClientRect().left
+      expect(value.scrollWidth).toBeGreaterThan(value.clientWidth)
+      expect(value.hasAttribute('data-overflow-end')).toBe(true)
+      value.scrollLeft = value.scrollWidth
+      await settle()
+      const end = value.firstElementChild!.getBoundingClientRect().right
+      expect(end).toBeLessThanOrEqual(copy.getBoundingClientRect().left + 1)
+      expect(value.hasAttribute('data-overflow-start')).toBe(true)
+      expect(value.hasAttribute('data-overflow-end')).toBe(false)
+      expect(copy.getBoundingClientRect().left).toBe(before)
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1)
+    })
+
+    it('takes a named tab stop only while part of the value is hidden', async () => {
+      const long = await mount({ value: LONG })
+      await userEvent.tab()
+      expect(document.activeElement).toBe(long.value)
+      expect(long.value.getAttribute('role')).toBe('group')
+      expect(long.value.getAttribute('aria-label')).toBe(LONG)
+      await expectNoA11yViolations(long.root)
+      cleanup()
+      const short = await mount({ value: 'acme' })
+      expect(short.value.hasAttribute('tabindex')).toBe(false)
+      expect(short.value.hasAttribute('role')).toBe(false)
+      await userEvent.tab()
+      expect(document.activeElement).toBe(short.copy)
+    })
+
+    it('starts again from the first letter when the value changes', async () => {
+      const view = render(CopyText, {
+        props: { value: LONG },
+        attrs: { style: { width: '200px' } }
+      })
+      await settle()
+      const value = view.getByTestId('copy-text__value')
+      value.scrollLeft = 80
+      await view.rerender({ value: `${LONG}/next` })
+      expect(value.scrollLeft).toBe(0)
+      await view.rerender({ value: 'acme' })
+      await settle()
+      expect(value.hasAttribute('tabindex')).toBe(false)
+    })
+
+    it('selects the whole value at once', async () => {
+      const { value } = await mount({ value: LONG })
+      expect(getComputedStyle(value.firstElementChild!).userSelect).toBe('all')
+    })
+
+    it('puts the copy button at the inline end in a right-to-left page', async () => {
+      const { root, value, copy } = await mount({ value: LONG }, 200, 'rtl')
+      expect(copy.getBoundingClientRect().right).toBeLessThanOrEqual(
+        value.getBoundingClientRect().left + 1
+      )
+      expect(value.scrollLeft).toBe(0)
+      expect(Math.abs(middle(copy) - middle(root))).toBeLessThanOrEqual(1)
+    })
+
+    it('copies copyValue while it shows value', async () => {
+      const writeText = stubClipboardResolved()
+      const { copy, value } = await mount({
+        value: 'JBSW Y3DP',
+        copyValue: 'JBSWY3DP',
+        copiedLabel: 'Setup key copied'
+      })
+      expect(value.textContent).toBe('JBSW Y3DP')
+      await fireEvent.click(copy)
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith('JBSWY3DP'))
+      await waitFor(() => expect(copy.getAttribute('aria-label')).toBe('Setup key copied'))
     })
   })
 
@@ -275,7 +310,7 @@ describe('CopyText', () => {
       ['default', Default],
       ['sizes', Sizes],
       ['long value', LongValue],
-      ['wrap lines', WrapLines]
+      ['plain', Plain]
     ])('%s example has no violations', async (_name, example) => {
       const { container } = render(example)
       await expectNoA11yViolations(container)

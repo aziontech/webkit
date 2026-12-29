@@ -10,6 +10,7 @@
   import PopoverContent from '../../overlay/popover/popover-content/popover-content.vue'
   import PopoverTitle from '../../overlay/popover/popover-title/popover-title.vue'
   import PopoverTrigger from '../../overlay/popover/popover-trigger/popover-trigger.vue'
+  import CopyTextValue from '../copy-text/parts/copy-text-value.vue'
   import { relativeText, toDate } from './timestamp-format'
 
   defineOptions({ name: 'Timestamp', inheritAttrs: false })
@@ -206,11 +207,10 @@
           <dt class="w-20 shrink-0 text-label-sm text-(--text-muted)">{{ row.label }}</dt>
           <dd class="flex min-w-0 flex-1 items-center gap-(--spacing-xs)">
             <span class="flex min-w-0 flex-1 flex-col">
-              <span
-                dir="ltr"
-                class="break-all text-start text-label-code-sm text-(--text-default)"
-                >{{ row.value }}</span
-              >
+              <CopyTextValue
+                :value="row.value"
+                class="text-body-code-sm text-(--text-default)"
+              />
               <span
                 v-if="row.note"
                 dir="ltr"

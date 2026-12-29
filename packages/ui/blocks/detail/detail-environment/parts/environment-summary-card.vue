@@ -171,6 +171,7 @@
               :value="environment?.id ?? ''"
               :aria-label="copy.copyId"
               size="small"
+              :bordered="false"
             />
           </KeyValueList.Item>
           <KeyValueList.Item :label="copy.created">{{ created }}</KeyValueList.Item>

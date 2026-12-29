@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CopyText from '@aziontech/ui/copy-text'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import Rating from '@aziontech/ui/rating'
   import Skeleton from '@aziontech/ui/skeleton'
@@ -78,21 +78,21 @@
       >
         <KeyValueList.Item :label="copy.email">
           <template v-if="customer">
-            <bdi class="min-w-0">{{ customer.email }}</bdi>
-            <CopyButton
+            <CopyText
               :value="customer.email"
               :aria-label="copy.copyEmail"
               size="small"
+              :bordered="false"
             />
           </template>
         </KeyValueList.Item>
         <KeyValueList.Item :label="copy.phone">
           <template v-if="customer?.phone">
-            <bdi dir="ltr">{{ customer.phone }}</bdi>
-            <CopyButton
+            <CopyText
               :value="customer.phone"
               :aria-label="copy.copyPhone"
               size="small"
+              :bordered="false"
             />
           </template>
         </KeyValueList.Item>

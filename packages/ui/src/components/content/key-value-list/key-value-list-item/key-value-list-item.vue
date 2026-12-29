@@ -74,8 +74,9 @@
   const CONTENT_CLASS =
     'flex min-w-0 flex-wrap items-center gap-(--spacing-xs) [text-align:-webkit-match-parent] [text-align:match-parent] ' +
     '[justify-content:var(--key-value-list-item-edge)] ' +
-    '[&_.truncate]:overflow-visible [&_.truncate]:whitespace-normal [&_.truncate]:wrap-anywhere ' +
-    'has-[>[data-slot=copy-button]]:flex-nowrap has-[>[data-slot=copy-button]]:items-start has-[>[data-slot=copy-button]]:wrap-anywhere [&>[data-slot=copy-button]]:shrink-0 ' +
+    '[&_.truncate:not([data-copyable])]:overflow-visible [&_.truncate:not([data-copyable])]:whitespace-normal [&_.truncate:not([data-copyable])]:wrap-anywhere ' +
+    'has-[>[data-slot=copy-text][data-bordered]]:flex-1 [&>[data-slot=copy-text][data-bordered]]:w-full ' +
+    'has-[>[data-slot=copy-button]]:flex-nowrap has-[>[data-slot=copy-button]]:wrap-anywhere [&>[data-slot=copy-button]]:shrink-0 ' +
     '[&_[data-slot=copy-button]]:-my-(--spacing-2xs)'
 
   const TEXT_CLASS =
