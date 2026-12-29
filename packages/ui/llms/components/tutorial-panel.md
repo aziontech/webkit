@@ -113,7 +113,8 @@ Tree-shaking alternative: the standalone panel and provider from their own entri
 - Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.
 - One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.
 - Place every `TutorialPanelHotspot` a tutorial names on the page that holds its control. While the current step's hotspot is not on the page, the panel shows the step's instructions with Previous and Next (Finish on the last step), and focus moves to the step there.
-- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` is the signal, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
+- A reader who opened another page in the middle of a tutorial comes back with Take me to this step: listen for `open-step` on the provider and open the page of the step it carries. Without a listener the panel does not show the button.
+- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` and `open-step` are the signals, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
 - Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.
 - Bind `v-model:activeKey` and `v-model:step` and persist them when a tutorial must survive a navigation.
 
@@ -160,12 +161,12 @@ Props, events and slots of each part: [tutorial-panel/api.md](tutorial-panel/api
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`. The current step's row carries `aria-current="step"`.
-- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.` and the moves. The moves leave the panel as soon as the hotspot is on the page.
+- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.`, Take me to this step (when the app listens for `open-step`) and the moves. They leave the panel as soon as the hotspot is on the page.
 - `complete` shows a completion section (check icon, `Tutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
 
 ## Accessibility
 
-- Keyboard map: `Tab` moves through Start / Restart, Previous and Next of a step on another page, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel, where `Tab` reaches Previous and Next; when the step's hotspot reaches the page and focus is still on that row, focus moves on to the step's popover. A page that loads with a saved run never moves focus. Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
+- Keyboard map: `Tab` moves through Start / Restart, Take me to this step, Previous and Next of a step on another page, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel, where `Tab` reaches Take me to this step, Previous and Next; Take me to this step moves focus the same way; when the step's hotspot reaches the page and focus is still on that row, focus moves on to the step's popover. A page that loads with a saved run never moves focus. Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
 - ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title. Each list item's Start button is described by its tutorial's heading (`aria-describedby`), so repeated buttons are distinct. The task progress line is plain text; its changes are spoken through the page announcer `useAnnouncer`. The current step row carries `aria-current="step"`.
 
 ## Right-to-left
@@ -200,6 +201,7 @@ Props, events and slots of each part: [tutorial-panel/api.md](tutorial-panel/api
 | `tutorialPanel.taskCurrent` | `Current task` | — |
 | `tutorialPanel.taskNotStarted` | `Not started` | — |
 | `tutorialPanel.stepElsewhere` | `This step is on another page.` | — |
+| `tutorialPanel.stepOpen` | `Take me to this step` | — |
 | `tutorialPanel.progress` | `{complete} of {total} complete` | — |
 | `tutorialPanel.hotspotLabel` | `Tutorial step: {title}` | — |
 | `tutorialPanel.hotspotStepOf` | `Step {current} of {total}` | — |

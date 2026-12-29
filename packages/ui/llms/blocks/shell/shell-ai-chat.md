@@ -6,7 +6,7 @@
 - Source: `blocks/shell/shell-ai-chat/shell-ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [AppLayout](../../components/app-layout.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [ConversationHistory](../../components/conversation-history.md), [DropdownMenu](../../components/dropdown-menu.md), [IconButton](../../components/icon-button.md), [PromptInput](../../components/prompt-input.md), `SidebarFooter`, `SidebarHeader`, [Sidebar](../../components/sidebar.md), [Tooltip](../../components/tooltip.md)
+- Components: [AppLayout](../../components/app-layout.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [ConversationHistory](../../components/conversation-history.md), [DropdownMenu](../../components/dropdown-menu.md), [IconButton](../../components/icon-button.md), [PromptInput](../../components/prompt-input.md), `SidebarFooter`, `SidebarHeader`, [Sidebar](../../components/sidebar.md), [Tooltip](../../components/tooltip.md)
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -47,7 +47,7 @@ The rail's body: Search, Projects and the chats grouped by date with their age. 
 
 ### F. Chat — `PromptInput` in the page body (required)
 
-The default slot, inside the `main`: the `ai/ai-chat` page with its own history panel turned off, since the rail already lists the chats. The primary state renders a stand-in welcome, a heading that greets the reader by first name over the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu with the Ultracode switch, the disclaimer as its hint), so the shell can be tried on its own.
+The default slot, inside the `main`: the `ai/ai-chat` page with its own history panel turned off, since the rail already lists the chats. The primary state renders a stand-in welcome, a heading that greets the reader by first name over the full `PromptInput` (attach, dictate, the model picker beside the microphone with favorites, the Thinking Level and the Ultracode button at its foot, the disclaimer as its hint), so the shell can be tried on its own.
 
 ## Data
 

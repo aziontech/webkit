@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/sources.json
 
 # Sources
 
-> The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest and `Sources` with a chevron, that opens the list in place below it, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. It sits in the message body, after the response and above `ChatMessage.Actions`. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.
+> The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet pill on the response's action row, the stacked marks of up to three cited sources, `Sources` and `+N` for the rest, that opens the list in a panel over the page, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. It sits in the `trailing` slot of `ChatMessage.Actions`, on the same line as Copy and Feedback; under a response with no action row it stands alone. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.
 
 - Import: `import Sources from '@aziontech/ui/sources'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -75,8 +75,9 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - [citation](citation.md): the inline chip whose numbers point at these items.
 - [streaming-response](streaming-response.md): renders the citations; pass it the same items.
-- [chat-message](chat-message.md): the toggle goes in the message body, after the response and before the action row.
-- [reasoning](reasoning.md): the same quiet toggle and in-place reveal.
+- [chat-message](chat-message.md): the pill goes in the `trailing` slot of `ChatMessage.Actions`.
+- [popover](popover.md): the panel the pill opens.
+- [reasoning](reasoning.md): the trace behind a response, opened in place.
 
 ## API
 
@@ -85,7 +86,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `items` | `SourcesItem[]` | `[]` | The sources behind the response, in citation order; item `n` is what `[n]` points at. |
-| `title` | `string` | `''` | Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`). |
+| `title` | `string` | `''` | Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`). |
 | `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled. |
 
 Two-way values (`v-model:open`) are in [v-model](#v-model).
@@ -94,38 +95,38 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model:open` | `boolean` | `undefined` | `update:open` | The list's open state, toggled by the toggle. Unbound, the state is local and starts from `defaultOpen`. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | The panel's open state, toggled by the pill. Unbound, the state is local and starts from `defaultOpen`. |
 
 ## States
 
-- `data-state="open|closed"` on the root, the toggle and its chevron; renders nothing when `items` is empty.
+- `data-state="open|closed"` on the root and the pill; renders nothing when `items` is empty.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading`, `error` (the list is data the response already holds) and `empty` (it renders nothing).
-- The root is a full-width column: the toggle, then the list.
-- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron in a 16 px box that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
-- List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
-- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and a muted line under it, up to two lines tall: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). The title is cut with an ellipsis after one line, the text under it after two. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
+- The root is as wide as the pill and may shrink: in a narrow action row it leaves out the count, then the label, whole, so no word is cut; its name keeps them.
+- Pill: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `title` or `Sources`; `+N` (`sources.extra`) when more items follow. The pill keeps its hover fill while the panel is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
+- Panel: a `small` `Popover` centred on the pill and kept inside the screen, below or above it by the room there is, that scrolls inside when the list is long; the page under it does not move. It holds the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
+- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on up to two lines and a muted line under it, up to two lines tall: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). The title and the text under it are each cut with an ellipsis after two lines. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
-- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the toggle's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
-- WAI-ARIA patterns: `disclosure`.
-- Touch: the toggle grows to 44 px on coarse pointers.
+- Keyboard map: `Tab` reaches the pill, `Enter` / `Space` opens the panel and moves focus into it; `Tab` then walks the links in order; `Escape` or an outside click closes it and returns focus to the pill.
+- ARIA: the pill is a `button` with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` on the panel, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the pill's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
+- WAI-ARIA patterns: `popover` (a non-modal dialog), through `Popover`.
+- Touch: the pill takes a tap across 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
-- Extension points: the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the toggle is `__trigger`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
+- Extension points: the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the pill is `__trigger`, the panel `__list`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
 
 ## Right-to-left
 
 - Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows start at the inline start.
-- Icons: site glyphs and favicons are not mirrored; the chevron is (it points to the inline end and turns down when open).
+- Icons: site glyphs and favicons are not mirrored.
 - Hidden count: `+N` is `dir="ltr"`, so its plus stays before the number.
 - User data: site names, titles and snippets render with the document direction.
 
 ## Responsive
 
-- Narrow: titles and lines cut with an ellipsis on one line each.
-- Touch: the toggle grows to 44 px on coarse pointers.
+- Narrow: titles and lines wrap to two lines, then cut with an ellipsis; the panel keeps its margin from the screen edge.
+- Touch: the pill takes a tap across 44 px on coarse pointers.
 - Reflow: no horizontal scroll.
 
 ## Internationalization
@@ -148,7 +149,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use under a response for the sources behind it: an answer and its four sources, collapsed into a quiet toggle: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.
+Use under a response for the sources behind it: an answer and its four sources, behind a quiet pill: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `Sources`, and `+1` for the fourth. Pressing it opens the list in a panel over the page: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.
 
 File: `examples/sources/default.vue`
 
@@ -156,7 +157,7 @@ File: `examples/sources/default.vue`
 
 #### Open
 
-Use the same list open by default on a surface where the reader is expected to check the sources.
+Use the same panel open by default on a surface where the reader is expected to check the sources.
 
 File: `examples/sources/open.vue`
 
@@ -164,6 +165,6 @@ File: `examples/sources/open.vue`
 
 #### With title
 
-Use `title` to say what the assistant did: the toggle reads `Searched 4 pages` in place of `Sources`. Its open state is bound with `v-model:open`, so the page can keep it open between answers.
+Use `title` to say what the assistant did: the pill reads `Searched 4 pages` in place of `Sources`. Its open state is bound with `v-model:open`, so the page can keep it open between answers.
 
 File: `examples/sources/with-title.vue`

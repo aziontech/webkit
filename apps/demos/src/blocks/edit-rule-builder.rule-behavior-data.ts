@@ -1,6 +1,6 @@
 import type { RuleBuilderTextKey } from './edit-rule-builder.rule-builder-copy'
 
-type ArgumentInput = {
+export type ArgumentInput = {
   field: string
   placeholderKey: RuleBuilderTextKey
   labelKey: RuleBuilderTextKey

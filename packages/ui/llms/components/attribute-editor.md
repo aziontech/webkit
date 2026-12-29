@@ -17,7 +17,7 @@ json_url: https://design.azion.run/components/attribute-editor.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [attribute-editor.json](attribute-editor.json)
 
-A grouped mode lays rows out as AND groups joined by OR, the shape of rule criteria; with `joinKey` each row carries its own join (`and` or `or`) as in the Azion Rules Engine, where every condition after the first says how it joins the one before and the criteria are joined by OR. With `reorderable`, rows (and groups) carry a grip and Move up / Move down buttons, so the order itself is part of the value, as in rule criteria evaluated top to bottom. It edits an array and validates nothing itself: the consumer passes `errors`. For tags, `TagEditor` is this editor with the tag rules built in: suggestions, a tag limit, key checks and removal with Undo.
+A grouped mode lays rows out in groups: without `joinKey` the rows of a group are joined by AND and the groups by OR; with `joinKey` each row carries its own join (`and` or `or`) and the groups are joined by AND, as in the Azion Rules Engine, where every condition after the first says how it joins the one before and a request must match every group. With `reorderable`, rows (and groups) carry a grip and Move up / Move down buttons, so the order itself is part of the value, as in rule criteria evaluated top to bottom. It edits an array and validates nothing itself: the consumer passes `errors`. For tags, `TagEditor` is this editor with the tag rules built in: suggestions, a tag limit, key checks and removal with Undo.
 
 ## Usage
 
@@ -52,7 +52,7 @@ A grouped mode lays rows out as AND groups joined by OR, the shape of rule crite
 
 - Use AttributeEditor for a short list of same-field rows the person adds and removes inside a form (environment variables, headers). For key/value tags on a resource use TagEditor; to edit many cells of many records in place, spreadsheet-style, use DataGrid; for read-and-act lists use Table.
 - Users add, edit and remove a variable number of pairs or tuples: environment variables, request headers, query arguments, labels, metadata.
-- Rule criteria: conditions inside a group must all match (and), groups are alternatives (or).
+- Rule criteria: conditions of a group join by their own and or or, and every group must match (`joinKey`); or, without it, conditions that must all match in groups that are alternatives.
 - A bulk form where each row has the same two to four fields and a row-level error can occur.
 - An ordered list of rows where the order matters (criteria evaluated top to bottom, header precedence): turn on `reorderable`.
 
@@ -70,7 +70,7 @@ A grouped mode lays rows out as AND groups joined by OR, the shape of rule crite
 - Pass `errors` only after the first Save (rule of the form-validation block), then keep them live while the user fixes the rows.
 - Use `minItems: 1` when the form needs at least one row, so the last row keeps its fields and loses its Remove.
 - Set `limit` when the backend has one; the component says how many rows are left and disables Add at the limit.
-- Replace a cell's control through `cell-<key>` (a `Select` for an operator, a `Switch` for secret) instead of drawing rows by hand; use `row` only when the row needs a layout of its own.
+- Replace a cell's control through `cell-<key>` (a `Select` for an operator, a `Switch` for secret) instead of drawing rows by hand; use `row` only when the row needs a layout of its own, and `row-details` when one value needs more fields than its cell holds.
 - Type the rows with your own interface (`ref<Header[]>`): `value` in `cell-<key>` and `item` in every slot then carry the field types, so a `Select` or `Switch` binds `value` without `as string` / `as boolean`.
 - Name the editor (`ariaLabel`) after what the rows are: "Environment variables", "Request headers".
 - Turn on `reorderable` only when the order changes behavior; an unordered list (environment variables) stays without grips.
@@ -88,7 +88,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - [input](input.md): the default control of a cell; any control can replace it through `cell-<key>`.
 - [button](button.md), `icon-button`: Add and Remove.
 - [input-group](input-group.md): the joined control strip each row takes its look from (shared hairlines, outer corners only).
-- `edit/edit-rule-builder` (block): its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
+- `edit/edit-rule-builder` (block): its criteria are this component in grouped mode (each condition with its own and or or, AND between groups), with a `Combobox` variable cell.
 
 ## API
 
@@ -111,7 +111,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `disabled` | `boolean` | `false` | Disables every control, Add and Remove. |
 | `addDisabled` | `boolean` | `false` | Disables Add only, for example until the last row is filled in. |
 | `reorderable` | `boolean` | `false` | Shows a grip and Move up / Move down on every row (and every group in grouped mode) when there is more than one; rows move by dragging the grip, with the buttons, with Arrow Up / Arrow Down on the grip or Alt+Arrow Up / Alt+Arrow Down anywhere in the row. The new order goes out through v-model. |
-| `joinKey` | `string` | `''` | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button. Empty joins every row by and. |
+| `joinKey` | `string` | `''` | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button, and the groups are joined by and. Empty joins every row by and, and the groups by or. |
 | `ariaLabel` | `string` | `''` | Accessible name of the list of rows. |
 
 Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
@@ -129,6 +129,7 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 | --- | --- | --- |
 | `row` | { item, index, groupIndex, errors, update, remove, removable, removeLabel, move } | Replaces the whole row; the column header and the reorder controls are not drawn. `remove` takes the activating event (`@click="remove"`); `move(event, offset)` moves the row when `reorderable` is on. |
 | `row-actions` | { item, index, groupIndex, remove, removable, removeLabel } | Replaces the Remove button at the end of a default row (for example Remove / Undo that marks a row instead of deleting it). `remove` takes the activating event. |
+| `row-details` | { item, index, groupIndex, errors, update } | Labelled fields under the cells of a default row, for a value that needs more than one field (for example the rate and the burst of a limit). They start and end on the cells' edges at every width; a row whose slot draws nothing takes no space. `update(key, value)` writes a field of the row. |
 | `empty` | — | Replaces the empty text. |
 | `actions` | — | Extra buttons after Add (for example Upload or Paste .env). |
 | `info` | — | Extra help text under the buttons, after the limit text. |
@@ -139,7 +140,7 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model:items` | `TItem[]` | `[]` | `update:items` | Rows in list mode, via `defineModel('items')`. A row added, removed, edited or moved goes out as the new array; unbound, the editor keeps its own rows. |
-| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND (or by each row's own join with `joinKey`), and the groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
+| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND and the groups are joined by OR; with `joinKey` each row has its own join and the groups are joined by AND. Setting it (even to `[]`) switches the editor to grouped mode. |
 
 ## States
 
@@ -147,8 +148,8 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 - `data-size` mirrors `size`; `data-disabled` mirrors `disabled`; `data-mode` is `list` or `grouped`; `data-fit` is the container width (`md`, `xl` or `3xl`) from which the row layout applies (see Responsive)
 - `disabled` drops the limit line (part `attribute-editor__limit` in list mode, the line beside each group's Add in grouped mode) and, with it, the `aria-describedby` of Add that points at it.
 - Each row carries `data-row` with its index (and `data-group` in grouped mode)
-- In grouped mode the first default row of the first group shows `if` at its inline start (a `row` slot draws its own first row), every row after the first of its group a connector with its join (`and` without `joinKey`), and every group after the first an `or` connector beside it; a row's grid carries `data-lead` when it shows a connector or a grip
-- With `joinKey` the row connectors are buttons (the word and a `az-refresh` glyph, `data-join` with the word) that switch that row's join between `and` and `or`; a missing join reads `and`. Moving, dragging or removing rows sets the join of each group's first row back to `null`. The group connector stays `or`. With `disabled` every connector is text
+- In grouped mode the first default row of the first group shows `if` at its inline start (a `row` slot draws its own first row), every row after the first of its group a connector with its join (`and` without `joinKey`), and every group after the first a connector above it (`or`, or `and` with `joinKey`); a row's grid carries `data-lead` when it shows a connector or a grip
+- With `joinKey` the row connectors are buttons (the word and a `az-refresh` glyph, `data-join` with the word) that switch that row's join between `and` and `or`; a missing join reads `and`. Moving, dragging or removing rows sets the join of each group's first row back to `null`. The group connector is always `and`. With `disabled` every connector is text
 
 ## Accessibility
 
@@ -163,7 +164,7 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 
 ## Responsive
 
-- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells (the connector starts and the actions end on the cells' edges, and a row with nothing to show there has no such line), and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
+- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells (the connector starts and the actions end on the cells' edges, and a row with nothing to show there has no such line), and rows are divided by a line. In grouped mode every group starts and ends on the editor's own edges and the connector between two groups sits above the second one, at every width. In a stacked grouped row the line of the connector and the row actions takes the connector's 24 px, so the space above it equals the group's inset. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
 - A `Checkbox` or a `Switch` in a cell keeps its own size at every width, at the start of the cell and centered on its height; every other control fills the cell.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.
@@ -176,6 +177,7 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 | `attributeEditor.remove` | Remove item | `removeButtonLabel` |
 | `attributeEditor.rowAction` | {label} {index} | — |
 | `attributeEditor.addGroup` | Add OR group | `addGroupLabel` |
+| `attributeEditor.addAndGroup` | Add AND group (with `joinKey`) | `addGroupLabel` |
 | `attributeEditor.addAnd` / `addOr` | And / Or | — |
 | `attributeEditor.addJoined` | {label} joined by {word} | `addButtonLabel` |
 | `attributeEditor.emptyTitle` | No items yet. | `emptyTitle` |
@@ -202,4 +204,4 @@ Two-way values (`v-model:items`, `v-model:groups`) are in [v-model](#v-model).
 
 ## Examples
 
-10 examples: Default, Sizes, Empty, Disabled, Custom cells, Groups, Reorderable, Variables drawer, Rules drawer, Tags. Each one with its summary and code: [attribute-editor/examples.md](attribute-editor/examples.md).
+11 examples: Default, Sizes, Empty, Disabled, Custom cells, Row details, Groups, Reorderable, Variables drawer, Rules drawer, Tags. Each one with its summary and code: [attribute-editor/examples.md](attribute-editor/examples.md).

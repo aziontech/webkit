@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (256 files)
+- Install: `npx @aziontech/ui add flow/settings` (269 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -35,15 +35,16 @@ demo_url: "https://design.azion.run/demos/console/settings"
 5. **Teams and permissions**, `/console/settings/teams`. See the teams and what each one may do. Open, duplicate or delete a team. Page: `src/pages/settings-teams-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 6. **Create team**, `/console/settings/teams/new`. Name the team, pick its permissions and press Create. The new team opens. Page: `src/pages/settings-team-create-page.vue`. Blocks: [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md).
 7. **Edit a team**, `/console/settings/teams/:id`. Change a team's name, members, permissions and status, or delete it. Page: `src/pages/settings-team-page.vue`. Blocks: [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
-8. **Personal tokens**, `/console/settings/tokens`. Create a personal token and copy it from the dialog that shows it once. Revoke or delete a token from its row menu. Page: `src/pages/settings-tokens-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-personal-tokens`](../../blocks/account/account-personal-tokens.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+8. **Personal Tokens**, `/console/settings/tokens`. Create a personal token and copy it from the dialog that shows it once. Revoke or delete a token from its row menu. Page: `src/pages/settings-tokens-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-personal-tokens`](../../blocks/account/account-personal-tokens.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 9. **Credentials**, `/console/settings/credentials`. Add, replace, test or remove the keys the account uses with other providers. Page: `src/pages/settings-api-key-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`settings/settings-api-key`](../../blocks/settings/settings-api-key.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 10. **Multi-factor auth**, `/console/settings/mfa`. Require MFA for everyone, reset a person's MFA or send a setup reminder. Page: `src/pages/settings-mfa-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-mfa-settings`](../../blocks/account/account-mfa-settings.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-11. **Sign-in history**, `/console/settings/sessions`. Look through the sign-in history of the account. Page: `src/pages/settings-sessions-page.vue`. Blocks: [`account/account-activity-history`](../../blocks/account/account-activity-history.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-12. **Activity history**, `/console/settings/activity`. Find who changed what: filter the events, change the period and download them as CSV. Page: `src/pages/settings-activity-page.vue`. Blocks: [`account/account-activity-history`](../../blocks/account/account-activity-history.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-13. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, add or remove a card and update the billing address. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](../../blocks/account/account-billing.md), [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-14. **Usage**, `/console/settings/usage`. Compare what the account used with what its plan includes. Page: `src/pages/settings-usage-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-usage`](../../blocks/account/account-usage.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-15. **Cost breakdown**, `/console/settings/billing/costs`. See the spend by category and the services that cost the most, and download the figures. Page: `src/pages/account-cost-breakdown-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-breakdown`](../../blocks/dashboard/dashboard-breakdown.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-16. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+11. **Single sign-on**, `/console/settings/sso`. Connect an identity provider, prove the email domain and test the sign-in, then require it for everyone. Page: `src/pages/settings-sso-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-sso-settings`](../../blocks/account/account-sso-settings.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+12. **Sign-in history**, `/console/settings/sessions`. Look through the sign-in history of the account. Page: `src/pages/settings-sessions-page.vue`. Blocks: [`account/account-activity-history`](../../blocks/account/account-activity-history.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+13. **Activity history**, `/console/settings/activity`. Find who changed what: filter the events, change the period and download them as CSV. Page: `src/pages/settings-activity-page.vue`. Blocks: [`account/account-activity-history`](../../blocks/account/account-activity-history.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+14. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, add or remove a card and update the billing address. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](../../blocks/account/account-billing.md), [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+15. **Usage**, `/console/settings/usage`. Compare what the account used with what its plan includes. Page: `src/pages/settings-usage-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-usage`](../../blocks/account/account-usage.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+16. **Cost breakdown**, `/console/settings/billing/costs`. See the spend by category and the services that cost the most, and download the figures. Page: `src/pages/account-cost-breakdown-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-breakdown`](../../blocks/dashboard/dashboard-breakdown.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+17. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
 ## States
 
@@ -76,9 +77,10 @@ demo_url: "https://design.azion.run/demos/console/settings"
 - [`account/account-users`](../../blocks/account/account-users.md): The people who can sign in to an account, in one table with their role, teams, status and last activity, and the drawers that invite a person or change a role.
 - [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md): The teams of an account and what each one can reach.
 - [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
-- [`account/account-personal-tokens`](../../blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings.
+- [`account/account-personal-tokens`](../../blocks/account/account-personal-tokens.md): The Personal Tokens page of the account settings.
 - [`settings/settings-api-key`](../../blocks/settings/settings-api-key.md): The page where a workspace connects external services with its own API keys: one row per provider with the status of its key and only the masked tail, and a drawer that adds or replaces it.
 - [`account/account-mfa-settings`](../../blocks/account/account-mfa-settings.md): Multi-factor authentication across an account.
+- [`account/account-sso-settings`](../../blocks/account/account-sso-settings.md): Single sign-on for an account.
 - [`account/account-activity-history`](../../blocks/account/account-activity-history.md): The account's audit log: who did what, from which address, and when, newest first.
 - [`account/account-billing`](../../blocks/account/account-billing.md): The Billing page of the account, on three tabs: the current plan with its next charge and usage, the invoice history, and the payment information with the cards on file.
 - [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md): The drawer that changes a signed-in account's plan without leaving Billing: it compares the plans, monthly or yearly, then opens the upgrade on top with the charge, the card and the billing address.
@@ -87,7 +89,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 256 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 269 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -104,6 +106,7 @@ The command writes 256 files: the pages and shared files below, the copies of 22
 - `src/pages/settings-general-page.vue`
 - `src/pages/settings-mfa-page.vue`
 - `src/pages/settings-sessions-page.vue`
+- `src/pages/settings-sso-page.vue`
 - `src/pages/settings-team-create-page.vue`
 - `src/pages/settings-team-page.vue`
 - `src/pages/settings-teams-page.vue`
@@ -131,6 +134,7 @@ The command writes 256 files: the pages and shared files below, the copies of 22
 - `src/lib/organization-marks.ts`
 - `src/lib/profile.ts`
 - `src/lib/settings.ts`
+- `src/lib/sso.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`
 

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (218 files)
+- Install: `npx @aziontech/ui add flow/secure` (215 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -28,7 +28,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Steps
 
-1. **Firewall**, `/console/firewall`. Add a rule, open one to edit it, turn it off or move it. Review changes lists the moves before Save applies them. Page: `src/pages/firewall-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-rule-list`](../../blocks/view/view-rule-list.md).
+1. **Firewall**, `/console/firewall`. Add a rule, open one to change its criteria and behaviors or delete it, turn it off or move it. Review changes lists the moves before Save applies them. Page: `src/pages/firewall-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md), [`edit/edit-rule-builder`](../../blocks/edit/edit-rule-builder.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-rule-list`](../../blocks/view/view-rule-list.md).
 2. **Edge DNS**, `/console/edge-dns`. Edit the zone and copy its nameservers. On the Records tab, filter the records, add, edit or delete one, or import a zone file. Page: `src/pages/edge-dns-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`create/create-drawer`](../../blocks/create/create-drawer.md), [`detail/detail-dns-zone`](../../blocks/detail/detail-dns-zone.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 3. **WAF Rules**, `/console/waf-rules`. Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason. The allowed rules leave the table. Page: `src/pages/waf-rules-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-waf-tuning`](../../blocks/view/view-waf-tuning.md).
 4. **Certificate Manager**, `/console/certificate-manager`. Create a revocation list from a pasted or uploaded file. The row menu opens, replaces, downloads or deletes a list. Page: `src/pages/certificate-manager-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-revocation-lists`](../../blocks/view/view-revocation-lists.md).
@@ -42,8 +42,8 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## States
 
-- [Rules loading](https://design.azion.run/demos/console/firewall?state=loading): The phase shows placeholder rows and Add rule is off.
-- [No rules](https://design.azion.run/demos/console/firewall?state=empty): The phase offers Add rule, and a saved rule brings the list back.
+- [Rules loading](https://design.azion.run/demos/console/firewall?state=loading): The list shows placeholder rows and Add rule is off.
+- [No rules](https://design.azion.run/demos/console/firewall?state=empty): The list offers Add rule, and a saved rule brings the list back.
 - [Rules failed](https://design.azion.run/demos/console/firewall?state=error): Try again brings them back.
 - [Overview loading](https://design.azion.run/demos/console/secure/overview?state=loading): Every card holds a placeholder.
 - [No protection](https://design.azion.run/demos/console/secure/overview?state=empty): One message replaces the charts, with a link to WAF Rules.
@@ -62,6 +62,8 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 ## Blocks
 
 - [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md): The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete.
+- [`edit/edit-rule-builder`](../../blocks/edit/edit-rule-builder.md): The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order.
 - [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 - [`view/view-rule-list`](../../blocks/view/view-rule-list.md): Rules that run in order, grouped by phase: people reorder them, turn them on or off, review the changes and save them at once.
 - [`create/create-drawer`](../../blocks/create/create-drawer.md): The side drawer that adds or edits an item inside another resource, such as a domain, a record or an environment.
@@ -71,12 +73,10 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 - [`state/state-error-page`](../../blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
 - [`dashboard/dashboard-security`](../../blocks/dashboard/dashboard-security.md): What the security rules blocked: requests blocked and inspected, attacks by category and country, top source IPs and a list that needs attention.
 - [`dashboard/dashboard-scan-results`](../../blocks/dashboard/dashboard-scan-results.md): The items sent for analysis: how many, their verdicts, where they came from, deliveries held for a verdict and a table of every submission.
-- [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md): The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete.
-- [`edit/edit-rule-builder`](../../blocks/edit/edit-rule-builder.md): The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order.
 
 ## Files
 
-The command writes 218 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 215 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

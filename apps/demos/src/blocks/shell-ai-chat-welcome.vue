@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import PromptInput from '@aziontech/ui/prompt-input'
   import { computed, ref } from 'vue'
 
@@ -30,14 +31,7 @@
   const model = ref(props.pickers?.model ?? props.pickers?.models[0]?.value ?? '')
   const mode = ref(props.pickers?.mode ?? props.pickers?.modes?.[0]?.value ?? '')
   const favorites = ref<string[]>(props.pickers?.favorites ?? [])
-  const settings = ref<string[]>([])
-  const toggles = computed(() => [
-    {
-      value: 'ultracode',
-      label: copy.value.ultracode,
-      description: copy.value.ultracodeDescription
-    }
-  ])
+  const ultracode = ref(false)
 
   function onSubmit(event: MouseEvent | KeyboardEvent, payload: { value: string }) {
     emit('send', event, payload.value)
@@ -64,24 +58,28 @@
         <PromptInput.AttachButton />
       </template>
       <template #end>
-        <PromptInput.DictateButton />
-      </template>
-      <template
-        v-if="pickers?.models.length"
-        #footer
-      >
         <PromptInput.ModelPicker
+          v-if="pickers?.models.length"
           v-model="model"
           v-model:mode="mode"
           v-model:favorite-keys="favorites"
-          v-model:toggle-keys="settings"
           :providers="pickers.providers"
           :models="pickers.models"
           :modes="pickers.modes"
-          :toggles="toggles"
-          :mode-label="copy.effort"
-          :mode-description="copy.effortDescription"
-        />
+          :mode-label="copy.thinkingLevel"
+        >
+          <template #footer>
+            <Button
+              :label="copy.ultracode"
+              icon="az az-sparkles"
+              :variant="ultracode ? 'secondary' : 'ghost'"
+              size="small"
+              :aria-pressed="ultracode"
+              @click="ultracode = !ultracode"
+            />
+          </template>
+        </PromptInput.ModelPicker>
+        <PromptInput.DictateButton />
       </template>
       <template #hint>{{ copy.disclaimer }}</template>
     </PromptInput>

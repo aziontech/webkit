@@ -27,10 +27,11 @@ export function useSampleBilling() {
     usage: sampleUsage,
     updatedAt: sampleUpdatedAt,
     pending: false,
+    deleting: false,
     saving: false
   })
   let timer: ReturnType<typeof setTimeout> | undefined
-  const answer = (flag: 'pending' | 'saving', done: () => void) => {
+  const answer = (flag: 'pending' | 'deleting' | 'saving', done: () => void) => {
     page[flag] = true
     clearTimeout(timer)
     timer = setTimeout(() => {
@@ -49,7 +50,7 @@ export function useSampleBilling() {
     })
 
   const remove = (_event: Event, method: BillingPaymentMethod) =>
-    answer('pending', () => {
+    answer('deleting', () => {
       page.paymentMethods = page.paymentMethods.filter((item) => item.id !== method.id)
     })
 

@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest and `Sources` with a chevron, that opens the list in place below it, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. It sits in the message body, after the response and above `ChatMessage.Actions`. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.",
+ "purpose": "The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet pill on the response's action row, the stacked marks of up to three cited sources, `Sources` and `+N` for the rest, that opens the list in a panel over the page, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. It sits in the `trailing` slot of `ChatMessage.Actions`, on the same line as Copy and Feedback; under a response with no action row it stands alone. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.",
  "setup": null,
  "useWhen": [
   "A response is grounded in documents, pages or records the reader may want to open or verify."
@@ -20,8 +20,9 @@
  "related": [
   "`citation`: the inline chip whose numbers point at these items.",
   "`streaming-response`: renders the citations; pass it the same items.",
-  "`chat-message`: the toggle goes in the message body, after the response and before the action row.",
-  "`reasoning`: the same quiet toggle and in-place reveal."
+  "`chat-message`: the pill goes in the `trailing` slot of `ChatMessage.Actions`.",
+  "`popover`: the panel the pill opens.",
+  "`reasoning`: the trace behind a response, opened in place."
  ],
  "bestPractices": [
   "Order items as the response first cites them, so `[1]` is item 1; put uncited items (`cited: false`) last so the numbers stay aligned.",
@@ -43,7 +44,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`)."
+   "doc": "Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`)."
   },
   {
    "name": "defaultOpen",
@@ -69,21 +70,21 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use under a response for the sources behind it: an answer and its four sources, collapsed into a quiet toggle: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.",
+   "summary": "Use under a response for the sources behind it: an answer and its four sources, behind a quiet pill: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `Sources`, and `+1` for the fourth. Pressing it opens the list in a panel over the page: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.",
    "file": "examples/sources/default.vue"
   },
   {
    "name": "Open",
    "title": "Open",
    "group": "States",
-   "summary": "Use the same list open by default on a surface where the reader is expected to check the sources.",
+   "summary": "Use the same panel open by default on a surface where the reader is expected to check the sources.",
    "file": "examples/sources/open.vue"
   },
   {
    "name": "WithTitle",
    "title": "With title",
    "group": "Content",
-   "summary": "Use `title` to say what the assistant did: the toggle reads `Searched 4 pages` in place of `Sources`. Its open state is bound with `v-model:open`, so the page can keep it open between answers.",
+   "summary": "Use `title` to say what the assistant did: the pill reads `Searched 4 pages` in place of `Sources`. Its open state is bound with `v-model:open`, so the page can keep it open between answers.",
    "file": "examples/sources/with-title.vue"
   }
  ],

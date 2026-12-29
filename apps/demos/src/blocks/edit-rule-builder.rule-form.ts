@@ -1,7 +1,7 @@
 import type { Condition, RuleBehavior } from './edit-rule-builder.rule-behavior-data'
 import type { RuleBuilderCopy } from './edit-rule-builder.rule-builder-copy'
-import { behaviorArgument, takesArgument, takesNetworkList } from './edit-rule-builder.rule-catalog'
-import type { RuleBuilderRule } from './edit-rule-builder.vue'
+import { type RuleCatalog, takesArgument, takesNetworkList } from './edit-rule-builder.rule-catalog'
+import type { RuleBuilderBehaviorField, RuleBuilderRule } from './edit-rule-builder.vue'
 
 export type RuleForm = {
   name: string
@@ -23,7 +23,7 @@ export const behaviorColumns = (copy: RuleBuilderCopy) => [
   { key: 'argument', label: copy.argumentColumn }
 ]
 
-export const createIds = () => {
+export const createIds = (catalog: RuleCatalog) => {
   let nextId = 0
   const uid = () => String((nextId += 1))
   const newCondition = (): Condition => ({
@@ -33,13 +33,16 @@ export const createIds = () => {
     operator: 'is-equal',
     argument: ''
   })
-  const newBehavior = (): RuleBehavior => ({ type: 'deliver', id: uid() })
+  const newBehavior = (phase: string): RuleBehavior => ({
+    ...catalog.firstBehavior(phase),
+    id: uid()
+  })
   const blankForm = (phase: string): RuleForm => ({
     name: '',
     description: '',
     phase,
     criteria: [[newCondition()]],
-    behaviors: [newBehavior()],
+    behaviors: [newBehavior(phase)],
     active: true
   })
   const formFor = (seed: RuleBuilderRule | null, phase: string): RuleForm =>
@@ -62,7 +65,7 @@ export const createIds = () => {
   return { newCondition, newBehavior, blankForm, formFor }
 }
 
-export const valuesOf = (form: RuleForm): RuleBuilderRule => ({
+export const valuesOf = (form: RuleForm, catalog: RuleCatalog): RuleBuilderRule => ({
   name: form.name.trim(),
   description: form.description,
   phase: form.phase,
@@ -74,15 +77,21 @@ export const valuesOf = (form: RuleForm): RuleBuilderRule => ({
       argument: takesArgument(operator) ? argument : ''
     }))
   ),
-  behaviors: form.behaviors.map(({ id: _id, ...behavior }) => behavior),
+  behaviors: form.behaviors.map(({ id: _id, ...behavior }) => {
+    const hidden = catalog.hiddenFieldsOf(behavior)
+    return Object.fromEntries(
+      Object.entries(behavior).filter(([field]) => !hidden.includes(field))
+    ) as typeof behavior
+  }),
   active: form.active
 })
 
-const behaviorFilled = (behavior: RuleBehavior) => {
-  const argument = behaviorArgument(behavior.type)
-  if (!argument) return true
-  const fields = argument.kind === 'group' ? argument.fields : [argument]
-  return fields.every(({ field }) => String(behavior[field] ?? '').trim())
+export const fieldInvalid = (field: RuleBuilderBehaviorField, value: string | undefined) => {
+  const text = String(value ?? '').trim()
+  if (!text) return !field.optional
+  if (!field.range) return false
+  const [min, max] = field.range
+  return !/^\d+$/.test(text) || Number(text) < min || Number(text) > max
 }
 
 const argumentKind = (operator: string) => {
@@ -92,22 +101,28 @@ const argumentKind = (operator: string) => {
 
 export const clearsArgument = (from: string, to: string) => argumentKind(from) !== argumentKind(to)
 
-const listMissing = (condition: Condition) =>
-  takesNetworkList(condition.operator) && !condition.argument.trim()
+const choiceMissing = (condition: Condition, catalog: RuleCatalog) =>
+  Boolean(catalog.argumentOptions(condition.variable, condition.operator)) &&
+  !condition.argument.trim()
 
-const conditionFilled = (condition: Condition) =>
-  Boolean(condition.variable.trim()) && !listMissing(condition)
+const conditionFilled = (condition: Condition, catalog: RuleCatalog) =>
+  Boolean(condition.variable.trim()) && !choiceMissing(condition, catalog)
 
-export const isValid = (form: RuleForm) =>
+export const isValid = (form: RuleForm, catalog: RuleCatalog) =>
   Boolean(form.name.trim()) &&
-  form.criteria.every((group) => group.every(conditionFilled)) &&
+  form.criteria.every((group) => group.every((condition) => conditionFilled(condition, catalog))) &&
   form.behaviors.length > 0 &&
-  form.behaviors.every(behaviorFilled)
+  form.behaviors.every((behavior) =>
+    catalog.fieldsOf(behavior).every((field) => !fieldInvalid(field, behavior[field.field]))
+  )
 
-export const criteriaErrorsOf = (form: RuleForm, copy: RuleBuilderCopy) =>
+const choiceError = (condition: Condition, copy: RuleBuilderCopy) =>
+  takesNetworkList(condition.operator) ? copy.networkListRequired : copy.valueRequired
+
+export const criteriaErrorsOf = (form: RuleForm, copy: RuleBuilderCopy, catalog: RuleCatalog) =>
   form.criteria.map((group) =>
     group.map((condition) => ({
       ...(condition.variable.trim() ? {} : { variable: copy.variableRequired }),
-      ...(listMissing(condition) ? { argument: copy.networkListRequired } : {})
+      ...(choiceMissing(condition, catalog) ? { argument: choiceError(condition, copy) } : {})
     }))
   )

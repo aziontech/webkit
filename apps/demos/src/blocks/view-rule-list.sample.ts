@@ -91,9 +91,9 @@ export const sampleUnlockedApplicationRules: RuleListRule[] = sampleApplicationR
 
 export const sampleFirewallRules: RuleListRule[] = [
   {
-    id: 'fw-office',
-    name: 'Allow office network',
-    description: 'Lets the office network through before any other rule looks at it.',
+    id: 'fw-login',
+    name: 'Protect login',
+    description: 'Applies the WAF and limits login requests.',
     phase: 'request',
     author: 'Maya Chen',
     modified: '2026-09-11T12:00:00Z',
@@ -103,7 +103,7 @@ export const sampleFirewallRules: RuleListRule[] = [
   {
     id: 'fw-scanners',
     name: 'Block scanners',
-    description: 'Refuses requests from the scanner network list.',
+    description: 'Closes the connection to clients that name a scanner in their user agent.',
     phase: 'request',
     author: 'Leo Park',
     modified: '2026-10-20T12:00:00Z',
@@ -111,9 +111,9 @@ export const sampleFirewallRules: RuleListRule[] = [
     locked: false
   },
   {
-    id: 'fw-login-rate',
-    name: 'Rate limit sign-in',
-    description: 'Allows 20 sign-in requests per minute from one address.',
+    id: 'fw-bots',
+    name: 'Check bots',
+    description: 'Runs the bot-check function on every checkout request.',
     phase: 'request',
     author: 'Emily Clark',
     modified: '2026-11-04T12:00:00Z',
@@ -123,7 +123,7 @@ export const sampleFirewallRules: RuleListRule[] = [
   {
     id: 'fw-geo',
     name: 'Restrict countries',
-    description: 'Refuses requests from countries outside the allowed list.',
+    description: 'Answers 403 to requests from the blocked countries.',
     phase: 'request',
     author: 'Sam Okafor',
     modified: '2026-10-11T12:00:00Z',
@@ -133,7 +133,7 @@ export const sampleFirewallRules: RuleListRule[] = [
   {
     id: 'fw-waf-api',
     name: 'WAF on API',
-    description: 'Runs the API rule set on every request to the API path.',
+    description: 'Logs what the API rule set matches on requests to the API path.',
     phase: 'request',
     author: 'Maya Chen',
     modified: '2026-11-09T12:00:00Z',
@@ -170,7 +170,15 @@ export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
   're-docs': {
     criteria: [
       {
-        conditions: [{ join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' }]
+        conditions: [
+          { join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' },
+          { join: 'or', variable: '${uri}', operator: 'starts-with', argument: '/documentation/' }
+        ]
+      },
+      {
+        conditions: [
+          { join: null, variable: '${request_method}', operator: 'is-equal', argument: 'GET' }
+        ]
       }
     ],
     behaviors: [

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 > The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.
 
-- Install: `npx @aziontech/ui add flow/workload` (130 files)
+- Install: `npx @aziontech/ui add flow/workload` (131 files)
 - Open: https://design.azion.run/demos/console/workloads/storefront
 - MCP: `search_demos("workload with an agent drawer")`
 
@@ -49,7 +49,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 ## Files
 
-The command writes 130 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 131 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

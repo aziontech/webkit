@@ -1039,7 +1039,7 @@ Content or backdrops appearing in place use `animate-fade-in` / `animate-fade-ou
 
 ## The inline disclosure (show more, show less)
 
-Content folded inside a card, a message, a row or a form opens one way everywhere: the `Reasoning`, `Sources`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`, `Field.Group` and `SchemaForm` sections fold. The trigger is a 16px `az az-chevron-right` beside the label, turning 90° open (`data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90` with `transition-transform`), and the whole row is the button, with `aria-expanded` and `aria-controls`. The panel is a one-column grid whose row grows from `grid-rows-[0fr]` to `grid-rows-[1fr]` (`transition-all`) while its child fades in (`*:transition-opacity`), `duration-fast-02`, `ease-productive-entrance` in and `-exit` out, `motion-reduce:transition-none` on both; the child is `min-h-0 overflow-hidden` with no padding. The full recipe is the `/azion-ui-motion-polish` skill. A list that pages in more rows keeps `Load more`, a page section uses `Accordion`.
+Content folded inside a card, a message, a row or a form opens one way everywhere: the `Reasoning`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`, `Field.Group` and `SchemaForm` sections fold. The trigger is a 16px `az az-chevron-right` beside the label, turning 90° open (`data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90` with `transition-transform`), and the whole row is the button, with `aria-expanded` and `aria-controls`. The panel is a one-column grid whose row grows from `grid-rows-[0fr]` to `grid-rows-[1fr]` (`transition-all`) while its child fades in (`*:transition-opacity`), `duration-fast-02`, `ease-productive-entrance` in and `-exit` out, `motion-reduce:transition-none` on both; the child is `min-h-0 overflow-hidden` with no padding. The full recipe is the `/azion-ui-motion-polish` skill. A list that pages in more rows keeps `Load more`, a page section uses `Accordion`.
 
 ## The swap recipe (loading done, tab or step switch)
 
@@ -1381,7 +1381,7 @@ Azion UI components are accessible by construction: drop in a `Dialog` or `Table
 - Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at **44 × 44 px or more** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller. The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with `min-h-(--height-row-md)` when a span would be clipped or overlap a neighbour. A link inside a sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
 - Give in-page link targets a scroll offset (`scroll-mt-(--spacing-2xl)`) so a sticky header never covers the heading the link jumps to.
-- Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do it themselves.
+- Keep the focused control in sight: give a scroll region under a sticky bar a `scroll-padding` as tall as the bar (WCAG 2.4.11). `SaveBar`, `PageTabs`, `SelectionBar` and a frozen table header do it themselves, and a toast or the transfers panel moves off the focused control.
 - Give every drag a button, a menu or a click that does the same (WCAG 2.5.7). Keys alone do not count.
 - Keep help in the same place on every page (WCAG 3.2.6), fill in what an earlier step already asked (3.3.7), and let sign-in take a password manager and a paste (3.3.8).
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does not rewrite them.
@@ -2377,7 +2377,7 @@ What each part takes: [blocks/account/account-billing.md](blocks/account/account
 
 The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the plan, invoices, cards and payment information the preview passes. The page never imports it: left out, `subscription` shows Choose a plan, `invoices` the empty card, `paymentMethods` the empty table, and `updatedAt` no Updated time. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `invoices`, `paymentMethods`, `subscription`, `paymentInformation`, `updatedAt`, `defaultQuery`, `tab`, `loading`, `error`, `pending`, `actionError`, `saving`, `saveError`, `labels`, `usage`.
+Prop: `invoices`, `paymentMethods`, `subscription`, `paymentInformation`, `updatedAt`, `defaultQuery`, `tab`, `loading`, `error`, `pending`, `actionError`, `deleting`, `deleteError`, `saving`, `saveError`, `labels`, `usage`.
 
 Event: `refresh`, `retry`, `set-default`, `remove`, `change-plan`, `view-usage`, `add-payment-method`, `update-payment-information`.
 
@@ -2593,7 +2593,7 @@ What each part takes: [blocks/account/account-deployment-settings.md](blocks/acc
 
 The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the settings, services and defaults the preview passes. The page never imports it: with no `settings` and no `services`, each tab shows its empty state. `sample-requests.ts` answers the events in the preview the way your app does.
 
-Prop: `settings`, `services`, `defaults`, `defaultDraft`, `currentUser`, `loading`, `saving`, `error`, `loadError`, `pending`, `actionError`, `labels`, `serviceHref`, `v-model:tab`.
+Prop: `settings`, `services`, `defaults`, `defaultDraft`, `currentUser`, `loading`, `saving`, `error`, `loadError`, `pending`, `actionError`, `deleting`, `deleteError`, `labels`, `serviceHref`, `v-model:tab`.
 
 Event: `save`, `discard`, `refresh`, `bind`, `create`, `update`, `clone`, `delete`, `retry`.
 
@@ -3041,7 +3041,7 @@ On the block page: [blocks/account/account-payment-method-card.md](blocks/accoun
 
 # AccountPersonalTokens (`account/account-personal-tokens`)
 
-> The Personal tokens page of the account settings.
+> The Personal Tokens page of the account settings.
 
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
@@ -3053,7 +3053,7 @@ On the block page: [blocks/account/account-payment-method-card.md](blocks/accoun
 
 personal tokens; personal access tokens; api tokens; api keys; access tokens; create token; revoke token; copy token once
 
-The Personal tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The Personal Tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -3085,7 +3085,7 @@ What each part takes: [blocks/account/account-personal-tokens.md](blocks/account
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the tokens and the clock the preview passes. With `tokens` left out the page says there is no token yet, never a sample.
 
-Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `deleting`, `deleteError`, `labels`.
+Prop: `tokens`, `loading`, `error`, `creating`, `createError`, `scopeFields`, `revocable`, `now`, `secret`, `defaultText`, `revoking`, `revokeError`, `deleting`, `deleteError`, `labels`.
 
 Event: `refresh`, `retry`, `create`, `revoke`, `delete`.
 
@@ -3141,6 +3141,110 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 
 ---
 
+<!-- blocks/account/account-sso-settings.md -->
+
+# AccountSsoSettings (`account/account-sso-settings`)
+
+> Single sign-on for an account.
+
+- Surface: app
+- Source: `blocks/account/account-sso-settings/account-sso-settings.vue` in `@aziontech/ui`
+- MCP: `get_block("account/account-sso-settings")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
+- Components: Alert, Button, Card, ConfirmDialog, CopyText, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, EmptyState, Field, Input, Item, Kbd, KeyValueList, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Textarea, Timestamp, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/resource-error`
+- Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-errors`, `azion-ui-states`, `azion-ui-microcopy`
+
+## Asked as
+
+single sign-on settings; sso settings; configure saml; configure oidc; identity provider; require sso; verify email domain; configurar sso
+
+Single sign-on for a whole account. An owner connects the company's identity provider, proves the email domain, tests the sign-in and only then requires it for everyone. The order is the safety: nothing changes for other people until the test works, and account owners always keep a password with MFA, so a broken provider never locks the account. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+
+## When to use
+
+- The account or organization page where an owner sets up SAML or OIDC sign-in.
+- Replacing an expired certificate, rotating a client secret, or turning the requirement on or off.
+
+## When not to use
+
+- The sign-in screen people see: use `auth/auth-sign-in`.
+- A second factor for the account: use `account/account-mfa-settings`.
+- Inviting or removing people: use `account/account-users`.
+
+## Building blocks
+
+- A. Page heading — `PageHeader`, `Button` (required)
+- B. Before the settings — `Card`, `EmptyState`, `Skeleton`, `Alert` (conditional)
+- C. Identity provider — `SettingsGroup`, `Item`, `SettingsRow`, `StatusIndicator`, `KeyValueList`, `Timestamp` (required)
+- D. Email domain — `CopyText` (required)
+- E. Sign-in policy — `Switch`, `ConfirmDialog` (required)
+- F. Owner recovery — `SettingsRow`, `StatusIndicator`, `CopyText` (required)
+- G. Disconnect — `SettingsGroup`, `SettingsRow`, `Button`, `ConfirmDialog` (required)
+- H. Details drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `RadioGroup`, `Textarea`, `PasswordInput`, `Kbd` (required)
+
+What each part takes: [blocks/account/account-sso-settings.md](blocks/account/account-sso-settings.md).
+
+## Data
+
+The block takes everything through props and emits every action; it fetches nothing. The types are exported from `account-sso-settings.vue`, and `sample.ts` holds what the variants pass.
+
+Prop: `connection`, `test`, `domain`, `owners`, `peopleCount`, `serviceProvider`, `recoveryUrl`, `available`, `loading`, `error`, `saving`, `saveError`, `deleting`, `deleteError`, `required`, `editing`, `labels`.
+
+Event: `save`, `test`, `verify-domain`, `disconnect`, `request-access`, `retry`, `update:required`.
+
+The server keeps the same rules: it refuses the requirement without a verified domain, a working test and an owner with MFA, and it always accepts an owner's password with MFA.
+
+What each prop and event does, and the go-live code: [blocks/account/account-sso-settings.md](blocks/account/account-sso-settings.md).
+
+## Do
+
+- Keep SSO optional until a test sign-in works, and say why the switch is disabled.
+- Name the owners who can still get in before the requirement starts.
+- Turn the requirement off when the details change, and ask for a new test.
+- Say what the provider answered when a test fails, and what to fix.
+
+## Don't
+
+- Don't offer a switch that takes the password away from owners.
+- Don't show the client secret or put it back in the field.
+- Don't disconnect a provider people are required to use.
+- Don't block turning the requirement off, even when the test fails.
+
+## Copy
+
+On the block page: [blocks/account/account-sso-settings.md](blocks/account/account-sso-settings.md).
+
+## Accessibility
+
+- The switch is named Require SSO for everyone, and its reason is its description while it is disabled.
+- States are text, not color, and announce when they change.
+- URLs, records and certificates stay left to right in a right-to-left page.
+- Every dialog returns focus to its trigger; Save with an error moves focus to the first field in error.
+
+## States
+
+- Default: connected, verified and tested; SSO is optional and can be required.
+- NotSetUp: `connection` left out; one action, Set up single sign-on.
+- SamlDetails: the drawer open on an empty SAML form.
+- OidcDetails: the drawer open on a saved OIDC provider, its secret kept.
+- DomainPending: the TXT record to add; the switch waits for it.
+- TestError: `test` with `error`; the reason in an `Alert`, and the switch waits for a working test.
+- Required: `required` is `true`; Disconnect waits, and owners keep their way in.
+- Unavailable: `available` is `false`; one action, Request single sign-on.
+- NoAccess: `error` with status 403; no action.
+- Loading: skeleton cards under the heading.
+- Error: an `Alert` with Try again.
+
+## Related
+
+`auth/auth-sign-in`, `account/account-mfa-settings`, `account/account-users`, `account/account-user-profile`.
+
+## Variants
+
+`Default` (primary) · `NotSetUp` · `SamlDetails` · `OidcDetails` · `DomainPending` · `TestError` · `Required` · `Unavailable` · `NoAccess` · `Loading` · `Error`. Code: [blocks/account/account-sso-settings.md](blocks/account/account-sso-settings.md), `get_block("account/account-sso-settings", { variant })`.
+
+---
+
 <!-- blocks/account/account-team-permissions.md -->
 
 # AccountTeamPermissions (`account/account-team-permissions`)
@@ -3191,7 +3295,7 @@ What each part takes: [blocks/account/account-team-permissions.md](blocks/accoun
 The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the teams the preview passes. With `teams` left out the page says there is no team yet, never a sample. CreateTeam and EditTeam are separate pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) with their own form state, props in and events out:
 
 - CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
-- EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, the page says `Team not found` and links back to the list), `users` (`EditTeamUser[]`, the account users Add member lists; left out, there is nobody to add), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
+- EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, the page says `Team not found` and links back to the list), `users` (`EditTeamUser[]`, the account users Add member lists; left out, there is nobody to add), `saving`, `deleting` and `deleteError`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog stays open while `deleting` is set, closes when it ends with no `deleteError`, and shows `deleteError` in a danger `Alert` so the person can try again.
 
 Prop: `teams`, `loading`, `error`, `deleting`, `deleteError`, `labels`.
 
@@ -3672,7 +3776,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, ListState, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, ListState, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3706,7 +3810,7 @@ A full page where a person talks with the generative AI assistant about their ac
 - G. Response actions — `ChatMessage`, `ResponseBranches`, `FeedbackReasonDialog`
 - H. Follow-up questions — `SuggestionGroup`
 - I. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`, `PromptInputContextPicker`
-- J. Artifact canvas — `ChatMessage`, `PromptInput` (Artifact)
+- J. Document panel — `ArtifactPreview`, `ArtifactCanvas`
 - K. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
 - L. Media — `ImageGallery`, `AudioPlayer`, `VideoPlayer`, `FilePreview`
 - M. Agent work — `AgentActivity`, `SubagentCard`, `AgentQuestion`
@@ -3727,7 +3831,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `providers`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `toggles`, `accessModes`, `labels`, `v-model:active-key`, `v-model:model-key`, `v-model:tool-keys`, `v-model:mode-key`, `v-model:context-key`, `v-model:access-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
+Prop: `messages`, `suggestions`, `followUps`, `artifacts`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `v-model:artifactKey`, `models`, `providers`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `labels`, `v-model:active-key`, `v-model:model-key`, `v-model:tool-keys`, `v-model:mode-key`, `v-model:context-key`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
 
 Picking a row of the history sets `activeKey` and New chat clears it. Opening another conversation forgets the prompt and answer versions of the last one; naming the chat just created (`null` to its id) keeps them. Pass the model and the tools with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
 
@@ -3743,7 +3847,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 
 - Show the loading text only after a second; a response that arrives faster streams directly.
 - Keep actions visible on every complete response, not on hover.
-- Cite sources inline with site-name chips and open the list from the Sources toggle under the answer.
+- Cite sources inline with site-name chips and open the list from the Sources pill on the answer's action row.
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes, unless the reader has moved it elsewhere.
@@ -3778,7 +3882,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - A prompt's Copy and Edit are transparent until hover or focus, never removed from the tab order; the editor's field is named Edit your message, `Escape` cancels and `Ctrl`/`Cmd` + `Enter` sends.
 - A new chat and an existing one open with focus in the composer.
 - Keyboard order: history panel, header, log (focusable to scroll), each message's links and actions, follow-ups, composer.
-- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `DropdownMenu` whose trigger's name is its visible text.
+- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `Popover` (a `Dialog` in a narrow composer) whose trigger's name holds its visible…
 - The phone history is a `Drawer` named Conversation history that returns focus to the menu button; the desktop toggle names what it does and carries `aria-expanded`.
 - Alignment never carries meaning alone: every message's accessible name says who wrote it.
 - Reconnecting is a polite status and Connection lost an alert; the queued messages are a list named Queued messages, each with Remove from queue; a question card is a group named by its question; the placeholders while…
@@ -3820,7 +3924,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3923,7 +4027,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `toggles`, `accessModes`, `workload`, `v-model:open`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `workload`, `v-model:open`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
@@ -4704,7 +4808,7 @@ The drawer never lists the items it creates: the list lives on the screen the dr
 - A version child or a resource's item (a domain, an origin, a record, a variable): `view/view-table` on the tab, a flush `Card` with a `DataTable`. Its heading action opens this drawer (`mode="create"`); a row's menu holds Edit, which opens the same drawer with `default-values` set to the row and `mode="edit"`, and Delete, which asks in a `ConfirmDialog` that names the item and what deleting it does, commits with `Delete <object>` (Delete origin) and removes the row with a toast "<name> deleted.". After a save the app updates the list's rows and closes the drawer.
 - An ordered program of rules: `view/view-rule-list` with `edit/edit-rule-builder` as its drawer (the EditRule state of that block).
 
-The Origins page (`parts/origins-page.vue`) takes `default-origins`, and the Custom pages page (`parts/custom-pages-page.vue`) takes `default-pages` and `default-connectors`: the items each list starts with. Empty, each list, and the function instance list, shows an `EmptyState` that says there is none yet.
+The Origins page (`parts/origins-page.vue`) takes `default-origins`, and the Custom Pages page (`parts/custom-pages-page.vue`) takes `default-pages` and `default-connectors`: the items each list starts with. Empty, each list, and the function instance list, shows an `EmptyState` that says there is none yet.
 
 ## Do
 
@@ -4746,7 +4850,7 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 - EditDomain: opened from a domain row menu on www.example.com (`defaultValues`, `title`, `mode="edit"`, so the footer reads Save), with the Certificate select showing the covering wildcard.
 - AddRecord: the DNS zone record form.
 - ItemRows: Add origin on the Origins page of a resource, a large drawer whose sections (General, Connection and Options) are `SettingsGroup` headings over `Item` rows in flush cards, saved together by one Add.
-- NestedDrawer: Add page on a resource's Custom pages, with a Connector select whose Create connector footer option opens `NestedFormDrawer`, a second, medium drawer with Name and Address under a General heading; Create…
+- NestedDrawer: Add page on a resource's Custom Pages, with a Connector select whose Create connector footer option opens `NestedFormDrawer`, a second, medium drawer with Name and Address under a General heading; Create…
 - Certificate: Create certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private…
 - CreateEnvironment: Create environment with General, Settings (a Deployment policy and a Robots policy `Select` whose helpers say what each choice does), Protection and Branch tracking sections; the IP allowlist `Switc…
 - SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Try again above the fo…
@@ -8559,12 +8663,12 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 rules engine; rule form; add rule; criteria and behaviors; if then rules; conditional rules; rule builder; motor de regras
 
-A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
+A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, and every group must match), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
 
 ## When to use
 
 - A resource runs an ordered list of rules, each made of conditions and actions (request and response rules, firewall rules, routing).
-- Conditions combine with And inside a group and Or across groups, and the order of behaviors matters.
+- Conditions combine with And and Or inside a group, every group must match, and the order of behaviors matters.
 - The rule is edited from a list inside the resource, so the drawer opens as `Add rule` or `Edit rule` and keeps the list in view behind it.
 
 ## When not to use
@@ -8596,6 +8700,8 @@ Prop: `rule`, `loading`, `error`, `defaultOpen`, `v-model:open`, `phases`, `sour
 
 Event: `submit`, `delete`.
 
+For a firewall, only the data changes: `:phases="[]"` and `:sources="{ ...FIREWALL_RULE_SOURCES, networkLists, options }"`, where `options` holds the account's `wafs` and `function-instances`.
+
 With no `loading` set during the `submit` handler the block treats the save as done at once and closes the drawer.
 
 What each prop and event does, and the go-live code: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-builder.md).
@@ -8603,7 +8709,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 ## Do
 
 - Show the Name error only after a failed Save, never on first render, and move focus to the first field in error.
-- Read the logic aloud in the layout: each condition's and or or inside a group, or between groups, then the behaviors in order.
+- Read the logic aloud in the layout: each condition's and or or inside a group, and between groups, then the behaviors in order.
 - Make every argument field follow what was picked before it, so the user never types a value the operator or behavior cannot take.
 - Offer both drag and buttons to reorder behaviors and criteria; the buttons are the keyboard path.
 - Filter variables and behaviors by phase, and lock the phase on an existing rule.
@@ -8612,7 +8718,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 ## Don't
 
 - Don't drop Cancel from the drawer footer or put it after Save; every create and edit drawer has Cancel first and the primary action last.
-- Don't nest groups inside groups; one level of Or over And is the whole model.
+- Don't nest groups inside groups; groups joined by And, each with its own And and Or, are the whole model.
 - Don't draw criteria rows by hand; `AttributeEditor` grouped mode owns their labels, errors, limits and announcements.
 - Don't let the user switch an existing rule's phase; tell them to create a rule in the other phase.
 - Don't open the drawer in a medium size; condition rows need three columns side by side.
@@ -8636,10 +8742,10 @@ On the block page: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-buil
 ## States
 
 - Default: `rule` left out; Add rule with an empty Name, the Request phase, one empty condition and one empty behavior, Active on.
-- Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, one URI condition and two behaviors.
+- Composed: `rule` set to the sample; Edit rule for the seeded Docs rewrite rule, the phase locked with its note, two groups (one URI or the other, and the GET method) and two behaviors.
 - SaveError: `error` set; the danger `Alert` with the reason sits at the top of the drawer over the kept form, and Save retries.
 - Readonly: `readonly` on a rule the user may only read (a deployed version, a role without edit); Close is the only button.
-- SinglePhase: `phases` with one entry (a firewall); the Phase card states it as text, and a condition on a network list picks one of the account's lists.
+- SinglePhase: a firewall rule.
 - In a list: `view/view-rule-list#EditRule` drives this drawer without its trigger (`v-model:open` from a rule's name and from Add rule) and writes the saved rule back to its row.
 
 ## Related
@@ -9338,7 +9444,7 @@ What each part takes: [blocks/settings/settings-api-key.md](blocks/settings/sett
 
 The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the preview passes, and the page never imports it: with no `groups` it says No integrations to connect, and with no `savedKeys` every row offers Add key.
 
-Prop: `title`, `description`, `groups`, `savedKeys`, `loading`, `error`, `loadError`, `labels`, `storageNote`.
+Prop: `title`, `description`, `groups`, `savedKeys`, `loading`, `error`, `deleting`, `deleteError`, `loadError`, `labels`, `storageNote`.
 
 Model: `v-model:editingKey`, `v-model:apiKey`.
 
@@ -9553,7 +9659,7 @@ What each part takes: [blocks/settings/settings-form.md](blocks/settings/setting
 
 ## Data
 
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the values the preview and the variants pass, and the page never imports it: with no `profile` the form opens blank, and the Profile page hides Client ID and disables Delete account until an account is there. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Try again emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices, and its optional `sourceControls` (`ProfileSourceControl[]` from `lib/profile-account.ts`) lists the providers with their connections; left out, GitHub, GitLab and Bitbucket show as not connected. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
+The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the values the preview and the variants pass, and the page never imports it: with no `profile` the form opens blank, and the Profile page hides Client ID and disables Delete account until an account is there. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Try again emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` and `deleteError` for Delete account (the confirmed dialog emits `delete`, stays open while `deleting` is set, shows `deleteError` in place of the warning, and closes when `deleting` ends with no error). Its optional `countries` (`CountryOption[]`) replaces the Country choices, and its optional `sourceControls` (`ProfileSourceControl[]` from `lib/profile-account.ts`) lists the providers with their connections; left out, GitHub, GitLab and Bitbucket show as not connected. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
 
 Prop: `profile`, `defaultDraft`, `loading`, `error`, `labels`.
 
@@ -9726,7 +9832,7 @@ On the block page: [blocks/settings/settings-general.md](blocks/settings/setting
 - Source: `blocks/shell/shell-ai-chat/shell-ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: AppLayout, `janeDoeAvatar`, Avatar, ConversationHistory, DropdownMenu, IconButton, PromptInput, `SidebarFooter`, `SidebarHeader`, Sidebar, Tooltip
+- Components: AppLayout, `janeDoeAvatar`, Avatar, Button, ConversationHistory, DropdownMenu, IconButton, PromptInput, `SidebarFooter`, `SidebarHeader`, Sidebar, Tooltip
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -12340,7 +12446,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 
 rules list; rules engine list; reorder rules; rule order; drag and drop reorder; firewall rules; request and response phases; review changes
 
-An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves.
+An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (one list, no phases). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -12353,7 +12459,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## When not to use
 
 - Records whose order does not matter: use `view/view-table`.
-- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name.
+- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name; for a firewall pass it the firewall's behaviors and variables (its SinglePhase variant).
 - Fewer than two rules that can move: show the list without the Order controls.
 
 ## Building blocks
@@ -12450,11 +12556,11 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 ## States
 
 - Application: the default `subject`; Request and Response phases, a locked Default rule first in Request, one inactive rule per phase.
-- Firewall: `subject="firewall"`; one Request phase, every rule movable.
+- Firewall: `subject="firewall"`; one table with no phase, every rule movable.
 - ReviewChanges: `defaultEdits` (two moves and one status change) and `defaultReviewOpen`: the save bar and the review dialog open.
 - SaveError: the same with `saveError` set: the failure `Alert` and Save again.
 - Search with matches (any variant): `defaultSearch` "cache", a free-text token; reordering is off with its `Alert`, every Order control is disabled with the reason, and each phase reads "n of total".
-- Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
+- Empty: `subject="firewall"` and `rules` `[]`: one `EmptyState`, "No rules yet", fills the card.
 - Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Try again replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite.
@@ -14730,7 +14836,7 @@ Use it in a message to show a generated file the reader can copy or open in full
 - Pass `status` from your request: `pending` until the first token, `streaming` while tokens arrive, then `success` or `error`.
 - Turn on the built-in actions with props instead of composing buttons: `copyable`, `show-feedback`, `show-read-aloud`, `shareable`, `retryable`, `branchable` on a response; `copyable`, `editable` on a prompt. The row keeps one order and moves Good response, Bad response and Try again into More when it is narrow.
 - Put a `ResponseBranches` pager in `#leading` once a response or prompt has versions.
-- Put `Sources` in the message content, under the answer and above the action row, never in the row: opened, its list would stretch the row and squeeze beside the actions.
+- Put `Sources` in the `trailing` slot of `ChatMessage.Actions`, on the same line as the answer's actions: its list opens in a panel over the page, so the row never moves.
 - Raise a toast after a rating, and open `FeedbackReasonDialog` after Bad response; the row itself shows no confirmation text.
 - Use `grouped` for a second message by the same author so stacked messages read as one turn.
 - Never put the feedback thumbs on non-AI content.
@@ -14769,7 +14875,7 @@ Use it in a message to show a generated file the reader can copy or open in full
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | The content: text, `StreamingResponse`, `Reasoning`, `Sources`, artifacts. Not rendered while `pending`. |
+| `default` | — | The content: text, `StreamingResponse`, `Reasoning`, artifacts. Not rendered while `pending`. |
 | `actions` | — | The action row, usually `ChatMessage.Actions`; shown only when `status` is `success`. |
 
 ## Sub-component imports
@@ -14785,7 +14891,7 @@ Compound API through `index.ts` (`ChatMessage.Actions`, `ChatMessage.Feedback`);
   - Props: `ariaLabel?: string` (default `''`: empty uses `Message actions`); `copyable?: boolean` (default `false`: shows Copy, a `CopyButton`); `copyText?: string` (default `''`: what Copy copies; empty copies `contentText()`); `editable?: boolean` (default `false`: shows Edit on a user message, which opens the root's editor); `showFeedback?: boolean` (default `false`: shows Feedback, a `ChatMessage.Feedback` bound to `v-model:feedback`); `showReadAloud?: boolean` (default `false`: shows Read aloud); `readAloudText?: string` (default `''`: the text Read aloud speaks; empty reads `contentText()`); `shareable?: boolean` (default `false`: shows Share); `retryable?: boolean` (default `false`: shows Try again); `branchable?: boolean` (default `false`: adds Branch in new chat to More); `disabled?: boolean` (default `false`: locks Edit, Try again and Branch in new chat).
   - v-model: `v-model:feedback`: `'up' | 'down' | null` through `defineModel('feedback')` (default `null`; emits `update:feedback`). Choosing the chosen item again clears it, in Feedback and in More.
   - Events: `share`: `(event: MouseEvent)`, Share pressed; `retry`: `(event: MouseEvent | KeyboardEvent)`, Try again pressed or chosen in More; `branch`: `(event: MouseEvent | KeyboardEvent)`, Branch in new chat chosen.
-  - Slots: `leading`: before Copy, a `ResponseBranches` pager; `default`: app actions after the built-in ones; `trailing`: one compact control at the end of the same line (`__trailing`, which may shrink and clips past its end rather than widen the row; it keeps 4 px around the control for its focus ring). Never `Sources`: it opens a list, which belongs under the answer.
+  - Slots: `leading`: before Copy, a `ResponseBranches` pager; `default`: app actions after the built-in ones; `trailing`: one compact control at the end of the same line (`__trailing`, which may shrink and clips past its end rather than widen the row; it keeps 4 px around the control for its focus ring). This is the place of `Sources`.
   - Test ids: `__copy`, `__edit`, `__feedback`, `__read-aloud`, `__share`, `__retry`, `__more`, `__trailing`.
   - Read aloud (private part `parts/chat-message-read-aloud.vue`, test id `chat-message-actions__read-aloud`): a 32 px ghost `IconButton` (`size="medium"`, a 44 px target on a coarse pointer) that speaks the text with `speechSynthesis` in the active locale; while speaking it is `Stop reading` (`data-speaking`) with the filled stop glyph `az az-stop-fill`. Pressing it again, another message's Read aloud or unmounting stops it. Rendered after mount, only where the browser has speech synthesis.
   - `data-testid` fallback: `chat-message-actions`.
@@ -16060,13 +16166,13 @@ Compound API through `index.ts` (`PromptInput.AttachButton`, `PromptInput.Dictat
   - Events: _none_.
   - Slots: _none_.
   - `data-testid` fallback: `prompt-input-dictate-button`.
-- `prompt-input-model-picker/prompt-input-model-picker.vue`: the model and mode picker: a ghost small `Button` showing the selected model's provider icon (when set), the model's label and the mode's label (muted), with a trailing `az az-chevron-down`, that opens a `Popover` above it (aligned to the end; `large` with providers, modes or toggles, `medium` otherwise). The panel holds an optional vertical provider filter rail (`providers`, named `Providers`), a search input (`Search models`), a scrollable list of model rows and, with `modes` or `toggles`, a 192 px settings column. A row is a full-width ghost `Button` (`aria-pressed`, provider icon, label, check on the chosen model, which carries `data-autofocus`) followed by a star `IconButton` (`aria-pressed`, a lazy `Tooltip`) that toggles the model in `favoriteKeys` and shows on row hover or focus, on a coarse pointer and while starred, then the shortcut or the muted description. Rows are 32 px (44 px on a coarse pointer) with a 2 px gap between their fills; `Ctrl+D` (`Cmd+D` on a Mac) on a focused row stars it and announces the change, and is dropped with the keyboard shortcuts. The rail's first button filters to the favorites (`No favorites yet. Star a model to keep it here.` when none), a provider button to that provider, with a 2 px `--primary` bar on the active one; pressing it again shows every model; a search with no match reads `No matches`. The settings column shows the mode label and the model's name, the `modeDescription` (the mode list's description), one row per mode (label, its `description` as a note with the option's `severity` and `icon`, check on the chosen one) and one `Switch` row per toggle. With the `footer` slot the panel ends in a bar under its columns (`border-t`, wraps; its last control sits at the inline end), for `PromptInput.AccessPicker` or a toggle. The panel stays open on a choice; Escape or an outside click closes it. In a composer narrower than 752 px the trigger is a small icon-only `IconButton` (the model's icon) that opens a `Dialog`, loaded on first open: `Favorites`, then one section per provider, the modes as a `ToggleGroup` with the chosen mode's note, the toggles as `Switch` rows, the `footer` slot, and the search in its footer. With no `models` the control is disabled; a `v-model` that matches no model shows `Model`, and a mode that matches none shows no mode label.
-  - Props: `models?: PromptInputMenuOption[]` (default `[]`); `providers?: PromptInputMenuOption[]` (default `[]`: optional provider rail at the inline start and the sections of the dialog); `modes?: PromptInputMenuOption[]` (default `[]`); `modeLabel?: string` (default `''`: empty uses `Mode`; the mode column's label, such as `Thinking Level` or `Effort`); `modeDescription?: string` (default `''`: a sentence at the top of the modes); `toggles?: PromptInputMenuOption[]` (default `[]`: on/off settings drawn as `Switch` rows).
-  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the model; `v-model:mode` `string` (default `''`; emits `update:mode`); `v-model:favoriteKeys` `string[]` (default `[]`; emits `update:favoriteKeys`): the starred models' values, in the order they were starred; `v-model:toggleKeys` `string[]` (default `[]`; emits `update:toggleKeys`): the toggles that are on.
+- `prompt-input-model-picker/prompt-input-model-picker.vue`: the model and mode picker: a ghost small `Button` showing the selected model's provider icon (when set), the model's label and the mode's label (muted), with a trailing `az az-chevron-down`, that opens a `Popover` above it (aligned to the end; `large` with providers or modes, `medium` otherwise). The panel holds an optional vertical provider filter rail (`providers`, named `Providers`), a search input (`Search models`), a scrollable list of model rows and, with `modes`, a 176 px settings column. A row is a full-width ghost `Button` (`aria-pressed`, provider icon, label, check on the chosen model, which carries `data-autofocus`) followed by a star `IconButton` (`aria-pressed`, a lazy `Tooltip`) that toggles the model in `favoriteKeys` and shows on row hover or focus, on a coarse pointer and while starred, then the shortcut or the muted description. Rows are 32 px (44 px on a coarse pointer) with a 2 px gap between their fills; `Ctrl+D` (`Cmd+D` on a Mac) on a focused row stars it and announces the change, and is dropped with the keyboard shortcuts. The rail's first button filters to the favorites (`No favorites yet. Star a model to keep it here.` when none), a provider button to that provider, with a 2 px `--primary` bar on the active one; pressing it again shows every model; a search with no match reads `No matches`. The settings column shows the mode label with the model's whole name under it (it wraps, never cut), then one row per mode (label, check on the chosen one). With the `footer` slot the panel ends in a bar under its columns (`border-t`, wraps; its last control sits at the inline end), for the answer's own settings: a speed `ToggleGroup`, a pressed `Button` and `PromptInput.AccessPicker`. The panel stays open on a choice; Escape or an outside click closes it. In a composer narrower than 552 px the trigger is a small icon-only `IconButton` (the model's icon) that opens a `Dialog`, loaded on first open: `Favorites`, then one section per provider, the modes as a `ToggleGroup`, the `footer` slot, and the search in its footer. With no `models` the control is disabled; a `v-model` that matches no model shows `Model`, and a mode that matches none shows no mode label.
+  - Props: `models?: PromptInputMenuOption[]` (default `[]`); `providers?: PromptInputMenuOption[]` (default `[]`: optional provider rail at the inline start and the sections of the dialog); `modes?: PromptInputMenuOption[]` (default `[]`); `modeLabel?: string` (default `''`: empty uses `Mode`; the mode column's label, such as `Thinking Level` or `Effort`).
+  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the model; `v-model:mode` `string` (default `''`; emits `update:mode`); `v-model:favoriteKeys` `string[]` (default `[]`; emits `update:favoriteKeys`): the starred models' values, in the order they were starred.
   - Events: _none_.
   - Slots: `footer`: a bar under the panel's columns.
   - `data-testid` fallback: `prompt-input-model-picker`.
-- `prompt-input-access-picker/prompt-input-access-picker.vue`: the access-mode picker (what the agent may do without asking, such as Supervised, Auto-accept edits, Auto or Full access): a ghost small `Button` with the chosen mode's icon and label and a trailing `az az-chevron-down` (named `<title>: <label>`), that opens a `small` `Popover` above it, aligned to the end, holding the `title` (`.text-label-sm`, muted, `Permissions` by default), a small fluid icon-only `ToggleGroup` (`showLabels` false) of the modes, and the chosen mode's label (`.text-label-md`) and description (`.text-body-xs`, muted), all on `var(--spacing-xs)` padding and gaps (a change by arrow key announces them through `useAnnouncer`). An option without `icon` uses `az az-shield`. It sits in the model picker's `footer` or in the composer's `footer`. With no `options` the control is disabled.
+- `prompt-input-access-picker/prompt-input-access-picker.vue`: the access-mode picker (what the agent may do without asking, such as Supervised, Auto-accept edits, Auto or Full access): a ghost small `Button` with the chosen mode's icon and label and a trailing `az az-chevron-up` (named `<title>: <label>`), that opens a `small` `Popover` above it, aligned to the end, holding the `title` (`.text-label-sm`, muted, `Permissions` by default), a small fluid icon-only `ToggleGroup` (`showLabels` false) of the modes, and the chosen mode's label (`.text-label-md`) and description (`.text-body-xs`, muted), all on `var(--spacing-xs)` padding and gaps (a change by arrow key announces them through `useAnnouncer`). An option without `icon` uses `az az-shield`. It sits in the model picker's `footer` or in the composer's `footer`. With no `options` the control is disabled.
   - Props: `options?: PromptInputMenuOption[]` (default `[]`: each with `icon`, `label` and `description`); `title?: string` (default `''`: empty uses `Permissions`).
   - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the chosen mode.
   - Events: _none_.
@@ -16085,7 +16191,7 @@ Compound API through `index.ts` (`PromptInput.AttachButton`, `PromptInput.Dictat
   - Slots: _none_.
   - `data-testid` fallback: `prompt-input-tools`.
 
-Exported types: `PromptInputStatus`, `PromptInputMenu`, `PromptInputMenuOption`, `PromptInputReference`, `PromptInputFile`, `PromptInputRejectReason`, `PromptInputDictateTranscriber`. Composed DS components: `icon-button` (Submit, Stop, voice, attach, dictate), `button`, `dropdown-menu`, `popover`, `dialog`, `toggle-group`, `switch`, `input`, `spinner`, `tooltip`, `chip`. The attached files render in the private part `parts/prompt-input-files.vue` (loaded on first file), not in `FileTokenGroup`: it keeps `FileTokenGroup`'s item type, its `fileTokenGroup` messages (`label`, `remove`, `cancelUpload`, `uploadProgress`) and `formatFileSize`, and draws its own token.
+Exported types: `PromptInputStatus`, `PromptInputMenu`, `PromptInputMenuOption`, `PromptInputReference`, `PromptInputFile`, `PromptInputRejectReason`, `PromptInputDictateTranscriber`. Composed DS components: `icon-button` (Submit, Stop, voice, attach, dictate), `button`, `dropdown-menu`, `popover`, `dialog`, `toggle-group`, `input`, `spinner`, `tooltip`, `chip`. The attached files render in the private part `parts/prompt-input-files.vue` (loaded on first file), not in `FileTokenGroup`: it keeps `FileTokenGroup`'s item type, its `fileTokenGroup` messages (`label`, `remove`, `cancelUpload`, `uploadProgress`) and `formatFileSize`, and draws its own token.
 
 Extension points: every exported part carries `data-slot` on its root with its own name (`prompt-input`, `prompt-input-footer`, `prompt-input-attach-button`, `prompt-input-dictate-button`, `prompt-input-model-picker`, `prompt-input-access-picker`, `prompt-input-context-picker`, `prompt-input-tools`), and the private files part marks its list `prompt-input-files`, each token `prompt-input-file` and its name `prompt-input-file-name`, so an app can style any of them from outside. The root takes a consumer `class` (and every attribute) on its own element through `inheritAttrs: false` and `v-bind="$attrs"`; `class` is never a prop. The types are exported from `./prompt-input`: `PromptInputProps` and the parts' `PromptInputAttachButtonProps`, `PromptInputDictateButtonProps`, `PromptInputModelPickerProps`, `PromptInputAccessPickerProps`, `PromptInputContextPickerProps` and `PromptInputToolsProps`, next to `usePromptInputContext` and `PromptInputContext`.
 
@@ -16129,13 +16235,14 @@ Extension points: every exported part carries `data-slot` on its root with its o
 
 ### Default
 
-Use as the composer of a full assistant: attach files (pick, drop or paste), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins, the access mode, a desktop-app link and the model picker. The model panel filters by provider or favorites from its rail, searches, stars a model (Ctrl+D or Cmd+D) and sets the effort and the switches; under 752px of width the composer stacks and the model picker opens as a dialog. The row scrolls instead of wrapping. Enter submits, Shift+Enter adds a line.
+Use as the composer of a full assistant: attach files (pick, drop or paste), dictation, a voice-conversation control that becomes Submit once there is something to send, the model picker beside the microphone, and a row under the box with a project picker, files, plugins and a desktop-app link. The model panel filters by provider or favorites from its rail, searches, stars a model (Ctrl+D or Cmd+D) and sets the thinking level; its foot holds the speed, the Ultracode button and the access mode. Under 552px of width the model button shows its icon alone and opens a dialog. The row scrolls instead of wrapping. Enter submits, Shift+Enter adds a line.
 
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
   import PromptInput from '@aziontech/ui/prompt-input'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { ref } from 'vue'
 
   const prompt = ref('')
@@ -16143,7 +16250,8 @@ Use as the composer of a full assistant: attach files (pick, drop or paste), dic
   const model = ref('gemini-4-neon')
   const mode = ref('medium')
   const favorites = ref(['gemini-4-neon', 'claude-opus-4-5'])
-  const settings = ref([])
+  const speed = ref('standard')
+  const ultracode = ref(false)
   const access = ref('full')
   const project = ref('')
   const tools = ref([])
@@ -16174,20 +16282,14 @@ Use as the composer of a full assistant: attach files (pick, drop or paste), dic
   ]
   const modes = [
     { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium', description: 'Recommended' },
+    { value: 'medium', label: 'Medium' },
     { value: 'high', label: 'High' },
     { value: 'extra', label: 'Extra' },
-    {
-      value: 'max',
-      label: 'Max',
-      description: '3.5× or more usage',
-      severity: 'warning',
-      icon: 'az az-triangle-alert'
-    }
+    { value: 'max', label: 'Max' }
   ]
-  const toggles = [
-    { value: 'ultracode', label: 'Ultracode' },
-    { value: 'fast', label: 'Fast mode' }
+  const speeds = [
+    { value: 'standard', label: 'Standard' },
+    { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
   ]
   const accessModes = [
     {
@@ -16283,6 +16385,36 @@ Use as the composer of a full assistant: attach files (pick, drop or paste), dic
         <PromptInput.AttachButton />
       </template>
       <template #end>
+        <PromptInput.ModelPicker
+          v-model="model"
+          v-model:mode="mode"
+          v-model:favorite-keys="favorites"
+          :providers="providers"
+          :models="models"
+          :modes="modes"
+          mode-label="Thinking Level"
+        >
+          <template #footer>
+            <ToggleGroup
+              v-model="speed"
+              :options="speeds"
+              size="small"
+              aria-label="Response speed"
+            />
+            <Button
+              label="Ultracode"
+              icon="az az-sparkles"
+              :variant="ultracode ? 'secondary' : 'ghost'"
+              size="small"
+              :aria-pressed="ultracode"
+              @click="ultracode = !ultracode"
+            />
+            <PromptInput.AccessPicker
+              v-model="access"
+              :options="accessModes"
+            />
+          </template>
+        </PromptInput.ModelPicker>
         <PromptInput.DictateButton />
       </template>
       <template #footer>
@@ -16302,28 +16434,12 @@ Use as the composer of a full assistant: attach files (pick, drop or paste), dic
           :tools="toolOptions"
           label="Plugins"
         />
-        <PromptInput.AccessPicker
-          v-model="access"
-          :options="accessModes"
-        />
         <Button
           label="Open desktop app"
           icon="az az-desktop"
           variant="ghost"
           size="small"
           href="https://example.com/download"
-        />
-        <PromptInput.ModelPicker
-          v-model="model"
-          v-model:mode="mode"
-          v-model:favorite-keys="favorites"
-          v-model:toggle-keys="settings"
-          :providers="providers"
-          :models="models"
-          :modes="modes"
-          :toggles="toggles"
-          mode-label="Effort"
-          mode-description="More effort gives more complete answers, but takes longer and uses your limits faster."
         />
       </template>
       <template #hint>The AI assistant can make mistakes. Check important information.</template>
@@ -16756,7 +16872,7 @@ Use while a text response is being generated: `variant="inline"`, the default, s
 
 # Sources
 
-> The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet toggle under the response, the stacked marks of up to three cited sources, `+N` for the rest and `Sources` with a chevron, that opens the list in place below it, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations.
+> The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a quiet pill on the response's action row, the stacked marks of up to three cited sources, `Sources` and `+N` for the rest, that opens the list in a panel over the page, one link row per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations.
 
 - Import: `import Sources from '@aziontech/ui/sources'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -16781,14 +16897,14 @@ Use while a text response is being generated: `variant="inline"`, the default, s
 
 ## Related
 
-`citation`, `streaming-response`, `chat-message`, `reasoning`.
+`citation`, `streaming-response`, `chat-message`, `popover`, `reasoning`.
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `items` | `SourcesItem[]` | `[]` | The sources behind the response, in citation order; item `n` is what `[n]` points at. |
-| `title` | `string` | `''` | Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`). |
+| `title` | `string` | `''` | Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`). |
 | `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled. |
 | `open` | `boolean` | `undefined` | Two-way value (`v-model:open`). |
 
@@ -16796,33 +16912,33 @@ Use while a text response is being generated: `variant="inline"`, the default, s
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model:open` | `boolean` | `undefined` | `update:open` | The list's open state, toggled by the toggle. Unbound, the state is local and starts from `defaultOpen`. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | The panel's open state, toggled by the pill. Unbound, the state is local and starts from `defaultOpen`. |
 
 ## States
 
-- `data-state="open|closed"` on the root, the toggle and its chevron; renders nothing when `items` is empty.
+- `data-state="open|closed"` on the root and the pill; renders nothing when `items` is empty.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading`, `error` (the list is data the response already holds) and `empty` (it renders nothing).
-- The root is a full-width column: the toggle, then the list.
-- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron in a 16 px box that points to the in…
-- List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list.
-- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and a muted line under it, up to two lines tall: the `description` snip…
+- The root is as wide as the pill and may shrink: in a narrow action row it leaves out the count, then the label, whole, so no word is cut; its name keeps them.
+- Pill: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `title` or `Sources`; `+N` (`sources.extra`) when more items follow.
+- Panel: a `small` `Popover` centred on the pill and kept inside the screen, below or above it by the room there is, that scrolls inside when the list is long; the page under it does not move.
+- Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on up to two lines and a muted line under it, up to two lines tall: the `descriptio…
 - Mark: favicon (`image`, a safe URL), else `icon`, else the first letter of the site on one of seven `--chart-series-*` colours picked by a stable hash of the host; a favicon that fails to load falls back to the letter.
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
-- ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is draw…
-- WAI-ARIA patterns: `disclosure`.
-- Touch: the toggle grows to 44 px on coarse pointers.
+- Keyboard map: `Tab` reaches the pill, `Enter` / `Space` opens the panel and moves focus into it; `Tab` then walks the links in order; `Escape` or an outside click closes it and returns focus to the pill.
+- ARIA: the pill is a `button` with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` on the panel, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-…
+- WAI-ARIA patterns: `popover` (a non-modal dialog), through `Popover`.
+- Touch: the pill takes a tap across 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
-- Extension points: the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the toggle is `__trigger`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
+- Extension points: the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the pill is `__trigger`, the panel `__list`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
 
 ## Examples
 
 ### Default
 
-Use under a response for the sources behind it: an answer and its four sources, collapsed into a quiet toggle: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.
+Use under a response for the sources behind it: an answer and its four sources, behind a quiet pill: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `Sources`, and `+1` for the fourth. Pressing it opens the list in a panel over the page: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.
 
 ```vue
 <script setup>
@@ -16929,7 +17045,7 @@ Use under a response for the sources behind it: an answer and its four sources, 
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
 - Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`; the header shows the same glyph the finished `CodeBlock` label shows for that language, `az az-terminal` for Bash,…
 - Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
-- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it beside the frame and no empty state.
+- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it and no empty state.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading` (before the first token the `ChatMessage` shows `ResponseLoading`), `empty` (no content renders nothing) and `error`.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
@@ -17135,7 +17251,7 @@ Use one card for each helper agent the main agent starts, shown while it works: 
 ## Do
 
 - Ideally three or fewer, ordered by likelihood.
-- Add an icon only when it tells prompts apart (the support prompts of an empty assistant, one job each); the prompt's words carry the meaning otherwise, so follow-up questions take none. An item draws a glyph only when it names one in `icon`.
+- Every prompt starts with a glyph, `az az-sparkles` unless the item names its own. Give an `icon` when it tells prompts apart (the support prompts of an empty assistant, one job each); leave it out on follow-up questions.
 - Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.
 - Disable the group while a response is generating.
 - Remove follow-ups once the reader sends anything else.
@@ -17157,7 +17273,7 @@ Use one card for each helper agent the main agent starts, shown while it works: 
 | `items` | `SuggestionGroupItem[]` | `[]` | Ideally up to three prompts, most likely first. |
 | `ariaLabel` | `string` | `''` | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
-| `variant` | `'outline' \| 'ghost'` | `'outline'` | `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone. |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. |
 | `disabled` | `boolean` | `false` | Disables every prompt, while a response is being generated. |
 
 ## Events
@@ -23723,7 +23839,8 @@ The default `format="local"`: the date and time in the app's time zone, for audi
 - Keep tutorials as data (`TutorialPanelTutorial[]`): the panel lists them and the hotspots on the page read the same steps. This is the one place a config array is right: the step content is shown away from where it is declared.
 - One step, one control. Write the step title as the action (`Name the service`) and the content as one or two sentences.
 - Place every `TutorialPanelHotspot` a tutorial names on the page that holds its control. While the current step's hotspot is not on the page, the panel shows the step's instructions with Previous and Next (Finish on the last step), and focus moves to the step there.
-- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` is the signal, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
+- A reader who opened another page in the middle of a tutorial comes back with Take me to this step: listen for `open-step` on the provider and open the page of the step it carries. Without a listener the panel does not show the button.
+- A tutorial that crosses pages: bind `v-model:step`, watch it, and open the page that holds the new step with the app's own router. The component never navigates: `update:step` and `open-step` are the signals, and the app keeps which page holds each step. When the page arrives, the step's popover opens and takes focus from the panel.
 - Set `completed` on a tutorial from what the product recorded (the `complete` event), not from a click.
 - Bind `v-model:activeKey` and `v-model:step` and persist them when a tutorial must survive a navigation.
 
@@ -23767,7 +23884,7 @@ The root ships a **compound API**: `index.ts` attaches the provider to the panel
 - `tutorial-panel-provider/tutorial-panel-provider.vue`: Holds the tutorials, the running tutorial (`v-model:activeKey`), the current step (`v-model:step`, flat across tasks), whether the reader dismissed the current st…
   - Props: `tutorials?: TutorialPanelTutorial[]` (default `[]`).
   - Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished). Setting `activeKey` from one tutorial to another opens the new one at step 0 with its popover open, unless `step` changes with it; from `null`, `step` is kept, so a saved run resumes where it was.
-  - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id second.
+  - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step), `open-step` (`(event: Event, step: TutorialPanelFlatStep)`, on Take me to this step in the panel: the app opens the page that holds the step, and the step's popover takes focus when its hotspot arrives). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id (the step, for `open-step`) second.
   - Slot: `default`: the page, with the panel and every hotspot inside.
 
 - `tutorial-panel-hotspot/tutorial-panel-hotspot.vue`: **companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step.
@@ -23795,12 +23912,12 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`.
-- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.` and the moves.
+- `running`, step elsewhere: the current step's hotspot is not on the page, so its row shows the instructions, `This step is on another page.`, Take me to this step (when the app listens for `open-step`) and the moves. They leave the panel as soon as the hotspot is on the page.
 - `complete` shows a completion section (check icon, `Tutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
 
 ## Accessibility
 
-- Keyboard map: `Tab` moves through Start / Restart, Previous and Next of a step on another page, Exit, Restart and Back.
+- Keyboard map: `Tab` moves through Start / Restart, Take me to this step, Previous and Next of a step on another page, Exit, Restart and Back.
 - ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title.
 
 ## Examples
@@ -27531,6 +27648,7 @@ The imperative API is backed by a small reactive store composable, declared here
 - `data-position` on the `Toaster` container: one of the six `position` values; drives the fixed anchoring (`top`/`bottom` × `start`/`center`/`end`, where `start` is the left edge under `ltr` and the right edge under `r…
 - Safe areas: every inset is `max(var(--spacing-md), env(safe-area-inset-<edge>))`, so on a phone with a notch or a home indicator (`viewport-fit=cover`) the stack stays clear of the status bar, the indicator and a land…
 - Bottom offset: a `bottom-*` region sits that inset above the viewport bottom plus `--toast-offset-bottom` (set by the app for its own bottom chrome) plus the larger of `--save-bar-height` (published by a mounted `SaveBar`) and `--bottom-bar-height` (published through `useBottomBarInset` by any bar pinned to the viewport bottom, such as a version bar, and set by the package stylesheet to the footer height while a drawer with a `PanelFooter` is open), so a toast never covers a Save, Discard, Deploy or footer button.
+- Focus in sight: when keyboard focus lands on a control under a stack, the stack moves to the opposite block edge, on the same side, and comes back once nothing is under its own place (`yieldToFocus`, shared with `Uplo…
 - `data-state="open|closed"` on each `Toaster` region: `open` while the stack is laid out expanded (the `expand` prop, hover or focus), `closed` while it overlaps into a peek.
 - The dismiss control (`ToastClose`) renders, and is **always visible**, only when `closable` is set: the per-toast `closable` option, or the Toaster's `closable` default (the per-toast option overrides).
 - Announcements go through the two hidden live regions: `danger` to `__live-assertive`, every other severity to `__live-polite`; items inside a Toaster carry no role of their own and the visible regions are not live, so…
@@ -27539,6 +27657,7 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ## Accessibility
 
+- Focus not obscured (WCAG 2.4.11, and 2.4.12): a stack never stays over the control that has keyboard focus, in the page or in an open dialog; it moves without taking focus.
 - Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again,…
 - Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes wh…
 - ARIA: `danger` toasts are announced assertively (`__live-assertive`, `role="alert"`), every other severity politely (`__live-polite`, `role="status"`); items inside a Toaster have no role (a standalone `ToastItem` is…
@@ -27645,6 +27764,7 @@ A neutral toast with a title, a description and an inline Undo action, raised wi
 - Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed, at least one succeed…
 - The overall percentage is the average over every file: a succeeded or canceled file counts as 100, a running or failed one as its last `progress` (0 when unknown), so a failure never moves the bar forward.
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
+- Floating, the card moves to the opposite block edge, on the same side, when keyboard focus lands on a control under it, and comes back once nothing is under its own place (`yieldToFocus`, shared with `Toast`).
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
 ## Accessibility
@@ -27653,6 +27773,7 @@ A neutral toast with a title, a description and an inline Undo action, raised wi
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
 - Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list) and Close once finished, then each row's Cancel or Try again, then Cancel all or Try failed again and the `actions` buttons.
+- Focus not obscured (WCAG 2.4.11, and 2.4.12): the floating card never stays over the control that has keyboard focus; it moves without taking focus.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text (`Failed` when `error` is empty; `error` shows only while the row's status is `error`), and an `OutcomeIcon` in t…
 
 ## Examples
@@ -27748,7 +27869,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 
 - Use AttributeEditor for a short list of same-field rows the person adds and removes inside a form (environment variables, headers). For key/value tags on a resource use TagEditor; to edit many cells of many records in place, spreadsheet-style, use DataGrid; for read-and-act lists use Table.
 - Users add, edit and remove a variable number of pairs or tuples: environment variables, request headers, query arguments, labels, metadata.
-- Rule criteria: conditions inside a group must all match (and), groups are alternatives (or).
+- Rule criteria: conditions of a group join by their own and or or, and every group must match (`joinKey`); or, without it, conditions that must all match in groups that are alternatives.
 - A bulk form where each row has the same two to four fields and a row-level error can occur.
 - An ordered list of rows where the order matters (criteria evaluated top to bottom, header precedence): turn on `reorderable`.
 
@@ -27758,7 +27879,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 - Pass `errors` only after the first Save (rule of the form-validation block), then keep them live while the user fixes the rows.
 - Use `minItems: 1` when the form needs at least one row, so the last row keeps its fields and loses its Remove.
 - Set `limit` when the backend has one; the component says how many rows are left and disables Add at the limit.
-- Replace a cell's control through `cell-<key>` (a `Select` for an operator, a `Switch` for secret) instead of drawing rows by hand; use `row` only when the row needs a layout of its own.
+- Replace a cell's control through `cell-<key>` (a `Select` for an operator, a `Switch` for secret) instead of drawing rows by hand; use `row` only when the row needs a layout of its own, and `row-details` when one value needs more fields than its cell holds.
 - Type the rows with your own interface (`ref<Header[]>`): `value` in `cell-<key>` and `item` in every slot then carry the field types, so a `Select` or `Switch` binds `value` without `as string` / `as boolean`.
 - Name the editor (`ariaLabel`) after what the rows are: "Environment variables", "Request headers".
 - Turn on `reorderable` only when the order changes behavior; an unordered list (environment variables) stays without grips.
@@ -27794,7 +27915,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 | `disabled` | `boolean` | `false` | Disables every control, Add and Remove. |
 | `addDisabled` | `boolean` | `false` | Disables Add only, for example until the last row is filled in. |
 | `reorderable` | `boolean` | `false` | Shows a grip and Move up / Move down on every row (and every group in grouped mode) when there is more than one; rows move by dragging the grip, with the buttons, with Arrow Up / Arrow Down on the grip or Alt+Arrow Up / Alt+Arrow Down anywhere in the row. The new order goes out through v-model. |
-| `joinKey` | `string` | `''` | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button. Empty joins every row by and. |
+| `joinKey` | `string` | `''` | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button, and the groups are joined by and. Empty joins every row by and, and the groups by or. |
 | `ariaLabel` | `string` | `''` | Accessible name of the list of rows. |
 | `items` | `TItem[]` | `() => []` | Two-way value (`v-model:items`). |
 | `groups` | `TItem[][] \| undefined` | `undefined` | Two-way value (`v-model:groups`). |
@@ -27812,6 +27933,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 | --- | --- | --- |
 | `row` | { item, index, groupIndex, errors, update, remove, removable, removeLabel, move } | Replaces the whole row; the column header and the reorder controls are not drawn. `remove` takes the activating event (`@click="remove"`); `move(event, offset)` moves the row when `reorderable` is on. |
 | `row-actions` | { item, index, groupIndex, remove, removable, removeLabel } | Replaces the Remove button at the end of a default row (for example Remove / Undo that marks a row instead of deleting it). `remove` takes the activating event. |
+| `row-details` | { item, index, groupIndex, errors, update } | Labelled fields under the cells of a default row, for a value that needs more than one field (for example the rate and the burst of a limit). They start and end on the cells' edges at every width; a row whose slot draws nothing takes no space. `update(key, value)` writes a field of the row. |
 | `empty` | — | Replaces the empty text. |
 | `actions` | — | Extra buttons after Add (for example Upload or Paste .env). |
 | `info` | — | Extra help text under the buttons, after the limit text. |
@@ -27822,7 +27944,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model:items` | `TItem[]` | `[]` | `update:items` | Rows in list mode, via `defineModel('items')`. A row added, removed, edited or moved goes out as the new array; unbound, the editor keeps its own rows. |
-| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND (or by each row's own join with `joinKey`), and the groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
+| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND and the groups are joined by OR; with `joinKey` each row has its own join and the groups are joined by AND. Setting it (even to `[]`) switches the editor to grouped mode. |
 
 ## States
 
@@ -27909,7 +28031,7 @@ Use for a list of key and value pairs a person edits in a form, such as environm
 </template>
 ```
 
-9 more example(s) in [components/attribute-editor.md](components/attribute-editor.md).
+10 more example(s) in [components/attribute-editor.md](components/attribute-editor.md).
 
 ---
 
@@ -39487,7 +39609,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (214 files)
+- Install: `npx @aziontech/ui add flow/home` (215 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -39535,7 +39657,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Files
 
-The command writes 214 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 215 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -39591,7 +39713,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (254 files)
+- Install: `npx @aziontech/ui add flow/create` (255 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -39646,7 +39768,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Files
 
-The command writes 254 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 255 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -39778,7 +39900,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (268 files)
+- Install: `npx @aziontech/ui add flow/resources` (269 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -39840,7 +39962,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 268 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 269 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -39906,7 +40028,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 > The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.
 
-- Install: `npx @aziontech/ui add flow/network-lists` (137 files)
+- Install: `npx @aziontech/ui add flow/network-lists` (138 files)
 - Open: https://design.azion.run/demos/console/network-lists
 - MCP: `search_demos("network lists")`
 
@@ -39952,7 +40074,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Files
 
-The command writes 137 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 138 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40002,7 +40124,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (256 files)
+- Install: `npx @aziontech/ui add flow/settings` (269 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -40026,15 +40148,16 @@ demo_url: "https://design.azion.run/demos/console/settings"
 5. **Teams and permissions**, `/console/settings/teams`. See the teams and what each one may do. Open, duplicate or delete a team. Page: `src/pages/settings-teams-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-team-permissions`](blocks/account/account-team-permissions.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 6. **Create team**, `/console/settings/teams/new`. Name the team, pick its permissions and press Create. The new team opens. Page: `src/pages/settings-team-create-page.vue`. Blocks: [`account/account-team-permissions`](blocks/account/account-team-permissions.md).
 7. **Edit a team**, `/console/settings/teams/:id`. Change a team's name, members, permissions and status, or delete it. Page: `src/pages/settings-team-page.vue`. Blocks: [`account/account-team-permissions`](blocks/account/account-team-permissions.md), [`state/state-error-page`](blocks/state/state-error-page.md).
-8. **Personal tokens**, `/console/settings/tokens`. Create a personal token and copy it from the dialog that shows it once. Revoke or delete a token from its row menu. Page: `src/pages/settings-tokens-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-personal-tokens`](blocks/account/account-personal-tokens.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+8. **Personal Tokens**, `/console/settings/tokens`. Create a personal token and copy it from the dialog that shows it once. Revoke or delete a token from its row menu. Page: `src/pages/settings-tokens-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-personal-tokens`](blocks/account/account-personal-tokens.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 9. **Credentials**, `/console/settings/credentials`. Add, replace, test or remove the keys the account uses with other providers. Page: `src/pages/settings-api-key-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`settings/settings-api-key`](blocks/settings/settings-api-key.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 10. **Multi-factor auth**, `/console/settings/mfa`. Require MFA for everyone, reset a person's MFA or send a setup reminder. Page: `src/pages/settings-mfa-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-mfa-settings`](blocks/account/account-mfa-settings.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-11. **Sign-in history**, `/console/settings/sessions`. Look through the sign-in history of the account. Page: `src/pages/settings-sessions-page.vue`. Blocks: [`account/account-activity-history`](blocks/account/account-activity-history.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-12. **Activity history**, `/console/settings/activity`. Find who changed what: filter the events, change the period and download them as CSV. Page: `src/pages/settings-activity-page.vue`. Blocks: [`account/account-activity-history`](blocks/account/account-activity-history.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-13. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, add or remove a card and update the billing address. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](blocks/account/account-billing.md), [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-14. **Usage**, `/console/settings/usage`. Compare what the account used with what its plan includes. Page: `src/pages/settings-usage-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-usage`](blocks/account/account-usage.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-15. **Cost breakdown**, `/console/settings/billing/costs`. See the spend by category and the services that cost the most, and download the figures. Page: `src/pages/account-cost-breakdown-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-breakdown`](blocks/dashboard/dashboard-breakdown.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-16. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+11. **Single sign-on**, `/console/settings/sso`. Connect an identity provider, prove the email domain and test the sign-in, then require it for everyone. Page: `src/pages/settings-sso-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-sso-settings`](blocks/account/account-sso-settings.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+12. **Sign-in history**, `/console/settings/sessions`. Look through the sign-in history of the account. Page: `src/pages/settings-sessions-page.vue`. Blocks: [`account/account-activity-history`](blocks/account/account-activity-history.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+13. **Activity history**, `/console/settings/activity`. Find who changed what: filter the events, change the period and download them as CSV. Page: `src/pages/settings-activity-page.vue`. Blocks: [`account/account-activity-history`](blocks/account/account-activity-history.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+14. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, add or remove a card and update the billing address. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](blocks/account/account-billing.md), [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+15. **Usage**, `/console/settings/usage`. Compare what the account used with what its plan includes. Page: `src/pages/settings-usage-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-usage`](blocks/account/account-usage.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+16. **Cost breakdown**, `/console/settings/billing/costs`. See the spend by category and the services that cost the most, and download the figures. Page: `src/pages/account-cost-breakdown-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-breakdown`](blocks/dashboard/dashboard-breakdown.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+17. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
 ## States
 
@@ -40067,9 +40190,10 @@ demo_url: "https://design.azion.run/demos/console/settings"
 - [`account/account-users`](blocks/account/account-users.md): The people who can sign in to an account, in one table with their role, teams, status and last activity, and the drawers that invite a person or change a role.
 - [`account/account-team-permissions`](blocks/account/account-team-permissions.md): The teams of an account and what each one can reach.
 - [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
-- [`account/account-personal-tokens`](blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings.
+- [`account/account-personal-tokens`](blocks/account/account-personal-tokens.md): The Personal Tokens page of the account settings.
 - [`settings/settings-api-key`](blocks/settings/settings-api-key.md): The page where a workspace connects external services with its own API keys: one row per provider with the status of its key and only the masked tail, and a drawer that adds or replaces it.
 - [`account/account-mfa-settings`](blocks/account/account-mfa-settings.md): Multi-factor authentication across an account.
+- [`account/account-sso-settings`](blocks/account/account-sso-settings.md): Single sign-on for an account.
 - [`account/account-activity-history`](blocks/account/account-activity-history.md): The account's audit log: who did what, from which address, and when, newest first.
 - [`account/account-billing`](blocks/account/account-billing.md): The Billing page of the account, on three tabs: the current plan with its next charge and usage, the invoice history, and the payment information with the cards on file.
 - [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md): The drawer that changes a signed-in account's plan without leaving Billing: it compares the plans, monthly or yearly, then opens the upgrade on top with the charge, the card and the billing address.
@@ -40078,7 +40202,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 256 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 269 files: the pages and shared files below, the copies of 23 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40095,6 +40219,7 @@ The command writes 256 files: the pages and shared files below, the copies of 22
 - `src/pages/settings-general-page.vue`
 - `src/pages/settings-mfa-page.vue`
 - `src/pages/settings-sessions-page.vue`
+- `src/pages/settings-sso-page.vue`
 - `src/pages/settings-team-create-page.vue`
 - `src/pages/settings-team-page.vue`
 - `src/pages/settings-teams-page.vue`
@@ -40122,6 +40247,7 @@ The command writes 256 files: the pages and shared files below, the copies of 22
 - `src/lib/organization-marks.ts`
 - `src/lib/profile.ts`
 - `src/lib/settings.ts`
+- `src/lib/sso.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`
 
@@ -40143,7 +40269,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (138 files)
+- Install: `npx @aziontech/ui add flow/profile` (139 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -40162,7 +40288,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 1. **Profile**, `/console/profile`. See a year of contributions. Pick a day on the graph or a category to narrow the history below it. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 2. **Profile and bio**, `/console/profile/profile`. Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens Personal Tokens. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 4. **Profile notifications**, `/console/profile/notifications`. Pick the email that receives notices, how often digests arrive and which alerts to get, then save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 5. **Profile preferences**, `/console/profile/preferences`. Pick a theme, which applies at once. Reduce motion and keyboard shortcuts apply after you save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
@@ -40188,7 +40314,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 138 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 139 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40237,7 +40363,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 > A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.
 
-- Install: `npx @aziontech/ui add flow/assistant` (147 files)
+- Install: `npx @aziontech/ui add flow/assistant` (153 files)
 - Open: https://design.azion.run/demos/console/assistant
 - MCP: `search_demos("agent")`
 
@@ -40283,7 +40409,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 ## Files
 
-The command writes 147 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 153 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40336,7 +40462,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 > A chat app with its own frame: a rail with the conversations on one side and the open one beside it. The console navigation is gone, so the conversation is the whole app.
 
-- Install: `npx @aziontech/ui add flow/chat` (88 files)
+- Install: `npx @aziontech/ui add flow/chat` (94 files)
 - Open: https://design.azion.run/demos/console/chat
 - MCP: `search_demos("chat")`
 
@@ -40379,7 +40505,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 ## Files
 
-The command writes 88 files: the pages and shared files below, the copies of 5 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 94 files: the pages and shared files below, the copies of 5 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40419,7 +40545,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 > The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.
 
-- Install: `npx @aziontech/ui add flow/workload` (130 files)
+- Install: `npx @aziontech/ui add flow/workload` (131 files)
 - Open: https://design.azion.run/demos/console/workloads/storefront
 - MCP: `search_demos("workload with an agent drawer")`
 
@@ -40457,7 +40583,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 ## Files
 
-The command writes 130 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 131 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40506,7 +40632,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (168 files)
+- Install: `npx @aziontech/ui add flow/support` (169 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -40559,7 +40685,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Files
 
-The command writes 168 files: the pages and shared files below, the copies of 13 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 169 files: the pages and shared files below, the copies of 13 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40689,7 +40815,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (218 files)
+- Install: `npx @aziontech/ui add flow/secure` (215 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -40706,7 +40832,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Steps
 
-1. **Firewall**, `/console/firewall`. Add a rule, open one to edit it, turn it off or move it. Review changes lists the moves before Save applies them. Page: `src/pages/firewall-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
+1. **Firewall**, `/console/firewall`. Add a rule, open one to change its criteria and behaviors or delete it, turn it off or move it. Review changes lists the moves before Save applies them. Page: `src/pages/firewall-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md), [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
 2. **Edge DNS**, `/console/edge-dns`. Edit the zone and copy its nameservers. On the Records tab, filter the records, add, edit or delete one, or import a zone file. Page: `src/pages/edge-dns-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-drawer`](blocks/create/create-drawer.md), [`detail/detail-dns-zone`](blocks/detail/detail-dns-zone.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 3. **WAF Rules**, `/console/waf-rules`. Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason. The allowed rules leave the table. Page: `src/pages/waf-rules-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-waf-tuning`](blocks/view/view-waf-tuning.md).
 4. **Certificate Manager**, `/console/certificate-manager`. Create a revocation list from a pasted or uploaded file. The row menu opens, replaces, downloads or deletes a list. Page: `src/pages/certificate-manager-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-revocation-lists`](blocks/view/view-revocation-lists.md).
@@ -40720,8 +40846,8 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## States
 
-- [Rules loading](https://design.azion.run/demos/console/firewall?state=loading): The phase shows placeholder rows and Add rule is off.
-- [No rules](https://design.azion.run/demos/console/firewall?state=empty): The phase offers Add rule, and a saved rule brings the list back.
+- [Rules loading](https://design.azion.run/demos/console/firewall?state=loading): The list shows placeholder rows and Add rule is off.
+- [No rules](https://design.azion.run/demos/console/firewall?state=empty): The list offers Add rule, and a saved rule brings the list back.
 - [Rules failed](https://design.azion.run/demos/console/firewall?state=error): Try again brings them back.
 - [Overview loading](https://design.azion.run/demos/console/secure/overview?state=loading): Every card holds a placeholder.
 - [No protection](https://design.azion.run/demos/console/secure/overview?state=empty): One message replaces the charts, with a link to WAF Rules.
@@ -40740,6 +40866,8 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 ## Blocks
 
 - [`account/account-hierarchy`](blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md): The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete.
+- [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md): The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order.
 - [`shell/shell-console`](blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
 - [`view/view-rule-list`](blocks/view/view-rule-list.md): Rules that run in order, grouped by phase: people reorder them, turn them on or off, review the changes and save them at once.
 - [`create/create-drawer`](blocks/create/create-drawer.md): The side drawer that adds or edits an item inside another resource, such as a domain, a record or an environment.
@@ -40749,12 +40877,10 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 - [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support.
 - [`dashboard/dashboard-security`](blocks/dashboard/dashboard-security.md): What the security rules blocked: requests blocked and inspected, attacks by category and country, top source IPs and a list that needs attention.
 - [`dashboard/dashboard-scan-results`](blocks/dashboard/dashboard-scan-results.md): The items sent for analysis: how many, their verdicts, where they came from, deliveries held for a verdict and a table of every submission.
-- [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md): The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete.
-- [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md): The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order.
 
 ## Files
 
-The command writes 218 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 215 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40817,7 +40943,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (191 files)
+- Install: `npx @aziontech/ui add flow/store` (192 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -40868,7 +40994,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Files
 
-The command writes 191 files: the pages and shared files below, the copies of 12 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 192 files: the pages and shared files below, the copies of 12 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40922,7 +41048,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (238 files)
+- Install: `npx @aziontech/ui add flow/observe` (239 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -40990,7 +41116,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 238 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 239 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41213,7 +41339,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 > The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.
 
-- Install: `npx @aziontech/ui add flow/workloads` (253 files)
+- Install: `npx @aziontech/ui add flow/workloads` (254 files)
 - Open: https://design.azion.run/demos/console/workloads
 - MCP: `search_demos("workloads and domains")`
 
@@ -41274,7 +41400,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 ## Files
 
-The command writes 253 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 254 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41340,7 +41466,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (209 files)
+- Install: `npx @aziontech/ui add flow/deployments` (210 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -41386,7 +41512,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 209 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 210 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41437,7 +41563,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 > The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.
 
-- Install: `npx @aziontech/ui add flow/applications` (215 files)
+- Install: `npx @aziontech/ui add flow/applications` (216 files)
 - Open: https://design.azion.run/demos/console/applications
 - MCP: `search_demos("applications")`
 
@@ -41485,7 +41611,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 ## Files
 
-The command writes 215 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 216 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41538,7 +41664,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (153 files)
+- Install: `npx @aziontech/ui add flow/functions` (154 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -41589,7 +41715,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Files
 
-The command writes 153 files: the pages and shared files below, the copies of 12 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 154 files: the pages and shared files below, the copies of 12 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41647,7 +41773,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (126 files)
+- Install: `npx @aziontech/ui add flow/variables` (127 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -41687,7 +41813,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Files
 
-The command writes 126 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 127 files: the pages and shared files below, the copies of 9 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41735,7 +41861,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 > The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.
 
-- Install: `npx @aziontech/ui add flow/connectors` (199 files)
+- Install: `npx @aziontech/ui add flow/connectors` (200 files)
 - Open: https://design.azion.run/demos/console/connectors
 - MCP: `search_demos("connectors")`
 
@@ -41779,7 +41905,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 ## Files
 
-The command writes 199 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 200 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41830,7 +41956,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 > The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
 
-- Install: `npx @aziontech/ui add flow/custom-pages` (174 files)
+- Install: `npx @aziontech/ui add flow/custom-pages` (175 files)
 - Open: https://design.azion.run/demos/console/custom-pages
 - MCP: `search_demos("custom pages")`
 
@@ -41873,7 +41999,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 ## Files
 
-The command writes 174 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 175 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41922,7 +42048,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (186 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (187 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -41972,7 +42098,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Files
 
-The command writes 186 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 187 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -42024,7 +42150,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (216 files)
+- Install: `npx @aziontech/ui add flow/states` (217 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -42075,7 +42201,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 216 files: the pages and shared files below, the copies of 24 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 217 files: the pages and shared files below, the copies of 24 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

@@ -59,12 +59,12 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 | `attachable` | `boolean` | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`. |
 | `voice` | `boolean` | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`. |
 | `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`. |
-| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
+| `modes` | `PromptInputMenuOption[]` | The thinking levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
 | `contexts` | `PromptInputMenuOption[]` | The projects of the context picker; left out, the composer has no context picker. The choice is `v-model:contextKey`. |
 | `toolOptions` | `PromptInputMenuOption[]` | The tools the "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`. |
 | `labels` | `AiActionApprovalLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:model-key` | `string` | The model chosen in the composer, one of `models`. |
-| `v-model:mode-key` | `string` | The effort mode chosen in the composer, one of `modes`. |
+| `v-model:mode-key` | `string` | The thinking level chosen in the composer, one of `modes`. |
 | `v-model:context-key` | `string` | The project chosen in the composer footer, one of `contexts`. |
 | `v-model:tool-keys` | `string[]` | The tools turned on in the composer, in `toolOptions` order. |
 | `v-model:voice-active` | `boolean` | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. |

@@ -4,7 +4,6 @@
   import Card from '@aziontech/ui/card'
   import CollectionControls from '@aziontech/ui/collection-controls'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
@@ -20,8 +19,8 @@
   import { computed, onMounted, ref, watch } from 'vue'
 
   import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './account-personal-tokens.personal-tokens-copy'
+  import ConfirmTokenDialog from './account-personal-tokens-confirm-token-dialog.vue'
   import CreateTokenDrawer from './account-personal-tokens-create-token-drawer.vue'
-  import DeleteTokenDialog from './account-personal-tokens-delete-token-dialog.vue'
   import TokenSecretDialog from './account-personal-tokens-token-secret-dialog.vue'
   import TokensTable, { type PersonalTokensRow } from './account-personal-tokens-tokens-table.vue'
 
@@ -113,6 +112,10 @@
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** The revoke request is in flight: the dialog stays open and Revoke token spins; when it ends with no `revokeError`, the dialog closes. */
+    revoking?: boolean
+    /** Why the revoke was refused, shown in the dialog, which stays open for another try. */
+    revokeError?: string
     /** The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes. */
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
@@ -131,6 +134,8 @@
     revocable: true,
     now: undefined,
     defaultText: '',
+    revoking: false,
+    revokeError: '',
     deleting: false,
     deleteError: '',
     labels: () => ({})
@@ -171,14 +176,7 @@
       timeZone: 'UTC'
     })
 
-  const items = ref<PersonalTokensToken[]>([])
-  watch(
-    () => props.tokens,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  const items = computed<PersonalTokensToken[]>(() => props.tokens)
 
   const statusOf = (token: PersonalTokensToken): TokenStatus => {
     if (token.revoked) return { label: copy.value.statusRevoked, severity: 'neutral' }
@@ -286,7 +284,8 @@
   const pending = ref<PersonalTokensToken | null>(null)
   const revokeOpen = ref(false)
   const deleteOpen = ref(false)
-  const pendingListed = computed(() => props.tokens.some((item) => item.id === pending.value?.id))
+  const pendingNow = computed(() => items.value.find((item) => item.id === pending.value?.id))
+  const pendingGone = computed(() => Boolean(pending.value) && !pendingNow.value)
 
   const onAction = (value: DropdownMenuItemValue, row: PersonalTokensRow) => {
     pending.value = items.value.find((token) => token.id === row.id) ?? null
@@ -300,11 +299,7 @@
 
   const revoke = (event: MouseEvent) => {
     const token = pending.value
-    if (!token) return
-    items.value = items.value.map((item) =>
-      item.id === token.id ? { ...item, revoked: true } : item
-    )
-    revokeOpen.value = false
+    if (!token || props.revoking) return
     emit('revoke', event, token)
   }
 
@@ -451,21 +446,24 @@
         :labels="labels"
       />
 
-      <ConfirmDialog
+      <ConfirmTokenDialog
         v-model:open="revokeOpen"
-        :title="copy.revokeTitle"
-        :description="copy.revokeDescription(pending?.name ?? '')"
-        :confirm-label="copy.revokeConfirm"
-        size="small"
+        action="revoke"
+        :token="pending"
+        :settled="pendingGone || Boolean(pendingNow?.revoked)"
+        :loading="revoking"
+        :error="revokeError"
+        :labels="labels"
         @confirm="revoke"
       />
 
-      <DeleteTokenDialog
+      <ConfirmTokenDialog
         v-model:open="deleteOpen"
+        action="delete"
         :token="pending"
-        :listed="pendingListed"
         :ended="Boolean(pendingEnded)"
-        :deleting="deleting"
+        :settled="pendingGone"
+        :loading="deleting"
         :error="deleteError"
         :labels="labels"
         @confirm="remove"

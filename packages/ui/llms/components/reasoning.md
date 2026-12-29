@@ -101,7 +101,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 ## Right-to-left
 
 - Layout: `border-s` / `ps-` put the trace rule on the inline start.
-- Icons: the chevron-right turns 90° to open, and the opposite way in right-to-left (`rtl:data-[state=open]:-rotate-90`).
+- Icons: the chevron points down and turns 180° to open, the same in both directions.
 
 ## Responsive
 

@@ -26,4 +26,4 @@ Add key and Replace key open a medium `Drawer` at the end side (`parts/key-drawe
 
 ### F. Remove confirmation — `ConfirmDialog` (required)
 
-Remove key opens a `variant="danger"` `ConfirmDialog` that names the provider and says what stops working; Remove key confirms and emits `remove`, Cancel returns focus to the row's options button. Once the app has removed the key (its entry leaves `savedKeys`), focus moves to the row's Add key button.
+Remove key opens a `variant="danger"` `ConfirmDialog` that names the provider and says what stops working; Remove key confirms and emits `remove`, Cancel returns focus to the row's options button. The key stays saved until your page takes its entry out of `savedKeys`: the dialog stays open while `deleting` is set, and shows `deleteError` in a danger `Alert` so the person can try again. Once the app has removed the key (its entry leaves `savedKeys`), focus moves to the row's Add key button.

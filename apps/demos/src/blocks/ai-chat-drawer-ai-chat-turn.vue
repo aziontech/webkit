@@ -224,10 +224,6 @@
       >
         {{ copy.stoppedResponse }}
       </p>
-      <Sources
-        v-if="!stopped && status === 'success' && turn.metadata?.sources?.length"
-        :items="turn.metadata.sources"
-      />
     </template>
     <template
       v-if="turn.role === 'user'"
@@ -283,6 +279,12 @@
             :disabled="!ready"
             @update:model-value="page"
           />
+        </template>
+        <template
+          v-if="!stopped && turn.metadata?.sources?.length"
+          #trailing
+        >
+          <Sources :items="turn.metadata.sources" />
         </template>
       </ChatMessage.Actions>
     </template>

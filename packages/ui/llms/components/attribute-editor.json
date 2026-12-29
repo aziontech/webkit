@@ -8,12 +8,12 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "An editable list of rows with the same fields, after Cloudscape's attribute editor: key and value pairs (environment variables, headers, metadata) or any set of columns given by a `definition`. It owns the row anatomy every hand-built editor repeats: a label per cell, one control per cell, a per-cell error under the field, Add and Remove, an item limit, the empty text, focus after add and remove, and a polite announcement of each change. A grouped mode lays rows out as AND groups joined by OR, the shape of rule criteria; with `joinKey` each row carries its own join (`and` or `or`) as in the Azion Rules Engine, where every condition after the first says how it joins the one before and the criteria are joined by OR. With `reorderable`, rows (and groups) carry a grip and Move up / Move down buttons, so the order itself is part of the value, as in rule criteria evaluated top to bottom. It edits an array and validates nothing itself: the consumer passes `errors`. For tags, `TagEditor` (see its Purpose) is this editor with the tag rules built in: suggestions, a tag limit, key checks and removal with Undo.",
+ "purpose": "An editable list of rows with the same fields, after Cloudscape's attribute editor: key and value pairs (environment variables, headers, metadata) or any set of columns given by a `definition`. It owns the row anatomy every hand-built editor repeats: a label per cell, one control per cell, a per-cell error under the field, Add and Remove, an item limit, the empty text, focus after add and remove, and a polite announcement of each change. A grouped mode lays rows out in groups: without `joinKey` the rows of a group are joined by AND and the groups by OR; with `joinKey` each row carries its own join (`and` or `or`) and the groups are joined by AND, as in the Azion Rules Engine, where every condition after the first says how it joins the one before and a request must match every group. With `reorderable`, rows (and groups) carry a grip and Move up / Move down buttons, so the order itself is part of the value, as in rule criteria evaluated top to bottom. It edits an array and validates nothing itself: the consumer passes `errors`. For tags, `TagEditor` (see its Purpose) is this editor with the tag rules built in: suggestions, a tag limit, key checks and removal with Undo.",
  "setup": null,
  "useWhen": [
   "Use AttributeEditor for a short list of same-field rows the person adds and removes inside a form (environment variables, headers). For key/value tags on a resource use TagEditor; to edit many cells of many records in place, spreadsheet-style, use DataGrid; for read-and-act lists use Table.",
   "Users add, edit and remove a variable number of pairs or tuples: environment variables, request headers, query arguments, labels, metadata.",
-  "Rule criteria: conditions inside a group must all match (and), groups are alternatives (or).",
+  "Rule criteria: conditions of a group join by their own and or or, and every group must match (`joinKey`); or, without it, conditions that must all match in groups that are alternatives.",
   "A bulk form where each row has the same two to four fields and a row-level error can occur.",
   "An ordered list of rows where the order matters (criteria evaluated top to bottom, header precedence): turn on `reorderable`."
  ],
@@ -30,14 +30,14 @@
   "`input`: the default control of a cell; any control can replace it through `cell-<key>`.",
   "`button`, `icon-button`: Add and Remove.",
   "`input-group`: the joined control strip each row takes its look from (shared hairlines, outer corners only).",
-  "`edit/edit-rule-builder` (block): its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell."
+  "`edit/edit-rule-builder` (block): its criteria are this component in grouped mode (each condition with its own and or or, AND between groups), with a `Combobox` variable cell."
  ],
  "bestPractices": [
   "Keep two to four columns; more columns belong in a drawer per row.",
   "Pass `errors` only after the first Save (rule of the form-validation block), then keep them live while the user fixes the rows.",
   "Use `minItems: 1` when the form needs at least one row, so the last row keeps its fields and loses its Remove.",
   "Set `limit` when the backend has one; the component says how many rows are left and disables Add at the limit.",
-  "Replace a cell's control through `cell-<key>` (a `Select` for an operator, a `Switch` for secret) instead of drawing rows by hand; use `row` only when the row needs a layout of its own.",
+  "Replace a cell's control through `cell-<key>` (a `Select` for an operator, a `Switch` for secret) instead of drawing rows by hand; use `row` only when the row needs a layout of its own, and `row-details` when one value needs more fields than its cell holds.",
   "Type the rows with your own interface (`ref<Header[]>`): `value` in `cell-<key>` and `item` in every slot then carry the field types, so a `Select` or `Switch` binds `value` without `as string` / `as boolean`.",
   "Name the editor (`ariaLabel`) after what the rows are: \"Environment variables\", \"Request headers\".",
   "Turn on `reorderable` only when the order changes behavior; an unordered list (environment variables) stays without grips."
@@ -153,7 +153,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button. Empty joins every row by and."
+   "doc": "Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button, and the groups are joined by and. Empty joins every row by and, and the groups by or."
   },
   {
    "name": "ariaLabel",
@@ -199,6 +199,11 @@
    "name": "row-actions",
    "scope": "{ item, index, groupIndex, remove, removable, removeLabel }",
    "notes": "Replaces the Remove button at the end of a default row (for example Remove / Undo that marks a row instead of deleting it). `remove` takes the activating event."
+  },
+  {
+   "name": "row-details",
+   "scope": "{ item, index, groupIndex, errors, update }",
+   "notes": "Labelled fields under the cells of a default row, for a value that needs more than one field (for example the rate and the burst of a limit). They start and end on the cells' edges at every width; a row whose slot draws nothing takes no space. `update(key, value)` writes a field of the row."
   },
   {
    "name": "empty",
@@ -259,10 +264,17 @@
    "file": "examples/attribute-editor/custom-cells.vue"
   },
   {
+   "name": "RowDetails",
+   "title": "Row details",
+   "group": "Content",
+   "summary": "Use when one value needs more than one field, such as a rate limit: the row keeps the path and the period, and `row-details` puts the average rate and the burst size under it, each with its label. A field shows only while the row asks for it: Burst size goes away on requests per minute.",
+   "file": "examples/attribute-editor/row-details.vue"
+  },
+  {
    "name": "Groups",
    "title": "Groups",
    "group": "Layout",
-   "summary": "Use for conditions joined by and and or, such as a rule's criteria in the Azion Rules Engine: one control strip per condition (variable, operator, argument) with a `Select` through `cell-<key>`. With `join-key`, every condition after the first joins the one before by its own and or or, switched with its connector, and each group's And and Or buttons add a condition with that join; groups are joined by or. Removing the last condition removes the group.",
+   "summary": "Use for conditions joined by and and or, such as a rule's criteria in the Azion Rules Engine: one control strip per condition (variable, operator, argument) with a `Select` through `cell-<key>`. With `join-key`, every condition after the first joins the one before by its own and or or, switched with its connector, and each group's And and Or buttons add a condition with that join; groups are joined by and, so every group must match. Removing the last condition removes the group.",
    "file": "examples/attribute-editor/groups.vue"
   },
   {
@@ -283,7 +295,7 @@
    "name": "RulesDrawer",
    "title": "Rules drawer",
    "group": "Compositions",
-   "summary": "Use when a rule is edited over its rules list: Edit rule opens a large Drawer with the rule's name and its criteria in grouped mode, conditions joined by and or or inside a group, groups joined by or. Save flags the empty name and every empty argument and moves focus to the first one; closing with unsaved edits asks first.",
+   "summary": "Use when a rule is edited over its rules list: Edit rule opens a large Drawer with the rule's name and its criteria in grouped mode, conditions joined by and or or inside a group, groups joined by and. Save flags the empty name and every empty argument and moves focus to the first one; closing with unsaved edits asks first.",
    "file": "examples/attribute-editor/rules-drawer.vue"
   },
   {

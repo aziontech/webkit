@@ -224,6 +224,7 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/artifact-canvas.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/lib/artifact-canvas-icon.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/parts/artifact-canvas-actions.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/artifact-preview/artifact-preview.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message-actions/chat-message-actions.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message-feedback/chat-message-feedback.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message.vue";
@@ -919,6 +920,7 @@
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/toast-item/toast-item.vue";
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/toast-title/toast-title.vue";
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/toast.vue";
+@source "../node_modules/@aziontech/ui/src/components/feedback/upload-progress/composables/use-upload-clearance.ts";
 @source "../node_modules/@aziontech/ui/src/components/feedback/upload-progress/composables/use-upload-focus.ts";
 @source "../node_modules/@aziontech/ui/src/components/feedback/upload-progress/upload-progress.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/attribute-editor/attribute-editor.vue";
@@ -1724,6 +1726,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-segments.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-tools.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-types.ts";
+@source "../node_modules/@aziontech/ui/src/utils/lib/focus-clear-spot.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-types.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-validate.js";
 @source "../node_modules/@aziontech/ui/src/utils/lib/partial-json.ts";
@@ -1745,3 +1748,4 @@
 @source "../node_modules/@aziontech/ui/src/utils/tabbable.ts";
 @source "../node_modules/@aziontech/ui/src/utils/text-direction.ts";
 @source "../node_modules/@aziontech/ui/src/utils/trigger-control.ts";
+@source "../node_modules/@aziontech/ui/src/utils/yield-to-focus.ts";

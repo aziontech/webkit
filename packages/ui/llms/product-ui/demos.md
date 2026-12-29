@@ -9,7 +9,7 @@
 - [Onboarding](demos/onboarding.md): A new account picks a plan and fills its profile. 3 steps. Install: `npx @aziontech/ui add flow/onboarding`.
 - [Resources](demos/resources.md): List, create, view, edit, deploy and delete a resource, and open the service it runs behind. 12 steps. Install: `npx @aziontech/ui add flow/resources`.
 - [Network lists](demos/network-lists.md): The network lists with filters, clone and delete, and the page of one list. 3 steps. Install: `npx @aziontech/ui add flow/network-lists`.
-- [Account settings](demos/settings.md): General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity, billing and usage. 16 steps. Install: `npx @aziontech/ui add flow/settings`.
+- [Account settings](demos/settings.md): General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, single sign-on, sessions, activity, billing and usage. 17 steps. Install: `npx @aziontech/ui add flow/settings`.
 - [Profile](demos/profile.md): The signed-in person's profile, security and notifications. 5 steps. Install: `npx @aziontech/ui add flow/profile`.
 - [Agent](demos/assistant.md): A full-page agent chat with history, tool views and an MCP app. 4 steps. Install: `npx @aziontech/ui add flow/assistant`.
 - [Chat](demos/chat.md): A full-screen chat app: the conversation history beside the agent chat. 2 steps. Install: `npx @aziontech/ui add flow/chat`.

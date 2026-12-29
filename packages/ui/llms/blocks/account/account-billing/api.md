@@ -44,7 +44,7 @@ A `Subheader` with Update, which opens the Update payment information drawer (K)
 
 ### J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
 
-A `Subheader` with Add payment method, which opens the Add payment method drawer (K), over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default emits at once; Remove asks in a `ConfirmDialog` first.
+A `Subheader` with Add payment method, which opens the Add payment method drawer (K), over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default emits at once; Remove asks in a `ConfirmDialog` first, which stays open until the server answers.
 
 ### K. Payment drawers — `Drawer`, `SettingsGroup`, `Field`, `Input`, `PaymentCardForm`, `Checkbox`, `Alert` (required on the Payment methods tab)
 
@@ -57,7 +57,7 @@ The first invalid field takes focus. The drawer waits for `saving`: its fields l
 
 ### Outcomes — through `toast`
 
-Set as default and Remove emit and wait: while the app's request runs it sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Try again, which emits the same event again. The drawers' saves only emit: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
+Set as default emits and waits: while the app's request runs it sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Try again, which emits the same event again. Remove waits in its dialog: it stays open while `deleting` is set and shows `deleteError` in a danger `Alert` so the person can try again; when `deleting` ends with no error the dialog closes and a success toast names the card. The card stays in the table until the app takes it out of `paymentMethods`. The drawers' saves only emit: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
 
 ## Copy
 

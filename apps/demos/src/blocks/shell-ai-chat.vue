@@ -39,11 +39,11 @@
     providers?: PromptInputMenuOption[]
     /** The models, each naming its provider. */
     models: PromptInputMenuOption[]
-    /** The effort modes. */
+    /** The thinking levels. */
     modes?: PromptInputMenuOption[]
     /** The model chosen first; left out, the first of `models`. */
     model?: string
-    /** The effort mode chosen first; left out, the first of `modes`. */
+    /** The thinking level chosen first; left out, the first of `modes`. */
     mode?: string
     /** The models marked as favorites at first. */
     favorites?: string[]

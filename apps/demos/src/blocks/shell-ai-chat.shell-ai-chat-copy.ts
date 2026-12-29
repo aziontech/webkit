@@ -10,11 +10,8 @@ export const SHELL_AI_CHAT_COPY = {
   greeting: (name: string) => (name ? `What can I help with, ${name}?` : 'What can I help with?'),
   messageAssistant: 'Message the assistant',
   askAnything: 'Ask anything',
-  effort: 'Effort',
-  effortDescription:
-    'More effort gives more complete answers, but takes longer and uses your limits faster.',
+  thinkingLevel: 'Thinking Level',
   ultracode: 'Ultracode',
-  ultracodeDescription: 'Plans and checks longer code changes.',
   disclaimer: 'The AI assistant can make mistakes. Check important information.'
 }
 

@@ -1,5 +1,5 @@
 {
- "page": "https://design.azion.run/product-ui/releases",
+ "page": "https://design.azion.run/releases",
  "releases": [
   {
    "version": "6.0.0",
@@ -46,6 +46,13 @@
      "text": "icon classes start with `az`, and the PrimeIcons set is gone.",
      "who": "Apps that write icon classes by hand.",
      "todo": "The migrate command renames them and lists the ones with no match."
+    },
+    {
+     "type": "breaking",
+     "names": ["TypeScript 6"],
+     "text": "Azion UI supports TypeScript 6 only. TypeScript 7 comes when `vue-tsc` supports it.",
+     "who": "Apps on TypeScript 5, and JavaScript apps with no TypeScript installed.",
+     "todo": "Run `npm i -D typescript@^6.0.3` in the same install."
     },
     {
      "type": "breaking",
@@ -132,6 +139,41 @@
      "todo": "Run `npx @aziontech/ui create <name> --template app`."
     },
     {
+     "type": "new",
+     "names": ["AccountSsoSettings"],
+     "text": "A settings page that connects one identity provider and one email domain, tests the sign-in and only then requires it for everyone. Account owners always keep a way in.",
+     "who": "Apps with accounts that sign in through a company identity provider.",
+     "todo": "Nothing. Copy it with `npx @aziontech/ui add account/account-sso-settings` where you want it."
+    },
+    {
+     "type": "new",
+     "names": ["AI chat"],
+     "text": "The AI chat block shows the documents the assistant writes. On a computer the newest one opens beside the conversation; on a phone it opens when the reader taps Open.",
+     "who": "Apps whose assistant writes documents, queries or configuration files.",
+     "todo": "Pass the documents in `artifacts` and bind `v-model:artifactKey` when you want to know which one is open."
+    },
+    {
+     "type": "new",
+     "names": ["AttributeEditor"],
+     "text": "A row can open extra fields under it, such as the rate and burst of a limit, in line with the row's own fields.",
+     "who": "Forms where one choice in a row asks for more values.",
+     "todo": "Nothing. Fill the `row-details` slot where a row needs more fields."
+    },
+    {
+     "type": "new",
+     "names": ["EditRuleBuilder","ViewRuleList"],
+     "text": "The rule builder now writes firewall rules too: the same screen, with the firewall's own variables and behaviors (Set WAF, Set Rate Limit, Deny, Drop and others) and their settings. The rules list shows a firewall's rules in one table, with no phases.",
+     "who": "Apps that list and edit the rules of a firewall.",
+     "todo": "Nothing. Start from the firewall sources and the Firewall variant when you copy the blocks."
+    },
+    {
+     "type": "new",
+     "names": ["TutorialPanel"],
+     "text": "A reader who opened another page in the middle of a tutorial gets a **Take me to this step** button in the panel. The button shows only when the app listens for `open-step`.",
+     "who": "Apps with a tutorial that crosses pages.",
+     "todo": "Listen for `open-step` on `TutorialPanel.Provider` and open the page that holds the step it carries."
+    },
+    {
      "type": "improved",
      "names": ["Blocks"],
      "text": "each console block takes its records, `loading` and `error` as props and sends its actions as events.",
@@ -172,6 +214,48 @@
      "text": "`@aziontech/ui`, `@aziontech/theme`, `@aziontech/icons` and `@aziontech/ui-mcp` now share one number and come out together.",
      "who": "Every app.",
      "todo": "Upgrade the four together."
+    },
+    {
+     "type": "improved",
+     "names": ["PromptInput","Sources","SuggestionGroup","StreamingResponse","ChatMessage","AI chat blocks"],
+     "text": "The model button sits beside the microphone, and the composer stays on one line on a phone. Sources is a pill on the answer's action row that opens a panel. The reader's message is a grey bubble, bold text stands out, tables have open lines and every suggestion has an icon.",
+     "who": "Apps with an AI chat.",
+     "todo": "Move `PromptInput.ModelPicker` to the `end` slot. Put speed, on/off settings and `PromptInput.AccessPicker` in its `footer` slot; `modeDescription`, `toggles` and `toggleKeys` are gone."
+    },
+    {
+     "type": "improved",
+     "names": ["AccountPersonalTokens","SettingsApiKey","AccountBilling","AccountDeploymentSettings","AccountTeamPermissions","SettingsForm"],
+     "text": "Deleting or revoking now waits for your server. The dialog stays open with a spinner until the answer arrives, and a refusal is explained inside it, so nothing disappears before it is really gone.",
+     "who": "Apps that copy one of these blocks again.",
+     "todo": "Set `deleting` while your request runs and `deleteError` when it fails; for revoking a token, `revoking` and `revokeError`. Billing and deployment no longer use `pending` and `actionError` for a delete. The item leaves when your data does."
+    },
+    {
+     "type": "fixed",
+     "names": ["ShellConsole","AccountPersonalTokens","AccountUserProfile","AuthSignIn","CreateDrawer"],
+     "text": "Product and resource names keep their capitals wherever they are the name: Personal Tokens and Custom Pages, in English, Spanish and Portuguese. Buttons and counts stay in lowercase, such as Create personal token.",
+     "who": "Apps that show or test the names of console sections.",
+     "todo": "Update tests that look for \"Personal tokens\" or \"Custom pages\" as a menu item, title or breadcrumb."
+    },
+    {
+     "type": "fixed",
+     "names": ["AttributeEditor","EditRuleBuilder","ViewRuleList"],
+     "text": "Groups of conditions that choose their own “and” or “or” are now joined by “and”, as a rule really runs: every group must match. The box around a group has the same space on all four sides.",
+     "who": "Apps that show rule criteria in groups.",
+     "todo": "In your copy of a rule block, rename the label `addOrGroup` to `addAndGroup`."
+    },
+    {
+     "type": "fixed",
+     "names": ["DataTable"],
+     "text": "Dragging a column wider now widens it and leaves the other columns alone. Before, letting go made the columns shrink, and so did a plain click on the divider.",
+     "who": "Apps with tables wider than their box, such as any table on a phone.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Toast","UploadProgress"],
+     "text": "A toast or the file transfers panel no longer covers the control that has keyboard focus: it moves to another edge of the screen and comes back afterwards.",
+     "who": "People who use an app with the keyboard.",
+     "todo": "Nothing."
     }
    ]
   }

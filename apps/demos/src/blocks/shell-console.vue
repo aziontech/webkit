@@ -100,7 +100,7 @@
     agentHref?: string
     /** Entries of the Create menu; empty keeps Create a single link to createHref. */
     createItems?: ShellConsoleCreateItem[]
-    /** The account menu's first group. Left out, Account settings and Personal tokens render. */
+    /** The account menu's first group. Left out, Account settings and Personal Tokens render. */
     accountItems?: ShellConsoleAccountItem[]
     /** Where the account menu's Docs item links; empty keeps it a plain item. */
     docsHref?: string

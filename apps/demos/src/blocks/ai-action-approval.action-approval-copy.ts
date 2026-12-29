@@ -12,7 +12,7 @@ export const ACTION_APPROVAL_COPY = {
   structuredMismatch: 'The answer did not match the expected format.',
   decisionNotSent: 'Your decision was not sent',
 
-  effort: 'Effort',
+  thinkingLevel: 'Thinking Level',
   chooseProject: 'Choose project'
 }
 

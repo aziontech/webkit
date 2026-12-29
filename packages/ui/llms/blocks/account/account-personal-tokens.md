@@ -1,6 +1,6 @@
 # AccountPersonalTokens (`account/account-personal-tokens`)
 
-> The Personal tokens page of the account settings. A person creates a credential for a script or the CLI, copies its secret the one time it shows, and revokes the ones that leaked or are no longer needed. Use it for secrets shown once; for values shown again use `edit/edit-variables`.
+> The Personal Tokens page of the account settings. A person creates a credential for a script or the CLI, copies its secret the one time it shows, and revokes the ones that leaked or are no longer needed. Use it for secrets shown once; for values shown again use `edit/edit-variables`.
 
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
@@ -12,7 +12,7 @@
 
 personal tokens; personal access tokens; api tokens; api keys; access tokens; create token; revoke token; copy token once; token expiration; date and time field in a form; expiry date picker; tokens pessoais; token de acesso; chaves de api; criar token; revogar token; storage credentials; scoped credentials; secret shown once
 
-The Personal tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The Personal Tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -56,6 +56,8 @@ The block takes its tokens through props and emits every action; it fetches noth
 | `now` | `Date` | The moment Status and the expiry hint count from; left out, the real time. |
 | `secret` | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `revoking` | `boolean` | The revoke request is in flight: the dialog stays open and Revoke token spins; when it ends with no `revokeError`, the dialog closes. |
+| `revokeError` | `string` | Why the revoke was refused, shown in the dialog, which stays open for another try. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
 | `labels` | `PersonalTokensLabels` | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key. |
@@ -65,7 +67,7 @@ The block takes its tokens through props and emits every action; it fetches noth
 | `refresh` | `(event)` | Refresh. |
 | `retry` | `(event)` | Try again in the error alert. |
 | `create` | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted. |
-| `revoke` | `(event, token)` | The revoke dialog was confirmed; the row already reads Revoked. |
+| `revoke` | `(event, token)` | The revoke dialog was confirmed; the row reads Revoked when your page says so. |
 | `delete` | `(event, token)` | The delete dialog was confirmed; the row stays until your page removes it. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
@@ -73,7 +75,12 @@ To go live, render the block from a page that owns the requests and pass what th
 ```vue
 <script setup lang="ts">
   import { ref } from 'vue'
-  import { createPersonalToken, deletePersonalToken, usePersonalTokens } from '@/api'
+  import {
+    createPersonalToken,
+    deletePersonalToken,
+    revokePersonalToken,
+    usePersonalTokens
+  } from '@/api'
   import AccountPersonalTokens, {
     type PersonalTokensCreateValues,
     type PersonalTokensSecret,
@@ -90,6 +97,20 @@ To go live, render the block from a page that owns the requests and pass what th
     secret.value = await createPersonalToken(values)
     creating.value = false
     refresh()
+  }
+
+  const revoking = ref(false)
+  const revokeError = ref('')
+  const onRevoke = async (_event: Event, token: PersonalTokensToken) => {
+    revoking.value = true
+    revokeError.value = ''
+    try {
+      await revokePersonalToken(token.id)
+      await refresh()
+    } catch {
+      revokeError.value = 'Could not revoke the token. Try again.'
+    }
+    revoking.value = false
   }
 
   const deleting = ref(false)
@@ -115,11 +136,14 @@ To go live, render the block from a page that owns the requests and pass what th
     :error="error ? loadError : ''"
     :creating="creating"
     :now="new Date()"
-    @refresh="refresh"
-    @retry="refresh"
+    :revoking="revoking"
+    :revoke-error="revokeError"
     :deleting="deleting"
     :delete-error="deleteError"
+    @refresh="refresh"
+    @retry="refresh"
     @create="create"
+    @revoke="onRevoke"
     @delete="onDelete"
   />
 </template>
@@ -144,14 +168,7 @@ Then delete `sample.ts`; the page never imports it.
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `personal-tokens-copy.ts`; pass `labels` with any key (`{ createToken: 'Criar token pessoal' }`) to replace it.
-- **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
-- **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
-- **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
-- **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`
-- **Delete:** title `Delete token`; an expired or revoked token reads `“<name>” no longer works; deleting removes it from this list.` (`deleteDescription`), and a live one, offered only without `revocable`, reads `Scripts and tools that use “<name>” stop working right away. You cannot undo this.` (`deleteLiveDescription`).
-- **Drawer description:** `The token acts as you, with your permissions, until it expires or you revoke it.` (`drawerDescription`); without `revocable` it says `or you delete it.` (`drawerDescriptionDeleteOnly`).
-- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
+In full on the API page: [account-personal-tokens/api.md](account-personal-tokens/api.md#copy).
 
 ## Accessibility
 
@@ -200,7 +217,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-personal-tokens/account-personal-tokens.vue` (`Default`)
 - `blocks/account/account-personal-tokens/sample.ts`
 - `blocks/account/account-personal-tokens/personal-tokens-copy.ts`
-- `blocks/account/account-personal-tokens/parts/delete-token-dialog.vue`
+- `blocks/account/account-personal-tokens/parts/confirm-token-dialog.vue`
 - `blocks/account/account-personal-tokens/parts/create-token-drawer.vue`
 - `blocks/account/account-personal-tokens/parts/secret-once.vue`
 - `blocks/account/account-personal-tokens/parts/token-secret-dialog.vue`

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (138 files)
+- Install: `npx @aziontech/ui add flow/profile` (139 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -30,7 +30,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 1. **Profile**, `/console/profile`. See a year of contributions. Pick a day on the graph or a category to narrow the history below it. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 2. **Profile and bio**, `/console/profile/profile`. Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens Personal Tokens. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 4. **Profile notifications**, `/console/profile/notifications`. Pick the email that receives notices, how often digests arrive and which alerts to get, then save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 5. **Profile preferences**, `/console/profile/preferences`. Pick a theme, which applies at once. Reduce motion and keyboard shortcuts apply after you save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
@@ -56,7 +56,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 138 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 139 files: the pages and shared files below, the copies of 10 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

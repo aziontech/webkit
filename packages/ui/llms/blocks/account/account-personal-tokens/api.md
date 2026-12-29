@@ -1,12 +1,12 @@
 # AccountPersonalTokens API (`account/account-personal-tokens`)
 
-> The sections of [AccountPersonalTokens](../account-personal-tokens.md) this page holds in full: Building blocks.
+> The sections of [AccountPersonalTokens](../account-personal-tokens.md) this page holds in full: Building blocks, Copy.
 
 ## Building blocks
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for a fixed set of tokens, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
+Title `Personal Tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for a fixed set of tokens, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Controls row — `CollectionControls` (required)
 
@@ -62,4 +62,15 @@ It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secr
 
 ### J. Confirmations and outcomes — `ConfirmDialog` (required)
 
-Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then marks the row revoked and emits `revoke`. Delete asks the same way and emits `delete`. The row stays until your page takes it out of its data: the dialog stays open while `deleting` is set, closes when `deleting` ends with no `deleteError` or the row leaves the data, and shows `deleteError` in a danger `Alert` so the person can try again. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Revoke asks in a danger `ConfirmDialog` that says what stops working and that it cannot be undone, then emits `revoke`. Delete asks the same way and emits `delete`. Both wait for the server: the row reads Revoked, or leaves, when your page changes its data. The dialog stays open while `revoking` or `deleting` is set, closes when it ends with no error or the data shows the change, and shows `revokeError` or `deleteError` in a danger `Alert` so the person can try again. The page that runs the request ends both in a success toast; a create, revoke or delete is not a deploy, so the toast carries no Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `personal-tokens-copy.ts`; pass `labels` with any key (`{ createToken: 'Criar token pessoal' }`) to replace it.
+- **Title:** `Personal Tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
+- **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
+- **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
+- **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`
+- **Delete:** title `Delete token`; an expired or revoked token reads `“<name>” no longer works; deleting removes it from this list.` (`deleteDescription`), and a live one, offered only without `revocable`, reads `Scripts and tools that use “<name>” stop working right away. You cannot undo this.` (`deleteLiveDescription`).
+- **Drawer description:** `The token acts as you, with your permissions, until it expires or you revoke it.` (`drawerDescription`); without `revocable` it says `or you delete it.` (`drawerDescriptionDeleteOnly`).
+- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.

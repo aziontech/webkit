@@ -42,11 +42,17 @@ Use when a row needs its own layout, such as environment variables: the `row` sl
 
 File: `examples/attribute-editor/custom-cells.vue`
 
+### Row details
+
+Use when one value needs more than one field, such as a rate limit: the row keeps the path and the period, and `row-details` puts the average rate and the burst size under it, each with its label. A field shows only while the row asks for it: Burst size goes away on requests per minute.
+
+File: `examples/attribute-editor/row-details.vue`
+
 ## Layout
 
 ### Groups
 
-Use for conditions joined by and and or, such as a rule's criteria in the Azion Rules Engine: one control strip per condition (variable, operator, argument) with a `Select` through `cell-<key>`. With `join-key`, every condition after the first joins the one before by its own and or or, switched with its connector, and each group's And and Or buttons add a condition with that join; groups are joined by or. Removing the last condition removes the group.
+Use for conditions joined by and and or, such as a rule's criteria in the Azion Rules Engine: one control strip per condition (variable, operator, argument) with a `Select` through `cell-<key>`. With `join-key`, every condition after the first joins the one before by its own and or or, switched with its connector, and each group's And and Or buttons add a condition with that join; groups are joined by and, so every group must match. Removing the last condition removes the group.
 
 File: `examples/attribute-editor/groups.vue`
 
@@ -68,7 +74,7 @@ File: `examples/attribute-editor/variables-drawer.vue`
 
 ### Rules drawer
 
-Use when a rule is edited over its rules list: Edit rule opens a large Drawer with the rule's name and its criteria in grouped mode, conditions joined by and or or inside a group, groups joined by or. Save flags the empty name and every empty argument and moves focus to the first one; closing with unsaved edits asks first.
+Use when a rule is edited over its rules list: Edit rule opens a large Drawer with the rule's name and its criteria in grouped mode, conditions joined by and or or inside a group, groups joined by and. Save flags the empty name and every empty argument and moves focus to the first one; closing with unsaved edits asks first.
 
 File: `examples/attribute-editor/rules-drawer.vue`
 

@@ -6,6 +6,7 @@ type OptionKeys =
   | 'providers'
   | 'modes'
   | 'contexts'
+  | 'speeds'
   | 'toggles'
   | 'accessModes'
   | 'toolOptions'
@@ -27,6 +28,7 @@ export const composerPropsOf = (props: AiChatResolvedProps) => ({
   providers: props.providers,
   modes: props.modes,
   contexts: props.contexts,
+  speeds: props.speeds,
   toggles: props.toggles,
   accessModes: props.accessModes,
   tools: props.toolOptions,

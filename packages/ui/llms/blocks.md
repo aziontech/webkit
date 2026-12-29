@@ -12,7 +12,8 @@
 - [account/account-mfa-settings](blocks/account/account-mfa-settings.md): Multi-factor authentication for a whole account.
 - [account/account-onboarding-form](blocks/account/account-onboarding-form.md): The `/signup/onboarding` screen, frame included.
 - [account/account-payment-method-card](blocks/account/account-payment-method-card.md): The Payment method card of the Upgrade to Pro drawer.
-- [account/account-personal-tokens](blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings.
+- [account/account-personal-tokens](blocks/account/account-personal-tokens.md): The Personal Tokens page of the account settings.
+- [account/account-sso-settings](blocks/account/account-sso-settings.md): Preview. Single sign-on for a whole account.
 - [account/account-team-permissions](blocks/account/account-team-permissions.md): Who can do what in the account.
 - [account/account-usage](blocks/account/account-usage.md): Preview. The Usage page of an organization: what its plan includes each month and how much the current billing cycle used, one amount per row.
 - [account/account-user-profile](blocks/account/account-user-profile.md): Preview. One page for an Azion user's profile and every personal setting: their platform activity and how their account is set up.
@@ -129,7 +130,7 @@
 - [view/view-network-lists](blocks/view/view-network-lists.md): Preview. The network lists an account keeps for its firewall rules, and the page of one list.
 - [view/view-query-editor](blocks/view/view-query-editor.md): The workspace of one SQL database.
 - [view/view-revocation-lists](blocks/view/view-revocation-lists.md): Preview. The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list.
-- [view/view-rule-list](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only).
+- [view/view-rule-list](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (one list, no phases).
 - [view/view-table](blocks/view/view-table.md): The list page of one resource type, in rows.
 - [view/view-template-browser](blocks/view/view-template-browser.md): The catalog of templates a person starts a project from.
 - [view/view-ticket-inbox](blocks/view/view-ticket-inbox.md): Preview. The support agent's inbox.

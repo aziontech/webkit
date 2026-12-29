@@ -63,15 +63,18 @@ export interface Behavior extends BehaviorSeed {
   id: number
 }
 
+export type ConditionJoin = 'and' | 'or' | null
+
 export type Condition = {
   id: number
+  join: ConditionJoin
   variable: string
   operator: string
   argument: string
 }
 
 export interface SeedCondition {
-  join: string | null
+  join: ConditionJoin
   variable: string
   operator: string
   argument: string
@@ -249,6 +252,7 @@ export const ruleFormFactory = () => {
   const uid = () => (nextId += 1)
   const newCondition = (): Condition => ({
     id: uid(),
+    join: null,
     variable: '',
     operator: 'is-equal',
     argument: ''
@@ -270,8 +274,9 @@ export const ruleFormFactory = () => {
           description: seed.description,
           phase: seed.phase,
           criteria: seed.criteria.map((group) =>
-            group.conditions.map(({ variable, operator, argument }) => ({
+            group.conditions.map(({ join, variable, operator, argument }, index) => ({
               id: uid(),
+              join: index ? (join ?? 'and') : null,
               variable,
               operator,
               argument

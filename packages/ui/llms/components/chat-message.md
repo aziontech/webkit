@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/chat-message.json
 
 # Chat Message
 
-> One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and (once the response is complete) the action row a reader uses on it (copy, a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat; the sources sit above it, under the answer), and on the reader's own prompt Copy and Edit.
+> One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and (once the response is complete) the action row a reader uses on it (copy, a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat, the sources), and on the reader's own prompt Copy and Edit.
 
 - Import (dot notation): `import ChatMessage from '@aziontech/ui/chat-message'`
 - Root only (tree-shakeable): `import ChatMessageRoot from '@aziontech/ui/chat-message-root'`
@@ -19,7 +19,7 @@ json_url: https://design.azion.run/components/chat-message.json
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
 - API as JSON: [chat-message.json](chat-message.json)
 
-It owns the message lifecycle: `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and `error` (an error line with Try again). Assistant messages are plain text across the reading column at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a filled bubble with a muted border at the inline end, at most 70 % wide; system messages a muted centered line. A user message opens for editing (`v-model:editing`) in the same `PromptInput` the chat uses, text only, and Submit emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on hover over the user's bubble). Alignment comes from the enclosing `Conversation`.
+It owns the message lifecycle: `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and `error` (an error line with Try again). Assistant messages are plain text across the reading column at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a grey filled bubble with no border at the inline end, at most 70 % wide; system messages a muted centered line. A user message opens for editing (`v-model:editing`) in the same `PromptInput` the chat uses, text only, and Submit emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on hover over the user's bubble). Alignment comes from the enclosing `Conversation`.
 
 ## Usage
 
@@ -45,7 +45,6 @@ It owns the message lifecycle: `pending` (waiting for the first token: the loadi
       :content="answer"
       :sources="sources"
     />
-    <Sources :items="sources" />
     <template #actions>
       <ChatMessage.Actions
         v-model:feedback="feedback"
@@ -55,7 +54,11 @@ It owns the message lifecycle: `pending` (waiting for the first token: the loadi
         shareable
         retryable
         branchable
-      />
+      >
+        <template #trailing>
+          <Sources :items="sources" />
+        </template>
+      </ChatMessage.Actions>
     </template>
   </ChatMessage>
 </template>
@@ -77,7 +80,7 @@ It owns the message lifecycle: `pending` (waiting for the first token: the loadi
 - Pass `status` from your request: `pending` until the first token, `streaming` while tokens arrive, then `success` or `error`.
 - Turn on the built-in actions with props instead of composing buttons: `copyable`, `show-feedback`, `show-read-aloud`, `shareable`, `retryable`, `branchable` on a response; `copyable`, `editable` on a prompt. The row keeps one order and moves Good response, Bad response and Try again into More when it is narrow.
 - Put a `ResponseBranches` pager in `#leading` once a response or prompt has versions.
-- Put `Sources` in the message content, under the answer and above the action row, never in the row: opened, its list would stretch the row and squeeze beside the actions.
+- Put `Sources` in the `trailing` slot of `ChatMessage.Actions`, on the same line as the answer's actions: its list opens in a panel over the page, so the row never moves.
 - Raise a toast after a rating, and open `FeedbackReasonDialog` after Bad response; the row itself shows no confirmation text.
 - Use `grouped` for a second message by the same author so stacked messages read as one turn.
 - Never put the feedback thumbs on non-AI content.
@@ -124,7 +127,7 @@ Two-way values (`v-model:editing`) are in [v-model](#v-model).
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | The content: text, `StreamingResponse`, `Reasoning`, `Sources`, artifacts. Not rendered while `pending`. |
+| `default` | — | The content: text, `StreamingResponse`, `Reasoning`, artifacts. Not rendered while `pending`. |
 | `actions` | — | The action row, usually `ChatMessage.Actions`; shown only when `status` is `success`. |
 
 ### Parts

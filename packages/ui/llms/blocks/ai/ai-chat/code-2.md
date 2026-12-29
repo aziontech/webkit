@@ -17,6 +17,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/parts/ai-chat-split.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-start.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-tool-segment.vue`
+- `blocks/ai/ai-chat/parts/ai-chat-thread-end.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-turn.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-history-actions.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-history-row.vue`

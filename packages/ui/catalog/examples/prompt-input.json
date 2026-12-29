@@ -3,7 +3,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use as the composer of a full assistant: attach files (pick, drop or paste), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins, the access mode, a desktop-app link and the model picker. The model panel filters by provider or favorites from its rail, searches, stars a model (Ctrl+D or Cmd+D) and sets the effort and the switches; under 752px of width the composer stacks and the model picker opens as a dialog. The row scrolls instead of wrapping. Enter submits, Shift+Enter adds a line.",
+   "summary": "Use as the composer of a full assistant: attach files (pick, drop or paste), dictation, a voice-conversation control that becomes Submit once there is something to send, the model picker beside the microphone, and a row under the box with a project picker, files, plugins and a desktop-app link. The model panel filters by provider or favorites from its rail, searches, stars a model (Ctrl+D or Cmd+D) and sets the thinking level; its foot holds the speed, the Ultracode button and the access mode. Under 552px of width the model button shows its icon alone and opens a dialog. The row scrolls instead of wrapping. Enter submits, Shift+Enter adds a line.",
    "file": "examples/prompt-input/default.vue"
   },
   {
@@ -31,7 +31,7 @@
    "name": "ModelPicker",
    "title": "Model picker",
    "group": "Content",
-   "summary": "Use `PromptInput.ModelPicker` with its `footer` slot when the model panel needs settings of its own: providers on the rail, a favorite, a description instead of a shortcut, a switch and `PromptInput.AccessPicker` with its own `title` in the footer. The composer starts at `minRows` 2 and grows to `maxRows` 6; its footer holds `PromptInput.ContextPicker` to choose the project.",
+   "summary": "Use `PromptInput.ModelPicker` with its `footer` slot when the model panel needs settings of its own: providers on the rail, a favorite, a description instead of a shortcut, and a speed choice, a pressed button and `PromptInput.AccessPicker` with its own `title` in the footer. The composer starts at `minRows` 2 and grows to `maxRows` 6; its footer holds `PromptInput.ContextPicker` to choose the project.",
    "file": "examples/prompt-input/model-picker.vue"
   },
   {

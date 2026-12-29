@@ -32,7 +32,8 @@ export function useSampleDeploymentSettings() {
     defaults: sampleDefaults,
     currentUser: sampleCurrentUser,
     saving: false,
-    pending: false
+    pending: false,
+    deleting: false
   })
   const answer = useAnswer()
 
@@ -40,12 +41,13 @@ export function useSampleDeploymentSettings() {
     type: Parameters<typeof applySettingAction>[2],
     setting: DeploymentSettingsSetting
   ) => {
-    page.pending = true
+    const flag = type === 'delete' ? 'deleting' : 'pending'
+    page[flag] = true
     answer(() => {
       const done = applySettingAction(page.settings, page.services, type, setting)
       page.settings = done.settings
       page.services = done.services
-      page.pending = false
+      page[flag] = false
     })
   }
 

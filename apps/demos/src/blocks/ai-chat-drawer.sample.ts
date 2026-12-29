@@ -239,7 +239,7 @@ export const sampleModels: PromptInputMenuOption[] = [
 
 export const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium', description: 'Recommended' },
+  { value: 'medium', label: 'Medium' },
   { value: 'high', label: 'High' }
 ]
 
@@ -281,9 +281,13 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
+export const sampleSpeeds: PromptInputMenuOption[] = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+]
+
 export const sampleToggles: PromptInputMenuOption[] = [
-  { value: 'ultracode', label: 'Ultracode' },
-  { value: 'fast', label: 'Fast mode' }
+  { value: 'ultracode', label: 'Ultracode', icon: 'az az-sparkles' }
 ]
 
 export interface SampleWorkloadMetrics {
@@ -480,6 +484,7 @@ export const sampleDrawerProps = {
   models: sampleModels,
   modes: sampleModes,
   contexts: sampleContexts,
+  speeds: sampleSpeeds,
   toggles: sampleToggles,
   accessModes: sampleAccessModes,
   toolOptions: sampleTools,

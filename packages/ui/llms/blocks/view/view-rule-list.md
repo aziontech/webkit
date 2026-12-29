@@ -12,7 +12,7 @@
 
 19 request phrases: [view-rule-list/api.md](view-rule-list/api.md#asked-as).
 
-An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves.
+An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (one list, no phases). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -25,7 +25,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## When not to use
 
 - Records whose order does not matter: use `view/view-table`.
-- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name.
+- Writing or editing one rule's criteria and behaviors: use `edit/edit-rule-builder`, which this list opens from Add rule and from a rule's name; for a firewall pass it the firewall's behaviors and variables (its SinglePhase variant).
 - Fewer than two rules that can move: show the list without the Order controls.
 
 ## Building blocks
@@ -122,11 +122,11 @@ In full on the API page: [view-rule-list/api.md](view-rule-list/api.md#copy).
 ## States
 
 - Application: the default `subject`; Request and Response phases, a locked Default rule first in Request, one inactive rule per phase.
-- Firewall: `subject="firewall"`; one Request phase, every rule movable.
+- Firewall: `subject="firewall"`; one table with no phase, every rule movable. The sample rules use what `edit/edit-rule-builder` offers a firewall: Set WAF, Set Rate Limit, Drop, Run Function and Deny.
 - ReviewChanges: `defaultEdits` (two moves and one status change) and `defaultReviewOpen`: the save bar and the review dialog open.
 - SaveError: the same with `saveError` set: the failure `Alert` and Save again.
 - Search with matches (any variant): `defaultSearch` "cache", a free-text token; reordering is off with its `Alert`, every Order control is disabled with the reason, and each phase reads "n of total".
-- Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
+- Empty: `subject="firewall"` and `rules` `[]`: one `EmptyState`, "No rules yet", fills the card.
 - Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Try again replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.

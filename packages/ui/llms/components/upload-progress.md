@@ -109,6 +109,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed, at least one succeeded) | `canceled` (all finished and every file canceled: a neutral mark and the header `Canceled`, never a success) | `error` (all finished, at least one error).
 - The overall percentage is the average over every file: a succeeded or canceled file counts as 100, a running or failed one as its last `progress` (0 when unknown), so a failure never moves the bar forward.
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
+- Floating, the card moves to the opposite block edge, on the same side, when keyboard focus lands on a control under it, and comes back once nothing is under its own place (`yieldToFocus`, shared with `Toast`). It stays where it is for a mouse or touch, while focus is inside it, and behind an open dialog. When neither block edge clears the control, it moves to the opposite inline side; when there is no room there either (a phone), the page scrolls the control clear.
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
 ## Accessibility
@@ -117,6 +118,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
 - Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list) and Close once finished, then each row's Cancel or Try again, then Cancel all or Try failed again and the `actions` buttons. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer. When the focused button goes away because its file or the transfer changed (Cancel, Try again, Cancel all, Try failed again), focus moves to the button that replaced it in the row, else to the collapse toggle.
+- Focus not obscured (WCAG 2.4.11, and 2.4.12): the floating card never stays over the control that has keyboard focus; it moves without taking focus.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text (`Failed` when `error` is empty; `error` shows only while the row's status is `error`), and an `OutcomeIcon` in the header when finished.
 
 ## Right-to-left

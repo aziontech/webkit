@@ -17,7 +17,7 @@
    "name": "StepElsewhere",
    "title": "Step elsewhere",
    "group": "States",
-   "summary": "A step whose control is on another page: the panel shows the instructions with Previous and Next, or Finish on the last step. The app watches `v-model:step` and opens the page that holds the step, so the move and the page change together.",
+   "summary": "A reader who opened another page in the middle of a tutorial: the panel shows the step's instructions and Take me to this step, with Previous and Next. The app opens the page that holds the step from `open-step`, and watches `v-model:step` so a move and its page change together.",
    "file": "examples/tutorial-panel/step-elsewhere.vue"
   },
   {

@@ -51,7 +51,7 @@ json_url: https://design.azion.run/components/suggestion-group.json
 ## Do
 
 - Ideally three or fewer, ordered by likelihood.
-- Add an icon only when it tells prompts apart (the support prompts of an empty assistant, one job each); the prompt's words carry the meaning otherwise, so follow-up questions take none. An item draws a glyph only when it names one in `icon`.
+- Every prompt starts with a glyph, `az az-sparkles` unless the item names its own. Give an `icon` when it tells prompts apart (the support prompts of an empty assistant, one job each); leave it out on follow-up questions.
 - Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.
 - Disable the group while a response is generating.
 - Remove follow-ups once the reader sends anything else.
@@ -71,7 +71,7 @@ json_url: https://design.azion.run/components/suggestion-group.json
 | `items` | `SuggestionGroupItem[]` | `[]` | Ideally up to three prompts, most likely first. |
 | `ariaLabel` | `string` | `''` | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
-| `variant` | `'outline' \| 'ghost'` | `'outline'` | `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone. |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. |
 | `disabled` | `boolean` | `false` | Disables every prompt, while a response is being generated. |
 
 ### Events
@@ -124,7 +124,7 @@ File: `examples/suggestion-group/default.vue`
 
 #### Ghost
 
-Use `variant="ghost"` in a narrow drawer or on a phone, where framed chips crowd the empty conversation: the prompts become a light list of muted text, here the support prompts of an empty assistant, stacked vertically.
+Use `variant="ghost"` in a narrow drawer or on a phone, where framed chips crowd the empty conversation: the prompts become a light list of icon and muted text, here the support prompts of an empty assistant, stacked vertically.
 
 File: `examples/suggestion-group/ghost.vue`
 

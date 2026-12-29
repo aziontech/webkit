@@ -83,6 +83,10 @@
     loading?: boolean
     /** Why the last save failed, shown in the key drawer. */
     error?: string
+    /** The remove request is in flight: the dialog stays open and Remove key spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the remove was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** Why the keys did not load: a 403 shows the permission state, a 404 not found, anything else a danger alert with Try again. */
     loadError?: ResourceErrorInput
     /** Where keys are kept, shown under the key field. */
@@ -98,6 +102,8 @@
     savedKeys: () => [],
     loading: false,
     error: '',
+    deleting: false,
+    deleteError: '',
     loadError: '',
     storageNote: '',
     labels: () => ({})
@@ -122,6 +128,7 @@
   const removeOpen = ref(false)
   const removeProvider = ref('')
   const removing = ref('')
+  const removeFailure = ref('')
 
   const loadFailed = computed(() => Boolean(props.loadError))
   const errorKind = computed(() => resourceErrorKind(props.loadError))
@@ -186,10 +193,19 @@
     () => removing.value && savedOf(removing.value),
     (stillSaved) => {
       if (!removing.value || stillSaved) return
+      removeOpen.value = false
       focusRow(removing.value)
       removing.value = ''
     }
   )
+
+  watch(removeOpen, (isOpen) => {
+    if (isOpen) removeFailure.value = ''
+  })
+  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
+    removeFailure.value = busy || !removeOpen.value ? '' : message
+    if (wasBusy && !busy && !message) removeOpen.value = false
+  })
 
   const onAction = (
     event: MouseEvent | KeyboardEvent,
@@ -213,8 +229,8 @@
   }
 
   const onConfirmRemove = (event: MouseEvent) => {
+    if (props.deleting) return
     removing.value = removeProvider.value
-    removeOpen.value = false
     emit('remove', event, removeProvider.value)
   }
 </script>
@@ -332,7 +348,18 @@
       :title="copy.removeDialogTitle(removeLabel)"
       :description="copy.removeDialogDescription(removeLabel)"
       :confirm-label="copy.removeKey"
+      :loading="deleting"
       @confirm="onConfirmRemove"
-    />
+    >
+      <template
+        v-if="removeFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="removeFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </section>
 </template>

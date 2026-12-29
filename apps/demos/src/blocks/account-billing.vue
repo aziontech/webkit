@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageTabs from '@aziontech/ui/page-tabs'
@@ -10,7 +11,6 @@
   import { computed, ref, watch } from 'vue'
 
   import { BILLING_COPY, type BillingCopy } from './account-billing.billing-copy'
-  import { methodLabel } from './account-billing.billing-format'
   import { useBillingMethodActions } from './account-billing.use-billing-method-actions'
   import { useCloseWhenSaved } from './account-billing.use-close-when-saved'
   import BillingCardDrawer from './account-billing-billing-card-drawer.vue'
@@ -139,10 +139,14 @@
     loading?: boolean
     /** Why the billing data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
-    /** The app is carrying out the last Set as default or Remove; its toast waits for it. */
+    /** The app is carrying out the last Set as default; its toast waits for it. */
     pending?: boolean
     /** Why that change failed, shown in a danger toast with Try again. */
     actionError?: string
+    /** The remove request is in flight: the dialog stays open and Remove spins; when it ends with no `deleteError`, the dialog closes and a toast names the card. */
+    deleting?: boolean
+    /** Why the remove was refused, shown in the dialog, which stays open for another try. */
+    deleteError?: string
     /** A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`. */
     saving?: boolean
     /** Why the save failed; a danger alert in the open drawer, which stays open with the entries kept. */
@@ -163,6 +167,8 @@
     error: '',
     pending: false,
     actionError: '',
+    deleting: false,
+    deleteError: '',
     saving: false,
     saveError: '',
     labels: () => ({})
@@ -195,38 +201,29 @@
 
   const defaultMethod = computed(() => props.paymentMethods.find((method) => method.default))
 
-  const pendingRemoval = ref<BillingPaymentMethod | null>(null)
-  const removeOpen = ref(false)
-
-  const methodActions = useBillingMethodActions({
-    pending: () => props.pending,
-    actionError: () => props.actionError,
-    copy: () => copy.value,
-    send: (type, event, method) =>
-      type === 'set-default' ? emit('set-default', event, method) : emit('remove', event, method)
-  })
+  const { setDefault, askRemoval, remove, removeOpen, removeFailure, removeLabel } =
+    useBillingMethodActions({
+      methods: () => props.paymentMethods,
+      pending: () => props.pending,
+      actionError: () => props.actionError,
+      deleting: () => props.deleting,
+      deleteError: () => props.deleteError,
+      copy: () => copy.value,
+      sendDefault: (event, method) => emit('set-default', event, method),
+      sendRemove: (event, method) => emit('remove', event, method)
+    })
 
   const onMethodAction = (
     event: Event,
     value: DropdownMenuItemValue,
     method: BillingPaymentMethod
   ) => {
-    if (value === 'default') methodActions.setDefault(event, method)
-    if (value === 'remove') {
-      pendingRemoval.value = method
-      removeOpen.value = true
-    }
+    if (value === 'default') setDefault(event, method)
+    if (value === 'remove') askRemoval(method)
   }
 
   const onMethodRemove = (event: KeyboardEvent, method: BillingPaymentMethod) => {
     if (!method.default) onMethodAction(event, 'remove', method)
-  }
-
-  const removeMethod = (event: Event) => {
-    const method = pendingRemoval.value
-    if (!method) return
-    removeOpen.value = false
-    methodActions.remove(event, method)
   }
 
   const informationOpen = ref(false)
@@ -384,10 +381,21 @@
     <ConfirmDialog
       v-model:open="removeOpen"
       :title="copy.removeMethodTitle"
-      :description="copy.removeMethodDescription(pendingRemoval ? methodLabel(pendingRemoval) : '')"
+      :description="copy.removeMethodDescription(removeLabel)"
       :confirm-label="copy.removeMethodConfirm"
       size="small"
-      @confirm="removeMethod"
-    />
+      :loading="deleting"
+      @confirm="remove"
+    >
+      <template
+        v-if="removeFailure"
+        #default
+      >
+        <Alert
+          severity="danger"
+          :label="removeFailure"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

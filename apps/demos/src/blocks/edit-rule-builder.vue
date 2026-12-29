@@ -25,12 +25,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { RULE_BUILDER_COPY, type RuleBuilderCopy } from './edit-rule-builder.rule-builder-copy'
-  import {
-    behaviorAllowedIn,
-    behaviorArgument,
-    createCatalog,
-    phaseOptions
-  } from './edit-rule-builder.rule-catalog'
+  import { createCatalog, phaseOptions } from './edit-rule-builder.rule-catalog'
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './edit-rule-builder.rule-form'
   import RuleBehaviors from './edit-rule-builder-rule-behaviors.vue'
   import RuleCriteria from './edit-rule-builder-rule-criteria.vue'
@@ -65,7 +60,7 @@
     description: string
     /** The phase the rule runs in, one of `phases`. */
     phase: string
-    /** Groups of conditions joined by or; inside a group each condition joins the one before by its join. */
+    /** Groups of conditions, every one of which must match; inside a group each condition joins the one before by its join, and `and` is read before `or`. */
     criteria: RuleBuilderCondition[][]
     /** What the rule does, top to bottom. */
     behaviors: RuleBuilderBehavior[]
@@ -93,14 +88,62 @@
     scope: string
   }
 
+  /** One argument field of a behavior, such as the rate of a rate limit. */
+  export interface RuleBuilderBehaviorField {
+    /** The key the value is saved under in the behavior. */
+    field: string
+    /** The field name; shown above the field when the behavior takes more than one. */
+    label: string
+    /** What the empty field shows. */
+    placeholder?: string
+    /** The fixed choices of the field, such as Logging and Blocking; with none, the field takes text. */
+    options?: SelectOptionItem[]
+    /** The list of the account the field picks from, a key of `options` in `sources`. */
+    source?: string
+    /** The value a new behavior starts with. */
+    initial?: string
+    /** Whether the field can stay empty. */
+    optional?: boolean
+    /** The lowest and highest whole number the field takes. */
+    range?: [min: number, max: number]
+    /** Shows the field only while another field holds this value. */
+    when?: { field: string; value: string }
+  }
+
+  /** A behavior the resource offers, such as Deny or Set Rate Limit. */
+  export interface RuleBuilderBehaviorDefinition {
+    /** Sent as the behavior's `type`. */
+    value: string
+    /** The behavior name in the list. */
+    label: string
+    /** The phases that offer it; left out, every rule offers it. */
+    phases?: string[]
+    /** Whether nothing after it runs, as after Deny. */
+    ends?: boolean
+    /** The argument fields it takes, in order. */
+    fields?: RuleBuilderBehaviorField[]
+  }
+
+  /** A variable that takes only some comparisons or a fixed list of values. */
+  export interface RuleBuilderVariable {
+    /** The variable, such as ${network}. */
+    value: string
+    /** The comparisons it takes; left out, all of them. */
+    operators?: string[]
+    /** The values it can be compared with; left out, the argument is typed. */
+    options?: SelectOptionItem[]
+  }
+
   /** The option lists the select arguments read; an account list left out is empty, and the variables left out are the ones of the Rules Engine. */
   export interface RuleBuilderSources {
     /** Options per select argument source, keyed by source (`cache-settings`, `services`). */
     options?: Record<string, SelectOptionItem[]>
     /** The policies a policy behavior picks from. */
     policies?: RuleBuilderPolicy[]
+    /** The behaviors the resource offers; left out, the ones of an application. */
+    behaviors?: RuleBuilderBehaviorDefinition[]
     /** The variables every phase offers to a condition. */
-    variables?: string[]
+    variables?: (string | RuleBuilderVariable)[]
     /** The variables only one phase offers, keyed by phase. */
     phaseVariables?: Record<string, string[]>
     /** The network lists an is-in-list or is-not-in-list condition picks from. */
@@ -116,7 +159,7 @@
     error?: string
     /** The drawer starts open when `v-model:open` is not bound. */
     defaultOpen?: boolean
-    /** The phases a rule can run in; one phase shows it locked. Left out, an application's request and response. */
+    /** The phases a rule can run in; one phase shows it locked and an empty list hides the phase. Left out, an application's request and response. */
     phases?: RuleBuilderPhase[]
     /** The option lists for select arguments, variables and network lists. */
     sources?: RuleBuilderSources
@@ -155,17 +198,22 @@
   if (props.defaultOpen && !open.value) open.value = true
   const editing = computed(() => props.rule !== null)
 
-  const { newCondition, newBehavior, blankForm, formFor } = createIds()
+  const catalog = createCatalog(
+    () => props.sources,
+    () => copy.value
+  )
+  const { newCondition, newBehavior, blankForm, formFor } = createIds(catalog)
 
   const form = reactive(blankForm(firstPhase()))
-  const catalog = createCatalog(() => props.sources)
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
   const locked = computed(() => submitting.value || props.readonly)
   const pending = ref(false)
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
-  const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form, copy.value) : []))
+  const criteriaErrors = computed(() =>
+    submitted.value ? criteriaErrorsOf(form, copy.value, catalog) : []
+  )
   const leaveGuard = useLeaveGuard(() => form, {
     enabled: () => open.value && !locked.value,
     onDiscard: (baseline) => Object.assign(form, baseline)
@@ -202,16 +250,17 @@
     () => form.phase,
     (phase) => {
       form.behaviors.forEach((behavior, index) => {
-        if (!behaviorAllowedIn(behavior.type, phase)) {
-          form.behaviors[index] = { type: 'deliver', id: behavior.id }
+        if (!catalog.allowedIn(behavior.type, phase)) {
+          form.behaviors[index] = { ...newBehavior(phase), id: behavior.id }
           return
         }
-        const argument = behaviorArgument(behavior.type)
-        if (argument?.kind !== 'select' || !catalog.offers(argument.source)) return
-        const stillOffered = catalog
-          .behaviorOptions(argument.source, phase)
-          .some((option) => option.value === behavior[argument.field])
-        if (!stillOffered) behavior[argument.field] = ''
+        catalog.fieldsOf(behavior).forEach(({ field, source }) => {
+          if (!source || !catalog.offers(source)) return
+          const stillOffered = catalog
+            .behaviorOptions(source, phase)
+            .some((option) => option.value === behavior[field])
+          if (!stillOffered) behavior[field] = ''
+        })
       })
     }
   )
@@ -243,12 +292,12 @@
   const submit = async (event: Event) => {
     submitted.value = true
     if (locked.value) return
-    if (!isValid(form)) {
+    if (!isValid(form, catalog)) {
       void focusFirstInvalid(formEl.value)
       return
     }
     saveError.value = ''
-    emit('submit', event, valuesOf(form))
+    emit('submit', event, valuesOf(form, catalog))
     await nextTick()
     if (props.loading) {
       pending.value = true
@@ -360,7 +409,7 @@
               :phase="form.phase"
               :disabled="locked"
               :submitted="submitted"
-              :new-item="newBehavior"
+              :new-item="() => newBehavior(form.phase)"
               :catalog="catalog"
               :labels="labels"
             />

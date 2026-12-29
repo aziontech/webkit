@@ -44,8 +44,8 @@ const fallbackDetails = (row: RuleListRule): RuleDetails => ({
 
 const detailsOf = (form: RuleForm): RuleDetails => ({
   criteria: form.criteria.map((group) => ({
-    conditions: group.map(({ variable, operator, argument }, index) => ({
-      join: index ? 'and' : null,
+    conditions: group.map(({ join, variable, operator, argument }, index) => ({
+      join: index ? (join ?? 'and') : null,
       variable,
       operator,
       argument: takesArgument(operator) ? argument : ''

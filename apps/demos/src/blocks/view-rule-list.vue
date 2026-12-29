@@ -16,7 +16,7 @@
     type RuleListDraft,
     subjectNameOf
   } from './view-rule-list.rule-list'
-  import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
+  import { FIREWALL_RULE_LIST_COPY, RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
   import { useRuleListAnnouncement } from './view-rule-list.use-rule-list-announcement'
   import { useRuleListDraft } from './view-rule-list.use-rule-list-draft'
   import { emptyRuleFilter, useRuleListFilter } from './view-rule-list.use-rule-list-filter'
@@ -27,9 +27,9 @@
   import RulePhasesCard from './view-rule-list-rule-phases-card.vue'
   import RuleReviewDialog from './view-rule-list-rule-review-dialog.vue'
 
-  /** What runs the rules: an application has Request and Response phases, a firewall only Request. */
+  /** What runs the rules: an application has Request and Response phases, a firewall one list with no phase. */
   export type RuleListSubject = 'application' | 'firewall'
-  /** The phase a rule runs in. */
+  /** The phase a rule runs in; a firewall rule is always `request`. */
   export type RuleListPhase = 'request' | 'response'
 
   /** One rule, in the order it runs within its phase. */
@@ -122,7 +122,10 @@
     save: [event: MouseEvent, rules: RuleListRule[]]
   }>()
 
-  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const subjectLabels = computed<RuleListLabels>(() =>
+    props.subject === 'firewall' ? { ...FIREWALL_RULE_LIST_COPY, ...props.labels } : props.labels
+  )
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...subjectLabels.value }))
   const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
   const PHASES = computed(() => phasesFor(props.subject, copy.value))
 
@@ -372,7 +375,7 @@
             :readonly="readonly"
             :reorder="reorder"
             :positioning="positioning"
-            :labels="labels"
+            :labels="subjectLabels"
             @edit="(event, rule) => emit('edit', event, rule)"
             @create="(event, phase) => emit('create', event, phase)"
             @set-active="setActive"
@@ -392,7 +395,7 @@
         v-if="(dirty || saving) && !readonly"
         :change-count="changeCount"
         :saving="saving"
-        :labels="labels"
+        :labels="subjectLabels"
         @discard="discard"
         @review="openReview"
         @shortcut="onSaveShortcut"
@@ -407,7 +410,7 @@
       :saving="saving"
       :save-failed="saveFailed"
       :save-error="saveError"
-      :labels="labels"
+      :labels="subjectLabels"
       @save="save"
     />
   </div>

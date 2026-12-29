@@ -59,7 +59,7 @@ const sampleModels: PromptInputMenuOption[] = [
 
 const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium', description: 'Recommended', severity: 'success' },
+  { value: 'medium', label: 'Medium' },
   { value: 'high', label: 'High' }
 ]
 

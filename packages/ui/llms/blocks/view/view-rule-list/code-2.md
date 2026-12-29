@@ -11,6 +11,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-rule-list/parts/rule-list-leave-dialog.vue`
 - `blocks/view/view-rule-list/parts/rule-list-save-bar.vue`
 - `blocks/view/view-rule-list/parts/rule-move-cell.vue`
+- `blocks/view/view-rule-list/parts/rule-phase-body.vue`
 - `blocks/view/view-rule-list/parts/rule-phase-table.vue`
 - `blocks/view/view-rule-list/parts/rule-review-dialog.vue`
 - `blocks/view/view-rule-list/parts/rule-phases-card.vue`

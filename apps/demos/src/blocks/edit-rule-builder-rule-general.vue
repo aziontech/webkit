@@ -70,6 +70,7 @@
   </SettingsGroup>
 
   <SettingsGroup
+    v-if="phases.length"
     :label="copy.phaseLabel"
     :hint="copy.phaseHint"
   >

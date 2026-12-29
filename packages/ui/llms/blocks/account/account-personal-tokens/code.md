@@ -9,7 +9,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-personal-tokens/account-personal-tokens.vue` (`Default`)
 - `blocks/account/account-personal-tokens/sample.ts`
 - `blocks/account/account-personal-tokens/personal-tokens-copy.ts`
-- `blocks/account/account-personal-tokens/parts/delete-token-dialog.vue`
+- `blocks/account/account-personal-tokens/parts/confirm-token-dialog.vue`
 - `blocks/account/account-personal-tokens/parts/create-token-drawer.vue`
 - `blocks/account/account-personal-tokens/parts/secret-once.vue`
 - `blocks/account/account-personal-tokens/parts/token-secret-dialog.vue`

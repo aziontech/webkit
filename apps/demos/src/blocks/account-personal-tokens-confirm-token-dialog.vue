@@ -6,25 +6,27 @@
   import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './account-personal-tokens.personal-tokens-copy'
   import type { PersonalTokensToken } from './account-personal-tokens.vue'
 
-  export interface DeleteTokenDialogProps {
-    /** The token the dialog deletes; null while nothing is picked. */
+  export interface ConfirmTokenDialogProps {
+    /** What confirming does to the token. */
+    action: 'revoke' | 'delete'
+    /** The token the dialog asks about; null while nothing is picked. */
     token: PersonalTokensToken | null
-    /** The app still lists the token; the dialog closes when it leaves the list. */
-    listed?: boolean
     /** The token already stopped working: revoked or past its date. */
     ended?: boolean
-    /** The delete request is in flight: Delete token spins and the dialog stays open. */
-    deleting?: boolean
-    /** Why the delete was refused, shown in a danger alert. */
+    /** The app's own list shows the change; the dialog closes. */
+    settled?: boolean
+    /** The request is in flight: the confirm button spins and the dialog stays open. */
+    loading?: boolean
+    /** Why the request was refused, shown in a danger alert. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PersonalTokensCopy>
   }
 
-  const props = withDefaults(defineProps<DeleteTokenDialogProps>(), {
-    listed: false,
+  const props = withDefaults(defineProps<ConfirmTokenDialogProps>(), {
     ended: false,
-    deleting: false,
+    settled: false,
+    loading: false,
     error: '',
     labels: () => ({})
   })
@@ -37,25 +39,35 @@
 
   const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
-  const description = computed(() => {
-    if (!props.token) return ''
-    return props.ended
-      ? copy.value.deleteDescription(props.token.name)
-      : copy.value.deleteLiveDescription(props.token.name)
+  const text = computed(() => {
+    const name = props.token?.name ?? ''
+    if (props.action === 'revoke')
+      return {
+        title: copy.value.revokeTitle,
+        description: copy.value.revokeDescription(name),
+        confirm: copy.value.revokeConfirm
+      }
+    return {
+      title: copy.value.deleteTitle,
+      description: props.ended
+        ? copy.value.deleteDescription(name)
+        : copy.value.deleteLiveDescription(name),
+      confirm: copy.value.deleteConfirm
+    }
   })
 
   const failure = ref('')
   watch(open, (isOpen) => {
     if (isOpen) failure.value = ''
   })
-  watch([() => props.deleting, () => props.error], ([busy, message], [wasBusy]) => {
+  watch([() => props.loading, () => props.error], ([busy, message], [wasBusy]) => {
     failure.value = busy || !open.value ? '' : message
     if (wasBusy && !busy && !message) open.value = false
   })
   watch(
-    () => props.listed,
-    (listed) => {
-      if (!listed) open.value = false
+    () => props.settled,
+    (settled) => {
+      if (settled) open.value = false
     }
   )
 </script>
@@ -63,11 +75,11 @@
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="copy.deleteTitle"
-    :description="description"
-    :confirm-label="copy.deleteConfirm"
+    :title="text.title"
+    :description="text.description"
+    :confirm-label="text.confirm"
     size="small"
-    :loading="deleting"
+    :loading="loading"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
   >
     <template

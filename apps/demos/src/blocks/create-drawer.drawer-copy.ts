@@ -257,7 +257,7 @@ export const DRAWER_COPY = {
   requestLogging: 'Request logging',
   requestLoggingDescription: 'Record the requests this resource sends to this origin.',
 
-  customPages: 'Custom pages',
+  customPages: 'Custom Pages',
   customPagesDescription:
     'The pages this resource serves in place of an error. Each status code is fetched from a connector; a connector the resource does not have yet is created in a second drawer.',
   noPages: 'No custom pages yet',

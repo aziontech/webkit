@@ -1,7 +1,6 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
 import type {
-  RuleBuilderPhase,
   RuleBuilderPolicy,
   RuleBuilderRule,
   RuleBuilderSources
@@ -15,7 +14,8 @@ export const sampleRule: RuleBuilderRule = {
     [
       { join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' },
       { join: 'or', variable: '${uri}', operator: 'starts-with', argument: '/documentation/' }
-    ]
+    ],
+    [{ join: null, variable: '${request_method}', operator: 'is-equal', argument: 'GET' }]
   ],
   behaviors: [
     { type: 'rewrite-request', target: '/documentation${uri}' },
@@ -60,21 +60,35 @@ export const sampleRuleSources: RuleBuilderSources = {
   networkLists: sampleNetworkLists
 }
 
-export const sampleFirewallPhases: RuleBuilderPhase[] = [
-  {
-    value: 'request',
-    label: 'Firewall',
-    description: 'Runs on every request, before the application answers it.'
+export const sampleFirewallSources: RuleBuilderSources = {
+  networkLists: sampleNetworkLists,
+  options: {
+    wafs: [
+      { value: '5501', label: 'default-waf' },
+      { value: '5502', label: 'api-waf' }
+    ],
+    'function-instances': [{ value: '6601', label: 'bot-check' }]
   }
-]
+}
 
 export const sampleFirewallRule: RuleBuilderRule = {
-  name: 'Block countries',
-  description: 'Refuses requests from the blocked countries list.',
-  phase: 'request',
+  name: 'Protect login',
+  description: 'Applies the WAF and limits login requests.',
+  phase: '',
   criteria: [
-    [{ join: null, variable: '${remote_addr}', operator: 'is-in-list', argument: '3302' }]
+    [
+      { join: null, variable: '${network}', operator: 'is-in-list', argument: '3302' },
+      { join: 'and', variable: '${request_uri}', operator: 'starts-with', argument: '/login' }
+    ]
   ],
-  behaviors: [{ type: 'deny' }],
+  behaviors: [
+    { type: 'set-waf', wafId: '5501', mode: 'blocking' },
+    {
+      type: 'set-rate-limit',
+      period: 'minute',
+      limitBy: 'client_ip',
+      averageRateLimit: '30'
+    }
+  ],
   active: true
 }

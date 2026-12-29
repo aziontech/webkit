@@ -56,8 +56,10 @@ The block takes its records through props and emits every action; it fetches not
 | `saving` | `boolean` | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
 | `error` | `string` | Why the defaults save failed, shown in a danger toast with Try again; the edits are kept. |
 | `loadError` | `ResourceErrorInput` | Why the page data could not load: a danger `Alert` with Try again (emits `retry`) replaces the tabs. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `pending` | `boolean` | The app is carrying out the last create, edit, clone or delete; when it turns off the page toasts the result. |
+| `pending` | `boolean` | The app is carrying out the last create, edit or clone; when it turns off the page toasts the result. |
 | `actionError` | `string` | Why that action failed: a danger toast with Try again, which emits the same action again. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
 | `labels` | `DeploymentSettingsLabels` | Copy that replaces the English defaults, key by key (`deployment-settings-copy.ts`). |
 | `serviceHref` | `(service: DeploymentSettingsService) => string` | The address of a service's page; without it the service name is plain text. |
 | `v-model:tab` | `DeploymentSettingsTab` | The open tab, `settings` by default. |
@@ -100,7 +102,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and `sample-requests.ts`; the page imports neither. Pass `:load-error` and `@retry` from the load, and persist `bind`, `create`, `update`, `clone` and `delete` the same way, with `pending` and `actionError` from those requests.
+Then delete `sample.ts` and `sample-requests.ts`; the page imports neither. Pass `:load-error` and `@retry` from the load, and persist `bind`, `create`, `update` and `clone` the same way, with `pending` and `actionError` from those requests, and `delete` with `deleting` and `deleteError` from its own.
 
 ## Do
 
@@ -159,16 +161,3 @@ Each variant is the same screen in another state: `get_block("account/account-de
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-deployment-settings`, or read every file on [account-deployment-settings/code.md](account-deployment-settings/code.md).
-
-- `blocks/account/account-deployment-settings/account-deployment-settings.vue` (`Default`)
-- `blocks/account/account-deployment-settings/sample.ts`
-- `blocks/account/account-deployment-settings/sample-requests.ts`
-- `blocks/account/account-deployment-settings/deployment-policies.ts`
-- `blocks/account/account-deployment-settings/use-setting-actions.ts`
-- `blocks/account/account-deployment-settings/deployment-settings-copy.ts`
-- `blocks/account/account-deployment-settings/parts/deployment-defaults-group.vue`
-- `blocks/account/account-deployment-settings/parts/deployment-notices.vue`
-- `blocks/account/account-deployment-settings/parts/deployment-save-bar.vue`
-- `blocks/account/account-deployment-settings/parts/deployment-services-group.vue`
-- `blocks/account/account-deployment-settings/parts/deployment-setting-drawer.vue`
-- `blocks/account/account-deployment-settings/parts/deployment-settings-table.vue`

@@ -4,6 +4,7 @@ import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatInterrupt, AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 import type { GenerativeNode, GenerativeTree } from '@aziontech/ui/utils/generative'
 
+import type { AiChatArtifact } from './ai-chat.ai-chat-artifacts'
 import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
 import type { AiChatMetrics } from './ai-chat-metrics-view.vue'
 import type { AiChatStructuredField } from './ai-chat-structured-fields.vue'
@@ -221,16 +222,24 @@ export const sampleArtifactVersions: string[] = [
   "SELECT id, customer_id, total\nFROM orders\nWHERE created_at > now() - interval '7 days'\nORDER BY total DESC\nLIMIT 10;"
 ]
 
-export const sampleArtifactThread: (AiChatMessage & { version?: number })[] = [
+export const sampleArtifactThread: AiChatMessage[] = [
   user('q1', 'Write a query for the ten biggest orders', '10:00'),
-  {
-    ...assistant('a1', 'Here is a query for the ten biggest orders, newest total first.', '10:01'),
-    version: 0
-  },
+  assistant('a1', 'Here is a query for the ten biggest orders, newest total first.', '10:01'),
   user('q2', 'Only this week', '10:02'),
+  assistant('a2', 'Done. Version 2 keeps the orders of the last seven days.', '10:03')
+]
+
+export const sampleArtifacts: AiChatArtifact[] = [
   {
-    ...assistant('a2', 'Done. Version 2 keeps the orders of the last seven days.', '10:03'),
-    version: 1
+    id: 'top-orders',
+    title: 'top-orders.sql',
+    type: 'code',
+    language: 'sql',
+    format: 'SQL',
+    versions: sampleArtifactVersions.map((content, index) => ({
+      messageId: `a${index + 1}`,
+      content
+    }))
   }
 ]
 
@@ -521,7 +530,7 @@ export const sampleModels: PromptInputMenuOption[] = [
 
 export const sampleModes: PromptInputMenuOption[] = [
   { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium', description: 'Recommended' },
+  { value: 'medium', label: 'Medium' },
   { value: 'high', label: 'High' },
   { value: 'extra', label: 'Extra' }
 ]
@@ -564,9 +573,13 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
+export const sampleSpeeds: PromptInputMenuOption[] = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+]
+
 export const sampleToggles: PromptInputMenuOption[] = [
-  { value: 'ultracode', label: 'Ultracode' },
-  { value: 'fast', label: 'Fast mode' }
+  { value: 'ultracode', label: 'Ultracode', icon: 'az az-sparkles' }
 ]
 
 export const sampleChatProps = {
@@ -575,6 +588,7 @@ export const sampleChatProps = {
   models: sampleModels,
   modes: sampleModes,
   contexts: sampleContexts,
+  speeds: sampleSpeeds,
   toggles: sampleToggles,
   accessModes: sampleAccessModes,
   toolOptions: sampleTools,

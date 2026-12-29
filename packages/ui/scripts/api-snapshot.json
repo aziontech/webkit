@@ -962,6 +962,7 @@
     "account/account-onboarding-form",
     "account/account-payment-method-card",
     "account/account-personal-tokens",
+    "account/account-sso-settings",
     "account/account-team-permissions",
     "account/account-usage",
     "account/account-user-profile",
@@ -1322,14 +1323,11 @@
     "prompt-input-model-picker": {
       "favoriteKeys": null,
       "mode": null,
-      "modeDescription": null,
       "modeLabel": null,
       "models": null,
       "modelValue": null,
       "modes": null,
-      "providers": null,
-      "toggleKeys": null,
-      "toggles": null
+      "providers": null
     },
     "prompt-input-context-picker": {
       "icon": null,
@@ -5943,6 +5941,7 @@
     "tool-call"
   ],
   "previewBlocks": [
+    "account/account-sso-settings",
     "account/account-usage",
     "account/account-user-profile",
     "ai/ai-action-approval",
