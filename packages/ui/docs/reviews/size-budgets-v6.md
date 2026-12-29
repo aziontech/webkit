@@ -9231,3 +9231,19 @@ Budget-raise: agent-setup-card 55.95 KB → 56.1 KB (measured 56.08 KB): a contr
 Budget-raise: table 14.5 KB → 14.75 KB (measured 14.71 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
 Budget-raise: table-header 1.35 KB → 1.65 KB (measured 1.59 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
 Budget-raise: selection-bar 6.25 KB → 6.5 KB (measured 6.47 KB): a control under a sticky bar scrolls into sight in Firefox and Safari too (A10-WCAG-1).
+Budget-raise: data-table 76.35 KB → 76.55 KB (measured 76.47 KB): a dragged column keeps its width on a table wider than its box (A11-TBL-1).
+Budget-raise: doc-prose 5.25 KB → 5.35 KB (measured 5.27 KB): its open table style is shared with the chat answers (A11-CHAT-1).
+Budget-raise: console-application-scene 140.25 KB → 140.4 KB (measured 140.33 KB): it draws a table (A11-TBL-1).
+Budget-raise: tutorial-panel 12.9 KB → 13.25 KB (measured 13.17 KB): it adds Take me to this step (A11-TUT-1).
+Budget-raise: tutorial-panel-root 12.05 KB → 12.2 KB (measured 12.13 KB): it adds Take me to this step (A11-TUT-1).
+Budget-raise: tutorial-panel-provider 1.25 KB → 1.45 KB (measured 1.38 KB): it adds Take me to this step (A11-TUT-1).
+Budget-raise: config-provider 18.3 KB → 18.4 KB (measured 18.32 KB): new built-in sentences in three languages (A11-TUT-1, A11-RULE-2).
+Budget-raise: locales-pt-BR 16.75 KB → 16.85 KB (measured 16.76 KB): new built-in sentences (A11-TUT-1, A11-RULE-2).
+Budget-raise: tool-approval 14.15 KB → 14.3 KB (measured 14.24 KB): it draws answer text with open tables and clear bold (A11-CHAT-1).
+Budget-raise: reasoning 6.05 KB → 6.15 KB (measured 6.10 KB): its sparkle and arrow follow the approved chat design (A11-CHAT-1).
+Budget-raise: sources 5.15 KB → 16.1 KB (measured 16.03 KB): it opens in a Popover from the action row, which every chat already loads (A11-CHAT-1).
+Budget-raise: streaming-response 39.1 KB → 39.25 KB (measured 39.16 KB): open tables and clear bold (A11-CHAT-1).
+Budget-raise: schema-form 83.8 KB → 84 KB (measured 83.94 KB): it holds AttributeEditor, which gained row details (A11-RULE-1).
+Budget-raise: upload-progress 11.05 KB → 13.05 KB (measured 12.97 KB): it moves off the control with keyboard focus (A11-WCAG-1).
+Budget-raise: toast 13.8 KB → 15.55 KB (measured 15.47 KB): it moves off the control with keyboard focus (A11-WCAG-1).
+Budget-raise: toast-root 13.55 KB → 15.25 KB (measured 15.17 KB): it moves off the control with keyboard focus (A11-WCAG-1).

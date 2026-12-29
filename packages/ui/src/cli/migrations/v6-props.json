@@ -2056,5 +2056,17 @@
       "removed": "delete it: every Subheader draws the same title.",
       "drop": true
     }
+  },
+  "prompt-input-model-picker": {
+    "modeDescription": {
+      "removed": "delete it: the menu shows no sentence under Thinking Level.",
+      "drop": true
+    },
+    "toggleKeys": {
+      "removed": "put speed, Ultracode and the access picker in the footer slot of PromptInputModelPicker."
+    },
+    "toggles": {
+      "removed": "put speed, Ultracode and the access picker in the footer slot of PromptInputModelPicker."
+    }
   }
 }

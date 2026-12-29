@@ -1814,6 +1814,12 @@ The `avatar` slot is removed: delete its template (the codemod lists it as `MANU
 shows the source's site in a chip (`site`), and `Sources` is a `Sources` pill; put it in the new
 `#trailing` slot of `ChatMessage.Actions`.
 
+### `PromptInputModelPicker`: speed, Ultracode and access sit at the foot of the menu
+
+Only for apps on an early 6.0 build; 5.x had none of these names. `PromptInputModelPicker` loses
+`modeDescription`, `toggles` and `v-model:toggleKeys`. Put speed, Ultracode and the access picker in
+its `footer` slot, as `examples/prompt-input/` and the `ai/ai-chat` block do.
+
 ### Overlay and feedback behaviour
 
 `ConfirmDialog` opens with focus on Cancel and has no close button (an alert
