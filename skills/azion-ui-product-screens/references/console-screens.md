@@ -116,7 +116,7 @@ Any first-level resource without a row of its own below takes these four.
 
 | Console screen                   | Block and variant                                                                                      | Names the product |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------- |
-| Personal tokens                  | `account/account-personal-tokens`                                                                      | yes               |
+| Personal Tokens                  | `account/account-personal-tokens`                                                                      | yes               |
 | Users, teams and permissions     | `account/account-users`, `account/account-team-permissions`                                            | yes               |
 | Profile, security, preferences   | `account/account-user-profile`, `account/account-mfa-settings`                                         | yes               |
 | Billing and plan                 | `account/account-billing`, `account/account-change-plan-drawer`, `account/account-payment-method-card` | yes               |

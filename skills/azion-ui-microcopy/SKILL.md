@@ -88,11 +88,13 @@ Four exceptions, and only four:
 1. **`Azion`** is always capitalized, in every position. Never `azion`, `AZION`, or a misspelling.
 2. **Azion product and entity names** keep their capitalization when they name the product or the
    Console entity: `Azion Console`, `Azion Marketplace`, `Applications`, `Workloads`, `Deployments`,
-   `Firewall`, `Connectors`, `Network Lists`, `Custom Pages`, `Functions`, `Edge DNS`,
-   `Object Storage`, `SQL Database`, `Variables`. The same word lowercases **inside a sentence**,
-   where it means the generic thing rather than the entity: `Select a network list` refers to an item,
-   `Network Lists` is the page that holds them. An action names one item, so it lowercases too:
-   `Create network list`, `Add cache settings`, `Delete workload`. See section 5.
+   `Firewall`, `Connectors`, `Network Lists`, `Custom Pages`, `Personal Tokens`, `Functions`,
+   `Edge DNS`, `Object Storage`, `SQL Database`, `Variables`. The name is what the menu, the page title,
+   the breadcrumb and the table are called, and what a sentence says to point there:
+   `Create one in Account settings, Personal Tokens.` The same word lowercases where it means the things
+   and not the name. One item or an action: `Select a network list`, `Create personal token`,
+   `Delete workload` (section 5). Some or a count of them: `Delete 2 custom pages?`, `3 network lists`,
+   `No personal tokens yet`, `Could not load the custom pages`.
    A label built from data stores each noun in every form it needs, and code never changes the case of a
    noun ([Object names](references/object-names.md)).
 3. **Tags** start every word with a capital letter: `Last Used`, `Rate Limited`, `Shared by 3 Services`.

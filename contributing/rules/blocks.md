@@ -60,7 +60,8 @@ A block is a screen an app feeds, not a demo. The page SFC:
 - fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
 - takes no record out of its own list on a confirmed delete: it emits, takes `deleting` and
   `deleteError`, keeps the dialog open until the request ends, and the row leaves when the parent
-  removes it from the data. A removal with Undo in a toast, and a row of an unsaved form, are exempt.
+  removes it from the data. An action that ends a record without deleting it takes its own pair
+  (`revoking` and `revokeError`). A removal with Undo in a toast, and a row of an unsaved form, are exempt.
 - keeps its copy in a typed catalog beside it (`lib/<what>-copy.ts`, or `<stem>-copy.ts` in a
   flat block: an object of English strings, a function where the string holds a value or a count,
   or one object per locale), reads every visible string from it, and takes

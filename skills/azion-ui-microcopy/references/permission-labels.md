@@ -32,8 +32,12 @@ Resource names: `Applications`, `Buckets`, `Certificates`, `Connectors`, `Custom
 
 ## Where it applies
 
-- **Only to the label of a permission.** A button, a menu item or a sentence about one item keeps the
-  noun lowercase: `Create domain`, `Delete this certificate?`, `Ask an owner to add you to a team.`
+- **To the label of a permission, and to every place that carries the name**: the menu item, the page
+  title, the breadcrumb, the heading of the table. `Personal Tokens`, `Custom Pages`, `Network Lists`,
+  never `Personal tokens`.
+- **Not to the things themselves.** A button, or a sentence about one item, keeps the noun lowercase
+  (`Create domain`, `Delete this certificate?`, `Ask an owner to add you to a team.`), and so does a
+  count or a group of them: `Delete 2 custom pages?`, `No personal tokens yet`.
 - **In a tag too.** A permission shown as a tag keeps this case (`View logs`), not the capital on every
   word that other tags take. Mark the list with `data-copy="permission"`, as
   `account/account-team-permissions` does.
@@ -42,4 +46,5 @@ Resource names: `Applications`, `Buckets`, `Certificates`, `Connectors`, `Custom
 - **The label is stored whole**, one string per permission. Code never joins a verb and a noun, or
   changes the case of either.
 - **Another language** keeps the same split: the product and resource names take their capitals
-  (`Editar Domínios`), the rest is lowercase (`Editar cobrança`).
+  (`Editar Domínios`, `Tokens Pessoais`, `Páginas Personalizadas`), the rest is lowercase
+  (`Editar cobrança`).
